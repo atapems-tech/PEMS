@@ -129,6 +129,32 @@ public static partial class ExpressionCompiler
         }
     }
 
+    private static IEnumerable<Node> Parts(Node n) => n switch
+    {
+        Member m => [m.Target],
+        Index x => [x.Target, x.At],
+        Unary u => [u.Operand],
+        Binary b => [b.Left, b.Right],
+        Ternary t => [t.Test, t.Then, t.Else],
+        Call c => c.Args,
+        ArrayLit a => a.Items,
+        _ => [],
+    };
+
+    // SCRUM-1066: the names read directly under a root (root.name, root['name']); true when the root is also read another way (alone, or by a name only the run knows)
+    internal static bool Named(Node n, string root, ISet<string> names)
+    {
+        switch (n)
+        {
+            case Member { Target: Ident i } m when i.Name == root: names.Add(m.Name); return false;
+            case Index { Target: Ident i, At: Literal { Value: string name } } when i.Name == root: names.Add(name); return false;
+            case Ident i: return i.Name == root;
+        }
+        var whole = false;
+        foreach (var part in Parts(n)) whole |= Named(part, root, names);
+        return whole;
+    }
+
     // ---- syntax tree
     internal abstract record Node;
     internal sealed record Literal(object? Value) : Node;
@@ -362,7 +388,7 @@ public static partial class ExpressionCompiler
             ["jalaliYear"] = (1, 1), ["jalaliMonth"] = (1, 1), ["jalaliDay"] = (1, 1),
             ["tokens"] = (1, int.MaxValue), ["except"] = (2, 2),   // SCRUM-1145
             // SCRUM-1250 (wave 2, P10)
-            ["addWorkingDays"] = (2, 3), ["now"] = (0, 0), ["left"] = (2, 2), ["right"] = (2, 2), ["padLeft"] = (2, 3), ["digits"] = (1, 1), ["collapse"] = (1, 1),
+            ["addWorkingDays"] = (2, 3), ["now"] = (0, 0), ["left"] = (2, 2), ["right"] = (2, 2), ["padLeft"] = (2, 3), ["digits"] = (1, 1), ["alphanumeric"] = (1, 1), ["collapse"] = (1, 1),
             ["before"] = (2, 2), ["after"] = (2, 2), ["matches"] = (2, 2), ["isUrl"] = (1, 1), ["hasRole"] = (1, 1), ["hasPermission"] = (1, 1),
             ["addHours"] = (2, 2),   // SCRUM-1250 (wave 3): a date-time plus hours
             ["replace"] = (3, 3),   // SCRUM-1350: every occurrence of a text in a text
@@ -607,6 +633,7 @@ public static partial class ExpressionCompiler
                     return Str(args[0], "padLeft").PadLeft((int)width, pad[0]);
                 }
                 case "digits": return args[0] is null ? null : string.Concat(Str(args[0], "digits").Where(ch => ch is >= '0' and <= '9'));
+                case "alphanumeric": return args[0] is null ? null : new string(Str(args[0], "alphanumeric").Where(char.IsLetterOrDigit).ToArray());   // SCRUM-1069: only the letters and digits (two codes compared without their separators)
                 case "collapse": return args[0] is null ? null : string.Join(' ', Str(args[0], "collapse").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
                 case "before" or "after":
                 {
@@ -863,6 +890,17 @@ public sealed class CompiledExpression
     public IReadOnlyCollection<string> Roots { get; }
     /// <summary>SCRUM-1250 (wave 2, P10): the permission names the expression asks with <c>hasPermission('X.Y')</c>, so a caller resolves them once and gives them in <see cref="ExpressionContext.Permissions"/>.</summary>
     public IReadOnlyCollection<string> Permissions { get; init; } = [];
+
+    /// <summary>
+    /// SCRUM-1066: the names the expression reads directly under <paramref name="root"/> (<c>row.total</c> and <c>row['total']</c> read total), so columns that read each other can be worked out in
+    /// the right order. <paramref name="whole"/>: the root is also read alone or by a name only the run knows (<c>row[posted.x]</c>), so the names do not say everything.
+    /// </summary>
+    public IReadOnlyCollection<string> Reads(string root, out bool whole)
+    {
+        var names = new SortedSet<string>(StringComparer.Ordinal);
+        whole = ExpressionCompiler.Named(_root, root, names);
+        return names;
+    }
 
     /// <summary>Runs the expression. Whole numbers come back as <see cref="double"/>; lists as <see cref="List{T}"/>; an expression that breaks a rule or a limit throws <see cref="ExpressionException"/>.</summary>
     public object? Evaluate(ExpressionContext context)

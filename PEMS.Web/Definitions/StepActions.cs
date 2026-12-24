@@ -254,7 +254,7 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
                     values[target] = text.StartsWith("literal:", StringComparison.Ordinal) ? text[8..]
                         : StepTexts.Is(text) ? StepTexts.Compose(text, invocation.Values, returned)
                         : text.StartsWith("step:", StringComparison.Ordinal) ? returned.GetValueOrDefault(text[5..])
-                        : text is ContextUserName ? invocation.UserName
+                        : text == ContextUserName ? invocation.UserName
                         : text is ContextEmployee or ContextUserId ? await ActorAsync(text, invocation.UserName, ct)
                         : invocation.Values.GetValueOrDefault(text[6..]);
                 }

@@ -224,7 +224,7 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
         RecordFields.CheckKey(parameters, errors);
         if (string.IsNullOrWhiteSpace(EntityJson.Str(parameters["mappingVersion"])))
             errors.Add(new("/mappingVersion", "required", "Def_Err_Required", "mappingVersion is required (e.g. npc-rev-08-v1)."));
-        StagedImportProfile.CheckColumns(parameters["columns"], errors);   // SCRUM-1305: source to field (AVL), or field to aliases or to a 1-based number
+        if (parameters["textRows"] is null || parameters["columns"] is not null) StagedImportProfile.CheckColumns(parameters["columns"], errors);   // SCRUM-1086: rows read from a text have no columns; SCRUM-1305: source to field (AVL), or field to aliases or to a 1-based number
         RecordFields.CheckNames(EntityJson.Names(parameters["required"]), "/required", errors);
         StagedImportProfile.CheckIdentityKey(parameters["identityKey"], errors);   // SCRUM-1305: names, { date } or { coalesce }
         if (parameters["contextMap"] is JsonObject cm) RecordFields.CheckNames(cm.Select(c => EntityJson.Str(c.Value) ?? ""), "/contextMap", errors);

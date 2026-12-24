@@ -1,0 +1,254 @@
+{
+  "kind": "model",
+  "key": "correspondence.letter-referral",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ارجاع نامه",
+    "en": "Letter referral"
+  },
+  "description": {
+    "fa": "ارجاع نامه",
+    "en": "Letter referral"
+  },
+  "payload": {
+    "model": {
+      "module": "correspondence",
+      "slug": "letter-referral"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "LetterReferral",
+        "table": {
+          "name": "LetterReferrals",
+          "key": "LetterReferralId"
+        },
+        "columns": {
+          "letter": "LetterId",
+          "employee": "ReferredToEmployeeId",
+          "department": "ReferredToDepartmentId",
+          "instructions": "Instructions",
+          "due-date": "DueDate",
+          "status": "Status",
+          "is-read": "IsRead",
+          "read-date": "ReadDate",
+          "referred-by": "ReferredByName",
+          "response-note": "ResponseNote",
+          "completed-date": "CompletedDate",
+          "referral-letter": "ReferralLetterId"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": "ReferredDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "letter",
+        "type": "lookup",
+        "title": {
+          "fa": "نامه",
+          "en": "Letter"
+        },
+        "target": "correspondence.letter",
+        "required": true
+      },
+      {
+        "slug": "employee",
+        "type": "lookup",
+        "title": {
+          "fa": "کارمند",
+          "en": "Employee"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model"
+      },
+      {
+        "slug": "department",
+        "type": "lookup",
+        "title": {
+          "fa": "دپارتمان",
+          "en": "Department"
+        },
+        "target": "entity:Department",
+        "targetLabel": "Name",
+        "labelWith": "model"
+      },
+      {
+        "slug": "instructions",
+        "type": "text",
+        "title": {
+          "fa": "دستورالعمل",
+          "en": "Instructions"
+        }
+      },
+      {
+        "slug": "due-date",
+        "type": "datetime",
+        "title": {
+          "fa": "سررسید",
+          "en": "Due"
+        }
+      },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "maxLength": 20
+      },
+      {
+        "slug": "is-read",
+        "type": "bool",
+        "title": {
+          "fa": "خوانده‌شده",
+          "en": "Read"
+        }
+      },
+      {
+        "slug": "read-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ خواندن",
+          "en": "Read on"
+        }
+      },
+      {
+        "slug": "referred-by",
+        "type": "text",
+        "title": {
+          "fa": "ارجاع‌دهنده",
+          "en": "Referred by"
+        }
+      },
+      {
+        "slug": "response-note",
+        "type": "text",
+        "title": {
+          "fa": "یادداشت پاسخ",
+          "en": "Response note"
+        }
+      },
+      {
+        "slug": "completed-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ تکمیل",
+          "en": "Completed on"
+        }
+      },
+      {
+        "slug": "referral-letter",
+        "type": "number",
+        "title": {
+          "fa": "نامه‌ی ارجاع",
+          "en": "Referral letter"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "everyone": true,
+            "from": "letter"
+          }
+        ]
+      }
+    },
+    "sources": {
+      "letter-referrals": {
+        "version": 1,
+        "title": {
+          "fa": "ارجاع‌های نامه",
+          "en": "Letter referrals"
+        },
+        "description": {
+          "fa": "ارجاع‌های نامه",
+          "en": "Letter referrals"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "correspondence.letter-referral",
+            "fields": [
+              "id",
+              "letter",
+              "instructions",
+              "due-date",
+              "status",
+              "is-read",
+              "referred-by",
+              "response-note",
+              "created-at",
+              { "name": "employee", "hidden": true },
+              { "name": "department", "hidden": true }
+            ],
+            "where": {
+              "letter": "param:id"
+            },
+            "sort": [
+              "-created-at"
+            ],
+            "lookups": [
+              {
+                "name": "employeeName",
+                "field": "employee",
+                "label": "{FirstName} {LastName}"
+              },
+              {
+                "name": "departmentName",
+                "field": "department",
+                "label": "Name"
+              }
+            ],
+            "computed": [
+              {
+                "name": "to",
+                "expression": "if(not isEmpty(row.employeeName), row.employeeName, coalesce(row.departmentName, ''))"
+              },
+              {
+                "name": "overdue",
+                "expression": "row.status != 'Completed' and not isEmpty(row['due-date']) and row['due-date'] < now()"
+              },
+              {
+                "name": "canComplete",
+                "expression": "row.status != 'Completed'"
+              }
+            ],
+            "as": {
+              "letterId": "letter",
+              "due": "due-date",
+              "isRead": "is-read",
+              "referredBy": "referred-by",
+              "responseNote": "response-note",
+              "referred": "created-at"
+            }
+          },
+          "permission": "Correspondence.View"
+        }
+      }
+    }
+  }
+}

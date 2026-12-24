@@ -59,14 +59,6 @@ public class LetterReminderConfiguration : IEntityTypeConfiguration<LetterRemind
     }
 }
 
-public class LetterUserSettingConfiguration : IEntityTypeConfiguration<LetterUserSetting>
-{
-    public void Configure(EntityTypeBuilder<LetterUserSetting> builder)
-    {
-        builder.HasIndex(x => x.ApplicationUserId).IsUnique();
-    }
-}
-
 public class TagTreeConfiguration : IEntityTypeConfiguration<Tag>
 {
     public void Configure(EntityTypeBuilder<Tag> builder)

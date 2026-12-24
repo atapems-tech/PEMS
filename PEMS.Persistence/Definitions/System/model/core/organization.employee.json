@@ -524,7 +524,7 @@
             ],
             "where": {
               "legacy-position": {
-                "isNull": false
+                "null": false
               }
             },
             "sort": [

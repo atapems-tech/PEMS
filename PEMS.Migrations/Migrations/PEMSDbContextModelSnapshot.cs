@@ -8111,32 +8111,6 @@ namespace PEMS.Persistence.Migrations
                     b.ToTable("LetterTemplates");
                 });
 
-            modelBuilder.Entity("PEMS.Domain.Entities.LetterUserSetting", b =>
-                {
-                    b.Property<int>("LetterUserSettingId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("LetterUserSettingId"));
-
-                    b.Property<int>("ApplicationUserId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("SettingsJson")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("UpdatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.HasKey("LetterUserSettingId");
-
-                    b.HasIndex("ApplicationUserId")
-                        .IsUnique();
-
-                    b.ToTable("LetterUserSettings");
-                });
-
             modelBuilder.Entity("PEMS.Domain.Entities.LetterUserState", b =>
                 {
                     b.Property<int>("LetterUserStateId")
@@ -11519,6 +11493,10 @@ namespace PEMS.Persistence.Migrations
 
                     b.Property<int>("RequesterEmployeeId")
                         .HasColumnType("int");
+
+                    b.Property<string>("RouteStatus")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
 
                     b.Property<string>("RoutingBlockReason")
                         .HasMaxLength(100)

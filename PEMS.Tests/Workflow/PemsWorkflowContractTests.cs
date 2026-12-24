@@ -48,8 +48,6 @@ public class PemsWorkflowContractTests : IDisposable
     /// <summary>Same workflow seeders, same order as Program.cs, then the SCRUM-103 binding backfill.</summary>
     private static async Task SeedAllAsync(IServiceProvider sp)
     {
-        await PartCatalogueSeeder.SeedAsync(sp.GetRequiredService<PEMSDbContext>(), importExcel: false);   // the workflow steps the next seeder reads
-        await PartCatalogueWorkflowSeeder.SeedAsync(sp);
         await ShippedFlows.ShipAsync(sp, ShippedFlows.EngineeringDocument);
         await ShippedFlows.ShipAsync(sp, ShippedFlows.TechnicalQuery);
         await ShippedFlows.ShipAsync(sp, ShippedFlows.WorkOrderReview);
@@ -68,7 +66,7 @@ public class PemsWorkflowContractTests : IDisposable
     }
 
     private static WorkflowVersionValidator NewValidator(PEMSDbContext ctx)
-        => new(ctx, PemsWorkflowContracts.CreateActionRegistry(), new WorkflowConditionEvaluator(PartCatalogueWorkflow.Fields), null,
+        => new(ctx, PemsWorkflowContracts.CreateActionRegistry(), new WorkflowConditionEvaluator(), null,
             PemsWorkflowContracts.CreateRegistry());   // as registered in Program.cs (the reference catalogue is left out: no roles in this database)
 
     public static IEnumerable<object[]> Contracts() => PemsWorkflowContracts.All.Select(c => new object[] { c.Module, c.Category });
@@ -87,7 +85,7 @@ public class PemsWorkflowContractTests : IDisposable
     [Fact]
     public void There_is_one_contract_per_module_workflow_and_thirteen_in_all()
     {
-        Assert.Equal(13, PemsWorkflowContracts.All.Count);   // SCRUM-472 warehouse intake, SCRUM-471 pre-procurement, SCRUM-470 PO approval, SCRUM-473 IRN hold   // SCRUM-1250: MOC left for its model flow
+        Assert.Equal(12, PemsWorkflowContracts.All.Count);   // SCRUM-472 warehouse intake, SCRUM-471 pre-procurement, SCRUM-470 PO approval, SCRUM-473 IRN hold   // SCRUM-1250: MOC left for its model flow; SCRUM-1069: the part catalogue too; SCRUM-1350: the lifecycle of a work order is its model flow
         Assert.Equal(13, PemsWorkflowContracts.All.Select(c => (c.Module, c.Category)).Distinct().Count());
         Assert.Equal(13, PemsWorkflowContracts.CreateRegistry().All().Count);
     }
@@ -139,7 +137,7 @@ public class PemsWorkflowContractTests : IDisposable
         var rows = await _admin.ListAsync(_actor);
         var moduleRows = rows.Where(r => PemsWorkflowContracts.All.Any(c => c.Module == r.Module && c.Category == r.Category) && r.IsActive).ToList();
 
-        Assert.Equal(13, moduleRows.Count);   // SCRUM-1250: the workflows of MOC, VDR and the critical NCR are the model flows moc.change, vdr.item and quality.ncr
+        Assert.Equal(12, moduleRows.Count);   // SCRUM-1250, SCRUM-1069: the workflows of MOC, VDR, the critical NCR and the part catalogue are the model flows moc.change, vdr.item, quality.ncr, part-catalogue.request and work.work-order
         Assert.All(moduleRows, r => Assert.True(r.Editable, $"{r.Module}/{r.Category}: {r.EditableReason}"));
         var doc = moduleRows.Single(r => r.Module == EngineeringDocumentFlow.Module);
         Assert.Contains("IDC (Parallel)", doc.EditableReason);

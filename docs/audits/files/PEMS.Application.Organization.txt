@@ -1,0 +1,7 @@
+# path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
+PEMS.Application/Organization/IOrganizationImportPageService.cs | fix | f0eb93bcf8 | module-code 23 | 
+PEMS.Application/Organization/IOrganizationPageService.cs | fix | 0ebe19aab8 | module-code 44 | 
+PEMS.Application/Organization/IOrganizationSubordinateResolver.cs | clean | e6d0068e84 |  | 
+PEMS.Application/Organization/OrganizationHierarchyContracts.cs | fix | 84de5c9358 | module-code 88 | 
+PEMS.Application/Organization/OrganizationModels.cs | fix | 86437acd01 | module-code 41 | 
+PEMS.Application/Organization/OrganizationResolverContracts.cs | clean | f29d7496df |  | 

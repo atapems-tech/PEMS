@@ -1,0 +1,90 @@
+{
+  "kind": "model",
+  "key": "part-catalogue.group-child",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گروه کالای ۲ مجاز",
+    "en": "Commodity group child"
+  },
+  "description": {
+    "fa": "گروه‌های کالای ۲ مجاز برای هر گروه کالای ۱، روی جدول PartCatalogueCommodityGroupChildren.",
+    "en": "The commodity groups 2 allowed for a commodity group 1, on the table PartCatalogueCommodityGroupChildren."
+  },
+  "payload": {
+    "model": {
+      "module": "part-catalogue",
+      "slug": "group-child",
+      "titleField": "child-group"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "PartCatalogueCommodityGroupChild",
+        "table": {
+          "name": "PartCatalogueCommodityGroupChildren",
+          "key": "CommodityGroupChildId"
+        },
+        "columns": {
+          "parent-group": "ParentGroupId",
+          "child-group": "ChildGroupId",
+          "needs-confirmation": "NeedsConfirmation"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": null,
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "parent-group",
+        "type": "lookup",
+        "title": {
+          "fa": "گروه کالای ۱",
+          "en": "Commodity group 1"
+        },
+        "target": "part-catalogue.commodity-group",
+        "required": true
+      },
+      {
+        "slug": "child-group",
+        "type": "lookup",
+        "title": {
+          "fa": "گروه کالای ۲",
+          "en": "Commodity group 2"
+        },
+        "target": "part-catalogue.commodity-group",
+        "required": true
+      },
+      {
+        "slug": "needs-confirmation",
+        "type": "bool",
+        "title": {
+          "fa": "نیازمند تایید",
+          "en": "Needs confirmation"
+        },
+        "default": false
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "delete"
+      ],
+      "derivedOff": [
+        "read",
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ]
+    }
+  }
+}

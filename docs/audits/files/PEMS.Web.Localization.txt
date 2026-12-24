@@ -1,0 +1,3 @@
+# path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
+PEMS.Web/Localization/HtmlLocalization.cs | clean | e098162d95 |  | 
+PEMS.Web/Localization/LegacyHtmlLocalizationMiddleware.cs | clean | 1085e7d2ec |  | 

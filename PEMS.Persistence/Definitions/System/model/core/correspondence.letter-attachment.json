@@ -1,0 +1,149 @@
+{
+  "kind": "model",
+  "key": "correspondence.letter-attachment",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پیوست نامه",
+    "en": "Letter attachment"
+  },
+  "description": {
+    "fa": "پیوست نامه",
+    "en": "Letter attachment"
+  },
+  "payload": {
+    "model": {
+      "module": "correspondence",
+      "slug": "letter-attachment"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "DocumentAttachment",
+        "table": {
+          "name": "DocumentAttachments",
+          "key": "AttachmentId"
+        },
+        "columns": {
+          "letter": "LetterId",
+          "file-name": "FileName",
+          "file-path": "FilePath"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "UploadDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "letter",
+        "type": "lookup",
+        "title": {
+          "fa": "نامه",
+          "en": "Letter"
+        },
+        "target": "correspondence.letter",
+        "required": true
+      },
+      {
+        "slug": "file-name",
+        "type": "text",
+        "title": {
+          "fa": "فایل",
+          "en": "File"
+        },
+        "maxLength": 500
+      },
+      {
+        "slug": "file-path",
+        "type": "text",
+        "title": {
+          "fa": "مسیر",
+          "en": "Path"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition",
+        "read"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "everyone": true,
+            "from": "letter"
+          }
+        ]
+      }
+    },
+    "sources": {
+      "letter-attachments": {
+        "version": 1,
+        "title": {
+          "fa": "پیوست‌های نامه",
+          "en": "Letter attachments"
+        },
+        "description": {
+          "fa": "پیوست‌های نامه",
+          "en": "Letter attachments"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "correspondence.letter-attachment",
+            "fields": [
+              "id",
+              "letter",
+              "file-name"
+            ],
+            "where": {
+              "letter": "param:id",
+              "is-active": true
+            },
+            "sort": [
+              "id"
+            ],
+            "lookups": [
+              {
+                "name": "letterStatus",
+                "field": "letter",
+                "label": "status"
+              },
+              {
+                "name": "author",
+                "field": "letter",
+                "label": "registered-by"
+              }
+            ],
+            "computed": [
+              {
+                "name": "canRemove",
+                "expression": "row.author == user.id and (row.letterStatus == 'Draft' or row.letterStatus == 'ReturnedForRevision')"
+              }
+            ],
+            "as": {
+              "file": "file-name",
+              "letterId": "letter"
+            }
+          },
+          "permission": "Correspondence.View"
+        }
+      }
+    }
+  }
+}

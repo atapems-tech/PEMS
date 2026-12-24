@@ -1,0 +1,7 @@
+# path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
+PEMS.Infrastructure/FileStorage/CommandLineMalwareScanner.cs | clean | 5f79ca6459 |  | 
+PEMS.Infrastructure/FileStorage/CredentialProtector.cs | clean | b35b152af4 |  | 
+PEMS.Infrastructure/FileStorage/FileSystemStorageProviderClient.cs | clean | 3b73fbd848 |  | 
+PEMS.Infrastructure/FileStorage/FtpStorageProviderClient.cs | clean | ecb3052515 |  | 
+PEMS.Infrastructure/FileStorage/LocalFileStorageProvider.cs | clean | bf5a7a5081 |  | 
+PEMS.Infrastructure/FileStorage/SftpStorageProviderClient.cs | clean | 752adfecdc |  | 

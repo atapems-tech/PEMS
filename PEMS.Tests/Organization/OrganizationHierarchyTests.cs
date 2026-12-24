@@ -174,9 +174,5 @@ public class OrganizationHierarchyTests
         var resolver = src("PEMS.Persistence/Servises/EnterpriseActorResolver.cs");
         Assert.DoesNotContain("PartCatalogueOrgLinks", resolver);
         Assert.DoesNotContain("CeoKey", resolver);
-        var svc = src("PEMS.Web/Functions/PartCatalogue/PartCatalogueService.cs");
-        Assert.DoesNotContain("PartCatalogueOrgLinks", svc);
-        var admin = src("PEMS.Persistence/Servises/PartCatalogueAdminService.cs");
-        Assert.DoesNotContain("PartCatalogueOrgLinks", admin);
     }
 }

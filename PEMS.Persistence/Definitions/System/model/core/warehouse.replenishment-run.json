@@ -1,0 +1,227 @@
+{
+  "kind": "model",
+  "key": "warehouse.replenishment-run",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اجرای محاسبه‌ی تأمین",
+    "en": "Replenishment run"
+  },
+  "description": {
+    "fa": "یک اجرای محاسبه‌ی تأمین روی جدول NetDemandRuns: کلید درخواست، وضعیت و شمارش‌ها.",
+    "en": "One run of the replenishment calculation on the table NetDemandRuns: the request key, the status and the counts."
+  },
+  "payload": {
+    "model": {
+      "module": "warehouse",
+      "slug": "replenishment-run",
+      "titleField": "request-key"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "NetDemandRun",
+        "table": {
+          "name": "NetDemandRuns",
+          "key": "NetDemandRunId"
+        },
+        "write": true,
+        "columns": {
+          "request-key": "RequestKey",
+          "requested-by": "RequestedByEmployeeId",
+          "started-at": "StartedAt",
+          "completed-at": "CompletedAt",
+          "status": "Status",
+          "failure-message": "FailureMessage",
+          "calculator-version": "CalculatorVersion",
+          "results-evaluated": "ResultsEvaluated",
+          "created": "Created",
+          "updated": "Updated",
+          "unchanged": "Unchanged",
+          "closed": "Closed",
+          "auto-reopened": "AutoReopened",
+          "not-definitive": "NotDefinitive",
+          "not-comparable": "NotComparableNoWarehouse",
+          "not-definitive-summary": "NotDefinitiveSummary"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": null,
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "request-key",
+        "type": "text",
+        "title": {
+          "fa": "کلید درخواست",
+          "en": "Request key"
+        },
+        "maxLength": 64
+      },
+      {
+        "slug": "requested-by",
+        "type": "lookup",
+        "title": {
+          "fa": "درخواست‌دهنده",
+          "en": "Requested by"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model"
+      },
+      {
+        "slug": "started-at",
+        "type": "datetime",
+        "title": {
+          "fa": "شروع",
+          "en": "Started"
+        }
+      },
+      {
+        "slug": "completed-at",
+        "type": "datetime",
+        "title": {
+          "fa": "پایان",
+          "en": "Completed"
+        }
+      },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "maxLength": 20,
+        "default": "Started"
+      },
+      {
+        "slug": "failure-message",
+        "type": "text",
+        "title": {
+          "fa": "علت شکست",
+          "en": "Failure"
+        },
+        "maxLength": 500
+      },
+      {
+        "slug": "calculator-version",
+        "type": "number",
+        "title": {
+          "fa": "نسخه‌ی محاسبه",
+          "en": "Calculation version"
+        },
+        "default": 0
+      },
+      {
+        "slug": "results-evaluated",
+        "type": "number",
+        "title": {
+          "fa": "بررسی‌شده",
+          "en": "Evaluated"
+        },
+        "default": 0
+      },
+      {
+        "slug": "created",
+        "type": "number",
+        "title": {
+          "fa": "جدید",
+          "en": "New"
+        },
+        "default": 0
+      },
+      {
+        "slug": "updated",
+        "type": "number",
+        "title": {
+          "fa": "به‌روز",
+          "en": "Updated"
+        },
+        "default": 0
+      },
+      {
+        "slug": "unchanged",
+        "type": "number",
+        "title": {
+          "fa": "بدون تغییر",
+          "en": "Unchanged"
+        },
+        "default": 0
+      },
+      {
+        "slug": "closed",
+        "type": "number",
+        "title": {
+          "fa": "بسته‌شده",
+          "en": "Closed"
+        },
+        "default": 0
+      },
+      {
+        "slug": "auto-reopened",
+        "type": "number",
+        "title": {
+          "fa": "بازشده‌ی خودکار",
+          "en": "Reopened by the run"
+        },
+        "default": 0
+      },
+      {
+        "slug": "not-definitive",
+        "type": "number",
+        "title": {
+          "fa": "غیرقطعی",
+          "en": "Not definitive"
+        },
+        "default": 0
+      },
+      {
+        "slug": "not-comparable",
+        "type": "number",
+        "title": {
+          "fa": "بدون انبار",
+          "en": "Without a warehouse"
+        },
+        "default": 0
+      },
+      {
+        "slug": "not-definitive-summary",
+        "type": "text",
+        "title": {
+          "fa": "یادداشت‌ها",
+          "en": "Notes"
+        },
+        "maxLength": 4000
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit",
+        "steps"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "ReplenishmentRecommendation.View"
+          }
+        ]
+      }
+    }
+  }
+}

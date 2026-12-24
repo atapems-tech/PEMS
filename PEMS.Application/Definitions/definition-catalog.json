@@ -118,7 +118,8 @@
         "timers": { "description": { "en": "The timers of the flow.", "fa": "زمان‌سنج‌های گردش‌کار." } },
         "effects": { "description": { "en": "Reserved: effects are written on their transition.", "fa": "رزرو: اثرها روی جابه‌جایی خودشان نوشته می‌شوند." } },
         "legacy": { "type": "object", "description": { "en": "The old workflow key and the map from stage key to status slug.", "fa": "کلید گردش‌کار قدیمی و نگاشت کلید مرحله به نامک وضعیت." } },
-        "rows": { "$ref": "#/inputs/flow.rows", "description": { "en": "A flow whose statuses and transitions are rows of two models, one workflow per scope.", "fa": "گردش‌کاری که وضعیت‌ها و جابه‌جایی‌هایش ردیف‌های دو مدل‌اند، یک گردش‌کار برای هر دامنه." } }
+        "rows": { "$ref": "#/inputs/flow.rows", "description": { "en": "A flow whose statuses and transitions are rows of two models, one workflow per scope.", "fa": "گردش‌کاری که وضعیت‌ها و جابه‌جایی‌هایش ردیف‌های دو مدل‌اند، یک گردش‌کار برای هر دامنه." } },
+        "facts": { "type": "object", "description": { "en": "The values the flow reads besides the record's own fields, by name.", "fa": "مقدارهایی که گردش‌کار جز فیلدهای خود رکورد می‌خواند، به تفکیک نام." } }
       }
     },
     "screen": {
@@ -141,7 +142,7 @@
       "type": "object",
       "properties": {
         "module": { "type": "object", "description": { "en": "The head of the module: slug, enabled and order.", "fa": "سرِ ماژول: نامک، فعال‌بودن و ترتیب." },
-          "properties": { "slug": { "type": "string" }, "enabled": { "type": "boolean" }, "order": { "type": "integer" }, "origin": { "type": "object" } } },
+          "properties": { "slug": { "type": "string" }, "enabled": { "type": "boolean" }, "enabledFrom": { "type": "string" }, "order": { "type": "integer" }, "origin": { "type": "object" } } },
         "contents": { "type": "object", "description": { "en": "The container keys of the module's models, flows and screens.", "fa": "کلید ظرف‌های مدل‌ها، گردش‌کارها و صفحه‌های ماژول." },
           "properties": { "models": { "type": "array" }, "flows": { "type": "array" }, "screens": { "type": "array" } } },
         "menu": { "type": "object", "description": { "en": "The module's sidebar section and its items.", "fa": "بخش نوار کناری ماژول و آیتم‌های آن." },
@@ -205,7 +206,16 @@
       "lines": { "description": { "en": "The lines of a step value as rows, in place of source.", "fa": "خط‌های یک مقدار گام به‌جای ردیف‌های منبع." } },
       "where": { "type": "string", "description": { "en": "An expression over row and values; a row it does not hold for is left out.", "fa": "عبارتی روی row و values؛ ردیفی که با آن جور نیست کنار می‌رود." } },
       "values": { "type": "object", "description": { "en": "Field of the record to an expression over row and values.", "fa": "فیلد رکورد به عبارتی روی row و values." } },
-      "empty": { "description": { "en": "The refusal when there is no row.", "fa": "پیام رد هنگام نبودن ردیف." } }
+      "empty": { "description": { "en": "The refusal when there is no row.", "fa": "پیام رد هنگام نبودن ردیف." } },
+      "start": { "type": "object", "description": { "en": "The workflow each new record starts: the parameters of workflow.start without recordType.", "fa": "گردش‌کاری که هر رکورد تازه آغاز می‌کند: پارامترهای workflow.start بدون recordType." } }
+    } },
+    "action:record.create-rows.start": { "type": "object", "description": { "en": "The workflow each new record of record.create-rows starts.", "fa": "گردش‌کاری که هر رکورد تازه‌ی record.create-rows آغاز می‌کند." }, "properties": {
+      "workflow": { "type": "string", "description": { "en": "The flow or workflow that is started.", "fa": "گردش‌کاری که آغاز می‌شود." } },
+      "module": { "type": "string", "description": { "en": "With context, in place of workflow: the module the runtime keeps the workflow under.", "fa": "همراه context به‌جای workflow: ماژولی که موتور گردش‌کار را زیر آن نگه می‌دارد." } },
+      "context": { "type": "string", "description": { "en": "With module, in place of workflow: the context the runtime keeps the workflow under.", "fa": "همراه module به‌جای workflow: زمینه‌ای که موتور گردش‌کار را زیر آن نگه می‌دارد." } },
+      "objectType": { "type": "string", "description": { "en": "The object type the runtime keeps the started record under.", "fa": "نوع شیئی که موتور رکورد آغازشده را زیر آن نگه می‌دارد." } },
+      "project": { "type": "string", "description": { "en": "The field of the record that holds the project of the instance.", "fa": "فیلدی از رکورد که پروژه‌ی نمونه را دارد." } },
+      "permission": { "type": "string", "description": { "en": "The permission (Module.Action) the new record is read under in place of the read right and row access of the model.", "fa": "مجوزی (Module.Action) که رکورد تازه به‌جای حق خواندن و دسترسی ردیف مدل زیر آن خوانده می‌شود." } }
     } },
     "action:record.create-rows.lines": { "type": "object", "description": { "en": "The inputs of action:record.create-rows.lines.", "fa": "ورودی‌های action:record.create-rows.lines." }, "properties": {
       "of": { "type": "string", "description": { "en": "The step value whose lines are the rows.", "fa": "مقدار گامی که خط‌هایش ردیف‌ها هستند." } },
@@ -494,6 +504,10 @@
       "exceptSelf": { "description": { "en": "Leaves the row itself out.", "fa": "خود ردیف را کنار می‌گذارد." } },
       "set": { "description": { "en": "Values written: field to value or expression.", "fa": "مقدارهایی که نوشته می‌شوند: فیلد به مقدار یا عبارت." } },
       "table": { "description": { "en": "The table: its name, key and schema.", "fa": "جدول: نام، کلید و شِمای آن." } },
+      "order": { "type": "string", "description": { "en": "The property that keeps the place of a linked id in the list.", "fa": "ویژگی‌ای که جای شناسه پیوندی را در فهرست نگه می‌دارد." } },
+      "text": { "type": "string", "description": { "en": "The property of the text beside the name in value: the list is then lines \"name = text\".", "fa": "ویژگیِ متنِ کنارِ نام: فهرست سپس خط‌های «نام = متن» است." } },
+      "separator": { "type": "string", "description": { "en": "What stands between the name and the text of a line.", "fa": "آنچه میان نام و متنِ هر خط می‌آید." } },
+      "always": { "type": "object", "description": { "en": "The line a list always has, and the text it takes when blank: { name, text }.", "fa": "خطی که فهرست همیشه دارد و متنی که در حالت خالی می‌گیرد: { name, text }." } },
       "target": { "description": { "en": "What the linked ids are: a platform entity (entity:Name). A save checks that each one exists and is active.", "fa": "شناسه‌های پیوندشده چه هستند: یک موجودیت سکو (entity:Name). ذخیره بررسی می‌کند که هرکدام وجود دارد و فعال است." } },
       "targetLabel": { "description": { "en": "How a linked row is named: a property or a template.", "fa": "نام ردیف پیوندشده: یک ویژگی یا الگو." } },
       "max": { "description": { "en": "The most ids a save may list.", "fa": "بیشترین تعداد شناسه‌ای که یک ذخیره می‌تواند فهرست کند." } }
@@ -642,7 +656,7 @@
       "tree": { "description": { "en": "The parent lookup that makes the rows a tree.", "fa": "جست‌وجوی والد که ردیف‌ها را درخت می‌کند." } },
       "maxDepth": { "description": { "en": "The deepest level of the tree.", "fa": "بیشترین عمق درخت." } },
       "twin": { "type": "string", "description": { "en": "The field that holds the same text in the other language.", "fa": "فیلدی که همین متن را به زبان دیگر نگه می‌دارد." } },
-      "normalize": { "type": "array", "description": { "en": "Cleaning on every write: trim, upper, emptyNull, collapse, { cut: n }.", "fa": "پاک‌سازی در هر نوشتن: trim، upper، emptyNull، collapse، { cut: n }." } },
+      "normalize": { "type": "array", "description": { "en": "Cleaning on every write: trim, upper, emptyNull, collapse, alphanumeric, { cut: n }.", "fa": "پاک‌سازی در هر نوشتن: trim، upper، emptyNull، collapse، alphanumeric، { cut: n }." } },
       "sanitize": { "type": "string", "description": { "en": "Server-side cleaning of the text on every write, for example rich-text.", "fa": "پاک‌سازی سمت سرور روی متن در هر نوشتن، مانند rich-text." } },
       "codec": { "type": "string", "description": { "en": "A named codec: the stored form differs from the edited text.", "fa": "کدک نام‌دار: شکل ذخیره‌شده با متن ویرایش‌شده فرق دارد." } },
       "clampInsteadOfRefuse": { "type": "boolean", "description": { "en": "A value outside min and max is moved to the limit instead of refused.", "fa": "مقدار بیرون از min و max به‌جای ردشدن به حد نزدیک برده می‌شود." } },
@@ -717,6 +731,7 @@
     } },
     "module": { "type": "object", "description": { "en": "The inputs of module.", "fa": "ورودی‌های module." }, "properties": {
       "enabled": { "description": { "en": "Whether the module is on.", "fa": "اینکه ماژول روشن است." } },
+      "enabledFrom": { "description": { "en": "The feature switch of the installation (Features:...) that also turns the module on while it is true.", "fa": "کلید قابلیتِ نصب (Features:...) که تا وقتی true است ماژول را هم روشن می‌کند." } },
       "order": { "description": { "en": "The order: a number, or the field rows are ordered by.", "fa": "ترتیب: یک عدد، یا فیلدی که ردیف‌ها با آن مرتب می‌شوند." } },
       "license": { "description": { "en": "The licence key of the module.", "fa": "کلید مجوز ماژول." } },
       "settings": { "$ref": "#/inputs/module.settings", "description": { "en": "The settings of the part: values fixed by the definition.", "fa": "تنظیمات این بخش: مقدارهایی که تعریف ثابت می‌کند." } }
@@ -938,7 +953,7 @@
       "default": { "description": { "en": "The value of a row without a match.", "fa": "مقدار ردیفی که جفتی ندارد." } }
     } },
     "pipeline.measure": { "type": "object", "description": { "en": "The inputs of pipeline.measure.", "fa": "ورودی‌های pipeline.measure." }, "properties": {
-      "calc": { "description": { "en": "The function: count, countDistinct, sum, avg, min, max, first, last, slope, intercept; in a window rank, previous, next, runningSum, sum, min, max, count.", "fa": "تابع: count، countDistinct، sum، avg، min، max، first، last، slope، intercept؛ در پنجره rank، previous، next، runningSum، sum، min، max، count." } },
+      "calc": { "description": { "en": "The function: count, countDistinct, sum, avg, min, max, median, first, last, slope, intercept; in a window rank, previous, next, runningSum, sum, min, max, count.", "fa": "تابع: count، countDistinct، sum، avg، min، max، first، last، slope، intercept؛ در پنجره rank، previous، next، runningSum، sum، min، max، count." } },
       "of": { "description": { "en": "The column the function reads.", "fa": "ستونی که تابع می‌خواند." } },
       "over": { "description": { "en": "The column the regression runs over (slope, intercept).", "fa": "ستونی که رگرسیون روی آن است (slope، intercept)." } },
       "when": { "description": { "en": "A condition on the rows that count, over row and param.", "fa": "شرط ردیف‌هایی که شمرده می‌شوند، روی row و param." } }
@@ -999,7 +1014,6 @@
       "as": { "description": { "en": "The new column with one part of the list.", "fa": "ستون تازه با یک بخش از فهرست." } },
       "separator": { "description": { "en": "The text between the parts; a comma when left out.", "fa": "متن میان بخش‌ها؛ اگر نیاید ویرگول است." } }
     } },
-    "pipeline.union": {"type": "object", "description": {"en": "The inputs of pipeline.union.", "fa": "ورودی‌های pipeline.union."}, "properties": {"source": {"description": {"en": "The key of the grid data source whose rows are read.", "fa": "کلید منبع داده‌ای که ردیف‌هایش خوانده می‌شود."}}, "args": {"description": {"en": "Filters handed to the source: its name to param:name, param:name?, literal:text or row:column (a value of the rows: the source is read once for each different value).", "fa": "فیلترهایی که به منبع داده می‌شود: نام آن به param:name، param:name?، literal:text یا row:column (مقداری از ردیف‌ها: منبع برای هر مقدار متفاوت یک بار خوانده می‌شود)."}}, "columns": {"description": {"en": "The columns of the added rows: name to the column of the other source.", "fa": "ستون‌های ردیف‌های افزوده: نام به ستون منبع دیگر."}}}},
     "pipeline.window": { "type": "object", "description": { "en": "The inputs of pipeline.window.", "fa": "ورودی‌های pipeline.window." }, "properties": {
       "by": { "description": { "en": "The columns whose equal values make one group.", "fa": "ستون‌هایی که مقدار یکسانشان یک گروه می‌سازد." } },
       "order": { "description": { "en": "The order of the rows in a group, with - for descending.", "fa": "ترتیب ردیف‌های هر گروه، با - برای نزولی." } },
@@ -1010,6 +1024,79 @@
       "refuse": { "type": "array", "items": { "$ref": "#/inputs/posting.refusal" }, "description": { "en": "Conditions that refuse, each with its message.", "fa": "شرط‌هایی که رد می‌کنند، هرکدام با پیام خود." } },
       "each": { "$ref": "#/inputs/posting.each", "description": { "en": "The list this part repeats over, one pass per item.", "fa": "فهرستی که این بخش روی آن تکرار می‌شود، هر آیتم یک بار." } },
       "legs": { "type": "array", "items": { "$ref": "#/inputs/posting.leg" }, "description": { "en": "The legs of a posting: each changes one balance.", "fa": "پایه‌های یک ثبت: هرکدام یک مانده را تغییر می‌دهد." } }
+    } },
+    "sets.set": { "type": "object", "description": { "en": "The inputs of sets.set.", "fa": "ورودی‌های sets.set." }, "properties": {
+      "model": { "description": { "en": "The model the rows are read from or written to.", "fa": "مدلی که ردیف‌ها از آن خوانده یا در آن نوشته می‌شوند." } },
+      "entity": { "description": { "en": "The entity the rows are read from, for a table that has no model yet.", "fa": "موجودیتی که ردیف‌ها از آن خوانده می‌شوند، برای جدولی که هنوز مدل ندارد." } },
+      "from": { "description": { "en": "Another row set, or a list of them.", "fa": "یک مجموعه‌ردیف دیگر، یا فهرستی از آن‌ها." } },
+      "fields": { "description": { "en": "The columns of the set: a column to a field of the model or a property of the entity.", "fa": "ستون‌های مجموعه: ستون به فیلد مدل یا ویژگی موجودیت." } },
+      "where": { "description": { "en": "A condition on the rows: field to value or operator.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر." } },
+      "by": { "description": { "en": "What the rows are chosen, split or grouped by.", "fa": "آنچه ردیف‌ها بر پایه آن انتخاب، تکه یا گروه می‌شوند." } },
+      "split": { "description": { "en": "One row per part of a text or a list.", "fa": "یک ردیف برای هر بخش از یک متن یا فهرست." } },
+      "join": { "description": { "en": "The first matching row of another set, by a name the expressions read.", "fa": "نخستین ردیف مطابق از مجموعه‌ای دیگر، با نامی که عبارت‌ها می‌خوانند." } },
+      "add": { "description": { "en": "Columns worked out for each row, in order.", "fa": "ستون‌هایی که برای هر ردیف به ترتیب حساب می‌شوند." } },
+      "codes": { "description": { "en": "Columns that list the codes whose condition holds.", "fa": "ستون‌هایی که کدهای دارای شرط برقرار را فهرست می‌کنند." } },
+      "digest": { "description": { "en": "Columns that hold a hash of other columns, to see whether a row changed.", "fa": "ستون‌هایی که چکیده ستون‌های دیگر را دارند تا تغییر ردیف دیده شود." } },
+      "when": { "description": { "en": "An expression or condition: the part applies only when it holds.", "fa": "عبارت یا شرط: این بخش فقط وقتی برقرار باشد اعمال می‌شود." } },
+      "group": { "description": { "en": "One row per group, with its measures.", "fa": "یک ردیف برای هر گروه، با سنجه‌هایش." } },
+      "sort": { "description": { "en": "The order: column names, with - for descending.", "fa": "ترتیب: نام ستون‌ها، با - برای نزولی." } },
+      "limit": { "description": { "en": "The largest number of rows.", "fa": "بیشترین تعداد ردیف." } },
+      "number": { "description": { "en": "The column that takes the running number of the row.", "fa": "ستونی که شماره ترتیب ردیف را می‌گیرد." } }
+    } },
+    "sets.by": { "type": "object", "description": { "en": "The inputs of sets.by.", "fa": "ورودی‌های sets.by." }, "properties": {
+      "field": { "description": { "en": "The field or column that is read.", "fa": "فیلد یا ستونی که خوانده می‌شود." } },
+      "set": { "description": { "en": "The other row set that is read.", "fa": "مجموعه‌ردیف دیگری که خوانده می‌شود." } },
+      "column": { "description": { "en": "The column of that set.", "fa": "ستون آن مجموعه." } }
+    } },
+    "sets.split": { "type": "object", "description": { "en": "The inputs of sets.split.", "fa": "ورودی‌های sets.split." }, "properties": {
+      "field": { "description": { "en": "The field or column that is read.", "fa": "فیلد یا ستونی که خوانده می‌شود." } },
+      "by": { "description": { "en": "What the rows are chosen, split or grouped by.", "fa": "آنچه ردیف‌ها بر پایه آن انتخاب، تکه یا گروه می‌شوند." } },
+      "as": { "description": { "en": "The name a value or a row is known by afterwards.", "fa": "نامی که مقدار یا ردیف پس از آن با آن شناخته می‌شود." } }
+    } },
+    "sets.join": { "type": "object", "description": { "en": "The inputs of sets.join.", "fa": "ورودی‌های sets.join." }, "properties": {
+      "set": { "description": { "en": "The other row set that is read.", "fa": "مجموعه‌ردیف دیگری که خوانده می‌شود." } },
+      "on": { "description": { "en": "The columns of the joined set, each to an expression over this row; an expression alone matches the column id.", "fa": "ستون‌های مجموعه پیوسته، هرکدام به عبارتی روی این ردیف؛ عبارت تنها با ستون id تطبیق می‌شود." } }
+    } },
+    "sets.code": { "type": "object", "description": { "en": "The inputs of sets.code.", "fa": "ورودی‌های sets.code." }, "properties": {
+      "code": { "description": { "en": "The code that is listed.", "fa": "کدی که فهرست می‌شود." } },
+      "list": { "description": { "en": "An expression that gives a list: all its codes are listed.", "fa": "عبارتی که فهرستی می‌دهد: همه کدهای آن فهرست می‌شوند." } },
+      "when": { "description": { "en": "An expression or condition: the part applies only when it holds.", "fa": "عبارت یا شرط: این بخش فقط وقتی برقرار باشد اعمال می‌شود." } }
+    } },
+    "sets.group": { "type": "object", "description": { "en": "The inputs of sets.group.", "fa": "ورودی‌های sets.group." }, "properties": {
+      "by": { "description": { "en": "What the rows are chosen, split or grouped by.", "fa": "آنچه ردیف‌ها بر پایه آن انتخاب، تکه یا گروه می‌شوند." } },
+      "measures": { "description": { "en": "The measures of a group: a column to its function.", "fa": "سنجه‌های یک گروه: ستون به تابع آن." } }
+    } },
+    "sets.measure": { "type": "object", "description": { "en": "The inputs of sets.measure.", "fa": "ورودی‌های sets.measure." }, "properties": {
+      "fn": { "description": { "en": "The function: sum, count, min, max, first, list or join.", "fa": "تابع: sum، count، min، max، first، list یا join." } },
+      "expr": { "description": { "en": "An expression.", "fa": "یک عبارت." } },
+      "when": { "description": { "en": "An expression or condition: the part applies only when it holds.", "fa": "عبارت یا شرط: این بخش فقط وقتی برقرار باشد اعمال می‌شود." } },
+      "separator": { "description": { "en": "The text between the joined values.", "fa": "متن میان مقدارهای به‌هم‌پیوسته." } }
+    } },
+    "merge.case": { "type": "object", "description": { "en": "The inputs of merge.case.", "fa": "ورودی‌های merge.case." }, "properties": {
+      "when": { "description": { "en": "An expression or condition: the part applies only when it holds.", "fa": "عبارت یا شرط: این بخش فقط وقتی برقرار باشد اعمال می‌شود." } },
+      "write": { "description": { "en": "What is written: create, update or none.", "fa": "آنچه نوشته می‌شود: create، update یا none." } },
+      "count": { "description": { "en": "The counter, or counters, that go up by one.", "fa": "شمارنده یا شمارنده‌هایی که یکی زیاد می‌شوند." } },
+      "note": { "description": { "en": "A text added to the notes of the run, an expression.", "fa": "متنی که به یادداشت‌های اجرا افزوده می‌شود، یک عبارت." } },
+      "set": { "description": { "en": "The other row set that is read.", "fa": "مجموعه‌ردیف دیگری که خوانده می‌شود." } },
+      "step": { "description": { "en": "A transition of the flow the row takes as the system.", "fa": "گذاری از گردش‌کار که ردیف به نام سامانه می‌پیماید." } },
+      "children": { "description": { "en": "Rows of other models written with the row.", "fa": "ردیف‌های مدل‌های دیگر که همراه ردیف نوشته می‌شوند." } }
+    } },
+    "merge.child": { "type": "object", "description": { "en": "The inputs of merge.child.", "fa": "ورودی‌های merge.child." }, "properties": {
+      "model": { "description": { "en": "The model the rows are read from or written to.", "fa": "مدلی که ردیف‌ها از آن خوانده یا در آن نوشته می‌شوند." } },
+      "link": { "description": { "en": "The field of the child that points to the row.", "fa": "فیلد فرزند که به ردیف اشاره می‌کند." } },
+      "from": { "description": { "en": "Another row set, or a list of them.", "fa": "یک مجموعه‌ردیف دیگر، یا فهرستی از آن‌ها." } },
+      "match": { "type": "object", "description": { "en": "Which rows belong together: a field or column to a column or an expression.", "fa": "کدام ردیف‌ها به هم مربوط‌اند: فیلد یا ستون به ستون یا عبارت." } },
+      "values": { "description": { "en": "Values written: field to expression.", "fa": "مقدارهایی که نوشته می‌شوند: فیلد به عبارت." } }
+    } },
+    "merge.log": { "type": "object", "description": { "en": "The inputs of merge.log.", "fa": "ورودی‌های merge.log." }, "properties": {
+      "model": { "description": { "en": "The model the rows are read from or written to.", "fa": "مدلی که ردیف‌ها از آن خوانده یا در آن نوشته می‌شوند." } },
+      "key": { "description": { "en": "The field that holds the key of the request, to an expression.", "fa": "فیلدی که کلید درخواست را دارد، به یک عبارت." } },
+      "start": { "description": { "en": "Values written before the run.", "fa": "مقدارهایی که پیش از اجرا نوشته می‌شوند." } },
+      "done": { "description": { "en": "Values written when the run succeeds.", "fa": "مقدارهایی که پس از اجرای موفق نوشته می‌شوند." } },
+      "failed": { "description": { "en": "Values written when the run fails.", "fa": "مقدارهایی که پس از اجرای ناموفق نوشته می‌شوند." } },
+      "replayed": { "description": { "en": "When a repeated request counts as done, an expression over log.", "fa": "چه زمانی درخواست تکراری انجام‌شده به شمار می‌آید، عبارتی روی log." } },
+      "refused": { "description": { "en": "The message of a repeated request that is not done.", "fa": "پیام درخواست تکراری که انجام نشده است." } },
+      "conflict": { "description": { "en": "The message when changes at the same time could not be resolved.", "fa": "پیام وقتی تغییرهای هم‌زمان حل نشدند." } }
     } },
     "posting.leg": { "type": "object", "description": { "en": "The inputs of posting.leg.", "fa": "ورودی‌های posting.leg." }, "properties": {
       "when": { "description": { "en": "An expression or condition: the part applies only when it holds.", "fa": "عبارت یا شرط: این بخش فقط وقتی برقرار باشد اعمال می‌شود." } },
@@ -1059,8 +1146,8 @@
       "where": { "description": { "en": "A condition on the rows: field to value or operator.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر." } },
       "everyRow": { "description": { "en": "Counts every child row, also the ones the reader may not see.", "fa": "همه ردیف‌های فرزند را می‌شمارد، حتی آن‌هایی که خواننده نمی‌بیند." } },
       "on": { "description": { "en": "The field whose value the rows are matched on.", "fa": "فیلدی که ردیف‌ها بر پایه مقدار آن تطبیق می‌شوند." } },
-      "text": { "description": { "en": "A text composed from each child row, for a list.", "fa": "متنی که از هر ردیف فرزند ساخته می‌شود، برای یک فهرست." } },
-      "separator": { "description": { "en": "The text between two items of a list.", "fa": "متن میان دو مورد یک فهرست." } },
+      "text": { "type": "string", "description": { "en": "One text per child row of a list: {field}, {lookup.Property}, {lookup.KeyProperty.Property}; a part in [ ] shows only with a value.", "fa": "یک متن برای هر ردیف فرزند در list: {field}، {lookup.Property}، {lookup.KeyProperty.Property}؛ بخش داخل [ ] فقط با مقدار نشان داده می‌شود." } },
+      "separator": { "type": "string", "description": { "en": "The text between the texts of a list.", "fa": "متن میان متن‌های list." } },
       "expr": { "type": "string", "description": { "en": "On a sum without field: a number expression over the child row.", "fa": "روی جمعِ بدون field: عبارتی عددی روی ردیف فرزند." } },
       "distinct": { "description": { "en": "Counts the different values of field, not the rows.", "fa": "مقدارهای متفاوت field را می‌شمارد، نه ردیف‌ها را." } },
       "tree": { "description": { "en": "The lookup of the rows to their own type: the count includes the rows below each row.", "fa": "فیلد جست‌وجوی ردیف‌ها به نوع خودشان: شمارش، ردیف‌های زیرمجموعه را هم در بر می‌گیرد." } }
@@ -1150,6 +1237,7 @@
       "lookups": { "description": { "en": "Lookups that add columns or values from related rows.", "fa": "جست‌وجوهایی که ستون یا مقدار از ردیف‌های مرتبط می‌افزایند." } },
       "on": { "description": { "en": "The field whose value the rows are matched on.", "fa": "فیلدی که ردیف‌ها بر پایه مقدار آن تطبیق می‌شوند." } },
       "missing": { "description": { "en": "What happens, or what is said, when the row or value is missing.", "fa": "آنچه هنگام نبودن ردیف یا مقدار رخ می‌دهد یا گفته می‌شود." } },
+      "together": { "type": "boolean", "description": { "en": "The messages of all the rules with it that hold are shown at once.", "fa": "پیام‌های همه قاعده‌های دارای این گزینه که برقرارند، یک‌جا نشان داده می‌شود." } },
       "holds": { "type": "object", "description": { "en": "Named role checks the condition reads: a name to a role field and a permission.", "fa": "بررسی‌های نام‌دار نقش که شرط آن‌ها را می‌خواند: نام به فیلد نقش و مجوز." } }
     } },
     "rule.holds": { "type": "object", "description": { "en": "The inputs of rule.holds: whether the role a field names holds a permission.", "fa": "ورودی‌های rule.holds: اینکه نقشی که یک فیلد نام می‌برد مجوزی را دارد یا نه." }, "properties": {
@@ -1158,6 +1246,7 @@
     } },
     "rule.count": { "type": "object", "description": { "en": "The inputs of rule.count.", "fa": "ورودی‌های rule.count." }, "properties": {
       "recordType": { "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
+      "subordinate": { "description": { "en": "A field of this record that holds an employee: 1 when that employee is below the signed-in user in the organization chart, else 0.", "fa": "فیلدی از این رکورد که یک کارمند را نگه می‌دارد: ۱ اگر آن کارمند در چارت سازمانی زیردست کاربر باشد، وگرنه ۰." } },
       "entity": { "description": { "en": "The registered platform entity this part reads or writes.", "fa": "موجودیت ثبت‌شده سکو که این بخش می‌خواند یا می‌نویسد." } },
       "parent": { "description": { "en": "The lookup field to the parent record.", "fa": "فیلد جست‌وجو به رکورد والد." } },
       "match": { "description": { "en": "Field to field (or value): which rows belong together.", "fa": "فیلد به فیلد (یا مقدار): کدام ردیف‌ها به هم مربوط‌اند." } },
@@ -1329,7 +1418,8 @@
       "transitions": { "type": "array", "items": { "$ref": "#/inputs/flow.transition" }, "description": { "en": "The moves between statuses or stages.", "fa": "جابه‌جایی‌ها میان وضعیت‌ها یا مرحله‌ها." } },
       "legacy": { "description": { "en": "What the old definition or old data was: keys and maps kept for carry-over.", "fa": "تعریف یا داده قدیمی: کلیدها و نگاشت‌هایی که برای انتقال نگه داشته شده‌اند." } },
       "timers": { "type": "array", "items": { "$ref": "#/inputs/flow.timer" }, "description": { "en": "The timers of the flow.", "fa": "زمان‌سنج‌های گردش‌کار." } },
-      "rows": { "$ref": "#/inputs/flow.rows", "description": { "en": "A flow whose statuses and transitions are rows of two models.", "fa": "گردش‌کاری که وضعیت‌ها و جابه‌جایی‌هایش ردیف‌های دو مدل‌اند." } }
+      "rows": { "$ref": "#/inputs/flow.rows", "description": { "en": "A flow whose statuses and transitions are rows of two models.", "fa": "گردش‌کاری که وضعیت‌ها و جابه‌جایی‌هایش ردیف‌های دو مدل‌اند." } },
+      "facts": { "type": "object", "description": { "en": "Values the flow reads besides the record's own fields: name to { field, lookup, none }.", "fa": "مقدارهایی که گردش‌کار علاوه بر فیلدهای خود رکورد می‌خواند: نام به { field, lookup, none }." } }
     } },
     "flow.status": { "type": "object", "description": { "en": "The inputs of flow.status.", "fa": "ورودی‌های flow.status." }, "properties": {
       "slug": { "type": "string", "description": { "en": "The slug: the short name of the part inside its owner.", "fa": "نامک: نام کوتاه این بخش در مالک خود." } },
@@ -1341,7 +1431,8 @@
       "responsible": { "$ref": "#/inputs/flow.responsible", "description": { "en": "Who acts in this status: roles, a field or a function.", "fa": "چه کسی در این وضعیت اقدام می‌کند: نقش‌ها، یک فیلد یا یک تابع." } },
       "slaHours": { "description": { "en": "Hours a record may stay in the status.", "fa": "ساعت‌هایی که رکورد می‌تواند در این وضعیت بماند." } },
       "escalationRole": { "type": "string", "description": { "en": "The role told when the stage or status is late.", "fa": "نقشی که هنگام تأخیر مرحله یا وضعیت خبردار می‌شود." } },
-      "vote": { "$ref": "#/inputs/flow.vote", "description": { "en": "A vote in this status: participants, strategy, perRole, eachVote.", "fa": "رأی‌گیری در این وضعیت: participants، strategy، perRole، eachVote." } }
+      "vote": { "$ref": "#/inputs/flow.vote", "description": { "en": "A vote in this status: participants, strategy, perRole, eachVote.", "fa": "رأی‌گیری در این وضعیت: participants، strategy، perRole، eachVote." } },
+      "enter": { "type": "array", "description": { "en": "Effects that run when a record settles in the status; posted.candidate is the one selected candidate.", "fa": "اثرهایی که با قرار گرفتن رکورد در این وضعیت اجرا می‌شوند؛ posted.candidate تنها نامزد انتخاب‌شده است." } }
     } },
     "flow.transition": { "type": "object", "description": { "en": "The inputs of flow.transition.", "fa": "ورودی‌های flow.transition." }, "properties": {
       "slug": { "type": "string", "description": { "en": "The slug: the short name of the part inside its owner.", "fa": "نامک: نام کوتاه این بخش در مالک خود." } },
@@ -1362,6 +1453,8 @@
       "comment": { "type": "string", "description": { "en": "\"required\": the step needs a comment.", "fa": "\"required\": این گام توضیح لازم دارد." } },
       "lifecycle": { "description": { "en": "flow or legacy: for which records the move is offered.", "fa": "flow یا legacy: این جابه‌جایی برای کدام رکوردها عرضه می‌شود." } },
       "inbox": { "description": { "en": "false keeps the step out of My Work.", "fa": "مقدار false این گام را از «کارهای من» بیرون نگه می‌دارد." } },
+      "route": { "type": "object", "description": { "en": "The check of the whole route before the move: { otherwise, states, reason, explain }.", "fa": "بررسی کل مسیر پیش از جابه‌جایی: { otherwise, states, reason, explain }." } },
+      "by": { "type": "string", "description": { "en": "\"gate\": who passes the gate takes the step, not the candidates of the status.", "fa": "\"gate\": کسی که از دروازه می‌گذرد این گام را برمی‌دارد، نه نامزدهای وضعیت." } },
       "authority": { "$ref": "#/inputs/flow.transition.authority", "description": { "en": "Who may take the move, decided by the rows of a rule table.", "fa": "چه کسی اجازه جابه‌جایی دارد، بر پایه ردیف‌های یک جدول قاعده." } }
     } },
     "flow.transition.authority": { "type": "object", "description": { "en": "The inputs of flow.transition.authority: who may take the move, by a rule table.", "fa": "ورودی‌های flow.transition.authority: چه کسی با جدول قاعده اجازه جابه‌جایی دارد." }, "properties": {
@@ -1511,7 +1604,8 @@
       "types": { "description": { "en": "The types this part covers.", "fa": "نوع‌هایی که این بخش پوشش می‌دهد." } },
       "lookups": { "description": { "en": "Lookups that add columns or values from related rows.", "fa": "جست‌وجوهایی که ستون یا مقدار از ردیف‌های مرتبط می‌افزایند." } },
       "first": { "$ref": "#/inputs/flow.effect.first", "description": { "en": "The first: options put first, the first matched row, or the first permission of a pair.", "fa": "نخست: گزینه‌های ابتدای فهرست، نخستین ردیف تطبیق‌یافته، یا مجوز اول یک جفت." } },
-      "post": { "description": { "en": "A posting: the balances changed for the record or line.", "fa": "یک ثبت: مانده‌هایی که برای رکورد یا خط تغییر می‌کنند." } }
+      "post": { "description": { "en": "A posting: the balances changed for the record or line.", "fa": "یک ثبت: مانده‌هایی که برای رکورد یا خط تغییر می‌کنند." } },
+      "key": { "type": "array", "description": { "en": "create-record: the fields that identify the row; an existing one is written instead of a second.", "fa": "create-record: فیلدهایی که ردیف را مشخص می‌کنند؛ ردیف موجود به‌جای ردیف دوم نوشته می‌شود." } }
     } },
     "notify.extended": { "type": "object", "description": { "en": "The inputs of notify.extended.", "fa": "ورودی‌های notify.extended." }, "properties": {
       "to": { "description": { "en": "The end: the status reached, the field written, or who is told.", "fa": "پایان: وضعیتی که به آن می‌رسد، فیلدی که نوشته می‌شود، یا کسی که خبردار می‌شود." } },
@@ -1793,6 +1887,143 @@
       "gate": { "type": "string", "description": { "en": "The named row gate of the model (access.gates) the actor must pass.", "fa": "دروازه ردیفی نام‌دار مدل (access.gates) که کنشگر باید از آن بگذرد." } },
       "deny": { "description": { "en": "Refusals before the delete: when and message.", "fa": "ردهای پیش از حذف: when و message." } }
     } },
+    "source:record-similar": { "type": "object", "description": { "en": "The parameters of the data source provider record-similar.", "fa": "پارامترهای ارائه‌دهنده منبع داده record-similar." }, "properties": {
+      "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
+      "where": { "type": "object", "description": { "en": "The condition a row must meet.", "fa": "شرطی که ردیف باید داشته باشد." } },
+      "field": { "type": "string", "description": { "en": "The field with the name of a row.", "fa": "فیلدی که نام ردیف در آن است." } },
+      "normalized": { "type": "string", "description": { "en": "The field with the compared form of the name (letters and digits, upper case).", "fa": "فیلدی که شکل مقایسه‌ای نام (حرف و رقم، حروف بزرگ) در آن است." } },
+      "text": { "type": "string", "description": { "en": "The request parameter with the typed name.", "fa": "پارامتر درخواست که نام تایپ‌شده را می‌آورد." } },
+      "min": { "type": "integer", "description": { "en": "The least number of characters before names are compared.", "fa": "کمترین تعداد نویسه پیش از مقایسه نام‌ها." } },
+      "max": { "type": "integer", "description": { "en": "The most similar names returned.", "fa": "بیشترین تعداد نام‌های مشابه." } }
+    } },
+    "source:record-text-match": { "type": "object", "description": { "en": "The parameters of the data source provider record-text-match.", "fa": "پارامترهای ارائه‌دهنده منبع داده record-text-match." }, "properties": {
+      "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
+      "where": { "type": "object", "description": { "en": "The condition a row must meet.", "fa": "شرطی که ردیف باید داشته باشد." } },
+      "code": { "type": "string", "description": { "en": "The field with the code of a row.", "fa": "فیلدی که کد ردیف در آن است." } },
+      "name": { "type": "string", "description": { "en": "The field with the name of a row.", "fa": "فیلدی که نام ردیف در آن است." } },
+      "text": { "type": "string", "description": { "en": "The request parameter with the typed text.", "fa": "پارامتر درخواست که متن تایپ‌شده را می‌آورد." } },
+      "codePattern": { "type": "string", "description": { "en": "The pattern of a code inside the typed text.", "fa": "الگوی کد در متن تایپ‌شده." } },
+      "label": { "type": "string", "description": { "en": "The label template of a returned row.", "fa": "قالب برچسب ردیف خروجی." } },
+      "max": { "type": "integer", "description": { "en": "The most rows returned.", "fa": "بیشترین تعداد ردیف خروجی." } }
+    } },
+    "source:record-code-match": { "type": "object", "description": { "en": "The parameters of the data source provider record-code-match.", "fa": "پارامترهای ارائه‌دهنده منبع داده record-code-match." }, "properties": {
+      "probes": { "type": "object", "description": { "en": "Each typed code by name: the request parameter that carries it.", "fa": "هر کد تایپ‌شده با نامش: پارامتری که آن را می‌آورد." } },
+      "mode": { "type": "string", "description": { "en": "is: the whole code; has: a part of it.", "fa": "is: کل کد؛ has: بخشی از آن." } },
+      "min": { "type": "integer", "description": { "en": "The least number of characters of a compared code.", "fa": "کمترین تعداد نویسه کد برای مقایسه." } },
+      "max": { "type": "integer", "description": { "en": "The most rows returned.", "fa": "بیشترین تعداد ردیف خروجی." } },
+      "ignore": { "type": "array", "description": { "en": "Compared forms that are never a match.", "fa": "شکل‌هایی که هرگز تطابق به شمار نمی‌آیند." } },
+      "anyOf": { "type": "array", "description": { "en": "Permissions; the reader holds at least one of them.", "fa": "دسترسی‌ها؛ خواننده دست‌کم یکی از آن‌ها را دارد." } },
+      "except": { "type": "string", "description": { "en": "The request parameter with the id of a row to leave out.", "fa": "پارامتری که شناسه ردیف کنارگذاشته را می‌آورد." } },
+      "holder": { "type": "object", "description": { "en": "Whose code it is: a typed name or a row of a model.", "fa": "صاحب کد: نام تایپ‌شده یا ردیفی از یک مدل." } },
+      "sources": { "type": "array", "description": { "en": "The models that are searched.", "fa": "مدل‌هایی که جست‌وجو می‌شوند." } }
+    } },
+    "source:record-code-match.holder": { "type": "object", "description": { "en": "The parameters of the data source provider record-code-match.holder.", "fa": "پارامترهای ارائه‌دهنده منبع داده record-code-match.holder." }, "properties": {
+      "text": { "type": "string", "description": { "en": "The request parameter with the typed name.", "fa": "پارامتر درخواست که نام تایپ‌شده را می‌آورد." } },
+      "id": { "type": "string", "description": { "en": "The request parameter with the row id.", "fa": "پارامتر درخواست که شناسه ردیف را می‌آورد." } },
+      "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
+      "field": { "type": "string", "description": { "en": "The name field of that model.", "fa": "فیلد نام آن مدل." } }
+    } },
+    "source:record-code-match.source": { "type": "object", "description": { "en": "The parameters of the data source provider record-code-match.source.", "fa": "پارامترهای ارائه‌دهنده منبع داده record-code-match.source." }, "properties": {
+      "name": { "type": "string", "description": { "en": "The word the rows carry in the column source.", "fa": "واژه‌ای که ردیف‌ها در ستون source دارند." } },
+      "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
+      "where": { "type": "object", "description": { "en": "The condition a row must meet.", "fa": "شرطی که ردیف باید داشته باشد." } },
+      "allRows": { "type": "boolean", "description": { "en": "Reads past the row rules of the model.", "fa": "خواندن بدون قاعده‌های ردیف مدل." } },
+      "except": { "type": "boolean", "description": { "en": "Leaves the row named by except out.", "fa": "ردیف نام‌برده در except را کنار می‌گذارد." } },
+      "code": { "type": "string", "description": { "en": "The field with the row's own code.", "fa": "فیلد کد خود ردیف." } },
+      "codes": { "type": "object", "description": { "en": "The code fields that are compared, by the name of the hit.", "fa": "فیلدهای کد مقایسه‌شونده، با نام تطابق." } },
+      "compare": { "type": "object", "description": { "en": "Which codes each probe is compared with.", "fa": "هر کد تایپ‌شده با کدام کدها مقایسه می‌شود." } },
+      "texts": { "type": "object", "description": { "en": "Text fields a code is also looked for in.", "fa": "فیلدهای متنی که کد در آن‌ها هم جست‌وجو می‌شود." } },
+      "lookups": { "type": "array", "description": { "en": "Rows of other models read with each row.", "fa": "ردیف‌های مدل‌های دیگر که همراه هر ردیف خوانده می‌شوند." } },
+      "holder": { "type": "array", "description": { "en": "The field with the holder of the code; the first that has a value.", "fa": "فیلد صاحب کد؛ نخستین موردی که مقدار دارد." } },
+      "columns": { "type": "object", "description": { "en": "The columns returned: column name to a field or lookup.", "fa": "ستون‌های خروجی: نام ستون به فیلد یا ارجاع." } },
+      "order": { "type": "string", "description": { "en": "The field the rows are read by.", "fa": "فیلدی که ردیف‌ها با آن مرتب خوانده می‌شوند." } },
+      "descending": { "type": "boolean", "description": { "en": "Reads from the last to the first.", "fa": "خواندن از آخر به اول." } }
+    } },
+    "action:record.import": { "type": "object", "description": { "en": "The parameters of the action handler record.import.", "fa": "پارامترهای هندلر کنش record.import." }, "properties": {
+      "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
+      "gate": { "type": "string", "description": { "en": "The row gate of the model the import must pass.", "fa": "دروازه‌ی ردیف مدل که ایمپورت باید از آن بگذرد." } },
+      "file": { "type": "string", "description": { "en": "The form field with the posted sheet.", "fa": "فیلد فرم که فایل در آن فرستاده می‌شود." } },
+      "maxFileMb": { "type": "integer", "description": { "en": "The largest file in MB.", "fa": "بزرگ‌ترین حجم فایل به مگابایت." } },
+      "maxRows": { "type": "integer", "description": { "en": "The most rows of the sheet.", "fa": "بیشترین تعداد ردیف فایل." } },
+      "columns": { "type": "array", "description": { "en": "The field of each column, in the order of the sheet.", "fa": "فیلد هر ستون، به ترتیب ستون‌های فایل." } },
+      "required": { "type": "array", "description": { "en": "Columns without which a row is skipped.", "fa": "ستون‌هایی که ردیف بدون آن‌ها رد می‌شود." } },
+      "key": { "type": "string", "description": { "en": "The column that identifies a row.", "fa": "ستونی که ردیف را مشخص می‌کند." } },
+      "skipRows": { "type": "integer", "description": { "en": "The heading rows left out.", "fa": "تعداد ردیف‌های عنوان که خوانده نمی‌شوند." } },
+      "header": { "type": "array", "description": { "en": "Words that mark the first row as a heading.", "fa": "واژه‌هایی که ردیف نخست را عنوان می‌کنند." } },
+      "values": { "type": "object", "description": { "en": "Worked out values: field to an expression over row.", "fa": "مقدارهای محاسبه‌شده: فیلد به عبارتی روی row." } },
+      "existing": { "type": "string", "description": { "en": "update brings a held row up to date, keep leaves it.", "fa": "update ردیف موجود را به‌روز می‌کند، keep آن را نگه می‌دارد." } },
+      "restore": { "type": "object", "description": { "en": "Fixed values a held row is brought back to.", "fa": "مقدارهای ثابتی که ردیف موجود به آن‌ها برمی‌گردد." } },
+      "settle": { "type": "object", "description": { "en": "Fixed values written together with another change.", "fa": "مقدارهای ثابتی که همراه تغییر دیگر نوشته می‌شوند." } }
+    } },
+    "source:actor-findings": { "type": "object", "description": { "en": "The parameters of the data source provider actor-findings.", "fa": "پارامترهای ارائه‌دهنده منبع داده actor-findings." }, "properties": {} },
+    "source:actor-resolution": { "type": "object", "description": { "en": "The parameters of the data source provider actor-resolution.", "fa": "پارامترهای ارائه‌دهنده منبع داده actor-resolution." }, "properties": {
+      "key": { "type": "string", "description": { "en": "The request parameter with the responsibility.", "fa": "پارامتر درخواست که مسئولیت را می‌آورد." } },
+      "requester": { "type": "string", "description": { "en": "The request parameter with the employee who asks.", "fa": "پارامتر درخواست که کارمند درخواست‌کننده را می‌آورد." } },
+      "context": { "type": "object", "description": { "en": "The facts of the resolver: each to the request parameter with its value.", "fa": "واقعیت‌های حل‌کننده: هرکدام به پارامتری که مقدارش را می‌آورد." } }
+    } },
+    "source:flow-statuses": { "type": "object", "description": { "en": "The parameters of the data provider flow-statuses: the statuses of a model flow.", "fa": "پارامترهای فراهم‌کننده داده flow-statuses: وضعیت‌های جریان یک مدل." }, "properties": {
+      "recordType": { "type": "string", "description": { "en": "The model whose flow is listed (module.model).", "fa": "مدلی که جریان آن فهرست می‌شود (module.model)." } },
+      "responsible": { "type": "boolean", "description": { "en": "Only the statuses that a responsibility owns.", "fa": "فقط وضعیت‌هایی که مالکی به‌عنوان مسئولیت دارند." } }
+    } },
+    "flow.fact": { "type": "object", "description": { "en": "One value a flow reads besides the record's own fields.", "fa": "یک مقدار که گردش‌کار علاوه بر فیلدهای خود رکورد می‌خواند." }, "properties": {
+      "field": { "type": "string", "description": { "en": "The field that holds the value.", "fa": "فیلدی که مقدار را دارد." } },
+      "lookup": { "type": "string", "description": { "en": "The lookup field whose row holds the field; none: the record itself.", "fa": "فیلد ارجاعی که ردیف آن فیلد را دارد؛ بدون آن: خود رکورد." } },
+      "none": { "description": { "en": "The value when there is nothing to read.", "fa": "مقدار وقتی چیزی برای خواندن نیست." } }
+    } },
+    "flow.route": { "type": "object", "description": { "en": "The check of a flow's whole route before a move.", "fa": "بررسی کل مسیر گردش‌کار پیش از یک جابه‌جایی." }, "properties": {
+      "otherwise": { "type": "string", "description": { "en": "The transition taken instead when only the named states stand in the way.", "fa": "گذاری که وقتی فقط حالت‌های نام‌برده مانع‌اند به‌جای آن انجام می‌شود." } },
+      "states": { "type": "array", "description": { "en": "The resolver's states that lead to otherwise.", "fa": "حالت‌های یافتن مسئول که به otherwise می‌رسند." } },
+      "reason": { "type": "string", "description": { "en": "The field the reason is written into.", "fa": "فیلدی که دلیل در آن نوشته می‌شود." } },
+      "explain": { "type": "string", "description": { "en": "The permission of who sees the resolver's state in a refusal.", "fa": "مجوز کسی که حالت یافتن مسئول را در پیام رد می‌بیند." } }
+    } },
+    "pipeline.union": { "type": "object", "description": { "en": "The inputs of pipeline.union.", "fa": "ورودی‌های pipeline.union." }, "properties": {
+      "source": { "type": "string", "description": { "en": "The key of a grid data source.", "fa": "کلید یک منبع داده‌ی جدولی." } },
+      "args": { "type": "object", "description": { "en": "Filters handed to the source: its name to param:name, param:name? or literal:text.", "fa": "فیلترهایی که به منبع داده می‌شود: نام آن به param:name، param:name? یا literal:text." } },
+      "columns": { "type": "object", "description": { "en": "The columns of the added rows: new name to the column of the source.", "fa": "ستون‌های ردیف‌های افزوده: نام تازه به ستون منبع." } }
+    } },
+    "source:file.dataset": { "type": "object", "description": { "en": "A dataset of a file (pdf, workbook) read from a grid data source.", "fa": "داده‌ی یک فایل (pdf یا workbook) که از یک منبع داده‌ی جدولی خوانده می‌شود." }, "properties": {
+      "source": { "type": "string", "description": { "en": "The key of a grid data source.", "fa": "کلید یک منبع داده‌ی جدولی." } },
+      "args": { "type": "object", "description": { "en": "Filters handed to the source: its name to param:name, param:name? or literal:text.", "fa": "فیلترهایی که به منبع داده می‌شود: نام آن به param:name، param:name? یا literal:text." } },
+      "required": { "type": "boolean", "description": { "en": "No row means no file.", "fa": "بدون ردیف، فایلی داده نمی‌شود." } }
+    } },
+    "source:workbook": { "type": "object", "description": { "en": "The parameters of the data provider workbook.", "fa": "پارامترهای فراهم‌کننده داده workbook." }, "properties": {
+      "datasets": { "type": "object", "description": { "en": "Named data read for the file.", "fa": "داده‌های نام‌داری که برای فایل خوانده می‌شوند." } },
+      "fileName": { "type": "string", "description": { "en": "The name of the file without extension; may hold {{dataset.field}}.", "fa": "نام فایل بدون پسوند؛ می‌تواند {{dataset.field}} داشته باشد." } },
+      "sheets": { "type": "array", "description": { "en": "The sheets of the workbook.", "fa": "برگه‌های فایل اکسل." } },
+      "sheetParam": { "type": "string", "description": { "en": "The request parameter that asks for one sheet by its key.", "fa": "پارامتر درخواستی که یک برگه را با کلیدش می‌خواهد." } },
+      "template": { "type": "string", "description": { "en": "A shipped workbook that is filled in.", "fa": "فایل اکسل همراه محصول که پر می‌شود." } },
+      "clear": { "type": "array", "description": { "en": "Ranges of the template emptied first.", "fa": "بازه‌هایی از قالب که اول خالی می‌شوند." } },
+      "cells": { "type": "object", "description": { "en": "The cells written: cell to a text with {{dataset.field}}.", "fa": "خانه‌هایی که نوشته می‌شوند: خانه به متنی با {{dataset.field}}." } }
+    } },
+    "source:workbook.sheet": { "type": "object", "description": { "en": "A sheet of a workbook.", "fa": "یک برگه از فایل اکسل." }, "properties": {
+      "key": { "type": "string", "description": { "en": "The name a request asks the sheet by.", "fa": "نامی که درخواست برگه را با آن می‌خواهد." } },
+      "name": { "description": { "en": "The name of the sheet in both languages.", "fa": "نام برگه به هر دو زبان." } },
+      "dataset": { "type": "string", "description": { "en": "The dataset whose rows fill the sheet.", "fa": "داده‌ای که ردیف‌هایش برگه را پر می‌کند." } },
+      "columns": { "type": "array", "description": { "en": "The columns of the sheet.", "fa": "ستون‌های برگه." } }
+    } },
+    "source:workbook.column": { "type": "object", "description": { "en": "A column of a sheet.", "fa": "یک ستون از برگه." }, "properties": {
+      "field": { "type": "string", "description": { "en": "The column of the rows.", "fa": "ستون ردیف‌ها." } },
+      "header": { "description": { "en": "The heading in both languages.", "fa": "سرستون به هر دو زبان." } }
+    } },
+    "orderBy": { "type": "object", "description": { "en": "An entry of the order by an expression.", "fa": "یک مدخل ترتیب با عبارت." }, "properties": {
+      "expression": { "type": "string", "description": { "en": "The expression over row that has a database form.", "fa": "عبارت روی row که شکل پایگاه‌داده دارد." } },
+      "desc": { "type": "boolean", "description": { "en": "Descending order.", "fa": "ترتیب نزولی." } }
+    } },
+    "source:calendar": { "type": "object", "description": { "en": "The parameters of the data provider calendar.", "fa": "پارامترهای فراهم‌کننده داده calendar." }, "properties": {
+      "unit": { "type": "string", "description": { "en": "What a row is: period or month.", "fa": "هر ردیف چیست: period یا month." } },
+      "preset": { "type": "string", "description": { "en": "The period when the request names none.", "fa": "بازه، وقتی درخواست بازه‌ای نام نبرد." } },
+      "openMonths": { "type": "integer", "description": { "en": "How many months a period without a start shows.", "fa": "بازه‌ی بدون آغاز چند ماه را نشان می‌دهد." } }
+    } },
+    "pipeline.unpivot": { "type": "object", "description": { "en": "The inputs of pipeline.unpivot.", "fa": "ورودی‌های pipeline.unpivot." }, "properties": {
+      "columns": { "type": "array", "description": { "en": "The columns that become rows.", "fa": "ستون‌هایی که ردیف می‌شوند." } },
+      "name": { "type": "string", "description": { "en": "The column that holds the name (key).", "fa": "ستون نام (key)." } },
+      "value": { "type": "string", "description": { "en": "The column that holds the value (value).", "fa": "ستون مقدار (value)." } },
+      "skipEmpty": { "type": "boolean", "description": { "en": "Leaves out the empty ones.", "fa": "خالی‌ها را کنار می‌گذارد." } }
+    } },
+    "pipeline.texts": { "type": "object", "description": { "en": "The inputs of a column of pipeline.texts.", "fa": "ورودی‌های یک ستون pipeline.texts." }, "properties": {
+      "of": { "type": "string", "description": { "en": "The column whose value is named.", "fa": "ستونی که مقدارش نام داده می‌شود." } },
+      "texts": { "type": "object", "description": { "en": "A value to its text in fa and en.", "fa": "مقدار به متن آن به فارسی و انگلیسی." } }
+    } },
     "action:record.measure": { "type": "object", "description": { "en": "The parameters of the action handler record.measure.", "fa": "پارامترهای هندلر کنش record.measure." }, "properties": {
       "measures": { "type": "array", "description": { "en": "The aggregates computed.", "fa": "تجمیع‌هایی که حساب می‌شوند." } }
     } },
@@ -1801,7 +2032,21 @@
       "into": { "type": "array", "description": { "en": "The text fields the number is written into.", "fa": "فیلدهای متنی که شماره در آن‌ها نوشته می‌شود." } },
       "pattern": { "type": "string", "description": { "en": "The pattern: of an address, or of a number.", "fa": "الگو: الگوی نشانی یا شماره." } },
       "gate": { "type": "string", "description": { "en": "The named row gate of the model (access.gates) the actor must pass.", "fa": "دروازه ردیفی نام‌دار مدل (access.gates) که کنشگر باید از آن بگذرد." } },
-      "require": { "type": "object", "description": { "en": "Values that must be present, each with its message.", "fa": "مقدارهایی که باید باشند، هرکدام با پیام خود." } }
+      "require": { "type": "object", "description": { "en": "Values that must be present, each with its message.", "fa": "مقدارهایی که باید باشند، هرکدام با پیام خود." } },
+      "scheme": { "type": "string", "description": { "en": "The document type of an administrator's numbering scheme: while one is active it makes the number, otherwise the pattern does.", "fa": "نوع سندِ طرح شماره‌گذاری مدیر: تا وقتی طرحی فعال است شماره را آن می‌سازد، وگرنه الگو." } }
+    } },
+    "action:record.merge": { "type": "object", "description": { "en": "The parameters of the action handler record.merge.", "fa": "پارامترهای هندلر کنش record.merge." }, "properties": {
+      "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
+      "sets": { "type": "object", "description": { "en": "The row sets, each worked out after the ones it reads: a name to its source and steps.", "fa": "مجموعه‌ردیف‌ها، هر کدام پس از آن‌هایی که می‌خواند حساب می‌شود: نام به منبع و گام‌هایش." } },
+      "rows": { "type": "string", "description": { "en": "The row set that is used: its name in sets.", "fa": "مجموعه‌ردیفی که به کار می‌رود: نام آن در sets." } },
+      "lock": { "type": "string", "description": { "en": "The name of the lock the whole change runs under, an expression.", "fa": "نام قفلی که همه تغییر زیر آن اجرا می‌شود، یک عبارت." } },
+      "refuse": { "type": "array", "description": { "en": "Conditions that refuse, each with its message.", "fa": "شرط‌هایی که رد می‌کنند، هرکدام با پیام خود." } },
+      "match": { "type": "object", "description": { "en": "Which rows belong together: a field or column to a column or an expression.", "fa": "کدام ردیف‌ها به هم مربوط‌اند: فیلد یا ستون به ستون یا عبارت." } },
+      "current": { "type": "object", "description": { "en": "Which stored rows take part: a condition on the model.", "fa": "کدام ردیف‌های ذخیره‌شده شرکت دارند: شرطی روی مدل." } },
+      "cases": { "type": "array", "description": { "en": "What is done with a row: the first case that holds.", "fa": "کاری که با هر ردیف می‌شود: نخستین حالت برقرار." } },
+      "missing": { "type": "array", "description": { "en": "What is done with a stored row that no row names.", "fa": "کاری که با ردیف ذخیره‌شده‌ای می‌شود که هیچ ردیفی نامش را نمی‌برد." } },
+      "log": { "type": "object", "description": { "en": "The row that records the run and answers a repeated request.", "fa": "ردیفی که اجرا را ثبت می‌کند و به درخواست تکراری پاسخ می‌دهد." } },
+      "returns": { "type": "object", "description": { "en": "Values for the steps after it: a name to an expression.", "fa": "مقدارهایی برای گام‌های بعد: نام به عبارت." } }
     } },
     "action:record.post": { "type": "object", "description": { "en": "The parameters of the action handler record.post.", "fa": "پارامترهای هندلر کنش record.post." }, "properties": {
       "refuse": { "type": "array", "description": { "en": "Conditions that refuse, each with its message.", "fa": "شرط‌هایی که رد می‌کنند، هرکدام با پیام خود." } },
@@ -2041,7 +2286,8 @@
       "searchWords": { "type": "boolean", "description": { "en": "Every word of the search text must be found, separators ignored.", "fa": "هر واژه متن جست‌وجو باید پیدا شود و جداکننده‌ها نادیده گرفته می‌شوند." } },
       "sourceCounts": {"type": "array", "description": {"en": "Columns that count the rows of another grid data source that name the row.", "fa": "ستون‌هایی که ردیف‌های منبع داده دیگری را که به این ردیف اشاره می‌کنند می‌شمارند."}},
       "gate": {"type": "string", "description": {"en": "A row gate of the model: only the rows it lets the reader through are read.", "fa": "یک دروازه ردیفی مدل: فقط ردیف‌هایی خوانده می‌شوند که خواننده از آن می‌گذرد."}},
-      "nearest": {"type": "array", "description": {"en": "Columns with the id of the record whose number is nearest to a text of the row.", "fa": "ستون‌هایی با شناسه رکوردی که شماره‌اش نزدیک‌ترین شماره به متنی از ردیف است."}}
+      "nearest": {"type": "array", "description": {"en": "Columns with the id of the record whose number is nearest to a text of the row.", "fa": "ستون‌هایی با شناسه رکوردی که شماره‌اش نزدیک‌ترین شماره به متنی از ردیف است."}},
+      "orderBy": { "type": "array", "description": { "en": "The default order by expressions over the row, before sort.", "fa": "ترتیب پیش‌فرض با عبارت‌هایی روی ردیف، پیش از sort." } }
     } },
     "source:record-aggregate": { "type": "object", "description": { "en": "The parameters of the data provider record-aggregate.", "fa": "پارامترهای فراهم‌کننده داده record-aggregate." }, "properties": {
       "maxRows": { "type": "number", "description": { "en": "The largest number of rows that are read.", "fa": "بیشترین تعداد ردیفی که خوانده می‌شود." } },
@@ -2077,26 +2323,14 @@
       "where": { "type": "object", "description": { "en": "A condition on the rows: field to value or operator.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر." } },
       "first": { "type": "array", "description": { "en": "The first: options put first, the first matched row, or the first permission of a pair.", "fa": "نخست: گزینه‌های ابتدای فهرست، نخستین ردیف تطبیق‌یافته، یا مجوز اول یک جفت." } },
       "path": { "description": { "en": "Labels each option of a tree model with its path, root first: true, or { separator }.", "fa": "هر گزینه مدل درختی را با مسیر آن از ریشه نشان می‌دهد: true یا { separator }." } },
-      "maxRows": { "type": "integer", "description": { "en": "The most options given (2000 when left out, at most 20000).", "fa": "بیشترین تعداد گزینه‌ها (اگر نوشته نشود ۲۰۰۰، حداکثر ۲۰۰۰۰)." } }
+      "maxRows": { "type": "integer", "description": { "en": "The most options given (2000 when left out, at most 20000).", "fa": "بیشترین تعداد گزینه‌ها (اگر نوشته نشود ۲۰۰۰، حداکثر ۲۰۰۰۰)." } },
+      "limit": { "type": "integer", "description": { "en": "The most rows offered (1 to 2000, the default).", "fa": "بیشترین تعداد ردیف پیشنهادی (۱ تا ۲۰۰۰، پیش‌فرض)." } }
     } },
-    "source:record-similar": { "type": "object", "description": { "en": "The parameters of the data provider record-similar.", "fa": "پارامترهای فراهم‌کننده داده record-similar." }, "properties": {
+    "source:record-sets": { "type": "object", "description": { "en": "The parameters of the data provider record-sets.", "fa": "پارامترهای فراهم‌کننده داده record-sets." }, "properties": {
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
-      "where": { "type": "object", "description": { "en": "A condition on the rows: field to value or operator.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر." } },
-      "field": { "type": "string", "description": { "en": "The field that holds the name to compare.", "fa": "فیلدی که نام مورد مقایسه را دارد." } },
-      "normalized": { "type": "string", "description": { "en": "The field that stores the name as letters and digits only.", "fa": "فیلدی که نام را فقط با حرف و رقم نگه می‌دارد." } },
-      "text": { "type": "string", "description": { "en": "The request parameter that carries the typed text.", "fa": "پارامتر درخواستی که متن تایپ‌شده را می‌آورد." } },
-      "min": { "type": "number", "description": { "en": "The shortest typed text that reads rows.", "fa": "کوتاه‌ترین متن تایپ‌شده‌ای که ردیف می‌خواند." } },
-      "max": { "type": "number", "description": { "en": "The most similar rows given.", "fa": "بیشترین تعداد ردیف مشابهی که داده می‌شود." } }
-    } },
-    "source:record-text-match": { "type": "object", "description": { "en": "The parameters of the data provider record-text-match.", "fa": "پارامترهای فراهم‌کننده داده record-text-match." }, "properties": {
-      "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
-      "where": { "type": "object", "description": { "en": "A condition on the rows: field to value or operator.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر." } },
-      "code": { "type": "string", "description": { "en": "The field that holds the code of a row.", "fa": "فیلدی که کد ردیف را دارد." } },
-      "name": { "type": "string", "description": { "en": "The field that holds the standard name of a row.", "fa": "فیلدی که نام استاندارد ردیف را دارد." } },
-      "text": { "type": "string", "description": { "en": "The request parameter that carries the typed text.", "fa": "پارامتر درخواستی که متن تایپ‌شده را می‌آورد." } },
-      "codePattern": { "type": "string", "description": { "en": "The pattern of a code that is read anywhere in the text.", "fa": "الگوی کدی که در هر جای متن خوانده می‌شود." } },
-      "label": { "type": "string", "description": { "en": "The template of the label over code and name.", "fa": "الگوی برچسب بر پایه کد و نام." } },
-      "max": { "type": "number", "description": { "en": "The most rows given to choose from.", "fa": "بیشترین تعداد ردیفی که برای انتخاب داده می‌شود." } }
+      "sets": { "type": "object", "description": { "en": "The row sets, each worked out after the ones it reads: a name to its source and steps.", "fa": "مجموعه‌ردیف‌ها، هر کدام پس از آن‌هایی که می‌خواند حساب می‌شود: نام به منبع و گام‌هایش." } },
+      "rows": { "type": "string", "description": { "en": "The row set that is used: its name in sets.", "fa": "مجموعه‌ردیفی که به کار می‌رود: نام آن در sets." } },
+      "columns": { "type": "array", "description": { "en": "The columns that are sent.", "fa": "ستون‌هایی که فرستاده می‌شوند." } }
     } },
     "source:record-workflow": { "type": "object", "description": { "en": "The parameters of the data provider record-workflow.", "fa": "پارامترهای فراهم‌کننده داده record-workflow." }, "properties": {
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
@@ -2107,7 +2341,7 @@
       "source": { "type": "string", "description": { "en": "The key of the grid data source whose rows are read.", "fa": "کلید منبع داده‌ای که ردیف‌هایش خوانده می‌شود." } },
       "args": { "type": "object", "description": { "en": "Filters handed to the source: its name to param:name, param:name? or literal:text.", "fa": "فیلترهایی که به منبع داده می‌شود: نام آن به param:name، param:name? یا literal:text." } },
       "pass": { "type": "array", "description": { "en": "Request parameters handed on to the source as they came.", "fa": "پارامترهای درخواست که همان‌گونه به منبع داده می‌شوند." } },
-      "stages": { "type": "array", "description": { "en": "The stages in order: split, where, compute, join, group, window, sort, limit, select.", "fa": "مرحله‌ها به ترتیب: split، where، compute، join، group، window، sort، limit، select." } },
+      "stages": { "type": "array", "description": { "en": "The stages in order: split, where, compute, join, union, group, window, sort, limit, select.", "fa": "مرحله‌ها به ترتیب: split، where، compute، join، union، group، window، sort، limit، select." } },
       "maxRows": { "type": "integer", "description": { "en": "The most rows read of one source; more is refused.", "fa": "بیشترین ردیفی که از یک منبع خوانده می‌شود؛ بیشتر از آن رد می‌شود." } }
     } },
     "source:slug-available": { "type": "object", "description": { "en": "The parameters of the data provider slug-available.", "fa": "پارامترهای فراهم‌کننده داده slug-available." } },
@@ -2115,8 +2349,10 @@
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } }
     } },
     "source:user-options": { "type": "object", "description": { "en": "The parameters of the data provider user-options.", "fa": "پارامترهای فراهم‌کننده داده user-options." }, "properties": {
+      "readers": { "type": "array", "description": { "en": "Role names: a user without one of them gets no options.", "fa": "نام نقش‌ها: کاربری که هیچ‌کدام را ندارد گزینه‌ای نمی‌گیرد." } },
       "activeOnly": { "type": "boolean", "description": { "en": "Only active rows.", "fa": "فقط ردیف‌های فعال." } },
       "value": { "type": "string", "description": { "en": "What an option stores: userName (the default) or id.", "fa": "آنچه هر گزینه ذخیره می‌کند: userName (پیش‌فرض) یا id." } },
+      "firstWithPermission": { "type": "string", "description": { "en": "A permission name (Module.Action): the users whose role holds it come first, also without an active employee.", "fa": "نام یک مجوز (Module.Action): کاربرانی که نقششان آن را دارد اول می‌آیند، حتی بدون کارمند فعال." } },
       "exceptSelf": { "type": "boolean", "description": { "en": "Leaves the signed-in user out.", "fa": "کاربر واردشده را کنار می‌گذارد." } },
       "withEmployee": { "type": "boolean", "description": { "en": "Only users with an active employee.", "fa": "فقط کاربرانی که کارمندِ فعال دارند." } }
     } },

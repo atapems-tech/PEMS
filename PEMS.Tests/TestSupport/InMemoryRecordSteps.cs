@@ -177,7 +177,7 @@ public sealed class InMemoryRecordSteps(IServiceScopeFactory scopes, string hand
         if (step.Guards.Count > 0 && RecordRules.Broken(step.Guards, RecordRules.Shown(row), new Dictionary<string, IReadOnlyDictionary<string, object?>>(),
             new Dictionary<RecordRule, IReadOnlyDictionary<string, object?>>(), DateTime.Now) is { } guard) return ActionOutcome.Refused(RecordRules.MessageOf(guard));
         var comment = invocation.Values.GetValueOrDefault("comment") is { } said && !string.IsNullOrWhiteSpace(said) ? said.Trim() : null;
-        if (step.CommentRequired && comment is null) return ActionOutcome.Refused("comment", FlowStepOverride.CommentNeeded);
+        if (step.CommentRequired && comment is null) return ActionOutcome.Refused("comment", ModelFlowRouting.CommentNeeded);
         var overridden = step.Overridden(row, user);
         var root = new Dictionary<string, object?>(StringComparer.Ordinal)
         {

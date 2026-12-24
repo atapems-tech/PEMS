@@ -44,44 +44,6 @@ public class CartableRulesTests
         Assert.True(LetterRoutingRuleEvaluator.Matches(new LetterRoutingCondition(null, null, null, null, 2, null, null), Facts));
     }
 
-    // ------------------------------------------------------------------ settings
-    [Fact]
-    public void Settings_SanitizeReplacesInvalidValues()
-    {
-        var s = LetterUserSettingsRules.Sanitize(new LetterUserSettingsRules.Settings
-        {
-            View = "weird", Density = "huge", HiddenColumns = new() { "priority", "subject", "priority", "evil" }, FrozenColumns = 99, PageSize = 7
-        });
-        Assert.Equal("flat", s.View);
-        Assert.Equal("normal", s.Density);
-        Assert.Equal(new[] { "priority" }, s.HiddenColumns);   // subject قابل پنهان‌شدن نیست
-        Assert.Equal(3, s.FrozenColumns);
-        Assert.Equal(50, s.PageSize);
-    }
-
-    [Theory]
-    [InlineData(null)]
-    [InlineData("")]
-    [InlineData("{not json")]
-    [InlineData("[]")]
-    public void Settings_CorruptJsonFallsBackToDefaults(string? json)
-    {
-        var s = LetterUserSettingsRules.Parse(json);
-        Assert.Equal("flat", s.View);
-        Assert.Equal(50, s.PageSize);
-    }
-
-    [Fact]
-    public void Settings_RoundTrip()
-    {
-        var json = LetterUserSettingsRules.Serialize(new LetterUserSettingsRules.Settings { View = "thread", Density = "dense", FrozenColumns = 2, PageSize = 100 });
-        var s = LetterUserSettingsRules.Parse(json);
-        Assert.Equal("thread", s.View);
-        Assert.Equal("dense", s.Density);
-        Assert.Equal(2, s.FrozenColumns);
-        Assert.Equal(100, s.PageSize);
-    }
-
     // ------------------------------------------------------------------ workflow history
     private static List<LetterTimelineEventDto> Events() => new()
     {

@@ -755,7 +755,7 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
             var canonical = Canonicalize(item.PayloadJson, out var perr);
             if (perr != null) { problems.Add($"{at}: {perr.Message}"); continue; }
             var invalid = Check(item.Kind, canonical!);
-            if (invalid.Count > 0) { problems.Add($"{at}: {invalid[0].Pointer} {invalid[0].Message}"); continue; }
+            if (invalid.Count > 0) { problems.Add($"{at}: {string.Join(" | ", invalid.Take(20).Select(x => $"{x.Pointer} {x.Message}"))}"); continue; }
             var hash = Hash(canonical!);
             var now = DateTime.UtcNow;
 

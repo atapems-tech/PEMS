@@ -22,11 +22,12 @@ namespace PEMS.Web.Definitions;
 public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : IGridDataProvider, IAccessGate<GridDataRequest>, IReadsUnderPermission
 {
     public const string ProviderKey = "rows-pipeline";
-    public const int MaxStages = 20, MaxColumns = 40, DefaultRows = 5000, MaxRows = 50000, MaxDepth = 4;
+    public const int MaxStages = 20, MaxColumns = 40, DefaultRows = 5000, MaxRows = 50000, MaxDepth = 6;
     private static readonly Regex Column = new("^[A-Za-z][A-Za-z0-9_-]{0,60}$", RegexOptions.Compiled);
     private static readonly CatalogInputs Parameters = CatalogInputs.Of("source:rows-pipeline"), SplitInputs = CatalogInputs.Of("pipeline.split"), JoinInputs = CatalogInputs.Of("pipeline.join"), UnionInputs = CatalogInputs.Of("pipeline.union"),
         AncestorsInputs = CatalogInputs.Of("pipeline.ancestors"), SimulateInputs = CatalogInputs.Of("pipeline.simulate"),
-        GroupInputs = CatalogInputs.Of("pipeline.group"), MeasureInputs = CatalogInputs.Of("pipeline.measure"), WindowInputs = CatalogInputs.Of("pipeline.window"), ComputeInputs = CatalogInputs.Of("pipeline.compute");
+        GroupInputs = CatalogInputs.Of("pipeline.group"), MeasureInputs = CatalogInputs.Of("pipeline.measure"), WindowInputs = CatalogInputs.Of("pipeline.window"), ComputeInputs = CatalogInputs.Of("pipeline.compute"),
+        UnpivotInputs = CatalogInputs.Of("pipeline.unpivot"), TextsInputs = CatalogInputs.Of("pipeline.texts");
     private static readonly AsyncLocal<Dictionary<string, List<Dictionary<string, object?>>>?> Run = new();   // the rows already read in one request: a source asked twice, or page by page, is worked out once
     private static readonly AsyncLocal<int> Depth = new();   // a pipeline over a pipeline is allowed, one over itself ends here
 
@@ -82,6 +83,14 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : IGridDat
                 case "sort": Columns(node, at, descending: true); continue;
                 case "limit": if (!(node is JsonValue lv && lv.TryGetValue<int>(out var limit) && limit is >= 1 and <= MaxRows)) Wrong(at, $"limit is a whole number from 1 to {MaxRows}."); continue;
                 case "select": foreach (var (name, from) in Named(node, at) ?? []) ColumnAt(from, $"{at}/{name}"); continue;
+                case "texts":   // SCRUM-1067
+                    foreach (var (name, value) in Named(node, at) ?? [])
+                    {
+                        if (value is not JsonObject text) { Wrong($"{at}/{name}", "A text column is { of, texts }."); continue; }
+                        Known(text, TextsInputs, $"{at}/{name}"); ColumnAt(text["of"], $"{at}/{name}/of");
+                        if (text["texts"] is not JsonObject { Count: > 0 and <= 40 } map || map.Any(t => t.Value is not JsonObject o || EntityJson.Str(o["fa"]) is null || EntityJson.Str(o["en"]) is null)) Wrong($"{at}/{name}/texts", "texts maps 1 to 40 values to a text in fa and en.");
+                    }
+                    continue;
                 case "compute":
                     foreach (var (name, value) in Named(node, at) ?? [])
                     {
@@ -109,10 +118,16 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : IGridDat
                     break;
                 case "union":
                     Known(body, UnionInputs, at); Source(body, at, stage: true);
-                    foreach (var (name, other) in Named(body["columns"], at + "/columns") ?? []) ColumnAt(other, $"{at}/columns/{name}");
+                    if (body["columns"] is not null) foreach (var (name, other) in Named(body["columns"], at + "/columns") ?? []) ColumnAt(other, $"{at}/columns/{name}");
                     break;
                 case "ancestors" or "simulate":
                     Known(body, kind == "ancestors" ? AncestorsInputs : SimulateInputs, at); RowsPipelineSeries.Validate(kind, body, at, ColumnAt, errors);
+                    break;
+                case "unpivot":   // SCRUM-1067
+                    Known(body, UnpivotInputs, at); Columns(body["columns"], at + "/columns");
+                    if (body["name"] is { } key) ColumnAt(key, at + "/name");
+                    if (body["value"] is { } held) ColumnAt(held, at + "/value");
+                    if (body["skipEmpty"] is { } skip && !(skip is JsonValue sv && sv.TryGetValue<bool>(out _))) Wrong(at + "/skipEmpty", "skipEmpty is true or false.");
                     break;
                 case "group":
                     Known(body, GroupInputs, at); Columns(body["by"], at + "/by");
@@ -235,7 +250,7 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : IGridDat
             var under = request.Parameters.GetValueOrDefault(RecordAccess.Permission);
             var rows = await ReadAsync(executor, request.Parameters.GetValueOrDefault("source")!, filters, maxRows, request.Culture, request.Roles, request.UserName, ct, under);
             var finished = RowsPipelineStages.Shown(await RowsPipelineEach.RunAsync(stages, rows, given, DateTime.Now, maxRows,
-                (source, narrowed) => ReadAsync(executor, source, narrowed, maxRows, request.Culture, request.Roles, request.UserName, ct, under)));
+                (source, narrowed) => ReadAsync(executor, source, narrowed, maxRows, request.Culture, request.Roles, request.UserName, ct, under), request.Culture));
             run[finishedKey] = finished.ToList();
             return GridRows.Page(finished, request.Grid, taken, search: !pass.Contains("q"));
         }

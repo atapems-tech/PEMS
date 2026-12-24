@@ -1339,7 +1339,8 @@
                           "label": {
                             "en": "Request",
                             "fa": "درخواست"
-                          }
+                          },
+                          "permission": "WorkOrder.Edit"
                         },
                         {
                           "key": "open",
@@ -3080,28 +3081,6 @@
           }
         }
       },
-      "work-order-intake": {
-        "version": 1,
-        "title": {
-          "en": "Warehouse intake of a work order",
-          "fa": "دریافت انبار دستورکار"
-        },
-        "description": {
-          "en": "Warehouse intake of a work order",
-          "fa": "دریافت انبار دستورکار"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "WorkOrderDetail",
-            "action": "Intake",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      },
       "work-order-labor": {
         "version": 1,
         "title": {
@@ -3172,28 +3151,6 @@
               "IsStockItem": true
             },
             "orderBy": "MaterialCode"
-          }
-        }
-      },
-      "work-order-materials": {
-        "version": 1,
-        "title": {
-          "en": "Work order required materials",
-          "fa": "مواد موردنیاز دستورکار"
-        },
-        "description": {
-          "en": "Work order required materials",
-          "fa": "مواد موردنیاز دستورکار"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "WorkOrderDetail",
-            "action": "Materials",
-            "args": {
-              "id": "param:id"
-            }
           }
         }
       },
@@ -4968,16 +4925,108 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "WorkOrder.Edit",
           "parameters": {
-            "model": "WorkOrderWarehouse",
-            "action": "RequestMaterials",
-            "args": {
-              "actorEmployeeId": "context:employeeId",
-              "userRoles": "context:roles",
-              "userName": "context:userName",
-              "workOrderId": "field:workOrderId"
-            }
+            "steps": [
+              {
+                "as": "stock",
+                "handler": "rows.read",
+                "parameters": {
+                  "source": "work-order-intake-lines",
+                  "args": {
+                    "id": "param:id"
+                  },
+                  "first": {
+                    "refusal": "refusal"
+                  }
+                },
+                "values": {
+                  "id": "field:workOrderId"
+                }
+              },
+              {
+                "as": "purchase",
+                "handler": "record.create-rows",
+                "parameters": {
+                  "recordType": "supply.demand",
+                  "source": "work-order-direct-purchase-lines",
+                  "args": {
+                    "id": "param:id"
+                  },
+                  "values": {
+                    "source-type": "'WorkOrderDirectPurchase'",
+                    "source-row": "row.id",
+                    "material-item": "row.item",
+                    "description": "row.description",
+                    "quantity": "row.quantity",
+                    "uom-id": "row.unit",
+                    "work-order": "row.order",
+                    "status": "'Open'",
+                    "raised-at": "now()",
+                    "raised-by-employee": "values.employee",
+                    "raised-by-user": "values.user"
+                  },
+                  "start": {
+                    "workflow": "supply-pre-procurement",
+                    "objectType": "ProcurementDemand",
+                    "project": "project",
+                    "permission": "WorkOrder.Edit"
+                  }
+                },
+                "values": {
+                  "id": "field:workOrderId",
+                  "employee": "context:employeeId",
+                  "user": "context:userName"
+                }
+              },
+              {
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "number(values.raised) == 0 and values.refusal == 'Whi_Err_NotReleased'",
+                      "message": {
+                        "en": "Materials can be requested only while the work order is Assigned, In Progress or On Hold.",
+                        "fa": "متریال فقط وقتی دستورکار در وضعیت «واگذارشده»، «در حال انجام» یا «متوقف» است درخواست می‌شود."
+                      }
+                    },
+                    {
+                      "when": "number(values.raised) == 0 and values.refusal == 'Whi_Err_AlreadyRequested'",
+                      "message": {
+                        "en": "The materials are already waiting in the warehouse queue.",
+                        "fa": "متریال این دستورکار از قبل در صف انبار است."
+                      }
+                    },
+                    {
+                      "when": "number(values.raised) == 0 and (number(values.lines) == 0 or values.refusal == 'Whi_Err_NothingToRequest')",
+                      "message": {
+                        "en": "There is no stock line left to request.",
+                        "fa": "ردیف انباریِ تأمین‌نشده‌ای باقی نمانده است."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "raised": "step:purchase.count",
+                  "refusal": "step:stock.refusal",
+                  "lines": "step:stock.count"
+                }
+              },
+              {
+                "when": "number(steps.stock.count) > 0 and coalesce(steps.stock.refusal, '') == ''",
+                "handler": "workflow.start",
+                "parameters": {
+                  "workflow": "warehouse-warehouse-intake",
+                  "recordType": "work.work-order",
+                  "objectType": "WorkOrderMaterialIntake",
+                  "permission": "WorkOrder.Edit"
+                },
+                "values": {
+                  "recordId": "field:workOrderId"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The materials were requested.",
@@ -5607,25 +5656,75 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "WorkOrder.Edit",
           "parameters": {
-            "model": "WorkOrderWarehouse",
-            "action": "SetSupplyCode",
-            "args": {
-              "actorEmployeeId": "context:employeeId",
-              "userRoles": "context:roles",
-              "userName": "context:userName",
-              "workOrderMaterialId": "field:workOrderMaterialId",
-              "workOrderId": "field:workOrderId",
-              "supplyCode": "field:supplyCode"
-            },
-            "phaseGuard": {
-              "recordType": "work.work-order",
-              "part": "RequiredMaterials",
-              "action": "Edit",
-              "recordId": "field:workOrderId",
-              "recordRef": "field:workOrderMaterialId"
-            }
+            "transaction": false,
+            "steps": [
+              {
+                "handler": "phase.check",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "part": "RequiredMaterials",
+                  "action": "Edit"
+                },
+                "values": {
+                  "recordId": "field:workOrderId",
+                  "recordRef": "field:workOrderMaterialId"
+                }
+              },
+              {
+                "as": "was",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "work.work-order-material",
+                  "permission": "WorkOrder.Edit"
+                },
+                "values": {
+                  "id": "field:workOrderMaterialId"
+                }
+              },
+              {
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "work.work-order-material",
+                  "permission": "WorkOrder.Edit",
+                  "map": {
+                    "supplyCode": "supply-code"
+                  },
+                  "deny": [
+                    {
+                      "when": "row['work-order'] != number(values.workOrderId)",
+                      "message": {
+                        "en": "This row does not belong to this work order.",
+                        "fa": "این ردیف به این Work Order تعلق ندارد."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "id": "field:workOrderMaterialId",
+                  "supplyCode": "field:supplyCode",
+                  "workOrderId": "field:workOrderId"
+                }
+              },
+              {
+                "handler": "phase.record",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "part": "RequiredMaterials",
+                  "action": "Edit",
+                  "before": "SupplyCode={was}",
+                  "audit": "SupplyCode={supplyCode}"
+                },
+                "values": {
+                  "recordId": "field:workOrderId",
+                  "recordRef": "field:workOrderMaterialId",
+                  "was": "step:was.supply-code",
+                  "supplyCode": "field:supplyCode"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The supply code was saved.",

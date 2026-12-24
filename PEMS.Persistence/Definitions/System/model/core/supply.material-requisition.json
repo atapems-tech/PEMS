@@ -611,6 +611,7 @@
           "permission": "MaterialRequisition.View",
           "parameters": {
             "recordType": "correspondence.letter",
+            "permission": "MaterialRequisition.View",
             "fields": [
               "id",
               "letter-type",
@@ -625,7 +626,6 @@
             "sort": [
               "-letter-date"
             ],
-            "allRows": true,
             "as": {
               "type": "letter-type",
               "number": "letter-number",

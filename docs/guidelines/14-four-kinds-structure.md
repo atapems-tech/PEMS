@@ -151,6 +151,7 @@ The order is the module order of the plan. A module is not "partly fixed": all i
 | Section | Contains |
 |---|---|
 | `flow` | `module`, `model` or `context`, `name`, `slug`, `description`, initial status, `origin` |
+| `facts` | named values the conditions and routes of the flow read: a field of the record or of the row a lookup points to |
 | `statuses` | old `stages` (a record workflow: each stage unchanged, its `key` is the status slug), or the model flow's `statuses` |
 | `transitions` | old `transitions`, unchanged |
 | `actors` | responsible, chains, votes |
@@ -251,6 +252,8 @@ the platform permission sets.
 | workflow | `transitions` | `transitions` |
 | workflow | `legacy` | `legacy` |
 | workflow | `timers` | `timers` (SCRUM-1250) |
+| workflow | `facts` | `facts` (SCRUM-1069) |
+| workflow | `rows` | `rows` (SCRUM-1250) |
 | workflow | (added, record workflows) | `legacy` = `{ "workflow", "recordType" (when one record type names it), "stages": { key: key } }` |
 | screen | every property | `screen.<same>` |
 | module | `enabled`, `order` | `module.<same>` |

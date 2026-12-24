@@ -708,7 +708,7 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
         var builder = new PEMS.Web.Navigation.DynamicSidebarBuilder(s.GetRequiredService<PEMS.Application.Interfaces.INavigationMenuService>(),
             new PEMS.Web.Security.NavigationVisibilityResolver(new PEMS.Persistence.Services.NavigationVisibilityOverrideService(world.Db), accessControl),
             s.GetRequiredService<PEMS.Application.Interfaces.IPermissionService>(), s.GetRequiredService<PEMS.Application.Interfaces.IRoleModuleActionService>(),
-            new PEMS.Web.Security.ReplenishmentAvailability(new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build()), null, world.Modules);
+            null, world.Modules);
         var user = new ClaimsPrincipal(new ClaimsIdentity(roles.Select(r => new Claim(ClaimTypes.Role, r)).Append(new Claim(ClaimTypes.Name, SurfaceWorld.Probe)), "surface"));
         var nodes = await builder.BuildAsync(user, roles.ToList(), new PEMS.Web.Navigation.SidebarRouteContext(null, "", ""), i => i.ExternalPath, k => k);
         return nodes.SelectMany(n => new[] { n }.Concat(n.Descendants())).Select(n => n.Key).Distinct().Order(StringComparer.Ordinal).ToList();

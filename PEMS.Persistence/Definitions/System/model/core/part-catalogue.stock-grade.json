@@ -1,0 +1,88 @@
+{
+  "kind": "model",
+  "key": "part-catalogue.stock-grade",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "درجه‌ی موجودی",
+    "en": "Stock grade"
+  },
+  "description": {
+    "fa": "درجه‌های اهمیت موجودی، روی جدول PartCatalogueStockGrades.",
+    "en": "The stock importance grades, on the table PartCatalogueStockGrades."
+  },
+  "payload": {
+    "model": {
+      "module": "part-catalogue",
+      "slug": "stock-grade",
+      "titleField": "description"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "PartCatalogueStockGrade",
+        "table": {
+          "name": "PartCatalogueStockGrades",
+          "key": "StockGradeId"
+        },
+        "columns": {
+          "grade": "Grade",
+          "description": "Description",
+          "description-fa": "DescriptionFa"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": null,
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "grade",
+        "type": "number",
+        "title": {
+          "fa": "درجه",
+          "en": "Grade"
+        },
+        "required": true,
+        "unique": true
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "fa": "شرح",
+          "en": "Description"
+        },
+        "maxLength": 400,
+        "required": true
+      },
+      {
+        "slug": "description-fa",
+        "type": "text",
+        "title": {
+          "fa": "شرح فارسی",
+          "en": "Persian description"
+        },
+        "maxLength": 400
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "read",
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ]
+    }
+  }
+}

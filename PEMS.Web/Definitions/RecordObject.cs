@@ -99,8 +99,7 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
             else if (EntityJson.Str(entry) is { } name && RecordFields.Of(type, name.TrimStart('-')) is not null)
                 order.Add(RecordFields.Shown(type, name.TrimStart('-'), culture) + (name.StartsWith('-') ? " DESC" : " ASC"));
         }
-        order.Add(RecordSql.Sys(type, "id") + " ASC");
-        return string.Join(", ", order);
+        return string.Join(", ", RecordGridProvider.WithId(order, RecordSql.Sys(type, "id")));
     }
 
     /// <summary>An added text: <c>$language</c> is the reader's language; <c>{field}</c> the row's value, <c>{field|url}</c> the value escaped for an address.</summary>

@@ -19,5 +19,5 @@ public interface IKpiTargetService
     /// ذخیره‌ی هدف یک شاخص. target=null یعنی «بدون هدف». Warn باید در سمت درست هدف باشد (بیشتر-بهتر: ≤ هدف، کمتر-بهتر: ≥ هدف).
     /// مجوز در لایه‌ی Controller بررسی می‌شود؛ این سرویس فقط اعتبارسنجی داده و ذخیره است.
     /// </summary>
-    Task<PcResult> SaveAsync(string key, decimal? target, decimal? warn);
+    Task<string?> SaveAsync(string key, decimal? target, decimal? warn);
 }

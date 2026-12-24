@@ -45,7 +45,6 @@ public class CommandPaletteAccessTests
         ["Letter"] = "any user + row scope",
         ["MaterialRequisition"] = "MaterialRequisition/View",
         ["Notification"] = "any user + row scope",
-        ["PartCatalogueRequest"] = "any user + row scope",
         ["Project"] = "any user",
         ["SparePart"] = "any user",
         ["TechnicalQuery"] = "any user",

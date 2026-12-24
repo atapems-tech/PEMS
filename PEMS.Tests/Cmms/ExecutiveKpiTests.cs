@@ -93,18 +93,18 @@ public class ExecutiveKpiTests
     {
         var (ctx, svc) = NewTargets(nameof(Targets_SaveOverridesTheDefault_AndCanBeCleared_WithoutDeletingTheRow));
 
-        Assert.True((await svc.SaveAsync("pm_compliance", 85m, 80m)).Success);
+        Assert.Null(await svc.SaveAsync("pm_compliance", 85m, 80m));
         var custom = (await svc.GetEffectiveAsync()).Single(x => x.Key == "pm_compliance");
         Assert.Equal((85m, 80m, true), (custom.Target, custom.Warn, custom.IsCustom));
 
-        Assert.True((await svc.SaveAsync("pm_compliance", null, 80m)).Success);   // clearing the target also drops the threshold
+        Assert.Null(await svc.SaveAsync("pm_compliance", null, 80m));   // clearing the target also drops the threshold
         var cleared = (await svc.GetEffectiveAsync()).Single(x => x.Key == "pm_compliance");
         Assert.Null(cleared.Target);
         Assert.Null(cleared.Warn);
         Assert.True(cleared.IsCustom);   // an explicit "no target", not the default again
         Assert.Equal(1, ctx.KpiTargets.Count(x => x.KpiKey == "pm_compliance"));
 
-        Assert.True((await svc.SaveAsync("cost_total", 1_000_000m, null)).Success);   // a target for a KPI without a default
+        Assert.Null(await svc.SaveAsync("cost_total", 1_000_000m, null));   // a target for a KPI without a default
         Assert.Equal(1_000_000m, (await svc.GetEffectiveAsync()).Single(x => x.Key == "cost_total").Target);
     }
 
@@ -123,8 +123,7 @@ public class ExecutiveKpiTests
 
         var r = await svc.SaveAsync(key, (decimal)target, warnValue);
 
-        Assert.False(r.Success);
-        Assert.Equal(expectedError, r.Errors[0].Key);
+        Assert.Equal(expectedError, r);
         Assert.Empty(ctx.KpiTargets);
     }
 

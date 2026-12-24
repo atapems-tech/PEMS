@@ -1,0 +1,231 @@
+{
+  "kind": "model",
+  "key": "correspondence.letter-recipient",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گیرنده‌ی نامه",
+    "en": "Letter recipient"
+  },
+  "description": {
+    "fa": "گیرنده‌ی نامه",
+    "en": "Letter recipient"
+  },
+  "payload": {
+    "model": {
+      "module": "correspondence",
+      "slug": "letter-recipient"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "LetterRecipient",
+        "table": {
+          "name": "LetterRecipients",
+          "key": "LetterRecipientId"
+        },
+        "columns": {
+          "letter": "LetterId",
+          "type": "RecipientType",
+          "employee": "EmployeeId",
+          "department": "DepartmentId",
+          "external-name": "ExternalName",
+          "is-read": "IsRead",
+          "read-date": "ReadDate"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "letter",
+        "type": "lookup",
+        "title": {
+          "fa": "نامه",
+          "en": "Letter"
+        },
+        "target": "correspondence.letter",
+        "required": true
+      },
+      {
+        "slug": "type",
+        "type": "text",
+        "title": {
+          "fa": "نقش",
+          "en": "Role"
+        },
+        "required": true,
+        "maxLength": 10
+      },
+      {
+        "slug": "employee",
+        "type": "lookup",
+        "title": {
+          "fa": "کارمند",
+          "en": "Employee"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model"
+      },
+      {
+        "slug": "department",
+        "type": "lookup",
+        "title": {
+          "fa": "دپارتمان",
+          "en": "Department"
+        },
+        "target": "entity:Department",
+        "targetLabel": "Name",
+        "labelWith": "model"
+      },
+      {
+        "slug": "external-name",
+        "type": "text",
+        "title": {
+          "fa": "نام بیرونی",
+          "en": "External name"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "is-read",
+        "type": "bool",
+        "title": {
+          "fa": "خوانده‌شده",
+          "en": "Read"
+        }
+      },
+      {
+        "slug": "read-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ خواندن",
+          "en": "Read on"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "everyone": true,
+            "from": "letter",
+            "where": {
+              "type": {
+                "notIn": [
+                  "Bcc"
+                ]
+              }
+            }
+          },
+          {
+            "roles": [
+              "SystemAdmin"
+            ],
+            "from": "letter"
+          },
+          {
+            "permission": "Correspondence.Approve",
+            "from": "letter"
+          },
+          {
+            "everyone": true,
+            "from": "letter",
+            "where": {
+              "letter.registered-by": "$userId"
+            }
+          },
+          {
+            "everyone": true,
+            "from": "letter",
+            "where": {
+              "employee": "$userEmployee"
+            }
+          }
+        ]
+      }
+    },
+    "sources": {
+      "letter-recipients": {
+        "version": 1,
+        "title": {
+          "fa": "گیرندگان نامه",
+          "en": "Letter recipients"
+        },
+        "description": {
+          "fa": "گیرندگان نامه",
+          "en": "Letter recipients"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "correspondence.letter-recipient",
+            "fields": [
+              "id",
+              "letter",
+              "type",
+              "is-read",
+              "read-date",
+              "external-name",
+              { "name": "employee", "hidden": true },
+              { "name": "department", "hidden": true }
+            ],
+            "where": {
+              "letter": "param:id"
+            },
+            "sort": [
+              "id"
+            ],
+            "lookups": [
+              {
+                "name": "employeeName",
+                "field": "employee",
+                "label": "{FirstName} {LastName}"
+              },
+              {
+                "name": "departmentName",
+                "field": "department",
+                "label": "Name"
+              }
+            ],
+            "computed": [
+              {
+                "name": "name",
+                "expression": "if(not isEmpty(row.employeeName), row.employeeName, if(not isEmpty(row.departmentName), row.departmentName, coalesce(row['external-name'], '-')))"
+              },
+              {
+                "name": "read",
+                "expression": "if(row['is-read'] == true, if(isEmpty(row['read-date']), 'Read', left(row['read-date'], 10)), '')"
+              }
+            ],
+            "as": {
+              "letterId": "letter",
+              "isRead": "is-read"
+            }
+          },
+          "permission": "Correspondence.View"
+        }
+      }
+    }
+  }
+}

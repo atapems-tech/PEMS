@@ -51,17 +51,13 @@ public static class PemsWorkflowContracts
         new WorkflowModuleContract(MaintenanceStrategyFlow.Module, MaintenanceStrategyFlow.Category, MaintenanceStrategyFlow.BusinessObjectType,
             new[] { "Approve", "Reject" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
 
-        // PartCatalogueService: Approve or Return on the current stage; status follows the instance outcome.
-        new WorkflowModuleContract(PartCatalogueWorkflow.Module, PartCatalogueWorkflow.Context, PartCatalogueWorkflow.EntityType,
-            new[] { "Approve", "Return" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
-
         // The actions of the work order page (SCRUM-1350): reviewing disciplines are passed at start.
         new WorkflowModuleContract(WorkOrderReviewFlow.Module, WorkOrderReviewFlow.Category, "WorkOrderMultiDisciplineReview",
             new[] { "Approve", "Reject" },
             new[] { S("DisciplineReview", Parallel) },
             new[] { T(null, "Start", "DisciplineReview") }),
 
-        // WarehouseIntakeService (SCRUM-472): Complete when every stock line is sourced; Cancel when the work order no longer needs them.
+        // warehouse-intake-source-all / -line (SCRUM-472): Complete when every stock line is sourced; Cancel when the work order no longer needs them.
         new WorkflowModuleContract(WarehouseIntakeFlow.Module, WarehouseIntakeFlow.Category, WarehouseIntakeFlow.BusinessObjectType,
             new[] { "Complete", "Cancel" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
 
