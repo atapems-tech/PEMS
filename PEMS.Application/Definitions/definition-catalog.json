@@ -331,6 +331,13 @@
       "first": { "type": "boolean", "description": { "en": "The first row as one object.", "fa": "ردیف نخست به شکل یک شیء." } },
       "texts": { "type": "object", "description": { "en": "More columns: a text with {column} in it.", "fa": "ستون‌های بیشتر: متنی با {column} در آن." } }
     } },
+    "source:code-image": { "type": "object", "description": { "en": "The parameters of the provider code-image: a stored text as the picture of a barcode or QR code at /x/.", "fa": "پارامترهای تأمین‌کننده code-image: یک متن ذخیره‌شده به شکل تصویر بارکد یا QR در نشانی /x/." }, "properties": {
+      "source": { "type": "string", "required": true, "description": { "en": "The key of the grid data source; its first row is drawn.", "fa": "کلید منبع داده جدولی؛ ردیف نخست آن کشیده می‌شود." } },
+      "args": { "type": "object", "description": { "en": "A filter of the source to param:name, param:name? or literal:text.", "fa": "فیلتری از منبع به param:name یا param:name? یا literal:text." } },
+      "code": { "type": "string", "required": true, "description": { "en": "The column that holds the text to draw.", "fa": "ستونی که متن کشیدنی را دارد." } },
+      "symbology": { "type": "string", "description": { "en": "The column that holds Code128 (when left out), Code39 or QR.", "fa": "ستونی که Code128 (پیش‌فرض)، Code39 یا QR را دارد." } },
+      "format": { "type": "string", "description": { "en": "svg (when left out) or png.", "fa": "svg (پیش‌فرض) یا png." } }
+    } },
     "source:link-to": { "type": "object", "description": { "en": "The parameters of the provider link-to: leads on to a page.", "fa": "پارامترهای تأمین‌کننده link-to: رفتن به یک صفحه." }, "properties": {
       "target": { "type": "string", "required": true, "description": { "en": "What to lead to: the key of a registered target (notification, document).", "fa": "مقصد: کلید یک مقصد ثبت‌شده (notification، document)." } },
       "id": { "type": "string", "required": true, "description": { "en": "param:name, the request value that holds the id.", "fa": "param:name، مقدار درخواست که شناسه را دارد." } },

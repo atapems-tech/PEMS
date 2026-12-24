@@ -250,6 +250,112 @@
       }
     },
     "sources": {
+      "barcode-equipment-found": {
+        "version": 1,
+        "title": {
+          "en": "Equipment of the bulk filter",
+          "fa": "تجهیزات فیلتر گروهی"
+        },
+        "description": {
+          "en": "Equipment of the bulk filter",
+          "fa": "تجهیزات فیلتر گروهی"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "Barcode.Approve",
+          "parameters": {
+            "recordType": "assets.equipment",
+            "permission": "Barcode.Approve",
+            "fields": [
+              "id",
+              "tag-number",
+              "name",
+              "equipment-type"
+            ],
+            "where": {
+              "is-active": true,
+              "discipline": "param:disciplineId?",
+              "equipment-type": "param:equipmentType?",
+              "tag-number": {
+                "contains": "param:tagSearch?"
+              }
+            },
+            "sort": [
+              "tag-number"
+            ],
+            "counts": [
+              {
+                "name": "marked",
+                "recordType": "barcode.identity",
+                "parent": "target-id",
+                "on": "id",
+                "permission": "Barcode.Approve",
+                "where": {
+                  "target-type": "Equipment",
+                  "status": "Active"
+                }
+              }
+            ],
+            "as": {
+              "tagNumber": "tag-number",
+              "equipmentType": "equipment-type"
+            },
+            "limit": 200
+          }
+        }
+      },
+      "barcode-equipment-chosen": {
+        "version": 1,
+        "title": {
+          "en": "Equipment chosen for barcodes",
+          "fa": "تجهیزات انتخاب‌شده برای بارکد"
+        },
+        "description": {
+          "en": "Equipment chosen for barcodes",
+          "fa": "تجهیزات انتخاب‌شده برای بارکد"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "Barcode.Approve",
+          "parameters": {
+            "recordType": "assets.equipment",
+            "permission": "Barcode.Approve",
+            "fields": [
+              "id",
+              "tag-number",
+              "name",
+              "equipment-type"
+            ],
+            "where": {
+              "id": {
+                "in": "param:ids"
+              }
+            },
+            "sort": [
+              "tag-number"
+            ],
+            "counts": [
+              {
+                "name": "marked",
+                "recordType": "barcode.identity",
+                "parent": "target-id",
+                "on": "id",
+                "permission": "Barcode.Approve",
+                "where": {
+                  "target-type": "Equipment",
+                  "status": "Active"
+                }
+              }
+            ],
+            "as": {
+              "tagNumber": "tag-number",
+              "equipmentType": "equipment-type"
+            }
+          }
+        }
+      },
       "barcode-candidates": {
         "version": 1,
         "title": {
@@ -262,15 +368,110 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "Barcode.Approve",
           "parameters": {
-            "model": "Barcode",
-            "action": "Candidates",
+            "needs": [
+              "disciplineId",
+              "equipmentType",
+              "tagSearch"
+            ],
+            "source": "barcode-equipment-found",
             "args": {
-              "disciplineId": "param:disciplineId",
-              "equipmentType": "param:equipmentType",
-              "tagSearch": "param:tagSearch"
-            }
+              "disciplineId": "param:disciplineId?",
+              "equipmentType": "param:equipmentType?",
+              "tagSearch": "param:tagSearch?"
+            },
+            "stages": [
+              {
+                "compute": {
+                  "alreadyBarcoded": "number(coalesce(row.marked, 0)) > 0"
+                }
+              },
+              {
+                "select": {
+                  "equipmentId": "id",
+                  "tagNumber": "tagNumber",
+                  "name": "name",
+                  "equipmentType": "equipmentType",
+                  "alreadyBarcoded": "alreadyBarcoded"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "barcode-equipment-disciplines": {
+        "version": 1,
+        "title": {
+          "en": "Disciplines that have equipment",
+          "fa": "دیسیپلین‌های دارای تجهیز"
+        },
+        "description": {
+          "en": "Disciplines that have equipment",
+          "fa": "دیسیپلین‌های دارای تجهیز"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "Barcode.Approve",
+          "parameters": {
+            "recordType": "assets.equipment",
+            "permission": "Barcode.Approve",
+            "where": {
+              "is-active": true,
+              "discipline": {
+                "null": false
+              }
+            },
+            "groupBy": "discipline",
+            "lookups": [
+              {
+                "name": "label",
+                "field": "discipline",
+                "label": "Name",
+                "labelAccess": "grid"
+              }
+            ],
+            "measures": [
+              {
+                "name": "count",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "barcode-equipment-types": {
+        "version": 1,
+        "title": {
+          "en": "Types the equipment has",
+          "fa": "نوع‌های موجود تجهیز"
+        },
+        "description": {
+          "en": "Types the equipment has",
+          "fa": "نوع‌های موجود تجهیز"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "Barcode.Approve",
+          "parameters": {
+            "recordType": "assets.equipment",
+            "permission": "Barcode.Approve",
+            "where": {
+              "is-active": true,
+              "equipment-type": {
+                "null": false
+              }
+            },
+            "groupBy": "equipment-type",
+            "measures": [
+              {
+                "name": "count",
+                "fn": "count"
+              }
+            ]
           }
         }
       },
@@ -286,10 +487,28 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "Barcode.Approve",
           "parameters": {
-            "model": "Barcode",
-            "action": "Disciplines"
+            "source": "barcode-equipment-disciplines",
+            "stages": [
+              {
+                "compute": {
+                  "value": "text(row.discipline)"
+                }
+              },
+              {
+                "sort": [
+                  "label"
+                ]
+              },
+              {
+                "select": {
+                  "value": "value",
+                  "label": "label"
+                }
+              }
+            ]
           }
         }
       },
@@ -305,10 +524,59 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "Barcode.Approve",
           "parameters": {
-            "model": "Barcode",
-            "action": "EquipmentTypes"
+            "source": "barcode-equipment-types",
+            "stages": [
+              {
+                "where": "not isEmpty(row['equipment-type'])"
+              },
+              {
+                "select": {
+                  "value": "equipment-type",
+                  "label": "equipment-type"
+                }
+              },
+              {
+                "sort": [
+                  "label"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "barcode-made": {
+        "version": 1,
+        "title": {
+          "en": "Active barcodes of the chosen equipment",
+          "fa": "بارکدهای فعال تجهیزات انتخاب‌شده"
+        },
+        "description": {
+          "en": "Active barcodes of the chosen equipment",
+          "fa": "بارکدهای فعال تجهیزات انتخاب‌شده"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "Barcode.Approve",
+          "parameters": {
+            "recordType": "barcode.identity",
+            "permission": "Barcode.Approve",
+            "fields": [
+              "id"
+            ],
+            "where": {
+              "target-type": "Equipment",
+              "status": "Active",
+              "target-id": {
+                "in": "param:targetIds"
+              }
+            },
+            "sort": [
+              "id"
+            ]
           }
         }
       }
@@ -326,21 +594,99 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "Barcode.Approve",
           "parameters": {
-            "model": "Barcode",
-            "action": "BulkGenerate",
-            "args": {
-              "equipmentIds": "field:ids",
-              "symbology": "field:symbology",
-              "employeeId": "context:employeeId"
-            }
+            "steps": [
+              {
+                "as": "v",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "isEmpty(trim(replace(replace(coalesce(values.ids, ''), ',', ''), ';', '')))",
+                      "message": {
+                        "en": "Choose at least one equipment.",
+                        "fa": "حداقل یک تجهیز را انتخاب کنید."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "symbology": "isEmpty(values.symbology) ? 'Code128' : values.symbology"
+                  }
+                }
+              },
+              {
+                "as": "plan",
+                "handler": "rows.read",
+                "parameters": {
+                  "source": "barcode-equipment-chosen",
+                  "args": {
+                    "ids": "param:ids"
+                  },
+                  "maxRows": 1000,
+                  "texts": {
+                    "fresh": {
+                      "row": "{id}",
+                      "separator": ",",
+                      "where": "number(coalesce(row.marked, 0)) == 0"
+                    }
+                  }
+                }
+              },
+              {
+                "handler": "record.create-rows",
+                "parameters": {
+                  "recordType": "barcode.identity",
+                  "source": "barcode-equipment-chosen",
+                  "args": {
+                    "ids": "param:ids"
+                  },
+                  "maxRows": 1000,
+                  "where": "number(coalesce(row.marked, 0)) == 0",
+                  "values": {
+                    "target-type": "'Equipment'",
+                    "target-id": "row.id",
+                    "symbology": "values.symbology",
+                    "print-count": "1",
+                    "last-printed-at": "now()"
+                  },
+                  "empty": {
+                    "en": "Every chosen equipment already has an active barcode.",
+                    "fa": "همه‌ی تجهیزات انتخاب‌شده از قبل بارکد فعال دارند."
+                  }
+                },
+                "values": {
+                  "symbology": "step:v.symbology"
+                }
+              },
+              {
+                "as": "made",
+                "handler": "rows.read",
+                "parameters": {
+                  "source": "barcode-made",
+                  "args": {
+                    "targetIds": "param:fresh"
+                  },
+                  "maxRows": 1000,
+                  "texts": {
+                    "ids": {
+                      "row": "{id}",
+                      "separator": ","
+                    }
+                  }
+                },
+                "values": {
+                  "fresh": "step:plan.fresh"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The barcodes were generated.",
             "fa": "بارکدها ساخته شدند."
           },
-          "redirect": "/x/barcode-label-sheet?targetType=Equipment&ids={result}"
+          "redirect": "/x/barcode-label-sheet?ids={made.ids}"
         }
       }
     }

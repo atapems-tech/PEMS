@@ -1531,3 +1531,13 @@ In a `where`, `"$when": [ { "without": "Module.Action", "where": { … } } ]` ad
 - `keyOptional: true` adds a row that has no key; without it such a row is skipped.
 
 The answer names the first lines with a problem, also when other lines were written. The import asks no right of its own beyond the create right of the model: name a `gate` with the roles.
+
+## Codes that are printed and scanned (SCRUM-1374)
+
+Used by the model `barcode.identity`; spec tests `BarcodeShippedTests.cs`.
+
+- **`{random:N}` in a `numbering`** (`NumberTokens.cs`): N characters (4 to 32) from the key generator of the system, without 0, O, 1, I and L: `"numbering": "TAG-{random:16}"`. For a code that must not be guessed from another one.
+- **Source `code-image`** (`CodeSymbols.cs`): `GET /x/{key}` answers the text of a column as a barcode or QR picture: `{ "source": "tool-tags", "args": { "id": "param:id" }, "code": "tag", "symbology": "kind", "format": "svg" }`. The symbology is Code128, Code39 or QR.
+- **PDF block `code`**: `{ "type": "code", "field": "code", "symbology": "{{symbology}}", "height": 55 }` draws the same in a layout.
+- **A list of the request in a record `where`** (`RecordWhereLists.cs`): `"id": { "in": "param:ids" }` takes the ticked rows of a grid (`1,2,3`). A missing required list keeps no row; more than 1000 values are refused. An `in` list was cut to 50 values without a word before.
+- **A lookup `from` a plain id field**: `{ "name": "toolName", "from": "target-id", "target": "entity:Tool", "label": "{Code} - {Name}" }` labels a row whose id field points to a record of any kind (the kind stands in another field). Give one lookup per kind and choose by the kind in a `compute` stage.

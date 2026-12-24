@@ -4,9 +4,9 @@ using System.Text;
 namespace PEMS.Application.Numbering;
 
 /// <summary>One part of a composed number pattern (<see cref="NumberTokens"/>).</summary>
-/// <param name="Kind">text, date, id, field, tail, counter, code, user or seq.</param>
+/// <param name="Kind">text, date, id, field, tail, counter, code, user, random or seq.</param>
 /// <param name="Text">The fixed text, the date part (yyyy, mm, jyyyy, jmm), the path of a field or tail, the counter type, or the matcher key.</param>
-/// <param name="Width">The digits of a tail, the padding of a counter (0: none) or of the sequence.</param>
+/// <param name="Width">The digits of a tail, the padding of a counter (0: none) or of the sequence, the characters of a random part.</param>
 /// <param name="Mode">int for a field read as a whole number; digits or upper for a tail; the path a code reads (alternatives joined by |); the fallback text of a user part.</param>
 /// <param name="Scope">The parts of a counter's scope.</param>
 public sealed record NumberPart(string Kind, string Text, int Width = 0, string? Mode = null, IReadOnlyList<NumberPart>? Scope = null);
@@ -22,11 +22,13 @@ public sealed record NumberPart(string Kind, string Text, int Width = 0, string?
 /// signed-in user's employee: the readable property of the department, made a code of upper-case letters and digits, at most <see cref="UserCodeLength"/> long; none gives the fallback, else
 /// the number is refused; the counter's scope may hold it, with the date parts; SCRUM-1080: <c>{user:department.Code@sender-department:GEN}</c> takes the department the record names in that
 /// field, when it names one). SCRUM-1130: <c>{field:project.ProjectCode:code:GEN}</c> makes any path such a code, and <c>{jyyyy:received-date}</c> (each date part) reads a date field of the
-/// record instead of today. Pure: it parses and composes; the engine gives the values.
+/// record instead of today. SCRUM-1374: <c>{random:16}</c> is that many characters nobody can guess (4 to 32, of <see cref="RandomAlphabet"/>), for a code that is printed or handed out. Pure: it parses and composes; the engine gives the values.
 /// </summary>
 public static class NumberTokens
 {
-    public const int MaxLength = 400, MaxParts = 30, UserCodeLength = 10;
+    public const int MaxLength = 400, MaxParts = 30, UserCodeLength = 10, MinRandom = 4, MaxRandom = 32;
+    /// <summary>The characters of a random part: letters and digits that are not mistaken for one another when they are read or typed (no 0, O, 1, I, L).</summary>
+    public const string RandomAlphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
     private static readonly HashSet<string> Dates = new(StringComparer.Ordinal) { "yyyy", "mm", "jyyyy", "jmm" };
 
     private static bool IsFixed(char c) => char.IsAsciiLetterOrDigit(c) || c is '-' or '/' or '.' or '_' or ':' or '|';
@@ -43,7 +45,7 @@ public static class NumberTokens
         if (parts is null) return null;
         if (parts.Count > MaxParts) { error = $"A number pattern has at most {MaxParts} parts."; return null; }
         if (parts.Take(parts.Count - 1).Any(p => p.Kind == "seq")) { error = "{seq:N} stands only at the end of a pattern."; return null; }
-        if (!parts.Any(p => p.Kind is not ("text" or "date"))) { error = "A number pattern has a part that differs per record: {seq:N}, {counter:..}, {field:..}, {tail:..}, {code:..} or {id}."; return null; }
+        if (!parts.Any(p => p.Kind is not ("text" or "date"))) { error = "A number pattern has a part that differs per record: {seq:N}, {counter:..}, {field:..}, {tail:..}, {code:..}, {random:N} or {id}."; return null; }
         return parts;
     }
 
@@ -97,6 +99,8 @@ public static class NumberTokens
                 return new NumberPart("code", args[0], Mode: args.Length == 2 ? args[1] : args[0]);
             case "user" when args.Length is 1 or 2 && IsUserPath(args[0]) && (args.Length == 1 || IsFallback(args[1])):
                 return new NumberPart("user", args[0], Mode: args.Length == 2 ? args[1] : null);
+            case "random" when !inScope && int.TryParse(rest, NumberStyles.None, CultureInfo.InvariantCulture, out var length) && length is >= MinRandom and <= MaxRandom:
+                return new NumberPart("random", "random", length);
             case "seq" when !inScope && rest is [>= '1' and <= '9']:
                 return new NumberPart("seq", "seq", rest[0] - '0');
             case "counter" when !inScope && rest.IndexOf(':') is > 0 and var typeEnd:
@@ -160,7 +164,7 @@ public static class NumberTokens
 
     /// <summary>
     /// The text of <paramref name="parts"/>: <paramref name="value"/> gives the text of a path (null or empty: none), <paramref name="id"/> the record's id, <paramref name="resolved"/> the
-    /// value of a counter or a code part (the engine asks them once, in order). A <c>seq</c> part is left to the caller (it ends the prefix).
+    /// value of a counter, a code or a random part (the engine asks them once, in order). A <c>seq</c> part is left to the caller (it ends the prefix).
     /// </summary>
     public static string Compose(IEnumerable<NumberPart> parts, DateTime now, string? id, Func<string, string?> value, Func<NumberPart, string?> resolved)
     {
@@ -174,7 +178,7 @@ public static class NumberTokens
                 "field" when part.Mode?.StartsWith("code:", StringComparison.Ordinal) == true => UserCode(value(part.Text), part.Mode[5..]) ?? "",
                 "field" => part.Mode == "int" ? Int(value(part.Text)) : (value(part.Text) ?? "").Trim(),
                 "tail" => Tail(value(part.Text), part.Width, part.Mode!),
-                "counter" or "code" or "user" => resolved(part) ?? "",
+                "counter" or "code" or "user" or "random" => resolved(part) ?? "",
                 _ => "",
             });
         return text.ToString();

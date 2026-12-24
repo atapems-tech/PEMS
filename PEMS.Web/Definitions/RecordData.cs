@@ -202,6 +202,9 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
     public static readonly IReadOnlySet<string> WhereOperators = new HashSet<string>(StringComparer.Ordinal) { "eq", "ne", "gt", "gte", "lt", "lte", "in", "notIn", "contains", EntityFilters.IsNull, RecordCodeKey.Equal, RecordCodeKey.Has };   // SCRUM-1250 (ERP round 1): codeEq, codeHas (RecordCodeKey)
 
     /// <summary>SCRUM-1250 (E13): the conditions so far, ANDed, without <c>WHERE</c> (<c>1 = 1</c> for none): a measure's own where inside a <c>CASE</c>.</summary>
+    /// <summary>The most values of one <c>in</c> list (a statement takes about two thousand parameters).</summary>
+    public const int MaxListed = 1000;
+
     public string Condition => _conditions.Count == 0 ? "1 = 1" : string.Join(" AND ", _conditions);
 
     /// <summary>
@@ -254,8 +257,8 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
             case "lt": Add($"{column} < {Param(Value(f.Value))}"); break;
             case "lte": Add($"{column} <= {Param(Value(f.Value))}"); break;
             case "in":
-                var items = f.Value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Take(50).ToList();
-                if (items.Count == 0) throw new GridQueryException("in needs at least one value.");
+                var items = f.Value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                if (items.Length is 0 or > MaxListed) throw new GridQueryException($"in takes 1 to {MaxListed} values.");   // SCRUM-1374: a longer list is refused, never cut
                 Add($"{column} IN ({string.Join(", ", items.Select(i => Param(field.IsText ? i : Value(i))))})"); break;
             case "range":
                 var parts = f.Value.Split("..");

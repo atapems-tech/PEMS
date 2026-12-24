@@ -267,9 +267,7 @@ internal static class EntityCatalogDefaults
         .Add<CauseEffect>("CauseEffectId", e => e.Readable("AlarmId", "Cause", "Effect", "ActionType", "TripSignal", "Description", "CreatedDate", "IsActive"))
         .Add<ControlLoop>("LoopId", e => e.Readable("LoopNumber", "Description", "ProcessArea", "ControllerType", "ControllerSystem", "InstrumentId", "CreatedDate", "IsActive"))
         .Add<IOPoint>("IOPointId", e => e.Readable("InstrumentId", "TagNumber", "IOType", "SignalType", "PLCName", "Rack", "Slot", "Channel", "Address", "Description", "CreatedDate", "IsActive"))
-        // Barcodes and criticality: read only, with the view permission of their operations
-        .Add<BarcodeIdentity>("BarcodeIdentityId", e => e.Read("Barcode.View").Readable("Code", "Symbology", "TargetType", "TargetId", "Status", "CreatedById", "CreatedDate", "PrintCount", "LastPrintedDate",
-            "DisabledDate", "DisabledById", "DisableReason", "RevokedDate", "RevokedById", "RevokeReason", "ReplacedByBarcodeIdentityId", "ReplacesBarcodeIdentityId"))
+        // Criticality: read only, with the view permission of its operations
         .Add<EquipmentCriticality>("EquipmentCriticalityId", e => e.Read("EquipmentCriticality.View").Readable("EquipmentId", "CriticalityClass", "RiskLevel", "SafetyImpact", "ProductionImpact",
             "EnvironmentImpact", "Description", "CreatedDate", "IsActive"))
         // SCRUM-1250 (E1 of the MOC pilot): the management-of-change table, so the model moc.change can adopt it with write (ModelAdoption: one writer per table, so the catalog writes nothing

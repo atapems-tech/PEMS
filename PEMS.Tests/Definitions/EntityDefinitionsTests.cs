@@ -508,7 +508,6 @@ public sealed class EntityDefinitionsTests
     [InlineData("CauseEffect", null, null, null)]
     [InlineData("ControlLoop", null, null, null)]
     [InlineData("IOPoint", null, null, null)]
-    [InlineData("BarcodeIdentity", "Barcode.View", null, null)]
     [InlineData("EquipmentCriticality", "EquipmentCriticality.View", null, null)]
     public void The_equipment_and_asset_tables_are_registered_with_the_permissions_of_their_operations(string entity, string? read, string? create, string? edit)
     {
