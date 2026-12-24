@@ -1,12 +1,10 @@
 using System.Data;
 using System.Data.Common;
 using System.Globalization;
-using System.Text;
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using PEMS.Application.Definitions;
-using PEMS.Application.Expressions;
 using PEMS.Application.Grids;
 using PEMS.Persistence.Context;
 using PEMS.UI.Abstractions;
@@ -79,10 +77,9 @@ public static class RecordAccess
     public static void CheckAllRows(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (parameters?["allRows"] is not { } node) return;
-        if (!(node is JsonValue v && v.TryGetValue<bool>(out var on)))
-            errors.Add(new("/allRows", "wrong-type", "Def_Err_Type", "allRows is true or false."));
-        else if (on && !(parameters["where"] is JsonObject where && (EntityFilters.HasParam(where) || where.Any(w => EntityJson.Str(w.Value) is { } text && text.StartsWith("$user", StringComparison.Ordinal)))))
-            errors.Add(new("/allRows", "required", "Def_Err_Required", "A source that reads every row names a where with a request parameter (param:name) or a user value ($userEmployee): it never reads the whole model."));
+        if (!IsYesNo(node)) errors.WrongType("/allRows", "allRows is true or false.");
+        else if (On(node) && !(parameters["where"] is JsonObject where && (EntityFilters.HasParam(where) || where.Any(w => EntityJson.Str(w.Value) is { } text && text.StartsWith("$user", StringComparison.Ordinal)))))
+            errors.Required("/allRows", "A source that reads every row names a where with a request parameter (param:name) or a user value ($userEmployee): it never reads the whole model.");
     }
 
     /// <summary>SCRUM-1283: <see cref="ReadGateAsync"/> in its own scope, for <see cref="IAccessGate{TRequest}.MayAsync"/>.</summary>
@@ -202,16 +199,20 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
     /// </summary>
     public static bool IsWhere(JsonNode? node, bool requireEntry = false) => RecordWhere.IsWhere(node, requireEntry);   // SCRUM-1250 (P8): one grammar, with the parts of RecordWhere
 
-    /// <summary>SCRUM-1250 (E13): the operators the object form of a fixed <c>where</c> entry may name (the grammar of <see cref="EntityFilters"/>, without paths, lookups and user values).</summary>
     /// <summary>SCRUM-1250 (P8): the words of the where grammar, for a definition error.</summary>
     public const string WhereShape = "where is an object: a field to a value or to operators (eq, ne, gt, gte, lt, lte, in, notIn, null), a path lookup.field, \"$or\" (2 to 10 groups), exists / notExists ({ model | entity, match, user | userId | employee, where }), and on a link list linkedFrom / linkedTo ({ model, field, id }).";
 
+    /// <summary>The check of the <c>where</c> of a source.</summary>
+    internal static void CheckWhere(JsonObject? parameters, List<DefinitionFieldError> errors)
+        => errors.Expect(parameters?["where"], w => w is JsonObject && IsWhere(w), "/where", parameters?["where"] is JsonObject ? WhereShape : "where is an object: field to value.");
+
+    /// <summary>SCRUM-1250 (E13): the operators the object form of a fixed <c>where</c> entry may name (the grammar of <see cref="EntityFilters"/>, without paths, lookups and user values).</summary>
     public static readonly IReadOnlySet<string> WhereOperators = new HashSet<string>(StringComparer.Ordinal) { "eq", "ne", "gt", "gte", "lt", "lte", "in", "notIn", "contains", EntityFilters.IsNull, RecordCodeKey.Equal, RecordCodeKey.Has };   // SCRUM-1250 (ERP round 1): codeEq, codeHas (RecordCodeKey)
 
-    /// <summary>SCRUM-1250 (E13): the conditions so far, ANDed, without <c>WHERE</c> (<c>1 = 1</c> for none): a measure's own where inside a <c>CASE</c>.</summary>
     /// <summary>The most values of one <c>in</c> list (a statement takes about two thousand parameters).</summary>
     public const int MaxListed = 1000;
 
+    /// <summary>SCRUM-1250 (E13): the conditions so far, ANDed, without <c>WHERE</c> (<c>1 = 1</c> for none): a measure's own where inside a <c>CASE</c>.</summary>
     public string Condition => _conditions.Count == 0 ? "1 = 1" : string.Join(" AND ", _conditions);
 
     /// <summary>
@@ -226,7 +227,7 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
             if (!WhereOperators.Contains(op)) throw new GridQueryException($"'{op}' is not an operator of a where.");
             if (op == EntityFilters.IsNull)
             {
-                Add(RecordSql.Column(type, name) + (value is JsonValue nv && nv.TryGetValue<bool>(out var isNull) && !isNull ? " IS NOT NULL" : " IS NULL"));
+                Add(RecordSql.Column(type, name) + (IsYesNo(value) && !On(value) ? " IS NOT NULL" : " IS NULL"));
                 continue;
             }
             if (op is RecordCodeKey.Equal or RecordCodeKey.Has)   // SCRUM-1250 (ERP round 1): a typed code against the code of a text field, separators and case left out
@@ -307,28 +308,15 @@ public static class RecordFields
             ? $"COALESCE(NULLIF({RecordSql.Column(type, twin.Name)}, N''), {RecordSql.Column(type, name)})"
             : RecordSql.Column(type, name);
 
-    private static readonly Dictionary<string, RecordField> SystemFields = new(StringComparer.Ordinal)
-    {
-        ["id"] = new("id", "number", null, false, 18, 2, false, false, null, null, null, null, null, null),
-        ["recordKey"] = new("recordKey", "choice", null, false, 18, 2, false, false, null, null, null, null, null, null),
-        ["isActive"] = new("isActive", "bool", null, false, 18, 2, false, false, null, null, null, null, null, null),
-        ["createdAtUtc"] = new("createdAtUtc", "datetime", null, false, 18, 2, false, false, null, null, null, null, null, null),
-        ["createdBy"] = new("createdBy", "user", null, false, 18, 2, false, false, null, null, null, null, null, null),
-        ["updatedAtUtc"] = new("updatedAtUtc", "datetime", null, false, 18, 2, false, false, null, null, null, null, null, null),
-        ["updatedBy"] = new("updatedBy", "user", null, false, 18, 2, false, false, null, null, null, null, null, null),
-    };
+    private static Dictionary<string, RecordField> Columns(params (string Name, string Type)[] columns)
+        => columns.ToDictionary(c => c.Name, c => new RecordField(c.Name, c.Type, null, false, 18, 2, false, false, null, null, null, null, null, null), StringComparer.Ordinal);
 
-    /// <summary>SCRUM-1258: the system columns of a model by their slugs (<see cref="RecordSql.ModelSystemColumns"/>).</summary>
-    private static readonly Dictionary<string, RecordField> ModelSystemFields = new(StringComparer.Ordinal)
-    {
-        ["id"] = new("id", "number", null, false, 18, 2, false, false, null, null, null, null, null, null),
-        ["record-key"] = new("record-key", "choice", null, false, 18, 2, false, false, null, null, null, null, null, null),   // SCRUM-1303 (G-RD), as a record type's recordKey
-        ["is-active"] = new("is-active", "bool", null, false, 18, 2, false, false, null, null, null, null, null, null),
-        ["created-at"] = new("created-at", "datetime", null, false, 18, 2, false, false, null, null, null, null, null, null),
-        ["created-by"] = new("created-by", "user", null, false, 18, 2, false, false, null, null, null, null, null, null),
-        ["updated-at"] = new("updated-at", "datetime", null, false, 18, 2, false, false, null, null, null, null, null, null),
-        ["updated-by"] = new("updated-by", "user", null, false, 18, 2, false, false, null, null, null, null, null, null),
-    };
+    private static readonly Dictionary<string, RecordField> SystemFields = Columns(("id", "number"), ("recordKey", "choice"), ("isActive", "bool"),
+        ("createdAtUtc", "datetime"), ("createdBy", "user"), ("updatedAtUtc", "datetime"), ("updatedBy", "user"));
+
+    /// <summary>SCRUM-1258: the system columns of a model by their slugs (<see cref="RecordSql.ModelSystemColumns"/>); SCRUM-1303 (G-RD): record-key as a record type's recordKey.</summary>
+    private static readonly Dictionary<string, RecordField> ModelSystemFields = Columns(("id", "number"), ("record-key", "choice"), ("is-active", "bool"),
+        ("created-at", "datetime"), ("created-by", "user"), ("updated-at", "datetime"), ("updated-by", "user"));
 
     private static Dictionary<string, RecordField> SystemOf(RecordType type)
         => type.Adopt is { } adopt   // SCRUM-1302 (A7): an adopted model has its id and the system columns it maps
@@ -356,7 +344,7 @@ public static class RecordFields
     public static void CheckKey(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (EntityJson.Str(parameters?["recordType"]) is not { } key || !RecordSql.IsTypeKey(key))   // SCRUM-1258: or the address m.x of a model
-            errors.Add(new("/recordType", "required", "Def_Err_Required", "parameters.recordType is the key of a record type (small letters, digits and -) or the address of a model (module.model)."));
+            errors.Required("/recordType", "parameters.recordType is the key of a record type (small letters, digits and -) or the address of a model (module.model).");
     }
 
     public static void CheckNames(IEnumerable<string> names, string at, List<DefinitionFieldError> errors)
@@ -366,709 +354,16 @@ public static class RecordFields
     }
 }
 
-/// <summary>
-/// Grid rows of a record type: <c>{ "kind": "grid", "provider": "record", "parameters": { "recordType": "tool-loans-loan", "fields": ["code", "toolName", "dueDate", "isActive"], "search": ["code", "toolName"],
-/// "sort": ["-dueDate"], "where": { "borrower": "$user" }, "lookups": [ { "name": "categoryName", "field": "categoryId", "label": "title" } ] } }</c>. <c>id</c> is always returned. A lookup adds the label of
-/// the row a lookup field points to (read with the target's own rights).
-/// SCRUM-1034: <c>"tree": { "parent": "parentId", "label": "title" }</c> reads a hierarchy (a lookup of the type to itself) in tree order: children after their parent, siblings in the
-/// grid's sort, each row with <c>depth</c> and <c>treeLabel</c> (the label indented by its depth); a row whose parent is filtered out stands at the top level. At most <see cref="MaxTreeRows"/> rows.
-/// </summary>
-public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataProvider, IAccessGate<GridDataRequest>, IReadsUnderPermission
+/// <summary>What a request sends beside its paging: the parameters of the definition as JSON, and the values the page sends by name.</summary>
+internal static class RecordRequests
 {
-    public Task<bool> MayAsync(GridDataRequest request, CancellationToken ct) => RecordAccess.MayReadAsync(scopes, request.Parameters, request.Roles, ct);   // SCRUM-1283
+    /// <summary>A parameter of the definition as JSON; null when there is none.</summary>
+    public static JsonNode? Json(this IReadOnlyDictionary<string, string?> parameters, string key) => parameters.GetValueOrDefault(key) is { } text ? JsonNode.Parse(text) : null;
 
-    /// <summary>SCRUM-1086: a parameter of the request, also when the page sends it as a filter ("f.id=7"): the where of a count binds it as the where of the source does.</summary>
-    private static string? Asked(GridDataRequest request, string name)
-        => request.Query?.GetValueOrDefault(name) ?? request.Grid.Filters.FirstOrDefault(f => f.Op is "eq" or "" && string.Equals(f.Field, name, StringComparison.OrdinalIgnoreCase))?.Value;
+    /// <summary>The value of the url equality filter of that name ("f.id=7").</summary>
+    public static string? Filtered(this GridDataRequest request, string name)
+        => request.Grid.Filters.FirstOrDefault(f => f.Op is "eq" or "" && string.Equals(f.Field, name, StringComparison.OrdinalIgnoreCase))?.Value;
 
-    public string Key => "record";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-    public const int MaxTreeRows = 2000;
-
-    /// <summary>
-    /// SCRUM-1250 (MOC pilot): <c>"as": { "mocNumber": "moc-number", "mocId": "id", "discipline": "disciplineName" }</c> copies a read column (a field, id or a lookup name) to a second name
-    /// in every row, and the grid's sort and filters may name the second name of a field. The value is the same; nothing else is read.
-    /// </summary>
-    public const string AliasParameter = "as";
-    public const int MaxAliases = 50;
-    private const int MaxTreeDepth = 12;
-
-    /// <summary>SCRUM-1034: the rows in tree order with their depth: children after their parent, siblings in the order given; a row whose parent is not among the rows (filtered out or
-    /// empty) is at the top level; rows caught in a loop of parents follow at the top level. Pure.</summary>
-    public static IReadOnlyList<(Dictionary<string, object?> Row, int Depth)> Walk(IReadOnlyList<Dictionary<string, object?>> rows, string parent)
-    {
-        static string? KeyOf(object? v) => v is null or DBNull ? null : Convert.ToString(v, CultureInfo.InvariantCulture);
-        var ids = rows.Select(r => KeyOf(r.GetValueOrDefault("id"))).OfType<string>().ToHashSet(StringComparer.Ordinal);
-        var children = rows.GroupBy(r => KeyOf(r.GetValueOrDefault(parent)) is { } p && ids.Contains(p) ? p : "", StringComparer.Ordinal)
-            .ToDictionary(g => g.Key, g => g.ToList(), StringComparer.Ordinal);
-        var result = new List<(Dictionary<string, object?> Row, int Depth)>();
-        var seen = new HashSet<string>(StringComparer.Ordinal);
-        void Add(string key, int depth)
-        {
-            if (depth > MaxTreeDepth || !children.TryGetValue(key, out var list)) return;
-            foreach (var row in list)
-            {
-                if (!seen.Add(KeyOf(row.GetValueOrDefault("id")) ?? "")) continue;
-                result.Add((row, depth));
-                Add(KeyOf(row.GetValueOrDefault("id")) ?? "", depth + 1);
-            }
-        }
-        Add("", 0);
-        foreach (var row in rows)
-        {
-            var id = KeyOf(row.GetValueOrDefault("id")) ?? "";
-            if (!seen.Add(id)) continue;
-            result.Add((row, 0));
-            Add(id, 1);
-        }
-        return result;
-    }
-
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
-    {
-        var errors = new List<DefinitionFieldError>();
-        RecordFields.CheckKey(parameters, errors);
-        var fields = EntityJson.Names(parameters?["fields"]);
-        if (fields.Count == 0) errors.Add(new("/fields", "required", "Def_Err_Required", "A grid needs the list of fields it exposes."));
-        RecordFields.CheckNames(fields, "/fields", errors);
-        foreach (var s in EntityJson.Names(parameters?["search"])) if (!fields.Contains(s) && !(LabelSort(s) is { } sl && fields.Contains(sl.Lookup))) errors.Add(new("/search", "not-exposed", "Def_Err_NotReadable", $"The searched '{s}' must be one of the fields, or lookup.property of a lookup field among them."));   // SCRUM-1250 (G5)
-        if (parameters?["searchParam"] is { } sparam && !(EntityJson.Str(sparam) is { } spn && RecordLookups.Label.IsMatch(spn))) errors.Add(new("/searchParam", "wrong-type", "Def_Err_Type", "searchParam names the request parameter whose text searches the grid (letters and digits)."));
-        RecordRowsFrom.Check(parameters, fields, errors);   // SCRUM-1250 (G7)
-        RecordSearchWords.Check(parameters, errors);   // SCRUM-1250 (ERP round 1)
-        RecordLinkTexts.Check(parameters, fields, errors);   // SCRUM-1250 (ERP round 1): the names of the rows a link-list field links
-        // SCRUM-1250 (wave 2): "category.name" orders by a field of the record a lookup field (one of the fields) points to
-        foreach (var s in EntityJson.Names(parameters?["sort"])) if (s.TrimStart('-') != "id" && !fields.Contains(s.TrimStart('-')) && !(LabelSort(s) is { } label && fields.Contains(label.Lookup)) && !RecordShownColumns.Sorts(parameters, s.TrimStart('-'))) errors.Add(new("/sort", "not-exposed", "Def_Err_NotReadable", $"The default sort '{s}' must be one of the fields, or lookup.field: a field of the record a lookup field of the grid points to."));
-        RecordOrderBy.Check(parameters, errors);   // SCRUM-1069
-        // SCRUM-1009: value and label name two of the fields, so the grid can feed a dependent select (items[].value / items[].label)
-        foreach (var k in new[] { "value", "label" })
-            if (parameters?[k] is { } vl && (EntityJson.Str(vl) is not { } vn || !(fields.Contains(vn) || vn == "id"
-                || (parameters["labels"] as JsonArray ?? []).OfType<JsonObject>().Any(l => EntityJson.Str(l["name"]) == vn))))   // SCRUM-1250 (ERP round 1): or a "labels" column, so a choice may read "name-code"
-                errors.Add(new("/" + k, "not-exposed", "Def_Err_NotReadable", $"{k} names one of the fields, or a labels column."));
-        PhaseColumns.Validate(parameters?[PhaseColumns.Property], fields, errors);   // SCRUM-1350
-        foreach (var named in new[] { "inactiveParam", "versionAs" })   // SCRUM-1250 (wave 2c)
-            if (parameters?[named] is { } nameNode && !(EntityJson.Str(nameNode) is { } nameText && RecordLookups.ColumnName.IsMatch(nameText)))
-                errors.Add(new("/" + named, "wrong-type", "Def_Err_Type", named == "inactiveParam" ? "inactiveParam names the request parameter that adds the inactive rows when it is true (letters and digits)." : "versionAs names the new column that carries the row version (letters and digits)."));
-        RecordRootsOnly.Validate(parameters?[RecordRootsOnly.Parameter], fields, errors);   // SCRUM-1082
-        if (parameters?["asStored"] is { } stored && !(stored is JsonValue sv0 && sv0.TryGetValue<bool>(out _))) errors.Add(new("/asStored", "wrong-type", "Def_Err_Type", "asStored is true or false: the fields as they are stored, without the Persian twin."));
-        if (parameters?["where"] is { } w && w is not JsonObject) errors.Add(new("/where", "wrong-type", "Def_Err_Type", "where is an object: field to value."));
-        else if (parameters?["where"] is JsonObject whereShape && !RecordFilter.IsWhere(whereShape)) errors.Add(new("/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape));   // SCRUM-1250 (P8)
-        RecordAccess.CheckAllRows(parameters, errors);   // SCRUM-1250 (wave 2d)
-        RecordAccess.CheckPermission(parameters?[RecordAccess.Permission], "/permission", errors);   // SCRUM-1364
-        RecordGates.CheckParameter(parameters, errors);   // SCRUM-1111 (ERP finish B3): "gate" names a row gate of the model
-        RecordOtherSide.Check(parameters, fields, errors);   // SCRUM-1250 (wave 2, P22): the other side of a two-sided link row
-        RecordLookups.Check(parameters, RecordOtherSide.Name(parameters) is { } otherName ? [.. fields, otherName] : fields, "fields", errors);
-        // SCRUM-1250 (wave 2, P5): the read-time columns (counts, labels, computed) and the cap; their names are new columns beside the fields, the lookup columns and the second names
-        RecordReadColumns.Check(parameters, fields.Concat(RecordOtherSide.Added(parameters)).Concat((parameters?["lookups"] as JsonArray ?? []).OfType<JsonObject>()
-            .SelectMany(l => new[] { EntityJson.Str(l["name"]), EntityJson.Str(l["visibleAs"]) }.Concat((l["columns"] as JsonObject)?.Select(c => (string?)c.Key) ?? [])).OfType<string>())
-            .Concat((parameters?[AliasParameter] as JsonObject)?.Select(a => a.Key) ?? []).Concat(PhaseColumns.Names(parameters?[PhaseColumns.Property])), errors);   // SCRUM-1350: and the phase columns
-        // SCRUM-1250 (MOC pilot): "as" gives a read column a second name, so a page keeps binding the names it bound before (a model's slugs are kebab case)
-        if (parameters?[AliasParameter] is { } aliasNode)
-        {
-            var lookupNames = (parameters["lookups"] as JsonArray ?? []).OfType<JsonObject>().Select(l => EntityJson.Str(l["name"])).OfType<string>().ToList();
-            if (aliasNode is not JsonObject aliases || aliases.Count is 0 or > MaxAliases
-                || aliases.Any(a => !RecordLookups.Label.IsMatch(a.Key) || EntityJson.Str(a.Value) is not { } source || !(fields.Contains(source) || source == "id" || lookupNames.Contains(source) || RecordReadColumns.Added(parameters).Contains(source))))
-                errors.Add(new("/" + AliasParameter, "not-exposed", "Def_Err_NotReadable", $"as maps 1 to {MaxAliases} column names (letters and digits) to a field, id, a lookup name or an added column of the source: the row carries the same value under both."));
-        }
-        if (parameters?["tree"] is { } tree)   // SCRUM-1034
-        {
-            if (tree is not JsonObject t || EntityJson.Str(t["parent"]) is not { } tp || !fields.Contains(tp))
-                errors.Add(new("/tree/parent", "not-exposed", "Def_Err_NotReadable", "tree names its parent lookup (parent), one of the fields."));
-            else if (t["label"] is { } tl && (EntityJson.Str(tl) is not { } tln || !fields.Contains(tln)))
-                errors.Add(new("/tree/label", "not-exposed", "Def_Err_NotReadable", "The label of a tree is one of the fields."));
-        }
-        if (parameters?["nodes"] is { } nodesNode)   // SCRUM-1302 (A13)
-        {
-            if (nodesNode is not JsonObject nodesObject || EntityJson.Str(nodesObject["parent"]) is not { } nodesParent || !fields.Contains(nodesParent))
-                errors.Add(new("/nodes/parent", "not-exposed", "Def_Err_NotReadable", "nodes names its parent lookup (parent), one of the fields."));
-            else if (nodesObject["label"] is { } nodesLabel && (EntityJson.Str(nodesLabel) is not { } nodesLabelName || !(fields.Contains(nodesLabelName) || nodesLabelName == "id")))
-                errors.Add(new("/nodes/label", "not-exposed", "Def_Err_NotReadable", "The label of the nodes is one of the fields or id."));
-            if (parameters?["tree"] is not null) errors.Add(new("/nodes", "overlap", "Def_Err_Overlap", "A source reads the whole tree in order (tree) or one level at a time (nodes), not both."));
-        }
-        return errors;
-    }
-
-    /// <summary>SCRUM-1250 (wave 2): a default sort by a field of a looked-up record, <c>"category.name"</c> (or <c>"-category.name"</c>): the lookup field and the field of its target; null for a plain name.</summary>
-    public static (string Lookup, string Field)? LabelSort(string sort)
-        => sort.TrimStart('-').Split('.') is { Length: 2 } parts && parts[0].Length > 0 && parts[1].Length > 0 ? (parts[0], parts[1]) : null;
-
-    /// <summary>The order of <see cref="LabelSort"/>: the value of <paramref name="field"/> of the row of <paramref name="target"/> the lookup points to, as a reader in <paramref name="culture"/> sees it
-    /// (the Persian twin for a Persian reader). The target's columns are read inside their own select, so a column of the same name in both tables stays the row's.</summary>
-    public static string LabelOrderSql(RecordType type, string lookup, RecordType target, string field, string? culture)
-        => $"(SELECT TOP (1) t.[v] FROM (SELECT {RecordSql.Sys(target, "id")} AS [k], {RecordFields.Shown(target, field, culture)} AS [v] FROM {RecordSql.Quoted(target.Key)}) t WHERE t.[k] = {RecordSql.Column(type, lookup)})";
-
-    /// <summary>SCRUM-1250 (wave 2): the order by a property of the entity row the lookup field points to; null when the field is no lookup to an entity or the property is unknown.</summary>
-    public static string? EntityLabelOrderSql(RecordType type, string lookup, string property)
-    {
-        if (type.Field(lookup) is not { Type: "lookup", Target: { } target } || RecordEntityLookups.EntityName(target) is not { } entityName
-            || RecordWhere.EntityKeyTable(entityName) is not { } entity || !entity.Columns.TryGetValue(property, out var column)) return null;
-        var own = RecordSql.Column(type, lookup);
-        return $"(SELECT TOP (1) e_s.{column} FROM {entity.Table} e_s WHERE e_s.{entity.Key} = {(own.StartsWith('[') ? RecordSql.Quoted(type.Key) + "." : "")}{own})";
-    }
-
-    /// <summary>
-    /// SCRUM-1250 (G5): the SQL value of <paramref name="field"/> of the row a lookup field points to (a property of the entity row, or a text field of the target model that the reader may read), for a
-    /// search over <c>lookup.property</c>; null when the lookup or the property does not fit. Shared by a grid's quick search and the global search of a record type.
-    /// </summary>
-    public static async Task<string?> SearchViaSqlAsync(IServiceProvider services, RecordType type, string lookup, string field, IReadOnlyCollection<string> roles, CancellationToken ct)
-    {
-        if (EntityLabelOrderSql(type, lookup, field) is { } viaEntity) return viaEntity;
-        return type.Field(lookup) is { Type: "lookup", Target: { } viaKey } && RecordSql.IsModelKey(viaKey, out _, out _)
-            && await services.GetRequiredService<RecordTypeRegistry>().GetAsync(viaKey, ct) is { } viaTarget && RecordFields.Of(viaTarget, field) is { IsText: true } && !viaTarget.HiddenFrom(roles).Contains(field)
-            ? LabelOrderSql(type, lookup, viaTarget, field, null) : null;
-    }
-
-    /// <summary>SCRUM-1080: the order with the id last, once: SQL Server refuses a column that stands twice in an ORDER BY (error 169), so a sort that names the id keeps its own place and direction. Pure.</summary>
-    public static List<string> WithId(IEnumerable<string> order, string idColumn)
-    {
-        var list = order.ToList();
-        var first = list.FindIndex(o => o.StartsWith(idColumn + " ", StringComparison.OrdinalIgnoreCase));
-        if (first < 0) list.Add(idColumn + " ASC");
-        else for (var i = list.Count - 1; i > first; i--) if (list[i].StartsWith(idColumn + " ", StringComparison.OrdinalIgnoreCase)) list.RemoveAt(i);
-        return list;
-    }
-
-    /// <summary>The field a sort names: the field its second name ("as") stands for, else the field of that very name (the second name stands for a looked-up label), else none.</summary>
-    public static string? SortField(IReadOnlyList<string> fields, string source, string asked)
-        => fields.FirstOrDefault(n => string.Equals(n, source, StringComparison.OrdinalIgnoreCase)) ?? fields.FirstOrDefault(n => string.Equals(n, asked, StringComparison.OrdinalIgnoreCase));
-
-    public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
-    {
-        using var scope = ActionScope.Open(scopes);
-        var (gated, may) = await RecordAccess.ReadGateAsync(scope.ServiceProvider, request.Parameters, request.Roles, ct);   // SCRUM-1283: the gate MayAsync asks
-        var type = gated ?? throw new GridQueryException("unknown record type");
-        if (!may) throw new UnauthorizedAccessException();
-        var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
-        string[] Names(string key) => EntityJson.Names(JsonNode.Parse(request.Parameters.GetValueOrDefault(key) ?? "[]")).ToArray();
-        var sentHidden = EntityJson.HiddenNames(JsonNode.Parse(request.Parameters.GetValueOrDefault("fields") ?? "[]"));   // SCRUM-1250 (G8)
-        var fields = Names("fields").Append("id").Distinct(StringComparer.Ordinal).ToList();
-        if (RecordFields.Unknown(type, fields.Concat(Names("search").Where(n => !n.Contains('.')))) is { } unknown) throw new GridQueryException($"'{unknown}' is not a field of {type.Key}.");
-        // SCRUM-1263: a field the reader may not read (its read roles) is read as empty and is never filtered, searched or sorted by, so no value of it leaks (grid, detail, export, API)
-        var hidden = type.HiddenFrom(request.Roles);
-        var open = hidden.Count == 0 ? fields : fields.Where(n => !hidden.Contains(n)).ToList();
-        // SCRUM-1250 (wave 2): "asStored": true reads and sorts the fields as they are stored, without the Persian twin: a list that shows both names side by side, or feeds an edit
-        var shownIn = string.Equals(request.Parameters.GetValueOrDefault("asStored"), "true", StringComparison.OrdinalIgnoreCase) ? null : request.Culture;
-        string Read(string n) => hidden.Contains(n) ? "NULL" : RecordFields.Shown(type, n, shownIn);
-
-        var parameters = new List<object?>();
-        var filter = new RecordFilter(type, parameters);
-        if (!RecordAccess.AllRows(request.Parameters)) RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);   // SCRUM-1005; SCRUM-1250 (wave 2d): allRows reads the rows the where keeps
-        if (request.Parameters.GetValueOrDefault("gate") is { } rowGate) filter.Add(RecordGates.Sql(type, rowGate, request.UserName, filter.Param));   // SCRUM-1111 (ERP finish B3): only the rows the named gate of the model lets through
-        // SCRUM-1250 (P8): a parameter of the where comes from the url equality filter of the same name ("f.id=7"), which it consumes, as in the entity grid; else from the query
-        var consumed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        // SCRUM-1250 (wave 2c): "inactiveParam": the rows are the active ones, unless the request's parameter of that name (the url filter "f.name=true", or the query) says "true"
-        if (request.Parameters.GetValueOrDefault("inactiveParam") is { Length: > 0 } inactiveName)
-        {
-            consumed.Add(inactiveName);
-            var withInactive = request.Grid.Filters.FirstOrDefault(f => f.Op is "eq" or "" && string.Equals(f.Field, inactiveName, StringComparison.OrdinalIgnoreCase))?.Value ?? request.Query?.GetValueOrDefault(inactiveName);
-            if (!string.Equals(withInactive?.Trim(), "true", StringComparison.OrdinalIgnoreCase)) filter.Add(RecordSql.Sys(type, "isActive") + " = 1");
-        }
-        if (request.Parameters.GetValueOrDefault("searchParam") is { Length: > 0 } searchName) consumed.Add(searchName);   // SCRUM-1250 (wave 2c): the url filter "f.name=text" of the search parameter is the search text, no column filter
-        string? Consumed(string name)
-        {
-            consumed.Add(name);
-            return request.Grid.Filters.FirstOrDefault(f => f.Op is "eq" or "" && string.Equals(f.Field, name, StringComparison.OrdinalIgnoreCase))?.Value ?? request.Query?.GetValueOrDefault(name);
-        }
-        var fixedWhere = await RecordWhere.PrepareAsync(scope.ServiceProvider, filter, type, JsonNode.Parse(request.Parameters.GetValueOrDefault("where") ?? "{}") as JsonObject, Consumed, ct);
-        filter.Fixed(fixedWhere, request.UserName);
-        RecordRootsOnly.Apply(filter, type, JsonNode.Parse(request.Parameters.GetValueOrDefault(RecordRootsOnly.Parameter) ?? "null") as JsonObject, Consumed);
-        var pageFilters = consumed.Count == 0 ? request.Grid.Filters : request.Grid.Filters.Where(f => !(f.Op is "eq" or "" && consumed.Contains(f.Field))).ToList();
-        // SCRUM-1250 (wave 2, P5): "limit" caps the rows under the fixed conditions; what the user adds (filters, search, a tree level) then filters within them
-        var cap = RecordReadColumns.Limit(request.Parameters.GetValueOrDefault("limit"));
-        var fixedSql = filter.Sql;
-        if (cap is not null) filter = new RecordFilter(type, parameters) { Targets = filter.Targets };
-        // SCRUM-1250: a sort or filter may name the second name ("as") of a field
-        var aliases = (JsonNode.Parse(request.Parameters.GetValueOrDefault(AliasParameter) ?? "{}") as JsonObject ?? []).Select(a => (Name: a.Key, Source: EntityJson.Str(a.Value))).Where(a => a.Source is not null).ToList();
-        string Source(string name) => aliases.FirstOrDefault(a => string.Equals(a.Name, name, StringComparison.OrdinalIgnoreCase)).Source ?? name;
-        // SCRUM-1086 (ERP finish B3): a name that is no field may be a lookup column: its filter and sort are by the label it shows (RecordLabelColumns)
-        var labelled = JsonNode.Parse(request.Parameters.GetValueOrDefault("lookups") ?? "[]") as JsonArray;
-        async Task<string?> LabelSqlAsync(string name) => cap is not null || fields.Contains(Source(name), StringComparer.OrdinalIgnoreCase) ? null
-            : await RecordLabelColumns.SqlAsync(scope.ServiceProvider, type, labelled, name, open, request.Roles, request.Culture, ct)
-              ?? await RecordLabelTemplates.SqlAsync(scope.ServiceProvider, type, labelled, name, open, request.Roles, request.Culture, ct);   // SCRUM-1350: or a template, "{FirstName} {LastName}"
-        // SCRUM-1086 (ERP finish B3): or a count or a path: its filter and sort are by the value it shows (RecordShownColumns)
-        var counted = JsonNode.Parse(request.Parameters.GetValueOrDefault("counts") ?? "[]") as JsonArray;
-        Task<RecordShownColumns.Column?> CountedAsync(string name)
-            => RecordShownColumns.OfAsync(scope.ServiceProvider, type, counted, labelled, name, open, request.Roles, request.UserName, request.Culture, n => Asked(request, n), parameters, ct);
-        // SCRUM-1384: or a computed column or a composed label the database can work out
-        async Task<(string Sql, SqlKind Kind)?> GivenAsync(string name)
-            => fields.Contains(name) ? (labelled ?? []).Concat(counted ?? []).Any(o => EntityJson.Str((o as JsonObject)?["name"]) == name) ? null : hidden.Contains(name) ? ("NULL", SqlKind.Nothing) : RecordComputedSql.Field(RecordFields.Of(type, name)!, Read(name))
-                : await LabelSqlAsync(name) is { } text ? (text, SqlKind.Text) : await CountedAsync(name) is { } number ? RecordComputedSql.Field(number.Field, number.Sql) : null;
-        var reckoned = new RecordComputedSql(request.Parameters, CultureInfo.CurrentUICulture.Name, GivenAsync, columns => RecordComputedSql.ContextAsync(scope.ServiceProvider, db, columns, request.Roles, request.UserName, ct));
-        async Task<RecordShownColumns.Column?> ShownAsync(string name) => cap is not null || fields.Contains(Source(name), StringComparer.OrdinalIgnoreCase) ? null
-            : await CountedAsync(Source(name)) ?? await reckoned.OfAsync(Source(name));
-        // SCRUM-1086 (ERP finish B3): else a column worked out after the read: the list is then narrowed and ordered in memory (RecordWholeList)
-        var added = RecordWholeList.Added(request.Parameters);
-        var worked = new List<string>();
-        foreach (var asked in request.Grid.Sort.Take(5).Select(s => s.Field).Concat(pageFilters.Select(f => f.Field)).Distinct(StringComparer.OrdinalIgnoreCase))
-            if (!fields.Contains(Source(asked), StringComparer.OrdinalIgnoreCase) && added.FirstOrDefault(a => string.Equals(a, Source(asked), StringComparison.OrdinalIgnoreCase)) is not null
-                && (cap is not null || RecordShownColumns.Count(counted, Source(asked)) is null && RecordShownColumns.PathLookup(labelled, Source(asked)) is null && await LabelSqlAsync(asked) is null && await reckoned.OfAsync(Source(asked)) is null))
-                worked.Add(aliases.Select(a => a.Name).Concat(added).First(n => string.Equals(n, asked, StringComparison.OrdinalIgnoreCase)));
-        if (worked.Count > 0)
-        {
-            // the other columns of the order: a field or a column with a value in the database, by the name its row has
-            var names = aliases.Select(a => a.Name).Concat(added).Concat(open).ToList();
-            var asked = request.Grid.Sort.Take(5).Select(s => s with { Field = names.FirstOrDefault(n => string.Equals(n, s.Field, StringComparison.OrdinalIgnoreCase)) ?? throw new GridQueryException($"'{s.Field}' cannot be sorted.") }).ToList();
-            return await RecordWholeList.ReadAsync(request, worked, asked, r => QueryAsync(r, ct));
-        }
-        foreach (var f in pageFilters)
-            if (await LabelSqlAsync(f.Field) is { } labelSql) filter.Add(RecordLabelColumns.Condition(labelSql, f, filter.Param));
-            else if (await ShownAsync(f.Field) is { } shownColumn) filter.Add(RecordShownColumns.Condition(shownColumn, f, filter.Param));
-            else filter.Column(f with { Field = Source(f.Field) }, open);
-        // SCRUM-1250 (G5): the text may come from a named request parameter, and "lookup.property" searches a property of the row a lookup points to
-        var searchText = string.IsNullOrWhiteSpace(request.Grid.Search) && request.Parameters.GetValueOrDefault("searchParam") is { Length: > 0 } searchParam ? request.Grid.Filters.FirstOrDefault(f => f.Op is "eq" or "" && string.Equals(f.Field, searchParam, StringComparison.OrdinalIgnoreCase))?.Value ?? request.Query?.GetValueOrDefault(searchParam) : request.Grid.Search;
-        var searchedVia = new List<string>();
-        foreach (var dotted in Names("search").Where(n => n.Contains('.')))
-        {
-            if (LabelSort(dotted) is not { } via || hidden.Contains(via.Lookup) || !fields.Contains(via.Lookup)) continue;
-            if (await SearchViaSqlAsync(scope.ServiceProvider, type, via.Lookup, via.Field, request.Roles, ct) is { } viaSql) searchedVia.Add(viaSql);
-        }
-        filter.Search(searchText, Names("search").Where(s => !s.Contains('.') && !hidden.Contains(s) && RecordFields.Of(type, s)!.IsText).ToList(), searchedVia, RecordSearchWords.On(request.Parameters.GetValueOrDefault(RecordSearchWords.Key)));
-        // SCRUM-1302 (A13): one level of a tree for the tree picker: the children of ?parentId= (none: the roots); a search of two characters or more is a flat list over the whole tree
-        var nodes = JsonNode.Parse(request.Parameters.GetValueOrDefault("nodes") ?? "null") as JsonObject;
-        var nodeParent = EntityJson.Str(nodes?["parent"]) is { } np && fields.Contains(np) ? np : null;
-        if (nodeParent is not null && request.Grid.Search is not { Length: >= 2 })
-        {
-            var parentId = request.Query?.GetValueOrDefault("parentId");
-            filter.Column(string.IsNullOrWhiteSpace(parentId) ? new GridFilter(nodeParent, "empty", "") : new GridFilter(nodeParent, "eq", parentId.Trim()), open);
-        }
-
-        var sorts = request.Grid.Sort.Count > 0 ? request.Grid.Sort : Names("sort").Select(s => new GridSort(s.TrimStart('-'), s.StartsWith('-'))).ToList();
-        var defaultOrder = RecordOrderBy.Sql(type, request.Parameters.GetValueOrDefault(RecordOrderBy.Parameter), hidden);
-        var order = request.Grid.Sort.Count > 0 ? [] : defaultOrder.ToList();   // SCRUM-1069: the default order by an expression comes first
-        foreach (var s in sorts.Take(5))
-        {
-            if (request.Grid.Sort.Count == 0 && LabelSort(s.Field) is { } label)   // SCRUM-1250 (wave 2): only a default sort names a field of a looked-up record
-            {
-                // SCRUM-1250 (wave 2): and by a property of the entity row a lookup to an entity points to ("employee.FirstName")
-                if (!hidden.Contains(label.Lookup) && fields.Contains(label.Lookup) && EntityLabelOrderSql(type, label.Lookup, label.Field) is { } entityOrder)
-                {
-                    order.Add(entityOrder + (s.Descending ? " DESC" : " ASC"));
-                    continue;
-                }
-                if (hidden.Contains(label.Lookup) || !fields.Contains(label.Lookup) || type.Field(label.Lookup) is not { Type: "lookup", Target: { } targetKey } || !RecordSql.IsModelKey(targetKey, out _, out _)
-                    || await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(targetKey, ct) is not { } target || RecordFields.Of(target, label.Field) is null)
-                    throw new GridQueryException($"'{s.Field}' cannot be sorted.");
-                if (!target.HiddenFrom(request.Roles).Contains(label.Field)) order.Add(LabelOrderSql(type, label.Lookup, target, label.Field, request.Culture) + (s.Descending ? " DESC" : " ASC"));
-                continue;
-            }
-            if ((await LabelSqlAsync(s.Field) ?? (await ShownAsync(s.Field))?.Sql) is { } sortedValue) { order.Add(sortedValue + (s.Descending ? " DESC" : " ASC")); continue; }   // SCRUM-1086 (ERP finish B3)
-            if (request.Grid.Sort.Count == 0 && !fields.Contains(Source(s.Field)) && RecordShownColumns.Is(counted, labelled, s.Field)) continue;   // a default sort by a label this reader may not see: the order would show it
-            // SCRUM-1250 (wave 2): a second name that stands for a looked-up label ("category": the category's name) is no field; the field of that name is then the order
-            var name = SortField(fields, Source(s.Field), s.Field) ?? throw new GridQueryException($"'{s.Field}' cannot be sorted.");
-            if (hidden.Contains(name)) continue;   // SCRUM-1263: the order of a hidden field would show its values
-            order.Add(RecordFields.Shown(type, name, shownIn) + (s.Descending ? " DESC" : " ASC"));
-        }
-        order = WithId(order, RecordSql.Sys(type, "id"));   // deterministic paging: a page never repeats a row
-
-        var from = cap is { } capRows
-            ? RecordReadColumns.CappedFrom(type, capRows, fixedSql, string.Join(", ", WithId(defaultOrder.Concat(Names("sort").Where(s => !hidden.Contains(s.TrimStart('-')) && fields.Contains(s.TrimStart('-')))
-                .Select(s => RecordFields.Shown(type, s.TrimStart('-'), shownIn) + (s.StartsWith('-') ? " DESC" : " ASC"))), RecordSql.Sys(type, "id"))), filter.Sql)
-            : $" FROM {RecordSql.Quoted(type.Key)}{filter.Sql}";
-        var total = Convert.ToInt32(await RecordDb.ScalarAsync(db, "SELECT COUNT(*)" + from + ";", parameters, ct), CultureInfo.InvariantCulture);
-        List<Dictionary<string, object?>> rows;
-        if (nodeParent is null && JsonNode.Parse(request.Parameters.GetValueOrDefault("tree") ?? "null") is JsonObject tree && EntityJson.Str(tree["parent"]) is { } parent && fields.Contains(parent))
-        {
-            // SCRUM-1034: the whole hierarchy in tree order (at most MaxTreeRows), then the page of it
-            var label = EntityJson.Str(tree["label"]) is { } l && fields.Contains(l) ? l : type.TitleField is { } tf && fields.Contains(tf) ? tf : "id";
-            var all = new List<object?>(parameters) { MaxTreeRows };
-            var allSql = $"SELECT TOP (@p{all.Count - 1}) {string.Join(", ", fields.Select(Read))}{from} ORDER BY {string.Join(", ", order)};";
-            var read = await RecordDb.RowsAsync(db, allSql, all, fields, ct);
-            foreach (var row in read) foreach (var k in row.Keys.ToList()) row[k] = RecordValues.Shown(row[k]);
-            var walked = Walk(read, parent);
-            foreach (var (row, depth) in walked)
-            {
-                row["depth"] = depth;
-                row["treeLabel"] = new string('\u00A0', depth * 4) + Convert.ToString(row.GetValueOrDefault(label), CultureInfo.InvariantCulture);
-            }
-            total = Math.Min(total, walked.Count);
-            rows = walked.Select(w => w.Row).Skip((request.Grid.Page - 1) * request.Grid.PageSize).Take(request.Grid.PageSize).ToList();
-        }
-        else
-        {
-            var paged = new List<object?>(parameters) { (request.Grid.Page - 1) * request.Grid.PageSize, request.Grid.PageSize };
-            var sql = $"SELECT {string.Join(", ", fields.Select(Read))}{from} ORDER BY {string.Join(", ", order)} OFFSET @p{paged.Count - 2} ROWS FETCH NEXT @p{paged.Count - 1} ROWS ONLY;";
-            rows = await RecordDb.RowsAsync(db, sql, paged, fields, ct);
-            foreach (var row in rows) foreach (var k in row.Keys.ToList()) row[k] = RecordValues.Shown(row[k]);
-        }
-
-        // SCRUM-1250 (wave 2, P22): the other side and the direction of a two-sided link row, before the lookups (one lookup labels the other side)
-        var lookupType = RecordOtherSide.Apply(type, rows, request.Parameters.GetValueOrDefault(RecordOtherSide.Parameter),
-            name => request.Query?.GetValueOrDefault(name) ?? request.Grid.Filters.FirstOrDefault(f => f.Op is "eq" or "" && string.Equals(f.Field, name, StringComparison.OrdinalIgnoreCase))?.Value);
-        await RecordLookups.ApplyAsync(scope.ServiceProvider, db, lookupType, rows, request.Parameters.GetValueOrDefault("lookups"), request.Roles, request.UserName, request.Culture, ct);
-        // SCRUM-1250 (wave 2c): "versionAs": a column with the row version (hex) of each row, for a page that posts it back to an update or a move with a stale check
-        if (request.Parameters.GetValueOrDefault("versionAs") is { Length: > 0 } versionName)
-        {
-            var versions = await ModelViews.VersionsAsync(db, type, rows.Select(r => RecordLookups.Id(r.GetValueOrDefault("id"))).OfType<int>().ToList(), ct);
-            foreach (var row in rows) row[versionName] = RecordLookups.Id(row.GetValueOrDefault("id")) is { } versionId ? versions.GetValueOrDefault(versionId) : null;
-        }
-        // SCRUM-1250: the second names. (wave 2) Each takes the value its source had as read, whatever the order of the names (a second name may be the name of another field),
-        // and a second name of an added column waits for that column
-        var addedColumns = new[] { "counts", RecordSourceCounts.Property, RecordNearest.Property, "labels", "computed" }.SelectMany(k => (JsonNode.Parse(request.Parameters.GetValueOrDefault(k) ?? "[]") as JsonArray ?? []).OfType<JsonObject>())
-            .Select(o => EntityJson.Str(o["name"])).OfType<string>().ToHashSet(StringComparer.Ordinal);
-        var readAliases = aliases.Where(a => !addedColumns.Contains(a.Source!)).ToList();
-        foreach (var row in rows)
-        {
-            var read = readAliases.Select(a => row.GetValueOrDefault(a.Source!)).ToList();
-            for (var i = 0; i < readAliases.Count; i++) row[readAliases[i].Name] = read[i];
-        }
-        // SCRUM-1250 (wave 2, P5): the read-time columns of the page (a hidden field was read empty above, so nothing of it reaches a template or an expression)
-        // SCRUM-1350: the phase access of the record a row belongs to, before the computed columns (they may read it)
-        if (JsonNode.Parse(request.Parameters.GetValueOrDefault(PhaseColumns.Property) ?? "null") is JsonObject phase)
-            await PhaseColumns.FillAsync(scope.ServiceProvider, phase, EntityJson.Str(phase["record"]) ?? "id", rows, request.Roles, request.Culture);
-        await RecordReadColumns.ApplyAsync(scope.ServiceProvider, db, rows, request.Parameters, request.Roles, request.UserName, name => Asked(request, name), ct);
-        await RecordLinkTexts.ApplyAsync(scope.ServiceProvider, rows, request.Parameters, request.Roles, ct);   // SCRUM-1250 (ERP round 1)
-        // SCRUM-1250 (wave 2): a second name may stand for an added column (a count, a label, a computed column): the code stays under one name, its text takes the old name
-        if (addedColumns.Count > 0) foreach (var row in rows) foreach (var (aliasName, aliasSource) in aliases) if (addedColumns.Contains(aliasSource!)) row[aliasName] = row.GetValueOrDefault(aliasSource!);
-        // SCRUM-1009: the option shape of a dependent select (GET /d/{key}?f.{arg}=value answers items[].value and items[].label)
-        var valueField = request.Parameters.GetValueOrDefault("value");
-        var labelField = request.Parameters.GetValueOrDefault("label");
-        if (valueField is not null || labelField is not null)
-            foreach (var row in rows)
-            {
-                row["value"] = row.GetValueOrDefault(valueField ?? "id");
-                row["label"] = row.GetValueOrDefault(labelField ?? type.TitleField ?? "id");
-            }
-        if (nodeParent is not null)
-        {
-            var nodeLabel = EntityJson.Str(nodes!["label"]) is { } nl && fields.Contains(nl) ? nl : type.TitleField is { } ntf && fields.Contains(ntf) ? ntf : "id";
-            await NodesAsync(db, type, request, rows, nodeParent, nodeLabel, fixedWhere, filter.Targets, ct);
-        }
-        if (request.Parameters.GetValueOrDefault("rowsFrom") is { } rowsFromText) rows = RecordRowsFrom.Apply(rows, JsonNode.Parse(rowsFromText) as JsonObject);   // SCRUM-1250 (G7)
-        if (sentHidden.Count > 0) foreach (var row in rows) foreach (var h in sentHidden) row.Remove(h);   // SCRUM-1250 (G8): helper columns are read, not sent
-        return (rows.Cast<object>().ToList(), total);
-    }
-
-    /// <summary>
-    /// SCRUM-1302 (A13): the node shape of the tree picker (pems-tree-select) on each row: <c>value</c> the id, <c>text</c> the label, <c>hasChildren</c> whether a row the reader may see (row access
-    /// and the fixed <c>where</c>) has it as its parent. One read for the page.
-    /// </summary>
-    private static async Task NodesAsync(PEMSDbContext db, RecordType type, GridDataRequest request, List<Dictionary<string, object?>> rows, string parent, string label,
-        JsonObject? fixedWhere, IReadOnlyDictionary<string, RecordType>? targets, CancellationToken ct)
-    {
-        var ids = rows.Select(r => RecordLookups.Id(r.GetValueOrDefault("id"))).OfType<int>().ToList();
-        var withChildren = new HashSet<int>();
-        if (ids.Count > 0)
-        {
-            var parameters = new List<object?>();
-            var filter = new RecordFilter(type, parameters) { Targets = targets };
-            RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);
-            filter.Fixed(fixedWhere, request.UserName);   // SCRUM-1250 (P8): the where the page was read with (its parameters bound)
-            var column = RecordSql.Column(type, parent);
-            filter.Add($"{column} IN ({string.Join(", ", ids.Select(i => filter.Param(i)))})");
-            foreach (var found in await RecordDb.RowsAsync(db, $"SELECT DISTINCT {column} FROM {RecordSql.Quoted(type.Key)}{filter.Sql};", parameters, ["parent"], ct))
-                if (RecordLookups.Id(found.GetValueOrDefault("parent")) is int p) withChildren.Add(p);
-        }
-        foreach (var row in rows)
-        {
-            row["value"] = Convert.ToString(row.GetValueOrDefault("id"), CultureInfo.InvariantCulture);
-            row["text"] = Convert.ToString(row.GetValueOrDefault(label), CultureInfo.InvariantCulture) ?? "";
-            row["hasChildren"] = RecordLookups.Id(row.GetValueOrDefault("id")) is int id && withChildren.Contains(id);
-        }
-    }
-}
-
-/// <summary>The options of a field from a record type: <c>{ "kind": "provider", "provider": "record-options", "parameters": { "recordType": "tool-loans-tool-category", "value": "id", "label": "title",
-/// "activeOnly": true, "where": { } } }</c>. <c>value</c> defaults to <c>id</c>, <c>label</c> to the record type's title field; inactive rows are left out unless <c>activeOnly</c> is false.
-/// SCRUM-1250 (wave 2, P7): <c>label</c> and <c>value</c> may be templates over the row's fields (<c>"{name} ({state})"</c>; <c>"{module}|{category}"</c> gives a composite value), <c>first</c>
-/// puts fixed options before the rows and <c>exclude</c> leaves out the rows that have a row of another model (<see cref="OptionInputs"/>), and <c>"distinct": true</c> gives one option per
-/// distinct value and label. SCRUM-1350: <c>"permission": "Module.Action"</c> names the permission the rows are read under in place of the model's row access (as the step <c>record.read</c>), so a
-/// form of another module offers them and the model itself opens to nobody new.</summary>
-public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSourceProvider, IAccessGate<DataSourceRequest>
-{
-    public async Task<bool> MayAsync(DataSourceRequest request, CancellationToken ct)
-    {
-        using var scope = ActionScope.Open(scopes);
-        return (await RecordAccess.ReadGateAsync(scope.ServiceProvider, request.Parameters, request.Roles, ct)).May;   // SCRUM-1283
-    }
-
-    public const int MaxOptions = 2000;
-    public bool Searches(IReadOnlyDictionary<string, string?> parameters) => OptionSearch.InDatabase(parameters);   // SCRUM-1384
-    public string Key => "record-options";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
-    {
-        var errors = new List<DefinitionFieldError>();
-        RecordFields.CheckKey(parameters, errors);
-        OptionInputs.CheckOrder(parameters, errors);   // SCRUM-1009: order, the field that orders the options (for example sortOrder)
-        foreach (var k in new[] { "value", "label" })
-            if (parameters?[k] is { } n && !RecordSql.IsName(EntityJson.Str(n))
-                && !(EntityLabel.IsTemplate(EntityJson.Str(n)) && RecordLookups.IsLabel(EntityJson.Str(n)) && RecordLookups.Names(EntityJson.Str(n)!).All(RecordSql.IsName)))   // SCRUM-1250 (wave 2, P7)
-                errors.Add(new("/" + k, "invalid-name", "Def_Err_Key", $"parameters.{k} is a field name, or a template of field names such as \"{{name}} ({{state}})\"."));
-        if (parameters?["activeOnly"] is { } a && !(a is JsonValue av && av.TryGetValue<bool>(out _))) errors.Add(new("/activeOnly", "wrong-type", "Def_Err_Type", "activeOnly is true or false."));
-        if (parameters?["where"] is { } w && w is not JsonObject) errors.Add(new("/where", "wrong-type", "Def_Err_Type", "where is an object: field to value."));
-        else if (parameters?["where"] is JsonObject whereShape && !RecordFilter.IsWhere(whereShape)) errors.Add(new("/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape));
-        if (parameters?["limit"] is { } limit && !(limit is JsonValue lv && lv.TryGetValue<int>(out var most) && most is >= 1 and <= MaxOptions)) errors.Add(new("/limit", "out-of-range", "Def_Err_Range", $"limit is a number from 1 to {MaxOptions}."));   // SCRUM-1069
-        RecordAccess.CheckPermission(parameters?[RecordAccess.Permission], "/permission", errors);   // SCRUM-1364
-        // SCRUM-1250 (wave 2, P7)
-        OptionInputs.CheckFirst(parameters, errors);
-        OptionInputs.CheckExclude(parameters, errors);
-        if (parameters?["exclude"] is not null && (parameters["where"] as JsonObject)?[RecordWhere.NotExists] is not null)
-            errors.Add(new("/exclude", "overlap", "Def_Err_Overlap", "A source has an exclude or a notExists in its where, not both."));
-        if (parameters?["distinct"] is { } distinct && !(distinct is JsonValue dv && dv.TryGetValue<bool>(out _))) errors.Add(new("/distinct", "wrong-type", "Def_Err_Type", "distinct is true or false."));
-        RecordLookupPaths.CheckOptions(parameters, errors);   // SCRUM-1250 (ERP round 1): options labelled by their path in a tree model
-        RecordOptionRows.Check(parameters, errors);   // SCRUM-1350: more than the usual 2000 options
-        return errors;
-    }
-
-    /// <summary>SCRUM-1250 (wave 2, P7): the fields a value or a label reads: itself, or the placeholders of a template.</summary>
-    public static IReadOnlyList<string> Reads(string valueOrLabel) => RecordLookups.Names(valueOrLabel);
-
-    /// <summary>SCRUM-1250 (wave 2, P7): the where of the request with its <c>exclude</c> as the <c>notExists</c> it stands for.</summary>
-    public static JsonObject? WhereOf(IReadOnlyDictionary<string, string?> parameters)
-    {
-        var where = JsonNode.Parse(parameters.GetValueOrDefault("where") ?? "{}") as JsonObject;
-        if (parameters.GetValueOrDefault("exclude") is not { } exclude || JsonNode.Parse(exclude) is not JsonObject excluded) return where;
-        where ??= [];
-        where[RecordWhere.NotExists] = excluded;
-        return where;
-    }
-
-    /// <summary>
-    /// SCRUM-1250 (wave 2, P7): the read of the options: the columns the value and the label read (<paramref name="columns"/>, each a field or NULL for one hidden from the reader), the
-    /// rows of <paramref name="filterSql"/>, in the order field's order, then the label's, then the id's; <paramref name="distinct"/> reads each set of values once (its order is then
-    /// the order field when the options read it, and the columns).
-    /// </summary>
-    public static string OptionsSql(RecordType type, IReadOnlyList<string> columns, string filterSql, IReadOnlyList<(string Column, bool Descending)> order, IReadOnlyList<string> labelColumns, bool distinct, int limit = MaxOptions)
-    {
-        // the database takes a column once in an order; a distinct read orders by what it selects only
-        var ordered = order.Where(o => !distinct || columns.Contains(o.Column, StringComparer.Ordinal)).Concat(labelColumns.Concat(distinct ? columns : [RecordSql.Sys(type, "id")]).Select(c => (Column: c, Descending: false)))
-            .Where(o => o.Column != "NULL").DistinctBy(o => o.Column, StringComparer.Ordinal).Select(o => o.Column + (o.Descending ? " DESC" : ""));
-        return $"SELECT {(distinct ? "DISTINCT " : "")}TOP ({limit}) {string.Join(", ", columns)} FROM {RecordSql.Quoted(type.Key)}{filterSql} ORDER BY {string.Join(", ", ordered)};";
-    }
-
-    /// <summary>SCRUM-1250 (wave 2, P7): one option of a read row: a template label drops its empty parts (as a lookup label), a template value keeps every part where it stands (a composite key).</summary>
-    public static FieldOption Option(string value, string label, IReadOnlyDictionary<string, object?> row)
-        => new()
-        {
-            Value = EntityLabel.IsTemplate(value) ? RecordLookups.Names(value).Aggregate(value, (text, name) => text.Replace("{" + name + "}", EntityJson.Show(row.GetValueOrDefault(name)), StringComparison.Ordinal)) : EntityJson.Show(row.GetValueOrDefault(value)),
-            Label = TranslatableText.Literal(EntityLabel.IsTemplate(label) ? RecordLookups.Compose(label, n => row.GetValueOrDefault(n)) ?? "" : EntityJson.Show(row.GetValueOrDefault(label))),
-        };
-
-    public async Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct)
-    {
-        using var scope = ActionScope.Open(scopes);
-        var (gated, may) = await RecordAccess.ReadGateAsync(scope.ServiceProvider, request.Parameters, request.Roles, ct);   // SCRUM-1283: the gate MayAsync asks
-        var type = gated ?? throw new InvalidOperationException("unknown record type");
-        if (!may) return [];
-        var value = request.Parameters.GetValueOrDefault("value") ?? "id";
-        var label = request.Parameters.GetValueOrDefault("label") ?? type.TitleField ?? "id";
-        var order = OptionInputs.Order(request.Parameters.GetValueOrDefault("order"));
-        var limit = int.TryParse(request.Parameters.GetValueOrDefault("limit"), out var most) ? Math.Clamp(most, 1, MaxOptions) : RecordOptionRows.Of(request.Parameters);
-        if (RecordFields.Unknown(type, Reads(value).Concat(Reads(label)).Concat(order.Select(o => o.Field))) is { } unknown) throw new InvalidOperationException($"'{unknown}' is not a field of {type.Key}.");
-        // SCRUM-1263: a value field the reader may not read gives no options; a hidden label or order falls back to the id
-        var hidden = type.HiddenFrom(request.Roles);
-        if (Reads(value).Any(hidden.Contains)) return [];
-        if (hidden.Contains(label)) label = "id";
-        var orderColumns = order.Where(o => !hidden.Contains(o.Field)).Select(o => (RecordSql.Column(type, o.Field), o.Descending)).ToList();
-        var first = request.Parameters.GetValueOrDefault("first");
-        var parameters = new List<object?>();
-        var filter = new RecordFilter(type, parameters);
-        RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);   // SCRUM-1005
-        if (request.Parameters.GetValueOrDefault("activeOnly") is not "false") filter.Add(RecordSql.Sys(type, "isActive") + " = 1");
-        filter.Fixed(await RecordWhere.PrepareAsync(scope.ServiceProvider, filter, type, WhereOf(request.Parameters),
-            name => request.Query?.GetValueOrDefault(name), ct), request.UserName);   // SCRUM-1250 (P8): the parameters of the request; (wave 2, P7): exclude
-        var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
-        var distinct = request.Parameters.GetValueOrDefault("distinct") is "true";
-        if (request.Search is { } search)   // SCRUM-1384
-        {
-            limit = search.Narrow(filter, type, value, Reads(label).Where(n => !hidden.Contains(n)).Select(n => RecordFields.Shown(type, n, request.Culture)).ToList());
-            if (JsonNode.Parse(request.Parameters.GetValueOrDefault(RecordLookupPaths.Property) ?? "null") is { } asPath && RecordLookupPaths.IsPath(asPath) && RecordLookupPaths.ParentOf(type) is not null)
-                return await RecordLookupPaths.FoundAsync(scope.ServiceProvider, db, type, asPath, value, label, filter.Sql, parameters, request, limit, ct);
-        }
-        // SCRUM-1250 (ERP round 1): the options of a tree model labelled by their path among the options read, in the order of the path
-        if (JsonNode.Parse(request.Parameters.GetValueOrDefault(RecordLookupPaths.Property) ?? "null") is { } path && RecordLookupPaths.IsPath(path) && RecordLookupPaths.ParentOf(type) is { } treeParent)
-            return OptionInputs.WithFirst(first, await RecordLookupPaths.OptionsAsync(db, type, treeParent, value, label, filter.Sql, parameters, path, request.Culture, limit, ct));
-        if (EntityLabel.IsTemplate(value) || EntityLabel.IsTemplate(label) || distinct)
-        {
-            // SCRUM-1250 (wave 2, P7): every field the value and the label read, once; the label's fields as a Persian reader sees them, a hidden one empty
-            var names = Reads(value).Concat(Reads(label)).Distinct(StringComparer.Ordinal).ToList();
-            string Read(string n) => hidden.Contains(n) ? "NULL" : Reads(value).Contains(n) ? RecordSql.Column(type, n) : RecordFields.Shown(type, n, request.Culture);
-            var wide = OptionsSql(type, names.Select(Read).ToList(), filter.Sql, orderColumns, Reads(label).Where(n => !hidden.Contains(n)).Select(Read).ToList(), distinct, limit);
-            return OptionInputs.WithFirst(first, (await RecordDb.RowsAsync(db, wide, parameters, names, ct)).Select(r => Option(value, label, r)).ToList());
-        }
-        var shown = RecordFields.Shown(type, label, request.Culture);   // SCRUM-1003: the Persian twin of the label for a Persian reader
-        var sql = OptionsSql(type, [RecordSql.Column(type, value), shown], filter.Sql, orderColumns, [shown], distinct: false, limit);
-        var rows = await RecordDb.RowsAsync(db, sql, parameters, ["value", "label"], ct);
-        return OptionInputs.WithFirst(first, rows.Select(r => new FieldOption { Value = EntityJson.Show(r["value"]), Label = TranslatableText.Literal(EntityJson.Show(r["label"])) }).ToList());
-    }
-}
-
-/// <summary>
-/// The schema of the record types (SCRUM-38, ADR-0017 point 4): after the system definitions are shipped, every published record type gets its table in schema <c>mod</c> and every field its column.
-/// Additive only: a missing table is created, a missing column is added; a removed field stays, a changed type or size is reported and waits for the schema-change planner (#13). Nothing is ever dropped
-/// or altered. Then the data sources and actions that name a record type are checked against it, so a misspelled field is reported at start, not when a user opens the page.
-/// </summary>
-public static class RecordSchemaApplier
-{
-    public static async Task<IReadOnlyList<string>> ApplyAsync(IServiceProvider services, CancellationToken ct = default)
-    {
-        var log = services.GetService<ILoggerFactory>()?.CreateLogger("RecordSchemaApplier");
-        var db = services.GetRequiredService<PEMSDbContext>();
-        var problems = new List<string>();
-        if (!db.Database.IsSqlServer()) { log?.LogInformation("Record types: skipped, the database is not SQL Server."); return problems; }
-        RecordWhere.UseModel(db.Model);   // SCRUM-1250 (P8): the entities an exists of a where may name
-        var registry = new RecordTypeRegistry(services.GetRequiredService<IDefinitionStore>());
-        var types = await registry.AllAsync(ct);
-        var models = await registry.ModelsAsync(ct);   // SCRUM-1260: the models [m].[x] (their tables are the model schema applier's) join the rules and rollups checks
-        if (types.Count == 0 && models.Count == 0) return problems;
-        // SCRUM-1302 (A7): the dbo table and columns of each adopted model, from the EF metadata of its catalog entity
-        if (services.GetService<EntityCatalog>() is { } adoptCatalog)
-            foreach (var adopted in models.Where(m => m.Adopt is not null))
-            {
-                problems.AddRange(ModelAdoptions.Register(adopted, adoptCatalog, db.Model));
-                // SCRUM-1250 (P1): the view a table-per-type adoption reads, made again at every start (CREATE OR ALTER), so a changed column map is followed
-                if (ModelAdoptions.TableOf(adopted.Key) is not { Parts: not null } split) continue;
-                try
-                {
-                    await RecordDb.ExecuteAsync(db, ModelSql.EnsureSchema(adopted.Module!), [], ct);
-                    await RecordDb.ExecuteAsync(db, ModelAdoptions.ViewSql(split), [], ct);
-                }
-                catch (DbException ex) { problems.Add($"model {adopted.Key}: adopt: the view over the two tables could not be made: {ex.Message}"); }
-            }
-        await RecordDb.ExecuteAsync(db, RecordSql.EnsureSchema, [], ct);
-        // SCRUM-1270 (recovery): the record types whose table a model took over (its legacy); a table of theirs that is gone (moved) is not made again, empty, while one is still published
-        var takenOver = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var d in await services.GetRequiredService<IDefinitionStore>().ListPublishedAsync(SlugKinds.Model, "core", ct))
-            if (ModelTable.From(d)?.Legacy is { } legacy) takenOver.TryAdd(legacy.RecordType, d.Key);
-        int created = 0, added = 0;
-        var addedRollups = new Dictionary<RecordType, List<string>>();   // SCRUM-35: rollup columns added to a table that has rows
-        foreach (var type in types)
-        {
-            try
-            {
-                var table = $"{RecordSql.Schema}.{type.Table}";
-                var exists = Convert.ToInt32(await RecordDb.ScalarAsync(db, RecordSql.TableExists.Replace("@table", "@p0"), [table], ct), CultureInfo.InvariantCulture) == 1;
-                if (!exists && takenOver.TryGetValue(type.Key, out var model))
-                {
-                    problems.Add($"record-type {type.Key}: the model {model} took over its table; it is not made again. Retire the record type (its module now runs on models).");
-                    continue;
-                }
-                if (!exists)
-                {
-                    await RecordDb.ExecuteAsync(db, RecordSql.CreateTable(type), [], ct);
-                    await RecordDb.ExecuteAsync(db, RecordSql.CreateRecordKeyIndex(type), [], ct);
-                    created++;
-                    continue;
-                }
-                var columns = await RecordDb.RowsAsync(db, RecordSql.Columns.Replace("@table", "@p0"), [table], ["name", "type", "max", "precision", "scale"], ct);
-                var declared = columns.ToDictionary(c => (string)c["name"]!, c => RecordSql.Declared((string)c["type"]!, Convert.ToInt32(c["max"], CultureInfo.InvariantCulture), Convert.ToInt32(c["precision"], CultureInfo.InvariantCulture), Convert.ToInt32(c["scale"], CultureInfo.InvariantCulture)), StringComparer.OrdinalIgnoreCase);
-                foreach (var field in type.Fields)
-                {
-                    if (!declared.TryGetValue(field.Name, out var existing))
-                    {
-                        await RecordDb.ExecuteAsync(db, RecordSql.AddColumn(type, field), [], ct);
-                        added++;
-                        if (field.Rollup is not null) (addedRollups.TryGetValue(type, out var list) ? list : addedRollups[type] = []).Add(field.Name);
-                        continue;
-                    }
-                    if (!string.Equals(existing, field.SqlType, StringComparison.OrdinalIgnoreCase))
-                        problems.Add($"record-type {type.Key}: the column '{field.Name}' is {existing}, the definition says {field.SqlType}; it is kept as it is until the schema-change planner moves it.");
-                }
-            }
-            catch (DbException ex) { problems.Add($"record-type {type.Key}: {ex.Message}"); }
-        }
-        problems.AddRange(await CheckUsagesAsync(services.GetRequiredService<IDefinitionStore>(), types.Concat(models).ToList(), ct));   // SCRUM-1258: a data source or action may name a model m.x
-        // SCRUM-1006: a lookup to a platform entity names an entity of the catalog with a whole-number key; SCRUM-1302 (E1-A9 part a): a model's too, and its targetLabel is readable
-        if (services.GetService<EntityCatalog>() is { } catalog)
-            foreach (var t in types.Concat(models)) problems.AddRange(RecordEntityLookups.Problems(t, catalog).Concat(RecordLinkTargets.Problems(t, catalog)));   // SCRUM-1080: the targets of the link lists
-        // SCRUM-1007: the settings and counted record types of the save rules exist and have the names the rules use
-        var typesByKey = types.Concat(models).ToDictionary(t => t.Key, StringComparer.Ordinal);   // SCRUM-1260: a rule or rollup may name a model, a model's a record type
-        foreach (var t in types.Concat(models)) problems.AddRange(RecordRules.Problems(t, typesByKey));
-        foreach (var t in types.Concat(models)) problems.AddRange(RecordRowAccess.Problems(t, typesByKey));   // SCRUM-1302 (E1-A2): the member models of exists
-        foreach (var t in types.Concat(models)) problems.AddRange(RecordTrees.Problems(t));   // SCRUM-1302 (A11): a tree lookup points to its own model
-        // SCRUM-35: the child record types of the rollup fields exist and point back; a rollup column just added is worked out for the rows the table has
-        foreach (var t in types.Concat(models)) problems.AddRange(RecordRollups.Problems(t, typesByKey));
-        foreach (var (t, names) in addedRollups)
-        {
-            try { await RecordRollups.RecomputeAsync(db, t, names, typesByKey, ct); }
-            catch (DbException ex) { problems.Add($"record-type {t.Key}: the rollup fields could not be worked out: {ex.Message}"); }
-        }
-        log?.LogInformation("Record types: {Types} read, {Created} tables created, {Added} columns added.", types.Count, created, added);
-        foreach (var p in problems) log?.LogError("Record type problem: {Problem}", p);
-        return problems;
-    }
-
-    /// <summary>The record names used by data sources and actions (steps included) that the record types do not have.</summary>
-    public static async Task<IReadOnlyList<string>> CheckUsagesAsync(IDefinitionStore store, IReadOnlyList<RecordType> types, CancellationToken ct)
-    {
-        var byKey = types.ToDictionary(t => t.Key, StringComparer.Ordinal);
-        var problems = new List<string>();
-        foreach (var d in await store.ListPublishedAsync("data-source", "core", ct))
-            if (JsonNode.Parse(d.PayloadJson) is JsonObject root && EntityJson.Str(root["provider"]) is "record" or "record-options" or "record-aggregate")
-                problems.AddRange(Usage($"data-source {d.Key}", root["parameters"] as JsonObject, byKey));
-        foreach (var d in await store.ListPublishedAsync("action", "core", ct))
-        {
-            if (JsonNode.Parse(d.PayloadJson) is not JsonObject root) continue;
-            // SCRUM-1236: an override of a conventional action is checked against the record type its key names
-            if (EntityJson.Str(root["kind"]) == ActionConventions.Kind)
-            {
-                if (!ActionConventions.TryParse(d.Key, out var typeKey, out var verb)) { problems.Add($"action {d.Key}: an action of kind convention has a key {{recordType}}-{{create|edit|update|toggle|delete}} or {{module}}.{{model}}.{{create|edit|update|toggle|delete}}."); continue; }
-                var overrides = (root["parameters"] as JsonObject)?.DeepClone() as JsonObject ?? [];
-                overrides["recordType"] = typeKey;
-                root = new JsonObject { ["handler"] = ActionConventions.HandlerOf(verb), ["parameters"] = overrides };
-            }
-            var steps = new List<JsonObject> { root };
-            if ((root["parameters"] as JsonObject)?["steps"] is JsonArray s) steps.AddRange(s.OfType<JsonObject>());
-            foreach (var step in steps)
-                if (EntityJson.Str(step["handler"]) is { } h && h.StartsWith("record.", StringComparison.Ordinal) && h != RecordBulkAction.HandlerKey)   // SCRUM-1250: record.bulk names no record type of its own
-                {
-                    problems.AddRange(Usage($"action {d.Key}", step["parameters"] as JsonObject, byKey));
-                    if (NotApplicable(h, step["parameters"] as JsonObject, byKey) is { } notApplicable) problems.Add($"action {d.Key}: {notApplicable}");   // SCRUM-1250 (P2)
-                    problems.AddRange(SourceUsage($"action {d.Key}", step["parameters"] as JsonObject, byKey));   // SCRUM-1004
-                }
-        }
-        return problems;
-    }
-
-    /// <summary>
-    /// SCRUM-1250 (P2): why the handler <paramref name="handler"/> does not apply to the record type its parameters name (not-applicable): <c>record.toggle</c> of the active switch and
-    /// <c>record.delete</c> with <c>deactivate</c> on a model whose adopted table has no active column; null when it applies.
-    /// </summary>
-    public static string? NotApplicable(string handler, JsonObject? parameters, IReadOnlyDictionary<string, RecordType> types)
-    {
-        if (EntityJson.Str(parameters?["recordType"]) is not { } key || !types.TryGetValue(key, out var type) || !ModelAdoptions.LacksActive(type)) return null;
-        var switchesOff = handler == "record.toggle" && (EntityJson.Str(parameters!["field"]) ?? "is-active") == "is-active"
-            || handler == "record.delete" && parameters!["deactivate"] is JsonValue d && d.TryGetValue<bool>(out var deactivate) && deactivate;
-        return switchesOff ? $"not-applicable: {handler} cannot switch off a record of {type.Key}, whose table has no active column (\"is-active\": null)." : null;
-    }
-
-    public static IEnumerable<string> Usage(string where, JsonObject? parameters, IReadOnlyDictionary<string, RecordType> types)
-    {
-        var key = EntityJson.Str(parameters?["recordType"]);
-        if (key is null || !types.TryGetValue(key, out var type)) { yield return $"{where}: the record type '{key}' does not exist."; yield break; }
-        var names = new List<string>();
-        names.AddRange(EntityJson.Names(parameters!["fields"]));
-        names.AddRange(EntityJson.Names(parameters["search"]).Select(n => RecordGridProvider.LabelSort(n)?.Lookup ?? n));   // SCRUM-1250 (G5): lookup.property names the lookup
-        names.AddRange(EntityJson.Names(parameters["required"]));
-        if (parameters["rowsFrom"] is JsonObject rowsFrom) names.AddRange(EntityJson.Names(rowsFrom["columns"]));   // SCRUM-1250 (G7)
-        foreach (var k in new[] { "value", "label", "field" }) if (EntityJson.Str(parameters[k]) is { } n) names.AddRange(k is "value" or "label" ? RecordLookups.Names(n) : [n]);   // SCRUM-1250 (wave 2, P7): a template names its fields
-        names.AddRange(OptionInputs.Order(parameters["order"]).Select(o => o.Field));
-        if (parameters["exclude"] is JsonObject excluded) names.AddRange(RecordWhere.FieldNames(new JsonObject { [RecordWhere.NotExists] = excluded.DeepClone() }));
-        names.AddRange(RecordAggregateProvider.GroupNames(parameters["groupBy"]));   // SCRUM-1009: one or two group fields
-        names.AddRange(EntityJson.Names(parameters["filterable"]));   // SCRUM-1204
-        if (parameters["tree"] is JsonObject tree) foreach (var k in new[] { "parent", "label" }) if (EntityJson.Str(tree[k]) is { } n) names.Add(n);   // SCRUM-1034
-        if (parameters["map"] is JsonObject map) names.AddRange(map.Select(m => EntityJson.Str(m.Value) ?? ""));
-        if (parameters["defaults"] is JsonObject defaults) names.AddRange(defaults.Select(x => x.Key));
-        names.AddRange(RecordWhere.FieldNames(parameters["where"] as JsonObject));   // SCRUM-1250 (P8): the own fields a where reads ($or, exists, a path)
-        if (parameters["unique"] is JsonArray unique) foreach (var u in unique.OfType<JsonObject>()) names.AddRange(EntityJson.Names(u["fields"]));
-        if (parameters["measures"] is JsonArray measures) foreach (var m in measures.OfType<JsonObject>()) if (EntityJson.Str(m["field"]) is { } f) names.Add(f);
-        foreach (var n in names.Distinct(StringComparer.Ordinal))
-            if (RecordFields.Of(type, n) is null) yield return $"{where}: '{n}' is not a field of the record type {type.Key}.";
-        foreach (var problem in RecordReadColumns.Problems(where, parameters, type, types)) yield return problem;   // SCRUM-1250 (wave 2, P5): the child of each count
-    }
-
-    /// <summary>SCRUM-1004: the names record.createFrom reads from its source record type (the keys of map, where, match, and order).</summary>
-    public static IEnumerable<string> SourceUsage(string where, JsonObject? parameters, IReadOnlyDictionary<string, RecordType> types)
-    {
-        if (parameters?["source"] is not JsonObject source) yield break;
-        var key = EntityJson.Str(source["recordType"]);
-        if (key is null || !types.TryGetValue(key, out var type)) { yield return $"{where}: the source record type '{key}' does not exist."; yield break; }
-        var names = new List<string>();
-        if (parameters["map"] is JsonObject map) names.AddRange(map.Select(m => m.Key));
-        if (source["match"] is JsonObject matched) names.AddRange(matched.Select(x => x.Key));
-        names.AddRange(RecordWhere.FieldNames(source["where"] as JsonObject));   // SCRUM-1250 (P8)
-        if (EntityJson.Str(source["order"]) is { } order) names.Add(order);
-        foreach (var n in names.Distinct(StringComparer.Ordinal))
-            if (RecordFields.Of(type, n) is null) yield return $"{where}: '{n}' is not a field of the source record type {type.Key}.";
-    }
+    /// <summary>The value of that name in the query of the request.</summary>
+    public static string? Queried(this GridDataRequest request, string name) => request.Query?.GetValueOrDefault(name);
 }

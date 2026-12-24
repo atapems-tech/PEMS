@@ -31,6 +31,8 @@ internal static class DefinitionChecks
 
     public static void Unknown(this List<DefinitionFieldError> errors, string at, string message) => errors.Add(new(at, "unknown-property", "Def_Err_UnknownProperty", message));
 
+    public static void NotExposed(this List<DefinitionFieldError> errors, string at, string message) => errors.Add(new(at, "not-exposed", "Def_Err_NotReadable", message));
+
     /// <summary>Refuses a value that is given and is not <paramref name="right"/>; a missing one is fine.</summary>
     public static void Expect(this List<DefinitionFieldError> errors, JsonNode? node, Func<JsonNode, bool> right, string at, string message)
     {
