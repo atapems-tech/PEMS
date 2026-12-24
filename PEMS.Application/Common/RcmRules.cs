@@ -132,31 +132,6 @@ public static class StrategyRules
         return null;
     }
 
-    /// <summary>
-    /// اولویت پیش‌فرض Work Order از ماتریس پیامد × بحرانی‌بودن:
-    /// Safety/Environmental/Hidden → High، Operational → Medium، NonOperational → Low؛
-    /// کلاس A یک پله بالاتر (حداکثر Critical).
-    /// </summary>
-    public static string DerivePriority(string? consequence, string? criticalityClass, bool isHiddenFailure = false)
-    {
-        var level = consequence switch
-        {
-            RcmCodes.Consequence.Safety or RcmCodes.Consequence.Environmental or RcmCodes.Consequence.Hidden => 3,
-            RcmCodes.Consequence.Operational => 2,
-            RcmCodes.Consequence.NonOperational => 1,
-            _ => 2
-        };
-        if (isHiddenFailure) level = Math.Max(level, 3);
-        if (criticalityClass == RcmCodes.Criticality.A) level++;
-        return Math.Min(level, 4) switch
-        {
-            1 => RcmCodes.Priority.Low,
-            2 => RcmCodes.Priority.Medium,
-            3 => RcmCodes.Priority.High,
-            _ => RcmCodes.Priority.Critical
-        };
-    }
-
     /// <summary>تبدیل مقدار قدیمی (متن فارسی/انگلیسی آزاد) به کد پایدار؛ Null اگر ناشناخته.</summary>
     public static string? NormalizeLegacyStrategyType(string? raw) => LegacyMaps.StrategyType(raw);
     public static string? NormalizeLegacyConsequence(string? raw) => LegacyMaps.Consequence(raw);
@@ -208,23 +183,4 @@ public static class LegacyMaps
     public static IReadOnlyDictionary<string, string> StrategyTypeMap => StrategyTypes;
     public static IReadOnlyDictionary<string, string> ConsequenceMap => Consequences;
     public static IReadOnlyDictionary<string, string> FrequencyMap => Frequencies;
-}
-
-/// <summary>
-/// سیاست زمان‌بندی NextDueDate (خالص و قابل تست):
-/// Fixed   — لنگر روی سررسید قبلی، بدون «طوفان جبران» (فقط یک WO و پرش به اولین سررسید آینده).
-/// Floating— از تاریخ تکمیل واقعی WO.
-/// </summary>
-public static class ScheduleCalculator
-{
-    public static DateTime NextFixedDue(DateTime? previousDue, int intervalDays, DateTime now)
-    {
-        var next = (previousDue ?? now).AddDays(intervalDays);
-        if (next > now) return next;
-        // عقب‌افتاده: پرش به اولین سررسید آینده روی همان شبکه‌ی تناوب (بدون ساخت WO برای هر دوره‌ی از دست‌رفته)
-        var missed = (int)Math.Floor((now - next).TotalDays / intervalDays) + 1;
-        return next.AddDays((double)missed * intervalDays);
-    }
-
-    public static DateTime NextFloatingDue(DateTime completionDate, int intervalDays) => completionDate.AddDays(intervalDays);
 }

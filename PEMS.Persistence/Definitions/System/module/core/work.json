@@ -33,7 +33,8 @@
         "work.order-gas-test",
         "work.order-permit-rule",
         "work.order-workflow-start",
-        "work.order-failure"
+        "work.order-failure",
+        "work.plan-strategy"
       ],
       "flows": [
         "work.work-request",

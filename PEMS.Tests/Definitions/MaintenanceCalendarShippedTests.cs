@@ -84,6 +84,37 @@ public sealed class MaintenanceCalendarShippedTests
         }));
     }
 
+    /// <summary>SCRUM-1350: <c>over: all</c>: the rows outside the page cause marks too, and are read only when the page does not hold the whole list.</summary>
+    [Fact]
+    public async Task An_overlap_column_over_all_compares_the_rows_outside_the_page()
+    {
+        const string rule = """[ { "name": "inConflict", "by": "AssignedEmployeeId", "start": "PlannedStart", "end": "PlannedFinish", "over": "all" } ]""";
+        Dictionary<string, object?> Row(int id, int employee, int from, int to) => new()
+            { ["workOrderId"] = id, ["assignedEmployeeId"] = employee, ["plannedStart"] = Today.AddHours(from).ToString("s"), ["plannedFinish"] = Today.AddHours(to).ToString("s") };
+        var page = new List<Dictionary<string, object?>> { Row(1, 7, 8, 10), Row(2, 8, 9, 11) };
+        var asked = new List<GridRequest>();
+        Task<List<Dictionary<string, object?>>> Read(GridRequest request) { asked.Add(request); return Task.FromResult(new List<Dictionary<string, object?>> { Row(1, 7, 8, 10), Row(2, 8, 9, 11), Row(3, 7, 9, 12) }); }
+        var grid = new GridRequest(2, 2, [new GridSort("plannedStart", false)], [new GridFilter("status", "eq", "Open")], null);
+
+        var others = await EntityGridOverlaps.OthersAsync(rule, page, 3, grid, "workOrderId", Read);
+        Assert.Equal(3, Assert.Single(others["inConflict"])["workOrderId"]);   // the rows of the page are not compared with themselves
+        EntityGridColumns.Overlaps(rule, page, others);
+        Assert.Equal([true, false], page.Select(r => (bool)r["inConflict"]!));
+        // the same list without paging: the filters of the user stay, the span of the page is added
+        var request = Assert.Single(asked);
+        Assert.Equal((1, int.MaxValue), (request.Page, request.PageSize));
+        Assert.Equal(["status eq", "plannedStart lt", "plannedFinish gt"], request.Filters.Select(f => f.Field + " " + f.Op));
+        Assert.Equal((Today.AddHours(11).ToString("s"), Today.AddHours(8).ToString("s")), (request.Filters[1].Value, request.Filters[2].Value));
+
+        Assert.Empty(await EntityGridOverlaps.OthersAsync(rule, page, 2, grid, "workOrderId", Read));   // the page is the whole list
+        Assert.Empty(await EntityGridOverlaps.OthersAsync(rule.Replace("all", "page"), page, 3, grid, "workOrderId", Read));
+        Assert.Single(asked);
+
+        string[] fields = ["AssignedEmployeeId", "PlannedStart", "PlannedFinish"];
+        Assert.Empty(EntityGridColumns.Validate(new JsonObject { ["overlaps"] = JsonNode.Parse(rule) }, fields, "WorkOrderId"));
+        Assert.Contains(EntityGridColumns.Validate(new JsonObject { ["overlaps"] = JsonNode.Parse(rule.Replace("all", "some")) }, fields, "WorkOrderId"), e => e.Pointer == "/overlaps/0/over");
+    }
+
     // ---- the shipped sources
 
     [Theory]
@@ -130,6 +161,14 @@ public sealed class MaintenanceCalendarShippedTests
         return scopes;
     }
 
+    /// <summary>One page of one row of the source.</summary>
+    private static async Task<List<Dictionary<string, object?>>> RowsAsync(IServiceScopeFactory scopes, string key, int page)
+    {
+        var request = new GridDataRequest(GridRequest.FromQuery([new("page", page.ToString(System.Globalization.CultureInfo.InvariantCulture)), new("pageSize", "1")]), "en", ["Viewer"], "x",
+            Source(key).ToDictionary(x => x.Key, x => (string?)(x.Value is JsonValue v && v.TryGetValue<string>(out var s) ? s : x.Value!.ToJsonString())));
+        return (await new EntityGridProvider(scopes, EntityCatalog.Default()).QueryAsync(request, CancellationToken.None)).Items.Cast<Dictionary<string, object?>>().ToList();
+    }
+
     private static async Task<List<Dictionary<string, object?>>> RowsAsync(IServiceScopeFactory scopes, string key, params (string Name, string Value)[] filters)
     {
         var request = new GridDataRequest(GridRequest.FromQuery(filters.Select(f => new KeyValuePair<string, string?>("f." + f.Name, f.Value))), "en", ["Viewer"], "x",
@@ -173,6 +212,11 @@ public sealed class MaintenanceCalendarShippedTests
         Assert.Contains("conflict", (string?)rows["WO-1"]["flags"]);
         Assert.Contains("conflict", (string?)rows["WO-2"]["flags"]);
         Assert.Equal("Mech", (string?)rows["WO-1"]["team"]);
+
+        // SCRUM-1350: a page of one row knows the conflict with a row of another page
+        var second = Assert.Single(await RowsAsync(scopes, "maintenance-calendar-items", 2));
+        Assert.Equal("WO-2", (string?)second["workOrderNumber"]);
+        Assert.Contains("conflict", (string?)second["flags"]);
 
         // the filters of the page are parameters of the where; an empty one filters nothing
         Assert.Equal(["WO-4"], (await RowsAsync(scopes, "maintenance-calendar-items", ("employeeId", "8"), ("teamId", ""))).Select(r => (string?)r["workOrderNumber"]));

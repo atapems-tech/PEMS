@@ -90,7 +90,10 @@
           "en": "Work order number"
         },
         "maxLength": 50,
-        "numbering": "WO-{yyyy}-{counter:WorkOrder:{yyyy}:4}"
+        "numbering": "WO-{yyyy}-{counter:WorkOrder:{yyyy}:4}",
+        "numberingScheme": {
+          "type": "WorkOrder"
+        }
       },
       {
         "slug": "equipment",
@@ -519,6 +522,9 @@
             "en": "Permission WorkOrder.Approve is required.",
             "fa": "مجوز WorkOrder.Approve لازم است."
           }
+        },
+        "fromPlan": {
+          "permission": "MaintenancePlan.Edit"
         }
       },
       "phaseAccess": {

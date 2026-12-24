@@ -8,7 +8,7 @@ namespace PEMS.Web.Definitions;
 /// <para><c>"overlaps": [ { "name": "inConflict", "by": "AssignedEmployeeId", "start": "PlannedStart", "end": "PlannedFinish", "except": { "Status": ["Cancelled", "Rejected"] } } ]</c> adds a
 /// yes/no column: whether the row's start–end span overlaps the span of another row of this page with the same <c>by</c> value (the rule of <see cref="ModelViews.Conflicts"/>: a row
 /// without a <c>by</c> value, a start or an end is never in conflict, and an excepted row neither gets nor causes one). <c>by</c>, <c>start</c>, <c>end</c> and the fields of <c>except</c>
-/// are fields of the data source; only the rows of the page are compared, so a list that must see every row asks for one page that holds them.</para>
+/// are fields of the data source; only the rows of the page are compared, or with <c>"over": "all"</c> every row the list holds, whatever the page (SCRUM-1350, <see cref="EntityGridOverlaps"/>).</para>
 /// <para>A <c>computed</c> column that is not sortable may read the read-time columns of the same data source too (the names of its <c>lookups</c>, <c>labels</c>, <c>counts</c>,
 /// <c>joins</c> and <c>overlaps</c>), not only its fields: <c>"expression": "isEmpty(tag) ? WorkOrderNumber : WorkOrderNumber + ' - ' + tag"</c>. A sortable one runs in the database
 /// and reads fields only, as before.</para>
@@ -39,6 +39,7 @@ public static class EntityGridColumns
         {
             var at = $"/overlaps/{i}";
             if (overlaps[i] is not JsonObject o) { yield return new(at, "wrong-type", "Def_Err_Type", "An overlap column is an object { name, by, start, end, except }."); continue; }
+            foreach (var error in EntityGridOverlaps.Validate(o, at)) yield return error;   // SCRUM-1350
             var name = EntityJson.Str(o["name"]);
             if (string.IsNullOrWhiteSpace(name)) yield return new($"{at}/name", "required", "Def_Err_Required", "An overlap column needs a name (the column key).");
             else if (fields.Append(keyProperty).Any(f => string.Equals(EntityCatalog.Camel(f), name, StringComparison.OrdinalIgnoreCase)))
@@ -51,15 +52,18 @@ public static class EntityGridColumns
         }
     }
 
-    /// <summary>Adds the overlap columns to the rows of a page (<paramref name="overlapsJson"/> is the parameter as the request carries it).</summary>
-    public static void Overlaps(string? overlapsJson, List<Dictionary<string, object?>> items)
+    /// <summary>
+    /// Adds the overlap columns to the rows of a page (<paramref name="overlapsJson"/> is the parameter as the request carries it). <paramref name="others"/> holds, by the name of a column, the
+    /// rows outside the page its rule compares too (<see cref="EntityGridOverlaps.OthersAsync"/>); they only cause marks, they are not shown.
+    /// </summary>
+    public static void Overlaps(string? overlapsJson, List<Dictionary<string, object?>> items, IReadOnlyDictionary<string, List<Dictionary<string, object?>>>? others = null)
     {
         if (Parse(overlapsJson) is not { } overlaps || items.Count == 0) return;
         var window = new ViewWindow(DateTime.MinValue, DateTime.MaxValue);   // every row of the page counts
         foreach (var o in overlaps.OfType<JsonObject>())
         {
             if (EntityJson.Str(o["name"]) is not { Length: > 0 } name || Rule(o) is not { } rule) continue;
-            var flags = ModelViews.Conflicts(items, rule, window);
+            var flags = ModelViews.Conflicts(others?.GetValueOrDefault(name) is { Count: > 0 } outside ? [.. items, .. outside] : items, rule, window);
             for (var i = 0; i < items.Count; i++) items[i][name] = flags[i];
         }
     }

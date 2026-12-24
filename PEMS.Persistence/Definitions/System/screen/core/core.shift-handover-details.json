@@ -764,6 +764,7 @@
                 "parameters": {
                   "entity": "ShiftHandoverItem",
                   "permission": "ShiftHandover.Prepare",
+                  "batch": 1000,
                   "sources": [
                     {
                       "entity": "Permit",
