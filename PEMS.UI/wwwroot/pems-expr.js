@@ -439,7 +439,7 @@
                 }
                 case 'plainText': {   // SCRUM-1082: the words of a rich text, as HtmlText of the server engine
                     if (a[0] === null) return null;
-                    return str(a[0], 'plainText').replace(/<[^>]*>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&')
+                    return str(a[0], 'plainText').replace(/<\/?(?:a|b|i|u|s|em|strong|span|font|sub|sup|small|mark|code)(?:[\s\/][^>]*)?>/gi, '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&')
                         .split(/\s+/).filter(function (x) { return x.length > 0; }).join(' ');
                 }
                 case 'collapse': return a[0] === null ? null : str(a[0], 'collapse').split(/\s+/).filter(function (x) { return x.length > 0; }).join(' ');

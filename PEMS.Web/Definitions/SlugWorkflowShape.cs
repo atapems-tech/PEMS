@@ -519,7 +519,7 @@ public static class SlugWorkflowShape
                     }
                     if (effect["each"] is { } each)   // SCRUM-1080
                     {
-                        if (each is not JsonObject source || source.Any(p => p.Key is not ("model" or "match" or "where"))) errors.Add(new(e + "/each", "wrong-type", "Def_Err_Type", "each is { model, match, where }: one new record for each matched row."));
+                        if (each is not JsonObject source || CatalogInputs.Of("flow.effect.each").Unknown(source).Any()) errors.Add(new(e + "/each", "wrong-type", "Def_Err_Type", "each is { model, match, where }: one new record for each matched row."));
                         else UpdateRecords(new JsonObject { ["model"] = source["model"]?.DeepClone(), ["match"] = source["match"]?.DeepClone(), ["where"] = source["where"]?.DeepClone(), ["transition"] = "each" }, e + "/each", errors);
                     }
                     if (effect["lookups"] is { } lookups && !(lookups is JsonArray lookupList && lookupList.Count is > 0 and <= 5 && lookupList.All(l => l is JsonObject lo && Slug.IsValid(KindChecks.Str(lo["field"])) && RecordLookups.IsName(KindChecks.Str(lo["name"])) && KindChecks.Str(lo["label"]) is { Length: > 0 })))

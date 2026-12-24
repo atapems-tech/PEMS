@@ -84,7 +84,7 @@ public static class RecordReadColumns
                 errors.Add(new(at + "/distinct", "wrong-type", "Def_Err_Type", "distinct is true or false, on a count that names the child's field: the number of its different values."));
             if (c["tree"] is { } tree && (measure != "count" || c["on"] is not null || !RecordSql.IsName(EntityJson.Str(tree))))   // SCRUM-1080
                 errors.Add(new(at + "/tree", "wrong-type", "Def_Err_Type", "tree is the lookup of the rows to their own type, on a count without on: the child rows of the row and of every row below it."));
-            if (c[RecordThreads.Key] is { } thread && (!(thread is JsonValue tv && tv.TryGetValue<bool>(out _)) || measure != "count" || c.Any(p => p.Key is not ("name" or "recordType" or "parent" or "measure" or RecordThreads.Key))))   // SCRUM-1082
+            if (c[RecordThreads.Key] is { } thread && (!(thread is JsonValue tv && tv.TryGetValue<bool>(out _)) || measure != "count" || CatalogInputs.Of("count.thread").Unknown(c).Any()))   // SCRUM-1082
                 errors.Add(new(at + "/thread", "wrong-type", "Def_Err_Type", "thread is true or false, on a count with only name, recordType (the type of the rows) and parent: the rows of the thread of the row the reader may see."));
             if (c["order"] is { } order && (measure is not ("latest" or "list") || !RecordSql.IsName(EntityJson.Str(order))))
                 errors.Add(new(at + "/order", "wrong-type", "Def_Err_Type", "order names the child field that picks the newest row of a latest, or sorts a list."));

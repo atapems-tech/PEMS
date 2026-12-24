@@ -1022,6 +1022,13 @@
       "same": { "description": { "en": "Another scope field the target shares with the row.", "fa": "فیلد دامنه دیگری که مقصد با ردیف مشترک دارد." } },
       "message": { "description": { "en": "The text shown to the user, in fa and en.", "fa": "متنی که به کاربر نشان داده می‌شود، به فارسی و انگلیسی." } }
     } },
+    "count.thread": { "type": "object", "description": { "en": "The inputs of a count of the thread of a row; it takes no other input of a count.", "fa": "ورودی‌های شمارش رشته‌ی گفتگوی یک ردیف؛ ورودی دیگری از شمارش را نمی‌پذیرد." }, "properties": {
+      "name": { "type": "string", "description": { "en": "The column of the number.", "fa": "ستون عدد." } },
+      "recordType": { "type": "string", "description": { "en": "The model of the rows.", "fa": "مدل ردیف‌ها." } },
+      "parent": { "type": "string", "description": { "en": "The field that names the row it answers.", "fa": "فیلدی که ردیف پاسخ‌داده‌شده را نام می‌برد." } },
+      "measure": { "type": "string", "description": { "en": "count.", "fa": "count." } },
+      "thread": { "type": "boolean", "description": { "en": "Counts the thread of the row.", "fa": "رشته‌ی گفتگوی ردیف را می‌شمارد." } }
+    } },
     "count": { "type": "object", "description": { "en": "The inputs of count.", "fa": "ورودی‌های count." }, "properties": {
       "name": { "description": { "en": "The name of the part.", "fa": "نام این بخش." } },
       "recordType": { "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
@@ -1513,6 +1520,11 @@
       "set": { "type": "object", "description": { "en": "What is written on a rule that matched: a field to an expression.", "fa": "آنچه روی قانونِ منطبق نوشته می‌شود: فیلد به عبارت." } },
       "then": { "type": "array", "description": { "en": "The effects of a rule that matched, run as its owner.", "fa": "اثرهای قانونِ منطبق که به نام صاحب آن اجرا می‌شود." } }
     } },
+    "flow.effect.each": { "type": "object", "description": { "en": "The inputs of each of a create-record effect: one new record for each matched row.", "fa": "ورودی‌های each در اثر create-record: یک رکورد جدید برای هر ردیف منطبق." }, "properties": {
+      "model": { "type": "string", "description": { "en": "The model whose rows are read.", "fa": "مدلی که ردیف‌هایش خوانده می‌شود." } },
+      "match": { "type": "object", "description": { "en": "A field of the row to a field of the record.", "fa": "فیلد ردیف به فیلد رکورد." } },
+      "where": { "type": "object", "description": { "en": "The condition on the rows.", "fa": "شرط روی ردیف‌ها." } }
+    } },
     "flow.effect": { "type": "object", "description": { "en": "The inputs of flow.effect.", "fa": "ورودی‌های flow.effect." }, "include": ["notify.extended", "allocation"], "properties": {
       "after": { "type": "array", "description": { "en": "create-record: effects after the new row, over that row.", "fa": "create-record: اثرهای پس از ردیف جدید، روی همان ردیف." } },
       "onExisting": { "type": "string", "description": { "en": "create-record with a key: keep leaves a row of the same key as it is.", "fa": "create-record با کلید: keep ردیفی با همان کلید را همان‌طور که هست می‌گذارد." } },
@@ -1864,6 +1876,11 @@
       "states": { "type": "array", "description": { "en": "The resolver's states that lead to otherwise.", "fa": "حالت‌های یافتن مسئول که به otherwise می‌رسند." } },
       "reason": { "type": "string", "description": { "en": "The field the reason is written into.", "fa": "فیلدی که دلیل در آن نوشته می‌شود." } },
       "explain": { "type": "string", "description": { "en": "The permission of who sees the resolver's state in a refusal.", "fa": "مجوز کسی که حالت یافتن مسئول را در پیام رد می‌بیند." } }
+    } },
+    "values.ids.typed": { "type": "object", "description": { "en": "The inputs of typed of values.ids: a posted text file of names.", "fa": "ورودی‌های typed در values.ids: فایل متنی نام‌ها." }, "properties": {
+      "file": { "type": "string", "description": { "en": "The value that holds the file.", "fa": "مقداری که فایل را نگه می‌دارد." } },
+      "by": { "type": "array", "description": { "en": "One to five properties or templates a line is compared with.", "fa": "یک تا پنج ویژگی یا الگو که هر خط با آن مقایسه می‌شود." } },
+      "unmatched": { "type": "object", "description": { "en": "The refusal in fa and en for lines that name no row.", "fa": "متن رد به فارسی و انگلیسی برای خط‌هایی که ردیفی را نام نمی‌برند." } }
     } },
     "action:values.ids": { "type": "object", "description": { "en": "The parameters of the action handler values.ids.", "fa": "پارامترهای هندلر کنش values.ids." }, "properties": {
       "target": { "type": "string", "description": { "en": "The platform entity the ids belong to (entity:Name).", "fa": "موجودیتی که شناسه‌ها از آن است (entity:Name)." } },

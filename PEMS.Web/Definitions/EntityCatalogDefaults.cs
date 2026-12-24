@@ -271,7 +271,7 @@ internal static class EntityCatalogDefaults
         // SCRUM-1250 (wave 3): the work requests table, so the model work.work-request can adopt it with write (one writer per table: the catalog writes nothing here; the old service writes only its status steps, which move to the model later)
         .Add<WorkRequest>("WorkRequestId", e => e.Roles(AdminRoles, null))
         // SCRUM-1250 (MOC pilot): the old documents table, only so a lookup labels a related document by its number (moc.change related-document, "labelWith": "model"); read only, admin
-        .Add<Document>("DocumentId", e => e.Roles(AdminRoles, null).Readable("DocumentNo", "IsActive"))
+        .Add<Document>("DocumentId", e => e.Roles(AdminRoles, null).Readable("DocumentNo", "Title", "IsActive", "CreatedDate").ReadFields("Correspondence.Create", "DocumentNo", "Title", "IsActive", "CreatedDate"))
         // Production product catalog (SCRUM-1064, Robust DEC B2): the Production.Products / ProductChoices operations checked Production.View, ProductionProduct.Create checked Production.Create;
         // IsActive and CreatedDate keep the entity's initial values on create, as the service set them
         .Add<ProductionProduct>("ProductionProductId", e => e.Read("Production.View").Create("Production.Create").Edit("Production.Edit").Delete("Production.Delete")

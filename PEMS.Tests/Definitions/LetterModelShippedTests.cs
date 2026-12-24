@@ -112,7 +112,7 @@ public sealed class LetterModelShippedTests
         var takes = (JsonObject)parameters["takes"]!;
         Assert.Equal("Correspondence.ManualNumber", takes["letterNumber"]!["permission"]!.GetValue<string>());   // a typed number is for a holder of the manual number permission
         Assert.Equal("Incoming", parameters["defaults"]!["letter-type"]!.GetValue<string>());
-        Assert.Equal("Registered", parameters["defaults"]!["status"]!.GetValue<string>());
+        Assert.Equal("registered", parameters["defaults"]!["state"]!.GetValue<string>());   // the state of the flow; the Status column holds its stored value
         Assert.Equal(new[] { "subject", "sender" }, parameters["required"]!.AsArray().Select(n => n!.GetValue<string>()));
         // the action's own permission decides: the model asks no second right for a create (no role would hold it), and every source, step and row rule names the right of its read
         Assert.Null(Type().CreatePermission);

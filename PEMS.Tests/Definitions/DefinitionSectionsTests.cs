@@ -676,6 +676,7 @@ internal static class SpecSections
             ["module"] = ("flow", "module"), ["context"] = ("flow", "context"), ["name"] = ("flow", "name"), ["description"] = ("flow", "description"), ["slug"] = ("flow", "slug"),
             ["model"] = ("flow", "model"), ["stages"] = ("statuses", null), ["statuses"] = ("statuses", null), ["transitions"] = ("transitions", null), ["legacy"] = ("legacy", null),
             ["timers"] = ("timers", null),   // row added by SCRUM-1250 (N4)
+            ["start"] = ("flow", "start"),   // guideline 14 row added by SCRUM-1080 (flow.start)
             ["rows"] = ("rows", null),   // row added by SCRUM-1250 (wave 2, Tasks): the P17 rows part of a flow
             ["facts"] = ("facts", null),   // row added by SCRUM-1069: what a flow reads besides the record's own fields
         },
