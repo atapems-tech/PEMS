@@ -485,7 +485,6 @@ public class PEMSDbContext
     public DbSet<LetterContactGroup> LetterContactGroups { get; set; }
     public DbSet<LetterContactGroupMember> LetterContactGroupMembers { get; set; }
     public DbSet<LetterReminder> LetterReminders { get; set; }
-    public DbSet<LetterUserSetting> LetterUserSettings { get; set; }
 
     public DbSet<Tag> Tags { get; set; }
     public DbSet<LetterTag> LetterTags { get; set; }

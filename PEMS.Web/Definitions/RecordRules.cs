@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
 using PEMS.Application.Expressions;
 using PEMS.Persistence.Context;
@@ -27,6 +28,9 @@ public sealed record RecordRuleCount(string Name, string RecordType, string? Par
 {
     /// <summary>SCRUM-1250 (wave 2d): the class name of a mapped platform entity the count reads instead of a record type (<c>match</c> and <c>where</c> then name its properties); null = a record type.</summary>
     public string? Entity { get; init; }
+
+    /// <summary>SCRUM-1080: a field of this record that holds an employee id: the count is 1 when that employee is below the user who saves in the organization chart (directly or not), else 0.</summary>
+    public string? Subordinate { get; init; }
 }
 
 /// <summary>One save rule: refuse with <see cref="Message"/> when <see cref="When"/> holds.</summary>
@@ -56,7 +60,7 @@ public static class RecordRules
         => node is JsonArray rules
             ? rules.OfType<JsonObject>().Where(r => EntityJson.Str(r["when"]) is not null).Select(r => new RecordRule(EntityJson.Str(r["when"])!, r["message"]?.DeepClone(), EntityJson.Str(r["field"]), EntityJson.Str(r["settings"]),
                 (r["counts"] as JsonObject ?? []).Where(c => c.Value is JsonObject).Select(c => new RecordRuleCount(c.Key, EntityJson.Str(c.Value!["recordType"]) ?? "", EntityJson.Str(c.Value!["parent"]),
-                    c.Value!["match"] is JsonObject m ? (JsonObject)m.DeepClone() : null, c.Value!["where"] is JsonObject w ? (JsonObject)w.DeepClone() : null) { Entity = EntityJson.Str(c.Value!["entity"]) }).ToList())
+                    c.Value!["match"] is JsonObject m ? (JsonObject)m.DeepClone() : null, c.Value!["where"] is JsonObject w ? (JsonObject)w.DeepClone() : null) { Entity = EntityJson.Str(c.Value!["entity"]), Subordinate = EntityJson.Str(c.Value!["subordinate"]) }).ToList())
                 { Lookups = (r["lookups"] as JsonObject ?? []).Where(l => EntityJson.Str(l.Value) is not null).ToDictionary(l => l.Key, l => EntityJson.Str(l.Value)!, StringComparer.Ordinal),
                   On = EntityJson.Str(r["on"]) is "create" or "update" or "delete" ? EntityJson.Str(r["on"]) : null,
                   Missing = r["missing"] is JsonValue mv && mv.TryGetValue<bool>(out var missing) && missing }).ToList()
@@ -104,6 +108,12 @@ public static class RecordRules
                 if (!CountName.IsMatch(name)) errors.Add(new(cat, "invalid-name", "Def_Err_Key", "A count name starts with a small letter and has letters and digits only."));
                 if (value is not JsonObject c) { errors.Add(new(cat, "wrong-type", "Def_Err_Type", "A count is { recordType, parent, match, where }.")); continue; }
                 foreach (var p in c) if (!CountProperties.Contains(p.Key)) errors.Add(new($"{cat}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a count."));
+                if (c["subordinate"] is { } below)   // SCRUM-1080
+                {
+                    if (c.Count != 1) errors.Add(new(cat, "wrong-type", "Def_Err_Type", "A count of subordinates has only subordinate, a field of this record that holds an employee."));
+                    if (RecordFields.Of(type, EntityJson.Str(below)) is null) errors.Add(new($"{cat}/subordinate", "unknown-field", "Def_Err_UnknownField", "subordinate names a field of this record that holds an employee."));
+                    continue;
+                }
                 if (c["entity"] is not null)   // SCRUM-1250 (wave 2d): a mapped entity's table instead of a record type; the names are its property names
                 {
                     if (c["recordType"] is not null || c["parent"] is not null) errors.Add(new(cat, "wrong-type", "Def_Err_Type", "A count of an entity names the entity and match / where: no recordType and no parent."));
@@ -130,7 +140,7 @@ public static class RecordRules
             if (rule.Settings is { } s && !types.ContainsKey(s)) yield return $"record-type {type.Key}: the settings record type '{s}' of a rule does not exist.";
             foreach (var c in rule.Counts)
             {
-                if (c.Entity is not null) continue;   // an entity's names are checked against the model when the count is read
+                if (c.Entity is not null || c.Subordinate is not null) continue;   // an entity's names are checked against the model when the count is read
                 if (!types.TryGetValue(c.RecordType, out var counted)) { yield return $"record-type {type.Key}: the record type '{c.RecordType}' of the count '{c.Name}' does not exist."; continue; }
                 var names = (c.Match?.Select(m => m.Key) ?? []).Concat(c.Where?.Select(w => w.Key).Where(k => !k.StartsWith('$')) ?? []).ToList();
                 if (c.Parent is not null) names.Add(c.Parent);
@@ -210,6 +220,7 @@ public static class RecordRules
             var named = new Dictionary<string, object?>(StringComparer.Ordinal);
             foreach (var c in rule.Counts)
             {
+                if (c.Subordinate is not null) { named[c.Name] = await SubordinateAsync(services, db, RecordLookups.Id(row.GetValueOrDefault(c.Subordinate)), userName, ct) ? 1d : 0d; continue; }
                 if (c.Entity is not null) { named[c.Name] = await EntityCountAsync(db, c, row, lookups.GetValueOrDefault(rule), ct); continue; }
                 if (await registry.GetAsync(c.RecordType, ct) is not { } counted) { named[c.Name] = 0d; continue; }
                 if (c.Parent is not null && id is null) { named[c.Name] = 0d; continue; }   // a new record has no child rows yet
@@ -229,6 +240,14 @@ public static class RecordRules
             counts[rule] = named;
         }
         return Broken(rules, row, settings, counts, DateTime.Now, lookups, id is null ? null : stored ?? new Dictionary<string, object?>());
+    }
+
+    /// <summary>SCRUM-1080: whether <paramref name="employee"/> is below the employee of <paramref name="userName"/> in the organization chart; a user without an employee has nobody below.</summary>
+    private static async Task<bool> SubordinateAsync(IServiceProvider services, PEMSDbContext db, int? employee, string? userName, CancellationToken ct)
+    {
+        if (employee is null || userName is null || services.GetService<PEMS.Application.Organization.IOrganizationSubordinateResolver>() is not { } chart) return false;
+        var own = await db.Users.AsNoTracking().Where(u => u.UserName == userName).Select(u => u.EmployeeId).FirstOrDefaultAsync(ct);
+        return own is { } me && (await chart.GetSubordinatesAsync(me, ct: ct)).Any(s => s.EmployeeId == employee);
     }
 
     /// <summary>

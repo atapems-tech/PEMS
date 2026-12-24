@@ -76,47 +76,6 @@ public static class LetterRoutingRuleEvaluator
     }
 }
 
-/// <summary>ستون‌ها و ترجیحات نمایشی کارتابل (فقط UI؛ مقدار نامعتبر = پیش‌فرض).</summary>
-public static class LetterUserSettingsRules
-{
-    public static readonly string[] ToggleableColumns = { "priority", "discipline", "attachments", "responseDue", "lastActivity", "letterNo", "status", "date" };
-    public static readonly string[] Views = { "flat", "thread" };
-    public static readonly string[] Densities = { "normal", "dense" };
-
-    public sealed class Settings
-    {
-        public string View { get; set; } = "flat";
-        public string Density { get; set; } = "normal";
-        // پیش‌فرض همان ستون‌های پنهانِ قبلی فهرست (دیسیپلین، پیوست، آخرین فعالیت)
-        public List<string> HiddenColumns { get; set; } = new() { "discipline", "attachments", "lastActivity" };
-        public int FrozenColumns { get; set; }
-        public bool OpenPreviewPane { get; set; } = true;
-        public bool ConfirmTrash { get; set; } = true;
-        public bool MarkReadOnOpen { get; set; } = true;
-        public int PageSize { get; set; } = 50;
-    }
-
-    /// <summary>هر مقدار ناشناخته/خراب با پیش‌فرض جایگزین می‌شود؛ هرگز استثنا نمی‌دهد.</summary>
-    public static Settings Sanitize(Settings? s)
-    {
-        s ??= new Settings();
-        s.View = Views.Contains(s.View) ? s.View : "flat";
-        s.Density = Densities.Contains(s.Density) ? s.Density : "normal";
-        s.HiddenColumns = (s.HiddenColumns ?? new()).Where(c => ToggleableColumns.Contains(c)).Distinct().ToList();
-        s.FrozenColumns = Math.Clamp(s.FrozenColumns, 0, 3);
-        s.PageSize = new[] { 20, 50, 100 }.Contains(s.PageSize) ? s.PageSize : 50;
-        return s;
-    }
-
-    public static Settings Parse(string? json)
-    {
-        try { return Sanitize(string.IsNullOrWhiteSpace(json) ? null : System.Text.Json.JsonSerializer.Deserialize<Settings>(json)); }
-        catch { return Sanitize(null); }
-    }
-
-    public static string Serialize(Settings s) => System.Text.Json.JsonSerializer.Serialize(Sanitize(s));
-}
-
 /// <summary>فیلتر و ترتیب تاریخچه‌ی گردش نامه بر اساس نقش اقدام‌کننده نسبت به بیننده (چارت سازمانی).</summary>
 public static class LetterHistoryFilter
 {
