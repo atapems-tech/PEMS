@@ -104,11 +104,39 @@ public sealed class WorkListsShippedTests
 
     /// <summary>A form or a list of one module reads the rows of another module's model under its own right; a row rule that named that right would open the model's own pages to its holders.</summary>
     [Theory]
-    [InlineData("maintenance.failure-mode", "MaintenanceMasterData.View", "MaintenanceStrategy.View")]
+    [InlineData("maintenance.failure-mode", "MaintenanceMasterData.View")]
+    [InlineData("maintenance.failure-cause", "MaintenanceMasterData.View")]
+    [InlineData("maintenance.failure-effect", "MaintenanceMasterData.View")]
+    [InlineData("maintenance.failure-consequence", "MaintenanceMasterData.View")]
+    [InlineData("maintenance.strategy-type", "MaintenanceStrategy.View")]
+    [InlineData("maintenance.strategy", "MaintenanceStrategy.View")]
     [InlineData("maintenance.strategy-assignment", "MaintenanceStrategy.View")]
+    [InlineData("maintenance.strategy-history", "MaintenanceStrategy.View")]
+    [InlineData("reliability.condition-reading", "Reliability.View")]
+    [InlineData("work.maintenance-history")]   // administrators; the import screen reads its batch under its own rights
+    [InlineData("work.pm-plan", "MaintenancePlan.View")]
     [InlineData("assets.equipment-criticality", "EquipmentCriticality.View")]
-    public void A_model_that_other_modules_read_names_only_the_rights_of_its_own_module(string model, params string[] permissions)
+    public void A_model_gives_its_rows_to_the_holders_of_one_right(string model, params string[] permissions)
         => Assert.Equal(permissions, ShippedDefinitions.Payload("model", model)["rowAccess"]!["rules"]!.AsArray().Select(r => (string?)r!["permission"]).OfType<string>());
+
+    [Theory]
+    [InlineData("strategy-form-modes")]
+    [InlineData("strategy-form-causes")]
+    [InlineData("strategy-form-modes-opts")]
+    [InlineData("strategy-form-causes-opts")]
+    public void The_strategy_form_reads_the_failure_codes_under_its_own_right(string source)
+    {
+        var parameters = Parameters(source);
+        Assert.Equal("MaintenanceStrategy.View", (string?)Payload(source)["permission"]);
+        if ((string?)Payload(source)["provider"] == "record")
+        {
+            Assert.True((bool)parameters["allRows"]!);
+            Assert.Empty(new RecordGridProvider(null!).ValidateParameters(parameters));
+            return;
+        }
+        Assert.Equal("MaintenanceStrategy.View", (string?)parameters["permission"]);
+        Assert.Empty(new RecordOptionsProvider(null!).ValidateParameters(parameters));
+    }
 
     [Theory]
     [InlineData("maintenance-plan-list")]

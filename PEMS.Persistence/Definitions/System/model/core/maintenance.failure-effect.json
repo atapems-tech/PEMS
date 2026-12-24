@@ -102,9 +102,6 @@
         "rules": [
           {
             "permission": "MaintenanceMasterData.View"
-          },
-          {
-            "permission": "MaintenanceStrategy.View"
           }
         ]
       }

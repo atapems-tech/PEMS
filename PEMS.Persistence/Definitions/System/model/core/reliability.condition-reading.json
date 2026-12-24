@@ -162,9 +162,6 @@
             ]
           },
           {
-            "permission": "ConditionReadingImport.View"
-          },
-          {
             "permission": "Reliability.View"
           }
         ]

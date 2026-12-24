@@ -150,12 +150,6 @@
             "roles": [
               "SystemAdmin"
             ]
-          },
-          {
-            "permission": "MaintenanceHistoryImport.View"
-          },
-          {
-            "permission": "WorkOrder.View"
           }
         ]
       }
