@@ -55,6 +55,7 @@ A user can see each of these. **Improvement**: better or safer than before. **Li
 | A8 | Limitation | The import showed created and updated counts per assignment | no counts | remove |
 | A9 | Limitation | A position code twice with the same data was allowed | always an error | accept? |
 | A10 | Limitation | A new assignment without a date started at midnight | starts at the moment of the import | accept? |
+| A11 | Limitation | Old uploads of the equipment, location and assignment imports stayed as history, and an upload waiting for review could be reviewed | the update removes the old import tables: a waiting upload is kept as a discarded batch with the note to upload the file again, and the history of finished old uploads is gone; the imported equipment and locations stay | accept? |
 
 ## Correspondence, part 1 (B4: SCRUM-1080, 1082, 1130; PR 1357)
 | Id | Type | Before | Now | Next |
