@@ -765,12 +765,14 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
+          "provider": "record-options",
           "permission": "PurchaseOrder.Create",
           "parameters": {
-            "entity": "Contract",
-            "value": "ContractId",
-            "label": "ContractNo"
+            "recordType": "supply.contract",
+            "value": "id",
+            "label": "contract-no",
+            "activeOnly": false,
+            "permission": "PurchaseOrder.Create"
           }
         }
       },

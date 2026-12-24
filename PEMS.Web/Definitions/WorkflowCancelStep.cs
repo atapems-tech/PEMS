@@ -15,7 +15,7 @@ namespace PEMS.Web.Definitions;
 // right of the record type and must see the row. A record without a running instance is left as it is (the step is done). The runtime writes its own history row with the user's
 // employee and the reason. It returns cancelled (true | false).
 
-public sealed class WorkflowCancelAction(IServiceScopeFactory scopes) : IActionHandler, IStepResultKeys
+public sealed class WorkflowCancelAction(IServiceScopeFactory scopes) : IActionHandler, IStepResultKeys, IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "workflow.cancel";
     public string Key => HandlerKey;
@@ -34,15 +34,30 @@ public sealed class WorkflowCancelAction(IServiceScopeFactory scopes) : IActionH
         return errors;
     }
 
+    /// <summary>SCRUM-1364: the rights part of the run (the edit right of the record type), no row read; the run and <see cref="MayAsync"/> ask this one check.</summary>
+    private static async Task<(RecordType? Type, GateResult Gate)> GateAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
+    {
+        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(invocation.Parameters?["recordType"]), ct) is not { } type)
+            return (null, GateResult.Stop(ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."))));
+        return await RecordAccess.CanWriteAsync(services, type, type.EditPermission, invocation.Roles, ct) ? (type, GateResult.Pass)
+            : (null, GateResult.Deny(ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."))));
+    }
+
+    public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
+    {
+        using var scope = ActionScope.Open(scopes);
+        return !(await GateAsync(scope.ServiceProvider, invocation, ct)).Gate.Denied;
+    }
+
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         if (!int.TryParse(invocation.Values.GetValueOrDefault("recordId") ?? invocation.Values.GetValueOrDefault("id"), NumberStyles.None, CultureInfo.InvariantCulture, out var recordId))
             return ActionOutcome.Refused(Msg("The record is missing.", "رکورد مشخص نیست."));
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
-        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(invocation.Parameters?["recordType"]), ct) is not { } type)
-            return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
-        if (!await RecordAccess.CanWriteAsync(services, type, type.EditPermission, invocation.Roles, ct)) return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));
+        var (gated, gate) = await GateAsync(services, invocation, ct);
+        if (gate.Refusal is { } refused) return refused;
+        var type = gated!;
         var db = services.GetRequiredService<PEMSDbContext>();
         if (!await RecordRowAccess.CanSeeAsync(db, await RecordRowAccess.BindAsync(services, type, invocation.Roles, ct), recordId, invocation.Roles, invocation.UserName, ct))
             return ActionOutcome.Refused(Msg("The record no longer exists.", "رکورد دیگر وجود ندارد."));

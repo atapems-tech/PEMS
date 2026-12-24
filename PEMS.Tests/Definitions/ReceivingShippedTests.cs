@@ -25,7 +25,7 @@ public sealed class ReceivingShippedTests
 
     private static readonly (string Model, string Action, string Permission)[] Actions =
     [
-        ("warehouse.irn-line", "irn-receive-from-po", "IRN.Create"), ("warehouse.irn-line", "irn-decide-rejection", "PurchaseOrder.Edit"), ("core.po-line", "po-release-inspection", "IRN.Approve"),
+        ("warehouse.irn-line", "irn-receive-from-po", "IRN.Create"), ("warehouse.irn-line", "irn-decide-rejection", "PurchaseOrder.Edit"), ("core.po-line", "po-release-inspection", "PurchaseOrder.View"),
     ];
 
     [Fact]

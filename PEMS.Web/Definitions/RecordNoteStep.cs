@@ -13,7 +13,7 @@ namespace PEMS.Web.Definitions;
 // The value id names the record. action is the name of the audit row (1 to 50 characters); {name} in the text is a value of the step, each cut to max characters (1 to 4000, default
 // 1000), as the note of a deactivation is filled (RecordAuditNote). The user needs the edit right of the record type and must see the row. It changes nothing on the record itself.
 
-public sealed class RecordNoteStep(IServiceScopeFactory scopes) : IActionHandler
+public sealed class RecordNoteStep(IServiceScopeFactory scopes) : IActionHandler, IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "record.note";
     private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
@@ -34,6 +34,21 @@ public sealed class RecordNoteStep(IServiceScopeFactory scopes) : IActionHandler
         return errors;
     }
 
+    /// <summary>SCRUM-1364: the rights part of the run (the edit right of the record type), no row read; the run and <see cref="MayAsync"/> ask this one check.</summary>
+    private static async Task<(RecordType? Type, GateResult Gate)> GateAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
+    {
+        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(invocation.Parameters?["recordType"]), ct) is not { } type)
+            return (null, GateResult.Stop(ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."))));
+        return await RecordAccess.CanWriteAsync(services, type, type.EditPermission, invocation.Roles, ct) ? (type, GateResult.Pass)
+            : (null, GateResult.Deny(ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."))));
+    }
+
+    public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
+    {
+        using var scope = ActionScope.Open(scopes);
+        return !(await GateAsync(scope.ServiceProvider, invocation, ct)).Gate.Denied;
+    }
+
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);
@@ -41,9 +56,9 @@ public sealed class RecordNoteStep(IServiceScopeFactory scopes) : IActionHandler
         var p = invocation.Parameters;
         var notSetUp = ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
         if (p is null || EntityJson.Str(p["action"]) is not { Length: > 0 } action || EntityJson.Str(p["text"]) is not { Length: > 0 } text) return notSetUp;
-        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(p["recordType"]), ct) is not { } type) return notSetUp;
-        if (!await RecordAccess.CanWriteAsync(services, type, type.EditPermission, invocation.Roles, ct)) return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));
-        type = await RecordRowAccess.BindAsync(services, type, invocation.Roles, ct);
+        var (gated, gate) = await GateAsync(services, invocation, ct);
+        if (gate.Refusal is { } refused) return refused;
+        var type = await RecordRowAccess.BindAsync(services, gated!, invocation.Roles, ct);
         var db = services.GetRequiredService<PEMSDbContext>();
         var notFound = ActionOutcome.Refused(Msg("The record no longer exists.", "رکورد دیگر وجود ندارد."));
         if (!int.TryParse(invocation.Values.GetValueOrDefault("id"), NumberStyles.None, CultureInfo.InvariantCulture, out var id) || id <= 0) return notFound;

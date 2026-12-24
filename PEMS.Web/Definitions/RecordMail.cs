@@ -133,7 +133,7 @@ public sealed class MailCheckStep(IServiceScopeFactory scopes) : IActionHandler
 }
 
 /// <summary><c>record.mail</c>: queues the sending of the queued rows a where keeps (see the head of the file).</summary>
-public sealed class RecordMailStep(IServiceScopeFactory scopes) : IActionHandler, IStepResultKeys
+public sealed class RecordMailStep(IServiceScopeFactory scopes) : IActionHandler, IStepResultKeys, IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "record.mail";
     public const int MaxRows = 500;
@@ -157,15 +157,32 @@ public sealed class RecordMailStep(IServiceScopeFactory scopes) : IActionHandler
         return errors;
     }
 
+    /// <summary>SCRUM-1364: the rights part of the run (the edit right of the record type), no row read; the run and <see cref="MayAsync"/> ask this one check.</summary>
+    private static async Task<(RecordType? Type, GateResult Gate)> GateAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
+    {
+        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(invocation.Parameters?["recordType"]), ct) is not { } type)
+            return (null, GateResult.Stop(NotSetUp()));
+        if (RecordWrites.ReadOnly(type) is { } readOnly) return (null, GateResult.Stop(readOnly));
+        return await RecordAccess.CanWriteAsync(services, type, type.EditPermission, invocation.Roles, ct) ? (type, GateResult.Pass)
+            : (null, GateResult.Deny(ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."))));
+    }
+
+    public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
+    {
+        using var scope = ActionScope.Open(scopes);
+        return !(await GateAsync(scope.ServiceProvider, invocation, ct)).Gate.Denied;
+    }
+
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
         var p = invocation.Parameters;
         if (p?["where"] is not JsonObject where || RecordMailSpec.Parse(p) is not { } spec) return NotSetUp();
-        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(p["recordType"]), ct) is not { } type || spec.Misfits(type).Count > 0) return NotSetUp();
-        if (RecordWrites.ReadOnly(type) is { } readOnly) return readOnly;
-        if (!await RecordAccess.CanWriteAsync(services, type, type.EditPermission, invocation.Roles, ct)) return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));
+        var (gated, gate) = await GateAsync(services, invocation, ct);
+        if (gate.Refusal is { } refused) return refused;
+        var type = gated!;
+        if (spec.Misfits(type).Count > 0) return NotSetUp();
         if (services.GetService<IEmailSender>() is not { IsEnabled: true }) return ActionOutcome.Refused(MailCheckStep.Off);
         if (services.GetService<IBackgroundJobClient>() is not { } jobs) return NotSetUp();
         type = await RecordRowAccess.BindAsync(services, type, invocation.Roles, ct);

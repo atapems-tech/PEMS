@@ -29,7 +29,8 @@ public sealed class RecordReadPermissionTests
     }
 
     private static readonly IServiceProvider Services = new ServiceCollection()
-        .AddSingleton<IDefinitionAccess>(new Grants(("Engineer", "MaterialRequisition.View"), ("Buyer", "PreProcurement.Edit"), ("Buyer", "PreProcurement.View"), ("Orders", "PurchaseOrder.Create"))).BuildServiceProvider();
+        .AddSingleton<IDefinitionAccess>(new Grants(("Engineer", "MaterialRequisition.View"), ("Buyer", "PreProcurement.Edit"), ("Buyer", "PreProcurement.View"), ("Orders", "PurchaseOrder.Create")))
+        .AddSingleton<IDefinitionStore, Shipped>().AddSingleton<RecordTypeRegistry>().BuildServiceProvider();
 
     private static JsonObject Payload(string key) => (JsonObject)JsonNode.Parse(File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "model", "core", key + ".json")))!["payload"]!;
     private static RecordType Type(string key) => ModelRecords.Parse(key[..key.IndexOf('.')], key[(key.IndexOf('.') + 1)..], ShippedDefinitions.Payload("model", key).ToJsonString());
@@ -141,14 +142,21 @@ public sealed class RecordReadPermissionTests
         var folder = Path.Combine(ShippedDefinitions.Folder, "model", "core");
         var payload = Payload(model);
         var read = 0;
+        var named = new HashSet<string>(StringComparer.Ordinal);   // the permissions the steps of the action asked before this one: a step that names one refuses everybody else
         async Task Check(JsonObject part, string? permission, string where, string? type = null)
         {
             type ??= (string?)part["recordType"];
             if (permission is null || type is null || !File.Exists(Path.Combine(folder, type + ".json")) || (bool?)part["everyRow"] == true) return;
-            if (Rules(Payload(type)) is not { } rules || rules.Any(r => r != "roles" && ModuleOf(r) == ModuleOf(permission))) return;
+            if (Rules(Payload(type)) is not { } rules || rules.Any(r => r != "roles" && ModuleOf(r) == ModuleOf(permission)))
+            {
+                if ((string?)part["permission"] is { } asked) named.Add(asked);
+                return;
+            }
+            if (Payload(type)["access"]!["rowAccess"]!["rules"]!.AsArray().Any(r => (bool?)r!["everyone"] == true)) return;   // its own rules decide row by row for every reader (a letter)
             read++;
-            Assert.True((string?)part["permission"] == permission, $"{where} reads {type} without the permission {permission}.");
-            var services = new ServiceCollection().AddSingleton<IDefinitionAccess>(new Grants(("Reader", permission))).BuildServiceProvider();
+            Assert.True((string?)part["permission"] is { } reads && (reads == permission || named.Contains(reads)), $"{where} reads {type} without the permission {permission}.");
+            permission = (string)part["permission"]!;
+            var services = new ServiceCollection().AddSingleton<IDefinitionAccess>(new Grants(("Reader", permission))).AddSingleton<IDefinitionStore, Shipped>().AddSingleton<RecordTypeRegistry>().BuildServiceProvider();
             var bound = await RecordAccess.RowsForAsync(services, Type(type), null, ["Reader"], default);
             Assert.True(Rows(bound!, "Reader") == "1 = 0", $"A holder of {permission} reads {type} directly.");   // the list, the record, the options: no row
             Assert.Null(Rows((await RecordAccess.ReaderAsync(services, Type(type), permission, ["Reader"], default))!, "Reader"));   // the part: its rows
@@ -160,8 +168,9 @@ public sealed class RecordReadPermissionTests
             foreach (var l in (lookups as JsonArray ?? []).OfType<JsonObject>())
                 if ((string?)fields.FirstOrDefault(f => (string?)f!["slug"] == (string?)l["field"])?["target"] is { } target) await Check(l, permission, $"{where}, lookup {l["name"]}", target);
         }
-        foreach (var (key, action) in payload["actions"]!.AsObject())
+        foreach (var (key, action) in payload["actions"]?.AsObject() ?? [])
         {
+            named.Clear();
             var permission = (string?)action!["payload"]!["permission"];
             foreach (var step in (action["payload"]!["parameters"]?["steps"]?.AsArray() ?? []).OfType<JsonObject>())
             {
@@ -178,6 +187,7 @@ public sealed class RecordReadPermissionTests
         {
             if (source!["payload"]!["parameters"] is not JsonObject parameters || (string?)source["payload"]!["provider"] is not ("record" or "record-options")) continue;
             var permission = (string?)source["payload"]!["permission"];
+            named.Clear();
             await Check(parameters, permission, key);
             await Lookups(parameters["lookups"], (string?)parameters["recordType"], permission, key);
             foreach (var count in (parameters["counts"] as JsonArray ?? []).OfType<JsonObject>()) await Check(count, permission, $"{key}, count {count["name"]}");
@@ -252,6 +262,11 @@ public sealed class RecordReadPermissionTests
         await using var services = new ServiceCollection().AddSingleton<IDefinitionStore, Shipped>().AddSingleton<RecordTypeRegistry>().AddSingleton<IWorkflowRuntime>(runtime)
             .AddSingleton<IDefinitionAccess>(new Grants(("Reader", permission)))
             .AddScoped(_ => new PEMSDbContext(new DbContextOptionsBuilder<PEMSDbContext>().UseSqlServer(new OneRowConnection()).Options)).BuildServiceProvider();
+        using (var scope = services.CreateScope())   // the columns of the adopted model, as the start of the application resolves them
+        {
+            var record = (await services.GetRequiredService<RecordTypeRegistry>().GetAsync((string)step["parameters"]!["recordType"]!, default))!;
+            Assert.Empty(ModelAdoptions.Register(record, EntityCatalog.Default(), scope.ServiceProvider.GetRequiredService<PEMSDbContext>().Model));
+        }
         var start = new WorkflowStartAction(services.GetRequiredService<IServiceScopeFactory>());
         ActionInvocation By(string role) => new(new Dictionary<string, string?> { ["recordId"] = "7" }, "en", [role], null, (JsonObject)step["parameters"]!);
 
@@ -260,6 +275,30 @@ public sealed class RecordReadPermissionTests
         var outcome = await start.ExecuteAsync(By("Reader"), default);
         Assert.True(outcome.Ok, outcome.FormError?.ToString());
         Assert.Equal("Running", (await runtime.GetInstanceAsync(objectType, 7))!.Status);
+    }
+
+    /// <summary>The release of an inspection asks both rights, as the page service did: the right to see the order (the action) and the right to approve a receipt (its first step).</summary>
+    [Fact]
+    public async Task Releasing_an_inspection_asks_for_the_order_and_for_the_receipt_approval()
+    {
+        var payload = Payload("core.po-line")["actions"]!["po-release-inspection"]!["payload"]!;
+        Assert.Equal("PurchaseOrder.View", (string)payload["permission"]!);
+        var first = payload["parameters"]!["steps"]![0]!;
+        Assert.Equal("record.read", (string)first["handler"]!);
+        Assert.Null(first["when"]);
+        var asked = (string)first["parameters"]!["permission"]!;
+        Assert.Equal("IRN.Approve", asked);
+        Assert.Null(await RecordAccess.ReaderAsync(Services, Type("core.po-line"), asked, ["Orders"], default));   // refused without it
+    }
+
+    /// <summary>The order form lists the contract numbers to everybody who may make an order, also without the right to open the contracts.</summary>
+    [Fact]
+    public async Task The_contracts_of_the_order_form_are_read_under_the_right_to_make_an_order()
+    {
+        var p = Payload(Order)["sources"]!["po-contracts"]!["payload"]!["parameters"]!;
+        Assert.Equal(("supply.contract", "id", "contract-no", false), ((string)p["recordType"]!, (string)p["value"]!, (string)p["label"]!, (bool)p["activeOnly"]!));
+        Assert.Null(Rows((await RecordAccess.ReaderAsync(Services, Type("supply.contract"), (string)p["permission"]!, ["Orders"], default))!, "Orders"));
+        Assert.Equal("1 = 0", Rows((await RecordAccess.RowsForAsync(Services, Type("supply.contract"), null, ["Orders"], default))!, "Orders"));
     }
 
     // ---------------------------------------------------------------- the queue

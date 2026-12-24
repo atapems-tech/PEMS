@@ -283,7 +283,7 @@
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
-          "permission": "IRN.Approve",
+          "permission": "PurchaseOrder.View",
           "parameters": {
             "steps": [
               {
