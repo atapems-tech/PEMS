@@ -5,8 +5,8 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1340 (W5-D): the operations of the import preview, import center, AI insights, AI search, table extraction (commands and pages), help and help pages areas run
-/// from the named-function home (modules imports, ai and help) with the model, action and permission each had (an operation that had no permission keeps none: it checks in
+/// SCRUM-1340 (W5-D): the operations of the AI insights, AI search, table extraction (commands and pages), help and help pages areas run
+/// from the named-function home (modules ai and help) with the model, action and permission each had (an operation that had no permission keeps none: it checks in
 /// its own code, like before). The services this lane was the last user of are module classes of the home, registered as the same contracts; the help administration and the
 /// knowledge base search keep their operations, roles and permission on their service contracts.
 /// </summary>
@@ -14,14 +14,6 @@ public class ImportsAiHelpHomeTests
 {
     public static TheoryData<string, string, string?, string> Operations => new()
     {
-        { "ImportPreview", "Validate", null, "Imports" },
-        { "ImportPreview", "Summary", null, "Imports" },
-        { "ImportPreview", "Rows", null, "Imports" },
-        { "ImportPreview", "Commit", null, "Imports" },
-        { "ImportPreview", "Errors", null, "Imports" },
-        { "ImportCenter", "Entries", null, "Imports" },
-        { "ImportCenter", "ImportEmployees", null, "Imports" },
-        { "ImportCenter", "ImportInstruments", null, "Imports" },
         { "AiInsights", "NcrPatterns", null, "Ai" },
         { "AiInsights", "DelaySummary", null, "Ai" },
         { "AiInsights", "DelayByDiscipline", null, "Ai" },
@@ -43,7 +35,7 @@ public class ImportsAiHelpHomeTests
 
     [Theory]
     [MemberData(nameof(Operations))]
-    public void SCRUM_1340_each_operation_of_the_eight_areas_runs_on_the_home_with_the_permission_it_had(string model, string action, string? permission, string module)
+    public void SCRUM_1340_each_operation_of_the_areas_runs_on_the_home_with_the_permission_it_had(string model, string action, string? permission, string module)
     {
         var operation = OperationCatalog.Scan(typeof(PemsOperationAttribute).Assembly).Get(model, action);
 

@@ -16,7 +16,7 @@ public sealed class DocumentUploadFunctions(IIntakeService intake)
     public async Task<(bool Success, string? Error)> UploadAsync(int projectId, IReadOnlyList<OperationFile> files, int? employeeId, List<string> userRoles)
     {
         // no module permission: the same role gate as the Import Center card
-        if (!ImportCatalog.CanUse("DocumentUpload", userRoles)) throw new UnauthorizedAccessException();
+        if (!userRoles.Any(MenuAccess.AIIntelligence.Contains)) throw new UnauthorizedAccessException();
         if (files.Count == 0) return (false, "Please select at least one file.");
 
         var ids = new List<int>();

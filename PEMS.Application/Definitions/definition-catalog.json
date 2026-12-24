@@ -2133,15 +2133,22 @@
       "file": { "type": "string", "description": { "en": "The form field with the posted sheet.", "fa": "فیلد فرم که فایل در آن فرستاده می‌شود." } },
       "maxFileMb": { "type": "integer", "description": { "en": "The largest file in MB.", "fa": "بزرگ‌ترین حجم فایل به مگابایت." } },
       "maxRows": { "type": "integer", "description": { "en": "The most rows of the sheet.", "fa": "بیشترین تعداد ردیف فایل." } },
-      "columns": { "type": "array", "description": { "en": "The field of each column, in the order of the sheet.", "fa": "فیلد هر ستون، به ترتیب ستون‌های فایل." } },
+      "columns": { "type": "array", "description": { "en": "The field of each column, in the order of the sheet; - is a column that is not read.", "fa": "فیلد هر ستون، به ترتیب ستون‌های فایل؛ - ستونی است که خوانده نمی‌شود." } },
       "required": { "type": "array", "description": { "en": "Columns without which a row is skipped.", "fa": "ستون‌هایی که ردیف بدون آن‌ها رد می‌شود." } },
       "key": { "type": "string", "description": { "en": "The column that identifies a row.", "fa": "ستونی که ردیف را مشخص می‌کند." } },
       "skipRows": { "type": "integer", "description": { "en": "The heading rows left out.", "fa": "تعداد ردیف‌های عنوان که خوانده نمی‌شوند." } },
       "header": { "type": "array", "description": { "en": "Words that mark the first row as a heading.", "fa": "واژه‌هایی که ردیف نخست را عنوان می‌کنند." } },
       "values": { "type": "object", "description": { "en": "Worked out values: field to an expression over row.", "fa": "مقدارهای محاسبه‌شده: فیلد به عبارتی روی row." } },
-      "existing": { "type": "string", "description": { "en": "update brings a held row up to date, keep leaves it.", "fa": "update ردیف موجود را به‌روز می‌کند، keep آن را نگه می‌دارد." } },
+      "existing": { "type": "string", "description": { "en": "update brings a held row up to date, fill writes only its empty fields, keep leaves it.", "fa": "update ردیف موجود را به‌روز می‌کند، fill فقط فیلدهای خالی آن را پر می‌کند، keep آن را نگه می‌دارد." } },
+      "lookups": { "type": "object", "additionalProperties": { "$ref": "#/inputs/record.import.lookup" }, "description": { "en": "The columns that name a row of another list by its text.", "fa": "ستون‌هایی که ردیفی از فهرست دیگر را با متنش نام می‌برند." } },
+      "keyOptional": { "type": "boolean", "description": { "en": "A row without the key is added.", "fa": "ردیف بدون کلید افزوده می‌شود." } },
       "restore": { "type": "object", "description": { "en": "Fixed values a held row is brought back to.", "fa": "مقدارهای ثابتی که ردیف موجود به آن‌ها برمی‌گردد." } },
       "settle": { "type": "object", "description": { "en": "Fixed values written together with another change.", "fa": "مقدارهای ثابتی که همراه تغییر دیگر نوشته می‌شوند." } }
+    } },
+    "record.import.lookup": { "type": "object", "description": { "en": "How a column of the sheet names a row of another list.", "fa": "ستون فایل چگونه ردیفی از فهرست دیگر را نام می‌برد." }, "properties": {
+      "code": { "type": "string", "description": { "en": "The field or property with the code.", "fa": "فیلد یا ویژگی کد." } },
+      "name": { "type": "string", "description": { "en": "The field or property with the name.", "fa": "فیلد یا ویژگی نام." } },
+      "aliases": { "type": "string", "description": { "en": "The field or property with other names, separated by commas.", "fa": "فیلد یا ویژگی نام‌های دیگر، جداشده با ویرگول." } }
     } },
     "source:actor-findings": { "type": "object", "description": { "en": "The parameters of the data source provider actor-findings.", "fa": "پارامترهای ارائه‌دهنده منبع داده actor-findings." }, "properties": {} },
     "source:actor-resolution": { "type": "object", "description": { "en": "The parameters of the data source provider actor-resolution.", "fa": "پارامترهای ارائه‌دهنده منبع داده actor-resolution." }, "properties": {

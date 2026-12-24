@@ -1488,17 +1488,28 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "record.import",
           "parameters": {
-            "model": "ImportCenter",
-            "action": "ImportInstruments",
-            "args": {
-              "file": "file:file",
-              "userRoles": "context:roles"
-            },
-            "upload": {
-              "profile": "spreadsheet",
-              "maxFileMb": 20
+            "recordType": "assets.instrument",
+            "gate": "import",
+            "file": "file",
+            "maxFileMb": 20,
+            "maxRows": 100000,
+            "columns": [
+              "equipment",
+              "instrument-type",
+              "loop-number",
+              "system",
+              "-",
+              "-",
+              "calibration-interval"
+            ],
+            "key": "equipment",
+            "existing": "fill",
+            "lookups": {
+              "equipment": {
+                "name": "TagNumber"
+              }
             }
           },
           "success": {

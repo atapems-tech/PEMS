@@ -1515,3 +1515,19 @@ The data source `object-json` (`kind: provider`) answers `GET /x/{key}` with one
 In a `where`, `"$when": [ { "without": "Module.Action", "where": { … } } ]` adds its condition for a reader who does not hold the permission.
 
 `"emptyMonths": true` on an aggregate with `bucket: "month"` and without `months`: every month between the first and the last one is there, one without rows counts 0.
+
+## The one-step import names rows by their text (SCRUM-1374)
+
+`record.import` has four more inputs (`PEMS.Web/Definitions/RecordImportLookups.cs`; spec tests `WorkbookAndImportTests.cs`, `ImportCenterShippedTests.cs`):
+
+```json
+{ "handler": "record.import", "parameters": { "recordType": "shop.item", "gate": "import", "columns": ["code", "colour", "-", "note"], "key": "code", "keyOptional": true, "existing": "fill",
+  "lookups": { "colour": { "code": "Code", "name": "Name", "aliases": "OtherNames" } } } }
+```
+
+- `lookups`: a lookup column holds the code, the name or another name of a row; exactly one active row must fit, else the line is a problem of the import. A lookup may be the `key`.
+- `"-"` in `columns` is a column of the sheet that is not read.
+- `existing: "fill"` writes only the empty fields of a held row.
+- `keyOptional: true` adds a row that has no key; without it such a row is skipped.
+
+The answer names the first lines with a problem, also when other lines were written. The import asks no right of its own beyond the create right of the model: name a `gate` with the roles.

@@ -106,6 +106,9 @@ public static class MenuAccess
         SystemRoles.Viewer
     };
 
+    /// <summary>SCRUM-1374: every role that sees at least one import in the import center (the rows of the source import-center-grid).</summary>
+    public static readonly string[] ImportStart = ImportCenter.Union(CmmsIntegration).Union(AIIntelligence).ToArray();
+
     // OCR Processing/AI Extraction/Table Extraction/Relationship Engine/AI Intake Queue ابزارهای
     // داخلی خطِ پردازش AI هستند (نه قابلیت کسب‌وکاری کاربر عادی) و طبق ممیزی هیچ‌کدام بررسی
     // مجوز مستقلی در Controller ندارند؛ محدودشان می‌کنیم به همون سطحی که AI Routing Rules از

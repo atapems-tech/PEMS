@@ -509,7 +509,7 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
     /// entity (<c>entity:Name</c>) is read from the catalog entity with the profile's own permission (<see cref="StagedImportEntities"/>), by the entity properties <c>code</c>, <c>name</c>, <c>aliases</c>,
     /// <c>parent</c> and the <c>scope</c> (entity property to a context field).
     /// </summary>
-    private static async Task<(Dictionary<string, IReadOnlyList<StagedImportClassifier.LookupCandidate>>? Lookups, TranslatableText? Refusal)> LookupsAsync(IServiceProvider services, PEMSDbContext db,
+    internal static async Task<(Dictionary<string, IReadOnlyList<StagedImportClassifier.LookupCandidate>>? Lookups, TranslatableText? Refusal)> LookupsAsync(IServiceProvider services, PEMSDbContext db,
         RecordTypeRegistry registry, RecordType target, IReadOnlyDictionary<string, RecordType> groupTypes, JsonObject p, IReadOnlyDictionary<string, object?> context, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
         var specs = new List<(string Key, RecordType Type, string Name, JsonObject Spec)>();
