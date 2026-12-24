@@ -115,15 +115,19 @@
           "fa": "دیسیپلین‌ها"
         },
         "description": {
-          "en": "Disciplines",
-          "fa": "دیسیپلین‌ها"
+          "en": "The active disciplines, for the filter of the reports",
+          "fa": "دیسیپلین‌های فعال، برای فیلتر گزارش‌ها"
         },
         "payload": {
-          "kind": "grid",
-          "provider": "operation",
+          "kind": "provider",
+          "provider": "entity-options",
           "parameters": {
-            "model": "Report",
-            "action": "Disciplines"
+            "entity": "Discipline",
+            "value": "DisciplineId",
+            "label": "Name",
+            "active": "IsActive",
+            "model": "documents.item",
+            "field": "discipline"
           }
         }
       },

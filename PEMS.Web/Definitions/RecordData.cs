@@ -158,7 +158,10 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
     public IReadOnlyDictionary<string, RecordType>? Targets { get; set; }
 
     /// <summary>SCRUM-1250 (P8): a filter of its own conditions over the same parameters: a group of <c>$or</c>, or (<paramref name="other"/>) the rows of the model a path points to.</summary>
-    internal RecordFilter Branch(RecordType? other = null) => new(other ?? type, parameters) { Targets = other is null ? Targets : null };
+    internal RecordFilter Branch(RecordType? other = null) => new(other ?? type, parameters) { Targets = other is null ? Targets : null, RowsIn = RowsIn };
+
+    /// <summary>SCRUM-1087: the rows of other models the entries <c>inRows</c> of the where name (<see cref="RecordRowsIn"/>), looked up when the where was prepared.</summary>
+    internal List<RecordRowsIn.Rows> RowsIn { get; init; } = [];
 
     /// <summary>
     /// The fixed filters of a definition (<c>where</c>): name to value; <c>"$user"</c> is the signed-in user name. SCRUM-1027: a text on a lookup field to a record type is the row key
@@ -1068,8 +1071,8 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
         var parameters = new List<object?> { maxRows };
         var filter = new RecordFilter(type, parameters);
         if (!RecordAccess.AllRows(request.Parameters)) RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);   // SCRUM-1005: a count never includes a row the user may not see; SCRUM-1250 (wave 2d): allRows counts the rows the where keeps
-        filter.Fixed(await RecordWhere.PrepareAsync(scope.ServiceProvider, filter, type, JsonNode.Parse(request.Parameters.GetValueOrDefault("where") ?? "{}") as JsonObject,
-            name => request.Grid.Filters.FirstOrDefault(f => f.Op is "eq" or "" && string.Equals(f.Field, name, StringComparison.OrdinalIgnoreCase))?.Value ?? request.Query?.GetValueOrDefault(name), ct), request.UserName);   // SCRUM-1250 (P8)
+        string? Asked(string name) => request.Grid.Filters.FirstOrDefault(f => f.Op is "eq" or "" && string.Equals(f.Field, name, StringComparison.OrdinalIgnoreCase))?.Value ?? request.Query?.GetValueOrDefault(name);
+        filter.Fixed(await RecordWhere.PrepareAsync(scope.ServiceProvider, filter, type, JsonNode.Parse(request.Parameters.GetValueOrDefault("where") ?? "{}") as JsonObject, Asked, ct), request.UserName);   // SCRUM-1250 (P8)
         // SCRUM-1204: the page filters (f.{field}) on the fields named in filterable, so a detail page totals the children of its own record; without filterable they are not applied
         if (RecordFields.Unknown(type, filterable) is { } notField) throw new GridQueryException($"'{notField}' is not a field of {type.Key}.");
         if (filterable.Count > 0) foreach (var f in request.Grid.Filters) filter.Column(f, filterable);
@@ -1080,7 +1083,7 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
         foreach (var measureWhere in measureWheres)   // SCRUM-1250 (E13): the measure's where as a bit, its values parameters of the same read
         {
             var tested = new RecordFilter(type, parameters);
-            tested.Fixed(JsonNode.Parse(measureWhere) as JsonObject, request.UserName);
+            tested.Fixed(await RecordWhere.PrepareAsync(scope.ServiceProvider, tested, type, JsonNode.Parse(measureWhere) as JsonObject, Asked, ct), request.UserName);   // SCRUM-1087: a measure may test a path, and its parameters
             selected.Add($"CAST(CASE WHEN {tested.Condition} THEN 1 ELSE 0 END AS bit)");
         }
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();

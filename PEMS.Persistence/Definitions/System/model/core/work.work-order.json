@@ -28,6 +28,7 @@
           "priority": "Priority",
           "status": "Status",
           "due-date": "DueDate",
+          "completion-date": "CompletionDate",
           "planned-start": "PlannedStart",
           "planned-finish": "PlannedFinish",
           "description": "Description",
@@ -108,6 +109,14 @@
         "title": {
           "fa": "سررسید",
           "en": "Due date"
+        }
+      },
+      {
+        "slug": "completion-date",
+        "type": "datetime",
+        "title": {
+          "en": "Completed on",
+          "fa": "تاریخ تکمیل"
         }
       },
       {

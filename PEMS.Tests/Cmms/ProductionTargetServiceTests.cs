@@ -6,7 +6,7 @@ namespace PEMS.Tests.Cmms;
 
 /// <summary>
 /// طبق «PEMS Operations Phase 2A — Foundational Hardening» بخش ۶: ProductionTarget فقط هدف را
-/// نگه می‌دارد - Actual/Variance این‌جا تست نمی‌شود (در OperationsReportServiceTests).
+/// نگه می‌دارد - Actual/Variance این‌جا تست نمی‌شود (در منبع داده report-operations-totals).
 /// </summary>
 public class ProductionTargetServiceTests
 {

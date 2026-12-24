@@ -181,11 +181,10 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/report-procurement-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                    "idField": "field",
-                    "id": "TotalPackages",
+                    "source": "/d/report-procurement-totals?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                    "first": true,
                     "map": {
-                      "value": "value"
+                      "value": "TotalPackages"
                     }
                   }
                 },
@@ -210,11 +209,10 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/report-procurement-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                    "idField": "field",
-                    "id": "TotalMRs",
+                    "source": "/d/report-procurement-requisitions?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                    "first": true,
                     "map": {
-                      "value": "value"
+                      "value": "TotalMRs"
                     }
                   }
                 },
@@ -238,11 +236,10 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/report-procurement-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                    "idField": "field",
-                    "id": "TotalMRQs",
+                    "source": "/d/report-procurement-quotations?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                    "first": true,
                     "map": {
-                      "value": "value"
+                      "value": "TotalMRQs"
                     }
                   }
                 },
@@ -266,11 +263,10 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/report-procurement-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                    "idField": "field",
-                    "id": "OpenCount",
+                    "source": "/d/report-procurement-totals?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                    "first": true,
                     "map": {
-                      "value": "value"
+                      "value": "OpenCount"
                     }
                   }
                 },
@@ -294,11 +290,10 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/report-procurement-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                    "idField": "field",
-                    "id": "ClosedCount",
+                    "source": "/d/report-procurement-totals?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                    "first": true,
                     "map": {
-                      "value": "value"
+                      "value": "ClosedCount"
                     }
                   }
                 },
@@ -322,11 +317,10 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/report-procurement-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                    "idField": "field",
-                    "id": "TotalTenders",
+                    "source": "/d/report-procurement-tenders?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                    "first": true,
                     "map": {
-                      "value": "value"
+                      "value": "TotalTenders"
                     }
                   }
                 },
@@ -351,11 +345,10 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/report-procurement-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                    "idField": "field",
-                    "id": "TotalBids",
+                    "source": "/d/report-procurement-bids?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                    "first": true,
                     "map": {
-                      "value": "value"
+                      "value": "TotalBids"
                     }
                   }
                 },
@@ -379,11 +372,10 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/report-procurement-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                    "idField": "field",
-                    "id": "TotalContracts",
+                    "source": "/d/report-procurement-contracts?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                    "first": true,
                     "map": {
-                      "value": "value"
+                      "value": "TotalContracts"
                     }
                   }
                 },
@@ -407,11 +399,10 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/report-procurement-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                    "idField": "field",
-                    "id": "TotalPurchaseOrders",
+                    "source": "/d/report-procurement-orders?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                    "first": true,
                     "map": {
-                      "value": "value"
+                      "value": "TotalPurchaseOrders"
                     }
                   }
                 },
@@ -435,11 +426,10 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/report-procurement-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                    "idField": "field",
-                    "id": "TotalNTPsIssued",
+                    "source": "/d/report-procurement-ntps?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                    "first": true,
                     "map": {
-                      "value": "value"
+                      "value": "TotalNTPsIssued"
                     }
                   }
                 },
@@ -453,7 +443,7 @@
                 "component": "def:entity-chart",
                 "inputs": {
                   "url": "/d/report-procurement-chart-volume-by-month?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "labelField": "name",
+                  "labelField": "created-at",
                   "series": [
                     {
                       "field": "number",
@@ -490,7 +480,7 @@
                 "component": "def:entity-chart",
                 "inputs": {
                   "url": "/d/report-procurement-chart-by-status?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "labelField": "name",
+                  "labelField": "package-status",
                   "series": [
                     {
                       "field": "number",
@@ -577,10 +567,10 @@
                 "inputs": {
                   "id": "list-top-vendors",
                   "url": "/d/report-procurement-chart-by-vendor?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "idField": "name",
+                  "idField": "vendor-name",
                   "columns": [
                     {
-                      "key": "name",
+                      "key": "vendor-name",
                       "header": {
                         "en": "Vendor",
                         "fa": "فروشنده"
@@ -637,7 +627,7 @@
                 "inputs": {
                   "id": "report-procurement-pipeline",
                   "url": "/d/report-procurement-pipeline-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "idField": "packageNumber",
+                  "idField": "id",
                   "columns": [
                     {
                       "key": "packageNumber",
@@ -717,7 +707,8 @@
                         "en": "Contract value",
                         "fa": "مبلغ قرارداد"
                       },
-                      "width": 130
+                      "width": 130,
+                      "type": "number"
                     },
                     {
                       "key": "poNumber",
@@ -753,6 +744,456 @@
       }
     },
     "sources": {
+      "report-procurement-totals": {
+        "version": 1,
+        "title": {
+          "en": "Procurement report totals",
+          "fa": "جمع‌های گزارش تدارکات"
+        },
+        "description": {
+          "en": "The active packages that pass the filters: total, open and closed",
+          "fa": "بسته‌های فعالی که فیلترها را می‌گذرانند: کل، باز و بسته"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "ProcurementPackage.View",
+          "parameters": {
+            "recordType": "core.procurement-package",
+            "where": {
+              "is-active": true,
+              "project": "param:projectId?",
+              "discipline": "param:disciplineId?",
+              "created-at": {
+                "gte": "param:fromDate?",
+                "lte": "param:toDate?"
+              }
+            },
+            "measures": [
+              {
+                "name": "TotalPackages",
+                "fn": "count"
+              },
+              {
+                "name": "OpenCount",
+                "fn": "count",
+                "where": {
+                  "package-status": {
+                    "ne": "Closed"
+                  }
+                }
+              },
+              {
+                "name": "ClosedCount",
+                "fn": "count",
+                "where": {
+                  "package-status": "Closed"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "report-procurement-requisitions": {
+        "version": 1,
+        "title": {
+          "en": "Requisitions of the packages",
+          "fa": "درخواست‌های خرید بسته‌ها"
+        },
+        "description": {
+          "en": "The material requisitions of the packages that pass the filters",
+          "fa": "درخواست‌های خرید بسته‌هایی که فیلترها را می‌گذرانند"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "ProcurementPackage.View",
+          "parameters": {
+            "recordType": "supply.material-requisition",
+            "permission": "ProcurementPackage.View",
+            "where": {
+              "package": {
+                "inRows": {
+                  "model": "core.procurement-package",
+                  "where": {
+                    "is-active": true,
+                    "project": "param:projectId?",
+                    "discipline": "param:disciplineId?",
+                    "created-at": {
+                      "gte": "param:fromDate?",
+                      "lte": "param:toDate?"
+                    }
+                  }
+                }
+              }
+            },
+            "measures": [
+              {
+                "name": "TotalMRs",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "report-procurement-quotations": {
+        "version": 1,
+        "title": {
+          "en": "Quotations of the packages",
+          "fa": "استعلام‌های بسته‌ها"
+        },
+        "description": {
+          "en": "The quotations of the packages that pass the filters",
+          "fa": "استعلام‌های بسته‌هایی که فیلترها را می‌گذرانند"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "ProcurementPackage.View",
+          "parameters": {
+            "recordType": "supply.mr-quotation",
+            "permission": "ProcurementPackage.View",
+            "where": {
+              "package": {
+                "inRows": {
+                  "model": "core.procurement-package",
+                  "where": {
+                    "is-active": true,
+                    "project": "param:projectId?",
+                    "discipline": "param:disciplineId?",
+                    "created-at": {
+                      "gte": "param:fromDate?",
+                      "lte": "param:toDate?"
+                    }
+                  }
+                }
+              }
+            },
+            "measures": [
+              {
+                "name": "TotalMRQs",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "report-procurement-tenders": {
+        "version": 1,
+        "title": {
+          "en": "Tenders of the packages",
+          "fa": "مناقصه‌های بسته‌ها"
+        },
+        "description": {
+          "en": "The tenders of the packages that pass the filters",
+          "fa": "مناقصه‌های بسته‌هایی که فیلترها را می‌گذرانند"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "ProcurementPackage.View",
+          "parameters": {
+            "recordType": "core.tender",
+            "permission": "ProcurementPackage.View",
+            "where": {
+              "package": {
+                "inRows": {
+                  "model": "core.procurement-package",
+                  "where": {
+                    "is-active": true,
+                    "project": "param:projectId?",
+                    "discipline": "param:disciplineId?",
+                    "created-at": {
+                      "gte": "param:fromDate?",
+                      "lte": "param:toDate?"
+                    }
+                  }
+                }
+              }
+            },
+            "measures": [
+              {
+                "name": "TotalTenders",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "report-procurement-bids": {
+        "version": 1,
+        "title": {
+          "en": "Bids of the packages",
+          "fa": "پیشنهادهای بسته‌ها"
+        },
+        "description": {
+          "en": "The bids of the tenders of the packages that pass the filters",
+          "fa": "پیشنهادهای مناقصه‌های بسته‌هایی که فیلترها را می‌گذرانند"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "ProcurementPackage.View",
+          "parameters": {
+            "recordType": "core.bid",
+            "permission": "ProcurementPackage.View",
+            "where": {
+              "tender": {
+                "inRows": {
+                  "model": "core.tender",
+                  "where": {
+                    "package": {
+                      "inRows": {
+                        "model": "core.procurement-package",
+                        "where": {
+                          "is-active": true,
+                          "project": "param:projectId?",
+                          "discipline": "param:disciplineId?",
+                          "created-at": {
+                            "gte": "param:fromDate?",
+                            "lte": "param:toDate?"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "measures": [
+              {
+                "name": "TotalBids",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "report-procurement-contracts": {
+        "version": 1,
+        "title": {
+          "en": "Contracts of the packages",
+          "fa": "قراردادهای بسته‌ها"
+        },
+        "description": {
+          "en": "The contracts of the tenders of the packages that pass the filters",
+          "fa": "قراردادهای مناقصه‌های بسته‌هایی که فیلترها را می‌گذرانند"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "ProcurementPackage.View",
+          "parameters": {
+            "recordType": "supply.contract",
+            "permission": "ProcurementPackage.View",
+            "where": {
+              "id": {
+                "inRows": {
+                  "model": "core.tender",
+                  "take": "contract",
+                  "where": {
+                    "package": {
+                      "inRows": {
+                        "model": "core.procurement-package",
+                        "where": {
+                          "is-active": true,
+                          "project": "param:projectId?",
+                          "discipline": "param:disciplineId?",
+                          "created-at": {
+                            "gte": "param:fromDate?",
+                            "lte": "param:toDate?"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "measures": [
+              {
+                "name": "TotalContracts",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "report-procurement-orders": {
+        "version": 1,
+        "title": {
+          "en": "Purchase orders of the packages",
+          "fa": "سفارش‌های خرید بسته‌ها"
+        },
+        "description": {
+          "en": "The purchase orders under the contracts of the packages that pass the filters",
+          "fa": "سفارش‌های خرید قراردادهای بسته‌هایی که فیلترها را می‌گذرانند"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "ProcurementPackage.View",
+          "parameters": {
+            "recordType": "core.purchase-order",
+            "permission": "ProcurementPackage.View",
+            "where": {
+              "contract-id": {
+                "inRows": {
+                  "model": "core.tender",
+                  "take": "contract",
+                  "where": {
+                    "package": {
+                      "inRows": {
+                        "model": "core.procurement-package",
+                        "where": {
+                          "is-active": true,
+                          "project": "param:projectId?",
+                          "discipline": "param:disciplineId?",
+                          "created-at": {
+                            "gte": "param:fromDate?",
+                            "lte": "param:toDate?"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "measures": [
+              {
+                "name": "TotalPurchaseOrders",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "report-procurement-ntps": {
+        "version": 1,
+        "title": {
+          "en": "Notices to proceed of the packages",
+          "fa": "ابلاغ‌های شروع کار بسته‌ها"
+        },
+        "description": {
+          "en": "The notices to proceed of the contracts of the packages that pass the filters",
+          "fa": "ابلاغ‌های شروع کار قراردادهای بسته‌هایی که فیلترها را می‌گذرانند"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "ProcurementPackage.View",
+          "parameters": {
+            "recordType": "supply.contract-ntp",
+            "permission": "ProcurementPackage.View",
+            "where": {
+              "contract": {
+                "inRows": {
+                  "model": "core.tender",
+                  "take": "contract",
+                  "where": {
+                    "package": {
+                      "inRows": {
+                        "model": "core.procurement-package",
+                        "where": {
+                          "is-active": true,
+                          "project": "param:projectId?",
+                          "discipline": "param:disciplineId?",
+                          "created-at": {
+                            "gte": "param:fromDate?",
+                            "lte": "param:toDate?"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "measures": [
+              {
+                "name": "TotalNTPsIssued",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "report-procurement-chart-volume-by-month": {
+        "version": 1,
+        "title": {
+          "en": "Packages by month",
+          "fa": "بسته‌ها در هر ماه"
+        },
+        "description": {
+          "en": "The active packages created in each of the last 12 months",
+          "fa": "بسته‌های فعال ایجادشده در هر یک از ۱۲ ماه اخیر"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "ProcurementPackage.View",
+          "parameters": {
+            "recordType": "core.procurement-package",
+            "groupBy": "created-at",
+            "bucket": "month",
+            "months": 12,
+            "where": {
+              "is-active": true,
+              "project": "param:projectId?",
+              "discipline": "param:disciplineId?",
+              "created-at": {
+                "gte": "param:fromDate?",
+                "lte": "param:toDate?"
+              }
+            },
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "report-procurement-chart-by-status": {
+        "version": 1,
+        "title": {
+          "en": "Packages by status",
+          "fa": "بسته‌ها به تفکیک وضعیت"
+        },
+        "description": {
+          "en": "The active packages by status",
+          "fa": "بسته‌های فعال به تفکیک وضعیت"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "ProcurementPackage.View",
+          "parameters": {
+            "recordType": "core.procurement-package",
+            "groupBy": "package-status",
+            "where": {
+              "is-active": true,
+              "project": "param:projectId?",
+              "discipline": "param:disciplineId?",
+              "created-at": {
+                "gte": "param:fromDate?",
+                "lte": "param:toDate?"
+              }
+            },
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ],
+            "sort": [
+              "-number"
+            ]
+          }
+        }
+      },
       "report-procurement-chart-by-discipline": {
         "version": 1,
         "title": {
@@ -760,157 +1201,329 @@
           "fa": "بسته‌ها به تفکیک رشته"
         },
         "description": {
-          "en": "Packages by discipline",
-          "fa": "بسته‌ها به تفکیک رشته"
+          "en": "The active packages that have a discipline, by discipline",
+          "fa": "بسته‌های فعال دارای رشته، به تفکیک رشته"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record-aggregate",
+          "permission": "ProcurementPackage.View",
           "parameters": {
-            "model": "Report",
-            "action": "Procurement",
-            "args": {
-              "projectId": "param:projectId",
-              "disciplineId": "param:disciplineId",
-              "fromDate": "param:fromDate",
-              "toDate": "param:toDate"
-            },
+            "recordType": "core.procurement-package",
+            "groupBy": "discipline",
             "where": {
-              "key": "ByDiscipline"
-            }
-          }
-        }
-      },
-      "report-procurement-chart-by-status": {
-        "version": 1,
-        "title": {
-          "en": "Procurement chart: By status",
-          "fa": "نمودار procurement: بر اساس وضعیت"
-        },
-        "description": {
-          "en": "Procurement chart: By status",
-          "fa": "نمودار procurement: بر اساس وضعیت"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "Report",
-            "action": "Procurement",
-            "args": {
-              "projectId": "param:projectId",
-              "disciplineId": "param:disciplineId",
-              "fromDate": "param:fromDate",
-              "toDate": "param:toDate"
+              "is-active": true,
+              "project": "param:projectId?",
+              "discipline": {
+                "null": false,
+                "eq": "param:disciplineId?"
+              },
+              "created-at": {
+                "gte": "param:fromDate?",
+                "lte": "param:toDate?"
+              }
             },
-            "where": {
-              "key": "ByStatus"
-            }
+            "lookups": [
+              {
+                "name": "name",
+                "field": "discipline",
+                "label": "Name"
+              }
+            ],
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ],
+            "sort": [
+              "-number"
+            ]
           }
         }
       },
       "report-procurement-chart-by-vendor": {
         "version": 1,
         "title": {
-          "en": "Procurement chart: By vendor",
-          "fa": "نمودار procurement: بر اساس تامین‌کننده"
+          "en": "Top vendors by quotation",
+          "fa": "فروشندگان برتر بر اساس استعلام"
         },
         "description": {
-          "en": "Procurement chart: By vendor",
-          "fa": "نمودار procurement: بر اساس تامین‌کننده"
+          "en": "The ten vendors with the most quotations in the packages that pass the filters",
+          "fa": "ده فروشنده با بیشترین استعلام در بسته‌هایی که فیلترها را می‌گذرانند"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record-aggregate",
+          "permission": "ProcurementPackage.View",
           "parameters": {
-            "model": "Report",
-            "action": "Procurement",
-            "args": {
-              "projectId": "param:projectId",
-              "disciplineId": "param:disciplineId",
-              "fromDate": "param:fromDate",
-              "toDate": "param:toDate"
-            },
+            "recordType": "supply.mr-quotation",
+            "permission": "ProcurementPackage.View",
+            "groupBy": "vendor-name",
             "where": {
-              "key": "ByVendor"
-            }
-          }
-        }
-      },
-      "report-procurement-chart-volume-by-month": {
-        "version": 1,
-        "title": {
-          "en": "Procurement packages by month",
-          "fa": "بسته‌های تدارکاتی به تفکیک ماه"
-        },
-        "description": {
-          "en": "Procurement packages by month",
-          "fa": "بسته‌های تدارکاتی به تفکیک ماه"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "Report",
-            "action": "Procurement",
-            "args": {
-              "projectId": "param:projectId",
-              "disciplineId": "param:disciplineId",
-              "fromDate": "param:fromDate",
-              "toDate": "param:toDate"
+              "package": {
+                "inRows": {
+                  "model": "core.procurement-package",
+                  "where": {
+                    "is-active": true,
+                    "project": "param:projectId?",
+                    "discipline": "param:disciplineId?",
+                    "created-at": {
+                      "gte": "param:fromDate?",
+                      "lte": "param:toDate?"
+                    }
+                  }
+                }
+              },
+              "$expr": "!isEmpty(row['vendor-name'])"
             },
-            "where": {
-              "key": "VolumeByMonth"
-            }
-          }
-        }
-      },
-      "report-procurement-grid": {
-        "version": 1,
-        "title": {
-          "en": "Procurement report rows",
-          "fa": "ردیف‌های گزارش تدارکات"
-        },
-        "description": {
-          "en": "Procurement report rows",
-          "fa": "ردیف‌های گزارش تدارکات"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "Report",
-            "action": "Procurement",
-            "args": {
-              "projectId": "param:projectId",
-              "disciplineId": "param:disciplineId",
-              "fromDate": "param:fromDate",
-              "toDate": "param:toDate"
-            }
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ],
+            "sort": [
+              "-number"
+            ],
+            "limit": 10
           }
         }
       },
       "report-procurement-pipeline-grid": {
         "version": 1,
         "title": {
-          "en": "Procurement pipeline rows",
-          "fa": "ردیف‌های خط لوله تدارکات"
+          "en": "Procurement pipeline",
+          "fa": "خط لوله تدارکات"
         },
         "description": {
-          "en": "Procurement pipeline rows",
-          "fa": "ردیف‌های خط لوله تدارکات"
+          "en": "A row for each tender: its package, winner, evaluations, contract, purchase orders, notice to proceed and kick-off meeting",
+          "fa": "برای هر مناقصه یک ردیف: بسته، برنده، ارزیابی‌ها، قرارداد، سفارش‌های خرید، ابلاغ شروع کار و جلسه Kick-off"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
+          "permission": "ProcurementPackage.View",
           "parameters": {
-            "model": "Report",
-            "action": "ProcurementPipeline",
-            "args": {
-              "projectId": "param:projectId",
-              "disciplineId": "param:disciplineId",
-              "fromDate": "param:fromDate",
-              "toDate": "param:toDate"
+            "recordType": "core.tender",
+            "permission": "ProcurementPackage.View",
+            "fields": [
+              "id",
+              "tender-number",
+              "tender-status",
+              {
+                "name": "package",
+                "hidden": true
+              },
+              {
+                "name": "awarded-bid",
+                "hidden": true
+              },
+              {
+                "name": "contract",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "package": {
+                "null": false
+              },
+              "package.project": "param:projectId?",
+              "package.discipline": "param:disciplineId?",
+              "$or": [
+                {
+                  "issue-date": null
+                },
+                {
+                  "issue-date": {
+                    "gte": "param:fromDate?",
+                    "lte": "param:toDate?"
+                  }
+                }
+              ]
+            },
+            "sort": [
+              "-id"
+            ],
+            "lookups": [
+              {
+                "name": "packageNumber",
+                "field": "package",
+                "label": "package-number",
+                "labelAccess": "grid"
+              },
+              {
+                "name": "bidNumber",
+                "field": "awarded-bid",
+                "label": "BidNumber",
+                "columns": {
+                  "bidStatus": "Status",
+                  "bidVendor": "VendorId"
+                },
+                "labelAccess": "grid"
+              },
+              {
+                "name": "winnerVendor",
+                "from": "bidVendor",
+                "target": "entity:Vendor",
+                "label": "Name",
+                "labelAccess": "grid"
+              }
+            ],
+            "counts": [
+              {
+                "name": "technicalEvaluation",
+                "recordType": "core.bid-evaluation",
+                "permission": "ProcurementPackage.View",
+                "parent": "bid",
+                "on": "awarded-bid",
+                "measure": "latest",
+                "field": "decision",
+                "where": {
+                  "evaluation-type": "Technical"
+                },
+                "everyRow": true
+              },
+              {
+                "name": "commercialEvaluation",
+                "recordType": "core.bid-evaluation",
+                "permission": "ProcurementPackage.View",
+                "parent": "bid",
+                "on": "awarded-bid",
+                "measure": "latest",
+                "field": "decision",
+                "where": {
+                  "evaluation-type": "Commercial"
+                },
+                "everyRow": true
+              },
+              {
+                "name": "contractNo",
+                "recordType": "supply.contract",
+                "permission": "ProcurementPackage.View",
+                "parent": "id",
+                "on": "contract",
+                "measure": "latest",
+                "field": "contract-no",
+                "everyRow": true
+              },
+              {
+                "name": "contractState",
+                "recordType": "supply.contract",
+                "permission": "ProcurementPackage.View",
+                "parent": "id",
+                "on": "contract",
+                "measure": "latest",
+                "field": "state",
+                "everyRow": true
+              },
+              {
+                "name": "currentValue",
+                "recordType": "supply.contract",
+                "permission": "ProcurementPackage.View",
+                "parent": "id",
+                "on": "contract",
+                "measure": "latest",
+                "field": "current-value",
+                "everyRow": true
+              },
+              {
+                "name": "signedValue",
+                "recordType": "supply.contract",
+                "permission": "ProcurementPackage.View",
+                "parent": "id",
+                "on": "contract",
+                "measure": "latest",
+                "field": "contract-value",
+                "everyRow": true
+              },
+              {
+                "name": "poNumber",
+                "recordType": "core.purchase-order",
+                "permission": "ProcurementPackage.View",
+                "parent": "contract-id",
+                "on": "contract",
+                "measure": "list",
+                "field": "po-number",
+                "everyRow": true
+              },
+              {
+                "name": "ntpStatus",
+                "recordType": "supply.contract-ntp",
+                "permission": "ProcurementPackage.View",
+                "parent": "contract",
+                "on": "contract",
+                "measure": "latest",
+                "field": "status",
+                "order": "issued-date",
+                "everyRow": true
+              },
+              {
+                "name": "kickoffStatus",
+                "recordType": "tasks.meeting",
+                "permission": "ProcurementPackage.View",
+                "parent": "contract",
+                "on": "contract",
+                "measure": "latest",
+                "field": "status",
+                "order": "meeting-date",
+                "where": {
+                  "meeting-type": "KickOff"
+                },
+                "everyRow": true
+              }
+            ],
+            "computed": [
+              {
+                "name": "contractStatus",
+                "expression": "row.contractState",
+                "texts": {
+                  "draft": {
+                    "en": "Draft",
+                    "fa": "پیش‌نویس"
+                  },
+                  "under-review": {
+                    "en": "Under review",
+                    "fa": "در حال بازبینی"
+                  },
+                  "approved": {
+                    "en": "Approved",
+                    "fa": "تأییدشده"
+                  },
+                  "signed": {
+                    "en": "Signed",
+                    "fa": "امضاشده"
+                  },
+                  "effective": {
+                    "en": "Effective",
+                    "fa": "اثربخش"
+                  },
+                  "completed": {
+                    "en": "Completed",
+                    "fa": "تکمیل‌شده"
+                  },
+                  "terminated": {
+                    "en": "Terminated",
+                    "fa": "فسخ‌شده"
+                  },
+                  "rejected": {
+                    "en": "Rejected",
+                    "fa": "ردشده"
+                  },
+                  "active": {
+                    "en": "Active",
+                    "fa": "فعال"
+                  }
+                }
+              },
+              {
+                "name": "contractValue",
+                "expression": "coalesce(row.currentValue, row.signedValue)"
+              }
+            ],
+            "as": {
+              "tenderNumber": "tender-number",
+              "tenderStatus": "tender-status"
             }
           }
         }

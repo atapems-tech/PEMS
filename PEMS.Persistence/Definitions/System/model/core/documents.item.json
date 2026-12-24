@@ -43,6 +43,7 @@
               "IsOnHold",
               "ModifiedBy",
               "ModifiedDate",
+              "PlannedDate",
               "ProjectId",
               "RevisionNo",
               "Status",
@@ -64,6 +65,8 @@
           "issue-purpose": "IssuePurpose",
           "description": "Description",
           "actual-date": "ActualDate",
+          "planned-date": "PlannedDate",
+          "approved-date": "ApprovedDate",
           "frozen": "IsFrozen",
           "frozen-date": "FrozenDate",
           "on-hold": "IsOnHold",
@@ -193,6 +196,22 @@
         "title": {
           "fa": "تاریخ واقعی",
           "en": "Actual date"
+        }
+      },
+      {
+        "slug": "planned-date",
+        "type": "datetime",
+        "title": {
+          "en": "Planned date",
+          "fa": "تاریخ برنامه‌ای"
+        }
+      },
+      {
+        "slug": "approved-date",
+        "type": "datetime",
+        "title": {
+          "en": "Approval date",
+          "fa": "تاریخ تأیید"
         }
       },
       {

@@ -4,7 +4,7 @@ namespace PEMS.Application.Interfaces;
 
 /// <summary>
 /// طبق «PEMS Operations Phase 2A — Foundational Hardening» بخش ۶: فقط CRUD روی هدف - محاسبه‌ی
-/// Actual/Variance این‌جا نیست (در IOperationsReportService، از ProductionOutput خوانده می‌شود).
+/// Actual/Variance این‌جا نیست (در منبع داده report-operations-totals، از ProductionOutput خوانده می‌شود).
 /// </summary>
 public interface IProductionTargetService
 {

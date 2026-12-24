@@ -8,7 +8,7 @@ namespace PEMS.Persistence.Services;
 
 /// <summary>
 /// طبق «PEMS Operations Phase 2A — Foundational Hardening» بخش ۶: فقط هدف را نگه می‌دارد.
-/// Actual/Variance این‌جا محاسبه نمی‌شود (در OperationsReportService).
+/// Actual/Variance این‌جا محاسبه نمی‌شود (در منبع داده report-operations-totals).
 /// </summary>
 public class ProductionTargetService : IProductionTargetService
 {

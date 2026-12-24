@@ -1,0 +1,158 @@
+{
+  "kind": "model",
+  "key": "production.target",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Production target",
+    "fa": "هدف تولید"
+  },
+  "description": {
+    "en": "The planned output of a day, work center and material on the ProductionTargets table, read only.",
+    "fa": "تولید برنامه‌ای یک روز، مرکز کار و ماده روی جدول ProductionTargets، فقط خواندنی."
+  },
+  "payload": {
+    "model": {
+      "module": "production",
+      "slug": "target",
+      "titleField": "target-date"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "ProductionTarget",
+        "table": {
+          "name": "ProductionTargets",
+          "key": "ProductionTargetId"
+        },
+        "columns": {
+          "target-date": "TargetDate",
+          "order": "ProductionOrderId",
+          "material": "MaterialItemId",
+          "work-center": "ProductionWorkCenterId",
+          "shift": "ShiftDefinitionId",
+          "target-quantity": "TargetQuantity",
+          "uom": "UomId"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "target-date",
+        "type": "datetime",
+        "title": {
+          "en": "Day",
+          "fa": "روز"
+        },
+        "required": true
+      },
+      {
+        "slug": "order",
+        "type": "lookup",
+        "title": {
+          "en": "Production order",
+          "fa": "سفارش تولید"
+        },
+        "target": "production.order"
+      },
+      {
+        "slug": "material",
+        "type": "lookup",
+        "title": {
+          "en": "Material",
+          "fa": "ماده"
+        },
+        "target": "entity:MaterialItem",
+        "targetLabel": "MaterialCode",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "work-center",
+        "type": "lookup",
+        "title": {
+          "en": "Work center",
+          "fa": "مرکز کار"
+        },
+        "target": "entity:ProductionWorkCenter",
+        "targetLabel": "{Code} {Name}",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "shift",
+        "type": "number",
+        "title": {
+          "en": "Shift",
+          "fa": "شیفت"
+        }
+      },
+      {
+        "slug": "target-quantity",
+        "type": "decimal",
+        "title": {
+          "en": "Target quantity",
+          "fa": "مقدار هدف"
+        },
+        "precision": 18,
+        "scale": 3
+      },
+      {
+        "slug": "uom",
+        "type": "lookup",
+        "title": {
+          "en": "Unit",
+          "fa": "واحد"
+        },
+        "target": "entity:MaterialUOM",
+        "targetLabel": "Code",
+        "labelWith": "model"
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "Production.View"
+          },
+          {
+            "permission": "Production.Create"
+          },
+          {
+            "permission": "Production.Edit"
+          },
+          {
+            "permission": "Production.Approve"
+          },
+          {
+            "permission": "Production.Hold"
+          },
+          {
+            "permission": "Production.ReleaseHold"
+          },
+          {
+            "permission": "Production.Delete"
+          }
+        ]
+      }
+    }
+  }
+}

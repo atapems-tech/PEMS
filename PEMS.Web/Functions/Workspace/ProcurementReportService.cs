@@ -11,12 +11,10 @@ namespace PEMS.Web.Functions.Workspace;
 public class ProcurementReportService : IProcurementReportService
 {
     private readonly PEMSDbContext _context;
-    private readonly PEMS.Web.Definitions.IDefinedReads? _defined;
 
-    public ProcurementReportService(PEMSDbContext context, PEMS.Web.Definitions.IDefinedReads? defined = null)
+    public ProcurementReportService(PEMSDbContext context)
     {
         _context = context;
-        _defined = defined;
     }
 
     public async Task<ProcurementReportDto> GetReportAsync(int? projectId = null, int? disciplineId = null,
@@ -102,73 +100,5 @@ public class ProcurementReportService : IProcurementReportService
             .ToListAsync();
 
         return report;
-    }
-
-    // طبق Gap ۵: پروجکشن مستقیم (بدون بارگذاری کامل Entity) + صفحه‌بندی واقعی سمت SQL - چون این
-    // Join چندگانه‌تر و سنگین‌تر از خلاصه‌ی بالاست
-    public async Task<PagedResult<ProcurementPipelineRowDto>> GetPipelineAsync(
-        int? projectId = null, int? disciplineId = null, DateTime? fromDate = null, DateTime? toDate = null,
-        int page = 1, int pageSize = 25)
-    {
-        var query = _context.Tenders
-            .AsNoTracking()
-            .Include(t => t.ProcurementPackage)
-            .Where(t => t.ProcurementPackage != null)
-            .AsQueryable();
-
-        if (projectId.HasValue) query = query.Where(t => t.ProcurementPackage!.ProjectId == projectId.Value);
-        if (disciplineId.HasValue) query = query.Where(t => t.ProcurementPackage!.DisciplineId == disciplineId.Value);
-        if (fromDate.HasValue) query = query.Where(t => t.IssueDate == null || t.IssueDate >= fromDate.Value);
-        if (toDate.HasValue) query = query.Where(t => t.IssueDate == null || t.IssueDate <= toDate.Value);
-
-        query = query.OrderByDescending(t => t.TenderId);
-
-        var totalCount = await query.CountAsync();
-
-        var items = await query
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
-            .Select(t => new ProcurementPipelineRowDto
-            {
-                PackageNumber = t.ProcurementPackage!.PackageNumber,
-                TenderNumber = t.TenderNumber,
-                TenderStatus = t.Status,
-                WinnerVendorName = t.AwardedBid != null ? t.AwardedBid.Vendor!.Name : null,
-                BidStatus = t.AwardedBid != null ? t.AwardedBid.Status : null,
-                TechnicalEvaluationStatus = t.AwardedBid != null
-                    ? t.AwardedBid.Evaluations.Where(e => e.EvaluationType == "Technical").Select(e => e.Decision).FirstOrDefault()
-                    : null,
-                CommercialEvaluationStatus = t.AwardedBid != null
-                    ? t.AwardedBid.Evaluations.Where(e => e.EvaluationType == "Commercial").Select(e => e.Decision).FirstOrDefault()
-                    : null,
-                ContractNo = t.Contract != null ? t.Contract.ContractNo : null,
-                ContractStatus = t.Contract != null ? t.Contract.Status : null,
-                ContractValue = t.Contract != null ? (t.Contract.CurrentValue ?? t.Contract.ContractValue) : null,
-                PoNumber = t.ContractId != null
-                    ? _context.PurchaseOrders.Where(p => p.ContractId == t.ContractId).Select(p => p.PoNumber).FirstOrDefault()
-                    : null,
-                NtpStatus = t.ContractId != null
-                    ? _context.ContractNTPs.Where(n => n.ContractId == t.ContractId).OrderByDescending(n => n.IssuedDate).Select(n => n.Status).FirstOrDefault()
-                    : null
-            })
-            .ToListAsync();
-
-        // the status of the first kick-off meeting of the row's contract: the source contract-kickoff-status of the meetings model (SCRUM-1250 wave 2g), one read per contract of the page
-        if (_defined is not null)
-        {
-            var numbers = items.Where(r => r.ContractNo != null).Select(r => r.ContractNo!).Distinct().ToList();
-            var contractIds = await _context.Contracts.Where(c => numbers.Contains(c.ContractNo)).Select(c => new { c.ContractNo, c.ContractId }).ToListAsync();
-            foreach (var row in items.Where(r => r.ContractNo != null))
-                if (contractIds.FirstOrDefault(c => c.ContractNo == row.ContractNo) is { } contract)
-                    row.KickoffStatus = (await _defined.RowsAsync("contract-kickoff-status", [new("f.contract", contract.ContractId.ToString(System.Globalization.CultureInfo.InvariantCulture))], 1)).FirstOrDefault()?.GetValueOrDefault("status") as string;
-        }
-
-        return new PagedResult<ProcurementPipelineRowDto>
-        {
-            Items = items,
-            Page = page,
-            PageSize = pageSize,
-            TotalCount = totalCount
-        };
     }
 }

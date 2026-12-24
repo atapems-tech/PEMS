@@ -53,14 +53,6 @@ public class WorkspaceWarehouseIndicatorsHomeTests
         { "Kpi", "TargetChoices", "Reliability.View", "Indicators" },
         { "Kpi", "SaveTarget", "Reliability.Edit", "Indicators" },
         { "Report", "Correspondence", null, "Workspace" },
-        { "Report", "Engineering", null, "Workspace" },
-        { "Report", "Cmms", null, "Workspace" },
-        { "Report", "Procurement", "ProcurementPackage.View", "Workspace" },
-        { "Report", "ProcurementPipeline", "ProcurementPackage.View", "Workspace" },
-        { "Report", "Operations", null, "Workspace" },
-        { "Report", "Disciplines", null, "Workspace" },
-        { "Report", "WorkCenters", null, "Workspace" },
-        { "Report", "MaterialItems", null, "Workspace" },
     };
 
     [Theory]
@@ -85,8 +77,8 @@ public class WorkspaceWarehouseIndicatorsHomeTests
                  {
                      typeof(IWarehouseIntakeService), typeof(IReplenishmentRecommendationService), typeof(INetDemandService), typeof(IUsableStockService),
                      typeof(IGlobalSearchService), typeof(IUserDashboardService), typeof(IExecutiveDashboardService), typeof(ISetupService), typeof(IMyWorkService),
-                     typeof(ICorrespondenceReportService), typeof(IEngineeringReportService), typeof(ICmmsReportService),
-                     typeof(IProcurementReportService), typeof(IOperationsReportService),
+                     typeof(ICorrespondenceReportService), typeof(ICmmsReportService),
+                     typeof(IProcurementReportService),
                      typeof(IExecutiveKpiService), typeof(IKpiService), typeof(IKpiTargetService),
                  })
             Assert.Single(home, t => EngineRegistrations.ModuleContracts(t).Contains(contract));

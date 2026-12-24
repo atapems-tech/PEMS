@@ -63,38 +63,4 @@ public class ProcurementReportServiceTests
         Assert.Equal(1, report.TotalNTPsIssued);
         Assert.Contains(report.ByContractStatus, x => x.Status == "Signed" && x.Count == 1);
     }
-
-    [Fact]
-    public async Task GetPipelineAsync_ReturnsFullLifecycleRow()
-    {
-        var (_, service) = await CreateAsync(nameof(GetPipelineAsync_ReturnsFullLifecycleRow));
-
-        var pipeline = await service.GetPipelineAsync();
-
-        Assert.Equal(1, pipeline.TotalCount);
-        var row = pipeline.Items.Single();
-        Assert.Equal("PP-001", row.PackageNumber);
-        Assert.Equal("TND-0001", row.TenderNumber);
-        Assert.Equal("Vendor A", row.WinnerVendorName);
-        Assert.Equal("CT-001", row.ContractNo);
-        Assert.Equal("Signed", row.ContractStatus);
-        Assert.Equal(100000m, row.ContractValue);
-        Assert.Equal("PO-001", row.PoNumber);
-        Assert.Equal("Issued", row.NtpStatus);
-    }
-
-    [Fact]
-    public async Task GetPipelineAsync_RespectsPageSize()
-    {
-        var (ctx, service) = await CreateAsync(nameof(GetPipelineAsync_RespectsPageSize));
-        var package = ctx.ProcurementPackages.Single();
-        for (var i = 0; i < 5; i++)
-            ctx.Tenders.Add(new Tender { TenderNumber = $"TND-{i:0000}extra", ProcurementPackageId = package.ProcurementPackageId, Title = "T", Status = "Draft" });
-        await ctx.SaveChangesAsync();
-
-        var pipeline = await service.GetPipelineAsync(page: 1, pageSize: 3);
-
-        Assert.Equal(6, pipeline.TotalCount);
-        Assert.Equal(3, pipeline.Items.Count);
-    }
 }

@@ -217,7 +217,8 @@
         "production.output",
         "production.loss",
         "production.batch",
-        "production.event"
+        "production.event",
+        "production.target"
       ],
       "flows": [
         "production.order",

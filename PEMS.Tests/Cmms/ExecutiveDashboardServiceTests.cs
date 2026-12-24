@@ -279,9 +279,6 @@ public class ExecutiveDashboardServiceTests
     {
         public Task<ProcurementReportDto> GetReportAsync(int? projectId = null, int? disciplineId = null, DateTime? fromDate = null, DateTime? toDate = null)
             => throw new InvalidOperationException("Invalid object name 'ProcurementPackages'.");
-
-        public Task<PagedResult<ProcurementPipelineRowDto>> GetPipelineAsync(int? projectId = null, int? disciplineId = null, DateTime? fromDate = null, DateTime? toDate = null, int page = 1, int pageSize = 25)
-            => throw new InvalidOperationException("Invalid object name 'ProcurementPackages'.");
     }
 
     [Fact]

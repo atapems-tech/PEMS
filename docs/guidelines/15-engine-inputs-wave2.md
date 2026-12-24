@@ -1193,3 +1193,15 @@ A page of one module may need a few values of a model its user may not open. The
 - **`record-options` parameter `permission`** (`RecordOptionsProvider`, `RecordData.cs`): `"permission": "Module.Action"` reads the options under that permission, without the row access of the model (the same input as `permission` of the step `record.read`). Use it when a form of one module offers the rows of another module's model; never add the other module's permission to the model's `rowAccess`, because that opens the model's own pages too. In a record grid the same is said by `allRows` (a where with a request parameter) and by `everyRow` of a count. Used by: `work-request-failure-modes`.
 - **`"<lookup>.exists"` / `"<lookup>.notExists"` in a record `where`** (`RecordWhere.cs`): the existence is asked of the row the lookup points to; `match` names the fields of the lookup's target. The
   children of every record that shares a value with one record: `"order.exists": { "model": "shop.order", "match": { "group": "group" }, "where": { "id": "param:id" } }`.
+
+## Report pages: rows in rows, the period of a report, numbers of a tile (SCRUM-1087)
+
+- **`"<field>": { "inRows": { "model", "take", "where" } }`** in a record `where` (`RecordRowsIn.cs`): keeps the rows whose field holds a value of another model's rows; `take` is the field of the other
+  model that is compared (its id when left out), and `where` is the whole where grammar over that model, with a further `inRows` inside (at most 4 deep). Use it when a figure follows a chain of records
+  and a path (`order.customer.region`) does not reach: a field that is a plain number, a step to many rows, or two steps and more.
+  `"contract": { "inRows": { "model": "shop.order", "take": "contract", "where": { "customer.region": "param:region?" } } }`. Not in the `where` of `counts`. Used by `report-procurement-orders`.
+- **`"<date>": { "period": { "type", "from", "to" } }`** in a record `where` (`RecordPeriodWhere.cs`): a day, a month or a range from the request, by the rules of `ReportingPeriod`. A period that cannot
+  be worked out keeps no row. Give the same three inputs to every source of one page, and all figures cover the same days. Used by `report-operations-output`.
+- **The `where` of a measure** of `record-aggregate` is prepared like the where of the source: paths, request parameters, `$or`, `inRows` and `period` all work there
+  (`{ "name": "accepted", "fn": "sum", "field": "quantity", "where": { "batch.quality-status": "released" } }`).
+- **`"numbers": { "<input>": decimals }`** on a record binding (`RecordNumberText.cs`): the mapped input is shown with grouped thousands and that many decimals. Used by the tiles of the reports.

@@ -1252,6 +1252,16 @@
     "where.exists": { "type": "object", "description": { "en": "The inputs of where.exists.", "fa": "ورودی‌های where.exists." }, "include": ["exists"], "properties": {
       "expr": { "description": { "en": "An expression.", "fa": "یک عبارت." } }
     } },
+    "where.inRows": { "type": "object", "description": { "en": "The rows whose field holds a value of another model's rows.", "fa": "ردیف‌هایی که فیلدشان مقداری از ردیف‌های مدلی دیگر را دارد." }, "properties": {
+      "model": { "description": { "en": "The other model (module.model).", "fa": "مدل دیگر (module.model)." } },
+      "take": { "description": { "en": "The field of the other model that is compared; its id when left out.", "fa": "فیلد مدل دیگر که مقایسه می‌شود؛ اگر نیاید شناسه آن." } },
+      "where": { "description": { "en": "The condition on the rows of the other model, in the whole where grammar.", "fa": "شرط روی ردیف‌های مدل دیگر، با همه امکانات where." } }
+    } },
+    "where.period": { "type": "object", "description": { "en": "The day, month or range of a report as a condition on a date.", "fa": "روز، ماه یا بازه یک گزارش به‌عنوان شرطی روی تاریخ." }, "properties": {
+      "type": { "description": { "en": "Day (when left out), Month or CustomRange; fixed, or param:name of the request.", "fa": "Day (پیش‌فرض)، Month یا CustomRange؛ ثابت، یا param:name از درخواست." } },
+      "from": { "description": { "en": "The day, a day of the month, or the first day of the range; today when left out.", "fa": "روز، روزی از ماه، یا روز اول بازه؛ اگر نیاید امروز." } },
+      "to": { "description": { "en": "The last day of a range, counted in full.", "fa": "روز آخر بازه که کامل شمرده می‌شود." } }
+    } },
     "where.when": { "type": "object", "description": { "en": "The inputs of where.when.", "fa": "ورودی‌های where.when." }, "properties": {
       "param": { "description": { "en": "The request parameter that is compared.", "fa": "پارامتر درخواستی که مقایسه می‌شود." } },
       "equals": { "description": { "en": "The value the parameter must equal.", "fa": "مقداری که پارامتر باید با آن برابر باشد." } },
