@@ -354,6 +354,10 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
 {
     public Task<bool> MayAsync(GridDataRequest request, CancellationToken ct) => RecordAccess.MayReadAsync(scopes, request.Parameters, request.Roles, ct);   // SCRUM-1283
 
+    /// <summary>SCRUM-1086: a parameter of the request, also when the page sends it as a filter ("f.id=7"): the where of a count binds it as the where of the source does.</summary>
+    private static string? Asked(GridDataRequest request, string name)
+        => request.Query?.GetValueOrDefault(name) ?? request.Grid.Filters.FirstOrDefault(f => f.Op is "eq" or "" && string.Equals(f.Field, name, StringComparison.OrdinalIgnoreCase))?.Value;
+
     public string Key => "record";
     public IReadOnlyCollection<string>? AllowedRoles => null;
     public const int MaxTreeRows = 2000;
@@ -553,7 +557,7 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         // SCRUM-1086 (ERP finish B3): or a count or a path: its filter and sort are by the value it shows (RecordShownColumns)
         var counted = JsonNode.Parse(request.Parameters.GetValueOrDefault("counts") ?? "[]") as JsonArray;
         async Task<RecordShownColumns.Column?> ShownAsync(string name) => cap is not null || fields.Contains(Source(name), StringComparer.OrdinalIgnoreCase) ? null
-            : await RecordShownColumns.OfAsync(scope.ServiceProvider, type, counted, labelled, Source(name), open, request.Roles, request.UserName, request.Culture, n => request.Query?.GetValueOrDefault(n), parameters, ct);
+            : await RecordShownColumns.OfAsync(scope.ServiceProvider, type, counted, labelled, Source(name), open, request.Roles, request.UserName, request.Culture, n => Asked(request, n), parameters, ct);
         // SCRUM-1086 (ERP finish B3): else a column worked out after the read: the list is then narrowed and ordered in memory (RecordWholeList)
         var added = RecordWholeList.Added(request.Parameters);
         var worked = new List<string>();
@@ -660,7 +664,7 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         }
         // SCRUM-1250: the second names. (wave 2) Each takes the value its source had as read, whatever the order of the names (a second name may be the name of another field),
         // and a second name of an added column waits for that column
-        var addedColumns = new[] { "counts", RecordSourceCounts.Property, "labels", "computed" }.SelectMany(k => (JsonNode.Parse(request.Parameters.GetValueOrDefault(k) ?? "[]") as JsonArray ?? []).OfType<JsonObject>())
+        var addedColumns = new[] { "counts", RecordSourceCounts.Property, RecordNearest.Property, "labels", "computed" }.SelectMany(k => (JsonNode.Parse(request.Parameters.GetValueOrDefault(k) ?? "[]") as JsonArray ?? []).OfType<JsonObject>())
             .Select(o => EntityJson.Str(o["name"])).OfType<string>().ToHashSet(StringComparer.Ordinal);
         var readAliases = aliases.Where(a => !addedColumns.Contains(a.Source!)).ToList();
         foreach (var row in rows)
@@ -669,7 +673,7 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
             for (var i = 0; i < readAliases.Count; i++) row[readAliases[i].Name] = read[i];
         }
         // SCRUM-1250 (wave 2, P5): the read-time columns of the page (a hidden field was read empty above, so nothing of it reaches a template or an expression)
-        await RecordReadColumns.ApplyAsync(scope.ServiceProvider, db, rows, request.Parameters, request.Roles, request.UserName, name => request.Query?.GetValueOrDefault(name), ct);
+        await RecordReadColumns.ApplyAsync(scope.ServiceProvider, db, rows, request.Parameters, request.Roles, request.UserName, name => Asked(request, name), ct);
         // SCRUM-1250 (wave 2): a second name may stand for an added column (a count, a label, a computed column): the code stays under one name, its text takes the old name
         if (addedColumns.Count > 0) foreach (var row in rows) foreach (var (aliasName, aliasSource) in aliases) if (addedColumns.Contains(aliasSource!)) row[aliasName] = row.GetValueOrDefault(aliasSource!);
         // SCRUM-1009: the option shape of a dependent select (GET /d/{key}?f.{arg}=value answers items[].value and items[].label)
