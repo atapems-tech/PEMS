@@ -1580,7 +1580,6 @@
             "format": "xlsx",
             "fileName": "Employees",
             "dateSeparator": "_",
-            "maxRows": 50000,
             "columns": [
               {
                 "field": "personnelCode",

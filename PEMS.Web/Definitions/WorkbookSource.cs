@@ -60,11 +60,12 @@ public static class FileDatasets
     {
         var rows = new JsonArray();
         if (EntityJson.Str(spec["source"]) is not { } source || RowsPipelineProvider.Filters(spec["args"] as JsonObject, query) is not { } filters) return (DataStatus.NotFound, rows);
-        for (var page = 1; rows.Count < MaxRows; page++)
+        for (var page = 1; ; page++)
         {
             var asked = filters.Append(new("pageSize", PEMS.Application.Grids.GridRequest.MaxPageSize.ToString(CultureInfo.InvariantCulture))).Append(new("page", page.ToString(CultureInfo.InvariantCulture)));
             var result = await executor.QueryAsync(source, asked, culture, roles, userName, ct: ct);
             if (result.Status != DataStatus.Ok || result.Items is not { } items) return (result.Status == DataStatus.Ok ? DataStatus.Invalid : result.Status, []);
+            if (result.Total > MaxRows) return (DataStatus.Invalid, []);   // SCRUM-1384: the rows of a sheet or a layout are held, so more is refused, never cut
             foreach (var item in items) rows.Add(JsonSerializer.SerializeToNode(item, Web));
             if (items.Count == 0 || rows.Count >= result.Total) break;
         }

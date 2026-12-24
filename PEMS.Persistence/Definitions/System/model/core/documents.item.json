@@ -4318,7 +4318,6 @@
             "fileName": "EngineeringDocuments",
             "dateSeparator": "_",
             "get": true,
-            "maxRows": 20000,
             "columns": [
               {
                 "field": "documentNo",
@@ -4429,7 +4428,6 @@
             "fileName": "DocumentRegister",
             "dateSeparator": "_",
             "get": true,
-            "maxRows": 20000,
             "columns": [
               {
                 "field": "documentNo",
@@ -4519,7 +4517,6 @@
             "fileName": "DocumentRegister_Selected",
             "dateSeparator": "_",
             "get": true,
-            "maxRows": 20000,
             "columns": [
               {
                 "field": "documentNo",

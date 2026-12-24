@@ -250,12 +250,12 @@ public sealed class ActionHostController(ActionExecutor actions, ICurrentUserSer
                 return Forbid();
             case ActionStatus.Ok when result.Outcome?.File is { Inline: true } file:
                 PEMS.Web.Security.Uploads.SafeFileHeaders.Apply(Response, file.ContentType, file.FileName, inline: RecordFiles.ShownInline(file.FileName));
-                return File(file.Bytes, file.ContentType);
+                return File(file.Content, file.ContentType);
             case ActionStatus.Ok when download && result.Outcome?.File is { } produced:   // SCRUM-1324 (G-DL): saved under its name, or shown when the function says so
                 Response.Headers.CacheControl = "no-store";
-                if (!produced.Inline) return File(produced.Bytes, produced.ContentType, produced.FileName);
+                if (!produced.Inline) return File(produced.Content, produced.ContentType, produced.FileName);
                 PEMS.Web.Security.Uploads.SafeFileHeaders.Apply(Response, produced.ContentType, produced.FileName, inline: RecordFiles.ShownInline(produced.FileName));
-                return File(produced.Bytes, produced.ContentType);
+                return File(produced.Content, produced.ContentType);
             default:
                 return NotFound();
         }
@@ -273,7 +273,7 @@ public sealed class ActionHostController(ActionExecutor actions, ICurrentUserSer
             : FormValues(Request.Form);
         var roles = User.Claims.Where(c => c.Type == System.Security.Claims.ClaimTypes.Role).Select(c => c.Value).ToList();
         var result = await actions.RunAsync(key, new ActionInvocation(values, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, roles, currentUser.UserName, null, HttpContext.Connection.RemoteIpAddress?.ToString(), Request.Headers.UserAgent.ToString(), HostFiles.From(Request)), "core", ct);
-        if (result.Status == ActionStatus.Ok && result.Outcome?.File is { } produced) return File(produced.Bytes, produced.ContentType, produced.FileName);   // SCRUM-615: an export or a download
+        if (result.Status == ActionStatus.Ok && result.Outcome?.File is { } produced) return File(produced.Content, produced.ContentType, produced.FileName);   // SCRUM-615: an export or a download
         if (Request.Headers.Accept.ToString().Contains("application/json", StringComparison.OrdinalIgnoreCase))
         {
             // A grid row action asks for JSON. Preserve the action contract: the client follows a declared

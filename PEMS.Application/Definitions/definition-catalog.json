@@ -528,7 +528,7 @@
       "format": { "type": "string", "description": { "en": "The format: of a file (csv, xlsx, pdf) or of a field's text.", "fa": "قالب: قالب فایل (csv، xlsx، pdf) یا قالب متن فیلد." } },
       "fileName": { "type": "string", "description": { "en": "The name of the file, without extension or path.", "fa": "نام فایل، بدون پسوند و مسیر." } },
       "columns": { "type": "array", "description": { "en": "The columns: of the file, the export or the adopted table.", "fa": "ستون‌ها: ستون‌های فایل، خروجی یا جدول پذیرفته‌شده." } },
-      "maxRows": { "type": "number", "description": { "en": "The largest number of rows read or written.", "fa": "بیشترین تعداد ردیفی که خوانده یا نوشته می‌شود." } },
+      "maxRows": { "type": "number", "description": { "en": "The most rows, for a file that must stay small; more is refused. Left out: every row of a csv or xlsx file (written page by page), 5000 of a pdf.", "fa": "بیشترین ردیف، برای فایلی که باید کوچک بماند؛ بیشتر از آن رد می‌شود. اگر نوشته نشود: همه‌ی ردیف‌های فایل csv یا xlsx (صفحه به صفحه نوشته می‌شود) و ۵۰۰۰ ردیف pdf." } },
       "title": { "description": { "en": "The title, in fa and en.", "fa": "عنوان، به فارسی و انگلیسی." } },
       "landscape": { "description": { "en": "A landscape page for the PDF.", "fa": "صفحه افقی برای PDF." } },
       "get": { "type": "boolean", "description": { "en": "The action may be run by a link (GET), not only by a form.", "fa": "کنش می‌تواند با پیوند (GET) هم اجرا شود، نه فقط با فرم." } },

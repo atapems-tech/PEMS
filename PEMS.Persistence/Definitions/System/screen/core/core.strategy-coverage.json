@@ -346,7 +346,6 @@
             "dataSource": "strategy-uncovered-rows",
             "format": "csv",
             "fileName": "critical-equipment-without-strategy",
-            "maxRows": 5000,
             "get": true,
             "columns": [
               {
