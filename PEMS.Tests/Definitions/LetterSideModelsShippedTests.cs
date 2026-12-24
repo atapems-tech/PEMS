@@ -33,7 +33,9 @@ public sealed class LetterSideModelsShippedTests
 
     private static string GateSql(string slug, string gate, params string[] permissions)
     {
-        var type = Type(slug) with { RowBound = new RowAccessBound(new HashSet<string>(permissions, StringComparer.Ordinal), new Dictionary<string, AdoptedTable?>()) };
+        var plain = Type(slug);
+        Assert.Empty(ModelAdoptions.Register(plain, new EntityCatalog(), new Microsoft.EntityFrameworkCore.ModelBuilder().FinalizeModel()));   // the columns of the adopted table, as at start
+        var type = plain with { RowBound = new RowAccessBound(new HashSet<string>(permissions, StringComparer.Ordinal), new Dictionary<string, AdoptedTable?>()) };
         return RecordGates.Sql(type, gate, "sara", _ => "@p");
     }
 
@@ -125,9 +127,9 @@ public sealed class LetterSideModelsShippedTests
     [Fact]
     public void The_members_are_two_link_lists_over_one_table()
     {
-        var adopt = ModelAdoption.Parse(ShippedDefinitions.Payload("model", "correspondence.contact-group")["storage"]!["adopt"]);
+        var adopt = ModelAdoption.Parse(ShippedDefinitions.Payload("model", "correspondence.contact-group")["adopt"]);
         Assert.NotNull(adopt);
-        var columns = ShippedDefinitions.Payload("model", "correspondence.contact-group")["storage"]!["adopt"]!["columns"]!;
+        var columns = ShippedDefinitions.Payload("model", "correspondence.contact-group")["adopt"]!["columns"]!;
         foreach (var (field, value, target) in new[] { ("employees", "EmployeeId", "entity:Employee"), ("parties", "CorrespondentPartyId", "entity:CorrespondentParty") })
         {
             var links = AdoptedLinks.Parse(columns[field]);
@@ -205,6 +207,8 @@ public sealed class LetterSideModelsShippedTests
             => Refusal("letter-reminder", Row(("letter", 5), ("owner", 2), ("remind-at", at)), on, counted, count, seen, "letter");
         Assert.Null(Of(Now.AddMinutes(30), letter));
         Assert.Equal("Choose a time in the future.", Of(Now.AddDays(-1), letter));
+        Assert.Equal("Choose a time in the future.", Of(Now.AddMinutes(-5), letter));   // earlier the same day
+        Assert.Null(Of(Now, letter));   // the minute picked may just have begun
         Assert.Equal("A reminder can be at most two years ahead.", Of(Now.AddDays(731), letter));
         Assert.Equal("The letter was not found or you may not view it.", Of(Now.AddMinutes(30), null));
         Assert.Equal("The letter was not found or you may not view it.", Of(Now.AddMinutes(30), Row(("is-active", false))));

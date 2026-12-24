@@ -128,7 +128,7 @@
       "validation": [
         {
           "on": "create",
-          "when": "values['remind-at'] <= addDays(now(), -0.0007)",
+          "when": "values['remind-at'] <= addHours(now(), -0.0167)",
           "field": "remind-at",
           "message": {
             "fa": "زمانی در آینده انتخاب کنید.",
@@ -137,7 +137,7 @@
         },
         {
           "on": "create",
-          "when": "values['remind-at'] > addDays(now(), 730)",
+          "when": "values['remind-at'] > addHours(now(), 17520)",
           "field": "remind-at",
           "message": {
             "fa": "یادآور حداکثر دو سال آینده می‌تواند باشد.",
@@ -146,8 +146,20 @@
         },
         {
           "on": "create",
-          "when": "lookups.letter['is-active'] != true",
+          "when": "true",
           "missing": true,
+          "lookups": {
+            "letter": "letter"
+          },
+          "field": "letter",
+          "message": {
+            "fa": "نامه پیدا نشد یا اجازه‌ی دیدن آن را ندارید.",
+            "en": "The letter was not found or you may not view it."
+          }
+        },
+        {
+          "on": "create",
+          "when": "lookups.letter['is-active'] != true",
           "lookups": {
             "letter": "letter"
           },

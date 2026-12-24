@@ -235,8 +235,19 @@
     "rules": {
       "validation": [
         {
-          "when": "lookups.parentTag['is-active'] != true",
+          "when": "true",
           "missing": true,
+          "lookups": {
+            "parentTag": "parent"
+          },
+          "field": "parent",
+          "message": {
+            "fa": "برچسب والد وجود ندارد یا غیرفعال است.",
+            "en": "The parent tag does not exist or is inactive."
+          }
+        },
+        {
+          "when": "lookups.parentTag['is-active'] != true",
           "lookups": {
             "parentTag": "parent"
           },

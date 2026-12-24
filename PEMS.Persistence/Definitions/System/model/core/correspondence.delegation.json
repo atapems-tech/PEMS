@@ -389,7 +389,7 @@
             "computed": [
               {
                 "name": "isEffectiveNow",
-                "expression": "row.active == true && row['from-date'] <= today() && row['to-date'] >= today()"
+                "expression": "row.active == true && diffDays(row['from-date'], today()) <= 0 && diffDays(row['to-date'], today()) >= 0"
               }
             ],
             "as": {
@@ -442,7 +442,7 @@
             "computed": [
               {
                 "name": "isEffectiveNow",
-                "expression": "row.active == true && row['from-date'] <= today() && row['to-date'] >= today()"
+                "expression": "row.active == true && diffDays(row['from-date'], today()) <= 0 && diffDays(row['to-date'], today()) >= 0"
               }
             ],
             "as": {

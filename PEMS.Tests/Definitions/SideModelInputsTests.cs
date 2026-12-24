@@ -33,8 +33,8 @@ public sealed class SideModelInputsTests
     [Fact]
     public void A_rule_may_be_for_the_delete()
     {
-        Assert.Empty(Rules("""[ { "on": "delete", "when": "counts.n > 0", "counts": { "n": { "recordType": "wq.item", "parent": "parent" } } } ]"""));
-        Assert.NotEmpty(Rules("""[ { "on": "archive", "when": "values.title == 'x'" } ]"""));
+        Assert.Empty(Rules("""[ { "on": "delete", "when": "counts.n > 0", "counts": { "n": { "recordType": "wq.item", "parent": "parent" } }, "message": { "fa": "زیرمجموعه دارد.", "en": "It has rows below." } } ]"""));
+        Assert.NotEmpty(Rules("""[ { "on": "archive", "when": "values.title == 'x'", "message": { "fa": "بایگانی", "en": "Archive" } } ]"""));
     }
 
     [Fact]
