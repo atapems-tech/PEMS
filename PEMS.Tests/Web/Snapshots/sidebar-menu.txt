@@ -104,7 +104,7 @@ sec.admin | section |  | bi-gear | Administration | Module:Administration|Flag:D
     admin.positions | link | /p/organization-positions | bi-person-badge | Org_Positions_Nav | Module:Administration
     admin.org | link | /p/organization-chart | bi-diagram-3 | Org_Title | Module:Administration
   admin.sub.ai | subheading |  |  | AI Administration | Always
-    admin.intake | link | /p/intake | bi-inboxes | AIIntakeQueue | Module:Administration
+    admin.intake | link | /p/intake | bi-inboxes | AIIntakeQueue | Module:Administration&Perm:AIExtraction.View|Module:Administration&Perm:EngineeringDocuments.Create|Module:Administration&Perm:Contracts.Create
     admin.ocr | link | /p/ocr-processing | bi-badge-ad | OCR Processing | Module:Administration&Perm:OCRProcessing.View
     admin.aiextraction | link | /p/ai-extraction | bi-cpu | AI Extraction | Module:Administration&Perm:AIExtraction.View
     admin.tables | link | /p/table-extraction | bi-table | Table Extraction | Module:Administration&Perm:TableExtraction.View
