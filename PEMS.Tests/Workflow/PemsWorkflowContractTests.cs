@@ -48,8 +48,6 @@ public class PemsWorkflowContractTests : IDisposable
     /// <summary>Same workflow seeders, same order as Program.cs, then the SCRUM-103 binding backfill.</summary>
     private static async Task SeedAllAsync(IServiceProvider sp)
     {
-        await PartCatalogueSeeder.SeedAsync(sp.GetRequiredService<PEMSDbContext>(), importExcel: false);   // the workflow steps the next seeder reads
-        await PartCatalogueWorkflowSeeder.SeedAsync(sp);
         await ShippedFlows.ShipAsync(sp, ShippedFlows.EngineeringDocument);
         await ShippedFlows.ShipAsync(sp, ShippedFlows.TechnicalQuery);
         await ShippedFlows.ShipAsync(sp, ShippedFlows.WorkOrderReview);
@@ -69,7 +67,7 @@ public class PemsWorkflowContractTests : IDisposable
     }
 
     private static WorkflowVersionValidator NewValidator(PEMSDbContext ctx)
-        => new(ctx, PemsWorkflowContracts.CreateActionRegistry(), new WorkflowConditionEvaluator(PartCatalogueWorkflow.Fields), null,
+        => new(ctx, PemsWorkflowContracts.CreateActionRegistry(), new WorkflowConditionEvaluator(), null,
             PemsWorkflowContracts.CreateRegistry());   // as registered in Program.cs (the reference catalogue is left out: no roles in this database)
 
     public static IEnumerable<object[]> Contracts() => PemsWorkflowContracts.All.Select(c => new object[] { c.Module, c.Category });

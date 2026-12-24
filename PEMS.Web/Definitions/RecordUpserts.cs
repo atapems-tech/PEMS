@@ -24,7 +24,7 @@ namespace PEMS.Web.Definitions;
 //
 // record.read (a step):   { "recordType": "shop.review", "match": { "order": "id" }, "where": { "is-active": true }, "order": "revision-no", "desc": true }
 //   Loads one row under the read right and row access and returns its readable fields, so a later step reads step:{as}.{field}. Without match the posted id names the row; with it
-//   the first row whose fields hold the named step values, in the order. No row refuses ("The record no longer exists."; with a match, the text of "missing": { fa, en } when given).
+//   the first row whose fields hold the named step values, in the order. No row refuses ("The record no longer exists."; the text of "missing": { fa, en } when given, with or without a match).
 
 public static class RecordUpserts
 {
@@ -223,6 +223,8 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
     private static readonly CatalogInputs Properties = CatalogInputs.Of("action:record.read");
     /// <summary>SCRUM-1250 (ERP round 1): <c>"optional": true</c> - a match that finds no row is not a refusal: the step is done with <c>found</c> = false and no field (a later step's <c>when</c> reads it).</summary>
     public const string Optional = "optional", Found = "found";
+    /// <summary>SCRUM-1069: <c>"allRows": true</c> - a match reads the rows its where keeps, whoever may see them (a copy of a finished record another user made), as <c>allRows</c> of a grid source; the read right of the model is still asked.</summary>
+    private static bool AllRows(JsonObject p) => p["allRows"] is JsonValue v && v.TryGetValue<bool>(out var all) && all;
     private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
 
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
@@ -243,9 +245,12 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
         if (parameters["desc"] is { } d && !(d is JsonValue dv && dv.TryGetValue<bool>(out _))) errors.Add(new("/desc", "wrong-type", "Def_Err_Type", "desc is true or false."));
         RecordGates.CheckParameter(parameters, errors);   // SCRUM-1250 (ERP round 1): "gate" names a row gate of the model; the row read must pass it (a read that is a right check)
         // SCRUM-1250 (wave 2): "missing": { fa, en } - what the step answers when no row of the match fits the where (a read that is a check: "a review is running")
+        // SCRUM-1250 (ERP round 1): and without a match, what the step answers when the posted id names no row the user sees (in place of "The record no longer exists.")
+        if (parameters["missing"] is { } missing) DataSourceDefinitionKind.CheckLabel(missing, "/missing", errors);
+        if (parameters["allRows"] is { } every && (parameters["match"] is null || parameters["where"] is null || !(every is JsonValue ev && ev.TryGetValue<bool>(out _))))
+            errors.Add(new("/allRows", "wrong-type", "Def_Err_Type", "allRows is true or false, on a read with match and a where that says which rows may be read."));
         if (parameters[Optional] is { } optional && (parameters["match"] is null || parameters["missing"] is not null || !(optional is JsonValue ov && ov.TryGetValue<bool>(out _))))
             errors.Add(new("/" + Optional, "wrong-type", "Def_Err_Type", "optional is true or false, on a read with match and without missing: no row is then not a refusal."));
-        if (parameters["missing"] is { } missing) { if (parameters["match"] is null) errors.Add(new("/missing", "required", "Def_Err_Required", "missing is the refusal of a match that finds no row.")); else DataSourceDefinitionKind.CheckLabel(missing, "/missing", errors); }
         return errors;
     }
 
@@ -272,7 +277,7 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
     {
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
-        RecordRowAccess.Apply(filter, type, roles, userName);
+        if (!AllRows(p)) RecordRowAccess.Apply(filter, type, roles, userName);   // SCRUM-1069
         filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, p["where"] as JsonObject, key => values.GetValueOrDefault(key), ct), userName);
         return Pick(type, p, values, userName, filter, parameters);
     }
@@ -302,7 +307,9 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
         if (await RecordAccess.ReaderAsync(services, type, EntityJson.Str(p[RecordAccess.Permission]), invocation.Roles, ct) is not { } readable) return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));
         type = readable;
         var db = services.GetRequiredService<PEMSDbContext>();
-        var notFound = ActionOutcome.Refused(Msg("The record no longer exists.", "رکورد دیگر وجود ندارد."));
+        var notFound = p["match"] is null && p["missing"] is JsonObject gone && EntityJson.Str(gone["en"]) is { } goneEn && EntityJson.Str(gone["fa"]) is { } goneFa
+            ? ActionOutcome.Refused(Msg(goneEn, goneFa))   // SCRUM-1250 (ERP round 1): the text the definition gives for a posted id that names no row
+            : ActionOutcome.Refused(Msg("The record no longer exists.", "رکورد دیگر وجود ندارد."));
         int? id;
         if (p["match"] is JsonObject)
         {

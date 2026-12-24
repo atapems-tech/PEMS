@@ -105,12 +105,14 @@ public sealed class FileUploadAction(IUploadGuard guard, IServiceScopeFactory sc
 
         using var scope = ActionScope.Open(scopes);
         var storage = scope.ServiceProvider.GetRequiredService<IFileStorageService>();
+        string hash;
+        await using (var content = file.Open()) hash = Convert.ToHexString(await System.Security.Cryptography.SHA256.HashDataAsync(content, ct));   // SCRUM-1069: the SHA-256 of the content, for a row that keeps it
         await using var stream = file.Open();
         var name = check.FileName ?? UploadPolicy.SafeFileName(file.FileName);
         var key = await storage.SaveAsync(folder, name, stream);
         return ActionOutcome.Done(returned: new Dictionary<string, string?>
         {
-            ["key"] = key, ["fileName"] = name, ["size"] = file.Length.ToString(CultureInfo.InvariantCulture), ["contentType"] = UploadPolicy.ContentTypeFor(name), ["extension"] = Path.GetExtension(name),
+            ["key"] = key, ["fileName"] = name, ["size"] = file.Length.ToString(CultureInfo.InvariantCulture), ["contentType"] = UploadPolicy.ContentTypeFor(name), ["extension"] = Path.GetExtension(name), ["hash"] = hash,
         });
     }
 }

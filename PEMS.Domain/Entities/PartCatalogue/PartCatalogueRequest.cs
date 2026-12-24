@@ -50,12 +50,15 @@ public class PartCatalogueRequest : BaseEntity
 
     /// <summary>
     /// WorkflowInstance جاری/آخر در PEMS.WorkflowPlatform (مرجع نهایی مسیر تأیید). null = درخواست Legacy که با مسیریاب قدیمی
-    /// ماژول (PartCatalogueRoutingPlanner) ثبت شده؛ Steps/Approvals فقط Projection خواندنی برای UI/چاپ هستند.
+    /// ماژول ثبت شده؛ Steps/Approvals فقط Projection خواندنی برای UI/چاپ هستند.
     /// </summary>
     public int? WorkflowInstanceId { get; set; }
 
     /// <summary>دلیل توقف مسیریابی (کد تشخیصی سازمانی) وقتی Status = OrgResolution؛ در غیر این‌صورت null.</summary>
     public string? RoutingBlockReason { get; set; }
+
+    /// <summary>وضعیت گردش‌کار part-catalogue.request (slug)؛ فقط گردش‌کار آن را می‌نویسد.</summary>
+    public string? RouteStatus { get; set; }
 
     /// <summary>۲ - Urgent (فوری ⇒ برجسته و مرتب‌شده در ابتدای صف‌ها).</summary>
     public bool Urgent { get; set; }

@@ -1,0 +1,1037 @@
+{
+  "kind": "model",
+  "key": "part-catalogue.request",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "درخواست کاتالوگ قطعه",
+    "en": "Part catalogue request"
+  },
+  "description": {
+    "fa": "درخواست ثبت یا تغییر قطعه، روی جدول PartCatalogueRequests: مشخصات قطعه، ویژگی‌ها به شکل خط‌های «نام = مقدار» و وضعیت مسیر تأیید.",
+    "en": "The request to register or change a part, on the table PartCatalogueRequests: the data of the part, its attributes as lines \"name = value\" and the status of its approval route."
+  },
+  "payload": {
+    "model": {
+      "module": "part-catalogue",
+      "slug": "request",
+      "titleField": "request-number"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "PartCatalogueRequest",
+        "table": {
+          "name": "PartCatalogueRequests",
+          "key": "PartCatalogueRequestId"
+        },
+        "columns": {
+          "request-number": "RequestNumber",
+          "request-type": "RequestType",
+          "status": "Status",
+          "requester": "RequesterEmployeeId",
+          "unit-of-measure": "UnitOfMeasureId",
+          "manufacturer": "ManufacturerId",
+          "new-manufacturer-name": "NewManufacturerName",
+          "manufacturer-part-number": "ManufacturerPartNumber",
+          "supplier-part-number": "SupplierPartNumber",
+          "old-manufacturer-part-number": "OldManufacturerPartNumber",
+          "assigned-part-number": "AssignedPartNumber",
+          "submitted-date": "SubmittedDate",
+          "completed-date": "CompletedDate",
+          "free-format-text": {
+            "child": "PartCatalogueRequestAttribute",
+            "key": "PartCatalogueRequestId",
+            "where": {
+              "Name": "FREE FORMAT TEXT"
+            },
+            "column": "Value",
+            "table": "PartCatalogueRequestAttributes",
+            "rowKey": "RequestAttributeId",
+            "new": {
+              "SortOrder": 0
+            }
+          },
+          "route-status": "RouteStatus",
+          "current-step-key": "CurrentStepKey",
+          "routing-block-reason": "RoutingBlockReason",
+          "urgent": "Urgent",
+          "section": "SectionId",
+          "is-new-equipment": "IsNewEquipment",
+          "technical-class": "TechnicalClassId",
+          "asset-type": "AssetType",
+          "commodity-group-1": "CommodityGroup1Id",
+          "commodity-group-2": "CommodityGroup2Id",
+          "product-family": "ProductFamilyId",
+          "is-new-manufacturer": "IsNewManufacturer",
+          "supplier": "SupplierId",
+          "part-price": "PartPrice",
+          "currency": "CurrencyId",
+          "type-designation": "TypeDesignationId",
+          "is-critical": "IsCritical",
+          "is-capital": "IsCapital",
+          "spare-part-serial-no": "SparePartSerialNo",
+          "equipment-serial-no": "EquipmentSerialNo",
+          "manufacturer-drawing-no": "ManufacturerDrawingNo",
+          "document-no": "DocumentNo",
+          "storage-volume": "StorageVolume",
+          "minimum-stock": "MinimumStock",
+          "max-consumption-rate": "MaxConsumptionRate",
+          "first-purchase-quantity": "FirstPurchaseQuantity",
+          "issued-qty": "IssuedQty",
+          "planning-method": "PlanningMethodId",
+          "primary-issued-required": "PrimaryIssuedRequired",
+          "stock-grade": "StockGradeId",
+          "wanted-receipt-date": "WantedReceiptDate",
+          "is-rd": "IsRd",
+          "existing-part-number": "ExistingPartNumber",
+          "changes-match-inventory": "ChangesMatchInventory",
+          "old-manufacturer-name": "OldManufacturerName",
+          "attributes": {
+            "links": "PartCatalogueRequestAttribute",
+            "table": "PartCatalogueRequestAttributes",
+            "key": "PartCatalogueRequestId",
+            "value": "Name",
+            "text": "Value",
+            "order": "SortOrder",
+            "separator": " = ",
+            "always": {
+              "name": "FREE FORMAT TEXT",
+              "text": " "
+            }
+          }
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "request-number",
+        "type": "text",
+        "title": {
+          "fa": "شماره درخواست",
+          "en": "Request number"
+        },
+        "maxLength": 40
+      },
+      {
+        "slug": "request-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع درخواست",
+          "en": "Request type"
+        },
+        "maxLength": 10,
+        "required": true,
+        "default": "Add"
+      },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "maxLength": 20,
+        "default": "Draft"
+      },
+      {
+        "slug": "requester",
+        "type": "lookup",
+        "title": {
+          "fa": "درخواست‌کننده",
+          "en": "Requester"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "LastName",
+        "required": true
+      },
+      {
+        "slug": "unit-of-measure",
+        "type": "lookup",
+        "title": {
+          "fa": "واحد سنجش",
+          "en": "Unit of measure"
+        },
+        "target": "entity:MaterialUOM",
+        "targetLabel": "Code",
+        "requireActive": true
+      },
+      {
+        "slug": "manufacturer",
+        "type": "lookup",
+        "title": {
+          "fa": "سازنده",
+          "en": "Manufacturer"
+        },
+        "target": "part-catalogue.manufacturer",
+        "requireActive": true
+      },
+      {
+        "slug": "new-manufacturer-name",
+        "type": "text",
+        "title": {
+          "fa": "نام سازنده‌ی جدید",
+          "en": "New manufacturer name"
+        },
+        "maxLength": 200,
+        "normalize": [
+          "trim",
+          "collapse",
+          "upper",
+          "emptyNull"
+        ]
+      },
+      {
+        "slug": "manufacturer-part-number",
+        "type": "text",
+        "title": {
+          "fa": "شماره قطعه سازنده",
+          "en": "Manufacturer part number"
+        },
+        "maxLength": 100,
+        "normalize": [
+          "trim",
+          "emptyNull"
+        ]
+      },
+      {
+        "slug": "supplier-part-number",
+        "type": "text",
+        "title": {
+          "fa": "شماره قطعه تأمین‌کننده",
+          "en": "Supplier part number"
+        },
+        "maxLength": 100,
+        "normalize": [
+          "trim",
+          "emptyNull"
+        ]
+      },
+      {
+        "slug": "old-manufacturer-part-number",
+        "type": "text",
+        "title": {
+          "fa": "شماره قطعه‌ی قبلی سازنده",
+          "en": "Old manufacturer part number"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "assigned-part-number",
+        "type": "text",
+        "title": {
+          "fa": "شماره قطعه‌ی ثبت‌شده",
+          "en": "Assigned part number"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "submitted-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ ارسال",
+          "en": "Submitted date"
+        }
+      },
+      {
+        "slug": "completed-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ تکمیل",
+          "en": "Completed date"
+        }
+      },
+      {
+        "slug": "free-format-text",
+        "type": "text",
+        "title": {
+          "fa": "شرح آزاد",
+          "en": "Free format text"
+        },
+        "maxLength": 4000
+      },
+      {
+        "slug": "route-status",
+        "type": "status",
+        "title": {
+          "fa": "وضعیت مسیر",
+          "en": "Route status"
+        }
+      },
+      {
+        "slug": "current-step-key",
+        "type": "text",
+        "title": {
+          "fa": "گام جاری",
+          "en": "Current step"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "routing-block-reason",
+        "type": "text",
+        "title": {
+          "fa": "دلیل توقف مسیر",
+          "en": "Routing block reason"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "urgent",
+        "type": "bool",
+        "title": {
+          "fa": "فوری",
+          "en": "Urgent"
+        },
+        "default": false
+      },
+      {
+        "slug": "section",
+        "type": "lookup",
+        "title": {
+          "fa": "بخش",
+          "en": "Section"
+        },
+        "target": "part-catalogue.section",
+        "requireActive": true
+      },
+      {
+        "slug": "is-new-equipment",
+        "type": "bool",
+        "title": {
+          "fa": "تجهیز جدید است",
+          "en": "The equipment is new"
+        },
+        "default": false
+      },
+      {
+        "slug": "technical-class",
+        "type": "lookup",
+        "title": {
+          "fa": "کلاس فنی",
+          "en": "Technical class"
+        },
+        "target": "part-catalogue.technical-class",
+        "requireActive": true
+      },
+      {
+        "slug": "asset-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع دارایی",
+          "en": "Asset type"
+        },
+        "maxLength": 20,
+        "default": "None"
+      },
+      {
+        "slug": "commodity-group-1",
+        "type": "lookup",
+        "title": {
+          "fa": "گروه کالا ۱",
+          "en": "Commodity group 1"
+        },
+        "target": "part-catalogue.commodity-group",
+        "requireActive": true
+      },
+      {
+        "slug": "commodity-group-2",
+        "type": "lookup",
+        "title": {
+          "fa": "گروه کالا ۲",
+          "en": "Commodity group 2"
+        },
+        "target": "part-catalogue.commodity-group",
+        "requireActive": true
+      },
+      {
+        "slug": "product-family",
+        "type": "lookup",
+        "title": {
+          "fa": "خانواده محصول",
+          "en": "Product family"
+        },
+        "target": "part-catalogue.product-family",
+        "requireActive": true
+      },
+      {
+        "slug": "is-new-manufacturer",
+        "type": "bool",
+        "title": {
+          "fa": "سازنده جدید است",
+          "en": "The manufacturer is new"
+        },
+        "default": false
+      },
+      {
+        "slug": "supplier",
+        "type": "lookup",
+        "title": {
+          "fa": "تأمین‌کننده",
+          "en": "Supplier"
+        },
+        "target": "part-catalogue.supplier",
+        "requireActive": true
+      },
+      {
+        "slug": "part-price",
+        "type": "decimal",
+        "title": {
+          "fa": "قیمت قطعه",
+          "en": "Part price"
+        },
+        "precision": 18,
+        "scale": 2
+      },
+      {
+        "slug": "currency",
+        "type": "lookup",
+        "title": {
+          "fa": "ارز",
+          "en": "Currency"
+        },
+        "target": "part-catalogue.currency",
+        "requireActive": true
+      },
+      {
+        "slug": "type-designation",
+        "type": "lookup",
+        "title": {
+          "fa": "تعیین نوع",
+          "en": "Type designation"
+        },
+        "target": "part-catalogue.type-designation",
+        "requireActive": true
+      },
+      {
+        "slug": "is-critical",
+        "type": "bool",
+        "title": {
+          "fa": "بحرانی",
+          "en": "Critical"
+        },
+        "default": false
+      },
+      {
+        "slug": "is-capital",
+        "type": "bool",
+        "title": {
+          "fa": "سرمایه‌ای",
+          "en": "Capital"
+        },
+        "default": false
+      },
+      {
+        "slug": "spare-part-serial-no",
+        "type": "text",
+        "title": {
+          "fa": "شماره سریال قطعه یدکی",
+          "en": "Spare part serial no."
+        },
+        "maxLength": 100,
+        "normalize": [
+          "trim",
+          "emptyNull"
+        ]
+      },
+      {
+        "slug": "equipment-serial-no",
+        "type": "text",
+        "title": {
+          "fa": "شماره سریال تجهیز",
+          "en": "Equipment serial no."
+        },
+        "maxLength": 100,
+        "normalize": [
+          "trim",
+          "emptyNull"
+        ]
+      },
+      {
+        "slug": "manufacturer-drawing-no",
+        "type": "text",
+        "title": {
+          "fa": "شماره نقشه سازنده",
+          "en": "Manufacturer drawing no."
+        },
+        "maxLength": 100,
+        "normalize": [
+          "trim",
+          "emptyNull"
+        ]
+      },
+      {
+        "slug": "document-no",
+        "type": "text",
+        "title": {
+          "fa": "شماره مدرک",
+          "en": "Document no."
+        },
+        "maxLength": 100,
+        "normalize": [
+          "trim",
+          "emptyNull"
+        ]
+      },
+      {
+        "slug": "storage-volume",
+        "type": "text",
+        "title": {
+          "fa": "حجم انبار",
+          "en": "Storage volume"
+        },
+        "maxLength": 100,
+        "normalize": [
+          "trim",
+          "emptyNull"
+        ]
+      },
+      {
+        "slug": "minimum-stock",
+        "type": "decimal",
+        "title": {
+          "fa": "حداقل موجودی",
+          "en": "Minimum stock"
+        },
+        "precision": 18,
+        "scale": 4
+      },
+      {
+        "slug": "max-consumption-rate",
+        "type": "decimal",
+        "title": {
+          "fa": "حداکثر نرخ مصرف",
+          "en": "Maximum consumption rate"
+        },
+        "precision": 18,
+        "scale": 4
+      },
+      {
+        "slug": "first-purchase-quantity",
+        "type": "decimal",
+        "title": {
+          "fa": "مقدار خرید اول",
+          "en": "First purchase quantity"
+        },
+        "precision": 18,
+        "scale": 4
+      },
+      {
+        "slug": "issued-qty",
+        "type": "decimal",
+        "title": {
+          "fa": "مقدار صادرشده",
+          "en": "Issued quantity"
+        },
+        "precision": 18,
+        "scale": 4
+      },
+      {
+        "slug": "planning-method",
+        "type": "lookup",
+        "title": {
+          "fa": "روش برنامه‌ریزی",
+          "en": "Planning method"
+        },
+        "target": "part-catalogue.planning-method",
+        "requireActive": true
+      },
+      {
+        "slug": "primary-issued-required",
+        "type": "bool",
+        "title": {
+          "fa": "صدور اولیه الزامی است",
+          "en": "Primary issue required"
+        },
+        "default": false
+      },
+      {
+        "slug": "stock-grade",
+        "type": "lookup",
+        "title": {
+          "fa": "درجه موجودی",
+          "en": "Stock grade"
+        },
+        "target": "part-catalogue.stock-grade",
+        "requireActive": true
+      },
+      {
+        "slug": "wanted-receipt-date",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ دریافت مورد نیاز",
+          "en": "Wanted receipt date"
+        }
+      },
+      {
+        "slug": "is-rd",
+        "type": "bool",
+        "title": {
+          "fa": "تحقیق و توسعه",
+          "en": "R&D"
+        },
+        "default": false
+      },
+      {
+        "slug": "existing-part-number",
+        "type": "text",
+        "title": {
+          "fa": "شماره قطعه موجود",
+          "en": "Existing part number"
+        },
+        "maxLength": 50,
+        "normalize": [
+          "trim",
+          "emptyNull"
+        ]
+      },
+      {
+        "slug": "changes-match-inventory",
+        "type": "bool",
+        "title": {
+          "fa": "تغییرات با موجودی مطابقت دارد",
+          "en": "The changes match the inventory"
+        }
+      },
+      {
+        "slug": "old-manufacturer-name",
+        "type": "text",
+        "title": {
+          "fa": "نام قبلی سازنده",
+          "en": "Old manufacturer name"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "attributes",
+        "type": "text",
+        "title": {
+          "fa": "ویژگی‌ها",
+          "en": "Attributes"
+        },
+        "maxLength": 8000,
+        "multiline": true
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "transition"
+      ],
+      "permissions": {
+        "create": "PartCatalogue.Create",
+        "edit": "PartCatalogue.Create"
+      },
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "PartCatalogue.Admin"
+          },
+          {
+            "permission": "PartCatalogue.Review"
+          },
+          {
+            "permission": "PartCatalogue.Approve"
+          },
+          {
+            "everyone": true,
+            "where": {
+              "requester": "$userEmployee"
+            }
+          },
+          {
+            "everyone": true,
+            "where": {
+              "exists": {
+                "model": "part-catalogue.request-step",
+                "match": {
+                  "request": "id"
+                },
+                "employee": "assigned-employee"
+              }
+            }
+          },
+          {
+            "everyone": true,
+            "where": {
+              "candidate": true
+            }
+          }
+        ]
+      },
+      "gates": {
+        "edit": {
+          "permission": "PartCatalogue.Create",
+          "where": {
+            "requester": "$userEmployee",
+            "status": {
+              "in": [
+                "Draft",
+                "Returned"
+              ]
+            },
+            "is-active": true
+          },
+          "message": {
+            "fa": "درخواست در وضعیت فعلی قابل ویرایش نیست.",
+            "en": "The request cannot be edited in its current status."
+          }
+        },
+        "cancel": {
+          "where": {
+            "requester": "$userEmployee"
+          },
+          "message": {
+            "fa": "برای این اقدام مجوز ندارید.",
+            "en": "You are not authorized for this action."
+          }
+        },
+        "own": {
+          "where": {
+            "requester": "$userEmployee"
+          },
+          "message": {
+            "fa": "برای این اقدام مجوز ندارید.",
+            "en": "You are not authorized for this action."
+          }
+        },
+        "admin": {
+          "permission": "PartCatalogue.Admin",
+          "message": {
+            "fa": "برای این اقدام مجوز ندارید.",
+            "en": "You are not authorized for this action."
+          }
+        },
+        "retry": {
+          "anyOf": [
+            "own",
+            "admin"
+          ],
+          "message": {
+            "fa": "برای این اقدام مجوز ندارید.",
+            "en": "You are not authorized for this action."
+          }
+        },
+        "note-open": {
+          "where": {
+            "status": {
+              "notIn": [
+                "Completed",
+                "Cancelled"
+              ]
+            }
+          },
+          "any": [
+            "requester",
+            "candidate"
+          ],
+          "message": {
+            "fa": "برای این اقدام مجوز ندارید.",
+            "en": "You are not authorized for this action."
+          }
+        },
+        "note-admin": {
+          "permission": "PartCatalogue.Admin",
+          "where": {
+            "status": {
+              "notIn": [
+                "Completed",
+                "Cancelled"
+              ]
+            }
+          },
+          "message": {
+            "fa": "برای این اقدام مجوز ندارید.",
+            "en": "You are not authorized for this action."
+          }
+        },
+        "note": {
+          "anyOf": [
+            "note-open",
+            "note-admin"
+          ],
+          "message": {
+            "fa": "برای این اقدام مجوز ندارید.",
+            "en": "You are not authorized for this action."
+          }
+        },
+        "act-step": {
+          "where": {
+            "status": "InApproval"
+          },
+          "any": [
+            "candidate"
+          ],
+          "message": {
+            "en": "You are not authorized for this action.",
+            "fa": "برای این اقدام مجوز ندارید."
+          }
+        },
+        "act-cancel": {
+          "where": {
+            "status": "InApproval",
+            "requester": "$userEmployee"
+          },
+          "message": {
+            "en": "You are not authorized for this action.",
+            "fa": "برای این اقدام مجوز ندارید."
+          }
+        },
+        "act": {
+          "anyOf": [
+            "act-step",
+            "act-cancel"
+          ],
+          "message": {
+            "en": "You are not authorized for this action.",
+            "fa": "برای این اقدام مجوز ندارید."
+          }
+        }
+      },
+      "conditions": {
+        "requester": {
+          "requester": "$userEmployee"
+        },
+        "candidate": {
+          "candidate": true
+        }
+      }
+    },
+    "rules": {
+      "validation": [
+        {
+          "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['minimum-stock'] != null and values['minimum-stock'] < 0)",
+          "field": "minimum-stock",
+          "message": {
+            "fa": "حداقل موجودی: مقدار نمی‌تواند منفی باشد.",
+            "en": "Minimum Stock: Value cannot be negative."
+          },
+          "together": true
+        },
+        {
+          "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['max-consumption-rate'] != null and values['max-consumption-rate'] < 0)",
+          "field": "max-consumption-rate",
+          "message": {
+            "fa": "حداکثر نرخ مصرف: مقدار نمی‌تواند منفی باشد.",
+            "en": "Max Consumption Rate: Value cannot be negative."
+          },
+          "together": true
+        },
+        {
+          "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['first-purchase-quantity'] != null and values['first-purchase-quantity'] < 0)",
+          "field": "first-purchase-quantity",
+          "message": {
+            "fa": "مقدار خرید اولیه: مقدار نمی‌تواند منفی باشد.",
+            "en": "First Purchase Quantity: Value cannot be negative."
+          },
+          "together": true
+        },
+        {
+          "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['issued-qty'] != null and values['issued-qty'] < 0)",
+          "field": "issued-qty",
+          "message": {
+            "fa": "مقدار تحویل‌شده: مقدار نمی‌تواند منفی باشد.",
+            "en": "Issued Quantity: Value cannot be negative."
+          },
+          "together": true
+        },
+        {
+          "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['part-price'] != null and values['part-price'] < 0)",
+          "field": "part-price",
+          "message": {
+            "fa": "قیمت قطعه: مقدار نمی‌تواند منفی باشد.",
+            "en": "Part Price: Value cannot be negative."
+          },
+          "together": true
+        },
+        {
+          "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['part-price'] != null and values['part-price'] > 0 and values.currency == null)",
+          "field": "currency",
+          "message": {
+            "fa": "ارز: برای قیمت یک ارز انتخاب کنید.",
+            "en": "Currency: Select a currency for the price."
+          },
+          "together": true
+        },
+        {
+          "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['asset-type'] == 'LowValueAsset' and values['part-price'] != null and values.currency != null and upper(coalesce(lookups.currency.code, '')) == 'IRR' and values['part-price'] > 250000)",
+          "field": "asset-type",
+          "message": {
+            "fa": "نوع دارایی: دارایی کم‌ارزش فقط زیر آستانه قیمتی تنظیم‌شده مجاز است. (250,000)",
+            "en": "Asset Type: Low Value Asset applies only below the configured price threshold. (250,000)"
+          },
+          "lookups": {
+            "currency": "currency"
+          },
+          "together": true
+        },
+        {
+          "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['is-new-manufacturer'] == true and isEmpty(values['new-manufacturer-name']))",
+          "field": "new-manufacturer-name",
+          "message": {
+            "fa": "نام سازنده جدید: نام سازنده جدید را وارد کنید.",
+            "en": "New Manufacturer Name: Enter the new manufacturer name."
+          },
+          "together": true
+        },
+        {
+          "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['is-new-manufacturer'] == true and not isEmpty(values['new-manufacturer-name']) and not matches(values['new-manufacturer-name'], '[A-Za-z0-9][A-Za-z0-9 .,&()/+_\\'\\\\-]*'))",
+          "field": "new-manufacturer-name",
+          "message": {
+            "fa": "نام سازنده جدید: نام سازنده جدید باید با حروف بزرگ لاتین باشد.",
+            "en": "New Manufacturer Name: New manufacturer name must be Latin uppercase."
+          },
+          "together": true
+        },
+        {
+          "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['is-new-manufacturer'] == true and not isEmpty(values['new-manufacturer-name']) and counts.known > 0)",
+          "field": "new-manufacturer-name",
+          "message": {
+            "fa": "نام سازنده جدید: این سازنده قبلاً وجود دارد: {new-manufacturer-name}",
+            "en": "New Manufacturer Name: This manufacturer already exists: {new-manufacturer-name}"
+          },
+          "counts": {
+            "known": {
+              "recordType": "part-catalogue.manufacturer",
+              "match": {
+                "normalized-name": "new-manufacturer-name"
+              },
+              "where": {
+                "is-active": true,
+                "is-wrong": false
+              }
+            }
+          },
+          "together": true
+        },
+        {
+          "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['is-new-manufacturer'] != true and values.manufacturer != null and lookups.manufacturer['is-wrong'] == true)",
+          "field": "manufacturer",
+          "message": {
+            "fa": "سازنده: این سازنده با برچسب (wrong) علامت‌گذاری شده و قابل استفاده نیست.",
+            "en": "Manufacturer: This manufacturer is marked (wrong) and cannot be used."
+          },
+          "lookups": {
+            "manufacturer": "manufacturer"
+          },
+          "together": true
+        },
+        {
+          "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values.section != null and values['commodity-group-1'] != null and counts.mapped > 0 and counts.allowed == 0)",
+          "field": "commodity-group-1",
+          "message": {
+            "fa": "گروه کالایی ۱: این گروه کالایی ۱ برای بخش انتخاب‌شده مجاز نیست.",
+            "en": "Commodity Group 1: This Commodity Group 1 is not allowed for the selected Section."
+          },
+          "counts": {
+            "mapped": {
+              "recordType": "part-catalogue.section-group",
+              "match": {
+                "section": "section"
+              }
+            },
+            "allowed": {
+              "recordType": "part-catalogue.section-group",
+              "match": {
+                "section": "section",
+                "commodity-group": "commodity-group-1"
+              }
+            }
+          },
+          "together": true
+        },
+        {
+          "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['commodity-group-1'] != null and values['commodity-group-2'] != null and counts.mapped > 0 and counts.allowed == 0)",
+          "field": "commodity-group-2",
+          "message": {
+            "fa": "گروه کالایی ۲: این گروه کالایی ۲ برای گروه ۱ انتخاب‌شده مجاز نیست.",
+            "en": "Commodity Group 2: This Commodity Group 2 is not allowed for the selected Group 1."
+          },
+          "counts": {
+            "mapped": {
+              "recordType": "part-catalogue.group-child",
+              "match": {
+                "parent-group": "commodity-group-1"
+              }
+            },
+            "allowed": {
+              "recordType": "part-catalogue.group-child",
+              "match": {
+                "parent-group": "commodity-group-1",
+                "child-group": "commodity-group-2"
+              }
+            }
+          },
+          "together": true
+        },
+        {
+          "when": "row['current-step-key'] == 'PartCataloguer' and values['current-step-key'] == 'PartCataloguer' and values['assigned-part-number'] != null and values['request-type'] == 'Add' and row['assigned-part-number'] != values['assigned-part-number'] and counts.used > 0",
+          "field": "assigned-part-number",
+          "counts": {
+            "used": {
+              "recordType": "part-catalogue.request",
+              "match": {
+                "assigned-part-number": "assigned-part-number"
+              },
+              "where": {
+                "is-active": true,
+                "status": {
+                  "notIn": [
+                    "Cancelled"
+                  ]
+                }
+              }
+            }
+          },
+          "message": {
+            "fa": "این شماره قطعه قبلاً استفاده شده است.",
+            "en": "This part number is already used."
+          }
+        },
+        {
+          "when": "row['current-step-key'] == 'PartCataloguer' and isEmpty(values['assigned-part-number']) and (values.status == 'Completed' or (values.status == 'InApproval' and values['current-step-key'] != 'PartCataloguer'))",
+          "field": "assigned-part-number",
+          "message": {
+            "fa": "شماره قطعه الزامی است.",
+            "en": "Part number is required."
+          }
+        }
+      ]
+    },
+    "search": {
+      "fields": [
+        "request-number",
+        "assigned-part-number",
+        "existing-part-number"
+      ],
+      "label": "request-number",
+      "subLabel": [
+        "request-type",
+        "technical-class.description",
+        "assigned-part-number",
+        "status"
+      ],
+      "url": "/p/pc-request-details?id={id}",
+      "title": {
+        "fa": "درخواست‌های کاتالوگ قطعه",
+        "en": "Part Catalogue Requests"
+      }
+    }
+  }
+}

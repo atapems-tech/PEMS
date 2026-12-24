@@ -18,6 +18,8 @@ namespace PEMS.Web.Functions.Supply;
 /// </summary>
 public class PreProcurementService : IPreProcurementService
 {
+    private static readonly string[] ReleasedWorkOrderStatuses = ["Assigned", "InProgress", "OnHold"];
+
     private readonly PEMSDbContext _context;
     private readonly IWorkflowRuntime _runtime;
     private readonly IPermissionService _permissions;

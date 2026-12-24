@@ -13,6 +13,7 @@ namespace PEMS.Web.Definitions;
 // SCRUM-1250 (wave 2, batch B; P21): who a notify effect tells. The old effect { "kind": "notify", "roles": [...], "text": {...} } is unchanged; with "to" it reads
 //   { "kind": "notify",
 //     "to": [ { "employee": "assigned-to" },                                                                  the user of the employee a field of the record holds
+//             { "candidates": true },                                                                       the users of the selected candidates of the record's open task (SCRUM-1069)
 //             { "members": { "model": "example.watcher", "match": { "task": "id" }, "employee": "employee" } },  the users of the employees the rows of a list model hold for this record
 //             { "roles": ["X"] },                                                                             every user of the roles
 //             { "department": "HSE" }, { "discipline": "HSE" } ],                                              every active user whose employee is in the department of that name / has the discipline of that code (SCRUM-1250 wave 3)
@@ -43,13 +44,14 @@ public static class RecordNotify
                 {
                     { Key: "employee" or "user", Value: var field } => RecordSql.IsName(EntityJson.Str(field)),   // SCRUM-1080: user, a field that holds a user id
                     { Key: "roles", Value: JsonArray { Count: > 0 } roles } => roles.All(r => EntityJson.Str(r) is { Length: > 0 }),
+                    { Key: "candidates", Value: JsonValue on } => on.TryGetValue<bool>(out var yes) && yes,   // SCRUM-1069
                     { Key: "department" or "discipline", Value: var named } => EntityJson.Str(named) is { Length: > 0 and <= 100 },
                     { Key: "members", Value: JsonObject m } => RecordSql.IsTypeKey(EntityJson.Str(m["model"])) && RecordSql.IsName(EntityJson.Str(m["employee"]))
                         && m["match"] is JsonObject { Count: > 0 } match && match.All(x => RecordSql.IsName(x.Key) && RecordSql.IsName(EntityJson.Str(x.Value)))
                         && (m["where"] is null or JsonObject) && m.All(x => x.Key is "model" or "match" or "employee" or "where"),
                     _ => false,
                 };
-                if (!ok) errors.Add(new($"{at}/to/{i}", "wrong-type", "Def_Err_Type", "A target is { employee: field }, { user: field }, { members: { model, match, employee, where } }, { roles: [...] }, { department: name } or { discipline: code }."));
+                if (!ok) errors.Add(new($"{at}/to/{i}", "wrong-type", "Def_Err_Type", "A target is { employee: field }, { user: field }, { members: { model, match, employee, where } }, { roles: [...] }, { candidates: true }, { department: name } or { discipline: code }."));
             }
         }
         if (effect["exceptActor"] is { } ea && !(ea is JsonValue eav && eav.TryGetValue<bool>(out _))) errors.Add(new(at + "/exceptActor", "wrong-type", "Def_Err_Type", "exceptActor is true or false."));
@@ -133,6 +135,8 @@ public static class RecordNotify
         foreach (var target in (effect["to"] as JsonArray ?? []).OfType<JsonObject>())
         {
             roleNames.AddRange(EntityJson.Names(target["roles"]));
+            // SCRUM-1069: the selected candidates of the record's open task (who may act on the status it is in)
+            if (target["candidates"] is not null) employees.AddRange((await ModelFlowActors.OpenTaskAsync(db, type, id, ct))?.Candidates.Where(c => c.Selected).Select(c => c.Employee) ?? []);
             if (EntityJson.Str(target["department"]) is { } department) departments.Add(department);
             if (EntityJson.Str(target["discipline"]) is { } discipline) disciplines.Add(discipline);
             if (target["members"] is not JsonObject members || await registry.GetAsync(EntityJson.Str(members["model"]), ct) is not { } member || MembersSql(member, members, id, after) is not { } read) continue;

@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using PEMS.Application.DTOs;
 using PEMS.Domain.Entities;
 using PEMS.Tests.TestSupport;
-using PEMS.Web.Areas.Warehouse.Models;
 using PEMS.Web.Controllers;
 
 namespace PEMS.Tests.Web;

@@ -38,7 +38,7 @@ public sealed record SidebarRouteContext(string? Area, string Controller, string
 
 /// <summary>
 /// ساخت سایدبار داده‌محور برای کاربر جاری. همان لایه‌های تصمیم سایدبار قدیمی را بازاستفاده می‌کند (NavigationVisibilityResolver با
-/// Override مدیر، پرچم‌های مجوزمحور QuickSetup/ImportCenter/PartCatalogue/Replenishment/DisciplineMaster) و برای هر پیوند مجوز همان
+/// Override مدیر، پرچم‌های مجوزمحور QuickSetup/ImportCenter/Replenishment/DisciplineMaster) و برای هر پیوند مجوز همان
 /// کنترلر مقصد را هم می‌سنجد. Hidden ≠ Unauthorized: این کلاس هیچ درخواستی را رد نمی‌کند.
 /// </summary>
 public class DynamicSidebarBuilder
@@ -134,11 +134,6 @@ public class DynamicSidebarBuilder
 
     private async Task<NavigationRuleEvaluator> CreateEvaluatorAsync(ClaimsPrincipal user, IReadOnlyList<string> roles)
     {
-        // دقیقاً همان محاسبه‌های بالای _SidebarMenu.cshtml
-        var pc = new Dictionary<string, bool>();
-        foreach (var a in new[] { "Create", "Review", "Approve", "Admin" })
-            pc[a] = await _roleActions.HasActionAsync(roles, "PartCatalogue", a);
-
         var canSeeQuickSetup = await _permissions.HasPermissionAsync(roles, "Setup", "View");
         var canSeeImportCenter = ImportCatalog.VisibleByRole(user).Any();
         var snapshot = await _visibility.ResolveAsync(roles, new Dictionary<string, bool>
@@ -149,10 +144,6 @@ public class DynamicSidebarBuilder
 
         var flags = new Dictionary<string, bool>(StringComparer.Ordinal)
         {
-            ["PartCatalogue"] = pc.Values.Any(v => v),
-            ["PartCatalogueAdmin"] = pc["Admin"],
-            // SCRUM-478: the reports are for everyone who may view the Part Catalogue
-            ["PartCatalogueReports"] = pc["Review"] || pc["Approve"] || pc["Admin"] || await _roleActions.HasActionAsync(roles, "PartCatalogue", "View"),
             ["DisciplineMaster"] = await _permissions.HasPermissionAsync(roles, "DisciplineMaster", "View"),
         };
 

@@ -159,5 +159,9 @@ public sealed class DefinitionPipelineTests
         var denied = new FakePermissionService();
         denied.Denied.Add(("Equipment", "Edit"));
         Assert.False(await new PermissionDefinitionAccess(denied).CanOpenAsync("Equipment.Edit", ["Admin"]));
+        // SCRUM-1069: any one of several rights is enough; malformed parts open nothing
+        Assert.True(await new PermissionDefinitionAccess(denied).CanOpenAsync("Equipment.Edit|Equipment.View", ["Admin"]));
+        Assert.False(await new PermissionDefinitionAccess(denied).CanOpenAsync("Equipment.Edit|", ["Admin"]));
+        Assert.False(await access.CanOpenAsync("|", ["Admin"]));
     }
 }

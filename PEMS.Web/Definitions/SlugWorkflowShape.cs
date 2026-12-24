@@ -80,6 +80,7 @@ public static class SlugWorkflowShape
                 if (statusList[i] is not JsonObject s) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A status is an object.")); continue; }
                 KindChecks.UnknownProperties(s, at, Status, errors);
                 Named(s, at, "statuses", statuses, errors);
+                if (s["enter"] is { } enter) Effects(enter, at + "/enter", errors);   // SCRUM-1069
                 foreach (var flag in new[] { "initial", "final", "retired" })
                     if (s[flag] is { } v && !(v is JsonValue b && b.TryGetValue<bool>(out _))) errors.Add(new(at + "/" + flag, "wrong-type", "Def_Err_Type", flag + " is true or false."));
                 if (s["initial"] is JsonValue iv && iv.TryGetValue<bool>(out var isInitial) && isInitial) initial++;
@@ -127,7 +128,7 @@ public static class SlugWorkflowShape
                     var leaving = (from ?? []).Select(KindChecks.Str).OfType<string>().ToList();
                     if (KindChecks.Str(t["slug"]) is { } tslug) leaves.TryAdd(tslug, leaving);
                     // SCRUM-1304: a responsible status has no role gate (the old engine checked none there), and one step serves one kind of status (ruling 8: split it, one per kind)
-                    var fromResponsible = leaving.Count(responsible.Contains);
+                    var fromResponsible = ModelFlowRouting.ByGate(t) ? 0 : leaving.Count(responsible.Contains);   // SCRUM-1069: by: "gate" is taken by who passes its gate, whatever the status
                     if (fromResponsible > 0 && fromResponsible < leaving.Count)
                         errors.Add(new(at + "/from", "mixed-owners", "Def_Err_Type", "A transition leaves either responsible statuses or role statuses, not both: split it into one transition per kind (the same slug with a suffix)."));
                     if (fromResponsible > 0 && t["roles"] is not null)
@@ -152,6 +153,7 @@ public static class SlugWorkflowShape
             if (!leaves.TryGetValue(skip, out var from) || !from.Contains(status, StringComparer.Ordinal))
                 errors.Add(new(at, "unknown-transition", "Def_Err_UnknownField", $"skip is the slug of a transition that leaves the status '{status}'."));
         if (root["timers"] is { } timers) Timers(timers, statuses, leaves, errors);   // SCRUM-1304 (E1-B12)
+        ModelFlowRouting.Check(root, errors);   // SCRUM-1069: facts, route, comment
         ModelFlowRows.Check(root, errors);   // SCRUM-1250 (wave 2, P17)
         foreach (var (status, step, at) in voteSteps)   // SCRUM-1304 (E1-B11)
             if (!leaves.TryGetValue(step, out var from) || !from.Contains(status, StringComparer.Ordinal))
@@ -286,9 +288,19 @@ public static class SlugWorkflowShape
             errors.Add(new(at + "/legacyRole", "wrong-type", "Def_Err_Type", "legacyRole is the old line's role name with {value} for the value, for example Discipline:{value}."));
     }
 
+    /// <summary>Every effect of a flow: those of its transitions and (SCRUM-1069) the enter effects of its statuses.</summary>
+    public static IEnumerable<JsonObject> EffectsOf(JsonObject root)
+        => (root["transitions"] as JsonArray ?? []).OfType<JsonObject>().Select(t => t["effects"]).Concat((root["statuses"] as JsonArray ?? []).OfType<JsonObject>().Select(s => s["enter"]))
+            .SelectMany(list => (list as JsonArray ?? []).OfType<JsonObject>());
+
+    /// <summary>SCRUM-1069: the errors <paramref name="check"/> finds in the enter effects of the statuses, checked as the effects of transitions are.</summary>
+    public static IEnumerable<DefinitionFieldError> OfEnter(JsonObject root, Func<JsonObject, IEnumerable<DefinitionFieldError>> check)
+        => check(new JsonObject { ["transitions"] = new JsonArray((root["statuses"] as JsonArray ?? []).Select(s => (JsonNode?)new JsonObject { ["effects"] = (s as JsonObject)?["enter"]?.DeepClone() ?? new JsonArray() }).ToArray()) })
+            .Select(e => e with { Pointer = e.Pointer.Replace("/transitions/", "/statuses/", StringComparison.Ordinal).Replace("/effects/", "/enter/", StringComparison.Ordinal) });
+
     /// <summary>The models a workflow's effects create records of.</summary>
     public static IReadOnlyList<DefinitionRef> References(JsonObject root)
-        => (root["transitions"] as JsonArray ?? []).OfType<JsonObject>().SelectMany(t => (t["effects"] as JsonArray ?? []).OfType<JsonObject>())
+        => EffectsOf(root)
             .Where(e => KindChecks.Str(e["kind"]) == "create-record" && KindChecks.Str(e["model"]) is not null)
             .Select(e => new DefinitionRef(SlugKinds.Model, KindChecks.Str(e["model"])!, "workflow-effect")).Distinct().ToList();
 
@@ -476,6 +488,8 @@ public static class SlugWorkflowShape
                 case "create-record":
                     if (!Slug.TryParseKey(SlugKinds.Model, KindChecks.Str(effect["model"]), out _, out _, out _)) errors.Add(new(e + "/model", "required", "Def_Err_Required", "A create-record effect names the model as module.model (slugs)."));
                     if (effect["values"] is { } values) Values(values, e + "/values", errors);
+                    if (effect["key"] is { } key && !(key is JsonArray { Count: > 0 and <= 5 } keys && keys.All(k => Slug.IsValid(KindChecks.Str(k)) && effect["values"] is JsonObject given && given.ContainsKey(KindChecks.Str(k)!))))
+                        errors.Add(new(e + "/key", "wrong-type", "Def_Err_Type", "key is a list of 1 to 5 fields this effect gives a value to."));   // SCRUM-1069
                     if (effect["lookups"] is { } lookups && !(lookups is JsonArray lookupList && lookupList.Count is > 0 and <= 5 && lookupList.All(l => l is JsonObject lo && Slug.IsValid(KindChecks.Str(lo["field"])) && RecordLookups.IsName(KindChecks.Str(lo["name"])) && KindChecks.Str(lo["label"]) is { Length: > 0 })))
                         errors.Add(new(e + "/lookups", "wrong-type", "Def_Err_Type", "lookups is a list of 1 to 5 { name, field, label }: a name this record's values may read as record.name, the label of the row its lookup field points to."));   // SCRUM-1250 (wave 2d)
                     break;
@@ -583,13 +597,14 @@ public sealed class ModelFlowKeyedCheck(PEMSDbContext db, IServiceProvider servi
         var errors = SlugWorkflowShape.AgainstModel(root, model).ToList();
         // SCRUM-1304 (E1-B4): the values of create-record name fields of the target
         var targets = new Dictionary<string, RecordType>(StringComparer.Ordinal);
-        foreach (var target in (root["transitions"] as JsonArray ?? []).OfType<JsonObject>().SelectMany(t => (t["effects"] as JsonArray ?? []).OfType<JsonObject>())
+        foreach (var target in SlugWorkflowShape.EffectsOf(root)
                      .Where(e => KindChecks.Str(e["kind"]) is "create-record" or "update-records").Select(e => KindChecks.Str(e["model"]))
-                     .Concat(/* SCRUM-1304 (E1-B9) */ (root["transitions"] as JsonArray ?? []).OfType<JsonObject>().SelectMany(t => (t["effects"] as JsonArray ?? []).OfType<JsonObject>())
+                     .Concat(/* SCRUM-1304 (E1-B9) */ SlugWorkflowShape.EffectsOf(root)
                          .SelectMany(e => (e["children"] as JsonArray ?? []).OfType<JsonObject>()).Select(c => KindChecks.Str(c["model"])))
                      .OfType<string>().Distinct(StringComparer.Ordinal))
             if ((target == model.Key ? model : await ModelAsync(app, target, ct)) is { } found) targets[target] = found;
         errors.AddRange(SlugWorkflowShape.ValuesAgainstTargets(root, targets));
+        errors.AddRange(SlugWorkflowShape.OfEnter(root, r => [.. SlugWorkflowShape.ValuesAgainstTargets(r, targets), .. SlugWorkflowShape.UpdateRecordsAgainstModels(r, model, targets)]));   // SCRUM-1069
         errors.AddRange(SlugWorkflowShape.UpdateRecordsAgainstModels(root, model, targets));   // SCRUM-1304 (E1-B8)
         errors.AddRange(SlugWorkflowShape.CloneAgainstModels(root, model, targets));           // SCRUM-1304 (E1-B9)
         // SCRUM-1304 (E1-B10): a responsibility owner names a responsibility row
