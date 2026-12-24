@@ -104,6 +104,14 @@ jobs:
         if: github.event_name == 'pull_request' || github.event_name == 'pull_request_review'
         run: python3 tools/module-guard/file_audit.py --check --base HEAD^1 --head HEAD
 
+      # Simple code (SCRUM-1378): a new file is short and flat and repeats nothing; a change leaves the edited code simpler or equal in sum
+      - name: Self-test of the simple code check
+        run: python3 tools/module-guard/simple.py --self-test
+
+      - name: Less code, as simple as possible
+        if: github.event_name == 'pull_request' || github.event_name == 'pull_request_review'
+        run: python3 tools/module-guard/simple.py --check --base HEAD^1 --head HEAD
+
       # G3 ratchet (SCRUM-1099): no new Persian-only string literal in C#; the per-file counts in g3-baseline.json only go down
       - name: Self-test of the G3 literal check
         run: python3 tools/module-guard/g3_literals.py --self-test

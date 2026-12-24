@@ -388,7 +388,6 @@
           "provider": "record-aggregate",
           "parameters": {
             "recordType": "documents.item",
-            "allRows": true,
             "groupBy": "document-type",
             "where": {
               "document-type": {
@@ -420,7 +419,6 @@
           "provider": "record-aggregate",
           "parameters": {
             "recordType": "documents.item",
-            "allRows": true,
             "groupBy": "status",
             "where": {
               "status": {
@@ -456,7 +454,11 @@
               "id",
               "document-no",
               "title",
-              "description"
+              "description",
+              {
+                "name": "discipline",
+                "hidden": true
+              }
             ],
             "where": {
               "is-active": true,
@@ -468,7 +470,7 @@
             "lookups": [
               {
                 "name": "disciplineName",
-                "from": "discipline",
+                "field": "discipline",
                 "label": "{Name}"
               }
             ],

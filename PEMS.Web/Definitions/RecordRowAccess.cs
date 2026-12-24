@@ -31,7 +31,7 @@ namespace PEMS.Web.Definitions;
 //     { "everyone": true, "where": { "registered-by": "$userId" } },
 //     { "everyone": true, "where": { "status": { "notIn": ["Draft"] }, "exists": { "entity": "LetterReferral", "match": { "LetterId": "id" }, "employee": "ReferredToEmployeeId" } } } ] }
 // "$userId" is the signed-in user's id (AspNetUsers.Id), "$userEmployee" the employee of that user (no user or no employee = no row); { "notIn": [...] } lets a row through whose value is
-// not in the list (an empty value passes, as a C# "not contains" did). An exists names either a model (its user field holds the user name, as before) or, with "entity", a mapped entity of
+// not in the list (an empty value passes, as a C# "not contains" did); { "null": false } lets a row through whose value is not empty, { "null": true } one whose value is (SCRUM-1374). An exists names either a model (its user field holds the user name, as before) or, with "entity", a mapped entity of
 // the database whose match keys and user column are its property names; the member's user column is one of "user" (the user name), "userId" (the user's id) or "employee" (the user's
 // employee id). A permission rule and an entity membership are resolved when the type is bound to the reader (BindAsync, with the read gate's permission check, IDefinitionAccess); a type
 // that is not bound lets neither through (fail closed): every read path that serves such a model binds it (record grid, options, aggregate, lookups, form loader, createFrom, search).
@@ -228,11 +228,12 @@ public static class RecordRowAccess
                     if (field.Type is not ("lookup" or "number")) errors.Add(new($"{at}/where/{name}", "wrong-type", "Def_Err_Type", $"{EntityJson.Str(value)} fits a lookup or number field that holds an id."));
                     continue;
                 }
+                if (IsEmptyTest(value) is not null) continue;
                 foreach (var v in Values(value))
                     if (v is JsonObject or JsonArray || (EntityJson.Str(v) is not User && v is not null && RecordValues.Convert(field, EntityJson.Str(v) ?? v.ToJsonString(), null) is EntityJson.NotConvertible))
-                        errors.Add(new($"{at}/where/{name}", "wrong-type", "Def_Err_Type", "A value is a value of the field, \"$user\", \"$userId\", \"$userEmployee\", \"$userDepartment\", \"$userDisciplines\", null, { \"in\": [ ... ] } or { \"notIn\": [ ... ] }."));
+                        errors.Add(new($"{at}/where/{name}", "wrong-type", "Def_Err_Type", "A value is a value of the field, \"$user\", \"$userId\", \"$userEmployee\", \"$userDepartment\", \"$userDisciplines\", null, { \"in\": [ ... ] }, { \"notIn\": [ ... ] } or { \"null\": true | false }."));
                 if (value is JsonObject o && (o.Count != 1 || (o["in"] ?? o["notIn"]) is not JsonArray list || list.Count is 0 or > MaxInValues))
-                    errors.Add(new($"{at}/where/{name}", "wrong-type", "Def_Err_Type", $"An in list is {{ \"in\": [ 1 to {MaxInValues} values ] }} or {{ \"notIn\": [ 1 to {MaxInValues} values ] }}."));
+                    errors.Add(new($"{at}/where/{name}", "wrong-type", "Def_Err_Type", $"An in list is {{ \"in\": [ 1 to {MaxInValues} values ] }} or {{ \"notIn\": [ 1 to {MaxInValues} values ] }}; an empty test is {{ \"null\": true | false }}."));
             }
         }
     }
@@ -276,8 +277,8 @@ public static class RecordRowAccess
         var parts = name.Split('.');
         if (parts.Length is < 2 or > RecordPathHops.MaxParts || !parts.Skip(1).All(part => Slug.IsValid(part)) || RecordFields.Of(type, parts[0]) is not { Type: "lookup", Target: { } target } || !Slug.TryParseKey(SlugKinds.Model, target, out _, out _, out _))
             errors.Add(new(at, "unknown-field", "Def_Err_UnknownField", "A path is lookup.field (or lookup.lookup.field, up to three lookups): a lookup of this record to a model, then a field of that model."));
-        else if (value is JsonObject or JsonArray && !(value is JsonObject o && o.Count == 1 && (o["in"] ?? o["notIn"]) is JsonArray))
-            errors.Add(new(at, "wrong-type", "Def_Err_Type", "The value of a path is a value of the target's field, a $user value, null, { \"in\": [ ... ] } or { \"notIn\": [ ... ] }."));
+        else if (value is JsonObject or JsonArray && IsEmptyTest(value) is null && !(value is JsonObject o && o.Count == 1 && (o["in"] ?? o["notIn"]) is JsonArray))
+            errors.Add(new(at, "wrong-type", "Def_Err_Type", "The value of a path is a value of the target's field, a $user value, null, { \"in\": [ ... ] }, { \"notIn\": [ ... ] } or { \"null\": true | false }."));
         return true;
     }
 
@@ -410,6 +411,9 @@ public static class RecordRowAccess
     /// <summary>SCRUM-1324 (G-RA): whether a where value is <c>{ "notIn": [...] }</c>.</summary>
     private static bool IsNotIn(JsonNode? value) => value is JsonObject o && o["notIn"] is JsonArray;
 
+    /// <summary>SCRUM-1374: the value of <c>{ "null": true | false }</c>, the field is empty or not; null for any other where value.</summary>
+    private static bool? IsEmptyTest(JsonNode? value) => value is JsonObject { Count: 1 } o && o["null"] is JsonValue v && v.TryGetValue<bool>(out var empty) ? empty : null;
+
     /// <summary>
     /// The SQL condition of the rows the user may see, or null when the user may see every row (no rowAccess, or a rule without where). "1 = 0" when no rule is for the user's roles or a value does not
     /// fit its field (fail closed). <paramref name="param"/> adds a parameter and gives its name.
@@ -437,6 +441,7 @@ public static class RecordRowAccess
                 if (field is null) { all.Add("1 = 0"); continue; }
                 var column = RecordSql.Column(type, name);
                 if (value is null) { all.Add(column + " IS NULL"); continue; }
+                if (IsEmptyTest(value) is { } empty) { all.Add(column + (empty ? " IS NULL" : " IS NOT NULL")); continue; }   // SCRUM-1374
                 if (EntityJson.Str(value) is UserDepartment)   // SCRUM-1032: the department of the user's employee; no user or no employee = no row
                 {
                     all.Add(userName is null ? "1 = 0"
