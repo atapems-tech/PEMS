@@ -541,7 +541,7 @@ public class DocumentWorkflowService
         => (await _records.CreateAsync("correspondence.letter", new Dictionary<string, object?>()
         {
             ["letter-type"] = type, ["letter-number"] = number, ["letter-date"] = DateTime.Now, ["receiver"] = receiver, ["subject"] = subject, ["body"] = body, ["priority"] = priority,
-            ["project"] = project, ["discipline"] = discipline, ["related-document"] = document, ["registered-by"] = by, ["status"] = type == "Outgoing" ? "Draft" : "Sent",
+            ["project"] = project, ["discipline"] = discipline, ["related-document"] = document, ["registered-by"] = by, ["state"] = type == "Outgoing" ? "draft" : "sent",
         })) is { Id: { } id } ? id : throw new InvalidOperationException("The letter was not written.");
 
     private static string GenerateLetterNumber(string documentNo, string prefix)

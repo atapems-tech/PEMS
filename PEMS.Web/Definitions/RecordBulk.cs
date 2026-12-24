@@ -16,13 +16,15 @@ namespace PEMS.Web.Definitions;
 //       "pass": { "value": "value" },                  value of the inner action to the posted value it takes (the id is always passed as id)
 //       "label": { "recordType": "example.item", "field": "item-key" },   what a failed row is called in the answer (default: its id)
 //       "result": { "fa": "...", "en": "{done} done, {failed} failed: {failedLabels}" }, "unknown": { "fa": "...", "en": "..." } } }
+//       SCRUM-1080: "results": { "assign": { fa, en } } is the answer of one choice (else result), "none" the refusal when no row was changed, and {reasons} in a text is "label: reason" of the first
+//       five rows that were refused.
 // Each row is one run of the chosen action through the action executor: its own permission, gate, checks and transaction, so one failing row does not stop the others.
 // The answer returns done, failed and failedLabels (comma separated); an unknown choice answers "unknown"; no id, or more than max, is refused.
 
 public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, ActionInvocation, CancellationToken, Task<bool>>? run = null) : IActionHandler
 {
     public const string HandlerKey = "record.bulk";
-    public const int DefaultMax = 200, MaxMax = 500, MaxActions = 12;
+    public const int DefaultMax = 200, MaxMax = 500, MaxActions = 16, MaxReasons = 5;
     public string Key => HandlerKey;
     public IReadOnlyCollection<string>? AllowedRoles => null;
     private static readonly CatalogInputs Properties = CatalogInputs.Of("action:record.bulk");
@@ -43,7 +45,12 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
             errors.Add(new("/pass", "wrong-type", "Def_Err_Type", "pass is an object: a value of the inner action to the posted value it takes (the id is always passed)."));
         if (parameters["label"] is { } label && (label is not JsonObject l || l.Count != 2 || !RecordSql.IsTypeKey(EntityJson.Str(l["recordType"])) || !RecordSql.IsName(EntityJson.Str(l["field"]))))
             errors.Add(new("/label", "wrong-type", "Def_Err_Type", "label is { recordType, field }: what a failed row is called in the answer."));
-        foreach (var name in new[] { "result", "unknown" }) if (parameters[name] is { } text) DataSourceDefinitionKind.CheckLabel(text, "/" + name, errors);
+        if (parameters["results"] is { } results)   // SCRUM-1080
+        {
+            if (results is not JsonObject perChoice || perChoice.Any(r => (parameters["actions"] as JsonObject)?.ContainsKey(r.Key) != true)) errors.Add(new("/results", "wrong-type", "Def_Err_Type", "results is an object: a choice of actions to its answer in fa and en."));
+            else foreach (var (choice, text) in perChoice) if (text is not null) DataSourceDefinitionKind.CheckLabel(text, "/results/" + choice, errors);
+        }
+        foreach (var name in new[] { "result", "unknown", "none" }) if (parameters[name] is { } text) DataSourceDefinitionKind.CheckLabel(text, "/" + name, errors);
         return errors;
     }
 
@@ -60,12 +67,13 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
     }
 
     /// <summary>The answer text: the definition's <c>result</c> (else the engine's) with {done}, {failed} and {failedLabels} filled in, in both languages.</summary>
-    public static TranslatableText Result(JsonObject? parameters, int done, IReadOnlyList<string> failedLabels)
+    public static TranslatableText Result(JsonObject? parameters, int done, IReadOnlyList<string> failedLabels, string? choice = null, IReadOnlyList<TranslatableText?>? reasons = null)
     {
-        var text = parameters?["result"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? Msg("{done} done, {failed} failed: {failedLabels}", "{done} انجام شد، {failed} ناموفق: {failedLabels}");
+        string Reasons(string culture) => string.Join(" | ", failedLabels.Zip(reasons ?? [], (label, reason) => reason?.Resolve(CultureInfo.GetCultureInfo(culture)) is { Length: > 0 } why ? $"{label}: {why}" : label).Take(MaxReasons)) + (failedLabels.Count > MaxReasons ? " ..." : "");
+        var text = ((choice is null ? null : (parameters?["results"] as JsonObject)?[choice]) ?? parameters?["result"])?.Deserialize<TranslatableText>(PemsJson.Options) ?? Msg("{done} done, {failed} failed: {failedLabels}", "{done} انجام شد، {failed} ناموفق: {failedLabels}");
         string Fill(string t) => t.Replace("{done}", done.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal).Replace("{failed}", failedLabels.Count.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)
             .Replace("{failedLabels}", string.Join(", ", failedLabels), StringComparison.Ordinal);
-        return TranslatableText.From(text.Texts.Select(t => KeyValuePair.Create(t.Key, (string?)Fill(t.Value))));
+        return TranslatableText.From(text.Texts.Select(t => KeyValuePair.Create(t.Key, (string?)Fill(t.Value).Replace("{reasons}", Reasons(t.Key), StringComparison.Ordinal))));
     }
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
@@ -83,29 +91,36 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
         var passed = new Dictionary<string, string?>(StringComparer.Ordinal);
         foreach (var (target, source) in p["pass"] as JsonObject ?? []) passed[target] = invocation.Values.GetValueOrDefault(EntityJson.Str(source) ?? "");
         var failed = new List<int>();
+        var reasons = new List<TranslatableText?>();
         var done = 0;
         foreach (var id in ids)
         {
             var inner = invocation with { Parameters = null, Values = new Dictionary<string, string?>(passed, StringComparer.Ordinal) { ["id"] = id.ToString(CultureInfo.InvariantCulture) } };
-            if (await RunOneAsync(actionKey, inner, ct)) done++; else failed.Add(id);
+            var (ok, reason) = await RunOneAsync(actionKey, inner, ct);
+            if (ok) { done++; continue; }
+            failed.Add(id);
+            reasons.Add(reason);
         }
+        if (done == 0 && p["none"]?.Deserialize<TranslatableText>(PemsJson.Options) is { } none)   // SCRUM-1080
+            return ActionOutcome.Refused(none);
         var labels = await LabelsAsync(p["label"] as JsonObject, failed, invocation, ct);
-        return ActionOutcome.Done(Result(p, done, labels), null, new Dictionary<string, string?>(StringComparer.Ordinal)
+        return ActionOutcome.Done(Result(p, done, labels, choice, reasons), null, new Dictionary<string, string?>(StringComparer.Ordinal)
         {
             ["done"] = done.ToString(CultureInfo.InvariantCulture), ["failed"] = failed.Count.ToString(CultureInfo.InvariantCulture), ["failedLabels"] = string.Join(",", labels),
         });
     }
 
     /// <summary>One row: the chosen action through the executor, in a scope of its own (its own gate, checks and transaction). A row that throws counts as failed.</summary>
-    private async Task<bool> RunOneAsync(string actionKey, ActionInvocation inner, CancellationToken ct)
+    private async Task<(bool Ok, TranslatableText? Reason)> RunOneAsync(string actionKey, ActionInvocation inner, CancellationToken ct)
     {
-        if (run is not null) return await run(actionKey, inner, ct);
+        if (run is not null) return (await run(actionKey, inner, ct), null);
         try
         {
             using var scope = scopes.CreateScope();
-            return (await scope.ServiceProvider.GetRequiredService<ActionExecutor>().RunAsync(actionKey, inner, "core", ct)).Status == ActionStatus.Ok;
+            var answer = await scope.ServiceProvider.GetRequiredService<ActionExecutor>().RunAsync(actionKey, inner, "core", ct);
+            return (answer.Status == ActionStatus.Ok, answer.Outcome?.FormError ?? answer.Outcome?.FieldErrors?.Values.FirstOrDefault());
         }
-        catch (Exception e) when (e is not OperationCanceledException) { return false; }
+        catch (Exception e) when (e is not OperationCanceledException) { return (false, null); }
     }
 
     /// <summary>What the failed rows are called: the label field of each (read under the reader's rights and row access), else its id.</summary>

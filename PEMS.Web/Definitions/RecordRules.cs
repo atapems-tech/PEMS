@@ -31,6 +31,14 @@ public sealed record RecordRuleCount(string Name, string RecordType, string? Par
 
     /// <summary>SCRUM-1080: a field of this record that holds an employee id: the count is 1 when that employee is below the user who saves in the organization chart (directly or not), else 0.</summary>
     public string? Subordinate { get; init; }
+
+    /// <summary>SCRUM-1080: <c>measure: "min" | "max"</c> with <c>of</c>, a field of the counted rows: that value instead of the number of rows; null when there is no row.</summary>
+    public string? Measure { get; init; }
+    public string? Of { get; init; }
+
+    /// <summary>SCRUM-1080: <c>holder: { user, permission }</c>: 1 when the active user this record's field holds has a role with the permission, else 0.</summary>
+    public string? HolderField { get; init; }
+    public string? HolderRight { get; init; }
 }
 
 /// <summary>One save rule: refuse with <see cref="Message"/> when <see cref="When"/> holds.</summary>
@@ -60,7 +68,8 @@ public static class RecordRules
         => node is JsonArray rules
             ? rules.OfType<JsonObject>().Where(r => EntityJson.Str(r["when"]) is not null).Select(r => new RecordRule(EntityJson.Str(r["when"])!, r["message"]?.DeepClone(), EntityJson.Str(r["field"]), EntityJson.Str(r["settings"]),
                 (r["counts"] as JsonObject ?? []).Where(c => c.Value is JsonObject).Select(c => new RecordRuleCount(c.Key, EntityJson.Str(c.Value!["recordType"]) ?? "", EntityJson.Str(c.Value!["parent"]),
-                    c.Value!["match"] is JsonObject m ? (JsonObject)m.DeepClone() : null, c.Value!["where"] is JsonObject w ? (JsonObject)w.DeepClone() : null) { Entity = EntityJson.Str(c.Value!["entity"]), Subordinate = EntityJson.Str(c.Value!["subordinate"]) }).ToList())
+                    c.Value!["match"] is JsonObject m ? (JsonObject)m.DeepClone() : null, c.Value!["where"] is JsonObject w ? (JsonObject)w.DeepClone() : null) { Entity = EntityJson.Str(c.Value!["entity"]), Subordinate = EntityJson.Str(c.Value!["subordinate"]),
+                      Measure = EntityJson.Str(c.Value!["measure"]), Of = EntityJson.Str(c.Value!["of"]), HolderField = EntityJson.Str((c.Value!["holder"] as JsonObject)?["user"]), HolderRight = EntityJson.Str((c.Value!["holder"] as JsonObject)?["permission"]) }).ToList())
                 { Lookups = (r["lookups"] as JsonObject ?? []).Where(l => EntityJson.Str(l.Value) is not null).ToDictionary(l => l.Key, l => EntityJson.Str(l.Value)!, StringComparer.Ordinal),
                   On = EntityJson.Str(r["on"]) is "create" or "update" or "delete" ? EntityJson.Str(r["on"]) : null,
                   Missing = r["missing"] is JsonValue mv && mv.TryGetValue<bool>(out var missing) && missing }).ToList()
@@ -113,6 +122,17 @@ public static class RecordRules
                     if (c.Count != 1) errors.Add(new(cat, "wrong-type", "Def_Err_Type", "A count of subordinates has only subordinate, a field of this record that holds an employee."));
                     if (RecordFields.Of(type, EntityJson.Str(below)) is null) errors.Add(new($"{cat}/subordinate", "unknown-field", "Def_Err_UnknownField", "subordinate names a field of this record that holds an employee."));
                     continue;
+                }
+                if (c["holder"] is { } holder)   // SCRUM-1080
+                {
+                    if (c.Count != 1 || holder is not JsonObject { Count: 2 } held || RecordFields.Of(type, EntityJson.Str(held["user"])) is null || EntityJson.Str(held["permission"])?.Split('.') is not [{ Length: > 0 }, { Length: > 0 }])
+                        errors.Add(new($"{cat}/holder", "wrong-type", "Def_Err_Type", "holder is { user: a field of this record that holds a user id, permission }, alone in its count."));
+                    continue;
+                }
+                if (c["measure"] is not null || c["of"] is not null)   // SCRUM-1080
+                {
+                    if (EntityJson.Str(c["measure"]) is not ("min" or "max") || !RecordSql.IsName(EntityJson.Str(c["of"])) || c["entity"] is not null)
+                        errors.Add(new($"{cat}/measure", "wrong-type", "Def_Err_Type", "measure is min or max, with of (a field of the counted record type)."));
                 }
                 if (c["entity"] is not null)   // SCRUM-1250 (wave 2d): a mapped entity's table instead of a record type; the names are its property names
                 {
@@ -221,6 +241,7 @@ public static class RecordRules
             foreach (var c in rule.Counts)
             {
                 if (c.Subordinate is not null) { named[c.Name] = await SubordinateAsync(services, db, RecordLookups.Id(row.GetValueOrDefault(c.Subordinate)), userName, ct) ? 1d : 0d; continue; }
+                if (c.HolderField is not null) { named[c.Name] = await HoldsAsync(db, RecordLookups.Id(row.GetValueOrDefault(c.HolderField)), c.HolderRight, ct) ? 1d : 0d; continue; }   // SCRUM-1080
                 if (c.Entity is not null) { named[c.Name] = await EntityCountAsync(db, c, row, lookups.GetValueOrDefault(rule), ct); continue; }
                 if (await registry.GetAsync(c.RecordType, ct) is not { } counted) { named[c.Name] = 0d; continue; }
                 if (c.Parent is not null && id is null) { named[c.Name] = 0d; continue; }   // a new record has no child rows yet
@@ -235,12 +256,23 @@ public static class RecordRules
                 }
                 if (c.Parent is not null) filter.Add(RecordSql.Column(counted, c.Parent) + " = " + filter.Param(id));
                 if (id is not null && counted.Key == type.Key) filter.Add(RecordSql.Sys(counted, "id") + " <> " + filter.Param(id));   // the record itself is not counted
+                if (c.Measure is not null)   // SCRUM-1080
+                {
+                    var measured = counted.Field(c.Of) is null ? null : await RecordDb.ScalarAsync(db, $"SELECT {(c.Measure == "max" ? "MAX" : "MIN")}({RecordSql.Column(counted, c.Of!)}) FROM {RecordSql.Quoted(counted.Key)}{filter.Sql};", parameters, ct);
+                    named[c.Name] = measured is null or DBNull ? null : RecordValues.Shown(measured);
+                    continue;
+                }
                 named[c.Name] = Convert.ToDouble(await RecordDb.ScalarAsync(db, $"SELECT COUNT(*) FROM {RecordSql.Quoted(counted.Key)}{filter.Sql};", parameters, ct), CultureInfo.InvariantCulture);
             }
             counts[rule] = named;
         }
         return Broken(rules, row, settings, counts, DateTime.Now, lookups, id is null ? null : stored ?? new Dictionary<string, object?>());
     }
+
+    /// <summary>SCRUM-1080: whether the active user <paramref name="user"/> has a role that holds <paramref name="permission"/>.</summary>
+    private static async Task<bool> HoldsAsync(PEMSDbContext db, int? user, string? permission, CancellationToken ct)
+        => user is { } id && await db.Users.AnyAsync(u => u.Id == id && u.IsActive && db.UserRoles.Any(ur => ur.UserId == u.Id && db.RolePermissionGrants.Any(g => g.IsActive && g.RoleId == ur.RoleId
+            && db.Permissions.Any(p => p.PermissionId == g.PermissionId && p.IsActive && p.Name == permission))), ct);
 
     /// <summary>SCRUM-1080: whether <paramref name="employee"/> is below the employee of <paramref name="userName"/> in the organization chart; a user without an employee has nobody below.</summary>
     private static async Task<bool> SubordinateAsync(IServiceProvider services, PEMSDbContext db, int? employee, string? userName, CancellationToken ct)

@@ -21,13 +21,16 @@ namespace PEMS.Web.Definitions;
 /// </summary>
 public static class SlugWorkflowShape
 {
-    public static readonly IReadOnlyList<string> EffectKinds = ["set-field", "create-record", "notify", "call", "update-records", "clone-record", "resolve-notifications", .. RecordAllocations.Kinds, RecordPosting.Kind];   // SCRUM-1304 B8: update-records; B9: clone-record
+    public static readonly IReadOnlyList<string> EffectKinds = ["set-field", "create-record", "notify", "call", "update-records", "clone-record", "resolve-notifications", .. RecordAllocations.Kinds, RecordPosting.Kind, RecordPersonalRules.Kind];   // SCRUM-1304 B8: update-records; B9: clone-record
 
     /// <summary>The roots a transition condition may read: the record (its fields by slug, <c>record["due-date"]</c>) and the user.</summary>
     public static readonly string[] ConditionRoots = ["record", "user"];
 
     /// <summary>SCRUM-1250 (wave 2d): the roots the <c>values</c> and <c>set</c> of an effect may read: the record, the user and <c>posted</c>, the values the step's request posted (text; none = empty).</summary>
     public static readonly string[] ValueRoots = ["record", "user", "posted", "step", "row"];   // SCRUM-1250 (ERP round 1): step (the step, ModelFlows.StepRoot), row (update-records: the matched row)
+
+    /// <summary>SCRUM-1080: the roots the condition (<c>when</c>) of an effect other than notify may read.</summary>
+    public static readonly string[] WhenRoots = ["record", "user", "posted", "step"];
 
     // SCRUM-1287: legacy is the map of a flow converted from an old workflow (its content is the cut-over's keyed check)
     private static readonly CatalogInputs Root = CatalogInputs.Of("flow");   // SCRUM-1250 (wave 2, P17): rows   // SCRUM-1304 B12: timers
@@ -66,6 +69,7 @@ public static class SlugWorkflowShape
         if (!Slug.IsValid(KindChecks.Str(root["model"]))) errors.Add(new("/model", "required", "Def_Err_Required", "model is the slug of the one model this workflow belongs to."));
         if (root["legacy"] is { } legacy && legacy is not JsonObject) errors.Add(new("/legacy", "wrong-type", "Def_Err_Type", "legacy is an object: the map of the old workflow this flow replaces."));
 
+        if (root["start"] is { } start && KindChecks.Str(start) != "given") errors.Add(new("/start", "wrong-type", "Def_Err_Type", "start is \"given\": a create that names a status of the flow starts there."));   // SCRUM-1080
         var statuses = new HashSet<string>(StringComparer.Ordinal);
         var responsible = new HashSet<string>(StringComparer.Ordinal);                         // SCRUM-1304: the responsible statuses
         var skips = new List<(string Status, string Skip, string At)>();                       // and the skip transition each names
@@ -478,6 +482,11 @@ public static class SlugWorkflowShape
             var e = $"{at}/{i}";
             if (effects[i] is not JsonObject effect) { errors.Add(new(e, "wrong-type", "Def_Err_Type", "An effect is an object.")); continue; }
             KindChecks.UnknownProperties(effect, e, Effect, errors);
+            if (effect["when"] is { } only && KindChecks.Str(effect["kind"]) != "notify")   // SCRUM-1080
+            {
+                if (KindChecks.Str(only) is not { Length: > 0 and <= 2000 } condition) errors.Add(new(e + "/when", "wrong-type", "Def_Err_Type", "when is an expression over record, user, posted and step."));
+                else if (!ExpressionCompiler.TryCompile(condition, out _, out var problem, WhenRoots)) errors.Add(new(e + "/when", problem!.Code, "Def_Err_Expression", problem.Message));
+            }
             switch (KindChecks.Str(effect["kind"]))
             {
                 case "set-field":
@@ -489,6 +498,18 @@ public static class SlugWorkflowShape
                     if (effect["values"] is { } values) Values(values, e + "/values", errors);
                     if (effect["key"] is { } key && !(key is JsonArray { Count: > 0 and <= 5 } keys && keys.All(k => Slug.IsValid(KindChecks.Str(k)) && effect["values"] is JsonObject given && given.ContainsKey(KindChecks.Str(k)!))))
                         errors.Add(new(e + "/key", "wrong-type", "Def_Err_Type", "key is a list of 1 to 5 fields this effect gives a value to."));   // SCRUM-1069
+                    if (effect["onExisting"] is { } existing && (KindChecks.Str(existing) != "keep" || effect["key"] is null)) errors.Add(new(e + "/onExisting", "wrong-type", "Def_Err_Type", "onExisting is \"keep\", with a key: a row of the same key stays as it is."));   // SCRUM-1080
+                    if (effect["after"] is { } after)   // SCRUM-1080
+                    {
+                        var found = new List<DefinitionFieldError>();
+                        RecordEffects.Check(new JsonObject { ["after"] = after.DeepClone() }, found);
+                        errors.AddRange(found.Select(x => x with { Pointer = e + x.Pointer }));
+                    }
+                    if (effect["each"] is { } each)   // SCRUM-1080
+                    {
+                        if (each is not JsonObject source || source.Any(p => p.Key is not ("model" or "match" or "where"))) errors.Add(new(e + "/each", "wrong-type", "Def_Err_Type", "each is { model, match, where }: one new record for each matched row."));
+                        else UpdateRecords(new JsonObject { ["model"] = source["model"]?.DeepClone(), ["match"] = source["match"]?.DeepClone(), ["where"] = source["where"]?.DeepClone(), ["transition"] = "each" }, e + "/each", errors);
+                    }
                     if (effect["lookups"] is { } lookups && !(lookups is JsonArray lookupList && lookupList.Count is > 0 and <= 5 && lookupList.All(l => l is JsonObject lo && Slug.IsValid(KindChecks.Str(lo["field"])) && RecordLookups.IsName(KindChecks.Str(lo["name"])) && KindChecks.Str(lo["label"]) is { Length: > 0 })))
                         errors.Add(new(e + "/lookups", "wrong-type", "Def_Err_Type", "lookups is a list of 1 to 5 { name, field, label }: a name this record's values may read as record.name, the label of the row its lookup field points to."));   // SCRUM-1250 (wave 2d)
                     break;
@@ -509,6 +530,9 @@ public static class SlugWorkflowShape
                     break;
                 case RecordPosting.Kind:   // SCRUM-1250 (ERP round 1): a quantity posting, { kind: "post", post: { refuse, each, legs } }
                     RecordPosting.Check(effect[RecordPosting.Kind], e + "/" + RecordPosting.Kind, errors, action: false);
+                    break;
+                case RecordPersonalRules.Kind:   // SCRUM-1080
+                    RecordPersonalRules.Check(effect, e, errors, (then, thenAt) => Effects(then, thenAt, errors));
                     break;
                 case "call":
                     if (KindChecks.Str(effect["function"]) is not { } fn || !FunctionName.IsMatch(fn)) errors.Add(new(e + "/function", "required", "Def_Err_Required", "A call effect names the function (lowercase slugs joined by dots, for example shop.close-order)."));

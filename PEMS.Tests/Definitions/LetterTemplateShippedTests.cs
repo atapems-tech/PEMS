@@ -13,7 +13,7 @@ public sealed class LetterTemplateShippedTests
     private static bool Refused(string subject, string? body, string? type = null, string priority = "Normal", string confidentiality = "Internal")
     {
         var values = new Dictionary<string, object?> { ["name"] = "t", ["subject"] = subject, ["body"] = body, ["letter-type"] = type, ["priority"] = priority, ["confidentiality"] = confidentiality };
-        return Rules().Any(r => ExpressionCompiler.Compile((string)r!["when"]!, ["values"]).Evaluate(new Dictionary<string, object?> { ["values"] = values }) is true);
+        return Rules().Any(r => ExpressionCompiler.Compile((string)r!["when"]!, ["values"]).EvaluateCondition(new ExpressionContext(new Dictionary<string, object?> { ["values"] = values }, new DateTime(2026, 12, 24))));
     }
 
     [Fact]
@@ -47,7 +47,7 @@ public sealed class LetterTemplateShippedTests
     {
         var computed = ShippedDefinitions.Payload("data-source", "letter-template-preview")["parameters"]!["computed"]!.AsArray();
         string? Shown(string name, Dictionary<string, object?> row) => ExpressionCompiler.Compile((string)computed.Single(c => (string?)c!["name"] == name)!["expression"]!, ["row", "user"])
-            .Evaluate(new Dictionary<string, object?> { ["row"] = row }) as string;
+            .Evaluate(new ExpressionContext(new Dictionary<string, object?> { ["row"] = row }, new DateTime(2026, 12, 24))) as string;
         var row = new Dictionary<string, object?> { ["subject"] = "Re {{ParentSubject}} - {{Bogus}} - {{LetterType}}", ["body"] = "<p>{{UserName}} / {{Counterparty}} / {{ParentNumber}}</p>", ["letter-type"] = null };
         Assert.Equal("Re Sample subject - {{Bogus}} - Outgoing", Shown("subjectText", row));
         Assert.Equal("<p>Sample User / Sample Company / LTR-0001</p>", Shown("bodyText", row));

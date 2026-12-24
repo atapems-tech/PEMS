@@ -68,7 +68,25 @@
           "receipt-channel": "ReceiptChannel",
           "party": "CorrespondentPartyId",
           "contract": "ContractId",
-          "is-referral": "IsReferral"
+          "is-referral": "IsReferral",
+          "state": {
+            "column": "Status",
+            "values": {
+              "draft": "Draft",
+              "pending-approval": "PendingApproval",
+              "returned": "ReturnedForRevision",
+              "approved": "Approved",
+              "rejected": "Rejected",
+              "issued": "Issued",
+              "sent": "Sent",
+              "acknowledged": "Acknowledged",
+              "registered": "Registered",
+              "under-review": "UnderReview",
+              "referred": "Referred",
+              "closed": "Closed",
+              "archived": "Archived"
+            }
+          }
         },
         "system": {
           "is-active": "IsActive",
@@ -135,6 +153,14 @@
           "en": "Status"
         },
         "maxLength": 50
+      },
+      {
+        "slug": "state",
+        "type": "status",
+        "title": {
+          "fa": "مرحله",
+          "en": "Stage"
+        }
       },
       {
         "slug": "confidentiality",
@@ -539,7 +565,8 @@
           "message": {
             "fa": "برای نامه‌ی نیازمند پاسخ، مهلت پاسخ الزامی است.",
             "en": "A letter that needs a response needs a response due date."
-          }
+          },
+          "on": "create"
         },
         {
           "when": "values['response-required'] == true and not isEmpty(values['response-due-date']) and diffDays(values['letter-date'], values['response-due-date']) >= 1",
@@ -547,7 +574,8 @@
           "message": {
             "fa": "مهلت پاسخ نمی‌تواند قبل از تاریخ نامه باشد.",
             "en": "The response due date cannot be before the letter date."
-          }
+          },
+          "on": "create"
         }
       ],
       "unique": [
@@ -564,7 +592,10 @@
     },
     "access": {
       "everyone": [
-        "create"
+        "create",
+        "edit",
+        "steps",
+        "delete"
       ],
       "derivedOff": [
         "create",
@@ -676,6 +707,123 @@
             "fa": "تاریخچه‌ی کامل را فقط نویسنده و تأییدکنندگان مکاتبات می‌بینند.",
             "en": "Only the author and the correspondence approvers see the full history."
           }
+        },
+        "submit": {
+          "where": {
+            "registered-by": "$userId"
+          },
+          "message": {
+            "fa": "فقط نویسنده‌ی اصلی این نامه مجاز به ارسال آن برای بازبینی است.",
+            "en": "Only the author of this letter may submit it for review."
+          }
+        },
+        "resubmit": {
+          "where": {
+            "registered-by": "$userId"
+          },
+          "message": {
+            "fa": "فقط نویسنده‌ی اصلی این نامه مجاز به ارسال مجدد آن است.",
+            "en": "Only the author of this letter may resubmit it."
+          }
+        },
+        "send": {
+          "where": {
+            "registered-by": "$userId"
+          },
+          "message": {
+            "fa": "فقط نویسنده‌ی اصلی این نامه مجاز به ارسال آن است.",
+            "en": "Only the author of this letter may send it."
+          }
+        },
+        "edit-text": {
+          "where": {
+            "registered-by": "$userId"
+          },
+          "message": {
+            "fa": "فقط نویسنده‌ی اصلی این نامه مجاز به ویرایش محتوای آن است.",
+            "en": "Only the author of this letter may edit its content."
+          }
+        },
+        "author": {
+          "where": {
+            "registered-by": "$userId"
+          }
+        },
+        "manage": {
+          "permission": "Correspondence.Approve",
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
+        },
+        "approver": {
+          "where": {
+            "exists": {
+              "entity": "LetterApprovalStep",
+              "match": {
+                "LetterId": "id"
+              },
+              "userId": "ApproverUserId",
+              "where": {
+                "Status": "Pending"
+              }
+            }
+          }
+        },
+        "decide": {
+          "anyOf": [
+            "manage",
+            "approver"
+          ],
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
+        },
+        "archive": {
+          "anyOf": [
+            "manage",
+            "author"
+          ],
+          "message": {
+            "fa": "فقط نویسنده یا کاربر دارای اختیار مدیریت می‌تواند نامه را آرشیو کند.",
+            "en": "Only the author or a manager of correspondence may archive the letter."
+          }
+        },
+        "respond": {
+          "anyOf": [
+            "manage",
+            "author"
+          ],
+          "message": {
+            "fa": "فقط ثبت‌کننده‌ی نامه یا کاربر دارای اختیار مدیریت می‌تواند پاسخ‌خواهی را تغییر دهد.",
+            "en": "Only who registered the letter or a manager of correspondence may change the response requirement."
+          }
+        },
+        "discard": {
+          "anyOf": [
+            "author",
+            "system"
+          ],
+          "message": {
+            "fa": "فقط نویسنده‌ی نامه می‌تواند پیش‌نویس را دور بیندازد.",
+            "en": "Only the author of the letter may discard the draft."
+          }
+        },
+        "withdraw": {
+          "anyOf": [
+            "author",
+            "system"
+          ],
+          "message": {
+            "fa": "فقط نویسنده‌ی اصلی یا مدیر سیستم می‌تواند این نامه را آرشیو کند.",
+            "en": "Only the author or a system administrator may archive this letter."
+          }
+        },
+        "system": {
+          "roles": [
+            "SystemAdmin"
+          ]
         }
       }
     },
@@ -738,9 +886,9 @@
             },
             "defaults": {
               "letter-type": "Incoming",
-              "status": "Registered",
               "registered-by": "$userId",
-              "response-required": false
+              "response-required": false,
+              "state": "registered"
             }
           },
           "success": {
@@ -851,7 +999,10 @@
                 "as": "told",
                 "handler": "notification.read",
                 "parameters": {
-                  "relatedType": "Letter"
+                  "relatedType": [
+                    "Letter",
+                    "model:correspondence.letter"
+                  ]
                 },
                 "values": {
                   "id": "field:id"
@@ -1141,6 +1292,3004 @@
               }
             ]
           }
+        }
+      },
+      "letter-submit-review": {
+        "version": 1,
+        "title": {
+          "en": "Submit the draft for review",
+          "fa": "ارسال پیش‌نویس برای بازبینی"
+        },
+        "description": {
+          "en": "Submit the draft for review",
+          "fa": "ارسال پیش‌نویس برای بازبینی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "steps": [
+              {
+                "as": "move",
+                "handler": "workflow.transition",
+                "parameters": {
+                  "recordType": "correspondence.letter"
+                },
+                "values": {
+                  "id": "field:id",
+                  "transition": "literal:submit"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Submitted for review.",
+            "fa": "برای بازبینی ارسال شد."
+          },
+          "redirect": "/p/letter-details?id={id}"
+        }
+      },
+      "letter-approve": {
+        "version": 1,
+        "title": {
+          "en": "Approve the letter",
+          "fa": "تأیید نامه"
+        },
+        "description": {
+          "en": "Approve the letter",
+          "fa": "تأیید نامه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "steps": [
+              {
+                "as": "move",
+                "handler": "workflow.transition",
+                "parameters": {
+                  "recordType": "correspondence.letter"
+                },
+                "values": {
+                  "id": "field:id",
+                  "transition": "literal:approve-step,approve",
+                  "comment": "field:comment"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Letter approved.",
+            "fa": "نامه تأیید شد."
+          },
+          "redirect": "/p/letter-details?id={id}"
+        }
+      },
+      "letter-return-revision": {
+        "version": 1,
+        "title": {
+          "en": "Return the letter for revision",
+          "fa": "بازگرداندن نامه برای اصلاح"
+        },
+        "description": {
+          "en": "Return the letter for revision",
+          "fa": "بازگرداندن نامه برای اصلاح"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "steps": [
+              {
+                "as": "move",
+                "handler": "workflow.transition",
+                "parameters": {
+                  "recordType": "correspondence.letter"
+                },
+                "values": {
+                  "id": "field:letterId",
+                  "transition": "literal:return",
+                  "comment": "field:reason"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Letter returned for revision.",
+            "fa": "نامه برای اصلاح بازگردانده شد."
+          },
+          "redirect": "/p/letter-details?id={letterId}"
+        }
+      },
+      "letter-reject": {
+        "version": 1,
+        "title": {
+          "en": "Reject the letter",
+          "fa": "رد نامه"
+        },
+        "description": {
+          "en": "Reject the letter",
+          "fa": "رد نامه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "steps": [
+              {
+                "as": "move",
+                "handler": "workflow.transition",
+                "parameters": {
+                  "recordType": "correspondence.letter"
+                },
+                "values": {
+                  "id": "field:letterId",
+                  "transition": "literal:reject",
+                  "comment": "field:reason"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Letter rejected.",
+            "fa": "نامه رد شد."
+          },
+          "redirect": "/p/letter-details?id={letterId}"
+        }
+      },
+      "letter-issue": {
+        "version": 1,
+        "title": {
+          "en": "Issue the letter",
+          "fa": "صدور نامه"
+        },
+        "description": {
+          "en": "Issue the letter",
+          "fa": "صدور نامه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Correspondence.Approve",
+          "parameters": {
+            "steps": [
+              {
+                "as": "move",
+                "handler": "workflow.transition",
+                "parameters": {
+                  "recordType": "correspondence.letter"
+                },
+                "values": {
+                  "id": "field:id",
+                  "transition": "literal:issue"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Letter issued.",
+            "fa": "نامه صادر شد."
+          },
+          "redirect": "/p/letter-details?id={id}"
+        }
+      },
+      "letter-close": {
+        "version": 1,
+        "title": {
+          "en": "Close the letter",
+          "fa": "بستن نامه"
+        },
+        "description": {
+          "en": "Close the letter",
+          "fa": "بستن نامه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Correspondence.Approve",
+          "parameters": {
+            "steps": [
+              {
+                "as": "move",
+                "handler": "workflow.transition",
+                "parameters": {
+                  "recordType": "correspondence.letter"
+                },
+                "values": {
+                  "id": "field:id",
+                  "transition": "literal:close"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Letter closed.",
+            "fa": "نامه بسته شد."
+          },
+          "redirect": "/p/letter-details?id={id}"
+        }
+      },
+      "letter-send": {
+        "version": 1,
+        "title": {
+          "en": "Send the letter",
+          "fa": "ارسال نامه"
+        },
+        "description": {
+          "en": "Send the letter",
+          "fa": "ارسال نامه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "steps": [
+              {
+                "as": "move",
+                "handler": "workflow.transition",
+                "parameters": {
+                  "recordType": "correspondence.letter"
+                },
+                "values": {
+                  "id": "field:id",
+                  "transition": "literal:send"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Letter sent.",
+            "fa": "نامه ارسال شد."
+          },
+          "redirect": "/p/letter-details?id={id}"
+        }
+      },
+      "letter-archive": {
+        "version": 1,
+        "title": {
+          "en": "Archive the letter",
+          "fa": "بایگانی نامه"
+        },
+        "description": {
+          "en": "Archive the letter",
+          "fa": "بایگانی نامه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "steps": [
+              {
+                "as": "move",
+                "handler": "workflow.transition",
+                "parameters": {
+                  "recordType": "correspondence.letter"
+                },
+                "values": {
+                  "id": "field:id",
+                  "transition": "literal:archive"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Letter archived.",
+            "fa": "نامه بایگانی شد."
+          },
+          "redirect": "/p/letter-details?id={id}"
+        }
+      },
+      "letter-save-draft": {
+        "version": 1,
+        "title": {
+          "en": "Save the draft",
+          "fa": "ذخیره‌ی پیش‌نویس"
+        },
+        "description": {
+          "en": "Save the draft",
+          "fa": "ذخیره‌ی پیش‌نویس"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "steps": [
+              {
+                "as": "text",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "correspondence.letter",
+                  "gate": "edit-text",
+                  "map": {
+                    "subject": "subject",
+                    "body": "body"
+                  },
+                  "version": "rowVersion",
+                  "stale": {
+                    "fa": "این نامه هم‌زمان توسط کاربر دیگری تغییر کرده است. لطفاً صفحه را رفرش کنید و دوباره تلاش کنید.",
+                    "en": "This letter was changed by another user at the same time. Refresh the page and try again."
+                  },
+                  "deny": [
+                    {
+                      "when": "not (row.status in ['Draft', 'ReturnedForRevision'])",
+                      "message": {
+                        "fa": "محتوای رسمی این نامه در وضعیت فعلی غیرقابل‌ویرایش است.",
+                        "en": "The content of this letter cannot be edited in its current status."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "id": "field:letterId",
+                  "subject": "field:subject",
+                  "body": "field:body",
+                  "rowVersion": "field:rowVersion"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Draft saved.",
+            "fa": "پیش‌نویس ذخیره شد."
+          },
+          "redirect": "/p/letter-details?id={letterId}"
+        }
+      },
+      "letter-resubmit": {
+        "version": 1,
+        "title": {
+          "en": "Revise and resubmit the letter",
+          "fa": "اصلاح و ارسال مجدد نامه"
+        },
+        "description": {
+          "en": "Revise and resubmit the letter",
+          "fa": "اصلاح و ارسال مجدد نامه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "steps": [
+              {
+                "as": "text",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "correspondence.letter",
+                  "gate": "edit-text",
+                  "map": {
+                    "subject": "subject",
+                    "body": "body"
+                  },
+                  "version": "rowVersion",
+                  "stale": {
+                    "fa": "این نامه هم‌زمان توسط کاربر دیگری تغییر کرده است. لطفاً صفحه را رفرش کنید و دوباره تلاش کنید.",
+                    "en": "This letter was changed by another user at the same time. Refresh the page and try again."
+                  },
+                  "deny": [
+                    {
+                      "when": "row.status != 'ReturnedForRevision'",
+                      "message": {
+                        "fa": "«ارسال مجدد» فقط از وضعیت «برگشت برای اصلاح» ممکن است.",
+                        "en": "A letter can be resubmitted only after it was returned for revision."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "id": "field:letterId",
+                  "subject": "field:subject",
+                  "body": "field:body",
+                  "rowVersion": "field:rowVersion"
+                }
+              },
+              {
+                "as": "move",
+                "handler": "workflow.transition",
+                "parameters": {
+                  "recordType": "correspondence.letter"
+                },
+                "values": {
+                  "id": "field:letterId",
+                  "transition": "literal:resubmit"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Letter revised and resubmitted for review.",
+            "fa": "نامه اصلاح و دوباره برای بازبینی ارسال شد."
+          },
+          "redirect": "/p/letter-details?id={letterId}"
+        }
+      },
+      "letter-sign": {
+        "version": 1,
+        "title": {
+          "en": "Sign the letter",
+          "fa": "امضای نامه"
+        },
+        "description": {
+          "en": "Sign the letter",
+          "fa": "امضای نامه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "steps": [
+              {
+                "as": "sign",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "correspondence.letter",
+                  "map": {
+                    "signedByName": "signed-by"
+                  },
+                  "required": [
+                    "signed-by"
+                  ],
+                  "defaults": {
+                    "signed-date": "$now"
+                  }
+                },
+                "values": {
+                  "id": "field:letterId",
+                  "signedByName": "field:signedByName"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Letter signed.",
+            "fa": "نامه امضا شد."
+          },
+          "redirect": "/p/letter-details?id={letterId}"
+        }
+      },
+      "letter-response-due": {
+        "version": 1,
+        "title": {
+          "en": "Set the response requirement",
+          "fa": "ثبت نیاز به پاسخ"
+        },
+        "description": {
+          "en": "Set the response requirement",
+          "fa": "ثبت نیاز به پاسخ"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "steps": [
+              {
+                "as": "need",
+                "handler": "record.update",
+                "when": "values.responseRequired == 'true'",
+                "parameters": {
+                  "recordType": "correspondence.letter",
+                  "gate": "respond",
+                  "map": {
+                    "responseRequired": "response-required",
+                    "responseDueDate": "response-due-date"
+                  },
+                  "deny": [
+                    {
+                      "when": "row.status in ['Closed', 'Rejected']",
+                      "message": {
+                        "fa": "پاسخ‌خواهی نامه‌ی بسته یا ردشده قابل تغییر نیست.",
+                        "en": "The response requirement of a closed or rejected letter cannot be changed."
+                      }
+                    },
+                    {
+                      "when": "isEmpty(values.responseDueDate)",
+                      "message": {
+                        "fa": "برای نامه‌ی نیازمند پاسخ، مهلت پاسخ الزامی است.",
+                        "en": "A letter that needs a response needs a response due date."
+                      }
+                    },
+                    {
+                      "when": "left(values.responseDueDate, 10) < left(row['letter-date'], 10)",
+                      "message": {
+                        "fa": "مهلت پاسخ نمی‌تواند قبل از تاریخ نامه باشد.",
+                        "en": "The response due date cannot be before the letter date."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "id": "field:letterId",
+                  "responseRequired": "literal:true",
+                  "responseDueDate": "field:responseDueDate"
+                }
+              },
+              {
+                "as": "none",
+                "handler": "record.update",
+                "when": "values.responseRequired != 'true'",
+                "parameters": {
+                  "recordType": "correspondence.letter",
+                  "gate": "respond",
+                  "map": {
+                    "responseRequired": "response-required",
+                    "responseDueDate": "response-due-date"
+                  },
+                  "deny": [
+                    {
+                      "when": "row.status in ['Closed', 'Rejected']",
+                      "message": {
+                        "fa": "پاسخ‌خواهی نامه‌ی بسته یا ردشده قابل تغییر نیست.",
+                        "en": "The response requirement of a closed or rejected letter cannot be changed."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "id": "field:letterId",
+                  "responseRequired": "literal:false",
+                  "responseDueDate": "literal:"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Response requirement updated.",
+            "fa": "نیاز به پاسخ به‌روز شد."
+          },
+          "redirect": "/p/letter-details?id={letterId}"
+        }
+      },
+      "letter-discard": {
+        "version": 1,
+        "title": {
+          "en": "Discard the draft",
+          "fa": "حذف پیش‌نویس"
+        },
+        "description": {
+          "en": "Discard the draft",
+          "fa": "حذف پیش‌نویس"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "steps": [
+              {
+                "as": "gone",
+                "handler": "record.toggle",
+                "parameters": {
+                  "recordType": "correspondence.letter",
+                  "gate": "discard",
+                  "deny": [
+                    {
+                      "when": "row['is-active'] != true",
+                      "message": {
+                        "fa": "نامه یافت نشد.",
+                        "en": "The letter was not found."
+                      }
+                    },
+                    {
+                      "when": "row.status != 'Draft'",
+                      "message": {
+                        "fa": "فقط پیش‌نویس (Draft) قابل دور انداختن است.",
+                        "en": "Only a draft can be discarded."
+                      }
+                    }
+                  ],
+                  "note": {
+                    "action": "Discard",
+                    "text": "Draft discarded",
+                    "max": 1000
+                  }
+                },
+                "values": {
+                  "id": "field:letterId"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Draft discarded.",
+            "fa": "پیش‌نویس حذف شد."
+          },
+          "redirect": "/p/letters"
+        }
+      },
+      "letter-toggle-star": {
+        "version": 1,
+        "title": {
+          "en": "Star or unstar a letter",
+          "fa": "ستاره‌دار کردن نامه"
+        },
+        "description": {
+          "en": "Star or unstar a letter",
+          "fa": "ستاره‌دار کردن نامه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "steps": [
+              {
+                "as": "letter",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "correspondence.letter",
+                  "missing": {
+                    "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.",
+                    "en": "The letter was not found, or you may not see it."
+                  }
+                },
+                "values": {
+                  "id": "field:letterId"
+                }
+              },
+              {
+                "as": "star",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "correspondence.letter-star",
+                  "match": {
+                    "letter": "letterId"
+                  },
+                  "where": {
+                    "user": "$userId"
+                  },
+                  "optional": true
+                },
+                "values": {
+                  "letterId": "field:letterId"
+                }
+              },
+              {
+                "as": "off",
+                "handler": "record.delete",
+                "when": "steps.star.found == 'true'",
+                "parameters": {
+                  "recordType": "correspondence.letter-star"
+                },
+                "values": {
+                  "id": "step:star.id"
+                }
+              },
+              {
+                "as": "on",
+                "handler": "record.create",
+                "when": "steps.star.found != 'true'",
+                "parameters": {
+                  "recordType": "correspondence.letter-star",
+                  "map": {
+                    "letterId": "letter"
+                  },
+                  "defaults": {
+                    "user": "$userId"
+                  }
+                },
+                "values": {
+                  "id": "literal:",
+                  "letterId": "field:letterId"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Done.",
+            "fa": "انجام شد."
+          },
+          "redirect": "/p/letters",
+          "redirectBack": true
+        }
+      },
+      "letter-row-star": {
+        "version": 1,
+        "title": {
+          "en": "Star or unstar a letter of the list",
+          "fa": "ستاره‌دار کردن نامه‌ی فهرست"
+        },
+        "description": {
+          "en": "Star or unstar a letter of the list",
+          "fa": "ستاره‌دار کردن نامه‌ی فهرست"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "steps": [
+              {
+                "as": "letter",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "correspondence.letter",
+                  "missing": {
+                    "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.",
+                    "en": "The letter was not found, or you may not see it."
+                  }
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "as": "star",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "correspondence.letter-star",
+                  "match": {
+                    "letter": "letterId"
+                  },
+                  "where": {
+                    "user": "$userId"
+                  },
+                  "optional": true
+                },
+                "values": {
+                  "letterId": "field:id"
+                }
+              },
+              {
+                "as": "off",
+                "handler": "record.delete",
+                "when": "steps.star.found == 'true'",
+                "parameters": {
+                  "recordType": "correspondence.letter-star"
+                },
+                "values": {
+                  "id": "step:star.id"
+                }
+              },
+              {
+                "as": "on",
+                "handler": "record.create",
+                "when": "steps.star.found != 'true'",
+                "parameters": {
+                  "recordType": "correspondence.letter-star",
+                  "map": {
+                    "letterId": "letter"
+                  },
+                  "defaults": {
+                    "user": "$userId"
+                  }
+                },
+                "values": {
+                  "id": "literal:",
+                  "letterId": "field:id"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Done.",
+            "fa": "انجام شد."
+          },
+          "redirect": "/p/letters",
+          "redirectBack": true
+        }
+      },
+      "letter-add-recipient": {
+        "version": 1,
+        "title": {
+          "en": "Add a recipient",
+          "fa": "افزودن گیرنده"
+        },
+        "description": {
+          "en": "Add a recipient",
+          "fa": "افزودن گیرنده"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "steps": [
+              {
+                "as": "letter",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "correspondence.letter",
+                  "missing": {
+                    "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.",
+                    "en": "The letter was not found, or you may not see it."
+                  }
+                },
+                "values": {
+                  "id": "field:letterId"
+                }
+              },
+              {
+                "as": "who",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "correspondence.letter-recipient",
+                  "map": {
+                    "letterId": "letter",
+                    "recipientType": "type",
+                    "employeeId": "employee",
+                    "departmentId": "department",
+                    "externalName": "external-name"
+                  },
+                  "defaults": {
+                    "type": "To",
+                    "is-read": false
+                  }
+                },
+                "values": {
+                  "id": "literal:",
+                  "letterId": "field:letterId",
+                  "recipientType": "field:recipientType",
+                  "employeeId": "field:employeeId",
+                  "departmentId": "field:departmentId",
+                  "externalName": "field:externalName"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Recipient added.",
+            "fa": "گیرنده افزوده شد."
+          },
+          "redirect": "/p/letter-details?id={letterId}"
+        }
+      },
+      "letter-mark-recipient-read": {
+        "version": 1,
+        "title": {
+          "en": "Mark a recipient as read",
+          "fa": "علامت خوانده‌شدن گیرنده"
+        },
+        "description": {
+          "en": "Mark a recipient as read",
+          "fa": "علامت خوانده‌شدن گیرنده"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "steps": [
+              {
+                "as": "mine",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "correspondence.letter-recipient",
+                  "match": {
+                    "id": "recipientId"
+                  },
+                  "where": {
+                    "employee": "$userEmployee"
+                  },
+                  "optional": true
+                },
+                "values": {
+                  "recipientId": "field:letterRecipientId"
+                }
+              },
+              {
+                "as": "read",
+                "handler": "record.update",
+                "when": "steps.mine.found == 'true'",
+                "parameters": {
+                  "recordType": "correspondence.letter-recipient",
+                  "map": {
+                    "isRead": "is-read"
+                  },
+                  "defaults": {
+                    "read-date": "$now"
+                  }
+                },
+                "values": {
+                  "id": "step:mine.id",
+                  "isRead": "literal:true"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Done.",
+            "fa": "انجام شد."
+          },
+          "redirect": "/p/letter-details?id={letterId}"
+        }
+      },
+      "letter-mark-referral-read": {
+        "version": 1,
+        "title": {
+          "en": "Mark a referral as read",
+          "fa": "علامت خوانده‌شدن ارجاع"
+        },
+        "description": {
+          "en": "Mark a referral as read",
+          "fa": "علامت خوانده‌شدن ارجاع"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "steps": [
+              {
+                "as": "ref",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "correspondence.letter-referral",
+                  "missing": {
+                    "fa": "ارجاع یافت نشد.",
+                    "en": "The referral was not found."
+                  }
+                },
+                "values": {
+                  "id": "field:referralId"
+                }
+              },
+              {
+                "as": "read",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "correspondence.letter-referral",
+                  "map": {
+                    "isRead": "is-read"
+                  },
+                  "defaults": {
+                    "read-date": "$now"
+                  }
+                },
+                "values": {
+                  "id": "field:referralId",
+                  "isRead": "literal:true"
+                }
+              },
+              {
+                "as": "begun",
+                "handler": "record.update",
+                "when": "steps.ref.status == 'Pending'",
+                "parameters": {
+                  "recordType": "correspondence.letter-referral",
+                  "map": {
+                    "status": "status"
+                  }
+                },
+                "values": {
+                  "id": "field:referralId",
+                  "status": "literal:InProgress"
+                }
+              },
+              {
+                "as": "told",
+                "handler": "notification.read",
+                "parameters": {
+                  "relatedType": [
+                    "Letter",
+                    "model:correspondence.letter"
+                  ]
+                },
+                "values": {
+                  "id": "step:ref.letter"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Done.",
+            "fa": "انجام شد."
+          },
+          "redirect": "/p/letter-details?id={letterId}"
+        }
+      },
+      "letter-complete-referral": {
+        "version": 1,
+        "title": {
+          "en": "Complete a referral",
+          "fa": "تکمیل ارجاع"
+        },
+        "description": {
+          "en": "Complete a referral",
+          "fa": "تکمیل ارجاع"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "steps": [
+              {
+                "as": "ref",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "correspondence.letter-referral",
+                  "missing": {
+                    "fa": "ارجاع یافت نشد.",
+                    "en": "The referral was not found."
+                  }
+                },
+                "values": {
+                  "id": "field:referralId"
+                }
+              },
+              {
+                "as": "done",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "correspondence.letter-referral",
+                  "map": {
+                    "status": "status",
+                    "responseNote": "response-note"
+                  },
+                  "defaults": {
+                    "completed-date": "$now"
+                  }
+                },
+                "values": {
+                  "id": "field:referralId",
+                  "status": "literal:Completed",
+                  "responseNote": "field:responseNote"
+                }
+              },
+              {
+                "as": "open",
+                "handler": "record.read",
+                "when": "not isEmpty(steps.ref.employee)",
+                "parameters": {
+                  "recordType": "correspondence.letter-referral",
+                  "match": {
+                    "letter": "letterId",
+                    "employee": "employeeId"
+                  },
+                  "where": {
+                    "status": {
+                      "ne": "Completed"
+                    }
+                  },
+                  "allRows": true,
+                  "optional": true
+                },
+                "values": {
+                  "letterId": "step:ref.letter",
+                  "employeeId": "step:ref.employee"
+                }
+              },
+              {
+                "as": "told",
+                "handler": "notification.read",
+                "when": "not isEmpty(steps.ref.employee) and steps.open.found != 'true'",
+                "parameters": {
+                  "relatedType": [
+                    "Letter",
+                    "model:correspondence.letter"
+                  ],
+                  "resolve": true
+                },
+                "values": {
+                  "id": "step:ref.letter",
+                  "employee": "step:ref.employee"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Referral marked as completed.",
+            "fa": "ارجاع تکمیل شد."
+          },
+          "redirect": "/p/letter-details?id={letterId}"
+        }
+      },
+      "letter-refer": {
+        "version": 1,
+        "title": {
+          "en": "Refer the letter",
+          "fa": "ارجاع نامه"
+        },
+        "description": {
+          "en": "Refer the letter",
+          "fa": "ارجاع نامه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "steps": [
+              {
+                "as": "letter",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "correspondence.letter",
+                  "missing": {
+                    "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.",
+                    "en": "The letter was not found, or you may not see it."
+                  }
+                },
+                "values": {
+                  "id": "field:letterId"
+                }
+              },
+              {
+                "as": "ref",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "correspondence.letter-referral",
+                  "map": {
+                    "letterId": "letter",
+                    "referredToEmployeeId": "employee",
+                    "referredToDepartmentId": "department",
+                    "instructions": "instructions",
+                    "dueDate": "due-date"
+                  },
+                  "defaults": {
+                    "status": "Pending",
+                    "is-read": false,
+                    "referred-by": "$userFullName"
+                  },
+                  "after": [
+                    {
+                      "kind": "notify",
+                      "to": [
+                        {
+                          "employee": "employee"
+                        }
+                      ],
+                      "about": "letter",
+                      "title": {
+                        "fa": "نامه‌ای به شما ارجاع شد",
+                        "en": "نامه‌ای به شما ارجاع شد"
+                      },
+                      "text": {
+                        "fa": "{letter-number} - {subject}",
+                        "en": "{letter-number} - {subject}"
+                      },
+                      "link": "/Letter/Details/{id}"
+                    }
+                  ]
+                },
+                "values": {
+                  "id": "literal:",
+                  "letterId": "field:letterId",
+                  "referredToEmployeeId": "field:referredToEmployeeId",
+                  "referredToDepartmentId": "field:referredToDepartmentId",
+                  "instructions": "field:instructions",
+                  "dueDate": "field:dueDate"
+                }
+              },
+              {
+                "as": "letterReferred",
+                "handler": "record.update",
+                "when": "steps.letter['letter-type'] == 'Incoming' and steps.letter.status == 'Registered'",
+                "parameters": {
+                  "recordType": "correspondence.letter",
+                  "map": {
+                    "status": "status"
+                  }
+                },
+                "values": {
+                  "id": "field:letterId",
+                  "status": "literal:Referred"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Letter referred.",
+            "fa": "نامه ارجاع شد."
+          },
+          "redirect": "/p/letter-details?id={letterId}"
+        }
+      },
+      "letter-attach-tag": {
+        "version": 1,
+        "title": {
+          "en": "Attach a tag",
+          "fa": "افزودن برچسب"
+        },
+        "description": {
+          "en": "Attach a tag",
+          "fa": "افزودن برچسب"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "steps": [
+              {
+                "as": "letter",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "correspondence.letter",
+                  "missing": {
+                    "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.",
+                    "en": "The letter was not found, or you may not see it."
+                  }
+                },
+                "values": {
+                  "id": "field:letterId"
+                }
+              },
+              {
+                "as": "chosen",
+                "handler": "record.read",
+                "when": "not isEmpty(values.tagId)",
+                "parameters": {
+                  "recordType": "correspondence.tag",
+                  "match": {
+                    "id": "tagId"
+                  },
+                  "where": {
+                    "is-active": true
+                  },
+                  "optional": true
+                },
+                "values": {
+                  "tagId": "field:tagId"
+                }
+              },
+              {
+                "as": "named",
+                "handler": "record.read",
+                "when": "isEmpty(values.tagId) and not isEmpty(trim(values.newTagName))",
+                "parameters": {
+                  "recordType": "correspondence.tag",
+                  "match": {
+                    "name": "name"
+                  },
+                  "where": {
+                    "is-active": true
+                  },
+                  "allRows": true,
+                  "optional": true
+                },
+                "values": {
+                  "name": "field:newTagName"
+                }
+              },
+              {
+                "as": "known",
+                "handler": "record.read",
+                "when": "isEmpty(values.tagId) and not isEmpty(trim(values.newTagName)) and steps.named.found == 'true'",
+                "parameters": {
+                  "recordType": "correspondence.tag",
+                  "match": {
+                    "id": "tagId"
+                  },
+                  "optional": true
+                },
+                "values": {
+                  "tagId": "step:named.id"
+                }
+              },
+              {
+                "as": "made",
+                "handler": "record.create",
+                "when": "isEmpty(values.tagId) and not isEmpty(trim(values.newTagName)) and steps.named.found != 'true'",
+                "parameters": {
+                  "recordType": "correspondence.tag",
+                  "map": {
+                    "name": "name",
+                    "color": "color"
+                  },
+                  "defaults": {
+                    "color": "secondary",
+                    "creator": "$userId"
+                  }
+                },
+                "values": {
+                  "id": "literal:",
+                  "name": "field:newTagName",
+                  "color": "field:newTagColor"
+                }
+              },
+              {
+                "as": "a",
+                "handler": "record.save",
+                "when": "steps.chosen.found == 'true'",
+                "parameters": {
+                  "recordType": "correspondence.letter-tag",
+                  "key": [
+                    "letter",
+                    "tag"
+                  ],
+                  "onExisting": "keep",
+                  "map": {
+                    "letterId": "letter",
+                    "tagId": "tag"
+                  }
+                },
+                "values": {
+                  "letterId": "field:letterId",
+                  "tagId": "step:chosen.id"
+                }
+              },
+              {
+                "as": "b",
+                "handler": "record.save",
+                "when": "steps.known.found == 'true'",
+                "parameters": {
+                  "recordType": "correspondence.letter-tag",
+                  "key": [
+                    "letter",
+                    "tag"
+                  ],
+                  "onExisting": "keep",
+                  "map": {
+                    "letterId": "letter",
+                    "tagId": "tag"
+                  }
+                },
+                "values": {
+                  "letterId": "field:letterId",
+                  "tagId": "step:known.id"
+                }
+              },
+              {
+                "as": "c",
+                "handler": "record.save",
+                "when": "not isEmpty(steps.made.id)",
+                "parameters": {
+                  "recordType": "correspondence.letter-tag",
+                  "key": [
+                    "letter",
+                    "tag"
+                  ],
+                  "onExisting": "keep",
+                  "map": {
+                    "letterId": "letter",
+                    "tagId": "tag"
+                  }
+                },
+                "values": {
+                  "letterId": "field:letterId",
+                  "tagId": "step:made.id"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Tag attached.",
+            "fa": "برچسب افزوده شد."
+          },
+          "redirect": "/p/letter-details?id={letterId}"
+        }
+      },
+      "letter-detach-tag": {
+        "version": 1,
+        "title": {
+          "en": "Remove a tag",
+          "fa": "حذف برچسب"
+        },
+        "description": {
+          "en": "Remove a tag",
+          "fa": "حذف برچسب"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "steps": [
+              {
+                "as": "letter",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "correspondence.letter",
+                  "missing": {
+                    "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.",
+                    "en": "The letter was not found, or you may not see it."
+                  }
+                },
+                "values": {
+                  "id": "field:letterId"
+                }
+              },
+              {
+                "as": "link",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "correspondence.letter-tag",
+                  "match": {
+                    "letter": "letterId",
+                    "tag": "tagId"
+                  },
+                  "optional": true
+                },
+                "values": {
+                  "letterId": "field:letterId",
+                  "tagId": "field:tagId"
+                }
+              },
+              {
+                "as": "off",
+                "handler": "record.delete",
+                "when": "steps.link.found == 'true'",
+                "parameters": {
+                  "recordType": "correspondence.letter-tag"
+                },
+                "values": {
+                  "id": "step:link.id"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Tag removed.",
+            "fa": "برچسب حذف شد."
+          },
+          "redirect": "/p/letter-details?id={letterId}"
+        }
+      },
+      "letter-upload-attachment": {
+        "version": 1,
+        "title": {
+          "en": "Attach a file to the letter",
+          "fa": "پیوست فایل به نامه"
+        },
+        "description": {
+          "en": "Attach a file to the letter",
+          "fa": "پیوست فایل به نامه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "steps": [
+              {
+                "as": "letter",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "correspondence.letter",
+                  "missing": {
+                    "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.",
+                    "en": "The letter was not found, or you may not see it."
+                  }
+                },
+                "values": {
+                  "id": "field:letterId"
+                }
+              },
+              {
+                "as": "up",
+                "handler": "file.upload",
+                "parameters": {
+                  "field": "file",
+                  "profile": "attachment",
+                  "folder": "letters",
+                  "maxFileMb": 50
+                }
+              },
+              {
+                "as": "file",
+                "handler": "record.create",
+                "when": "not isEmpty(steps.up.key)",
+                "parameters": {
+                  "recordType": "correspondence.letter-attachment",
+                  "map": {
+                    "letterId": "letter",
+                    "fileName": "file-name",
+                    "fileExtension": "file-extension",
+                    "filePath": "file-path",
+                    "fileSize": "file-size",
+                    "mimeType": "mime-type"
+                  },
+                  "defaults": {
+                    "ai-status": "NotApplicable"
+                  }
+                },
+                "values": {
+                  "id": "literal:",
+                  "letterId": "field:letterId",
+                  "fileName": "step:up.fileName",
+                  "fileExtension": "step:up.extension",
+                  "filePath": "step:up.key",
+                  "fileSize": "step:up.size",
+                  "mimeType": "step:up.contentType"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Attachment uploaded",
+            "fa": "پیوست بارگذاری شد."
+          },
+          "redirect": "/p/letter-details?id={letterId}"
+        }
+      },
+      "letter-remove-attachment": {
+        "version": 1,
+        "title": {
+          "en": "Remove a file from the letter",
+          "fa": "حذف پیوست نامه"
+        },
+        "description": {
+          "en": "Remove a file from a letter that is still being written",
+          "fa": "حذف پیوست از نامه‌ای که هنوز در حال نگارش است"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Correspondence.Create",
+          "parameters": {
+            "steps": [
+              {
+                "as": "file",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "correspondence.letter-attachment",
+                  "match": {
+                    "id": "attachmentId",
+                    "letter": "letterId"
+                  },
+                  "where": {
+                    "is-active": true
+                  },
+                  "missing": {
+                    "fa": "پیوست یافت نشد.",
+                    "en": "The attachment was not found."
+                  }
+                },
+                "values": {
+                  "attachmentId": "field:attachmentId",
+                  "letterId": "field:letterId"
+                }
+              },
+              {
+                "as": "off",
+                "handler": "record.delete",
+                "parameters": {
+                  "recordType": "correspondence.letter-attachment",
+                  "deactivate": true,
+                  "gate": "remove"
+                },
+                "values": {
+                  "id": "field:attachmentId"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The file was removed.",
+            "fa": "پیوست حذف شد."
+          },
+          "redirect": "/p/letter-details?id={letterId}"
+        }
+      },
+      "letter-reassign-approver": {
+        "version": 1,
+        "title": {
+          "en": "Reassign an approver",
+          "fa": "تغییر تأییدکننده"
+        },
+        "description": {
+          "en": "Reassign an approver",
+          "fa": "تغییر تأییدکننده"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "step",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "correspondence.letter-approval-step",
+                  "match": {
+                    "letter": "letterId",
+                    "step-order": "stepOrder"
+                  },
+                  "missing": {
+                    "fa": "مرحله یافت نشد.",
+                    "en": "The step was not found."
+                  }
+                },
+                "values": {
+                  "letterId": "field:letterId",
+                  "stepOrder": "field:stepOrder"
+                }
+              },
+              {
+                "as": "current",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "correspondence.letter-approval-step",
+                  "match": {
+                    "letter": "letterId"
+                  },
+                  "where": {
+                    "status": "Pending"
+                  },
+                  "order": "step-order",
+                  "optional": true
+                },
+                "values": {
+                  "letterId": "field:letterId"
+                }
+              },
+              {
+                "as": "now",
+                "handler": "record.update",
+                "when": "steps.current.id == steps.step.id",
+                "parameters": {
+                  "recordType": "correspondence.letter-approval-step",
+                  "map": {
+                    "newApproverUserId": "approver"
+                  },
+                  "required": [
+                    "approver"
+                  ],
+                  "after": [
+                    {
+                      "kind": "notify",
+                      "to": [
+                        {
+                          "user": "approver"
+                        }
+                      ],
+                      "about": "letter",
+                      "exceptActor": true,
+                      "title": {
+                        "fa": "Letter awaiting your approval",
+                        "en": "Letter awaiting your approval"
+                      },
+                      "text": {
+                        "fa": "{letter-number} - {subject}",
+                        "en": "{letter-number} - {subject}"
+                      },
+                      "link": "/Letter/Details/{id}"
+                    }
+                  ]
+                },
+                "values": {
+                  "id": "step:step.id",
+                  "newApproverUserId": "field:newApproverUserId"
+                }
+              },
+              {
+                "as": "later",
+                "handler": "record.update",
+                "when": "steps.current.id != steps.step.id",
+                "parameters": {
+                  "recordType": "correspondence.letter-approval-step",
+                  "map": {
+                    "newApproverUserId": "approver"
+                  },
+                  "required": [
+                    "approver"
+                  ]
+                },
+                "values": {
+                  "id": "step:step.id",
+                  "newApproverUserId": "field:newApproverUserId"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Approver reassigned.",
+            "fa": "تأییدکننده تغییر کرد."
+          },
+          "redirect": "/p/letter-details?id={letterId}",
+          "roles": [
+            "SystemAdmin"
+          ]
+        }
+      },
+      "letter-one-star": {
+        "version": 1,
+        "title": {
+          "fa": "ستاره‌دار کردن نامه",
+          "en": "Star a letter"
+        },
+        "description": {
+          "fa": "ستاره‌دار کردن نامه",
+          "en": "Star a letter"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "steps": [
+              {
+                "as": "letter",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "correspondence.letter",
+                  "missing": {
+                    "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.",
+                    "en": "The letter was not found, or you may not see it."
+                  }
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "as": "on",
+                "handler": "record.save",
+                "parameters": {
+                  "recordType": "correspondence.letter-star",
+                  "key": [
+                    "letter",
+                    "user"
+                  ],
+                  "onExisting": "keep",
+                  "map": {
+                    "letterId": "letter",
+                    "userId": "user"
+                  }
+                },
+                "values": {
+                  "letterId": "field:id",
+                  "userId": "context:userId"
+                }
+              }
+            ]
+          },
+          "success": {
+            "fa": "انجام شد.",
+            "en": "Done."
+          }
+        }
+      },
+      "letter-one-unstar": {
+        "version": 1,
+        "title": {
+          "fa": "برداشتن ستاره",
+          "en": "Remove the star"
+        },
+        "description": {
+          "fa": "برداشتن ستاره",
+          "en": "Remove the star"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "steps": [
+              {
+                "as": "letter",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "correspondence.letter",
+                  "missing": {
+                    "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.",
+                    "en": "The letter was not found, or you may not see it."
+                  }
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "as": "star",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "correspondence.letter-star",
+                  "match": {
+                    "letter": "letterId"
+                  },
+                  "where": {
+                    "user": "$userId"
+                  },
+                  "optional": true
+                },
+                "values": {
+                  "letterId": "field:id"
+                }
+              },
+              {
+                "as": "off",
+                "handler": "record.delete",
+                "when": "steps.star.found == 'true'",
+                "parameters": {
+                  "recordType": "correspondence.letter-star"
+                },
+                "values": {
+                  "id": "step:star.id"
+                }
+              }
+            ]
+          },
+          "success": {
+            "fa": "انجام شد.",
+            "en": "Done."
+          }
+        }
+      },
+      "letter-one-discontinue": {
+        "version": 1,
+        "title": {
+          "fa": "بایگانی اداری نامه",
+          "en": "Archive a letter for everybody"
+        },
+        "description": {
+          "fa": "بایگانی اداری نامه",
+          "en": "Archive a letter for everybody"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Correspondence.Delete",
+          "parameters": {
+            "steps": [
+              {
+                "as": "gone",
+                "handler": "record.toggle",
+                "parameters": {
+                  "recordType": "correspondence.letter",
+                  "gate": "withdraw",
+                  "deny": [
+                    {
+                      "when": "isEmpty(trim(values.reason))",
+                      "message": {
+                        "fa": "دلیل آرشیو الزامی است.",
+                        "en": "A reason is required to archive."
+                      }
+                    },
+                    {
+                      "when": "row['is-active'] != true",
+                      "message": {
+                        "fa": "نامه یافت نشد یا قبلاً آرشیو شده است.",
+                        "en": "The letter was not found or is already archived."
+                      }
+                    },
+                    {
+                      "when": "not (row.status in ['Draft', 'Rejected'])",
+                      "message": {
+                        "fa": "فقط نامه‌های «Draft» یا «Rejected» قابل آرشیو هستند.",
+                        "en": "Only draft or rejected letters can be archived."
+                      }
+                    }
+                  ],
+                  "note": {
+                    "action": "Archive",
+                    "text": "Reason: {reason}",
+                    "max": 500
+                  }
+                },
+                "values": {
+                  "id": "field:id",
+                  "reason": "field:reason"
+                }
+              }
+            ]
+          },
+          "success": {
+            "fa": "انجام شد.",
+            "en": "Done."
+          }
+        }
+      },
+      "letter-one-trash": {
+        "version": 1,
+        "title": {
+          "fa": "انتقال به سطل زباله",
+          "en": "Move to trash"
+        },
+        "description": {
+          "fa": "انتقال به سطل زباله",
+          "en": "Move to trash"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "steps": [
+              {
+                "as": "letter",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "correspondence.letter",
+                  "missing": {
+                    "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.",
+                    "en": "The letter was not found, or you may not see it."
+                  }
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "as": "state",
+                "handler": "record.save",
+                "parameters": {
+                  "recordType": "correspondence.letter-user-state",
+                  "key": [
+                    "letter",
+                    "user"
+                  ],
+                  "onExisting": "keep",
+                  "map": {
+                    "letterId": "letter",
+                    "userId": "user"
+                  },
+                  "defaults": {
+                    "trashed": false,
+                    "purged": false,
+                    "archived": false,
+                    "changed-date": "$now"
+                  }
+                },
+                "values": {
+                  "letterId": "field:id",
+                  "userId": "context:userId"
+                }
+              },
+              {
+                "as": "put",
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "correspondence.letter-user-state",
+                  "where": {
+                    "letter": "param:letterId",
+                    "user": "$userId",
+                    "purged": false
+                  },
+                  "set": {
+                    "trashed": "true",
+                    "trashed-date": "now()",
+                    "archived": "false",
+                    "archived-date": "null",
+                    "changed-date": "now()"
+                  }
+                },
+                "values": {
+                  "letterId": "field:id"
+                }
+              }
+            ]
+          },
+          "success": {
+            "fa": "انجام شد.",
+            "en": "Done."
+          }
+        }
+      },
+      "letter-one-restore": {
+        "version": 1,
+        "title": {
+          "fa": "بازگرداندن از سطل زباله",
+          "en": "Restore from trash"
+        },
+        "description": {
+          "fa": "بازگرداندن از سطل زباله",
+          "en": "Restore from trash"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "steps": [
+              {
+                "as": "held",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "correspondence.letter-user-state",
+                  "match": {
+                    "letter": "letterId"
+                  },
+                  "where": {
+                    "user": "$userId",
+                    "trashed": true,
+                    "purged": false
+                  },
+                  "missing": {
+                    "fa": "برای نامه‌های انتخاب‌شده چیزی برای تغییر نیست.",
+                    "en": "Nothing to change for the selected letters."
+                  }
+                },
+                "values": {
+                  "letterId": "field:id"
+                }
+              },
+              {
+                "as": "put",
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "correspondence.letter-user-state",
+                  "where": {
+                    "letter": "param:letterId",
+                    "user": "$userId",
+                    "trashed": true,
+                    "purged": false
+                  },
+                  "set": {
+                    "trashed": "false",
+                    "trashed-date": "null",
+                    "changed-date": "now()"
+                  }
+                },
+                "values": {
+                  "letterId": "field:id"
+                }
+              }
+            ]
+          },
+          "success": {
+            "fa": "انجام شد.",
+            "en": "Done."
+          }
+        }
+      },
+      "letter-one-purge": {
+        "version": 1,
+        "title": {
+          "fa": "حذف همیشگی از سطل من",
+          "en": "Remove from my trash for good"
+        },
+        "description": {
+          "fa": "حذف همیشگی از سطل من",
+          "en": "Remove from my trash for good"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "steps": [
+              {
+                "as": "held",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "correspondence.letter-user-state",
+                  "match": {
+                    "letter": "letterId"
+                  },
+                  "where": {
+                    "user": "$userId",
+                    "trashed": true,
+                    "purged": false
+                  },
+                  "missing": {
+                    "fa": "برای نامه‌های انتخاب‌شده چیزی برای تغییر نیست.",
+                    "en": "Nothing to change for the selected letters."
+                  }
+                },
+                "values": {
+                  "letterId": "field:id"
+                }
+              },
+              {
+                "as": "put",
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "correspondence.letter-user-state",
+                  "where": {
+                    "letter": "param:letterId",
+                    "user": "$userId",
+                    "trashed": true,
+                    "purged": false
+                  },
+                  "set": {
+                    "purged": "true",
+                    "purged-date": "now()",
+                    "changed-date": "now()"
+                  }
+                },
+                "values": {
+                  "letterId": "field:id"
+                }
+              }
+            ]
+          },
+          "success": {
+            "fa": "انجام شد.",
+            "en": "Done."
+          }
+        }
+      },
+      "letter-one-archive-me": {
+        "version": 1,
+        "title": {
+          "fa": "بایگانی شخصی",
+          "en": "Archive for me"
+        },
+        "description": {
+          "fa": "بایگانی شخصی",
+          "en": "Archive for me"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "steps": [
+              {
+                "as": "letter",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "correspondence.letter",
+                  "missing": {
+                    "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.",
+                    "en": "The letter was not found, or you may not see it."
+                  }
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "as": "state",
+                "handler": "record.save",
+                "parameters": {
+                  "recordType": "correspondence.letter-user-state",
+                  "key": [
+                    "letter",
+                    "user"
+                  ],
+                  "onExisting": "keep",
+                  "map": {
+                    "letterId": "letter",
+                    "userId": "user"
+                  },
+                  "defaults": {
+                    "trashed": false,
+                    "purged": false,
+                    "archived": false,
+                    "changed-date": "$now"
+                  }
+                },
+                "values": {
+                  "letterId": "field:id",
+                  "userId": "context:userId"
+                }
+              },
+              {
+                "as": "put",
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "correspondence.letter-user-state",
+                  "where": {
+                    "letter": "param:letterId",
+                    "user": "$userId",
+                    "purged": false,
+                    "trashed": false
+                  },
+                  "set": {
+                    "archived": "true",
+                    "archived-date": "now()",
+                    "changed-date": "now()"
+                  }
+                },
+                "values": {
+                  "letterId": "field:id"
+                }
+              }
+            ]
+          },
+          "success": {
+            "fa": "انجام شد.",
+            "en": "Done."
+          }
+        }
+      },
+      "letter-one-unarchive-me": {
+        "version": 1,
+        "title": {
+          "fa": "بازگرداندن به صندوق",
+          "en": "Return to my inbox"
+        },
+        "description": {
+          "fa": "بازگرداندن به صندوق",
+          "en": "Return to my inbox"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "steps": [
+              {
+                "as": "held",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "correspondence.letter-user-state",
+                  "match": {
+                    "letter": "letterId"
+                  },
+                  "where": {
+                    "user": "$userId",
+                    "archived": true
+                  },
+                  "missing": {
+                    "fa": "برای نامه‌های انتخاب‌شده چیزی برای تغییر نیست.",
+                    "en": "Nothing to change for the selected letters."
+                  }
+                },
+                "values": {
+                  "letterId": "field:id"
+                }
+              },
+              {
+                "as": "put",
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "correspondence.letter-user-state",
+                  "where": {
+                    "letter": "param:letterId",
+                    "user": "$userId",
+                    "archived": true
+                  },
+                  "set": {
+                    "archived": "false",
+                    "archived-date": "null",
+                    "changed-date": "now()"
+                  }
+                },
+                "values": {
+                  "letterId": "field:id"
+                }
+              }
+            ]
+          },
+          "success": {
+            "fa": "انجام شد.",
+            "en": "Done."
+          }
+        }
+      },
+      "letter-one-read": {
+        "version": 1,
+        "title": {
+          "fa": "علامت خوانده‌شده",
+          "en": "Mark as read"
+        },
+        "description": {
+          "fa": "علامت خوانده‌شده",
+          "en": "Mark as read"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "steps": [
+              {
+                "as": "letter",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "correspondence.letter",
+                  "missing": {
+                    "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.",
+                    "en": "The letter was not found, or you may not see it."
+                  }
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "as": "mine",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "correspondence.letter-recipient",
+                  "match": {
+                    "letter": "letterId"
+                  },
+                  "where": {
+                    "employee": "$userEmployee",
+                    "is-read": false,
+                    "letter.status": {
+                      "notIn": [
+                        "Draft",
+                        "PendingApproval",
+                        "ReturnedForRevision",
+                        "Approved",
+                        "Rejected"
+                      ]
+                    }
+                  },
+                  "missing": {
+                    "fa": "برای نامه‌های انتخاب‌شده چیزی برای تغییر نیست.",
+                    "en": "Nothing to change for the selected letters."
+                  }
+                },
+                "values": {
+                  "letterId": "field:id"
+                }
+              },
+              {
+                "as": "put",
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "correspondence.letter-recipient",
+                  "where": {
+                    "letter": "param:letterId",
+                    "employee": "$userEmployee",
+                    "is-read": false
+                  },
+                  "set": {
+                    "is-read": "true",
+                    "read-date": "now()"
+                  }
+                },
+                "values": {
+                  "letterId": "field:id"
+                }
+              }
+            ]
+          },
+          "success": {
+            "fa": "انجام شد.",
+            "en": "Done."
+          }
+        }
+      },
+      "letter-one-unread": {
+        "version": 1,
+        "title": {
+          "fa": "علامت خوانده‌نشده",
+          "en": "Mark as unread"
+        },
+        "description": {
+          "fa": "علامت خوانده‌نشده",
+          "en": "Mark as unread"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "steps": [
+              {
+                "as": "letter",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "correspondence.letter",
+                  "missing": {
+                    "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.",
+                    "en": "The letter was not found, or you may not see it."
+                  }
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "as": "mine",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "correspondence.letter-recipient",
+                  "match": {
+                    "letter": "letterId"
+                  },
+                  "where": {
+                    "employee": "$userEmployee",
+                    "is-read": true,
+                    "letter.status": {
+                      "notIn": [
+                        "Draft",
+                        "PendingApproval",
+                        "ReturnedForRevision",
+                        "Approved",
+                        "Rejected"
+                      ]
+                    }
+                  },
+                  "missing": {
+                    "fa": "برای نامه‌های انتخاب‌شده چیزی برای تغییر نیست.",
+                    "en": "Nothing to change for the selected letters."
+                  }
+                },
+                "values": {
+                  "letterId": "field:id"
+                }
+              },
+              {
+                "as": "put",
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "correspondence.letter-recipient",
+                  "where": {
+                    "letter": "param:letterId",
+                    "employee": "$userEmployee",
+                    "is-read": true
+                  },
+                  "set": {
+                    "is-read": "false",
+                    "read-date": "null"
+                  }
+                },
+                "values": {
+                  "letterId": "field:id"
+                }
+              }
+            ]
+          },
+          "success": {
+            "fa": "انجام شد.",
+            "en": "Done."
+          }
+        }
+      },
+      "letter-one-tag": {
+        "version": 1,
+        "title": {
+          "fa": "زدن برچسب به نامه",
+          "en": "Tag a letter"
+        },
+        "description": {
+          "fa": "زدن برچسب به نامه",
+          "en": "Tag a letter"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "steps": [
+              {
+                "as": "tag",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "correspondence.tag",
+                  "match": {
+                    "id": "tagId"
+                  },
+                  "where": {
+                    "is-active": true
+                  },
+                  "missing": {
+                    "fa": "برچسب یافت نشد.",
+                    "en": "The tag was not found."
+                  }
+                },
+                "values": {
+                  "tagId": "field:tagId"
+                }
+              },
+              {
+                "as": "letter",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "correspondence.letter",
+                  "missing": {
+                    "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.",
+                    "en": "The letter was not found, or you may not see it."
+                  }
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "as": "link",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "correspondence.letter-tag",
+                  "map": {
+                    "letterId": "letter",
+                    "tagId": "tag"
+                  },
+                  "unique": [
+                    "letter",
+                    "tag"
+                  ]
+                },
+                "values": {
+                  "id": "literal:",
+                  "letterId": "field:id",
+                  "tagId": "field:tagId"
+                }
+              }
+            ]
+          },
+          "success": {
+            "fa": "انجام شد.",
+            "en": "Done."
+          }
+        }
+      },
+      "letter-one-untag": {
+        "version": 1,
+        "title": {
+          "fa": "برداشتن برچسب نامه",
+          "en": "Untag a letter"
+        },
+        "description": {
+          "fa": "برداشتن برچسب نامه",
+          "en": "Untag a letter"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "steps": [
+              {
+                "as": "tag",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "correspondence.tag",
+                  "match": {
+                    "id": "tagId"
+                  },
+                  "where": {
+                    "is-active": true
+                  },
+                  "missing": {
+                    "fa": "برچسب یافت نشد.",
+                    "en": "The tag was not found."
+                  }
+                },
+                "values": {
+                  "tagId": "field:tagId"
+                }
+              },
+              {
+                "as": "letter",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "correspondence.letter",
+                  "missing": {
+                    "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.",
+                    "en": "The letter was not found, or you may not see it."
+                  }
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "as": "link",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "correspondence.letter-tag",
+                  "match": {
+                    "letter": "letterId",
+                    "tag": "tagId"
+                  },
+                  "missing": {
+                    "fa": "برای نامه‌های انتخاب‌شده چیزی برای تغییر نیست.",
+                    "en": "Nothing to change for the selected letters."
+                  }
+                },
+                "values": {
+                  "letterId": "field:id",
+                  "tagId": "field:tagId"
+                }
+              },
+              {
+                "as": "off",
+                "handler": "record.delete",
+                "parameters": {
+                  "recordType": "correspondence.letter-tag"
+                },
+                "values": {
+                  "id": "step:link.id"
+                }
+              }
+            ]
+          },
+          "success": {
+            "fa": "انجام شد.",
+            "en": "Done."
+          }
+        }
+      },
+      "letter-row-trash": {
+        "version": 1,
+        "title": {
+          "en": "Move a letter to my trash",
+          "fa": "انتقال نامه به سطل زباله‌ی من"
+        },
+        "description": {
+          "en": "Move a letter to my trash",
+          "fa": "انتقال نامه به سطل زباله‌ی من"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "steps": [
+              {
+                "as": "letter",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "correspondence.letter",
+                  "missing": {
+                    "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.",
+                    "en": "The letter was not found, or you may not see it."
+                  }
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "as": "state",
+                "handler": "record.save",
+                "parameters": {
+                  "recordType": "correspondence.letter-user-state",
+                  "key": [
+                    "letter",
+                    "user"
+                  ],
+                  "onExisting": "keep",
+                  "map": {
+                    "letterId": "letter",
+                    "userId": "user"
+                  },
+                  "defaults": {
+                    "trashed": false,
+                    "purged": false,
+                    "archived": false,
+                    "changed-date": "$now"
+                  }
+                },
+                "values": {
+                  "letterId": "field:id",
+                  "userId": "context:userId"
+                }
+              },
+              {
+                "as": "put",
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "correspondence.letter-user-state",
+                  "where": {
+                    "letter": "param:letterId",
+                    "user": "$userId",
+                    "purged": false
+                  },
+                  "set": {
+                    "trashed": "true",
+                    "trashed-date": "now()",
+                    "archived": "false",
+                    "archived-date": "null",
+                    "changed-date": "now()"
+                  }
+                },
+                "values": {
+                  "letterId": "field:id"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Done.",
+            "fa": "انجام شد."
+          },
+          "redirect": "/p/letters",
+          "redirectBack": true
+        }
+      },
+      "letter-row-archive-me": {
+        "version": 1,
+        "title": {
+          "en": "Archive a letter for me",
+          "fa": "بایگانی نامه برای من"
+        },
+        "description": {
+          "en": "Archive a letter for me",
+          "fa": "بایگانی نامه برای من"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "steps": [
+              {
+                "as": "letter",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "correspondence.letter",
+                  "missing": {
+                    "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.",
+                    "en": "The letter was not found, or you may not see it."
+                  }
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "as": "state",
+                "handler": "record.save",
+                "parameters": {
+                  "recordType": "correspondence.letter-user-state",
+                  "key": [
+                    "letter",
+                    "user"
+                  ],
+                  "onExisting": "keep",
+                  "map": {
+                    "letterId": "letter",
+                    "userId": "user"
+                  },
+                  "defaults": {
+                    "trashed": false,
+                    "purged": false,
+                    "archived": false,
+                    "changed-date": "$now"
+                  }
+                },
+                "values": {
+                  "letterId": "field:id",
+                  "userId": "context:userId"
+                }
+              },
+              {
+                "as": "put",
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "correspondence.letter-user-state",
+                  "where": {
+                    "letter": "param:letterId",
+                    "user": "$userId",
+                    "purged": false,
+                    "trashed": false
+                  },
+                  "set": {
+                    "archived": "true",
+                    "archived-date": "now()",
+                    "changed-date": "now()"
+                  }
+                },
+                "values": {
+                  "letterId": "field:id"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Done.",
+            "fa": "انجام شد."
+          },
+          "redirect": "/p/letters",
+          "redirectBack": true
+        }
+      },
+      "letter-row-read": {
+        "version": 1,
+        "title": {
+          "en": "Mark a letter of the list as read",
+          "fa": "علامت خوانده‌شده برای نامه‌ی فهرست"
+        },
+        "description": {
+          "en": "Mark a letter of the list as read (also run quietly when a user who chose it opens the letter)",
+          "fa": "علامت خوانده‌شده برای نامه‌ی فهرست (هنگام باز کردن نامه هم، اگر کاربر انتخاب کرده باشد، اجرا می‌شود)"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "steps": [
+              {
+                "as": "letter",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "correspondence.letter",
+                  "missing": {
+                    "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.",
+                    "en": "The letter was not found, or you may not see it."
+                  }
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "as": "mine",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "correspondence.letter-recipient",
+                  "match": {
+                    "letter": "letterId"
+                  },
+                  "where": {
+                    "employee": "$userEmployee",
+                    "is-read": false,
+                    "letter.status": {
+                      "notIn": [
+                        "Draft",
+                        "PendingApproval",
+                        "ReturnedForRevision",
+                        "Approved",
+                        "Rejected"
+                      ]
+                    }
+                  },
+                  "missing": {
+                    "fa": "برای نامه‌های انتخاب‌شده چیزی برای تغییر نیست.",
+                    "en": "Nothing to change for the selected letters."
+                  }
+                },
+                "values": {
+                  "letterId": "field:id"
+                }
+              },
+              {
+                "as": "put",
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "correspondence.letter-recipient",
+                  "where": {
+                    "letter": "param:letterId",
+                    "employee": "$userEmployee",
+                    "is-read": false
+                  },
+                  "set": {
+                    "is-read": "true",
+                    "read-date": "now()"
+                  }
+                },
+                "values": {
+                  "letterId": "field:id"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Done.",
+            "fa": "انجام شد."
+          },
+          "redirect": "/p/letters",
+          "redirectBack": true
+        }
+      },
+      "letter-empty-trash": {
+        "version": 1,
+        "title": {
+          "en": "Empty the trash",
+          "fa": "خالی کردن سطل زباله"
+        },
+        "description": {
+          "en": "Empty the trash",
+          "fa": "خالی کردن سطل زباله"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "steps": [
+              {
+                "as": "put",
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "correspondence.letter-user-state",
+                  "where": {
+                    "user": "$userId",
+                    "trashed": true,
+                    "purged": false
+                  },
+                  "set": {
+                    "purged": "true",
+                    "purged-date": "now()",
+                    "changed-date": "now()"
+                  }
+                },
+                "values": {
+                  "userId": "context:userId"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Done.",
+            "fa": "انجام شد."
+          },
+          "redirect": "/Letter?folder=trash"
+        }
+      },
+      "letter-bulk": {
+        "version": 1,
+        "title": {
+          "en": "Run an action on the selected letters",
+          "fa": "اجرای عملیات روی نامه‌های انتخاب‌شده"
+        },
+        "description": {
+          "en": "Run an action on the selected letters",
+          "fa": "اجرای عملیات روی نامه‌های انتخاب‌شده"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.bulk",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "ids": "ids",
+            "max": 200,
+            "choose": "action",
+            "actions": {
+              "star": "letter-one-star",
+              "unstar": "letter-one-unstar",
+              "submit": "letter-submit-review",
+              "archive": "letter-one-discontinue",
+              "trash": "letter-one-trash",
+              "restore": "letter-one-restore",
+              "purge": "letter-one-purge",
+              "archiveme": "letter-one-archive-me",
+              "unarchiveme": "letter-one-unarchive-me",
+              "read": "letter-one-read",
+              "unread": "letter-one-unread",
+              "tag": "letter-one-tag",
+              "untag": "letter-one-untag"
+            },
+            "pass": {
+              "reason": "reason",
+              "tagId": "tagId"
+            },
+            "label": {
+              "recordType": "correspondence.letter",
+              "field": "letter-number"
+            },
+            "results": {
+              "star": {
+                "fa": "{done} نامه ستاره‌دار شد؛ {failed} نامه رد شد. {reasons}",
+                "en": "{done} letter(s) starred. {failed} letter(s) skipped. {reasons}"
+              },
+              "unstar": {
+                "fa": "{done} نامه بی‌ستاره شد؛ {failed} نامه رد شد. {reasons}",
+                "en": "{done} letter(s) unstarred. {failed} letter(s) skipped. {reasons}"
+              },
+              "submit": {
+                "fa": "{done} نامه برای بازبینی ارسال شد؛ {failed} نامه رد شد. {reasons}",
+                "en": "{done} letter(s) submitted for review. {failed} letter(s) skipped. {reasons}"
+              },
+              "archive": {
+                "fa": "{done} نامه بایگانی شد؛ {failed} نامه رد شد. {reasons}",
+                "en": "{done} letter(s) archived. {failed} letter(s) skipped. {reasons}"
+              },
+              "trash": {
+                "fa": "{done} نامه به سطل زباله رفت.",
+                "en": "{done} letter(s) moved to trash."
+              },
+              "restore": {
+                "fa": "{done} نامه بازگردانده شد.",
+                "en": "{done} letter(s) restored."
+              },
+              "purge": {
+                "fa": "{done} نامه برای همیشه از سطل شما حذف شد.",
+                "en": "{done} letter(s) removed from your trash for good."
+              },
+              "archiveme": {
+                "fa": "{done} نامه برای شما بایگانی شد.",
+                "en": "{done} letter(s) archived for you."
+              },
+              "unarchiveme": {
+                "fa": "{done} نامه به صندوق شما بازگشت.",
+                "en": "{done} letter(s) returned to your inbox."
+              },
+              "read": {
+                "fa": "{done} نامه خوانده‌شده علامت خورد.",
+                "en": "{done} letter(s) marked as read."
+              },
+              "unread": {
+                "fa": "{done} نامه خوانده‌نشده علامت خورد.",
+                "en": "{done} letter(s) marked as unread."
+              },
+              "tag": {
+                "fa": "{done} نامه برچسب خورد.",
+                "en": "{done} letter(s) tagged."
+              },
+              "untag": {
+                "fa": "{done} نامه از برچسب خارج شد.",
+                "en": "{done} letter(s) untagged."
+              }
+            },
+            "unknown": {
+              "fa": "عملیات گروهی ناشناخته است.",
+              "en": "Unknown bulk action."
+            }
+          },
+          "redirect": "/p/letters",
+          "redirectBack": true
         }
       }
     },

@@ -61,7 +61,9 @@
     ],
     "access": {
       "everyone": [
-        "read"
+        "read",
+        "create",
+        "delete"
       ],
       "derivedOff": [
         "create",

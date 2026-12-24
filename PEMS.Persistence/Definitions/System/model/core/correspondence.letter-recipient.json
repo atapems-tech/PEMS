@@ -114,7 +114,8 @@
     "access": {
       "everyone": [
         "read",
-        "edit"
+        "edit",
+        "create"
       ],
       "derivedOff": [
         "create",
