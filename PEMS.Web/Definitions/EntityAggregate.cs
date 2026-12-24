@@ -46,6 +46,7 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
     /// </summary>
     private async Task<IReadOnlySet<string>?> GateAsync(IServiceProvider services, EntityRegistration entity, GridDataRequest request, CancellationToken ct)
     {
+        if (OpenCounts.On(request.Parameters)) return entity.Readable;   // SCRUM-1087
         var readable = await EntityAccess.ReadableAsync(services, entity, request.Roles, ct);
         if (readable is null) return null;
         if (request.Parameters.GetValueOrDefault("through") is { Length: > 0 } throughName && EntityFilters.Reference(entity, throughName, catalog, out _, out _) is { } parent
@@ -101,6 +102,7 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
         if (entity is null) return [new("/entity", "unknown-entity", "Def_Err_UnknownEntity", $"parameters.entity must be one of: {string.Join(", ", catalog.Names)}.")];
         var errors = new List<DefinitionFieldError>();
         if (EntityRows.CheckPurpose(entity, parameters!["rows"]) is { } wrongRows) errors.Add(wrongRows);   // SCRUM-1184
+        OpenCounts.Check(parameters, errors);   // SCRUM-1087
         var groupBy = EntityJson.Str(parameters!["groupBy"]);
         if (parameters["groupBy"] is not null && (groupBy is null || !entity.Readable.Contains(groupBy))) errors.Add(new("/groupBy", "not-readable", "Def_Err_NotReadable", $"groupBy must be a readable property of {entity.Name}."));
         if (parameters["bucket"] is { } bucket)
@@ -177,7 +179,8 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
         using var scope = ActionScope.Open(scopes);
         var readable = await GateAsync(scope.ServiceProvider, entity, request, ct) ?? throw new UnauthorizedAccessException();   // SCRUM-1171: the full read or a read grant; SCRUM-1283: the gate MayAsync asks
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
-        var visible = await EntityRows.VisibleAsync(scope.ServiceProvider, db, entity, request.Roles, request.UserName, ct, purpose: request.Parameters.GetValueOrDefault("rows"));   // SCRUM-1154: the rows the user may see, as in the grid; SCRUM-1184: a named scope
+        var open = OpenCounts.On(request.Parameters);   // SCRUM-1087
+        var visible = open ? null : await EntityRows.VisibleAsync(scope.ServiceProvider, db, entity, request.Roles, request.UserName, ct, purpose: request.Parameters.GetValueOrDefault("rows"));   // SCRUM-1154: the rows the user may see, as in the grid; SCRUM-1184: a named scope
 
         var reads = Read(request.Parameters);
         var (groupBy, measureNodes, valueProperties, whereObject, where) = reads;
@@ -191,7 +194,7 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
         // SCRUM-1158: with "through" the page's filters are on the parent: the reader needs its full read, and its row scope keeps only the rows of parents the reader may see
         // SCRUM-1250 (ERP round 1): with measureRows the grid's filters on the two columns of the rows are filters of those rows, not of the entity
         var measureRows = groupBy is null ? AggregateMeasureRows.Of(request.Parameters) : null;
-        IReadOnlyList<GridFilter> pageFilters = measureRows is null ? request.Grid.Filters : request.Grid.Filters.Where(f => !AggregateMeasureRows.IsColumn(measureRows, f.Field)).ToList();
+        IReadOnlyList<GridFilter> pageFilters = measureRows is null ? OpenCounts.Filters(request) : OpenCounts.Filters(request).Where(f => !AggregateMeasureRows.IsColumn(measureRows, f.Field)).ToList();
         PropertyInfo? throughNavigation = null;
         LambdaExpression? parentVisible = null;
         if (request.Parameters.GetValueOrDefault("through") is { Length: > 0 } throughName)
@@ -229,10 +232,10 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
                 var target = catalog.Get(EntityJson.Str(l["entity"]))!;
                 var column = EntityJson.Str(l["name"])!;
                 var labels = new Dictionary<string, string>(StringComparer.Ordinal);
-                if (ids.Count > 0 && await EntityAccess.ReadableAsync(scope.ServiceProvider, target, request.Roles, ct) is { } targetReadable && EntityAccess.Covers(targetReadable, target, [EntityJson.Str(l["label"]) ?? ""]))
+                if (ids.Count > 0 && (open ? target.Readable : await EntityAccess.ReadableAsync(scope.ServiceProvider, target, request.Roles, ct)) is { } targetReadable && EntityAccess.Covers(targetReadable, target, [EntityJson.Str(l["label"]) ?? ""]))
                 {
                     var lm = typeof(EntityGridProvider).GetMethod(nameof(EntityGridProvider.Labels), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(target.ClrType);
-                    var targetVisible = await EntityRows.VisibleAsync(scope.ServiceProvider, db, target, request.Roles, request.UserName, ct);
+                    var targetVisible = open ? null : await EntityRows.VisibleAsync(scope.ServiceProvider, db, target, request.Roles, request.UserName, ct);
                     labels = await (Task<Dictionary<string, string>>)lm.Invoke(null, [db, ids, target.KeyProperty, EntityJson.Str(l["label"])!, targetVisible, ct])!;
                 }
                 Label(page, groupName, column, labels);

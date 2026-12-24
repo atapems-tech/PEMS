@@ -51,14 +51,13 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-file",
+          "provider": "rows-json",
           "parameters": {
-            "model": "Notification",
-            "action": "Recent",
-            "args": {
-              "userName": "context:userName"
-            },
-            "disposition": "inline"
+            "source": "notifications-grid",
+            "maxRows": 15,
+            "texts": {
+              "openUrl": "/x/notification-open?id={notificationId}"
+            }
           }
         }
       },
@@ -74,14 +73,11 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-file",
+          "provider": "link-to",
           "parameters": {
-            "model": "Shell",
-            "action": "OpenNotification",
-            "args": {
-              "id": "param:id"
-            },
-            "disposition": "inline"
+            "of": "notification",
+            "id": "param:id",
+            "else": "/p/notifications"
           }
         }
       },
@@ -97,14 +93,10 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-file",
+          "provider": "rows-json",
           "parameters": {
-            "model": "Notification",
-            "action": "UnreadCount",
-            "args": {
-              "userName": "context:userName"
-            },
-            "disposition": "inline"
+            "source": "notification-count",
+            "first": true
           }
         }
       },
@@ -152,6 +144,11 @@
           }
         }
       }
+    },
+    "contents": {
+      "models": [
+        "workspace.dashboard-widget"
+      ]
     }
   }
 }

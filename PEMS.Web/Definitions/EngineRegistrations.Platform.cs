@@ -7,6 +7,12 @@ public static partial class EngineRegistrations
     {
         services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.ComputedGridProvider>();   // SCRUM-1303 (C5): the computed data source over the named queries
         services.AddHostedService<PEMS.Web.Definitions.ComputedQueryStartCheck>();   // SCRUM-1303 (C5): two named queries with one name stop the start
+        services.AddScoped<PEMS.Application.Interfaces.IMyWorkService, PEMS.Web.Definitions.MyWorkService>();   // SCRUM-1087: the steps waiting for a user, of every flow
+        services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.FlowTasksProvider>();   // SCRUM-1087: the same as a data source
+        services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.NotificationsProvider>();   // SCRUM-1087: the notifications of the signed-in user
+        services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.NotificationMarkAction>();
+        services.AddSingleton<PEMS.Web.Definitions.IDataSourceProvider, PEMS.Web.Definitions.RowsJsonProvider>();   // SCRUM-1087: answers of GET /x/{key} without an operation
+        services.AddSingleton<PEMS.Web.Definitions.IDataSourceProvider, PEMS.Web.Definitions.LinkToProvider>();
         services.AddScoped<PEMS.Application.Interfaces.IMyWorkSource, PEMS.Web.Definitions.ModelInboxSource>();   // SCRUM-1303 (C3): the tasks of model flows in MyWork
         services.AddScoped<PEMS.Application.Definitions.IDefinitionKeyedCheck, PEMS.Web.Definitions.ModelFlowCutoverCheck>();   // SCRUM-1303 (C2): a flow's legacy block maps every old stage and end
         services.AddHostedService<PEMS.Web.Definitions.ModelFlowCutoverStep>();   // SCRUM-1303 (C2): the cut-over of record workflows, once per model, after the start appliers

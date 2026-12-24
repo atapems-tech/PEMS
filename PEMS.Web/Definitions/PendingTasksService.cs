@@ -4,7 +4,9 @@ using PEMS.Application.Interfaces;
 using PEMS.WorkflowPlatform.Dtos;
 using PEMS.WorkflowPlatform.Interfaces;
 
-namespace PEMS.Web.Functions.Workspace;
+namespace PEMS.Web.Definitions;
+
+/// <summary>The steps waiting for a user, of every flow (SCRUM-1087: a part of the engine; the data source <c>flow-tasks</c> and the badges of the menu read it).</summary>
 
 public class MyWorkService : IMyWorkService
 {

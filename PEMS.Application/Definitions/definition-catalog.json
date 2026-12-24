@@ -234,7 +234,8 @@
       "recordType": { "type": "string", "required": true, "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
       "permission": { "type": "string", "description": { "en": "The permission (Module.Action) the rows are found under in place of the read right and row access of the model.", "fa": "مجوزی (Module.Action) که ردیف‌ها به‌جای حق خواندن و دسترسی ردیفی مدل با آن خوانده می‌شوند." } },
       "where": { "type": "object", "required": true, "description": { "en": "Which rows change: the filter over the record type; param:name is a value of the step.", "fa": "کدام ردیف‌ها تغییر می‌کنند: پالایه روی نوع رکورد؛ param:name مقداری از گام است." } },
-      "set": { "type": "object", "required": true, "description": { "en": "The values written: a field to an expression over values and row.", "fa": "مقدارهایی که نوشته می‌شوند: فیلد به عبارتی روی values و row." } },
+      "remove": { "type": "boolean", "description": { "en": "Deletes the matched rows instead of changing them.", "fa": "ردیف‌های یافته‌شده را به‌جای تغییر حذف می‌کند." } },
+      "set": { "type": "object", "description": { "en": "The values written: a field to an expression over values and row.", "fa": "مقدارهایی که نوشته می‌شوند: فیلد به عبارتی روی values و row." } },
       "first": { "$ref": "#/inputs/action:record.update-where.first", "description": { "en": "Only the first matched row in this order changes.", "fa": "فقط نخستین ردیف یافته‌شده در این ترتیب تغییر می‌کند." } },
       "find": { "$ref": "#/inputs/update-where.find", "description": { "en": "The row of a data source for each matched row (root found): source, params.", "fa": "ردیف یک منبع داده برای هر ردیف یافته‌شده (ریشه‌ی found): source، params." } },
       "refuse": { "type": "array", "description": { "en": "Rules over values, row and found that refuse the whole step.", "fa": "قاعده‌هایی روی values، row و found که کل گام را رد می‌کنند." } }
@@ -257,6 +258,42 @@
       "source": { "type": "string", "required": true, "description": { "en": "The key of the grid data source that is asked.", "fa": "کلید منبع داده جدولی که پرسیده می‌شود." } },
       "param": { "type": "string", "required": true, "description": { "en": "The request parameter that takes the text of the cell.", "fa": "پارامتر درخواستی که متن خانه را می‌گیرد." } },
       "cell": { "type": "string", "required": true, "description": { "en": "The name of the cell whose text is looked up.", "fa": "نام خانه‌ای که متنش جست‌وجو می‌شود." } }
+    } },
+    "source:figures": { "type": "object", "description": { "en": "The parameters of the data source provider figures.", "fa": "پارامترهای تأمین‌کننده منبع داده figures." }, "properties": {
+      "figures": { "type": "object", "description": { "en": "The named figures: each the column of a source, or an expression over the figures before it.", "fa": "رقم‌های نام‌دار: هرکدام ستونی از یک منبع، یا عبارتی روی رقم‌های پیش از خود." } },
+      "rows": { "type": "array", "description": { "en": "The rows worked out from the figures; left out, the figures are one row.", "fa": "ردیف‌هایی که از رقم‌ها ساخته می‌شوند؛ اگر نیاید رقم‌ها یک ردیف‌اند." } },
+      "permission": { "type": "string", "description": { "en": "The permission the record sources that name none are read under.", "fa": "مجوزی که منبع‌های رکوردی بدون مجوز با آن خوانده می‌شوند." } }
+    } },
+    "figures.figure": { "type": "object", "description": { "en": "One figure of the provider figures.", "fa": "یک رقم تأمین‌کننده figures." }, "properties": {
+      "source": { "type": "string", "description": { "en": "The key of the grid data source the figure is read from.", "fa": "کلید منبع داده جدولی که رقم از آن خوانده می‌شود." } },
+      "column": { "type": "string", "description": { "en": "The column of the first row of the source.", "fa": "ستونی از ردیف نخست منبع." } },
+      "args": { "type": "object", "description": { "en": "A filter of the source to param:name, param:name? or literal:text.", "fa": "فیلتری از منبع به param:name یا param:name? یا literal:text." } },
+      "join": { "type": "string", "description": { "en": "The text between the values when the figure is the column of all rows.", "fa": "متن میان مقدارها وقتی رقم، ستون همه ردیف‌هاست." } },
+      "expr": { "type": "string", "description": { "en": "An expression over figures, param and user.", "fa": "عبارتی روی figures و param و user." } },
+      "else": { "description": { "en": "The value when nothing could be read.", "fa": "مقدار وقتی چیزی خوانده نشد." } }
+    } },
+    "figures.row": { "type": "object", "description": { "en": "One row of the provider figures.", "fa": "یک ردیف تأمین‌کننده figures." }, "properties": {
+      "when": { "type": "string", "description": { "en": "The row stands when this expression holds.", "fa": "ردیف وقتی می‌آید که این عبارت برقرار باشد." } },
+      "columns": { "type": "object", "required": true, "description": { "en": "Column name to a text (fa, en) with {figure} in it, to a list of such texts with when (the ones that stand are joined), or to an expression.", "fa": "نام ستون به متنی (fa، en) با {figure} در آن، به فهرستی از چنین متن‌هایی با when (آن‌ها که برقرارند به هم می‌پیوندند)، یا به یک عبارت." } }
+    } },
+    "source:notifications": { "type": "object", "description": { "en": "The parameters of the data source provider notifications.", "fa": "پارامترهای تأمین‌کننده منبع داده notifications." }, "properties": {
+      "count": { "type": "boolean", "description": { "en": "One row with the number of unread notifications instead of the list.", "fa": "به‌جای فهرست، یک ردیف با شمار اعلان‌های خوانده‌نشده." } }
+    } },
+    "action:notification.mark": { "type": "object", "description": { "en": "The parameters of the action handler notification.mark.", "fa": "پارامترهای هندلر کنش notification.mark." }, "properties": {
+      "as": { "type": "string", "required": true, "description": { "en": "What the notification becomes: read or dismissed.", "fa": "اعلان چه می‌شود: read یا dismissed." } },
+      "all": { "type": "boolean", "description": { "en": "All notifications of the user instead of the posted one.", "fa": "همه اعلان‌های کاربر به‌جای اعلان فرستاده‌شده." } }
+    } },
+    "source:rows-json": { "type": "object", "description": { "en": "The parameters of the provider rows-json: rows of a grid source as JSON at /x/.", "fa": "پارامترهای تأمین‌کننده rows-json: ردیف‌های یک منبع جدولی به شکل JSON در نشانی /x/." }, "properties": {
+      "source": { "type": "string", "required": true, "description": { "en": "The key of the grid data source.", "fa": "کلید منبع داده جدولی." } },
+      "args": { "type": "object", "description": { "en": "A filter of the source to param:name, param:name? or literal:text.", "fa": "فیلتری از منبع به param:name یا param:name? یا literal:text." } },
+      "maxRows": { "type": "integer", "description": { "en": "The most rows answered.", "fa": "بیشترین شمار ردیف‌های پاسخ." } },
+      "first": { "type": "boolean", "description": { "en": "The first row as one object.", "fa": "ردیف نخست به شکل یک شیء." } },
+      "texts": { "type": "object", "description": { "en": "More columns: a text with {column} in it.", "fa": "ستون‌های بیشتر: متنی با {column} در آن." } }
+    } },
+    "source:link-to": { "type": "object", "description": { "en": "The parameters of the provider link-to: leads on to a page.", "fa": "پارامترهای تأمین‌کننده link-to: رفتن به یک صفحه." }, "properties": {
+      "of": { "type": "string", "required": true, "description": { "en": "Whose page: notification or document.", "fa": "صفحه چه چیزی: notification یا document." } },
+      "id": { "type": "string", "required": true, "description": { "en": "param:name, the request value that holds the id.", "fa": "param:name، مقدار درخواست که شناسه را دارد." } },
+      "else": { "type": "string", "description": { "en": "The path of this site when there is no such page.", "fa": "مسیری از همین سایت وقتی چنین صفحه‌ای نیست." } }
     } },
     "source:rows-union": { "type": "object", "description": { "en": "The parameters of the data source provider rows-union.", "fa": "پارامترهای تأمین‌کننده منبع داده rows-union." }, "properties": {
       "sources": { "type": "array", "required": true, "description": { "en": "The keys of the grid data sources whose rows are joined into one list, in order.", "fa": "کلید منبع‌های داده جدولی که ردیف‌هایشان به ترتیب یک فهرست می‌شود." } },
@@ -1923,6 +1960,7 @@
       "largestFirst": { "type": "boolean", "description": { "en": "The largest value comes first.", "fa": "بزرگ‌ترین مقدار اول می‌آید." } }
     } },
     "source:entity-aggregate": { "type": "object", "description": { "en": "The parameters of the data provider entity-aggregate.", "fa": "پارامترهای فراهم‌کننده داده entity-aggregate." }, "properties": {
+      "openCounts": { "type": "boolean", "description": { "en": "Counts of a fixed condition that every signed-in user may see, whatever their rights on the rows.", "fa": "شمار یک شرط ثابت که هر کاربر واردشده می‌بیند، با هر دسترسی که به ردیف‌ها دارد." } },
       "entity": { "type": "string", "description": { "en": "The registered platform entity this part reads or writes.", "fa": "موجودیت ثبت‌شده سکو که این بخش می‌خواند یا می‌نویسد." } },
       "measures": { "type": "array", "description": { "en": "The aggregates computed.", "fa": "تجمیع‌هایی که حساب می‌شوند." } },
       "where": { "type": "object", "description": { "en": "A condition on the rows: field to value or operator.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر." } },
@@ -2020,6 +2058,7 @@
       "searchWords": { "type": "boolean", "description": { "en": "Every word of the search text must be found, separators ignored.", "fa": "هر واژه متن جست‌وجو باید پیدا شود و جداکننده‌ها نادیده گرفته می‌شوند." } }
     } },
     "source:record-aggregate": { "type": "object", "description": { "en": "The parameters of the data provider record-aggregate.", "fa": "پارامترهای فراهم‌کننده داده record-aggregate." }, "properties": {
+      "openCounts": { "type": "boolean", "description": { "en": "Counts of a fixed condition that every signed-in user may see, whatever their rights on the rows.", "fa": "شمار یک شرط ثابت که هر کاربر واردشده می‌بیند، با هر دسترسی که به ردیف‌ها دارد." } },
       "maxRows": { "type": "number", "description": { "en": "The largest number of rows that are read.", "fa": "بیشترین تعداد ردیفی که خوانده می‌شود." } },
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
       "measures": { "type": "array", "description": { "en": "The aggregates computed.", "fa": "تجمیع‌هایی که حساب می‌شوند." } },
@@ -2095,6 +2134,7 @@
       "withEmployee": { "type": "boolean", "description": { "en": "Only users with an active employee.", "fa": "فقط کاربرانی که کارمندِ فعال دارند." } }
     } },
     "source:user-row": { "type": "object", "description": { "en": "The parameters of the data provider user-row.", "fa": "پارامترهای فراهم‌کننده داده user-row." }, "properties": {
+      "employee": { "type": "object", "description": { "en": "Column to a text with {Property} of the reader's own employee record.", "fa": "ستون به متنی با {Property} از رکورد کارمندی خود خواننده." } },
       "computed": { "type": "array", "description": { "en": "Columns computed per row: name, expression, sortable.", "fa": "ستون‌هایی که برای هر ردیف حساب می‌شوند: name، expression، sortable." } }
     } },
     "action:mail.check": { "type": "object", "description": { "en": "The parameters of the action handler mail.check.", "fa": "پارامترهای هندلر کنش mail.check." }, "properties": {} },

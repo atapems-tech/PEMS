@@ -14,7 +14,7 @@ namespace PEMS.Web.Definitions;
 //   "work-space": "param:id"            the request's parameter, bound on the server as the entity grid binds it (EntityFilters.BindParams): a missing required one reads no row,
 //   "sprint": "param:sprintId?"         a missing optional one drops only its condition
 //   "due-date": { "lt": "$today" }      the day of the read ("$now": its time, as before)
-//   "assigned-to": "$userEmployee"      the user's employee; "$userId" the user's id; "$userDepartment" the department of the user's employee (the row-access words)
+//   "assigned-to": "$userEmployee"      the user's employee; "$userId" the user's id; "$userDepartment" the department and "$userDisciplines" the discipline of the user's employee (the row-access words)
 //   "$or": [ { ... }, { ... } ]         2 to 10 groups, each a where of this grammar without "$or"
 //   "exists" / "notExists": { "model": "m.x" | "entity": "Name", "match": { memberField: ownField }, "user" | "userId" | "employee": memberField, "where": { memberField: value }, "activeEmployee": true }
 //                                       a membership sub-select; without a user column a plain existence
@@ -257,13 +257,14 @@ public static class RecordWhere
             filter.Add($"{RecordSql.Column(type, parts[0])} IN (SELECT {RecordSql.Sys(target, "id")} FROM {RecordSql.Quoted(target.Key)} WHERE {inner.Condition})");
             return true;
         }
-        if (value is JsonValue && EntityJson.Str(value) is RecordRowAccess.UserEmployee or RecordRowAccess.UserId or RecordRowAccess.UserDepartment)
+        if (value is JsonValue && EntityJson.Str(value) is RecordRowAccess.UserEmployee or RecordRowAccess.UserId or RecordRowAccess.UserDepartment or RecordRowAccess.UserDisciplines)
         {
             if (RecordFields.Of(type, name) is null) throw new GridQueryException($"'{name}' is not a field of {type.Key}.");
             var column = RecordSql.Column(type, name);
             filter.Add(userName is null ? "1 = 0" : EntityJson.Str(value) switch   // the sub-selects of the row access, word for word
             {
                 RecordRowAccess.UserDepartment => $"{column} IN (SELECT e.[DepartmentId] FROM [Employees] e INNER JOIN [AspNetUsers] u ON u.[EmployeeId] = e.[EmployeeId] WHERE u.[UserName] = {filter.Param(userName)})",
+                RecordRowAccess.UserDisciplines => $"{column} IN (SELECT e.[DisciplineId] FROM [Employees] e INNER JOIN [AspNetUsers] u ON u.[EmployeeId] = e.[EmployeeId] WHERE u.[UserName] = {filter.Param(userName)})",   // SCRUM-1087
                 RecordRowAccess.UserId => $"{column} IN (SELECT u.[Id] FROM [AspNetUsers] u WHERE u.[UserName] = {filter.Param(userName)} AND u.[Id] IS NOT NULL)",
                 _ => $"{column} IN (SELECT u.[EmployeeId] FROM [AspNetUsers] u WHERE u.[UserName] = {filter.Param(userName)} AND u.[EmployeeId] IS NOT NULL)",
             });

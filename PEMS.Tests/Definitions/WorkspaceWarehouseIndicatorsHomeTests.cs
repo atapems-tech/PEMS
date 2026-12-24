@@ -6,8 +6,8 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1341 (W5-S): the operations of the warehouse intake, the replenishment, the global search, the home, the dashboard settings and chat, the executive dashboard, the quick setup,
-/// My Work, the KPI pages and the reports run from the named-function home (PEMS.Web.Functions.Warehouse, .Workspace, .Indicators) with the model, action and permission each had on its
+/// SCRUM-1341 (W5-S): the operations of the warehouse intake, the replenishment, the global search, the chat, the executive dashboard,
+/// the KPI pages and the reports run from the named-function home (PEMS.Web.Functions.Warehouse, .Workspace, .Indicators) with the model, action and permission each had on its
 /// deleted *Operations interface. The moved services are served by the home as their contracts, and the moved search providers
 /// stay out of the home's scan: Program.cs registers them, in its own order.
 /// </summary>
@@ -29,22 +29,10 @@ public class WorkspaceWarehouseIndicatorsHomeTests
         { "Replenishment", "Dismiss", "ReplenishmentRecommendation.Edit", "Warehouse" },
         { "Replenishment", "Reopen", "ReplenishmentRecommendation.Edit", "Warehouse" },
         { "GlobalSearch", "Search", null, "Workspace" },
-        { "Home", "Kpis", null, "Workspace" },
-        { "Home", "DocumentsByStatus", null, "Workspace" },
-        { "Home", "Disciplines", null, "Workspace" },
-        { "Home", "Attention", null, "Workspace" },
-        { "Home", "Widgets", null, "Workspace" },
-        { "DashboardSettings", "Layout", null, "Workspace" },
-        { "DashboardSettings", "WidgetChoices", null, "Workspace" },
-        { "DashboardSettings", "SaveWidget", null, "Workspace" },
-        { "DashboardSettings", "Reset", null, "Workspace" },
         { "ChatAssistant", "History", null, "Workspace" },
         { "ChatAssistant", "Ask", null, "Workspace" },
         { "ChatAssistant", "Clear", null, "Workspace" },
         { "ExecutiveDashboard", "Data", null, "Workspace" },
-        { "QuickSetup", "Steps", "Setup.View", "Workspace" },
-        { "MyWork", "Approvals", null, "Workspace" },
-        { "MyWork", "Summary", null, "Workspace" },
         { "Kpi", "Dashboard", "Reliability.View", "Indicators" },
         { "Kpi", "Tiles", "Reliability.View", "Indicators" },
         { "Kpi", "Overview", "Reliability.View", "Indicators" },
@@ -76,7 +64,7 @@ public class WorkspaceWarehouseIndicatorsHomeTests
         foreach (var contract in new[]
                  {
                      typeof(IWarehouseIntakeService), typeof(IReplenishmentRecommendationService), typeof(INetDemandService), typeof(IUsableStockService),
-                     typeof(IGlobalSearchService), typeof(IUserDashboardService), typeof(IExecutiveDashboardService), typeof(ISetupService), typeof(IMyWorkService),
+                     typeof(IGlobalSearchService), typeof(IExecutiveDashboardService), 
                      typeof(ICorrespondenceReportService), typeof(ICmmsReportService),
                      typeof(IProcurementReportService),
                      typeof(IExecutiveKpiService), typeof(IKpiService), typeof(IKpiTargetService),

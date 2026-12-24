@@ -22,7 +22,7 @@ namespace PEMS.Web.Definitions;
 // step fills and stores; a refusal text kept on a row):
 //   "texts": { "subject": { "fa": "دعوت به {Number}", "en": "Invitation to {Number}" } }
 // With texts, values may be left out. The third root is site: the organisation that runs this installation (name, address, phone, website; the letterhead settings of the server), so a
-// text may carry its name: "values": { "company": "site.name" }. A setting that is not made reads as an empty text.
+// text may carry its name: "values": { "company": "site.name" }; site.ai is true when the settings of the AI service are made. A setting that is not made reads as an empty text.
 
 public sealed class ValuesComputeStep(IConfiguration? configuration = null) : IActionHandler, IStepResultKeys
 {
@@ -38,6 +38,7 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null) : IA
         return new Dictionary<string, object?>(StringComparer.Ordinal)
         {
             ["name"] = section?["CompanyName"] ?? "", ["address"] = section?["Address"] ?? "", ["phone"] = section?["Phone"] ?? "", ["website"] = section?["Website"] ?? "",
+            ["ai"] = !string.IsNullOrWhiteSpace(configuration?["Ollama:Url"]) && !string.IsNullOrWhiteSpace(configuration?["Ollama:Model"]),   // SCRUM-1087: the settings of the AI service are made (not that it answers)
         };
     }
 

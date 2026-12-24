@@ -1205,3 +1205,24 @@ A page of one module may need a few values of a model its user may not open. The
 - **The `where` of a measure** of `record-aggregate` is prepared like the where of the source: paths, request parameters, `$or`, `inRows` and `period` all work there
   (`{ "name": "accepted", "fn": "sum", "field": "quantity", "where": { "batch.quality-status": "released" } }`).
 - **`"numbers": { "<input>": decimals }`** on a record binding (`RecordNumberText.cs`): the mapped input is shown with grouped thousands and that many decimals. Used by the tiles of the reports.
+
+## Start pages: figures, open counts, tasks and notifications of the user (SCRUM-1087)
+
+`figures` (data source) names figures read from other grid sources and gives them as one row, or as rows worked out from them. A figure is a column of the first row of its source, that column of all rows with `join`, or an `expr` over the figures before it. A source that is refused, empty or broken gives `else`; the others still show.
+
+```json
+{ "kind": "grid", "provider": "figures", "parameters": {
+  "figures": { "orders": { "source": "orders-open", "column": "number", "else": 0 } },
+  "rows": [ { "when": "hasPermission('Order.View') and figures.orders > 0",
+              "columns": { "name": { "en": "{orders} open orders", "fa": "{orders} سفارش باز" }, "count": "figures.orders", "url": "'/p/orders'" } } ] } }
+```
+
+A column may also be a list of texts with `when`; the ones that stand are joined with "; ". `rows` without `figures` is a fixed list (names of states, parts of a page). The roots are `figures`, `param`, `user` and `site` (`site.ai`: the settings of the AI service are made).
+
+`"openCounts": true` on `record-aggregate` and `entity-aggregate`: how many rows fit a fixed condition, for every signed-in user, without the read right of the rows. Only `count` (and `expr` over counts), no parameter of the request, no `filterable`, `allRows`, `with`, `permission`. Use it for the tiles of a start page, never for a list.
+
+`flow-tasks` (data source, no parameters): the workflow steps waiting for the signed-in user, of every flow. `notifications` (data source; `count: true` gives `{ unread }`) and the action `notification.mark` (`as`: `read` or `dismissed`, `all`): the notifications of the signed-in user.
+
+`rows-json` and `link-to` answer `GET /x/{key}`: the rows of a grid source as JSON (`first`, `maxRows`, `texts` with `{column}`), and the page of a notification or a document.
+
+`user-row` has `employee`: texts made of the reader's own employee record. `record.update-where` has `"remove": true`: it deletes the rows it finds, each through `record.delete`. A `where` value may be `"$userDisciplines"`, the discipline of the user's employee.

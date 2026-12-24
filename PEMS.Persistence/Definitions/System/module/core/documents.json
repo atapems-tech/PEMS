@@ -517,14 +517,10 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-file",
+          "provider": "link-to",
           "parameters": {
-            "model": "Shell",
-            "action": "OpenDocument",
-            "args": {
-              "id": "param:id"
-            },
-            "disposition": "inline"
+            "of": "document",
+            "id": "param:id"
           }
         }
       },

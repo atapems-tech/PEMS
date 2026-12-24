@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Routing;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
@@ -186,6 +187,13 @@ public class NotificationLifecycleTests
         Assert.Equal("/Letter/Details/9", await svc.OpenAsync(1, id)); // اعلان خوانده‌شده هم ناوبری می‌کند
     }
 
+    // GET /x/notification-open: the shipped definition over the provider link-to (SCRUM-1087)
+    private static Task<string?> OpenPathAsync(INotificationService service, int id)
+        => PEMS.Web.Definitions.LinkToProvider.PathAsync(
+            new ServiceCollection().AddSingleton(service).AddSingleton<ICurrentUserContext>(new FakeCurrentUserContext { UserId = 1 }).BuildServiceProvider(),
+            ShippedDefinitions.Payload("data-source", "notification-open")["parameters"]!.AsObject(),
+            new PEMS.Web.Definitions.DataSourceRequest("en", [], "someone", new Dictionary<string, string?>(), new Dictionary<string, string?> { ["id"] = id.ToString() }), CancellationToken.None);
+
     [Fact]
     public async Task Controller_Open_FollowsLinkAndMarksRead()
     {
@@ -193,9 +201,9 @@ public class NotificationLifecycleTests
         await svc.CreateAsync(1, "a", "m", "/Task/Index");
         var id = (await svc.GetForUserAsync(1)).Single().NotificationId;
 
-        var result = await new PEMS.Web.Functions.Workspace.ShellFunctions(svc, new FakeCurrentUserService { UserId = 1 }, null!).OpenNotificationAsync(id);
+        var result = await OpenPathAsync(svc, id);
 
-        Assert.Equal("/Task/Index", result.RedirectUrl);
+        Assert.Equal("/Task/Index", result);
         Assert.Equal(0, await svc.GetUnreadCountAsync(1));
     }
 
@@ -206,9 +214,9 @@ public class NotificationLifecycleTests
         await svc.CreateAsync(1, "a", "m", "https://evil.example/x");
         var id = (await svc.GetForUserAsync(1)).Single().NotificationId;
 
-        var result = await new PEMS.Web.Functions.Workspace.ShellFunctions(svc, new FakeCurrentUserService { UserId = 1 }, null!).OpenNotificationAsync(id);
+        var result = await OpenPathAsync(svc, id);
 
-        Assert.Equal("/p/notifications", result.RedirectUrl);
+        Assert.Equal("/p/notifications", result);
     }
 
     [Fact]

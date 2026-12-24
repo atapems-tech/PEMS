@@ -24,10 +24,22 @@ public sealed class FileHostController(IDefinitionStore store, IDefinitionAccess
         if (!KeyShape.IsMatch(key)) return NotFound();
         var roles = User.Claims.Where(c => c.Type == System.Security.Claims.ClaimTypes.Role).Select(c => c.Value).ToList();
         var published = await store.GetPublishedAsync("data-source", key, "core", ct);
-        if (published is null || JsonNode.Parse(published.PayloadJson) is not JsonObject root || DataSourceDefinitionKind.Str(root["provider"]) is not ("operation-file" or "pdf" or PEMS.Web.Definitions.RecordObjectProvider.ProviderKey)) return NotFound();
+        if (published is null || JsonNode.Parse(published.PayloadJson) is not JsonObject root || DataSourceDefinitionKind.Str(root["provider"]) is not ("operation-file" or "pdf" or RecordObjectProvider.ProviderKey or RowsJsonProvider.ProviderKey or LinkToProvider.ProviderKey)) return NotFound();
         if (!await access.CanOpenAsync("data-source", key, DataSourceDefinitionKind.Str(root["permission"]), roles, ct)) return Forbid();
 
         if (DataSourceDefinitionKind.Str(root["provider"]) == "pdf") return await PdfAsync(root, roles, ct);
+        // SCRUM-1087: the rows of a grid source as JSON, or the page of a notification or document
+        if (DataSourceDefinitionKind.Str(root["provider"]) is RowsJsonProvider.ProviderKey or LinkToProvider.ProviderKey)
+        {
+            var given = new DataSourceRequest(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, roles, currentUser.UserName, new Dictionary<string, string?>(),
+                Request.Query.ToDictionary(q => q.Key, q => (string?)q.Value.ToString(), StringComparer.Ordinal));
+            var inputs = root["parameters"] as JsonObject ?? [];
+            Response.Headers.CacheControl = "no-store";
+            if (DataSourceDefinitionKind.Str(root["provider"]) == LinkToProvider.ProviderKey)
+                return await LinkToProvider.PathAsync(HttpContext.RequestServices, inputs, given, ct) is { } path && Url.IsLocalUrl(path) ? LocalRedirect(path) : NotFound();
+            var (rows, refused) = await RowsJsonProvider.ReadAsync(HttpContext.RequestServices, inputs, given, ct);
+            return refused ? Forbid() : rows is null ? NotFound() : Json(rows);
+        }
         // SCRUM-1250 (wave 2, P24): one record as a JSON object (provider record-object); the model's read right decides, the property names are the definition's
         if (DataSourceDefinitionKind.Str(root["provider"]) == PEMS.Web.Definitions.RecordObjectProvider.ProviderKey)
         {

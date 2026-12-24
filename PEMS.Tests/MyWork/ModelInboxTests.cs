@@ -4,7 +4,6 @@ using PEMS.Application.Definitions;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Web.Definitions;
-using PEMS.Web.Functions.Workspace;
 using PEMS.Web.Helpers;
 using PEMS.Web.Services;
 
@@ -111,24 +110,15 @@ public sealed class ModelInboxTests
         Assert.All(items, i => Assert.Equal(0, i.WorkflowInstanceId));
     }
 
-    private sealed class OnePage(IReadOnlyList<MyApprovalItemDto> items) : IMyWorkService
-    {
-        public Task<MyApprovalsSummaryDto> GetSummaryAsync(int employeeId, IReadOnlyList<string> roles) => Task.FromResult(new MyApprovalsSummaryDto());
-        public Task<MyApprovalsPageDto> GetApprovalsAsync(int employeeId, IReadOnlyList<string> roles, string? module, bool overdueOnly, bool personalOnly, int page, int pageSize)
-            => Task.FromResult(new MyApprovalsPageDto { Page = new PagedResult<MyApprovalItemDto> { Items = items.Where(_ => page == 1).ToList(), Page = page, PageSize = pageSize, TotalCount = items.Count } });
-    }
-
     [Fact]
-    public async Task The_module_and_stage_labels_follow_the_culture()
+    public void The_module_and_stage_labels_follow_the_culture()
     {
-        // the model module has no resx key MyWork_Module_desk, so the localizer is never asked
-        var operations = new MyWorkFunctions(new OnePage(Items(Row(7, "draft", 70))), null!, null!);
+        // the model module has a title of its own, so the text of a module key is never asked
+        Dictionary<string, object?> Of(string culture) => FlowTasksProvider.Row(Assert.Single(Items(Row(7, "draft", 70))), null, culture, (_, _) => throw new InvalidOperationException("not asked"));
 
-        var fa = Assert.Single(await operations.ApprovalsAsync(Me, ["Desk.Requester"], "fa"));
-        Assert.Equal(("میز خدمت", "پیش‌نویس"), (fa.ModuleLabel, fa.Stage));
-        var en = Assert.Single(await operations.ApprovalsAsync(Me, ["Desk.Requester"], "en"));
-        Assert.Equal(("Help desk", "Draft"), (en.ModuleLabel, en.Stage));
-        Assert.Equal("/desk/request/7", en.RecordPath);
+        Assert.Equal(("میز خدمت", "پیش‌نویس"), ((string)Of("fa")["moduleLabel"]!, (string)Of("fa")["stage"]!));
+        Assert.Equal(("Help desk", "Draft"), ((string)Of("en")["moduleLabel"]!, (string)Of("en")["stage"]!));
+        Assert.Equal("/desk/request/7", Of("en")["recordPath"]);
     }
 
     [Theory]

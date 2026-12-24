@@ -825,7 +825,7 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
     public async Task<bool> MayAsync(GridDataRequest request, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);
-        var (type, may) = await RecordAccess.ReadGateAsync(scope.ServiceProvider, request.Parameters, request.Roles, ct);
+        var (type, may) = await OpenCounts.GateAsync(scope.ServiceProvider, request.Parameters, request.Roles, ct);
         if (type is null || !may) return may;
         try { return !ReadsHidden(type, request.Roles, Read(request.Parameters)); }
         catch (System.Text.Json.JsonException) { return true; }   // a malformed definition: refused for that, not for the user
@@ -978,6 +978,7 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
         var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
         RecordAccess.CheckAllRows(parameters, errors);   // SCRUM-1250 (wave 2d)
+        OpenCounts.Check(parameters, errors);   // SCRUM-1087
         RecordAccess.CheckPermission(parameters?[RecordAccess.Permission], "/permission", errors);   // SCRUM-1364
         var groups = GroupNames(parameters?["groupBy"]);
         var groupNode = parameters?["groupBy"];
@@ -1037,7 +1038,7 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);
-        var (gated, may) = await RecordAccess.ReadGateAsync(scope.ServiceProvider, request.Parameters, request.Roles, ct);   // SCRUM-1283: the gate MayAsync asks
+        var (gated, may) = await OpenCounts.GateAsync(scope.ServiceProvider, request.Parameters, request.Roles, ct);   // SCRUM-1283: the gate MayAsync asks
         var type = gated ?? throw new GridQueryException("unknown record type");
         if (!may) throw new UnauthorizedAccessException();
         var reads = Read(request.Parameters);
