@@ -89,7 +89,7 @@ A new or converted definition is merged only when every line holds. Nothing that
 | Models with a `list` section | 40 of 213 | every converted model gets `list`, `form` and `detail` |
 | Flows still in the old stage shape | 32 of 46 | each moves to statuses and transitions with a `legacy` cut-over, with its module |
 | Definitions that call module C# | about 1,400 calls | they go to zero, module by module |
-| Kinds kept in C#: platform menu (`RegisteredDefinitions.Menus.cs`), shipped data (`RegisteredDefinitions.Data.cs`), components and layouts registered in code | about 2,800 lines | move into module definitions (menu, seed) and component definitions read by the engine |
+| Kinds kept in C#: shipped data (`RegisteredDefinitions.Data.cs`), components and layouts registered in code | about 2,800 lines | move into module definitions (seed; the menu is there since SCRUM-1387) and component definitions read by the engine |
 | Old `Definitions` table read as a fallback by the store | 1 fallback | removed when no row is read from it |
 
 The order is the module order of the plan. A module is not "partly fixed": all its rows above go to zero in one train.
@@ -184,7 +184,7 @@ A page owned by no model heads its own screen: `screen.origin` is `{ "kind": "pa
 |---|---|
 | `module` | `slug`, `enabled`, `order`, icon, licence, `origin` |
 | `contents` | lists of its `models`, `flows` and `screens` (container keys) |
-| `menu` | the menu tree: the module's sidebar section (`rule`, `order`, `title`, `titleKey`, `icon`, `badge`, `activeControllers`, `activeArea`, `hidden`, `menuTitle`, `linkSuffix`, `items`: `key`, `parent`, `kind`, `order`, `title`, `titleKey`, `icon`, `rule`, `page`, `form`, `url`, `newTab`, `badge`, `activeControllers`, `activeArea`, `hidden`). SCRUM-1250: the runtime source of the module's sidebar section (`ModuleMenus.Data.cs` is gone): served as the menu definition `<slug>-menu` (kind `menu`), its first item the module's section (key the slug, kind section), each item with the defaults of its place (key `page` + `linkSuffix`, parent the module, kind link, rule the section's); a link to a page without a title takes its page's title; a menu row an administrator changed keeps winning |
+| `menu` | the submenus of the module, each once (SCRUM-1387): `order`, `title`, `icon`, `badge`, `hidden` of its own submenu, `items` for further subheadings and links (`key`, `parent`, `kind`, `order`, `title`, `icon`, `page`, `form`, `model`, `screen`, `url`, `newTab`, `badge`, `hidden`, `permission`, `roles`), `menuTitle`, `servedAs`. Served as the menu definition `<slug>-menu`. A model or a screen writes its place in its own section `menu`: `{ "in": "<submenu>", "order": 10 }`, or `{ "links": [ places ] }`; who sees it is worked out (guideline 15). A menu row an administrator changed keeps winning. `titleKey`, `rule`, `linkSuffix`, `activeControllers`, `activeArea` are read for a customized menu only |
 | `permissions` | old permission-set payloads, by old key (permissions, roles, grants, separationOfDuties, replaces) |
 | `help` | old help-article payloads, by old key |
 | `settings` | module settings (SCRUM-1250 wave 2f: groups `context` and `topbarLinks`, read by the layout and the command palette; other groups stay unread, see guideline 15) |
