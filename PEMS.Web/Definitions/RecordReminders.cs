@@ -92,7 +92,8 @@ public static class RecordReminders
             if (o["at"] is not null || o["stamp"] is not null)
                 foreach (var k in new[] { "at", "stamp" })
                     if (type.Field(EntityJson.Str(o[k])) is not { Type: "datetime" }) errors.Add(new($"{at}/{k}", "unknown-field", "Def_Err_UnknownField", "at (the time to remind) and stamp (when it was sent) are date-time fields of the record type and come together."));
-            if (o["daily"] is { } daily && !(daily is JsonValue dv && (dv.TryGetValue<bool>(out _) || EntityJson.Str(dv) is { Length: > 0 and <= 100 } setting && setting.All(c => char.IsAsciiLetterOrDigit(c) || c is ':' or '_')))) errors.Add(new($"{at}/daily", "wrong-type", "Def_Err_Type", "daily is true, false or the name of an app setting."));
+            if (o["daily"] is { } daily && !(daily is JsonValue dv && (dv.TryGetValue<bool>(out _) || EntityJson.Str(dv) is { Length: > 0 and <= 100 } setting
+                    && setting.All(c => char.IsAsciiLetterOrDigit(c) || c is ':' or '_')))) errors.Add(new($"{at}/daily", "wrong-type", "Def_Err_Type", "daily is true, false or the name of an app setting."));
             if (o["time"] is { } time && (ReminderSchedule.Time(EntityJson.Str(time)) is null || o["at"] is not null)) errors.Add(new($"{at}/time", "wrong-type", "Def_Err_Type", "time is the time of day of a daily reminder, for example \"07:30\"."));
             if (o["when"] is null && (o["at"] is not null || o["where"] is JsonObject { Count: > 0 })) { }
             else if (EntityJson.Str(o["when"]) is not { } when || !ExpressionCompiler.TryCompile(when, out _, out _, Roots))
