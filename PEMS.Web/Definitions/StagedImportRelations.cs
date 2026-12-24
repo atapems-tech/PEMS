@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
-using PEMS.Application.Grids;
 using PEMS.Application.Imports;
 using PEMS.Persistence.Context;
 using PEMS.UI.Abstractions;
@@ -158,27 +157,23 @@ public static class StagedImportRelations
     /// <summary>One filled sheet of a template.</summary>
     public sealed record Sheet(string Name, IReadOnlyList<string> Headers, IReadOnlyList<IReadOnlyList<string>> Rows);
 
-    internal static async Task<IReadOnlyList<Sheet>> ReferencesAsync(IServiceProvider services, JsonObject profile, ActionInvocation invocation, CancellationToken ct)
+    /// <summary>The sheets with every row of their sources; a source the user may not read leaves its sheet with the headers only, one that cannot be written whole is refused (SCRUM-1384).</summary>
+    internal static async Task<(IReadOnlyList<Sheet> Sheets, TranslatableText? Refused)> ReferencesAsync(IServiceProvider services, JsonObject profile, ActionInvocation invocation, CancellationToken ct)
     {
         var sheets = new List<Sheet>();
         var specs = ((profile["template"] as JsonObject)?["references"] as JsonArray ?? []).OfType<JsonObject>().ToList();
-        if (specs.Count == 0) return sheets;
+        if (specs.Count == 0) return (sheets, null);
         var executor = services.GetRequiredService<DataSourceExecutor>();
         foreach (var spec in specs)
         {
             var columns = (spec["columns"] as JsonArray ?? []).OfType<JsonObject>().Select(c => (Field: EntityJson.Str(c["field"]) ?? "", Header: EntityJson.Str(c["header"]) ?? "")).ToList();
-            var rows = new List<IReadOnlyList<string>>();
-            for (var page = 1; ; page++)
-            {
-                var query = new List<KeyValuePair<string, string?>> { new("pageSize", GridRequest.MaxPageSize.ToString(CultureInfo.InvariantCulture)), new("page", page.ToString(CultureInfo.InvariantCulture)) };
-                var result = await executor.QueryAsync(EntityJson.Str(spec["source"])!, query, invocation.Culture, invocation.Roles, invocation.UserName, "core", ct);
-                if (result.Status != DataStatus.Ok || result.Items is not { } items) break;   // a source the user may not read leaves its sheet with the headers only
-                rows.AddRange(items.Select(GridRows.Of).Select(r => (IReadOnlyList<string>)columns.Select(c => r.GetValueOrDefault(c.Field) switch { true => "Yes", false => "No", var v => EntityJson.Show(v) }).ToList()));
-                if (items.Count == 0 || rows.Count >= result.Total || rows.Count >= StagedImportStageAction.AbsoluteMaxRows) break;
-            }
-            sheets.Add(new Sheet(EntityJson.Str(spec["name"]) ?? "", columns.Select(c => c.Header).ToList(), rows));
+            var name = EntityJson.Str(spec["name"]) ?? "";
+            var (status, items) = await GridRows.EveryAsync(executor, EntityJson.Str(spec["source"])!, invocation.Culture, invocation.Roles, invocation.UserName, "core", ct, ExportFiles.SheetRows);
+            if (status is not (DataStatus.Ok or DataStatus.Forbidden)) return ([], Msg($"The sheet \"{name}\" of the template cannot be written whole.", $"برگه «{name}» قالب را نمی‌توان کامل نوشت."));
+            var rows = items.Select(GridRows.Of).Select(r => (IReadOnlyList<string>)columns.Select(c => r.GetValueOrDefault(c.Field) switch { true => "Yes", false => "No", var v => EntityJson.Show(v) }).ToList()).ToList();
+            sheets.Add(new Sheet(name, columns.Select(c => c.Header).ToList(), rows));
         }
-        return sheets;
+        return (sheets, null);
     }
 
     // ---- the start check
