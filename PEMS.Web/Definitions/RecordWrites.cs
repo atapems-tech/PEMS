@@ -397,7 +397,7 @@ public static class RecordWrites
         return formField is null ? ActionOutcome.Refused(message) : ActionOutcome.Refused(formField, message);
     }
 
-    private static readonly System.Text.RegularExpressions.Regex MessageSlot = new(@"\{([a-z][a-z0-9-]{0,63})\}", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+    private static readonly System.Text.RegularExpressions.Regex MessageSlot = new(@"\{([a-z][A-Za-z0-9-]{0,63})\}", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
     /// <summary>
     /// SCRUM-1250 (wave 2): the refusal text of a save rule or a unique rule may show a value of the record being saved: <c>{code}</c> is the value of the field <c>code</c> (as the

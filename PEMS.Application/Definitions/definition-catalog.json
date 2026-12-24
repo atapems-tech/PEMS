@@ -1165,7 +1165,6 @@
       "message": { "description": { "en": "The text shown to the user, in fa and en.", "fa": "متنی که به کاربر نشان داده می‌شود، به فارسی و انگلیسی." } }
     } },
     "count": { "type": "object", "description": { "en": "The inputs of count.", "fa": "ورودی‌های count." }, "properties": {
-      "permission": { "type": "string", "description": { "en": "The permission (Module.Action) the rows are read under in place of the read right and row access of the model.", "fa": "مجوزی (Module.Action) که ردیف‌ها به‌جای حق خواندن و دسترسی ردیفی مدل با آن خوانده می‌شوند." } },
       "name": { "description": { "en": "The name of the part.", "fa": "نام این بخش." } },
       "recordType": { "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
       "permission": { "type": "string", "description": { "en": "The permission (Module.Action) the rows are read under in place of the read right and row access of the model.", "fa": "مجوزی (Module.Action) که ردیف‌ها به‌جای حق خواندن و دسترسی ردیفی مدل با آن خوانده می‌شوند." } },
@@ -1663,6 +1662,23 @@
       "parameters": { "type": "object", "select": { "by": "handler", "in": "action:" }, "description": { "en": "The parameters of the part, as its handler, provider or component declares them.", "fa": "پارامترهای این بخش، همان‌گونه که هندلر، فراهم‌کننده یا مؤلفه آن اعلام می‌کند." } },
       "values": { "description": { "en": "Values by name: field or name to a value, text or expression.", "fa": "مقدارها بر پایه نام: فیلد یا نام به مقدار، متن یا عبارت." } },
       "when": { "description": { "en": "An expression or condition: the part applies only when it holds.", "fa": "عبارت یا شرط: این بخش فقط وقتی برقرار باشد اعمال می‌شود." } }
+    } },
+    "count.thread": { "type": "object", "description": { "en": "The inputs of a count of the thread of a row; it takes no other input of a count.", "fa": "ورودی‌های شمارش رشته‌ی گفتگوی یک ردیف؛ ورودی دیگری از شمارش را نمی‌پذیرد." }, "properties": {
+      "name": { "type": "string", "description": { "en": "The column of the number.", "fa": "ستون عدد." } },
+      "recordType": { "type": "string", "description": { "en": "The model of the rows.", "fa": "مدل ردیف‌ها." } },
+      "parent": { "type": "string", "description": { "en": "The field that names the row it answers.", "fa": "فیلدی که ردیف پاسخ‌داده‌شده را نام می‌برد." } },
+      "measure": { "type": "string", "description": { "en": "The kind of number: count only.", "fa": "نوع عدد: فقط count." } },
+      "thread": { "type": "boolean", "description": { "en": "Counts the thread of the row.", "fa": "رشته‌ی گفتگوی ردیف را می‌شمارد." } }
+    } },
+    "flow.effect.each": { "type": "object", "description": { "en": "The inputs of each of a create-record effect: one new record for each matched row.", "fa": "ورودی‌های each در اثر create-record: یک رکورد جدید برای هر ردیف منطبق." }, "properties": {
+      "model": { "type": "string", "description": { "en": "The model whose rows are read.", "fa": "مدلی که ردیف‌هایش خوانده می‌شود." } },
+      "match": { "type": "object", "description": { "en": "A field of the row to a field of the record.", "fa": "فیلد ردیف به فیلد رکورد." } },
+      "where": { "type": "object", "description": { "en": "The condition on the rows.", "fa": "شرط روی ردیف‌ها." } }
+    } },
+    "values.ids.typed": { "type": "object", "description": { "en": "The inputs of typed of values.ids: a posted text file of names.", "fa": "ورودی‌های typed در values.ids: فایل متنی نام‌ها." }, "properties": {
+      "file": { "type": "string", "description": { "en": "The value that holds the file.", "fa": "مقداری که فایل را نگه می‌دارد." } },
+      "by": { "type": "array", "description": { "en": "One to five properties or templates a line is compared with.", "fa": "یک تا پنج ویژگی یا الگو که هر خط با آن مقایسه می‌شود." } },
+      "unmatched": { "type": "object", "description": { "en": "The refusal in fa and en for lines that name no row.", "fa": "متن رد به فارسی و انگلیسی برای خط‌هایی که ردیفی را نام نمی‌برند." } }
     } },
     "flow.effect": { "type": "object", "description": { "en": "The inputs of flow.effect.", "fa": "ورودی‌های flow.effect." }, "include": ["notify.extended", "allocation"], "properties": {
       "kind": { "type": "string", "description": { "en": "What the effect does: set-field, create-record, update-records, clone-record, notify, personal-rules.", "fa": "کاری که اثر انجام می‌دهد: set-field، create-record، update-records، clone-record، notify، personal-rules." } },

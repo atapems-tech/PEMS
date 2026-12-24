@@ -226,7 +226,7 @@ public sealed class CorrespondenceActionsShippedTests
             if (node is JsonObject o)
                 foreach (var (name, value) in o)
                 {
-                    if (name == "where" && !RecordFilter.IsWhere(value)) wrong.Add(value!.ToJsonString());
+                    if (name == "where" && o["entity"] is null && !RecordFilter.IsWhere(value)) wrong.Add(value!.ToJsonString());   // a condition on a platform table names its properties and is checked with the where around it
                     Walk(value);
                 }
             else if (node is JsonArray a) foreach (var item in a) Walk(item);

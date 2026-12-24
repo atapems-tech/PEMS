@@ -28,7 +28,7 @@ public static class RecordFollows
     {
         if (node is null) return;
         if (node is not JsonObject o) { errors.Add(new("/follows", "wrong-type", "Def_Err_Type", "follows is { entity, field, values }.")); return; }
-        foreach (var p in o) if (p.Key is not ("entity" or "field" or "values")) errors.Add(new("/follows/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not an input of follows."));
+        foreach (var name in CatalogInputs.Of("model.follows").Unknown(o)) errors.Add(new("/follows/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not an input of follows."));
         var entity = EntityJson.Str(o["entity"]);
         if (entity is null || catalog.Get(entity) is null) errors.Add(new("/follows/entity", "unknown-field", "Def_Err_UnknownField", "entity is a platform table of the catalog."));
         if (type is null) return;

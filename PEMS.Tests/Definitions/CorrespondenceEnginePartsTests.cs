@@ -33,7 +33,7 @@ public sealed class CorrespondenceEnginePartsTests
     [Fact]
     public void A_number_may_hold_the_Jalali_year_of_a_date_field()
     {
-        var parts = NumberTokens.Parse("IN-{jyyyy:received}", out var error);
+        var parts = NumberTokens.Parse("IN-{jyyyy:received}-{seq:4}", out var error);
         Assert.Null(error);
         Assert.Contains("received", NumberTokens.Paths(parts!));
         Assert.NotNull(NumberTokens.Check("IN-{jyyyy:}"));
