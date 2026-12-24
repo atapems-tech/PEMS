@@ -2217,8 +2217,7 @@
           "textRows": {
             "field": "tag-number",
             "pattern": "\\b\\d{2,3}-[A-Z]{1,5}-\\d{3,6}[A-Z]?\\b",
-            "upper": true,
-            "include": false
+            "upper": true
           },
           "required": [
             "tag-number",
@@ -2247,8 +2246,8 @@
           }
         },
         "success": {
-          "en": "The scan is done: include the tags to create. Names and types are placeholders to edit afterwards.",
-          "fa": "اسکن انجام شد: تگ‌هایی را که باید ساخته شوند بپذیرید. نام و نوع جایگزین‌اند و باید بعداً ویرایش شوند."
+          "en": "The scan is done: every new tag is chosen; exclude the ones that must not be created. Names and types are placeholders to edit afterwards.",
+          "fa": "اسکن انجام شد: همه‌ی تگ‌های جدید انتخاب شده‌اند؛ آن‌هایی را که نباید ساخته شوند کنار بگذارید. نام و نوع جایگزین‌اند و باید بعداً ویرایش شوند."
         }
       }
     },

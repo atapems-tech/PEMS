@@ -2363,7 +2363,8 @@
     "action:action.queue": { "type": "object", "description": { "en": "The parameters of the action handler action.queue: another action, run in the background after the commit.", "fa": "پارامترهای هندلر کنش action.queue: کنشی دیگر که پس از ثبت، در پس‌زمینه اجرا می‌شود." }, "properties": {
       "action": { "type": "string", "description": { "en": "The key of the action to run.", "fa": "کلید کنشی که اجرا می‌شود." } },
       "pass": { "type": "array", "description": { "en": "The values of the step the action is given.", "fa": "مقدارهایی از گام که به کنش داده می‌شود." } },
-      "failed": { "type": "string", "description": { "en": "The action that notes a refusal or a failure of the queued one, with its reason.", "fa": "کنشی که رد یا خطای کنش صف‌شده را با دلیل آن ثبت می‌کند." } }
+      "failed": { "type": "string", "description": { "en": "The action that notes a refusal or a failure of the queued one, with its reason.", "fa": "کنشی که رد یا خطای کنش صف‌شده را با دلیل آن ثبت می‌کند." } },
+      "tries": { "type": "integer", "description": { "en": "How often a run that broke is started before failed is run, 1 to 5; 1 when left out. A refusal is not tried again.", "fa": "تعداد دفعات اجرای کنشی که با خطا متوقف شده، پیش از اجرای failed؛ ۱ تا ۵ و پیش‌فرض ۱. رد شدن دوباره اجرا نمی‌شود." } }
     } },
     "action:file.upload-each": { "type": "object", "description": { "en": "The parameters of the action handler file.upload-each: every file of a field is stored and the steps run for each.", "fa": "پارامترهای هندلر کنش file.upload-each: هر فایل فیلد ذخیره و برای هر یک گام‌ها اجرا می‌شوند." }, "properties": {
       "field": { "type": "string", "description": { "en": "The form field of the files.", "fa": "فیلد فرم فایل‌ها." } },

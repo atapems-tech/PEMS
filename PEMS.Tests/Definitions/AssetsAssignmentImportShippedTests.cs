@@ -119,15 +119,26 @@ public sealed class AssetsAssignmentImportShippedTests
     }
 
     [Fact]
-    public void A_scan_finds_each_tag_of_the_text_once_and_stages_it_unchosen()
+    public void A_scan_finds_each_tag_of_the_text_once_and_a_new_one_starts_chosen()
     {
         var spec = StagedImportTextRows.Spec.From(Profile("equipment-scan"))!;
 
         var rows = StagedImportTextRows.Rows(spec, "see 88-B-9001 and 80-PSH-601305, again 88-B-9001; not 1-A-12 nor AB-12");
 
-        Assert.False(spec.Include);
+        Assert.True(spec.Include);   // SCRUM-1386: as on the old page; a tag the project has is skipped by existing
         Assert.Equal(["80-PSH-601305", "88-B-9001"], rows.Select(r => r.Values["tag-number"]));
         Assert.Empty(StagedImportTextRows.Rows(spec, "  "));
+    }
+
+    [Fact]
+    public void The_list_of_equipment_imports_holds_the_scans_and_opens_each_with_its_own_import()   // SCRUM-1386
+    {
+        var source = ShippedDefinitions.Payload("data-source", "equipment-import-batches")["parameters"]!;
+        Assert.Equal(["equipment-import-stage", "equipment-scan-stage"], source["where"]!["profileKey"]!["in"]!.AsArray().Select(v => (string)v!));
+        var page = ShippedDefinitions.Payload("page", "equipment-import").ToJsonString();
+        foreach (var import in new[] { "equipment-import", "equipment-scan" }) Assert.Equal(import + "-stage", (string?)Profile(import)["profile"]);
+        Assert.Contains("import=equipment-scan", page);
+        Assert.Contains("row.profileKey", page);
     }
 
     [Fact]
