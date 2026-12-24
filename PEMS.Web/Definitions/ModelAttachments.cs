@@ -245,10 +245,10 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
         var names = new List<string>();
         foreach (var file in files)
         {
-        if (spec.MaxFileMb is { } limitMb && file.Length > limitMb * 1024L * 1024L) return ActionOutcome.Refused(fileField, ModelAttachments.TooLarge(file.FileName, limitMb));
-        var check = await guard.CheckAsync(profile, file.FileName, file.ContentType, file.Length, file.Open, ct);
-        if (!check.Ok) return ActionOutcome.Refused(fileField, ModelAttachments.Refused(file.FileName, check.Error));
-        names.Add(check.FileName ?? file.FileName);
+            if (spec.MaxFileMb is { } limitMb && file.Length > limitMb * 1024L * 1024L) return ActionOutcome.Refused(fileField, ModelAttachments.TooLarge(file.FileName, limitMb));
+            var check = await guard.CheckAsync(profile, file.FileName, file.ContentType, file.Length, file.Open, ct);
+            if (!check.Ok) return ActionOutcome.Refused(fileField, ModelAttachments.Refused(file.FileName, check.Error));
+            names.Add(check.FileName ?? file.FileName);
         }
 
         var posted = invocation.Values.GetValueOrDefault(EntityJson.Str(p["id"]) ?? "id");
@@ -258,26 +258,27 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
 
         var db = services.GetRequiredService<PEMSDbContext>();
         var by = (await EntityUser.OfAsync(db, invocation.UserName, ct)).EmployeeId;
-        DocumentAttachment? row = null;
+        var stored = 0;
         foreach (var (file, checkedName) in files.Zip(names))
         {
-        var name = ModelAttachments.NameOf(files.Count == 1 && EntityJson.Str(p["nameField"]) is { } nameField ? invocation.Values.GetValueOrDefault(nameField) : null, checkedName, file.FileName);
-        string key;
-        string? hash = null;
-        if (On(p["hash"])) await using (var content = file.Open()) hash = Convert.ToHexString(await System.Security.Cryptography.SHA256.HashDataAsync(content, ct));   // SCRUM-1130
-        await using (var stream = file.Open()) key = await services.GetRequiredService<IFileStorageService>().SaveAsync(spec.Folder, name, stream);
+            var name = ModelAttachments.NameOf(files.Count == 1 && EntityJson.Str(p["nameField"]) is { } nameField ? invocation.Values.GetValueOrDefault(nameField) : null, checkedName, file.FileName);
+            string key;
+            string? hash = null;
+            if (On(p["hash"])) await using (var content = file.Open()) hash = Convert.ToHexString(await System.Security.Cryptography.SHA256.HashDataAsync(content, ct));   // SCRUM-1130
+            await using (var stream = file.Open()) key = await services.GetRequiredService<IFileStorageService>().SaveAsync(spec.Folder, name, stream);
 
-        row = new DocumentAttachment
-        {
-            FileName = name, FileExtension = Path.GetExtension(name), FilePath = key, FileSize = file.Length, MimeType = "application/octet-stream",
-            UploadedById = by, UploadDate = DateTime.Now, IsActive = true, AIStatus = "NotApplicable",
-            FileRole = EntityJson.Str(p["role"]), IsOfficial = On(p["official"]), FileHash = hash,
-        };
-        ModelAttachments.LinkProperty(spec.Link)!.SetValue(row, (int?)id);
-        db.DocumentAttachments.Add(row);
-        await db.SaveChangesAsync(ct);
+            var row = new DocumentAttachment
+            {
+                FileName = name, FileExtension = Path.GetExtension(name), FilePath = key, FileSize = file.Length, MimeType = "application/octet-stream",
+                UploadedById = by, UploadDate = DateTime.Now, IsActive = true, AIStatus = "NotApplicable",
+                FileRole = EntityJson.Str(p["role"]), IsOfficial = On(p["official"]), FileHash = hash,
+            };
+            ModelAttachments.LinkProperty(spec.Link)!.SetValue(row, (int?)id);
+            db.DocumentAttachments.Add(row);
+            await db.SaveChangesAsync(ct);
+            stored = row.AttachmentId;
         }
-        return ActionOutcome.Done(returned: new Dictionary<string, string?> { ["attachmentId"] = row!.AttachmentId.ToString(CultureInfo.InvariantCulture) });
+        return ActionOutcome.Done(returned: new Dictionary<string, string?> { ["attachmentId"] = stored.ToString(CultureInfo.InvariantCulture) });
     }
 }
 
