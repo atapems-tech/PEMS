@@ -2589,6 +2589,7 @@
                 "handler": "record.read",
                 "parameters": {
                   "recordType": "part-catalogue.request",
+                  "permission": "PartCatalogue.Create",
                   "match": {
                     "assigned-part-number": "part"
                   },
@@ -2598,7 +2599,6 @@
                   },
                   "order": "completed-date",
                   "desc": true,
-                  "allRows": true,
                   "optional": true
                 },
                 "values": {
@@ -2622,6 +2622,7 @@
                 "when": "steps.src.found != 'true'",
                 "parameters": {
                   "recordType": "warehouse.material-item",
+                  "permission": "PartCatalogue.Create",
                   "match": {
                     "material-code": "part"
                   },
@@ -2630,7 +2631,6 @@
                       "null": false
                     }
                   },
-                  "allRows": true,
                   "optional": true
                 },
                 "values": {

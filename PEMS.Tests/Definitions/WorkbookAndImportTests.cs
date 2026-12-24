@@ -109,10 +109,8 @@ public sealed class WorkbookAndImportTests
 
     [Theory]
     [InlineData("""{ "recordType": "shop.order", "match": { "number": "no" }, "optional": true }""", null)]
-    [InlineData("""{ "recordType": "shop.order", "match": { "number": "no" }, "where": { "status": "Done" }, "allRows": true }""", null)]
-    [InlineData("""{ "recordType": "shop.order", "match": { "number": "no" }, "allRows": true }""", "/allRows")]
     [InlineData("""{ "recordType": "shop.order", "optional": true }""", "/optional")]
-    public void A_read_may_find_nothing_or_read_every_row_only_with_what_that_needs(string json, string? pointer)
+    public void A_read_may_find_nothing_only_with_a_match(string json, string? pointer)
     {
         var errors = new RecordReadAction(null!).ValidateParameters(Obj(json));
         if (pointer is null) Assert.Empty(errors); else Assert.Contains(errors, e => e.Pointer == pointer);
