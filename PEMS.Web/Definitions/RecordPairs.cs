@@ -110,6 +110,7 @@ public sealed class UserRowProvider(IServiceScopeFactory scopes) : IGridDataProv
 {
     /// <summary>What a reader may see of their own employee record here.</summary>
     public static readonly IReadOnlyList<string> EmployeeFields = ["PersonnelCode", "FirstName", "LastName", "Position", "Email", "Phone", "PhotoPath", "SignaturePath"];
+    private static readonly CatalogInputs Inputs = CatalogInputs.Of("source:user-row");
     private static readonly System.Text.RegularExpressions.Regex Slot = new(@"\{([A-Za-z]+)\}"), Column = new("^[A-Za-z][A-Za-z0-9]{0,60}$");
 
     /// <summary>The texts of the reader's own employee record; every one is empty without a record. Pure.</summary>
@@ -123,7 +124,7 @@ public sealed class UserRowProvider(IServiceScopeFactory scopes) : IGridDataProv
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
-        foreach (var p in parameters ?? []) if (p.Key is not ("computed" or "employee")) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of user-row."));
+        foreach (var name in Inputs.Unknown(parameters ?? [])) errors.Add(new("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a parameter of user-row."));
         if (parameters?["employee"] is { } own)
         {
             if (own is not JsonObject { Count: > 0 and <= 20 } texts || texts.Any(t => !RecordSql.IsName(t.Key) && !Column.IsMatch(t.Key) || EntityJson.Str(t.Value) is not { Length: > 0 and <= 300 }))

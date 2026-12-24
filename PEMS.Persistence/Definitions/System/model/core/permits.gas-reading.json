@@ -50,8 +50,6 @@
           "en": "Gas test"
         },
         "target": "permits.gas-test",
-        "targetLabel": "location",
-        "labelWith": "model",
         "required": true
       },
       {

@@ -276,6 +276,7 @@
       "param": { "type": "string", "required": true, "description": { "en": "The request parameter that takes the text of the cell.", "fa": "پارامتر درخواستی که متن خانه را می‌گیرد." } },
       "cell": { "type": "string", "required": true, "description": { "en": "The name of the cell whose text is looked up.", "fa": "نام خانه‌ای که متنش جست‌وجو می‌شود." } }
     } },
+    "source:flow-tasks": { "type": "object", "description": { "en": "The data source provider flow-tasks: the workflow steps waiting for the signed-in user. It has no parameters.", "fa": "تأمین‌کننده منبع داده flow-tasks: گام‌های گردش کار در انتظار کاربر واردشده. پارامتر ندارد." }, "properties": {} },
     "source:figures": { "type": "object", "description": { "en": "The parameters of the data source provider figures.", "fa": "پارامترهای تأمین‌کننده منبع داده figures." }, "properties": {
       "figures": { "type": "object", "description": { "en": "The named figures: each the column of a source, or an expression over the figures before it.", "fa": "رقم‌های نام‌دار: هرکدام ستونی از یک منبع، یا عبارتی روی رقم‌های پیش از خود." } },
       "rows": { "type": "array", "description": { "en": "The rows worked out from the figures; left out, the figures are one row.", "fa": "ردیف‌هایی که از رقم‌ها ساخته می‌شوند؛ اگر نیاید رقم‌ها یک ردیف‌اند." } },

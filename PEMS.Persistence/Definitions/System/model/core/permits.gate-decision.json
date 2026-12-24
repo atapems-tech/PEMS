@@ -54,8 +54,6 @@
           "en": "Permit"
         },
         "target": "permits.permit",
-        "targetLabel": "permit-number",
-        "labelWith": "model",
         "required": true
       },
       {

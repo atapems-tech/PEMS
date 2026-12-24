@@ -80,8 +80,9 @@ public sealed class TypedSearchTests
     public void Every_searched_model_passes_the_check_and_only_the_holder_of_its_permission_finds_all_rows(string key, string type, string? permission)
     {
         var payload = Model(key);
-        Assert.Empty(new ModelDefinitionKind().Validate(payload.ToJsonString(), new DefinitionLimits()));
-        var spec = ModelRecords.Parse(key.Split('.')[0], key.Split('.')[1], payload.ToJsonString()).Search!;
+        var flat = ShippedDefinitions.Payload("model", key).ToJsonString();   // the check and the engine read the document without its sections
+        Assert.Empty(new ModelDefinitionKind().Validate(flat, new DefinitionLimits()));
+        var spec = ModelRecords.Parse(key.Split('.')[0], key.Split('.')[1], flat).Search!;
         Assert.Equal(type, spec.Typed!.Type);
         Assert.True(spec.Typed.Palette);
         Assert.NotNull(spec.Title);

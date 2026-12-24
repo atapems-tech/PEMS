@@ -41,7 +41,7 @@ public static class RecordPeriodWhere
             resolved[name] = value switch
             {
                 JsonObject { Count: 1 } entry when entry[Key] is JsonObject period => Bounds(period, parameter, now),
-                JsonArray groups when name.StartsWith('$') => new JsonArray(groups.Select(g => g is JsonObject group ? Resolve(group, parameter, now) : g?.DeepClone()).ToArray()),
+                JsonArray groups when name.StartsWith('$') => new JsonArray(groups.Select(g => g is JsonObject group && Has(group) ? Resolve(group, parameter, now) : g?.DeepClone()).ToArray()),
                 _ => value?.DeepClone(),
             };
         return resolved;

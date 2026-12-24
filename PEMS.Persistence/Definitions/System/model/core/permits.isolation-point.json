@@ -73,8 +73,6 @@
           "en": "Permit"
         },
         "target": "permits.permit",
-        "targetLabel": "permit-number",
-        "labelWith": "model",
         "required": true
       },
       {
@@ -106,9 +104,7 @@
           "fa": "محل عملیاتی",
           "en": "Functional location"
         },
-        "target": "assets.functional-location",
-        "targetLabel": "code",
-        "labelWith": "model"
+        "target": "assets.functional-location"
       },
       {
         "slug": "energy-type",

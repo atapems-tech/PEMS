@@ -68,8 +68,6 @@
           "en": "First permit"
         },
         "target": "permits.permit",
-        "targetLabel": "permit-number",
-        "labelWith": "model",
         "required": true
       },
       {
@@ -80,8 +78,6 @@
           "en": "Second permit"
         },
         "target": "permits.permit",
-        "targetLabel": "permit-number",
-        "labelWith": "model",
         "required": true
       },
       {

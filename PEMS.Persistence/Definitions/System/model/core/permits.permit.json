@@ -124,9 +124,7 @@
           "fa": "محل عملیاتی",
           "en": "Functional location"
         },
-        "target": "assets.functional-location",
-        "targetLabel": "code",
-        "labelWith": "model"
+        "target": "assets.functional-location"
       },
       {
         "slug": "work-order",
@@ -135,9 +133,7 @@
           "fa": "دستور کار",
           "en": "Work order"
         },
-        "target": "work.work-order",
-        "targetLabel": "work-order-number",
-        "labelWith": "model"
+        "target": "work.work-order"
       },
       {
         "slug": "requested-by",
