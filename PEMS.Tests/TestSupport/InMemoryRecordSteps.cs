@@ -146,7 +146,7 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
         if (handler == "record.create-rows") return await CreateRowsAsync(db, p, invocation, ct);
         if (handler == "workflow.transition") return await MoveAsync(scope.ServiceProvider, db, p, invocation, ct);
         if (handler == "workflow.cancel") return await CancelAsync(db, p, invocation, ct);
-        if (handler == "record.delete") return await DeleteAsync(services, db, p, invocation, ct);
+        if (handler == "record.delete") return await DeleteAsync(scope.ServiceProvider, db, p, invocation, ct);
         return handler switch { "record.read" => Read(db, p, invocation), "record.measure" => Measure(db, p, invocation), "record.save" => await SaveAsync(db, p, invocation, ct),
             "record.create" => await CreateAsync(scope.ServiceProvider, db, p, invocation, ct),
             "record.update" or "view.move" => await ChangeAsync(scope.ServiceProvider, db, p, invocation, ct), "record.update-where" => await ChangeWhereAsync(db, p, invocation, ct), _ => await PostAsync(db, p, invocation, ct) };

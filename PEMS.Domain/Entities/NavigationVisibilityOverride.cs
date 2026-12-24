@@ -19,7 +19,7 @@ public class NavigationVisibilityOverride
     // FK به ApplicationRole.Id (AspNetRoles) - پیوند واقعی در EF Configuration (لایه‌ی Persistence)
     public int RoleId { get; set; }
 
-    // کلید پایدار ماژول (مثلاً "CmmsIntegration") - از NavigationCatalog، نه رشته‌ی آزاد
+    // کلید پایدار ورودی منو (مثلاً "cmms.workorder" یا "sec.cmms")، همان کلید تعریف‌ها
     public string ModuleKey { get; set; } = string.Empty;
 
     // در سطح ماژول Null است؛ برای استثنای یک آیتم مشخص درون ماژول (مثلاً "CmmsIntegration.WorkOrder") پر می‌شود

@@ -70,7 +70,7 @@ public sealed class MenuVisibility(DefinitionPipeline pipeline, DataSourceExecut
         if (await store.GetPublishedAsync(page.Kind, page.Key, page.AppKey, ct) is not { } published || JsonNode.Parse(published.PayloadJson) is not JsonObject payload) return false;
         payload.Remove(PageDetails.Property);   // the page of one record is another address
         var guarded = false;
-        foreach (var source in PageDefinitionKind.ReferencesOf(payload.ToJsonString()).Where(r => r.Kind == "data-source").Select(r => r.Key).Distinct(StringComparer.Ordinal))
+        foreach (var source in PageDefinitionKind.ReferencesOf(payload.ToJsonString()).Where(r => r.ToKind == "data-source").Select(r => r.ToKey).Distinct(StringComparer.Ordinal))
         {
             if (await sources.AccessAsync(source, page.Culture, Nobody, null, page.AppKey, ct) != DataStatus.Forbidden) continue;
             if (await sources.AccessAsync(source, page.Culture, roles, null, page.AppKey, ct) == DataStatus.Ok) return true;

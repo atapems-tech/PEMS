@@ -197,7 +197,7 @@ public sealed class RecordCreateAction(IServiceScopeFactory scopes) : RecordWrit
         var denyUser = await FlowUser.ForDenyAsync(services, db, p["deny"], invocation.UserName, invocation.Roles, ct);   // SCRUM-1080: user.employee, user.discipline and hasPermission in a create's deny
         Task<ActionOutcome?> Create() => RecordWrites.CreateAsync(services, db, type, row, invocation.UserName, invocation.Roles,
                 () => EntityJson.Denied(p["deny"], (IReadOnlyDictionary<string, object?>?)null, invocation.Values, denyUser) is { } denied
-                    ? ActionOutcome.Refused(RefusalTexts.Fill(denied, RefusalTexts.DenyRoots(null, invocation.Values, denyUser), "values", type)) : null,
+                    ? ActionOutcome.Refused(RefusalTexts.Fill(denied, RefusalTexts.DenyRoots(null, invocation.Values, denyUser), "values", type: type)) : null,
                 ct, p);
         // SCRUM-1250 (wave 2, P13, P21): the seeded rows and the effects after the record, in its transaction (the steps' one, else its own); without them the create runs as before
         var more = RecordSeeds.Has(p) || RecordEffects.Has(p) || RecordLines.Has(p);   // SCRUM-1250 (ERP round 1): lines

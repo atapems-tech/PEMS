@@ -40,8 +40,8 @@ public sealed class ComputedColumnsInDatabaseTests
     public void A_part_without_a_database_value_is_refused(string expression)
         => Assert.Equal("not-translatable", Assert.Throws<ExpressionException>(() => Sql(expression)).Code);
 
-    private static RecordComputedSql Columns(string computed, string? labels = null) => new(labels is null ? null : JsonNode.Parse(labels) as JsonArray, JsonNode.Parse(computed) as JsonArray, "en",
-        name => Task.FromResult<(string, SqlKind)?>(name is "status" or "title" ? ("[" + name + "]", SqlKind.Text) : null), () => Task.FromResult(new ExpressionContext(new Dictionary<string, object?>(), Now)));
+    private static RecordComputedSql Columns(string computed, string? labels = null) => new(new Dictionary<string, string?> { ["computed"] = computed, ["labels"] = labels }, "en",
+        name => Task.FromResult<(string, SqlKind)?>(name is "status" or "title" ? ("[" + name + "]", SqlKind.Text) : null), _ => Task.FromResult(new ExpressionContext(new Dictionary<string, object?>(), Now)));
 
     [Fact]
     public async Task A_column_reads_the_columns_before_it_and_compares_the_text_it_shows()

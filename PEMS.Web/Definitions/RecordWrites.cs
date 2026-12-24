@@ -401,7 +401,7 @@ public static class RecordWrites
         => Refusal(parameters, await RecordRules.CheckAsync(services, db, type, row, id, userName, ct, stored, set: EntityJson.Str(parameters?[RecordRules.SetParameter])));
 
     /// <summary>SCRUM-1007: the refusal of the broken rules, each on the form field that carries the rule's field when the form maps it, else for the form; null for none.</summary>
-    internal static ActionOutcome? Refusal(JsonObject? parameters, IReadOnlyList<RecordRule> broken)
+    public static ActionOutcome? Refusal(JsonObject? parameters, IReadOnlyList<RecordRule> broken)
     {
         var map = parameters?["map"] as JsonObject ?? [];
         return ActionOutcome.RefusedAll(broken.Select(rule => (rule.Field is null ? null : (string?)map.FirstOrDefault(m => EntityJson.Str(m.Value) == rule.Field).Key, RecordRules.MessageOf(rule))));

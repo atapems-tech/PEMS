@@ -30,7 +30,7 @@ public static class RecordLookupPaths
     public static string Separator(JsonNode? node) => node is JsonObject o && EntityJson.Str(o["separator"]) is { Length: > 0 } s ? s : DefaultSeparator;
 
     /// <summary>The shown path of a row: with <c>own</c> its own label stands first.</summary>
-    internal static string? Shown(JsonNode? path, IReadOnlyDictionary<int, (int? Parent, string Text)> nodes, int id, int maxDepth)
+    public static string? Shown(JsonNode? path, IReadOnlyDictionary<int, (int? Parent, string Text)> nodes, int id, int maxDepth)
         => Path(nodes, id, Separator(path), maxDepth) is not { } text ? null : (path as JsonObject)?[Own] is JsonValue v && v.TryGetValue<bool>(out var own) && own ? $"{nodes[id].Text} {text}" : text;
 
     private static bool IsShape(JsonNode node)
