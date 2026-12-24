@@ -3380,9 +3380,7 @@
                 "fn": "count"
               }
             ],
-            "groupBy": [
-              "EquipmentId"
-            ]
+            "groupBy": "EquipmentId"
           }
         }
       },

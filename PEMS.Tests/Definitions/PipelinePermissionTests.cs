@@ -161,7 +161,7 @@ public sealed class PipelinePermissionTests
             var (permission, parameters) = ((string?)source["permission"], source["parameters"] as JsonObject);
             if (parameters is null) continue;
             foreach (var count in (parameters["counts"] as JsonArray ?? []).OfType<JsonObject>())
-                if (permission is null && Own.ContainsKey((string)count["recordType"]!) && (bool?)count["everyRow"] != true) wrong.Add($"{key}, count {count["name"]}: a source without a permission counts closed rows");
+                if (permission is null && (string?)count["recordType"] is { } counted && Own.ContainsKey(counted) && (bool?)count["everyRow"] != true) wrong.Add($"{key}, count {count["name"]}: a source without a permission counts closed rows");
                 else Check(count, (string?)count["recordType"], permission, $"{key}, count {count["name"]}");
             if (parameters["recordType"] is JsonValue type) Check(parameters, (string)type!, permission, key);
             else foreach (var b in Base(key).Distinct().Where(b => sources[b]["permission"] is null && sources[b]["parameters"]?["recordType"] is JsonValue)) Check(parameters, (string?)sources[b]["parameters"]!["recordType"], permission, $"{key} over {b}");

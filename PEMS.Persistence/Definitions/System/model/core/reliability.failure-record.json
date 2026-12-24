@@ -3993,9 +3993,7 @@
             "where": {
               "IsActive": true
             },
-            "groupBy": [
-              "WorkOrderType"
-            ],
+            "groupBy": "WorkOrderType",
             "measures": [
               {
                 "name": "count",
