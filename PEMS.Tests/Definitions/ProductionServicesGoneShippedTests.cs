@@ -30,6 +30,8 @@ public sealed class ProductionServicesGoneShippedTests
     [InlineData("loss")]
     [InlineData("batch")]
     [InlineData("event")]
+    [InlineData("downtime")]
+    [InlineData("target")]
     public void The_models_parse_with_their_table(string slug)
         => Assert.NotEmpty(Type(slug).Fields);
 
@@ -37,7 +39,8 @@ public sealed class ProductionServicesGoneShippedTests
     public void The_order_and_run_services_are_gone()
     {
         var names = typeof(RecordType).Assembly.GetTypes().Concat(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly.GetTypes()).Select(t => t.Name).ToHashSet();
-        foreach (var gone in new[] { "ProductionOrderService", "ProductionRunService", "IProductionOrderService", "IProductionRunService", "ProductionOrderDto", "ProductionRunDto", "ProductionDashboardDto" })
+        foreach (var gone in new[] { "ProductionOrderService", "ProductionRunService", "IProductionOrderService", "IProductionRunService", "ProductionOrderDto", "ProductionRunDto", "ProductionDashboardDto",
+                     "ProductionPlanningService", "ProductionRecipeService", "ProductionReads", "ProductionDowntimeService", "ProductionTargetService", "IProductionPlanningService", "IProductionRecipeService" })
             Assert.DoesNotContain(gone, names);
     }
 

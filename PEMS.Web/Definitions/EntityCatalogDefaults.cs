@@ -373,7 +373,7 @@ internal static class EntityCatalogDefaults
             .Readable("JobPlanId", "IsActive").Writable("IsActive")
             .ReadFields("JobPlan.View", "JobPlanId", "IsActive"))
         // B2 PRD (Robust DEC, SCRUM-1076): production targets, outputs and losses, read only with Production.View, the permission the production read operations check.
-        // Writes stay on IProductionTargetService and IProductionRunService (outputs post inventory); B3 and the B2 run slices read these through the generic grid and aggregate
+        // B3 and the B2 run slices read these through the generic grid and aggregate; the models write them
         .Add<ProductionTarget>("ProductionTargetId", e => e.Read("Production.View")
             .Readable("TargetDate", "ProductionOrderId", "MaterialItemId", "ProductionWorkCenterId", "ShiftDefinitionId", "TargetQuantity", "UomId", "IsActive", "CreatedDate"))
         .Add<ProductionOutput>("ProductionOutputId", e => e.Read("Production.View")

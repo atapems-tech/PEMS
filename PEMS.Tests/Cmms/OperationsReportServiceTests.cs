@@ -4,7 +4,6 @@ using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
-using PEMS.Web.Functions.Production;
 using PEMS.Web.Functions.Workspace;
 
 namespace PEMS.Tests.Cmms;
@@ -149,8 +148,8 @@ public class OperationsReportServiceTests
         var (material, wc, runService, _, runId) = await SeedRunningRunAsync(ctx);
         await runService.RecordOutputAsync(runId, material.MaterialItemId, null, 80m, null, "Primary", null, null);
 
-        var targetService = new ProductionTargetService(ctx);
-        await targetService.CreateAsync(DateTime.Today, null, material.MaterialItemId, wc.ProductionWorkCenterId, null, 100m, null, null);
+        ctx.ProductionTargets.Add(new ProductionTarget { TargetDate = DateTime.Today, MaterialItemId = material.MaterialItemId, ProductionWorkCenterId = wc.ProductionWorkCenterId, TargetQuantity = 100m, IsActive = true });
+        await ctx.SaveChangesAsync();
 
         var reportService = new OperationsReportService(ctx);
         var summary = await reportService.GetSummaryAsync(PeriodType.Day, DateTime.Today, null, null, wc.ProductionWorkCenterId);

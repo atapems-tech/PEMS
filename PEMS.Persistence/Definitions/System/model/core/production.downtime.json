@@ -1,0 +1,271 @@
+{
+  "kind": "model",
+  "key": "production.downtime",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "توقف تولید",
+    "en": "Production downtime"
+  },
+  "description": {
+    "fa": "توقف‌های یک اجرا روی جدول ProductionDowntimeEvents؛ مدت از شروع و پایان حساب می‌شود و ذخیره نمی‌شود.",
+    "en": "The stops of a run on the ProductionDowntimeEvents table; the duration is worked out from the start and the end, never stored."
+  },
+  "payload": {
+    "model": {
+      "module": "production",
+      "slug": "downtime",
+      "titleField": "cause"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "ProductionDowntimeEvent",
+        "table": {
+          "name": "ProductionDowntimeEvents",
+          "key": "ProductionDowntimeEventId"
+        },
+        "write": true,
+        "columns": {
+          "run": "ProductionRunId",
+          "work-center": "ProductionWorkCenterId",
+          "equipment": "EquipmentId",
+          "start-time": "StartTime",
+          "end-time": "EndTime",
+          "cause": "CauseCategory",
+          "description": "Description",
+          "source-work-request": "SourceWorkRequestId",
+          "source-work-order": "SourceWorkOrderId"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "run",
+        "type": "lookup",
+        "title": {
+          "fa": "اجرای تولید",
+          "en": "Production run"
+        },
+        "target": "production.run",
+        "required": true
+      },
+      {
+        "slug": "work-center",
+        "type": "lookup",
+        "title": {
+          "fa": "مرکز کار",
+          "en": "Work center"
+        },
+        "target": "entity:ProductionWorkCenter",
+        "targetLabel": "Code",
+        "required": true,
+        "labelWith": "model",
+        "mustExist": {
+          "message": {
+            "fa": "مرکز کاری انتخاب‌شده معتبر نیست.",
+            "en": "The selected work center is not valid."
+          },
+          "where": {
+            "IsActive": true
+          }
+        }
+      },
+      {
+        "slug": "equipment",
+        "type": "lookup",
+        "title": {
+          "fa": "تجهیز",
+          "en": "Equipment"
+        },
+        "target": "entity:Equipment",
+        "targetLabel": "TagNumber",
+        "labelWith": "model",
+        "mustExist": {
+          "message": {
+            "fa": "تجهیز انتخاب‌شده معتبر نیست.",
+            "en": "The selected equipment is not valid."
+          },
+          "where": {
+            "IsActive": true
+          }
+        }
+      },
+      {
+        "slug": "start-time",
+        "type": "datetime",
+        "title": {
+          "fa": "شروع",
+          "en": "Start"
+        },
+        "required": true
+      },
+      {
+        "slug": "end-time",
+        "type": "datetime",
+        "title": {
+          "fa": "پایان",
+          "en": "End"
+        }
+      },
+      {
+        "slug": "cause",
+        "type": "text",
+        "title": {
+          "fa": "علت",
+          "en": "Cause"
+        },
+        "maxLength": 30,
+        "required": true
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "fa": "شرح",
+          "en": "Description"
+        },
+        "maxLength": 1000,
+        "multiline": true
+      },
+      {
+        "slug": "source-work-request",
+        "type": "lookup",
+        "title": {
+          "fa": "درخواست کار",
+          "en": "Work request"
+        },
+        "target": "work.work-request"
+      },
+      {
+        "slug": "source-work-order",
+        "type": "lookup",
+        "title": {
+          "fa": "دستور کار",
+          "en": "Work order"
+        },
+        "target": "work.work-order"
+      }
+    ],
+    "rules": {
+      "validation": [
+        {
+          "when": "values.cause != 'Equipment' and values.cause != 'Process' and values.cause != 'Material' and values.cause != 'Utility' and values.cause != 'Planned' and values.cause != 'Other'",
+          "field": "cause",
+          "message": {
+            "fa": "دسته‌بندی علت توقف نامعتبر است.",
+            "en": "The cause of the stop is not valid."
+          }
+        },
+        {
+          "when": "not isEmpty(values['end-time']) and values['end-time'] <= values['start-time']",
+          "field": "end-time",
+          "message": {
+            "fa": "زمان پایان باید بعد از زمان شروع باشد.",
+            "en": "The end must be after the start."
+          }
+        },
+        {
+          "when": "not isEmpty(row['end-time'])",
+          "on": "update",
+          "message": {
+            "fa": "این رویداد توقف قبلاً بسته شده است.",
+            "en": "This stop is already closed."
+          }
+        }
+      ]
+    },
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit",
+        "steps"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "Production.View"
+          },
+          {
+            "permission": "Production.Create"
+          },
+          {
+            "permission": "Production.Edit"
+          },
+          {
+            "permission": "Production.Approve"
+          },
+          {
+            "permission": "Production.Hold"
+          },
+          {
+            "permission": "Production.ReleaseHold"
+          },
+          {
+            "permission": "Production.Delete"
+          }
+        ]
+      },
+      "gates": {
+        "create": {
+          "permission": "Production.Create",
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
+        },
+        "edit": {
+          "permission": "Production.Edit",
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
+        },
+        "approve": {
+          "permission": "Production.Approve",
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
+        },
+        "hold": {
+          "permission": "Production.Hold",
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
+        },
+        "release-hold": {
+          "permission": "Production.ReleaseHold",
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
+        },
+        "delete": {
+          "permission": "Production.Delete",
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
+        }
+      }
+    }
+  }
+}

@@ -28,6 +28,7 @@
         // SCRUM-1250 (wave 2, P10)
         addWorkingDays: [2, 3], now: [0, 0], left: [2, 2], right: [2, 2], padLeft: [2, 3], digits: [1, 1], collapse: [1, 1], plainText: [1, 1],
         before: [2, 2], after: [2, 2], matches: [2, 2], isUrl: [1, 1], hasRole: [1, 1], hasPermission: [1, 1],
+        diffHours: [2, 2],   // SCRUM-1373
         addHours: [2, 2],   // SCRUM-1250 (wave 3)
         replace: [3, 3],   // SCRUM-1350
         grouped: [1, 2]   // SCRUM-1364
@@ -237,6 +238,11 @@
         if (y < 1 || dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null;
         return dt;
     }
+    // a date-time (yyyy-MM-dd, with or without a time) in milliseconds; null when it is none
+    function moment(v) {
+        var day = parseDate(v), at = day && /^.{10}(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/.exec(v);
+        return day && day.getTime() + (+(at[1] || 0) * 3600 + +(at[2] || 0) * 60 + +(at[3] || 0)) * 1000;
+    }
     function iso(dt) { return dt.toISOString().slice(0, 10); }
     function localNow() { var d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); }
     var persian = typeof Intl !== 'undefined' ? new Intl.DateTimeFormat('en-u-ca-persian-nu-latn', { year: 'numeric', month: 'numeric', day: 'numeric', timeZone: 'UTC' }) : null;
@@ -401,12 +407,14 @@
                     for (var added = 0; added < a[1];) { from = new Date(from.getTime() + 86400000); if (from.getUTCDay() !== dayOff) added++; }
                     return iso(from);
                 }
+                case 'diffHours': {   // SCRUM-1373: the hours from the second date-time to the first (a date = midnight)
+                    var ma = moment(a[0]), mb = moment(a[1]);
+                    return ma === null || mb === null ? null : (ma - mb) / 3600000;
+                }
                 case 'addHours': {   // SCRUM-1250 (wave 3): a date-time (or a date = midnight) plus hours, as yyyy-MM-ddTHH:mm:ss
-                    if (typeof a[0] !== 'string' || a[0].length < 10 || typeof a[1] !== 'number') return null;
-                    var hm = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/.exec(a[0]);
-                    if (!hm) return null;
-                    var hd = new Date(Date.UTC(+hm[1], +hm[2] - 1, +hm[3], +(hm[4] || 0), +(hm[5] || 0), +(hm[6] || 0)) + Math.round(a[1] * 3600000));
-                    return hd.toISOString().slice(0, 19);
+                    var hm = moment(a[0]);
+                    if (hm === null || typeof a[1] !== 'number') return null;
+                    return new Date(hm + Math.round(a[1] * 3600000)).toISOString().slice(0, 19);
                 }
                 case 'now': return state.now || (today.length > 10 ? today : today + 'T00:00:00');
                 case 'left': case 'right': {

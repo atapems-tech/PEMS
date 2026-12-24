@@ -1,0 +1,264 @@
+{
+  "kind": "model",
+  "key": "production.target",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "هدف تولید",
+    "en": "Production target"
+  },
+  "description": {
+    "fa": "مقدار هدف یک روز، مرکز کار، متریال و شیفت روی جدول ProductionTargets؛ مقدار واقعی را گزارش‌ها حساب می‌کنند.",
+    "en": "The target quantity of a day, work center, material and shift on the ProductionTargets table; the actual quantity is worked out by the reports."
+  },
+  "payload": {
+    "model": {
+      "module": "production",
+      "slug": "target",
+      "titleField": "quantity"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "ProductionTarget",
+        "table": {
+          "name": "ProductionTargets",
+          "key": "ProductionTargetId"
+        },
+        "write": true,
+        "columns": {
+          "target-date": "TargetDate",
+          "order": "ProductionOrderId",
+          "material": "MaterialItemId",
+          "work-center": "ProductionWorkCenterId",
+          "shift": "ShiftDefinitionId",
+          "quantity": "TargetQuantity",
+          "uom": "UomId"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "target-date",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ",
+          "en": "Date"
+        },
+        "required": true
+      },
+      {
+        "slug": "order",
+        "type": "lookup",
+        "title": {
+          "fa": "سفارش تولید",
+          "en": "Production order"
+        },
+        "target": "production.order"
+      },
+      {
+        "slug": "material",
+        "type": "lookup",
+        "title": {
+          "fa": "متریال",
+          "en": "Material"
+        },
+        "target": "entity:MaterialItem",
+        "targetLabel": "MaterialCode",
+        "required": true,
+        "labelWith": "model",
+        "mustExist": {
+          "message": {
+            "fa": "متریال انتخاب‌شده معتبر نیست.",
+            "en": "The selected material is not valid."
+          },
+          "where": {
+            "IsActive": true
+          }
+        }
+      },
+      {
+        "slug": "work-center",
+        "type": "lookup",
+        "title": {
+          "fa": "مرکز کار",
+          "en": "Work center"
+        },
+        "target": "entity:ProductionWorkCenter",
+        "targetLabel": "Code",
+        "required": true,
+        "labelWith": "model",
+        "mustExist": {
+          "message": {
+            "fa": "مرکز کاری انتخاب‌شده معتبر نیست.",
+            "en": "The selected work center is not valid."
+          },
+          "where": {
+            "IsActive": true
+          }
+        }
+      },
+      {
+        "slug": "shift",
+        "type": "lookup",
+        "title": {
+          "fa": "شیفت",
+          "en": "Shift"
+        },
+        "target": "entity:ShiftDefinition",
+        "targetLabel": "Code",
+        "labelWith": "model",
+        "mustExist": {
+          "message": {
+            "fa": "شیفت انتخاب‌شده معتبر نیست.",
+            "en": "The selected shift is not valid."
+          },
+          "where": {
+            "IsActive": true
+          }
+        }
+      },
+      {
+        "slug": "quantity",
+        "type": "decimal",
+        "title": {
+          "fa": "مقدار هدف",
+          "en": "Target quantity"
+        },
+        "required": true
+      },
+      {
+        "slug": "uom",
+        "type": "lookup",
+        "title": {
+          "fa": "واحد",
+          "en": "Unit"
+        },
+        "target": "entity:MaterialUOM",
+        "targetLabel": "Code",
+        "labelWith": "model"
+      }
+    ],
+    "rules": {
+      "validation": [
+        {
+          "when": "values.quantity <= 0",
+          "field": "quantity",
+          "message": {
+            "fa": "مقدار هدف باید بزرگ‌تر از صفر باشد.",
+            "en": "The target quantity must be greater than zero."
+          }
+        }
+      ],
+      "unique": [
+        {
+          "fields": [
+            "target-date",
+            "work-center",
+            "material",
+            "shift"
+          ],
+          "where": {
+            "is-active": true
+          },
+          "message": {
+            "fa": "برای همین تاریخ/مرکز کاری/متریال/شیفت، هدفی از قبل ثبت شده است.",
+            "en": "A target for this date, work center, material and shift is already registered."
+          }
+        }
+      ]
+    },
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit",
+        "steps"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "Production.View"
+          },
+          {
+            "permission": "Production.Create"
+          },
+          {
+            "permission": "Production.Edit"
+          },
+          {
+            "permission": "Production.Approve"
+          },
+          {
+            "permission": "Production.Hold"
+          },
+          {
+            "permission": "Production.ReleaseHold"
+          },
+          {
+            "permission": "Production.Delete"
+          }
+        ]
+      },
+      "gates": {
+        "create": {
+          "permission": "Production.Create",
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
+        },
+        "edit": {
+          "permission": "Production.Edit",
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
+        },
+        "approve": {
+          "permission": "Production.Approve",
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
+        },
+        "hold": {
+          "permission": "Production.Hold",
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
+        },
+        "release-hold": {
+          "permission": "Production.ReleaseHold",
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
+        },
+        "delete": {
+          "permission": "Production.Delete",
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
+        }
+      }
+    }
+  }
+}
