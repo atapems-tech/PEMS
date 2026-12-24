@@ -1439,17 +1439,22 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : IGridDa
         }
         // SCRUM-1304 (E1-B3): the entries of the open tasks of the current status, for its SLA
         var current = flow.Status(flow.Current(storedStatus));
-        var entries = part is null or "stages" && current?.SlaHours is not null ? await ModelFlowActors.OpenEntriesAsync(db, type, id, current.Slug, ct) : [];
+        var entries = part is null or "stages" or "instance" && current?.SlaHours is not null ? await ModelFlowActors.OpenEntriesAsync(db, type, id, current.Slug, ct) : [];
         // SCRUM-1350: a flow with two lifecycles shows the statuses of the record's own; the current stage names the permissions its forward steps wait for, the instance the name and version of the flow
-        var shown = flow.Transitions.Any(t => t.Lifecycle is not null) && part is null or "stages" ? flow.StatusesOf(await ModelFlowActors.StartedAsync(db, flow, type, id, ct)) : null;
+        var started = !flow.Transitions.Any(t => t.Lifecycle is not null) || await ModelFlowActors.StartedAsync(db, flow, type, id, ct);
+        var shown = flow.Transitions.Any(t => t.Lifecycle is not null) && part is null or "stages" ? flow.StatusesOf(started) : null;
         var published = part is null or "instance" ? await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync(SlugKinds.Workflow, type.Key, "core", ct) : null;
-        var info = new FlowInfo(TextOf(published?.TitleJson, request.Culture), published?.VersionNumber, current is null ? [] : WaitingFor(type, flow, current.Slug), shown);
+        var info = new FlowInfo(TextOf(published?.TitleJson, request.Culture), published?.VersionNumber, current is null ? [] : WaitingFor(type, flow, current.Slug), shown) { Started = started };
         var rows = Rows(flow, id, storedStatus, request.Culture, part, checks, history, actors, entries, info: info);
         return (rows, rows.Count);
     }
 
     /// <summary>SCRUM-1350: what the rows say beside the flow's own parts: its published name and version, whom the current stage waits for, and the statuses shown (null: all).</summary>
-    public sealed record FlowInfo(string? Name, int? Version, IReadOnlyList<string> WaitingFor, IReadOnlySet<string>? Shown);
+    public sealed record FlowInfo(string? Name, int? Version, IReadOnlyList<string> WaitingFor, IReadOnlySet<string>? Shown)
+    {
+        /// <summary>SCRUM-1385: false for a record that runs without the flow (its second lifecycle), which waits for nobody by design.</summary>
+        public bool Started { get; init; } = true;
+    }
 
     private static string? TextOf(string? json, string culture)
         => string.IsNullOrWhiteSpace(json) ? null : JsonNode.Parse(json)?.Deserialize<TranslatableText>(PemsJson.Options)?.Resolve(CultureInfo.GetCultureInfo(culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase) ? "fa" : "en"));
@@ -1458,6 +1463,14 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : IGridDa
     public static IReadOnlyList<string> WaitingFor(RecordType type, ModelFlow flow, string status)
         => flow.Leaving(status).Where(t => t.Inbox).SelectMany(t => t.Roles.Count > 0 ? t.Roles : type.Gates?.Gates.GetValueOrDefault(t.Gate ?? "")?.Permission is { } p ? [p] : (IReadOnlyList<string>)[])
             .Distinct(StringComparer.Ordinal).ToList();
+
+    /// <summary>SCRUM-1385: what is wrong with the place of a record in its flow: nobody may take the next step, or the stage is past its time. None at the end of the flow.</summary>
+    public static IEnumerable<TranslatableText> Warnings(FlowStatus? current, FlowInfo? info, IReadOnlyList<DateTime> openEntries, DateTime now)
+    {
+        if (current is not { Final: false }) yield break;
+        if (info is { Started: true, WaitingFor.Count: 0 }) yield return TranslatableText.Of(("en", "The current stage has no pending participant."), ("fa", "مرحله‌ی جاری هیچ شرکت‌کننده‌ی در انتظاری ندارد."));
+        if (ModelFlow.Overdue(ModelFlow.Due(current, openEntries), now)) yield return TranslatableText.Of(("en", "The current stage is past its time."), ("fa", "مهلت مرحله‌ی جاری گذشته است."));
+    }
 
     /// <summary>The rows of one record's workflow for one part (all parts when null). Pure, so it is tested without a database.</summary>
     /// <param name="openEntries">SCRUM-1304 (E1-B3): when the record entered its current status (the open tasks' entered-at, UTC), for the SLA of the current stage.</param>
@@ -1471,7 +1484,8 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : IGridDa
         string? TitleOf(object? slug) => slug is string s ? flow.Status(s)?.Title(culture) ?? s : null;
         var rows = new List<object>();
         if (part is null or "instance")
-            rows.Add(new Dictionary<string, object?> { ["part"] = "instance", ["instanceId"] = id, ["status"] = current, ["stage"] = TitleOf(current), ["workflow"] = info?.Name, ["version"] = info?.Version, ["waitingFor"] = string.Join(", ", info?.WaitingFor ?? []) });
+            rows.Add(new Dictionary<string, object?> { ["part"] = "instance", ["instanceId"] = id, ["status"] = current, ["stage"] = TitleOf(current), ["workflow"] = info?.Name, ["version"] = info?.Version, ["waitingFor"] = string.Join(", ", info?.WaitingFor ?? []),
+                ["warnings"] = string.Join(" | ", Warnings(flow.Status(current), info, openEntries ?? [], now ?? DateTime.UtcNow).Select(w => w.Resolve(CultureInfo.GetCultureInfo(fa ? "fa" : "en")))) });
         if (part is null or "stages")
         {
             var visited = history.SelectMany(h => new[] { h.GetValueOrDefault("from-status") as string, h.GetValueOrDefault("to-status") as string }).OfType<string>().ToHashSet(StringComparer.Ordinal);

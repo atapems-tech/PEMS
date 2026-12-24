@@ -195,7 +195,7 @@ public sealed class OperationTests
         public List<string> Recorded = [];
         public Task<PhaseDecision> AuthorizeAsync(string recordType, int? recordId, string part, string action, PhaseCaller caller, string? reason = null, string? recordRef = null)
             => Task.FromResult(new PhaseDecision(allowed, allowed ? "OK" : "WO_PHASE", new PhaseText("Not allowed in this phase", "فاز مجاز نیست"), null, allowed ? 200 : 400));
-        public Task RecordChangeAsync(string recordType, int recordId, string part, string action, PhaseCaller caller, string? recordRef, string? reason, string? before, string? after)
+        public Task RecordChangeAsync(string recordType, int recordId, string part, string action, PhaseCaller caller, string? recordRef, string? reason, string? before, string? after, string? status = null)
         { Recorded.Add($"{recordType}|{recordId}|{part}|{action}|{caller.EmployeeId}|{after}"); return Task.CompletedTask; }
         public Task<PhasePage?> PageAsync(string recordType, int recordId, IReadOnlyCollection<string> roles) => Task.FromResult<PhasePage?>(null);
     }

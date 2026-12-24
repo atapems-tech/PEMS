@@ -1048,18 +1048,16 @@
             if (!expr || !window.PemsExpr) return true;
             try { return window.PemsExpr.compile(expr, ['row']).condition({ row: item }); } catch (e) { return true; }
         }
-        // SCRUM-845: the values an action posts besides the id; {id} and {raw.field} are plain values of the row (a text, a number or a bool)
+        // SCRUM-845: the values an action posts besides the id (SCRUM-1385: a value named id takes its place, for a row that is no record itself); {id} and {raw.field} are plain values of the row (a text, a number or a bool)
         function postedValues(a, id, item) {
-            var body = 'id=' + encodeURIComponent(id);
-            if (!a.values || !item) return body;
-            Object.keys(a.values).forEach(function (name) {
+            if (!a.values || !item) return 'id=' + encodeURIComponent(id);
+            return Object.keys(a.values).reduce(function (body, name) {
                 var v = String(a.values[name]).split('{id}').join(id).replace(/\{raw\.([A-Za-z_][A-Za-z0-9_]*)\}/g, function (m, p) {
                     var x = item[p];
                     return x === null || x === undefined || typeof x === 'object' ? '' : String(x);
                 });
-                body += '&' + encodeURIComponent(name) + '=' + encodeURIComponent(v);
-            });
-            return body;
+                return body + (body ? '&' : '') + encodeURIComponent(name) + '=' + encodeURIComponent(v);
+            }, 'id' in a.values ? '' : 'id=' + encodeURIComponent(id));
         }
         function runRowAction(a, url, id, item) {
             var go = function () {
