@@ -24,6 +24,7 @@ public sealed record FlowAuthority(string Model, JsonObject? Where, string? Orde
 
 public static class ModelFlowAuthority
 {
+    /// <summary>The rule rows asked for one step; when none of them fits and there are more, the refusal says so (<see cref="NoMatch"/>).</summary>
     public const int MaxRules = 500;
     public static readonly string[] ValueRoots = ["record"];
     private static readonly CatalogInputs Properties = CatalogInputs.Of("flow.transition.authority");
@@ -121,23 +122,29 @@ public static class ModelFlowAuthority
         return filled.Deserialize<TranslatableText>(PemsJson.Options) ?? TranslatableText.Of(("en", en), ("fa", fa));
     }
 
+    /// <summary>The refusal when no rule row fits; with more rows than are asked it names the limit.</summary>
+    public static TranslatableText NoMatch(FlowAuthority authority, int found) => found <= MaxRules
+        ? Message(authority.NoMatch, null, "No approval rule fits this record; the step is blocked until one is set up.", "هیچ قاعده‌ی تأییدی با این رکورد جور نیست؛ تا تنظیم آن این گام بسته است.")
+        : TranslatableText.Of(("en", $"None of the first {MaxRules} approval rules fits this record, and the rules after them are not asked; reduce the rules."),
+            ("fa", $"هیچ‌یک از {MaxRules} قاعده‌ی نخست تأیید با این رکورد جور نیست و قاعده‌های پس از آن بررسی نمی‌شود؛ قاعده‌ها را کمتر کنید."));
+
     /// <summary>The refusal of the transition's authority for this record and these roles, or null when the step may go on. A rule model or field that cannot be read refuses (fail closed).</summary>
     public static async Task<FlowCheck?> CheckAsync(IServiceProvider services, FlowAuthority authority, IReadOnlyDictionary<string, object?> row, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
         List<Dictionary<string, object?>> rules;
         try
         {
-            rules = await services.GetRequiredService<IRecordRows>().RowsAsync(authority.Model, Fields(authority), authority.Where is null ? null : (JsonObject)authority.Where.DeepClone(), authority.Order, MaxRules, null, ct);
+            rules = await services.GetRequiredService<IRecordRows>().RowsAsync(authority.Model, Fields(authority), authority.Where is null ? null : (JsonObject)authority.Where.DeepClone(), authority.Order, MaxRules + 1, null, ct);
         }
         catch (Exception e) when (e is not OperationCanceledException)
         {
             services.GetService<ILoggerFactory>()?.CreateLogger("PEMS.Web.Definitions.ModelFlowAuthority").LogError(e, "The rule rows of {Model} could not be read; the step is refused.", authority.Model);
             return new(false, true, ModelFlows.NotSetUpText);
         }
-        var (refused, role, noMatch) = Decide(authority, rules.Cast<IReadOnlyDictionary<string, object?>>().ToList(), row, roles);
+        var (refused, role, noMatch) = Decide(authority, rules.Take(MaxRules).ToList<IReadOnlyDictionary<string, object?>>(), row, roles);
         if (!refused) return null;
         return noMatch
-            ? new(false, true, Message(authority.NoMatch, null, "No approval rule fits this record; the step is blocked until one is set up.", "هیچ قاعده‌ی تأییدی با این رکورد جور نیست؛ تا تنظیم آن این گام بسته است."))
+            ? new(false, true, NoMatch(authority, rules.Count))
             : new(false, true, Message(authority.NotHolder, role, "This step needs the role {role}.", "این گام به نقش «{role}» نیاز دارد."));
     }
 }
