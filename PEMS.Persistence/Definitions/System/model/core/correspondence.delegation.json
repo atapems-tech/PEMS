@@ -1,0 +1,553 @@
+{
+  "kind": "model",
+  "key": "correspondence.delegation",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تفویض کارتابل",
+    "en": "Cartable delegation"
+  },
+  "description": {
+    "fa": "تفویض کارتابل نامه‌نگاری به همکار برای یک بازه (جدول LetterDelegations)؛ فقط تفویض‌کننده و جانشین آن را می‌بینند و فقط تفویض‌کننده آن را لغو می‌کند.",
+    "en": "The hand-over of a correspondence cartable to a colleague for a period (the LetterDelegations table); only the two people see it and only the one who gave it revokes it."
+  },
+  "payload": {
+    "model": {
+      "module": "correspondence",
+      "slug": "delegation"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "LetterDelegation",
+        "table": {
+          "name": "LetterDelegations",
+          "key": "LetterDelegationId"
+        },
+        "columns": {
+          "delegator": "DelegatorUserId",
+          "delegate": "DelegateUserId",
+          "from-date": "FromDate",
+          "to-date": "ToDate",
+          "note": "Note",
+          "active": "IsActive",
+          "revoked-at": "RevokedDate"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "delegator",
+        "type": "lookup",
+        "title": {
+          "fa": "تفویض‌کننده",
+          "en": "Delegator"
+        },
+        "target": "entity:ApplicationUser",
+        "targetLabel": "{FullName}",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "delegate",
+        "type": "lookup",
+        "title": {
+          "fa": "جانشین",
+          "en": "Delegate"
+        },
+        "target": "entity:ApplicationUser",
+        "targetLabel": "{FullName} {EmployeeId.Position}",
+        "labelWith": "model",
+        "required": true,
+        "mustExist": {
+          "where": {
+            "IsActive": true
+          },
+          "message": {
+            "fa": "فرد انتخاب‌شده کارمند فعال دارای حساب کاربری نیست.",
+            "en": "The chosen person is not an active employee with an account."
+          }
+        }
+      },
+      {
+        "slug": "from-date",
+        "type": "date",
+        "title": {
+          "fa": "از تاریخ",
+          "en": "From"
+        },
+        "required": true
+      },
+      {
+        "slug": "to-date",
+        "type": "date",
+        "title": {
+          "fa": "تا تاریخ",
+          "en": "To"
+        },
+        "required": true
+      },
+      {
+        "slug": "note",
+        "type": "text",
+        "title": {
+          "fa": "یادداشت",
+          "en": "Note"
+        },
+        "maxLength": 300
+      },
+      {
+        "slug": "active",
+        "type": "bool",
+        "title": {
+          "fa": "فعال",
+          "en": "Active"
+        },
+        "default": true
+      },
+      {
+        "slug": "revoked-at",
+        "type": "datetime",
+        "title": {
+          "fa": "زمان لغو",
+          "en": "Revoked at"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "everyone": true,
+            "where": {
+              "delegator": "$userId"
+            }
+          },
+          {
+            "everyone": true,
+            "where": {
+              "delegate": "$userId"
+            }
+          }
+        ]
+      },
+      "gates": {
+        "revoke": {
+          "where": {
+            "delegator": "$userId",
+            "active": true
+          },
+          "message": {
+            "fa": "تفویض پیدا نشد.",
+            "en": "The delegation was not found."
+          }
+        }
+      }
+    },
+    "rules": {
+      "validation": [
+        {
+          "on": "create",
+          "when": "values.delegate == values.delegator",
+          "field": "delegate",
+          "message": {
+            "fa": "نمی‌توانید به خودتان تفویض کنید.",
+            "en": "You cannot delegate to yourself."
+          }
+        },
+        {
+          "on": "create",
+          "when": "values['to-date'] < values['from-date']",
+          "field": "to-date",
+          "message": {
+            "fa": "تاریخ پایان قبل از تاریخ شروع است.",
+            "en": "The end date is before the start date."
+          }
+        },
+        {
+          "on": "create",
+          "when": "values['to-date'] < today()",
+          "field": "to-date",
+          "message": {
+            "fa": "بازه‌ی تفویض از قبل تمام شده است.",
+            "en": "The delegation has already ended."
+          }
+        },
+        {
+          "on": "create",
+          "when": "diffDays(values['to-date'], values['from-date']) > 180",
+          "field": "to-date",
+          "message": {
+            "fa": "یک تفویض حداکثر ۱۸۰ روز می‌تواند باشد.",
+            "en": "A delegation can last at most 180 days."
+          }
+        },
+        {
+          "on": "create",
+          "when": "counts.same > 0",
+          "field": "delegate",
+          "counts": {
+            "same": {
+              "recordType": "correspondence.delegation",
+              "match": {
+                "delegator": "delegator",
+                "delegate": "delegate"
+              },
+              "where": {
+                "active": true,
+                "from-date": {
+                  "lte": "param:to-date"
+                },
+                "to-date": {
+                  "gte": "param:from-date"
+                }
+              }
+            }
+          },
+          "message": {
+            "fa": "در بازه‌ی هم‌پوشان قبلاً به همین فرد تفویض داده‌اید.",
+            "en": "You already delegated to this person in an overlapping period."
+          }
+        },
+        {
+          "on": "create",
+          "when": "counts.back > 0",
+          "field": "delegate",
+          "counts": {
+            "back": {
+              "recordType": "correspondence.delegation",
+              "match": {
+                "delegator": "delegate",
+                "delegate": "delegator"
+              },
+              "where": {
+                "active": true,
+                "from-date": {
+                  "lte": "param:to-date"
+                },
+                "to-date": {
+                  "gte": "param:from-date"
+                }
+              }
+            }
+          },
+          "message": {
+            "fa": "آن فرد در بازه‌ی هم‌پوشان به شما تفویض داده است.",
+            "en": "That person has delegated to you in an overlapping period."
+          }
+        }
+      ]
+    },
+    "forms": {
+      "cartable-delegation-create": {
+        "version": 1,
+        "title": {
+          "en": "Delegate my cartable",
+          "fa": "تفویض کارتابل"
+        },
+        "description": {
+          "en": "Give my cartable to a colleague for a period (SCRUM-845)",
+          "fa": "سپردن کارتابل به همکار برای یک بازه"
+        },
+        "payload": {
+          "id": "cartable-delegation-create",
+          "title": {
+            "en": "Delegate my cartable",
+            "fa": "تفویض کارتابل"
+          },
+          "actionKey": "cartable-delegation-create",
+          "columns": 2,
+          "permission": "Correspondence.View",
+          "fields": [
+            {
+              "name": "delegateUserId",
+              "label": {
+                "en": "Delegate to",
+                "fa": "تفویض به"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "cartable-delegate-options",
+              "span": 2
+            },
+            {
+              "name": "fromDate",
+              "label": {
+                "en": "From",
+                "fa": "از تاریخ"
+              },
+              "kind": "date",
+              "required": true
+            },
+            {
+              "name": "toDate",
+              "label": {
+                "en": "To",
+                "fa": "تا تاریخ"
+              },
+              "kind": "date",
+              "required": true
+            },
+            {
+              "name": "note",
+              "label": {
+                "en": "Note",
+                "fa": "یادداشت"
+              },
+              "kind": "textArea",
+              "span": 2,
+              "maxLength": 300
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "cartable-delegate-options": {
+        "version": 1,
+        "title": {
+          "en": "Delegate candidates",
+          "fa": "گزینه‌های جانشین"
+        },
+        "description": {
+          "en": "Colleagues the cartable can be delegated to (SCRUM-845)",
+          "fa": "همکارانی که کارتابل به آنان تفویض می‌شود"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "user-options",
+          "parameters": {
+            "value": "id",
+            "exceptSelf": true,
+            "withEmployee": true
+          }
+        }
+      },
+      "cartable-delegations-given": {
+        "version": 1,
+        "title": {
+          "en": "Delegations I gave",
+          "fa": "تفویض‌های من"
+        },
+        "description": {
+          "en": "Delegations I gave (SCRUM-845)",
+          "fa": "تفویض‌های من"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "correspondence.delegation",
+            "fields": [
+              "id",
+              "delegate",
+              "from-date",
+              "to-date",
+              "note",
+              "active"
+            ],
+            "where": {
+              "delegator": "$userId"
+            },
+            "sort": [
+              "-from-date"
+            ],
+            "limit": 100,
+            "lookups": [
+              {
+                "name": "delegateName",
+                "field": "delegate",
+                "label": "{FullName}"
+              },
+              {
+                "name": "delegatePosition",
+                "field": "delegate",
+                "label": "{EmployeeId.Position}"
+              }
+            ],
+            "computed": [
+              {
+                "name": "isEffectiveNow",
+                "expression": "row.active == true && diffDays(row['from-date'], today()) <= 0 && diffDays(row['to-date'], today()) >= 0"
+              }
+            ],
+            "as": {
+              "letterDelegationId": "id",
+              "fromDate": "from-date",
+              "toDate": "to-date",
+              "isActive": "active"
+            }
+          },
+          "permission": "Correspondence.View"
+        }
+      },
+      "cartable-delegations-received": {
+        "version": 1,
+        "title": {
+          "en": "Delegations to me",
+          "fa": "تفویض‌های دریافتی"
+        },
+        "description": {
+          "en": "Delegations to me (SCRUM-845)",
+          "fa": "تفویض‌های دریافتی"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "correspondence.delegation",
+            "fields": [
+              "id",
+              "delegator",
+              "from-date",
+              "to-date",
+              "note",
+              "active"
+            ],
+            "where": {
+              "delegate": "$userId"
+            },
+            "sort": [
+              "-from-date"
+            ],
+            "limit": 100,
+            "lookups": [
+              {
+                "name": "delegatorName",
+                "field": "delegator",
+                "label": "{FullName}"
+              }
+            ],
+            "computed": [
+              {
+                "name": "isEffectiveNow",
+                "expression": "row.active == true && diffDays(row['from-date'], today()) <= 0 && diffDays(row['to-date'], today()) >= 0"
+              }
+            ],
+            "as": {
+              "letterDelegationId": "id",
+              "fromDate": "from-date",
+              "toDate": "to-date",
+              "isActive": "active"
+            }
+          },
+          "permission": "Correspondence.View"
+        }
+      }
+    },
+    "actions": {
+      "cartable-delegation-create": {
+        "version": 1,
+        "title": {
+          "en": "Delegate the cartable",
+          "fa": "تفویض کارتابل"
+        },
+        "description": {
+          "en": "Delegate the cartable",
+          "fa": "تفویض کارتابل"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.create",
+          "parameters": {
+            "recordType": "correspondence.delegation",
+            "map": {
+              "delegateUserId": "delegate",
+              "fromDate": "from-date",
+              "toDate": "to-date",
+              "note": "note"
+            },
+            "defaults": {
+              "delegator": "$userId",
+              "active": true
+            },
+            "after": [
+              {
+                "kind": "notify",
+                "to": [
+                  {
+                    "user": "delegate"
+                  }
+                ],
+                "title": {
+                  "fa": "کارتابل نامه‌نگاری به شما تفویض شد",
+                  "en": "A correspondence cartable was delegated to you"
+                },
+                "text": {
+                  "fa": "{actor}: {from-date} تا {to-date}",
+                  "en": "{actor}: {from-date} to {to-date}"
+                },
+                "link": "/Letter?folder=delegated"
+              }
+            ]
+          },
+          "success": {
+            "en": "Saved.",
+            "fa": "ذخیره شد."
+          },
+          "redirect": "/p/letter-delegations"
+        }
+      },
+      "cartable-delegation-revoke": {
+        "version": 1,
+        "title": {
+          "en": "Revoke a delegation",
+          "fa": "لغو تفویض"
+        },
+        "description": {
+          "en": "Revoke a delegation",
+          "fa": "لغو تفویض"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "correspondence.delegation",
+                  "gate": "revoke",
+                  "map": {
+                    "active": "active"
+                  },
+                  "defaults": {
+                    "revoked-at": "$now"
+                  }
+                },
+                "values": {
+                  "active": "literal:false"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Saved.",
+            "fa": "ذخیره شد."
+          }
+        }
+      }
+    }
+  }
+}

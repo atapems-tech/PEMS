@@ -30,27 +30,7 @@ public static class LetterFolders
 /// <summary>درخت برچسب‌ها (مهندسی/سازمانی/شخصی): عمق و نبودن دور سمت سرور بررسی می‌شود.</summary>
 public static class TagTreeRules
 {
-    public const int MaxDepth = 4;
-    public const string ErrSelfParent = "Tag_Err_SelfParent";
-    public const string ErrCycle = "Tag_Err_Cycle";
-    public const string ErrTooDeep = "Tag_Err_TooDeep";
-    public const string ErrParentMissing = "Tag_Err_ParentMissing";
-    public const string ErrScopeMismatch = "Tag_Err_ScopeMismatch";
-
     public sealed record Node(int TagId, int? ParentTagId, int? OwnerUserId, bool IsActive);
-
-    /// <summary>عمق یک گره (ریشه = ۱). دور یا والد گمشده = int.MaxValue.</summary>
-    public static int DepthOf(int tagId, IReadOnlyDictionary<int, Node> nodes)
-    {
-        var depth = 0; int? current = tagId; var seen = new HashSet<int>();
-        while (current.HasValue)
-        {
-            if (!seen.Add(current.Value) || !nodes.TryGetValue(current.Value, out var n)) return int.MaxValue;
-            depth++;
-            current = n.ParentTagId;
-        }
-        return depth;
-    }
 
     /// <summary>شناسه‌ی همه‌ی نوادگان یک برچسب (برای فیلتر «این برچسب و زیرمجموعه‌هایش»).</summary>
     public static HashSet<int> DescendantsAndSelf(int tagId, IEnumerable<Node> nodes)
@@ -67,70 +47,8 @@ public static class TagTreeRules
         return result;
     }
 
-    /// <summary>ارتفاع زیردرخت (خودش = ۱) تا انتقال یک شاخه‌ی عمیق، عمق مجاز را نشکند.</summary>
-    public static int SubtreeHeight(int tagId, IEnumerable<Node> nodes)
-    {
-        var list = nodes.ToList();
-        int H(int id, int guard) => guard > 16 ? 16 : 1 + list.Where(n => n.ParentTagId == id).Select(n => H(n.TagId, guard + 1)).DefaultIfEmpty(0).Max();
-        return H(tagId, 0);
-    }
-
-    /// <summary>
-    /// null = مجاز. والد باید وجود و فعال باشد، با خودش یکی نباشد، از نوادگانش نباشد، هم‌دامنه باشد (برچسب سازمانی فقط زیر
-    /// سازمانی؛ شخصی فقط زیر شخصیِ همان کاربر یا زیر سازمانی) و عمق نهایی از MaxDepth نگذرد.
-    /// </summary>
-    public static string? ValidateParent(int? tagId, int? newParentId, int? ownerUserId, IReadOnlyDictionary<int, Node> nodes)
-    {
-        if (!newParentId.HasValue) return null;
-        if (tagId.HasValue && newParentId.Value == tagId.Value) return ErrSelfParent;
-        if (!nodes.TryGetValue(newParentId.Value, out var parent) || !parent.IsActive) return ErrParentMissing;
-        // SCRUM-1302 (A11): the shared tree check (TreeRules); only its cycle answer here, the depth below keeps the tag's own order of checks
-        if (tagId.HasValue && TreeRules.WouldCycle(tagId, newParentId, id => nodes.TryGetValue(id, out var n) ? n.ParentTagId : null, int.MaxValue) == TreeProblem.Cycle) return ErrCycle;
-
-        // سازمانی زیر شخصی ممنوع؛ شخصیِ کاربر دیگر ممنوع
-        if (!ownerUserId.HasValue && parent.OwnerUserId.HasValue) return ErrScopeMismatch;
-        if (ownerUserId.HasValue && parent.OwnerUserId.HasValue && parent.OwnerUserId != ownerUserId) return ErrScopeMismatch;
-
-        var parentDepth = DepthOf(newParentId.Value, nodes);
-        if (parentDepth == int.MaxValue) return ErrCycle;
-        var below = tagId.HasValue ? SubtreeHeight(tagId.Value, nodes.Values) : 1;
-        return parentDepth + below > MaxDepth ? ErrTooDeep : null;
-    }
-
     /// <summary>بیننده برچسب را می‌بیند: سازمانی یا شخصیِ خودش.</summary>
     public static bool IsVisibleTo(int? tagOwnerUserId, int? viewerUserId) => !tagOwnerUserId.HasValue || tagOwnerUserId == viewerUserId;
-}
-
-/// <summary>قواعد تفویض کارتابل (فقط دیدن).</summary>
-public static class LetterDelegationRules
-{
-    public const string ErrSelf = "Del_Err_Self";
-    public const string ErrDates = "Del_Err_Dates";
-    public const string ErrPast = "Del_Err_Past";
-    public const string ErrTooLong = "Del_Err_TooLong";
-    public const string ErrOverlap = "Del_Err_Overlap";
-    public const string ErrCircular = "Del_Err_Circular";
-    public const int MaxDays = 180;
-
-    public sealed record Span(int DelegatorUserId, int DelegateUserId, DateTime FromDate, DateTime ToDate, bool IsActive);
-
-    public static bool IsEffective(Span s, DateTime now) => s.IsActive && s.FromDate.Date <= now.Date && now.Date <= s.ToDate.Date;
-
-    /// <summary>null = مجاز.</summary>
-    public static string? Validate(int delegatorUserId, int delegateUserId, DateTime from, DateTime to, DateTime now, IEnumerable<Span> existing)
-    {
-        if (delegatorUserId == delegateUserId) return ErrSelf;
-        if (to.Date < from.Date) return ErrDates;
-        if (to.Date < now.Date) return ErrPast;
-        if ((to.Date - from.Date).TotalDays > MaxDays) return ErrTooLong;
-
-        var active = existing.Where(e => e.IsActive).ToList();
-        // همان تفویض‌کننده، همان گیرنده، بازه‌ی هم‌پوشان
-        if (active.Any(e => e.DelegatorUserId == delegatorUserId && e.DelegateUserId == delegateUserId && e.FromDate.Date <= to.Date && from.Date <= e.ToDate.Date)) return ErrOverlap;
-        // تفویض دوطرفه هم‌زمان (الف به ب و ب به الف) بی‌معناست
-        if (active.Any(e => e.DelegatorUserId == delegateUserId && e.DelegateUserId == delegatorUserId && e.FromDate.Date <= to.Date && from.Date <= e.ToDate.Date)) return ErrCircular;
-        return null;
-    }
 }
 
 /// <summary>حقایق یک نامه برای ارزیابی قانون مسیریابی (مستقل از EF تا قابل تست باشد).</summary>

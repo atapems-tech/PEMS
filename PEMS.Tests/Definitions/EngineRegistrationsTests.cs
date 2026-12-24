@@ -126,9 +126,10 @@ public class EngineRegistrationsTests
         Assert.Equal(3, jobs.Count);   // the change-token source and the configure step of the options, then the hosted service
         var seamJobs = Added(s => EngineRegistrations.AddModelEngineJobs(s, config));
         Assert.Equal(jobs, seamJobs.Take(jobs.Count).ToList());   // the moved lines first, unchanged and in their order
-        Assert.Equal(5, seamJobs.Count - jobs.Count);   // SCRUM-1304 (E1-B12): then the flow timers' options and hosted service; SCRUM-1250 (wave 3): and the record index queue with its hosted service
+        Assert.Equal(6, seamJobs.Count - jobs.Count);   // SCRUM-1080: and the timed reminders; SCRUM-1304 (E1-B12): then the flow timers' options and hosted service; SCRUM-1250 (wave 3): and the record index queue with its hosted service
         Assert.Contains("Singleton Microsoft.Extensions.Hosting.IHostedService -> PEMS.Web.Definitions.ModelFlowTimerBackgroundService", seamJobs);
         Assert.Contains("Singleton Microsoft.Extensions.Hosting.IHostedService -> PEMS.Web.Definitions.RecordIndexBackgroundService", seamJobs);
+        Assert.Contains("Singleton Microsoft.Extensions.Hosting.IHostedService -> PEMS.Web.Definitions.RecordTimedReminderBackgroundService", seamJobs);
 
         // the options still bind the RecordReminders section
         var seam = new ServiceCollection();

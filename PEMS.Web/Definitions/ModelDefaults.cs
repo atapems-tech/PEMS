@@ -381,7 +381,7 @@ public static class ModelDefaults
     public static JsonObject? EntityOptions(ModelFieldInfo field, EntityCatalog catalog, ModelInfo? owner = null)
     {
         if (field.TargetEntity is not { } name || catalog.Get(name) is not { } entity || field.TargetLabel is not { } label) return null;
-        var parameters = new JsonObject { ["entity"] = entity.Name, ["value"] = entity.KeyProperty, ["label"] = label };
+        var parameters = new JsonObject { ["entity"] = entity.Name, ["value"] = entity.KeyProperty, ["label"] = RecordLookups.WithoutPaths(label) };
         if (entity.Readable.Contains("IsActive")) parameters["active"] = "IsActive";
         if (field.LabelByModel && owner is not null) { parameters[EntityOptionsProvider.ModelParameter] = owner.Key; parameters[EntityOptionsProvider.FieldParameter] = field.Slug; }
         return new JsonObject { ["kind"] = "provider", ["provider"] = "entity-options", ["parameters"] = parameters };

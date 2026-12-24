@@ -149,7 +149,7 @@ public static class ModelLabelWith
     /// that asks for it, the label is the field's own targetLabel, and the reader may read the model (the caller's gate).
     /// </summary>
     public static bool Covers(RecordField? field, string entityName, string label)
-        => field is { Type: "lookup", LabelByModel: true } && RecordEntityLookups.EntityName(field.Target) == entityName && string.Equals(field.TargetLabel, label, StringComparison.Ordinal);
+        => field is { Type: "lookup", LabelByModel: true } && RecordEntityLookups.EntityName(field.Target) == entityName && field.TargetLabel is { } own && (own == label || RecordLookups.WithoutPaths(own) == label);
 
     /// <summary>
     /// SCRUM-1250 (wave 2, P6): the same for a label that reads several properties (a template, or one template per language): covered when each property is one the field's own targetLabel

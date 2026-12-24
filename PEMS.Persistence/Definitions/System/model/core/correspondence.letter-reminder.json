@@ -1,0 +1,470 @@
+{
+  "kind": "model",
+  "key": "correspondence.letter-reminder",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "یادآور نامه",
+    "en": "Letter reminder"
+  },
+  "description": {
+    "fa": "یادآورهای شخصی نامه (جدول LetterReminders)؛ هر کس فقط یادآورهای خودش را می‌بیند و در زمانِ تعیین‌شده یک اعلان می‌گیرد.",
+    "en": "The personal reminders of letters (the LetterReminders table); each person sees only their own and gets one notification at the chosen time."
+  },
+  "payload": {
+    "model": {
+      "module": "correspondence",
+      "slug": "letter-reminder"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "LetterReminder",
+        "table": {
+          "name": "LetterReminders",
+          "key": "LetterReminderId"
+        },
+        "columns": {
+          "letter": "LetterId",
+          "owner": "OwnerUserId",
+          "remind-at": "RemindAt",
+          "note": "Note",
+          "is-done": "IsDone",
+          "notified-at": "NotifiedDate"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "letter",
+        "type": "lookup",
+        "title": {
+          "fa": "نامه",
+          "en": "Letter"
+        },
+        "target": "correspondence.letter",
+        "required": true
+      },
+      {
+        "slug": "owner",
+        "type": "number",
+        "title": {
+          "fa": "صاحب (کاربر)",
+          "en": "Owner (user)"
+        },
+        "required": true
+      },
+      {
+        "slug": "remind-at",
+        "type": "datetime",
+        "title": {
+          "fa": "زمان یادآوری",
+          "en": "Remind at"
+        },
+        "required": true
+      },
+      {
+        "slug": "note",
+        "type": "text",
+        "title": {
+          "fa": "یادداشت",
+          "en": "Note"
+        },
+        "maxLength": 300
+      },
+      {
+        "slug": "is-done",
+        "type": "bool",
+        "title": {
+          "fa": "انجام شد",
+          "en": "Done"
+        },
+        "default": false
+      },
+      {
+        "slug": "notified-at",
+        "type": "datetime",
+        "title": {
+          "fa": "زمان ارسال اعلان",
+          "en": "Notified at"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit",
+        "delete"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "everyone": true,
+            "where": {
+              "owner": "$userId"
+            }
+          }
+        ]
+      }
+    },
+    "rules": {
+      "validation": [
+        {
+          "on": "create",
+          "when": "values['remind-at'] <= addHours(now(), -0.0167)",
+          "field": "remind-at",
+          "message": {
+            "fa": "زمانی در آینده انتخاب کنید.",
+            "en": "Choose a time in the future."
+          }
+        },
+        {
+          "on": "create",
+          "when": "values['remind-at'] > addHours(now(), 17520)",
+          "field": "remind-at",
+          "message": {
+            "fa": "یادآور حداکثر دو سال آینده می‌تواند باشد.",
+            "en": "A reminder can be at most two years ahead."
+          }
+        },
+        {
+          "on": "create",
+          "when": "true",
+          "missing": true,
+          "lookups": {
+            "letter": "letter"
+          },
+          "field": "letter",
+          "message": {
+            "fa": "نامه پیدا نشد یا اجازه‌ی دیدن آن را ندارید.",
+            "en": "The letter was not found or you may not view it."
+          }
+        },
+        {
+          "on": "create",
+          "when": "lookups.letter['is-active'] != true",
+          "lookups": {
+            "letter": "letter"
+          },
+          "field": "letter",
+          "message": {
+            "fa": "نامه پیدا نشد یا اجازه‌ی دیدن آن را ندارید.",
+            "en": "The letter was not found or you may not view it."
+          }
+        },
+        {
+          "on": "create",
+          "when": "counts.open >= 200",
+          "counts": {
+            "open": {
+              "recordType": "correspondence.letter-reminder",
+              "match": {
+                "owner": "owner"
+              },
+              "where": {
+                "is-done": false
+              }
+            }
+          },
+          "message": {
+            "fa": "حداکثر ۲۰۰ یادآور باز می‌توانید داشته باشید.",
+            "en": "You can keep at most 200 open reminders."
+          }
+        }
+      ]
+    },
+    "reminders": [
+      {
+        "name": "due-with-note",
+        "at": "remind-at",
+        "stamp": "notified-at",
+        "when": "!isEmpty(values.note)",
+        "where": {
+          "is-done": false
+        },
+        "to": [
+          "owner"
+        ],
+        "title": {
+          "fa": "یادآور نامه",
+          "en": "Letter reminder"
+        },
+        "message": {
+          "fa": "{letter.letter-number} - {letter.subject} — {note}",
+          "en": "{letter.letter-number} - {letter.subject} — {note}"
+        },
+        "url": "/Letter/Details/{letter}"
+      },
+      {
+        "name": "due",
+        "at": "remind-at",
+        "stamp": "notified-at",
+        "when": "isEmpty(values.note)",
+        "where": {
+          "is-done": false
+        },
+        "to": [
+          "owner"
+        ],
+        "title": {
+          "fa": "یادآور نامه",
+          "en": "Letter reminder"
+        },
+        "message": {
+          "fa": "{letter.letter-number} - {letter.subject}",
+          "en": "{letter.letter-number} - {letter.subject}"
+        },
+        "url": "/Letter/Details/{letter}"
+      }
+    ],
+    "forms": {
+      "cartable-reminder-add": {
+        "version": 1,
+        "title": {
+          "en": "Add a reminder",
+          "fa": "افزودن یادآور"
+        },
+        "description": {
+          "en": "A personal reminder for one letter (SCRUM-845)",
+          "fa": "یادآور شخصی برای یک نامه"
+        },
+        "payload": {
+          "id": "cartable-reminder-add",
+          "title": {
+            "en": "Add a reminder",
+            "fa": "افزودن یادآور"
+          },
+          "actionKey": "cartable-reminder-add",
+          "columns": 1,
+          "permission": "Correspondence.View",
+          "fields": [
+            {
+              "name": "letterId",
+              "label": {
+                "en": "Letter",
+                "fa": "نامه"
+              },
+              "kind": "number",
+              "required": true,
+              "hidden": true
+            },
+            {
+              "name": "remindAt",
+              "label": {
+                "en": "Remind me at",
+                "fa": "زمان یادآوری"
+              },
+              "kind": "dateTime",
+              "required": true
+            },
+            {
+              "name": "note",
+              "label": {
+                "en": "Note",
+                "fa": "یادداشت"
+              },
+              "kind": "text",
+              "maxLength": 300
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "cartable-reminder-list": {
+        "version": 1,
+        "title": {
+          "en": "Reminders",
+          "fa": "یادآورها"
+        },
+        "description": {
+          "en": "Reminders (SCRUM-845)",
+          "fa": "یادآورها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "correspondence.letter-reminder",
+            "fields": [
+              "id",
+              "letter",
+              "remind-at",
+              "note"
+            ],
+            "where": {
+              "is-done": false,
+              "letter.is-active": true
+            },
+            "sort": [
+              "remind-at"
+            ],
+            "limit": 200,
+            "lookups": [
+              {
+                "name": "letterNumber",
+                "field": "letter",
+                "label": "letter-number"
+              },
+              {
+                "name": "subject",
+                "field": "letter",
+                "label": "subject"
+              }
+            ],
+            "computed": [
+              {
+                "name": "isDue",
+                "expression": "row['remind-at'] <= now()"
+              }
+            ],
+            "as": {
+              "letterReminderId": "id",
+              "letterId": "letter",
+              "remindAt": "remind-at"
+            }
+          },
+          "permission": "Correspondence.View"
+        }
+      }
+    },
+    "actions": {
+      "cartable-reminder-add": {
+        "version": 1,
+        "title": {
+          "en": "Add a reminder",
+          "fa": "افزودن یادآور"
+        },
+        "description": {
+          "en": "Add a reminder",
+          "fa": "افزودن یادآور"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "letter",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "correspondence.letter"
+                },
+                "values": {
+                  "id": "field:letterId"
+                }
+              },
+              {
+                "as": "reminder",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "correspondence.letter-reminder",
+                  "map": {
+                    "letterId": "letter",
+                    "remindAt": "remind-at",
+                    "note": "note"
+                  },
+                  "defaults": {
+                    "owner": "$userId",
+                    "is-done": false
+                  }
+                },
+                "values": {
+                  "id": "literal:"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Saved.",
+            "fa": "ذخیره شد."
+          },
+          "redirect": "/p/letter-reminders"
+        }
+      },
+      "cartable-reminder-complete": {
+        "version": 1,
+        "title": {
+          "en": "Complete a reminder",
+          "fa": "تکمیل یادآور"
+        },
+        "description": {
+          "en": "Complete a reminder",
+          "fa": "تکمیل یادآور"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "correspondence.letter-reminder",
+                  "map": {
+                    "done": "is-done"
+                  },
+                  "deny": [
+                    {
+                      "when": "row['is-done'] == true",
+                      "message": {
+                        "fa": "یادآور از قبل انجام شده است.",
+                        "en": "The reminder is already done."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "done": "literal:true"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Saved.",
+            "fa": "ذخیره شد."
+          }
+        }
+      },
+      "cartable-reminder-delete": {
+        "version": 1,
+        "title": {
+          "en": "Delete a reminder",
+          "fa": "حذف یادآور"
+        },
+        "description": {
+          "en": "Delete a reminder",
+          "fa": "حذف یادآور"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.delete",
+          "parameters": {
+            "recordType": "correspondence.letter-reminder"
+          },
+          "success": {
+            "en": "Saved.",
+            "fa": "ذخیره شد."
+          }
+        }
+      }
+    }
+  }
+}

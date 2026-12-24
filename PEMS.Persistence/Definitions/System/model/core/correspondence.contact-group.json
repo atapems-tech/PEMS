@@ -1,0 +1,521 @@
+{
+  "kind": "model",
+  "key": "correspondence.contact-group",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گروه مخاطبین",
+    "en": "Contact group"
+  },
+  "description": {
+    "fa": "گروه‌های کارکنان و طرف‌های خارجی برای نشانی‌دهی نامه (جدول LetterContactGroups)؛ گروه بدون صاحب سازمانی است و همه آن را می‌بینند.",
+    "en": "Groups of employees and external parties for addressing letters (the LetterContactGroups table); a group without an owner is organizational and everyone sees it."
+  },
+  "payload": {
+    "model": {
+      "module": "correspondence",
+      "slug": "contact-group",
+      "titleField": "name"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "LetterContactGroup",
+        "table": {
+          "name": "LetterContactGroups",
+          "key": "LetterContactGroupId"
+        },
+        "columns": {
+          "name": "Name",
+          "owner": "OwnerUserId",
+          "employees": {
+            "links": "LetterContactGroupMember",
+            "table": "LetterContactGroupMembers",
+            "key": "LetterContactGroupId",
+            "value": "EmployeeId",
+            "set": {
+              "CreatedDate": "{now}"
+            },
+            "target": "entity:Employee",
+            "targetLabel": "{FirstName} {LastName}",
+            "max": 200
+          },
+          "parties": {
+            "links": "LetterContactGroupMember",
+            "table": "LetterContactGroupMembers",
+            "key": "LetterContactGroupId",
+            "value": "CorrespondentPartyId",
+            "set": {
+              "CreatedDate": "{now}"
+            },
+            "target": "entity:CorrespondentParty",
+            "targetLabel": "Name",
+            "max": 200
+          }
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "name",
+        "type": "text",
+        "title": {
+          "fa": "نام گروه",
+          "en": "Group name"
+        },
+        "required": true,
+        "maxLength": 120
+      },
+      {
+        "slug": "owner",
+        "type": "number",
+        "title": {
+          "fa": "صاحب (کاربر)",
+          "en": "Owner (user)"
+        }
+      },
+      {
+        "slug": "employees",
+        "type": "text",
+        "title": {
+          "fa": "کارکنان",
+          "en": "Employees"
+        },
+        "maxLength": 4000
+      },
+      {
+        "slug": "parties",
+        "type": "text",
+        "title": {
+          "fa": "طرف‌های خارجی",
+          "en": "External parties"
+        },
+        "maxLength": 4000
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit",
+        "delete"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "everyone": true,
+            "where": {
+              "owner": null
+            }
+          },
+          {
+            "everyone": true,
+            "where": {
+              "owner": "$userId"
+            }
+          }
+        ]
+      },
+      "gates": {
+        "own": {
+          "where": {
+            "owner": "$userId"
+          },
+          "message": {
+            "fa": "اجازه‌ی تغییر این گروه را ندارید.",
+            "en": "You are not allowed to change this group."
+          }
+        },
+        "shared": {
+          "permission": "Correspondence.Approve",
+          "where": {
+            "owner": null
+          },
+          "message": {
+            "fa": "اجازه‌ی تغییر این گروه را ندارید.",
+            "en": "You are not allowed to change this group."
+          }
+        },
+        "edit": {
+          "anyOf": [
+            "own",
+            "shared"
+          ],
+          "message": {
+            "fa": "اجازه‌ی تغییر این گروه را ندارید.",
+            "en": "You are not allowed to change this group."
+          }
+        }
+      }
+    },
+    "rules": {
+      "validation": [
+        {
+          "when": "isEmpty(values.employees) and isEmpty(values.parties)",
+          "field": "employees",
+          "message": {
+            "fa": "حداقل یک عضو اضافه کنید.",
+            "en": "Add at least one member."
+          }
+        },
+        {
+          "on": "create",
+          "when": "values.owner != null and counts.mine >= 50",
+          "counts": {
+            "mine": {
+              "recordType": "correspondence.contact-group",
+              "match": {
+                "owner": "owner"
+              },
+              "where": {
+                "is-active": true
+              }
+            }
+          },
+          "message": {
+            "fa": "حداکثر ۵۰ گروه شخصی می‌توانید داشته باشید.",
+            "en": "You can keep at most 50 personal groups."
+          }
+        }
+      ],
+      "unique": [
+        {
+          "fields": [
+            "name",
+            "owner"
+          ],
+          "where": {
+            "is-active": true
+          },
+          "message": {
+            "fa": "گروهی با این نام وجود دارد.",
+            "en": "A group with this name already exists."
+          }
+        }
+      ]
+    },
+    "forms": {
+      "cartable-group-create": {
+        "version": 1,
+        "title": {
+          "en": "Contact group",
+          "fa": "گروه مخاطبین"
+        },
+        "description": {
+          "en": "Add a contact group for addressing letters (SCRUM-845)",
+          "fa": "افزودن گروه مخاطبین برای نشانی‌دهی نامه"
+        },
+        "payload": {
+          "id": "cartable-group-create",
+          "title": {
+            "en": "Contact group",
+            "fa": "گروه مخاطبین"
+          },
+          "actionKey": "cartable-group-save",
+          "columns": 2,
+          "permission": "Correspondence.View",
+          "load": {
+            "source": "cartable-group-row",
+            "args": {
+              "id": "param:id"
+            }
+          },
+          "fields": [
+            {
+              "name": "name",
+              "label": {
+                "en": "Group name",
+                "fa": "نام گروه"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 120
+            },
+            {
+              "name": "personal",
+              "label": {
+                "en": "Personal group (only for me); off: organizational, needs the approve permission",
+                "fa": "گروه شخصی (فقط برای من)؛ خاموش: سازمانی، نیازمند مجوز تأیید"
+              },
+              "kind": "switch",
+              "default": "true"
+            },
+            {
+              "name": "employeeIds",
+              "label": {
+                "en": "Employees",
+                "fa": "کارکنان"
+              },
+              "kind": "multiSelect",
+              "optionsFrom": "letter-compose-employees-opts",
+              "span": 2
+            },
+            {
+              "name": "partyIds",
+              "label": {
+                "en": "External parties",
+                "fa": "طرف‌های خارجی"
+              },
+              "kind": "multiSelect",
+              "optionsFrom": "letter-compose-parties-opts",
+              "span": 2
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "cartable-group-list": {
+        "version": 1,
+        "title": {
+          "en": "Contact groups",
+          "fa": "گروه‌های مخاطبین"
+        },
+        "description": {
+          "en": "Contact groups (SCRUM-845)",
+          "fa": "گروه‌های مخاطبین"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "correspondence.contact-group",
+            "fields": [
+              "id",
+              "name",
+              "owner",
+              "employees",
+              "parties"
+            ],
+            "where": {
+              "is-active": true
+            },
+            "sort": [
+              "owner",
+              "name"
+            ],
+            "lookups": [
+              {
+                "name": "employeeNames",
+                "field": "employees"
+              },
+              {
+                "name": "partyNames",
+                "field": "parties"
+              }
+            ],
+            "labels": [
+              {
+                "name": "memberNames",
+                "template": "{employeeNames}, {partyNames}"
+              }
+            ],
+            "computed": [
+              {
+                "name": "isPersonal",
+                "expression": "row.owner != null"
+              },
+              {
+                "name": "canEdit",
+                "gate": "edit"
+              }
+            ],
+            "as": {
+              "letterContactGroupId": "id"
+            }
+          },
+          "permission": "Correspondence.View"
+        }
+      },
+      "cartable-group-row": {
+        "version": 1,
+        "title": {
+          "fa": "یک گروه مخاطبین",
+          "en": "One contact group"
+        },
+        "description": {
+          "fa": "مقدارهای یک گروه برای فرم ویرایش",
+          "en": "The values of one group for its edit form"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "correspondence.contact-group",
+            "fields": [
+              "id",
+              "name",
+              "owner",
+              "employees",
+              "parties"
+            ],
+            "where": {
+              "id": "param:id",
+              "is-active": true
+            },
+            "computed": [
+              {
+                "name": "personal",
+                "expression": "row.owner != null"
+              }
+            ],
+            "as": {
+              "employeeIds": "employees",
+              "partyIds": "parties"
+            }
+          },
+          "permission": "Correspondence.View"
+        }
+      },
+      "letter-compose-groups-opts": {
+        "version": 1,
+        "title": {
+          "en": "Contact groups (letter compose)",
+          "fa": "گروه‌های مخاطبین (نگارش نامه)"
+        },
+        "description": {
+          "en": "Contact groups (letter compose)",
+          "fa": "گروه‌های مخاطبین (نگارش نامه)"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "record-options",
+          "parameters": {
+            "recordType": "correspondence.contact-group",
+            "value": "id",
+            "label": "name",
+            "order": "owner"
+          }
+        }
+      }
+    },
+    "actions": {
+      "cartable-group-save": {
+        "version": 1,
+        "title": {
+          "en": "Save a contact group",
+          "fa": "ذخیره‌ی گروه مخاطبین"
+        },
+        "description": {
+          "en": "Save a contact group",
+          "fa": "ذخیره‌ی گروه مخاطبین"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "personal",
+                "handler": "record.create",
+                "when": "isEmpty(values.id) and values.personal == 'true'",
+                "parameters": {
+                  "recordType": "correspondence.contact-group",
+                  "map": {
+                    "name": "name",
+                    "employeeIds": "employees",
+                    "partyIds": "parties"
+                  },
+                  "defaults": {
+                    "owner": "$userId"
+                  }
+                }
+              },
+              {
+                "as": "shared",
+                "handler": "record.create",
+                "when": "isEmpty(values.id) and values.personal != 'true'",
+                "parameters": {
+                  "recordType": "correspondence.contact-group",
+                  "map": {
+                    "name": "name",
+                    "employeeIds": "employees",
+                    "partyIds": "parties"
+                  },
+                  "defaults": {},
+                  "deny": [
+                    {
+                      "when": "!hasPermission('Correspondence.Approve')",
+                      "message": {
+                        "fa": "اجازه‌ی تغییر این گروه را ندارید.",
+                        "en": "You are not allowed to change this group."
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "as": "changed",
+                "handler": "record.update",
+                "when": "!isEmpty(values.id)",
+                "parameters": {
+                  "recordType": "correspondence.contact-group",
+                  "gate": "edit",
+                  "map": {
+                    "name": "name",
+                    "employeeIds": "employees",
+                    "partyIds": "parties"
+                  }
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Saved.",
+            "fa": "ذخیره شد."
+          },
+          "redirect": "/p/letter-contact-groups"
+        }
+      },
+      "cartable-group-delete": {
+        "version": 1,
+        "title": {
+          "en": "Delete a contact group",
+          "fa": "حذف گروه مخاطبین"
+        },
+        "description": {
+          "en": "Delete a contact group",
+          "fa": "حذف گروه مخاطبین"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.delete",
+          "parameters": {
+            "recordType": "correspondence.contact-group",
+            "deactivate": true,
+            "gate": "edit",
+            "deny": [
+              {
+                "when": "row['is-active'] == false",
+                "message": {
+                  "fa": "گروه پیدا نشد.",
+                  "en": "The group was not found."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Saved.",
+            "fa": "ذخیره شد."
+          }
+        }
+      }
+    }
+  }
+}
