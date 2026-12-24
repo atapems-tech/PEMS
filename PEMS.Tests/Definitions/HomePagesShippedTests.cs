@@ -114,7 +114,7 @@ public sealed class HomePagesShippedTests
         Assert.Equal("$userId", access["rowAccess"]!["rules"]![0]!["where"]!["owner"]!.GetValue<string>());
 
         var reset = ShippedDefinitions.Payload("action", "dashboard-reset")["parameters"]!.AsObject();
-        Assert.True(RecordUpdateWhereAction.Removes(reset));
+        Assert.True(reset[RecordUpdateWhereAction.Delete]!.GetValue<bool>());
         Assert.Equal("$userId", reset["where"]!["owner"]!.GetValue<string>());
         Assert.Empty(new RecordUpdateWhereAction(null!).ValidateParameters(reset.DeepClone().AsObject()));
     }

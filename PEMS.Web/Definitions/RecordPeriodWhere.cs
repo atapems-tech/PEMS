@@ -33,7 +33,7 @@ public static class RecordPeriodWhere
     }
 
     /// <summary>The where with each period replaced by its first day and the day after its last, at the top level and in the groups; before the parameters are bound, since a period reads its own.</summary>
-    internal static JsonObject Resolve(JsonObject where, Func<string, string?>? parameter, DateTime now)
+    public static JsonObject Resolve(JsonObject where, Func<string, string?>? parameter, DateTime now)
     {
         if (!Has(where)) return where;
         var resolved = new JsonObject();
