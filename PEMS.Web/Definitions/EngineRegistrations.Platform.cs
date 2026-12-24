@@ -16,5 +16,7 @@ public static partial class EngineRegistrations
         // SCRUM-1250 (wave 2, P23): a question answered by a named part of the AI engine from the text of one record
         services.AddScoped<PEMS.AI.Services.IAiPart, PEMS.AI.Services.GroundedAnswerPart>();
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.AiAskAction>();
+        services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.AccessCheckAction>();   // SCRUM-1250 (ERP round 1): the access-control decision as a step
+        services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.AccessRecordAction>();   // SCRUM-1250 (ERP round 1): an access event of the user for a record, as a step
     }
 }

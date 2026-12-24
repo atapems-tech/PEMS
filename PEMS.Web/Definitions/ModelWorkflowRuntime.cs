@@ -205,6 +205,9 @@ public sealed record FlowTransition(string Slug, string? En, string? Fa, IReadOn
     /// </summary>
     public bool Inbox { get; init; } = true;
 
+    /// <summary>SCRUM-1250 (ERP round 1): who may take the step by a rule table (<see cref="ModelFlowAuthority"/>); null = not limited so.</summary>
+    public FlowAuthority? Authority { get; init; }
+
     public string Title(string? culture) => (culture is not null && culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase) ? Fa ?? En : En ?? Fa) ?? Slug;
 }
 
@@ -267,6 +270,7 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
                 CheckFunction = KindChecks.Str(t["check"]),
                 Gate = KindChecks.Str(t["gate"]),   // SCRUM-1250 (G2)
                 Route = ModelFlowRouting.RouteOf(t["route"]), ByRoute = otherwise.Contains(slug), CommentRequired = KindChecks.Str(t["comment"]) == ModelFlowRouting.CommentRequired,   // SCRUM-1069
+                Authority = ModelFlowAuthority.Parse(t["authority"]),   // SCRUM-1250 (ERP round 1)
             });
         }
         // SCRUM-1304 (E1-B12): the timers of the flow
@@ -597,6 +601,8 @@ public static class ModelFlows
         if (transition.Guards.Count > 0
             && await RecordRules.CheckAsync(services, services.GetRequiredService<PEMSDbContext>(), type with { Rules = transition.Guards }, row, ModelFlowActors.Employee(row.GetValueOrDefault("id")), userName, ct) is { } guard)
             return new(false, true, RecordRules.MessageOf(guard));
+        // SCRUM-1250 (ERP round 1): the authority of the step, a rule table that names the role the actor must hold for this record
+        if (transition.Authority is { } authority && await ModelFlowAuthority.CheckAsync(services, authority, row, roles, ct) is { } unauthorized) return unauthorized;
         // SCRUM-1304 (E1-B6): the named check last, the same for the screen and the move (MoveAsync runs this check before the move)
         if (transition.CheckFunction is { } name) return await CheckedAsync(services, type, transition, row, roles, userName, name, ct);
         return FlowCheck.Yes;
@@ -677,14 +683,15 @@ public static class ModelFlows
     /// the record as it is shown before a step is chosen; the first that holds refuses with its message.
     /// </summary>
     public static async Task<ActionOutcome> MoveAsync(IServiceProvider services, RecordType type, int id, string? transitionSlug, string? comment, ActionInvocation invocation, CancellationToken ct,
-        JsonNode? deny = null)
+        JsonNode? deny = null, string? permission = null)
     {
         var flow = await ForAsync(services, type, ct);
         var field = ModelFlow.StatusField(type);
         if (flow is null || field is null) return NotSetUp();
         var db = services.GetRequiredService<PEMSDbContext>();
         // ruling 3 (SCRUM-1304): a selected candidate of the record's open task passes row access, as the old workflow.execute applied none to the stage's candidates
-        var seeing = await RecordRowAccess.BindAsync(services, type, invocation.Roles, ct);   // SCRUM-1250 (wave 2b): a row access rule that reads the user's grant or another model's row access (from) needs the type bound to the user
+        // SCRUM-1364: under the permission the step names, the holder finds every record; the step's own roles, gate and guards still decide
+        if (await RecordAccess.RowsForAsync(services, type, permission, invocation.Roles, ct) is not { } seeing) return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));   // SCRUM-1250 (wave 2b): a row access rule that reads the user's grant or another model's row access (from) needs the type bound to the user
         if (await RecordFields.RowAsync(db, type, id, ct) is not { } row
             || (!await RecordRowAccess.CanSeeAsync(db, seeing, id, invocation.Roles, invocation.UserName, ct) && !await ModelFlowActors.IsSelectedCandidateAsync(db, type, id, invocation.UserName, ct)))
             return ActionOutcome.Refused(Msg("The record no longer exists.", "رکورد دیگر وجود ندارد."));
@@ -1211,6 +1218,7 @@ public sealed class WorkflowTransitionAction(IServiceScopeFactory scopes) : IAct
         var errors = EntityJson.CheckDeny(parameters?["deny"]).ToList();   // SCRUM-1250 (E4)
         if (parameters?["version"] is { } version && !RecordSql.IsName(EntityJson.Str(version))) errors.Add(new("/version", "wrong-type", "Def_Err_Type", "version is the name of the posted row version."));
         if (parameters?["stale"] is { } stale) DataSourceDefinitionKind.CheckLabel(stale, "/stale", errors);
+        RecordAccess.CheckPermission(parameters?[RecordAccess.Permission], "/permission", errors);   // SCRUM-1364
         return errors;
     }
 
@@ -1235,7 +1243,8 @@ public sealed class WorkflowTransitionAction(IServiceScopeFactory scopes) : IAct
                 || Convert.ToInt32(await RecordDb.ScalarAsync(db, $"SELECT COUNT(*) FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} = @p0 AND {column} = @p1;", [id, bytes], ct), CultureInfo.InvariantCulture) == 0)
                 return ActionOutcome.Refused(stale);
         }
-        return await ModelFlows.MoveAsync(scope.ServiceProvider, type, id, transition, values.GetValueOrDefault("comment"), invocation, ct, invocation.Parameters?["deny"]);
+        return await ModelFlows.MoveAsync(scope.ServiceProvider, type, id, transition, values.GetValueOrDefault("comment"), invocation, ct, invocation.Parameters?["deny"],
+            EntityJson.Str(invocation.Parameters?[RecordAccess.Permission]));
     }
 }
 

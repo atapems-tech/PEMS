@@ -60577,6 +60577,7 @@
               }
             ],
             "field": "result",
+            "holds": [],
             "lookups": {
               "group": "person-group"
             },
@@ -60602,6 +60603,7 @@
               }
             ],
             "field": "result",
+            "holds": [],
             "lookups": {
               "group": "person-group"
             },
@@ -61236,6 +61238,7 @@
           {
             "counts": [],
             "field": "score",
+            "holds": [],
             "lookups": {},
             "message": {
               "en": "The score is higher than the weight of the criterion.",

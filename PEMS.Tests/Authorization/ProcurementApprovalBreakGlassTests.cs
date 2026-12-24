@@ -180,56 +180,9 @@ public class ProcurementApprovalBreakGlassTests
         Assert.True(approveOther.Allowed);
     }
 
-    // ───────────────────── PurchaseOrder: Draft + Issue ─────────────────────
-
-    [Fact]
-    public async Task ManualPo_CreateAsync_StartsAsDraft()
-    {
-        var ctx = await CreateSeededDbAsync(nameof(ManualPo_CreateAsync_StartsAsDraft));
-
-        var id = await new PurchaseOrderService(ctx).CreateAsync("PO-1", 1, 1, null, "d", 100m);
-
-        Assert.Equal("Draft", ctx.PurchaseOrders.Single(x => x.PoId == id).Status);
-    }
-
-    [Fact]
-    public async Task ImportHelper_FindOrCreateByNumber_KeepsLegacyIssued()
-    {
-        var ctx = await CreateSeededDbAsync(nameof(ImportHelper_FindOrCreateByNumber_KeepsLegacyIssued));
-
-        var id = await new PurchaseOrderService(ctx).FindOrCreateByNumberAsync("PO-IMP-1", 1, 1);
-
-        Assert.Equal("Issued", ctx.PurchaseOrders.Single(x => x.PoId == id).Status);
-    }
+    // The purchase order itself (Draft on create, issue only when approved) is the model core.purchase-order and its flow: PurchaseOrderShippedTests.
 
     [Fact]
     public async Task Entity_DefaultStatus_StaysIssued_ForLegacyAndImportCallers()
         => Assert.Equal("Issued", new PurchaseOrder().Status);
-
-    // SCRUM-470 (owner decision 2026-10-29): only an approved PO is issued; a Draft is refused like every other status.
-    [Fact]
-    public async Task IssueAsync_MovesApprovedToIssued_AndRejectsEverythingElse_IncludingDraft()
-    {
-        var ctx = await CreateSeededDbAsync(nameof(IssueAsync_MovesApprovedToIssued_AndRejectsEverythingElse_IncludingDraft));
-        var service = new PurchaseOrderService(ctx);
-        var approvedId = await service.CreateAsync("PO-A", 1, 1, null, null, null);
-        ctx.PurchaseOrders.Single(x => x.PoId == approvedId).Status = "Approved";   // approval itself: PurchaseOrderApprovalServiceTests
-        await service.CreateAsync("PO-D", 1, 1, null, null, null);
-        ctx.PurchaseOrders.Add(new PurchaseOrder { PoNumber = "PO-LEGACY", ProjectId = 1, VendorId = 1 }); // پیش‌فرض Issued
-        ctx.PurchaseOrders.Add(new PurchaseOrder { PoNumber = "PO-CLOSED", ProjectId = 1, VendorId = 1, Status = "Closed" });
-        ctx.PurchaseOrders.Add(new PurchaseOrder { PoNumber = "PO-OFF", ProjectId = 1, VendorId = 1, Status = "Approved", IsActive = false });
-        ctx.PurchaseOrders.Add(new PurchaseOrder { PoNumber = "PO-SUB", ProjectId = 1, VendorId = 1, Status = "Submitted" });
-        await ctx.SaveChangesAsync();
-
-        await service.IssueAsync(approvedId);
-        Assert.Equal("Issued", ctx.PurchaseOrders.Single(x => x.PoId == approvedId).Status);
-
-        foreach (var number in new[] { "PO-A", "PO-D", "PO-LEGACY", "PO-CLOSED", "PO-OFF", "PO-SUB" })
-        {
-            var po = ctx.PurchaseOrders.Single(x => x.PoNumber == number);
-            await Assert.ThrowsAsync<InvalidOperationException>(() => service.IssueAsync(po.PoId));
-        }
-        await Assert.ThrowsAsync<InvalidOperationException>(() => service.IssueAsync(99999));
-        Assert.Equal("Closed", ctx.PurchaseOrders.Single(x => x.PoNumber == "PO-CLOSED").Status);
-    }
 }

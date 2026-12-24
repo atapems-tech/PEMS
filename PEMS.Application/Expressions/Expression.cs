@@ -364,7 +364,8 @@ public static partial class ExpressionCompiler
             // SCRUM-1250 (wave 2, P10)
             ["addWorkingDays"] = (2, 3), ["now"] = (0, 0), ["left"] = (2, 2), ["right"] = (2, 2), ["padLeft"] = (2, 3), ["digits"] = (1, 1), ["alphanumeric"] = (1, 1), ["collapse"] = (1, 1),
             ["before"] = (2, 2), ["after"] = (2, 2), ["matches"] = (2, 2), ["isUrl"] = (1, 1), ["hasRole"] = (1, 1), ["hasPermission"] = (1, 1),
-            ["addHours"] = (2, 2)   // SCRUM-1250 (wave 3): a date-time plus hours
+            ["addHours"] = (2, 2),   // SCRUM-1250 (wave 3): a date-time plus hours
+            ["replace"] = (3, 3)   // SCRUM-1350: every occurrence of a text in a text
         };
     }
 
@@ -584,6 +585,12 @@ public static partial class ExpressionCompiler
                     return args[0] is string hs && hs.Length >= 10 && DateTime.TryParse(hs, CultureInfo.InvariantCulture, DateTimeStyles.None, out var hd) && args[1] is double hn
                         ? hd.AddHours(hn).ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture) : null;
                 case "now": return r.Ctx.Now.ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture);
+                case "replace":   // SCRUM-1350: every occurrence of the second text in the first becomes the third (ordinal, case counts); nothing in gives nothing out; an empty search text changes nothing
+                {
+                    if (args[0] is null) return null;
+                    var inText = Str(args[0], "replace"); var find = Str(args[1], "replace");
+                    return find.Length == 0 ? inText : inText.Replace(find, Str(args[2], "replace"), StringComparison.Ordinal);
+                }
                 case "left" or "right":
                 {
                     if (args[0] is null) return null;

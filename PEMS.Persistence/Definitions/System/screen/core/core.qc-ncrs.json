@@ -119,29 +119,6 @@
           }
         }
       }
-    },
-    "sources": {
-      "qc-ncr-list": {
-        "version": 1,
-        "title": {
-          "en": "QC NcrList",
-          "fa": "QC NcrList"
-        },
-        "description": {
-          "en": "QC NcrList",
-          "fa": "QC NcrList"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "computed",
-          "parameters": {
-            "query": "quality.qc-ncrs",
-            "filterable": [
-              "*"
-            ]
-          }
-        }
-      }
     }
   }
 }

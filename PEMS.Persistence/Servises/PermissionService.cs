@@ -265,21 +265,6 @@ public class PermissionService : IPermissionService
 
         // (the rows of a module with its own permission set are that set's matrix, SCRUM-1250, added only for a role with no row)
 
-        await SeedMissingRolesAsync("Contracts", new List<RolePermission>
-        {
-            New(SystemRoles.ContractManager, "Contracts", create: true, edit: true, approve: true),
-            New(SystemRoles.EngineeringManager, "Contracts", approve: true),
-            // طبق ممیزی Package Procurement Contract Finalization (§F، Phase 2.6): هر رشته‌ی
-            // بازبینی چند-رشته‌ای فقط Edit می‌گیرد (نه Approve) - می‌تواند تصمیم رشته‌ی خودش را در
-            // ContractDisciplineReview ثبت کند (کنترل دقیق‌تر داخل ContractWorkflowService.
-            // RecordDisciplineReviewAsync انجام می‌شود: هر کاربر فقط رشته‌ی نقش خودش را می‌تواند
-            // ثبت کند). Legal/Finance/HSE نقش‌های تازه‌ای هستند که پیش از این هیچ مجوزی نداشتند.
-            New(SystemRoles.QAManager, "Contracts", edit: true),
-            New(SystemRoles.Legal, "Contracts", edit: true),
-            New(SystemRoles.Finance, "Contracts", edit: true),
-            New(SystemRoles.HSE, "Contracts", edit: true)
-        });
-
         await SeedMissingRolesAsync("Vendors", new List<RolePermission>
         {
             New(SystemRoles.ContractManager, "Vendors", create: true, edit: true)

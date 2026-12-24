@@ -1074,8 +1074,7 @@
               "PartCatalogue.View",
               "PartCatalogue.Review",
               "PartCatalogue.Approve",
-              "PartCatalogue.Admin",
-              "MaterialRequisition.Create"
+              "PartCatalogue.Admin"
             ],
             "sources": [
               {
@@ -1579,106 +1578,6 @@
             "text": "name",
             "min": 2,
             "max": 10
-          }
-        }
-      },
-      "pc-registered-part": {
-        "version": 1,
-        "title": {
-          "en": "Part Catalogue: the registered part with exactly this part number",
-          "fa": "کاتالوگ قطعه: قطعه‌ی ثبت‌شده با همین شماره"
-        },
-        "description": {
-          "en": "Part Catalogue: the registered part with exactly this part number",
-          "fa": "کاتالوگ قطعه: قطعه‌ی ثبت‌شده با همین شماره"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-code-match",
-          "parameters": {
-            "probes": {
-              "code": "partNumber"
-            },
-            "mode": "is",
-            "min": 1,
-            "max": 5,
-            "anyOf": [
-              "PartCatalogue.Create",
-              "PartCatalogue.View",
-              "PartCatalogue.Review",
-              "PartCatalogue.Approve",
-              "PartCatalogue.Admin",
-              "MaterialRequisition.Create"
-            ],
-            "sources": [
-              {
-                "name": "CatalogueRequest",
-                "recordType": "part-catalogue.request",
-                "where": {
-                  "is-active": true,
-                  "status": "Completed",
-                  "assigned-part-number": {
-                    "null": false
-                  }
-                },
-                "allRows": true,
-                "code": "assigned-part-number",
-                "codes": {
-                  "PartNumber": "assigned-part-number"
-                },
-                "lookups": [
-                  {
-                    "name": "manufacturerName",
-                    "field": "manufacturer",
-                    "label": "name"
-                  },
-                  {
-                    "name": "unitCode",
-                    "field": "unit-of-measure",
-                    "label": "Code"
-                  }
-                ],
-                "order": "completed-date",
-                "descending": true,
-                "columns": {
-                  "partNumber": "assigned-part-number",
-                  "description": "free-format-text",
-                  "manufacturerName": [
-                    "manufacturerName",
-                    "new-manufacturer-name"
-                  ],
-                  "manufacturerPartNumber": "manufacturer-part-number",
-                  "supplierPartNumber": "supplier-part-number",
-                  "unit": "unitCode"
-                }
-              },
-              {
-                "name": "MaterialItem",
-                "recordType": "warehouse.material-item",
-                "where": {
-                  "is-active": true
-                },
-                "allRows": true,
-                "code": "material-code",
-                "codes": {
-                  "PartNumber": "material-code"
-                },
-                "lookups": [
-                  {
-                    "name": "unitCode",
-                    "field": "uom",
-                    "label": "Code"
-                  }
-                ],
-                "columns": {
-                  "partNumber": "material-code",
-                  "description": "description",
-                  "manufacturerName": "manufacturer",
-                  "manufacturerPartNumber": "manufacturer-part-number",
-                  "unit": "unitCode"
-                }
-              }
-            ]
           }
         }
       },

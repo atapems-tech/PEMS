@@ -7,7 +7,7 @@ namespace PEMS.Domain.Entities;
 /// تصمیم مستقل هر رشته/نقش در بازبینی چند-رشته‌ای قرارداد (Multi-Discipline Contract Review) -
 /// طبق ممیزی Package Procurement Contract Finalization (§E, §F). هر ردیف تصمیم یک رشته‌ی خاص
 /// است؛ لیست رشته‌های الزامی برای هر قرارداد از پیکربندی سرویس خوانده می‌شود
-/// (ContractWorkflowService.RequiredDisciplines) - دقیقاً همان الگوی
+/// (the contract flow definition) - دقیقاً همان الگوی
 /// ProcurementPackageService.StageOrder - نه هاردکد در دیتابیس و نه اختراع یک ساختار سازمانی.
 /// </summary>
 public class ContractDisciplineReview : BaseEntity

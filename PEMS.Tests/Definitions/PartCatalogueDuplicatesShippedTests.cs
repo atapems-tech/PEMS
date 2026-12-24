@@ -7,14 +7,14 @@ namespace PEMS.Tests.Definitions;
 
 /// <summary>
 /// SCRUM-1250 (ERP round 1, item master): light spec tests over the shipped definitions in place of the deleted duplicate service of the part catalogue (the existing part search, the
-/// duplicate check of the request form, the registered part of a material requisition line) and over the generic part they use (record-code-match). No database.
+/// duplicate check of the request form) and over the generic part they use (record-code-match). No database.
 /// </summary>
 public sealed class PartCatalogueDuplicatesShippedTests
 {
     private static JsonNode J(string json) => JsonNode.Parse(json)!;
     private static RecordType Type(string module, string slug) => ModelRecords.Parse(module, slug, ShippedDefinitions.Payload("model", module + "." + slug).ToJsonString());
     private static JsonObject Parameters(string key) => (JsonObject)ShippedDefinitions.Payload("data-source", key)["parameters"]!;
-    private static readonly string[] Sources = ["pc-duplicate-lines", "pc-existing-parts", "pc-registered-part"];
+    private static readonly string[] Sources = ["pc-duplicate-lines", "pc-existing-parts"];
     private static readonly HashSet<string> Ignored = new(StringComparer.Ordinal) { "NOPARTNR", "NA" };
 
     [Fact]
@@ -52,9 +52,8 @@ public sealed class PartCatalogueDuplicatesShippedTests
             Assert.Equal(new[] { "part-catalogue.request", "warehouse.material-item" }, sources.Select(s => s!["recordType"]!.GetValue<string>()));
             Assert.All(sources, s => Assert.Equal("Completed", s!["recordType"]!.GetValue<string>() == "part-catalogue.request" ? s["where"]!["status"]!.GetValue<string>() : "Completed"));
         }
-        // the search and the exact lookup carry the unit of the part (a material requisition line takes it)
-        foreach (var key in new[] { "pc-existing-parts", "pc-registered-part" })
-            Assert.All(Parameters(key)["sources"]!.AsArray(), s => Assert.Equal("unitCode", s!["columns"]!["unit"]!.GetValue<string>()));
+        // the search carries the unit of the part
+        Assert.All(Parameters("pc-existing-parts")["sources"]!.AsArray(), s => Assert.Equal("unitCode", s!["columns"]!["unit"]!.GetValue<string>()));
         Assert.Equal("has", Parameters("pc-existing-parts")["mode"]!.GetValue<string>());
         Assert.Equal("excludeRequestId", Parameters("pc-duplicate-lines")["except"]!.GetValue<string>());
     }

@@ -4,10 +4,31 @@
       "key": "tags-grid",
       "kind": "data-source",
       "parameters": {
-        "filterRows": true,
-        "query": "correspondence.tags"
+        "as": {
+          "tagId": "id"
+        },
+        "counts": [
+          {
+            "everyRow": true,
+            "name": "letterCount",
+            "parent": "tag",
+            "recordType": "correspondence.letter-tag"
+          }
+        ],
+        "fields": [
+          "id",
+          "name",
+          "color"
+        ],
+        "recordType": "correspondence.tag",
+        "sort": [
+          "name"
+        ],
+        "where": {
+          "is-active": true
+        }
       },
-      "provider": "computed",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },

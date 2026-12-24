@@ -16,17 +16,42 @@ namespace PEMS.Tests.Cmms;
 /// </summary>
 public class OperationsReportServiceTests
 {
-    private class FakeNumberingService : INumberingService
-    {
-        private int _counter;
-        public Task<string> GetNextNumberAsync(string documentType, string? scopeKey = null) =>
-            Task.FromResult($"{documentType}-{++_counter:0000}");
-    }
-
     private static PEMS.Persistence.Context.PEMSDbContext CreateContext(string dbName) =>
         PemsDbContextFactory.CreateInMemory($"OperationsReport_{dbName}");
 
-    private static async Task<(MaterialItem material, ProductionWorkCenter wc, ProductionRunService runService, ProductionOrderService orderService, int runId)> SeedRunningRunAsync(PEMS.Persistence.Context.PEMSDbContext ctx)
+    /// <summary>The rows the production definitions write (SCRUM-1250: the order and run services are gone; the report reads the tables).</summary>
+    private sealed class Rows(PEMS.Persistence.Context.PEMSDbContext ctx, int orderId)
+    {
+        private int _batches;
+
+        public async Task<(bool Success, string? Error, int? ProductionBatchId)> RecordOutputAsync(int runId, int materialItemId, int? batchId, decimal quantity, int? uomId, string classification, string? notes, int? employeeId)
+        {
+            var batch = new ProductionBatch { BatchNumber = $"PB-{++_batches:0000}", ProductionOrderId = orderId, ProductionRunId = runId, MaterialItemId = materialItemId, Quantity = quantity, ProducedDate = DateTime.Now, QualityStatus = "Produced", CreatedDate = DateTime.Now };
+            ctx.ProductionBatches.Add(batch);
+            await ctx.SaveChangesAsync();
+            ctx.ProductionOutputs.Add(new ProductionOutput { ProductionRunId = runId, MaterialItemId = materialItemId, ProductionBatchId = batch.ProductionBatchId, Quantity = quantity, UomId = uomId, OutputClassification = classification, TransactionDate = DateTime.Now });
+            await ctx.SaveChangesAsync();
+            return (true, null, batch.ProductionBatchId);
+        }
+
+        private async Task Quality(int batchId, string status)
+        {
+            (await ctx.ProductionBatches.FindAsync(batchId))!.QualityStatus = status;
+            await ctx.SaveChangesAsync();
+        }
+
+        public Task SubmitBatchForQcAsync(int batchId, int? employeeId) => Quality(batchId, "AwaitingQC");
+        public Task ReleaseBatchAsync(int batchId, int? employeeId) => Quality(batchId, "Released");
+        public Task RejectBatchAsync(int batchId, string reason, int? employeeId) => Quality(batchId, "Rejected");
+
+        public async Task RecordLossAsync(int runId, decimal quantity, int? uomId, string category, string? notes, int? employeeId)
+        {
+            ctx.ProductionLosses.Add(new ProductionLoss { ProductionRunId = runId, Quantity = quantity, UomId = uomId, LossCategory = category, TransactionDate = DateTime.Now });
+            await ctx.SaveChangesAsync();
+        }
+    }
+
+    private static async Task<(MaterialItem material, ProductionWorkCenter wc, Rows runService, int orderId, int runId)> SeedRunningRunAsync(PEMS.Persistence.Context.PEMSDbContext ctx)
     {
         var fl = new FunctionalLocation { Code = "FL-1", Name = "Area 100", IsActive = true };
         ctx.FunctionalLocations.Add(fl);
@@ -38,17 +63,14 @@ public class OperationsReportServiceTests
         ctx.ProductionWorkCenters.Add(wc);
         await ctx.SaveChangesAsync();
 
-        var numbering = new FakeNumberingService();
-        var orderService = new ProductionOrderService(ctx, numbering);
-        var runService = new ProductionRunService(ctx, numbering, new MaterialStockService(ctx), orderService);
+        var order = new ProductionOrder { OrderNumber = "PRO-0001", MaterialItemId = material.MaterialItemId, PlannedQuantity = 1000m, ProductionWorkCenterId = wc.ProductionWorkCenterId, Status = "InProgress", IsActive = true, CreatedDate = DateTime.Now, ActualStartDate = DateTime.Now };
+        ctx.ProductionOrders.Add(order);
+        await ctx.SaveChangesAsync();
+        var run = new ProductionRun { ProductionOrderId = order.ProductionOrderId, RunNumber = "PRN-0001", Status = "InProgress", ProductionWorkCenterId = wc.ProductionWorkCenterId, StartDate = DateTime.Now, CreatedDate = DateTime.Now };
+        ctx.ProductionRuns.Add(run);
+        await ctx.SaveChangesAsync();
 
-        var (_, _, orderId) = await orderService.CreateAsync(material.MaterialItemId, 1000m, null, wc.ProductionWorkCenterId, null, null, null, null, null, null);
-        await orderService.PlanAsync(orderId!.Value, null);
-        await orderService.ReleaseAsync(orderId.Value, null);
-        var (_, _, runId) = await runService.CreateAsync(orderId.Value, wc.ProductionWorkCenterId, null, null, null, null, null);
-        await runService.StartAsync(runId!.Value, null);
-
-        return (material, wc, runService, orderService, runId.Value);
+        return (material, wc, new Rows(ctx, order.ProductionOrderId), order.ProductionOrderId, run.ProductionRunId);
     }
 
     [Fact]

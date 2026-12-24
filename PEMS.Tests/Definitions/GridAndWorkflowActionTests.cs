@@ -188,6 +188,25 @@ public sealed class GridAndWorkflowActionTests
         Assert.Empty(kind.Validate("""{"kind":"handler","handler":"workflow.execute","parameters":{"objectTypes":["Permit"]}}""", new DefinitionLimits()));
     }
 
+    /// <summary>SCRUM-1360: "unavailable": "skip" leaves an action out that the workflow does not offer to this user or does not allow; without it the step refuses as before.</summary>
+    [Fact]
+    public async Task An_action_that_is_not_the_users_is_left_out_only_when_the_step_says_skip()
+    {
+        foreach (var offered in new[] { new ReadModel(), new ReadModel(Approve(allowed: false)) })
+        {
+            var runtime = new Runtime(Instance());
+            var invocation = Invoke(("instanceId", "5"), ("actionType", "Approve"));
+            Assert.False((await Handler(runtime, offered).ExecuteAsync(invocation, CancellationToken.None)).Ok);
+            var skip = invocation with { Parameters = JsonNode.Parse("""{"objectTypes":["Permit"],"unavailable":"skip"}""")!.AsObject() };
+            Assert.Empty(Handler(runtime, offered).ValidateParameters(skip.Parameters));
+            var outcome = await Handler(runtime, offered).ExecuteAsync(skip, CancellationToken.None);
+            Assert.True(outcome.Ok);
+            Assert.NotNull(outcome.Message);
+            Assert.Null(runtime.Executed);
+        }
+        Assert.NotEmpty(Handler(new Runtime(null), new ReadModel()).ValidateParameters(JsonNode.Parse("""{"objectTypes":["Permit"],"unavailable":"no"}""")!.AsObject()));
+    }
+
     [Fact]
     public async Task An_action_the_engine_offers_is_run_through_the_runtime_with_the_comment()
     {

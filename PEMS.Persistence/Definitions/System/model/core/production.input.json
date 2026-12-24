@@ -1,0 +1,650 @@
+{
+  "kind": "model",
+  "key": "production.input",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ورودی تولید",
+    "en": "Production input"
+  },
+  "description": {
+    "fa": "مواد مصرف‌شده‌ی یک اجرا روی جدول ProductionInputs، با ثبت و ارسال آن به موجودی.",
+    "en": "The material a run consumed on the ProductionInputs table, with its recording and its posting to stock."
+  },
+  "payload": {
+    "model": {
+      "module": "production",
+      "slug": "input",
+      "titleField": "quantity"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "ProductionInput",
+        "table": {
+          "name": "ProductionInputs",
+          "key": "ProductionInputId"
+        },
+        "write": true,
+        "columns": {
+          "run": "ProductionRunId",
+          "material": "MaterialItemId",
+          "quantity": "Quantity",
+          "uom": "UomId",
+          "source-batch": "SourceProductionBatchId",
+          "inventory-transaction": "InventoryTransactionId",
+          "employee": "EmployeeId",
+          "transaction-date": "TransactionDate",
+          "notes": "Notes"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": null,
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "run",
+        "type": "lookup",
+        "title": {
+          "fa": "اجرای تولید",
+          "en": "Production run"
+        },
+        "target": "production.run",
+        "required": true
+      },
+      {
+        "slug": "material",
+        "type": "lookup",
+        "title": {
+          "fa": "متریال",
+          "en": "Material"
+        },
+        "target": "entity:MaterialItem",
+        "targetLabel": "MaterialCode",
+        "labelWith": "model",
+        "required": true,
+        "mustExist": {
+          "message": {
+            "fa": "متریال انتخاب‌شده معتبر نیست.",
+            "en": "The selected material is not valid."
+          },
+          "where": {
+            "IsActive": true
+          }
+        }
+      },
+      {
+        "slug": "quantity",
+        "type": "decimal",
+        "title": {
+          "fa": "مقدار",
+          "en": "Quantity"
+        },
+        "required": true
+      },
+      {
+        "slug": "source-batch",
+        "type": "lookup",
+        "title": {
+          "fa": "بچ مبدأ",
+          "en": "Source batch"
+        },
+        "target": "production.batch"
+      },
+      {
+        "slug": "inventory-transaction",
+        "type": "number",
+        "title": {
+          "fa": "تراکنش موجودی",
+          "en": "Stock transaction"
+        }
+      },
+      {
+        "slug": "uom",
+        "type": "lookup",
+        "title": {
+          "fa": "واحد",
+          "en": "Unit"
+        },
+        "target": "entity:MaterialUOM",
+        "targetLabel": "Code",
+        "labelWith": "model"
+      },
+      {
+        "slug": "employee",
+        "type": "lookup",
+        "title": {
+          "fa": "ثبت‌کننده",
+          "en": "Recorded by"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "LastName",
+        "labelWith": "model"
+      },
+      {
+        "slug": "transaction-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ",
+          "en": "Date"
+        },
+        "default": "$now"
+      },
+      {
+        "slug": "notes",
+        "type": "text",
+        "title": {
+          "fa": "یادداشت",
+          "en": "Notes"
+        },
+        "maxLength": 1000,
+        "multiline": true
+      }
+    ],
+    "rules": {
+      "validation": [
+        {
+          "when": "values.quantity <= 0",
+          "field": "quantity",
+          "message": {
+            "fa": "مقدار مصرفی باید بزرگ‌تر از صفر باشد.",
+            "en": "The consumed quantity must be greater than zero."
+          }
+        },
+        {
+          "when": "lookups.run.status != 'in-progress'",
+          "on": "create",
+          "lookups": {
+            "run": "run"
+          },
+          "message": {
+            "fa": "ثبت ورودی فقط برای اجرای در حال انجام (InProgress) مجاز است.",
+            "en": "An input is recorded only on a run in progress."
+          }
+        },
+        {
+          "when": "isEmpty(values['source-batch']) == false and isEmpty(lookups.source['batch-number'])",
+          "on": "create",
+          "lookups": {
+            "source": "source-batch"
+          },
+          "field": "source-batch",
+          "message": {
+            "fa": "بچ منبع انتخاب‌شده معتبر نیست.",
+            "en": "The selected source batch is not valid."
+          }
+        }
+      ]
+    },
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit",
+        "steps"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "Production.View"
+          },
+          {
+            "permission": "Production.Create"
+          },
+          {
+            "permission": "Production.Edit"
+          },
+          {
+            "permission": "Production.Approve"
+          },
+          {
+            "permission": "Production.Hold"
+          },
+          {
+            "permission": "Production.ReleaseHold"
+          },
+          {
+            "permission": "Production.Delete"
+          }
+        ]
+      },
+      "gates": {
+        "create": {
+          "permission": "Production.Create",
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
+        },
+        "edit": {
+          "permission": "Production.Edit",
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
+        },
+        "approve": {
+          "permission": "Production.Approve",
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
+        },
+        "hold": {
+          "permission": "Production.Hold",
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
+        },
+        "release-hold": {
+          "permission": "Production.ReleaseHold",
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
+        },
+        "delete": {
+          "permission": "Production.Delete",
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
+        }
+      }
+    },
+    "forms": {
+      "production-run-record-input": {
+        "version": 1,
+        "title": {
+          "en": "Record an input",
+          "fa": "ثبت ورودی"
+        },
+        "description": {
+          "en": "Record an input",
+          "fa": "ثبت ورودی"
+        },
+        "payload": {
+          "id": "production-run-record-input",
+          "title": {
+            "en": "Record an input",
+            "fa": "ثبت ورودی"
+          },
+          "submitLabel": {
+            "en": "Record",
+            "fa": "ثبت"
+          },
+          "actionKey": "production-run-record-input",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "productionRunId",
+              "label": {
+                "en": "Run id",
+                "fa": "شناسه‌ی اجرا"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "materialItemId",
+              "label": {
+                "en": "Material",
+                "fa": "ماده"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "production-materials"
+            },
+            {
+              "name": "quantity",
+              "label": {
+                "en": "Quantity",
+                "fa": "مقدار"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "uomId",
+              "label": {
+                "en": "Unit",
+                "fa": "واحد"
+              },
+              "kind": "select",
+              "optionsFrom": "production-uoms"
+            },
+            {
+              "name": "sourceProductionBatchId",
+              "label": {
+                "en": "Source batch id",
+                "fa": "شناسه‌ی بچ مبدأ"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "notes",
+              "label": {
+                "en": "Notes",
+                "fa": "یادداشت"
+              },
+              "kind": "text",
+              "maxLength": 1000
+            }
+          ]
+        }
+      },
+      "production-run-post-input": {
+        "version": 1,
+        "title": {
+          "en": "Post an input to inventory",
+          "fa": "ارسال مصرف به موجودی"
+        },
+        "description": {
+          "en": "Post an input to inventory",
+          "fa": "ارسال مصرف به موجودی"
+        },
+        "payload": {
+          "openIn": "dialog",
+          "id": "production-run-post-input",
+          "title": {
+            "en": "Post an input to inventory",
+            "fa": "ارسال مصرف به موجودی"
+          },
+          "submitLabel": {
+            "en": "Post",
+            "fa": "ارسال"
+          },
+          "actionKey": "production-run-post-input",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "productionInputId",
+              "label": {
+                "en": "Line id",
+                "fa": "شناسه‌ی ردیف"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "productionRunId",
+              "label": {
+                "en": "Run id",
+                "fa": "شناسه‌ی اجرا"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "warehouseId",
+              "label": {
+                "en": "Warehouse",
+                "fa": "انبار"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "production-warehouses"
+            },
+            {
+              "name": "storageLocationId",
+              "label": {
+                "en": "Storage location id",
+                "fa": "شناسه‌ی محل نگهداری"
+              },
+              "kind": "number"
+            }
+          ]
+        }
+      }
+    },
+    "actions": {
+      "production-run-record-input": {
+        "version": 1,
+        "title": {
+          "en": "Record an input",
+          "fa": "ثبت ورودی"
+        },
+        "description": {
+          "en": "Record an input",
+          "fa": "ثبت ورودی"
+        },
+        "payload": {
+          "success": {
+            "en": "The input was recorded.",
+            "fa": "ورودی ثبت شد."
+          },
+          "redirect": "/ProductionRun/Details/{productionRunId}",
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Production.Create",
+          "parameters": {
+            "steps": [
+              {
+                "as": "run",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "production.run"
+                },
+                "values": {
+                  "id": "field:productionRunId"
+                }
+              },
+              {
+                "as": "new",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "production.input",
+                  "gate": "create",
+                  "map": {
+                    "productionRunId": "run",
+                    "materialItemId": "material",
+                    "quantity": "quantity",
+                    "uomId": "uom",
+                    "sourceProductionBatchId": "source-batch",
+                    "notes": "notes",
+                    "employeeId": "employee"
+                  }
+                },
+                "values": {
+                  "id": "literal:",
+                  "employeeId": "context:employeeId"
+                }
+              },
+              {
+                "as": "log",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "production.event",
+                  "map": {
+                    "employeeId": "employee",
+                    "eventType": "event-type",
+                    "orderId": "order",
+                    "runId": "run",
+                    "details": "details"
+                  }
+                },
+                "values": {
+                  "id": "literal:",
+                  "employeeId": "context:employeeId",
+                  "orderId": "step:run.order",
+                  "runId": "field:productionRunId",
+                  "eventType": "literal:InputConsumed",
+                  "details": "text:{quantity} از متریال #{materialItemId}"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "production-run-post-input": {
+        "version": 1,
+        "title": {
+          "en": "Post an input to inventory",
+          "fa": "ارسال مصرف به موجودی"
+        },
+        "description": {
+          "en": "Post an input to inventory",
+          "fa": "ارسال مصرف به موجودی"
+        },
+        "payload": {
+          "success": {
+            "en": "Posted to inventory.",
+            "fa": "به موجودی ارسال شد."
+          },
+          "redirect": "/ProductionRun/Details/{productionRunId}",
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Production.Create",
+          "parameters": {
+            "steps": [
+              {
+                "as": "row",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "production.input"
+                },
+                "values": {
+                  "id": "field:productionInputId"
+                }
+              },
+              {
+                "as": "run",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "production.run"
+                },
+                "values": {
+                  "id": "step:row.run"
+                }
+              },
+              {
+                "as": "before",
+                "handler": "record.measure",
+                "parameters": {
+                  "measures": [
+                    {
+                      "name": "count",
+                      "recordType": "warehouse.movement",
+                      "where": {
+                        "reference-type": "ProductionInput",
+                        "reference-id": "param:productionInputId"
+                      }
+                    }
+                  ]
+                },
+                "values": {}
+              },
+              {
+                "as": "post",
+                "handler": "record.post",
+                "parameters": {
+                  "recordType": "production.input",
+                  "refuse": [
+                    {
+                      "when": "record['inventory-transaction'] != null or number(coalesce(posted.postedBefore, 0)) > 0",
+                      "message": {
+                        "fa": "این ورودی قبلاً به موجودی ارسال شده است.",
+                        "en": "This input was already posted to stock."
+                      }
+                    },
+                    {
+                      "when": "isEmpty(posted.warehouseId)",
+                      "message": {
+                        "fa": "انبار باید مشخص شود.",
+                        "en": "A warehouse is required."
+                      }
+                    }
+                  ],
+                  "legs": [
+                    {
+                      "balance": "warehouse.stock",
+                      "key": {
+                        "material-item": "record.material",
+                        "warehouse": "number(posted.warehouseId)",
+                        "storage-location": "posted.storageLocationId"
+                      },
+                      "add": {
+                        "on-hand-quantity": "0 - record.quantity"
+                      },
+                      "stamp": "last-updated",
+                      "ledger": {
+                        "model": "warehouse.movement",
+                        "values": {
+                          "material-item": "record.material",
+                          "warehouse": "number(posted.warehouseId)",
+                          "storage-location": "posted.storageLocationId",
+                          "transaction-type": "'Adjustment'",
+                          "quantity": "delta['on-hand-quantity']",
+                          "uom": "record.uom",
+                          "reference-type": "'ProductionInput'",
+                          "reference-id": "record.id",
+                          "employee": "user.employee",
+                          "transaction-date": "now()",
+                          "reason": "'مصرف تولید - اجرای ' + coalesce(posted.runNumber, '')",
+                          "production-batch": "record['source-batch']"
+                        }
+                      },
+                      "refuse": [
+                        {
+                          "when": "after['on-hand-quantity'] < 0",
+                          "message": {
+                            "fa": "موجودی کافی برای ارسال این مصرف به انبار وجود ندارد - موجودی فعلی: {balance.on-hand-quantity}.",
+                            "en": "There is not enough stock to post this consumption (on hand: {balance.on-hand-quantity})."
+                          }
+                        },
+                        {
+                          "when": "after['on-hand-quantity'] < after['reserved-quantity']",
+                          "message": {
+                            "fa": "موجودی نمی‌تواند از مقدار رزروشده ({balance.reserved-quantity}) کمتر شود؛ ابتدا رزروها را آزاد کنید.",
+                            "en": "The stock cannot go below the reserved quantity ({balance.reserved-quantity}); release the reservations first."
+                          }
+                        }
+                      ],
+                      "missing": {
+                        "fa": "موجودی کافی برای ارسال این مصرف به انبار وجود ندارد - موجودی فعلی: 0.",
+                        "en": "There is not enough stock to post this consumption (on hand: 0)."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "id": "field:productionInputId",
+                  "runNumber": "step:run.run-number",
+                  "postedBefore": "step:before.count"
+                }
+              },
+              {
+                "as": "link",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "production.input",
+                  "map": {
+                    "ledger": "inventory-transaction"
+                  }
+                },
+                "values": {
+                  "id": "field:productionInputId",
+                  "ledger": "step:post.ledger"
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}
