@@ -40,7 +40,15 @@ public sealed partial class InMemoryRecordSteps
     private static List<Dictionary<string, object?>> LabelledRows(PEMSDbContext db, JsonObject p, IReadOnlyDictionary<string, string?> given)
     {
         var model = new Model(db, (string)p["recordType"]!);
-        var rows = model.Rows(db).Select(model.Row).Where(r => Fits(db, r, p["where"] as JsonObject, name => given.GetValueOrDefault(name))).ToList();
+        if (RecordWhereLists.Resolve(p["where"] as JsonObject ?? [], given.GetValueOrDefault) is not { } where) return [];
+        var rows = model.Rows(db).Select(model.Row).ToList();
+        foreach (var path in where.Select(w => w.Key).Where(k => k.Contains('.')))   // a field of the row a lookup points to
+        {
+            var (from, of) = (path[..path.IndexOf('.')], path[(path.IndexOf('.') + 1)..]);
+            var targets = Labelled(db, model.Kind.Field(from)!.Target!);
+            foreach (var row in rows) row[path] = Word(row[from]) is { } id ? targets.GetValueOrDefault(id)?.GetValueOrDefault(of) : null;
+        }
+        rows = rows.Where(r => Fits(db, r, where, name => given.GetValueOrDefault(name))).ToList();
         foreach (var look in (p["lookups"] as JsonArray ?? []).OfType<JsonObject>())
         {
             var from = (string?)look["field"] ?? (string)look["from"]!;

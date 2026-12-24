@@ -13,7 +13,7 @@ namespace PEMS.Web.Definitions;
 //   { "handler": "record.create-rows", "as": "made", "values": { "days": "literal:90", "actor": "context:userName" }, "parameters": {
 //       "recordType": "shop.notice", "gate": "create",
 //       "source": "late-orders", "args": { "days": "param:days" }, "maxRows": 500,        the rows (the args of rows-pipeline over the step's values), or
-//       "lines": { "of": "text", "limit": 5 },                                             the lines of the step value text: row.text, row.index (from 1); blank lines are left out
+//       "lines": { "of": "text", "limit": 5 },                                             the lines of the step value text: row.text, row.index (from 1), or its cells (RowsOfLines)
 //       "where": "row.count >= 3",                                                         keeps the rows it holds for
 //       "values": { "order": "row.id", "note": "'Late: ' + row.title", "by": "values.actor" },   field to an expression over row and values
 //       "start": { "workflow": "shop-notice", "objectType": "Notice" },                    each new record starts this workflow: the parameters of workflow.start without recordType (SCRUM-1350)
@@ -25,7 +25,7 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : IActio
     public const string Start = "start";
     public const int DefaultRows = 500, MaxRows = 5000;
     public static readonly IReadOnlyCollection<string> Roots = ["row", "values"];
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("action:record.create-rows"), LineProperties = CatalogInputs.Of("action:record.create-rows.lines"),
+    private static readonly CatalogInputs Properties = CatalogInputs.Of("action:record.create-rows"),
         StartProperties = CatalogInputs.Of("action:record.create-rows.start");
     private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
     private static readonly TranslatableText Denied = Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید.");
@@ -40,11 +40,7 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : IActio
         if (parameters is null || !RecordSql.IsTypeKey(EntityJson.Str(parameters["recordType"]))) { errors.Add(new("/recordType", "required", "Def_Err_Required", "recordType is the key of a record type or model.")); if (parameters is null) return errors; }
         foreach (var name in Properties.Unknown(parameters)) errors.Add(new("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a parameter of record.create-rows."));
         RecordGates.CheckParameter(parameters, errors);
-        if ((parameters["source"] is null) == (parameters["lines"] is null)) errors.Add(new("/source", "required", "Def_Err_Required", "The rows come from source or from lines, one of the two."));
-        else if (parameters["source"] is not null) RowsReadStep.CheckSource(parameters, MaxRows, errors);
-        else if (parameters["lines"] is not JsonObject lines || LineProperties.Unknown(lines).Any() || EntityJson.Str(lines["of"]) is not { Length: > 0 }
-            || lines["limit"] is { } limit && !(limit is JsonValue lv && lv.TryGetValue<int>(out var most) && most is >= 1 and <= MaxRows))
-            errors.Add(new("/lines", "wrong-type", "Def_Err_Type", "lines is { of, limit }: the step value whose lines are the rows, and the most lines taken."));
+        RowsReadStep.CheckSource(parameters, MaxRows, errors);
         void Expression(JsonNode? node, string at)
         {
             if (EntityJson.Str(node) is not { Length: > 0 and <= 4000 } source) errors.Add(new(at, "wrong-type", "Def_Err_Type", "An expression over row and values is expected."));
@@ -74,11 +70,6 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : IActio
         start["recordType"] = EntityJson.Str(parameters["recordType"]);
         return start;
     }
-
-    /// <summary>The lines of a text as rows: <c>text</c> trimmed and <c>index</c> from 1; blank lines left out, at most <paramref name="limit"/>.</summary>
-    public static List<Dictionary<string, object?>> Lines(string? text, int limit)
-        => (text ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Take(limit)
-            .Select((line, i) => new Dictionary<string, object?>(StringComparer.Ordinal) { ["text"] = line, ["index"] = i + 1 }).ToList();
 
     /// <summary>The rows that are written: the values of the record for each row <c>where</c> holds for, or the reason when an expression fails or a value does not fit its field. Pure.</summary>
     public static (List<Dictionary<string, object?>>? Records, TranslatableText? Problem) Records(RecordType type, JsonObject parameters, IEnumerable<IReadOnlyDictionary<string, object?>> rows,
@@ -131,15 +122,9 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : IActio
         if (!await RecordAccess.CanWriteAsync(services, type, type.CreatePermission, invocation.Roles, ct)) return ActionOutcome.Refused(Denied);
         type = await RecordRowAccess.BindAsync(services, type, invocation.Roles, ct);
 
-        IReadOnlyList<Dictionary<string, object?>> rows;
-        if (p["lines"] is JsonObject lines) rows = Lines(invocation.Values.GetValueOrDefault(EntityJson.Str(lines["of"]) ?? ""), lines["limit"] is JsonValue lv && lv.TryGetValue<int>(out var most) ? most : DefaultRows);
-        else
-        {
-            var read = await RowsReadStep.RowsAsync(services, invocation, DefaultRows, ct);
-            if (read.Refused is { } refusedRead) return refusedRead;
-            rows = read.Rows;
-        }
-        var (records, problem) = Records(type, p, rows, invocation.Values, invocation.UserName, DateTime.Now);
+        var read = await RowsReadStep.RowsAsync(services, invocation, DefaultRows, ct);
+        if (read.Refused is { } refusedRead) return refusedRead;
+        var (records, problem) = Records(type, p, read.Rows, invocation.Values, invocation.UserName, DateTime.Now);
         if (records is null) return ActionOutcome.Refused(problem!);
         if (records.Count == 0 && p["empty"]?.Deserialize<TranslatableText>(PemsJson.Options) is { } empty) return ActionOutcome.Refused(empty);
 

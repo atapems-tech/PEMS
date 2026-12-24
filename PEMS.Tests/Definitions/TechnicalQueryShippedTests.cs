@@ -139,7 +139,7 @@ public sealed class TechnicalQueryShippedTests
     [Fact]
     public void The_model_gives_the_number_the_open_rights_and_no_address_of_its_own()
     {
-        var model = ShippedDefinitions.Payload("model", "documents.technical-query");
+        var model = ShippedDefinitions.ContainerPayload("model", "documents.technical-query");
         var number = (string?)model["fields"]!.AsArray().Single(f => (string?)f!["slug"] == "query-number")!["numbering"];
         Assert.Equal("{field:query-type}-{field:project}-{counter:TechnicalQuery:{field:query-type}:{field:project}:4}", number);
         Assert.NotNull(NumberTokens.Parse(number, out _));

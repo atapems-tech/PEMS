@@ -15,6 +15,7 @@ namespace PEMS.Web.Definitions;
 //       "texts": { "summary": { "row": "{name}={count} times", "separator": "; " } } } }     one text over all rows
 // SCRUM-1350: "counts": { "late": "row.days > 30" }     the number of rows an expression over row and values holds for; a text takes the same rows with "where", at most "limit" of them, and
 // ends with "more" when rows were left out ({more} is their number): { "row": "{tag}", "separator": ", ", "where": "row.state == 'late'", "limit": 20, "more": " (+{more})" }.
+// SCRUM-1119: in place of source, "lines": { of, limit, separator, cells } reads the lines of a step value as the rows (RowsOfLines).
 // It returns count, the names of first, of counts and of texts. args are the args of rows-pipeline over the values of the step. The source is read as the signed-in user, with its own
 // permission, gate and row access; a refused source refuses the step, or with "optional": true (SCRUM-1374) gives it no rows.
 public sealed class RowsReadStep(IServiceScopeFactory scopes) : IActionHandler, IStepResultKeys, IAccessGate<ActionInvocation>
@@ -67,10 +68,15 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : IActionHandler, 
         else if (!ExpressionCompiler.TryCompile(source, out _, out var problem, Roots)) errors.Add(new(at, problem!.Code, "Def_Err_Expression", problem.Message));
     }
 
-    /// <summary>The check of <c>source</c>, <c>args</c> and <c>maxRows</c>, shared with the step that writes one record per row.</summary>
+    /// <summary>The check of <c>source</c> (or <c>lines</c> in its place), <c>args</c> and <c>maxRows</c>, shared with the step that writes one record per row.</summary>
     internal static void CheckSource(JsonObject parameters, int most, List<DefinitionFieldError> errors)
     {
-        if (!Slug.IsValid(EntityJson.Str(parameters["source"]))) errors.Add(new("/source", "required", "Def_Err_Required", "source is the key of a grid data source."));
+        if (parameters[RowsOfLines.Parameter] is { } lines)
+        {
+            if (parameters["source"] is not null) errors.Add(new("/source", "required", "Def_Err_Required", "The rows come from source or from lines, one of the two."));
+            RowsOfLines.Check(lines, most, errors);
+        }
+        else if (!Slug.IsValid(EntityJson.Str(parameters["source"]))) errors.Add(new("/source", "required", "Def_Err_Required", "source is the key of a grid data source."));
         if (parameters["args"] is { } args && (args is not JsonObject map || map.Any(a => EntityJson.Str(a.Value) is not { } text || !(text.StartsWith("param:", StringComparison.Ordinal) && text.TrimEnd('?').Length > 6 || text.StartsWith("literal:", StringComparison.Ordinal)))))
             errors.Add(new("/args", "wrong-type", "Def_Err_Type", "args maps a filter of the source to param:value, param:value? or literal:text; the values are the step's."));
         if (parameters["maxRows"] is { } max && !(max is JsonValue v && v.TryGetValue<int>(out var number) && number >= 1 && number <= most)) errors.Add(new("/maxRows", "out-of-range", "Def_Err_Range", $"maxRows is a whole number from 1 to {most}."));
@@ -83,10 +89,11 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : IActionHandler, 
             || await scope.ServiceProvider.GetRequiredService<DataSourceExecutor>().AccessAsync(source, invocation.Culture, invocation.Roles, invocation.UserName, "core", ct) == DataStatus.Ok;
     }
 
-    /// <summary>The rows of the source of a step for its values (no rows when a required value is empty), or the refusal.</summary>
+    /// <summary>The rows of the source (or of the lines) of a step for its values (no rows when a required value is empty), or the refusal.</summary>
     internal static async Task<(IReadOnlyList<Dictionary<string, object?>> Rows, ActionOutcome? Refused)> RowsAsync(IServiceProvider services, ActionInvocation invocation, int defaultRows, CancellationToken ct)
     {
         var p = invocation.Parameters!;
+        if (p[RowsOfLines.Parameter] is JsonObject lines) return (RowsOfLines.Read(lines, invocation.Values, defaultRows), null);
         if (RowsPipelineProvider.Filters(p["args"] as JsonObject, invocation.Values) is not { } filters) return ([], null);
         var maxRows = p["maxRows"] is JsonValue v && v.TryGetValue<int>(out var most) ? most : defaultRows;
         try { return (await RowsPipelineProvider.ReadAsync(services.GetRequiredService<DataSourceExecutor>(), EntityJson.Str(p["source"])!, filters, maxRows, invocation.Culture, invocation.Roles, invocation.UserName, ct), null); }
