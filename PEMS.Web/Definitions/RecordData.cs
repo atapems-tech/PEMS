@@ -408,7 +408,7 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         if (parameters?["searchParam"] is { } sparam && !(EntityJson.Str(sparam) is { } spn && RecordLookups.Label.IsMatch(spn))) errors.Add(new("/searchParam", "wrong-type", "Def_Err_Type", "searchParam names the request parameter whose text searches the grid (letters and digits)."));
         RecordRowsFrom.Check(parameters, fields, errors);   // SCRUM-1250 (G7)
         // SCRUM-1250 (wave 2): "category.name" orders by a field of the record a lookup field (one of the fields) points to
-        foreach (var s in EntityJson.Names(parameters?["sort"])) if (!fields.Contains(s.TrimStart('-')) && !(LabelSort(s) is { } label && fields.Contains(label.Lookup)) && !RecordShownColumns.Sorts(parameters, s.TrimStart('-'))) errors.Add(new("/sort", "not-exposed", "Def_Err_NotReadable", $"The default sort '{s}' must be one of the fields, or lookup.field: a field of the record a lookup field of the grid points to."));
+        foreach (var s in EntityJson.Names(parameters?["sort"])) if (s.TrimStart('-') != "id" && !fields.Contains(s.TrimStart('-')) && !(LabelSort(s) is { } label && fields.Contains(label.Lookup)) && !RecordShownColumns.Sorts(parameters, s.TrimStart('-'))) errors.Add(new("/sort", "not-exposed", "Def_Err_NotReadable", $"The default sort '{s}' must be one of the fields, or lookup.field: a field of the record a lookup field of the grid points to."));
         RecordOrderBy.Check(parameters, errors);   // SCRUM-1069
         // SCRUM-1009: value and label name two of the fields, so the grid can feed a dependent select (items[].value / items[].label)
         foreach (var k in new[] { "value", "label" })

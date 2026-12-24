@@ -141,7 +141,8 @@
               "step-order",
               "status",
               "decided-date",
-              "comment"
+              "comment",
+              "approver"
             ],
             "where": {
               "letter": "param:id"

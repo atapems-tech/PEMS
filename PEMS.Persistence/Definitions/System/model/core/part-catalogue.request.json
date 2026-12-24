@@ -48,7 +48,7 @@
             "table": "PartCatalogueRequestAttributes",
             "rowKey": "RequestAttributeId",
             "new": {
-              "SortOrder": 0
+              "SortOrder": "0"
             }
           },
           "route-status": "RouteStatus",
@@ -161,7 +161,15 @@
         },
         "target": "entity:MaterialUOM",
         "targetLabel": "Code",
-        "requireActive": true
+        "mustExist": {
+          "where": {
+            "IsActive": true
+          },
+          "message": {
+            "en": "Invalid selection.",
+            "fa": "انتخاب نامعتبر است."
+          }
+        }
       },
       {
         "slug": "manufacturer",
@@ -616,7 +624,6 @@
           "fa": "ویژگی‌ها",
           "en": "Attributes"
         },
-        "maxLength": 8000,
         "multiline": true
       }
     ],

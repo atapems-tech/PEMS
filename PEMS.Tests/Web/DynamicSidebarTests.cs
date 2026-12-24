@@ -12,6 +12,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
+using PEMS.Application.Definitions;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
@@ -48,11 +49,22 @@ public class DynamicSidebarTests
         return dir!.FullName;
     }
 
+    /// <summary>
+    /// SCRUM-1070: the default menu with the links that moved to the menu of their module (<c>MenuSection</c> of the shipped container) and stayed in the place they had: the same parent and order.
+    /// The module's own section is not one of them.
+    /// </summary>
+    private static readonly IReadOnlyList<NavigationMenuItemDefinition> Shown =
+    [
+        .. NavigationMenuDefaults.All,
+        .. MenuDefinitions.From(ShippedDefinitions.All("menu").Where(d => d.Held && d.Key == MenuSection.KeyOf("part-catalogue"))
+            .Select(d => new PublishedDefinition("menu", d.Key, d.AppKey, 1, d.PayloadJson, "h"))).Where(i => i.ParentKey is not null),
+    ];
+
     /// <summary>B12 (SCRUM-1142): the former sidebar view is gone; the parity it proved (every link with the same target, icon, title key and
     /// order, plus the visibility rule) is pinned in Snapshots/sidebar-menu.txt, one line per item in the order the sidebar shows them.</summary>
     private static List<string> CatalogLines()
     {
-        var all = NavigationMenuDefaults.All;
+        var all = Shown;
         var lines = new List<string>();
         void Walk(string? parent, int depth)
         {
@@ -155,7 +167,7 @@ public class DynamicSidebarTests
         var services = new ServiceCollection();
         services.AddSingleton(ctx);
         await AccessControlSeeder.SeedFromLegacyAsync(services.BuildServiceProvider());
-        await new NavigationMenuService(ctx, new MemoryCache(new MemoryCacheOptions())).SyncDefaultsAsync(NavigationMenuDefaults.All);   // SCRUM-393: the default menu is part of the copied baseline, a test's own sync then finds nothing to add
+        await new NavigationMenuService(ctx, new MemoryCache(new MemoryCacheOptions())).SyncDefaultsAsync(Shown);   // SCRUM-393: the default menu is part of the copied baseline, a test's own sync then finds nothing to add
 
         // read every table with tracking so the property values (shadow keys included) can be copied
         ctx.ChangeTracker.Clear();
@@ -185,7 +197,7 @@ public class DynamicSidebarTests
         var access = new AccessControlService(ctx);
         var permissions = new PermissionService(ctx, access);
         var menu = new NavigationMenuService(ctx, new MemoryCache(new MemoryCacheOptions()));
-        await menu.SyncDefaultsAsync(NavigationMenuDefaults.All);
+        await menu.SyncDefaultsAsync(Shown);
         var builder = new DynamicSidebarBuilder(menu, new NavigationVisibilityResolver(new NavigationVisibilityOverrideService(ctx), access),
             permissions, new RoleModuleActionService(ctx, access));
         return new Env { Ctx = ctx, Menu = menu, Builder = builder, Permissions = permissions, Access = access };
@@ -287,7 +299,7 @@ public class DynamicSidebarTests
     [InlineData("proc.wh.partcatalogue.reports", "RoleAction:PartCatalogue.View|RoleAction:PartCatalogue.Review|RoleAction:PartCatalogue.Approve|RoleAction:PartCatalogue.Admin")]   // SCRUM-478
     public void ProcurementSection_KeepsEveryLinksFormerGate(string key, string rule)
     {
-        var all = NavigationMenuDefaults.All;
+        var all = Shown;
         Assert.Equal(rule, all.Single(d => d.Key == key).VisibilityRule);
         var section = all.Single(d => d.Key == "sec.procurement");
         // SCRUM-478: a user with only PartCatalogue View sees the section for the Part Catalogue reports

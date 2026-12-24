@@ -186,7 +186,9 @@
               "type",
               "is-read",
               "read-date",
-              "external-name"
+              "external-name",
+              { "name": "employee", "hidden": true },
+              { "name": "department", "hidden": true }
             ],
             "where": {
               "letter": "param:id"
