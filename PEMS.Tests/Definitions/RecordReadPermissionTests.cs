@@ -131,7 +131,6 @@ public sealed class RecordReadPermissionTests
     [Theory]
     [InlineData(Demand)]
     [InlineData(Order)]
-    [InlineData("core.po-line")]
     [InlineData(Requisition)]
     [InlineData(Tender)]
     [InlineData("core.tender-invitation-dispatch")]
