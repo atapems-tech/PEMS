@@ -21,9 +21,9 @@ public sealed class PartCatalogueDuplicatesShippedTests
     public void The_request_and_the_material_item_parse_with_their_tables()
     {
         var request = Type("part-catalogue", "request");
-        Assert.NotNull(RecordFields.Of(request, "assigned-part-number"));
-        Assert.NotNull(RecordFields.Of(request, "free-format-text"));   // the attribute row named FREE FORMAT TEXT, read as a field
-        Assert.NotNull(RecordFields.Of(Type("warehouse", "material-item"), "material-code"));
+        Assert.NotNull(request.Field("assigned-part-number"));
+        Assert.NotNull(request.Field("free-format-text"));   // the attribute row named FREE FORMAT TEXT, read as a field
+        Assert.NotNull(Type("warehouse", "material-item").Field("material-code"));
     }
 
     [Fact]
