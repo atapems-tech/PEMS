@@ -92,11 +92,22 @@ public sealed class OrganizationImportShippedTests
         => Assert.True(Refused(Assert.Single(Classify(Line(2, "A", holder: holder, primary: primary, type: type, from: from, to: to)))));
 
     [Fact]
-    public void A_line_without_title_an_unknown_department_and_a_repeated_code_are_errors()
+    public void A_line_without_title_or_with_an_unknown_department_is_an_error()
     {
         Assert.True(Refused(Assert.Single(Classify(Line(2, "A", title: null)))));
         Assert.True(Refused(Assert.Single(Classify(Line(2, "A", department: "Nowhere")))));
-        Assert.Contains(Classify(Line(2, "A"), Line(3, "A")), Refused);
+    }
+
+    [Fact]
+    public void A_repeated_code_with_the_same_data_is_left_out_and_with_other_data_it_is_an_error()
+    {
+        var repeated = Classify(Line(2, "MGR"), Line(3, "A", parent: "MGR", holder: "P-7"), Line(4, "a", parent: "mgr", holder: "P-7"), Line(5, "A", parent: "MGR"));
+        Assert.DoesNotContain(repeated, Refused);
+        Assert.Equal([true, true, false, false], repeated.Select(r => r.Include));   // the first line is written once, a repeat without a holder says nothing about it
+
+        foreach (var other in new[] { Line(3, "A", title: "Other"), Line(3, "A", department: "Operations"), Line(3, "A", parent: "CEO"), Line(3, "A", parent: "MGR"), Line(3, "A", holder: "P-8") })
+            Assert.True(Refused(Classify(Line(2, "A", holder: "P-7"), other, Line(4, "MGR"))[1]));
+        Assert.True(Refused(Classify(Line(2, "A", parent: "B1"), Line(3, "A", parent: "B2"), Line(4, "B1"), Line(5, "B2"))[1]));   // two parents that are both lines of the file
     }
 
     [Fact]

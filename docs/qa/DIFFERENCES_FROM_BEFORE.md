@@ -50,11 +50,6 @@ A user can see each of these. **Improvement**: better or safer than before. **Li
 | A3 | Improvement | An employee was saved although the position was refused | nothing is saved, one transaction | - |
 | A4 | Improvement | An organization file without the parent column cleared the parents | it keeps them | - |
 | A5 | Improvement | An unreviewed tag scan was lost | it stays as a batch | - |
-| A6 | Limitation | Count, path and location columns could sort and filter | they cannot | remove |
-| A7 | Limitation | A taken position was shown in the import preview | found only at the commit | remove |
-| A8 | Limitation | The import showed created and updated counts per assignment | no counts | remove |
-| A9 | Limitation | A position code twice with the same data was allowed | always an error | accept? |
-| A10 | Limitation | A new assignment without a date started at midnight | starts at the moment of the import | accept? |
 | A11 | Limitation | Old uploads of the equipment, location and assignment imports stayed as history, and an upload waiting for review could be reviewed | the update removes the old import tables: a waiting upload is kept as a discarded batch with the note to upload the file again, and the history of finished old uploads is gone; the imported equipment and locations stay | accept? |
 
 ## Correspondence, part 1 (B4: SCRUM-1080, 1082, 1130; PR 1357)

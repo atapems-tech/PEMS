@@ -209,6 +209,7 @@ public static class StagedImportRelations
             if (g["cells"] is not null && g["recordType"] is null) errors.Add(new(at + "/recordType", "required", "Def_Err_Required", "A child made of the line's cells names its record type."));
             if (g["onCreate"] is { } onCreate && onCreate is not JsonObject) errors.Add(new(at + "/onCreate", "wrong-type", "Def_Err_Type", "onCreate maps a field of the child to its value."));
             if (g["uniqueRows"] is { } unique && (unique is not JsonArray list || list.Any(u => u is not JsonObject rule || EntityJson.Names(rule["fields"]).Count == 0))) errors.Add(new(at + "/uniqueRows", "wrong-type", "Def_Err_Type", "uniqueRows is a list of { fields, where, message }."));
+            if (StagedImportChildren.Problem(p, g) is { } tallyProblem) errors.Add(new(at + "/" + StagedImportChildren.Tally, "wrong-type", "Def_Err_Type", tallyProblem));
             if (g["existing"] is not { } existing) continue;
             if (existing is not JsonObject e || EntityJson.Names(e["match"]).Count == 0) { errors.Add(new(at + "/existing", "wrong-type", "Def_Err_Type", "existing is { where, match, keepWhenBlank, message }.")); continue; }
             foreach (var extra in ExistingProperties.Unknown(e)) errors.Add(new($"{at}/existing/{extra}", "unknown-property", "Def_Err_UnknownProperty", $"'{extra}' is not a part of existing."));

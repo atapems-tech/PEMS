@@ -141,7 +141,7 @@ public static class StagedImportClassifier
         var warnWhen = (p["warnWhen"] as JsonArray ?? []).OfType<JsonObject>().ToList();
         var skipExistingWhen = (p["existing"] as JsonObject)?["skipWhen"] as JsonObject;   // an existing row with these values is left as it is
         var idField = StagedImportStageAction.IdentityField(target);
-        var seen = new Dictionary<string, (int Row, Dictionary<string, object?> Values)>(StringComparer.Ordinal);
+        var seen = new Dictionary<string, (int Row, ChildRow Line, IReadOnlyDictionary<string, IReadOnlyList<ChildRow>>? Groups)>(StringComparer.Ordinal);
         var output = new List<ClassifiedRow>();
 
         foreach (var source in rows)
@@ -266,9 +266,9 @@ public static class StagedImportClassifier
                 string? InFile()
                 {
                     if (string.IsNullOrEmpty(idKey)) return null;
-                    if (!seen.TryGetValue(idKey, out var firstSeen)) { seen[idKey] = (source.RowNumber, mapped); return null; }
+                    if (!seen.TryGetValue(idKey, out var firstSeen)) { seen[idKey] = (source.RowNumber, new ChildRow(mapped, creates), childRows); return null; }
                     var n = firstSeen.Row.ToString(CultureInfo.InvariantCulture);
-                    if (conflictOn.Any(f => !Same(firstSeen.Values.GetValueOrDefault(f), mapped.GetValueOrDefault(f))))
+                    if (conflictOn.Any(f => Conflicts(f, firstSeen.Line, firstSeen.Groups, new ChildRow(mapped, creates), childRows)))
                     {
                         messages.Add(new(null, "contradiction", Levels.Error, TranslatableText.Of(("en", $"Row {n} of the file has the same key with other data."), ("fa", $"ردیف {n} فایل همین کلید را با داده‌ی دیگری دارد."))));
                         dupLevel = Levels.Error;
@@ -386,6 +386,21 @@ public static class StagedImportClassifier
     internal static bool SameText(string? a, string? b) => !string.IsNullOrWhiteSpace(a) && Key(a) == Key(b);
 
     internal static bool Blank(object? v) => v is null or DBNull || v is string s && string.IsNullOrWhiteSpace(s);
+
+    /// <summary>
+    /// Whether a repeated line says something else than the first line with its key about <paramref name="name"/>: a field by its value, or by its text while the commit still has to find or make its row;
+    /// SCRUM-1111 (ERP finish B3): the name of a group by its child rows, where a line without one says nothing.
+    /// </summary>
+    private static bool Conflicts(string name, ChildRow first, IReadOnlyDictionary<string, IReadOnlyList<ChildRow>>? firstGroups, ChildRow now, IReadOnlyDictionary<string, IReadOnlyList<ChildRow>>? groups)
+    {
+        if (groups?.GetValueOrDefault(name) is not { } children) return Differs(first, now, name);
+        var before = firstGroups?.GetValueOrDefault(name) ?? [];
+        return children.Count > 0 && (children.Count != before.Count
+            || children.Zip(before).Any(pair => pair.First.Values.Keys.Concat(pair.First.Creates.Keys).Any(field => Differs(pair.Second, pair.First, field))));
+    }
+
+    private static bool Differs(ChildRow a, ChildRow b, string field)
+        => !Same(a.Creates.GetValueOrDefault(field) ?? a.Values.GetValueOrDefault(field), b.Creates.GetValueOrDefault(field) ?? b.Values.GetValueOrDefault(field));
 
     /// <summary>Two values are the same when both are blank, equal as numbers, or equal as text after trimming and collapsing spaces, ignoring case.</summary>
     private static bool Same(object? a, object? b)

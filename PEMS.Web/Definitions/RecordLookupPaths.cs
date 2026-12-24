@@ -65,20 +65,25 @@ public static class RecordLookupPaths
         return string.Join(separator, parts);
     }
 
+    /// <summary>The model a path lookup reads: the grid's own for <c>id</c>, else the one the lookup field points to; null when it points to none.</summary>
+    internal static async Task<RecordType?> TargetAsync(IServiceProvider services, RecordType type, string? field, CancellationToken ct)
+        => field == "id" ? type
+            : type.Field(field) is { Type: "lookup" } source && RecordEntityLookups.EntityName(source.Target) is null ? await services.GetRequiredService<RecordTypeRegistry>().GetAsync(source.Target, ct) : null;
+
     /// <summary>Fills the column of one path lookup on <paramref name="rows"/>.</summary>
     internal static async Task ApplyAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject lookup, string column, string label,
         IReadOnlyList<Dictionary<string, object?>> rows, IReadOnlyCollection<string> roles, string? userName, string culture, CancellationToken ct)
     {
         var fieldName = EntityJson.Str(lookup["field"]);
         var source = type.Field(fieldName);
-        var target = fieldName == "id" ? type
-            : source is { Type: "lookup" } && RecordEntityLookups.EntityName(source.Target) is null ? await services.GetRequiredService<RecordTypeRegistry>().GetAsync(source.Target, ct) : null;
+        var target = await TargetAsync(services, type, fieldName, ct);
         if (target is null || ParentOf(target) is not { } parent || label.Length == 0 || RecordFields.Of(target, label) is null) throw new GridQueryException($"The lookup '{column}' is not set up.");
-        target = await RecordRowAccess.BindAsync(services, target, roles, ct);
+        var seen = await RecordAccess.ReaderAsync(services, target, EntityJson.Str(lookup[RecordAccess.Permission]), roles, ct);   // SCRUM-1364: or under the permission the lookup names
+        target = seen ?? target;
         var key = fieldName == "id" ? "id" : source!.Name;
         var depth = parent.TreeDepth ?? RecordTrees.DefaultDepth;
         var nodes = new Dictionary<int, (int? Parent, string Text)>();
-        if (await RecordAccess.CanReadAsync(services, target, roles, ct) && target.Field(label)?.CanRead(roles) != false)
+        if (seen is not null && target.Field(label)?.CanRead(roles) != false)
         {
             var level = rows.Select(r => RecordLookups.Id(r.GetValueOrDefault(key))).OfType<int>().Distinct().ToList();
             for (var i = 0; level.Count > 0 && i < depth; i++)

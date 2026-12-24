@@ -2326,7 +2326,13 @@
               "department"
             ]
           },
-          "inFileDuplicate": "error",
+          "inFileDuplicate": "warn",
+          "conflictOn": [
+            "title",
+            "department",
+            "parent-position",
+            "holder"
+          ],
           "commit": {
             "mode": "all-or-nothing"
           },
@@ -2342,6 +2348,7 @@
           "groups": {
             "holder": {
               "recordType": "organization.assignment",
+              "tally": true,
               "link": "position",
               "cells": {
                 "employee": "holder-code",
@@ -2387,7 +2394,7 @@
                 }
               },
               "onCreate": {
-                "start-date": "{now}"
+                "start-date": "{today}"
               },
               "refuse": [
                 {

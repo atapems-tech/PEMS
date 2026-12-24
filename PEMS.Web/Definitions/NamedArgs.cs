@@ -126,7 +126,7 @@ public static class NamedRows
 
     /// <summary>
     /// The rows the grid asked for: the quick search keeps a row with a text value that contains it (case ignored); each column filter keeps the rows whose value equals it (<c>eq</c>) or contains it
-    /// (any other operator), compared as invariant text with the case ignored. The filters a query took as its arguments are not in <paramref name="call"/> (the provider took them out).
+    /// (no operator), compared as invariant text with the case ignored; the other operators are those of <see cref="GridFilterMatch"/>. The filters a query took as its arguments are not in <paramref name="call"/> (the provider took them out).
     /// </summary>
     public static IReadOnlyList<IReadOnlyDictionary<string, object?>> Narrow(IReadOnlyList<IReadOnlyDictionary<string, object?>> rows, NamedQueryCall call)
         => Narrow(rows, call.Search, call.Filters);
@@ -145,11 +145,8 @@ public static class NamedRows
         }
         foreach (var f in filters)
         {
-            var field = f.Field;
-            var value = f.Value;
-            query = f.Op == "eq"
-                ? query.Where(r => string.Equals(TextOf(r, field), value, StringComparison.OrdinalIgnoreCase))
-                : query.Where(r => (TextOf(r, field) ?? "").Contains(value ?? "", StringComparison.OrdinalIgnoreCase));
+            var filter = f;
+            query = query.Where(r => GridFilterMatch.Holds(r.GetValueOrDefault(filter.Field), filter));   // SCRUM-1086: every operator of a grid filter
         }
         return query.ToList();
     }
@@ -160,8 +157,6 @@ public static class NamedRows
         var rows = Narrow(Of(items), call);
         return (rows, rows.Count);
     }
-
-    private static string? TextOf(IReadOnlyDictionary<string, object?> row, string field) => row.TryGetValue(field, out var v) ? System.Convert.ToString(v, CultureInfo.InvariantCulture) : null;
 
     private static bool Show(Type t)
     {

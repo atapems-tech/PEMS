@@ -90,9 +90,7 @@
                   "en": "Criticality",
                   "fa": "بحرانی‌بودن"
                 },
-                "width": 100,
-                "sortable": false,
-                "filterable": false
+                "width": 100
               },
               {
                 "key": "openWorkOrderCount",
@@ -101,9 +99,7 @@
                   "fa": "دستور کار باز"
                 },
                 "width": 120,
-                "type": "number",
-                "sortable": false,
-                "filterable": false
+                "type": "number"
               },
               {
                 "key": "functionalLocation",
@@ -111,9 +107,7 @@
                   "en": "Functional location",
                   "fa": "محل عملکردی"
                 },
-                "width": 260,
-                "sortable": false,
-                "filterable": false
+                "width": 260
               },
               {
                 "key": "_actions",

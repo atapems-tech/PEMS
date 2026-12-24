@@ -21,8 +21,11 @@ public static class RecordLabelColumns
         if (Of(lookups, name, culture) is not { } column || !readable.Contains(column.Field) || type.Field(column.Field) is not { Type: "lookup", Target: { } targetKey } lookup) return null;
         if (RecordEntityLookups.EntityName(targetKey) is { } entity)
             return ModelLabelWith.Covers(lookup, entity, column.Label) ? RecordGridProvider.EntityLabelOrderSql(type, column.Field, column.Label) : null;
-        if (!RecordSql.IsModelKey(targetKey, out _, out _) || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(targetKey, ct) is not { RowAccess: null } target
-            || RecordFields.Of(target, column.Label) is not { IsText: true } || target.HiddenFrom(roles).Contains(column.Label) || !await RecordAccess.CanReadAsync(services, target, roles, ct)) return null;
+        // SCRUM-1364: the target is read under the permission the lookup names, when it names one
+        var permission = lookups!.OfType<JsonObject>().Where(l => string.Equals(EntityJson.Str(l["name"]), name, StringComparison.OrdinalIgnoreCase)).Select(l => EntityJson.Str(l[RecordAccess.Permission])).FirstOrDefault();
+        if (!RecordSql.IsModelKey(targetKey, out _, out _) || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(targetKey, ct) is not { } model
+            || await RecordAccess.ReaderAsync(services, model, permission, roles, ct) is not { RowAccess: null } target
+            || RecordFields.Of(target, column.Label) is not { IsText: true } || target.HiddenFrom(roles).Contains(column.Label)) return null;
         return RecordGridProvider.LabelOrderSql(type, column.Field, target, column.Label, culture);
     }
 
