@@ -145,6 +145,10 @@ public sealed partial class PartCatalogueRequestShippedTests
         const string report = "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin", any = "PartCatalogue.Create|" + report;
         Assert.Equal(report, ShippedDefinitions.Payload("page", "pc-report")["permission"]!.GetValue<string>());
         foreach (var key in new[] { "pc-report-summary", "pc-report-people", "pc-report-export" }) Assert.Equal(report, ShippedDefinitions.Payload("data-source", key)["permission"]!.GetValue<string>());
+        // a copy of a part another user made, or of a stock item: read under the right of this action, never under the rows of the reader (SCRUM-1364)
+        var reads = ShippedDefinitions.Payload("action", "pc-request-load-part")["parameters"]!["steps"]!.AsArray().Where(s => s!["parameters"]!["permission"] is not null).ToList();
+        Assert.Equal(["part-catalogue.request", "warehouse.material-item"], reads.Select(s => s!["parameters"]!["recordType"]!.GetValue<string>()));
+        Assert.All(reads, s => Assert.Equal("PartCatalogue.Create", s!["parameters"]!["permission"]!.GetValue<string>()));
         foreach (var key in new[] { "pc-requests", "pc-request-head", "pc-request-pdf", "pc-class-suggestions", "pc-manufacturer-matches" }) Assert.Equal(any, ShippedDefinitions.Payload("data-source", key)["permission"]!.GetValue<string>());
     }
 
