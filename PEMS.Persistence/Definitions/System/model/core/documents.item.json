@@ -2295,8 +2295,7 @@
             "permission": "EngineeringDocuments.View",
             "label": "{document-no} - {title}",
             "order": "document-no",
-            "activeOnly": false,
-            "maxRows": 20000
+            "activeOnly": false
           }
         }
       },
