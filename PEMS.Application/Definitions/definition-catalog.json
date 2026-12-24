@@ -1914,7 +1914,8 @@
       "inactiveParam": { "type": "string", "description": { "en": "The request parameter that adds the inactive rows.", "fa": "پارامتر درخواستی که ردیف‌های غیرفعال را می‌افزاید." } },
       "other": { "type": "object", "description": { "en": "The other side of a two-sided row, or the value used for any other case.", "fa": "طرف دیگر ردیف دوطرفه، یا مقداری که برای حالت‌های دیگر به‌کار می‌رود." } },
         "sourceCounts": {"type": "array", "description": {"en": "Columns that count the rows of another grid data source that name the row.", "fa": "ستون‌هایی که ردیف‌های منبع داده دیگری را که به این ردیف اشاره می‌کنند می‌شمارند."}},
-        "gate": {"type": "string", "description": {"en": "A row gate of the model: only the rows it lets the reader through are read.", "fa": "یک دروازه ردیفی مدل: فقط ردیف‌هایی خوانده می‌شوند که خواننده از آن می‌گذرد."}}
+        "gate": {"type": "string", "description": {"en": "A row gate of the model: only the rows it lets the reader through are read.", "fa": "یک دروازه ردیفی مدل: فقط ردیف‌هایی خوانده می‌شوند که خواننده از آن می‌گذرد."}},
+        "nearest": {"type": "array", "description": {"en": "Columns with the id of the record whose number is nearest to a text of the row.", "fa": "ستون‌هایی با شناسه رکوردی که شماره‌اش نزدیک‌ترین شماره به متنی از ردیف است."}}
       } },
     "source:record-aggregate": { "type": "object", "description": { "en": "The parameters of the data provider record-aggregate.", "fa": "پارامترهای فراهم‌کننده داده record-aggregate." }, "properties": {
       "permission": { "type": "string", "description": { "en": "The permission (Module.Action) the rows are read under in place of the read right and row access of the model.", "fa": "مجوزی (Module.Action) که ردیف‌ها به‌جای حق خواندن و دسترسی ردیفی مدل با آن خوانده می‌شوند." } },
@@ -2033,8 +2034,9 @@
       "source": {"type": "string", "description": {"en": "The key of the grid data source whose rows are counted; one the reader may not read counts 0.", "fa": "کلید منبع داده جدولی که ردیف‌هایش شمرده می‌شوند؛ منبعی که خواننده اجازه‌اش را ندارد صفر شمرده می‌شود."}},
       "column": {"type": "string", "description": {"en": "The column of the counted rows that holds the id of the row.", "fa": "ستونی از ردیف‌های شمرده‌شده که شناسه این ردیف را دارد."}},
       "on": {"type": "string", "description": {"en": "A field of the row that is matched instead of its id.", "fa": "فیلدی از ردیف که به‌جای شناسه آن مقایسه می‌شود."}},
-      "where": {"type": "string", "description": {"en": "An expression over row: which rows of the source are counted.", "fa": "عبارتی روی row: کدام ردیف‌های منبع شمرده می‌شوند."}}
-    } },
+      "where": {"type": "string", "description": {"en": "An expression over row: which rows of the source are counted.", "fa": "عبارتی روی row: کدام ردیف‌های منبع شمرده می‌شوند."}},
+        "match": {"type": "object", "description": {"en": "Instead of column: request parameters of the source, each a field of the row; every row of the answer is counted.", "fa": "به‌جای column: پارامترهای درخواست منبع، هرکدام فیلدی از ردیف؛ همه ردیف‌های پاسخ شمرده می‌شوند."}}
+      } },
     "source:record-rule-match": { "type": "object", "description": {"en": "The parameters of the data provider record-rule-match: which rule of a rule table fits one record.", "fa": "پارامترهای فراهم‌کننده داده record-rule-match: کدام قاعده‌ی یک جدول قاعده با یک رکورد جور است."}, "properties": {
       "action": {"type": "string", "description": {"en": "The key of the record.apply-rules action that holds the rules.", "fa": "کلید کنش record.apply-rules که قاعده‌ها را دارد."}},
       "record": {"type": "string", "description": {"en": "The request parameter with the id of the record.", "fa": "پارامتر درخواستی که شناسه‌ی رکورد را دارد."}},
@@ -2111,6 +2113,15 @@
     } },
     "source:accounts": { "type": "object", "description": {"en": "The sign-in account of one person.", "fa": "حساب کاربری یک فرد."}, "properties": {
       "employeeId": {"type": "string", "description": {"en": "The request parameter that names the person (param:name).", "fa": "پارامتر درخواستی که فرد را نام می‌برد (param:name)."}}
+    } },
+    "nearestColumn": { "type": "object", "description": {"en": "A column with the id of the record whose number is nearest to a text of the row.", "fa": "ستونی با شناسه رکوردی که شماره‌اش نزدیک‌ترین شماره به متنی از ردیف است."}, "properties": {
+      "name": {"type": "string", "description": {"en": "The name of the new column.", "fa": "نام ستون جدید."}},
+      "field": {"type": "string", "description": {"en": "The field of the row whose text is compared.", "fa": "فیلدی از ردیف که متنش مقایسه می‌شود."}},
+      "recordType": {"type": "string", "description": {"en": "The model or record type (module.slug) the record is looked for in.", "fa": "مدل یا نوع رکوردی (module.slug) که رکورد در آن جست‌وجو می‌شود."}},
+      "code": {"type": "string", "description": {"en": "The field of that record that holds its number.", "fa": "فیلدی از آن رکورد که شماره‌اش را دارد."}},
+      "match": {"type": "object", "description": {"en": "Fields of that record that must equal a field of the row.", "fa": "فیلدهایی از آن رکورد که باید با فیلدی از ردیف برابر باشند."}},
+      "where": {"type": "object", "description": {"en": "A condition on the records that are looked at: field to value or operator.", "fa": "شرطی روی رکوردهای بررسی‌شده: فیلد به مقدار یا عملگر."}},
+      "everyRow": {"type": "boolean", "description": {"en": "Also a record the reader may not see; only its id is given.", "fa": "رکوردی که خواننده نمی‌بیند هم؛ فقط شناسه‌اش داده می‌شود."}}
     } }
   }
 }

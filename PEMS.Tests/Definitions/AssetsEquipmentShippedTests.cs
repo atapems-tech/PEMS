@@ -136,6 +136,44 @@ public sealed class AssetsEquipmentShippedTests
         Assert.Equal(2, Payload("data-source", "equipment-work-requests")["parameters"]!["where"]!["$or"]!.AsArray().Count);
     }
 
+    [Fact]
+    public void The_head_and_the_requisition_defect_and_query_lists_of_the_equipment_page_are_sources_of_their_models()
+    {
+        var types = new[] { "assets.equipment", "assets.equipment-criticality", "assets.instrument", "documents.item", "documents.technical-query", "vdr.item", "moc.change", "quality.ncr", "work.work-order",
+            "supply.material-requisition", "supply.mr-quotation" }.ToDictionary(k => k, k => ModelRecords.Parse(k.Split('.')[0], k.Split('.')[1], Payload("model", k).ToJsonString()));
+        var provider = new RecordGridProvider(null!);
+        foreach (var key in new[] { "equipment-head", "equipment-mrs", "equipment-ncrs", "equipment-tqs" })
+        {
+            var p = Payload("data-source", key)["parameters"]!.AsObject();
+            Assert.Empty(provider.ValidateParameters(p));
+            Assert.Empty(RecordReadColumns.Problems(key, p, types[(string)p["recordType"]!], types));
+            Assert.Contains("param:id", p["where"]!.ToJsonString());
+        }
+
+        // the numbers of the tabs: the lists themselves are counted where the rows are found over two ways
+        var head = Payload("data-source", "equipment-head")["parameters"]!;
+        Assert.Equal(new[] { "equipment-mrs", "equipment-work-requests" }, head["sourceCounts"]!.AsArray().Select(c => (string)c!["source"]!));
+        Assert.Null(head["counts"]!.AsArray().Single(c => (string?)c!["name"] == "workOrdersCount")!["where"]);   // every work order, also a closed out one, as before
+        Assert.Equal("documents.item", (string?)head["nearest"]![0]!["recordType"]);
+        // the linked requisition comes first
+        Assert.Equal("-linked", (string?)Payload("data-source", "equipment-mrs")["parameters"]!["sort"]![0]);
+    }
+
+    [Theory]
+    [InlineData(0, null, null)]
+    [InlineData(1, null, "Unknown")]
+    [InlineData(1, "2026-05-09", "Overdue")]
+    [InlineData(1, "2026-05-10", "DueSoon")]
+    [InlineData(1, "2026-06-09", "DueSoon")]
+    [InlineData(1, "2026-06-10", "OK")]
+    public void The_head_tells_the_calibration_of_the_instrument(int instruments, string? due, string? expected)
+    {
+        var expression = (string)Payload("data-source", "equipment-head")["parameters"]!["computed"]!.AsArray().Single(c => (string?)c!["name"] == "calibrationStatus")!["expression"]!;
+        var row = new Dictionary<string, object?> { ["instruments"] = instruments, ["nextCalibrationDue"] = due };
+        Assert.Equal(expected, PEMS.Application.Expressions.ExpressionCompiler.Compile(expression, ["row"])
+            .Evaluate(new PEMS.Application.Expressions.ExpressionContext(new Dictionary<string, object?> { ["row"] = row }, new DateTime(2026, 5, 10, 9, 0, 0))));
+    }
+
     private static RecordType Small(string key, params string[] lookups) => ModelRecords.Parse(key.Split('.')[0], key.Split('.')[1], new JsonObject
     {
         ["model"] = new JsonObject { ["module"] = key.Split('.')[0], ["slug"] = key.Split('.')[1], ["titleField"] = "title" },

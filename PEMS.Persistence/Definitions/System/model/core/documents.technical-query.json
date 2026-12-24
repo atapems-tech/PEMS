@@ -1,0 +1,219 @@
+{
+  "kind": "model",
+  "key": "documents.technical-query",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Technical query",
+    "fa": "استعلام فنی"
+  },
+  "description": {
+    "en": "A technical query, study request or request for information on the TechnicalQueries table, read only.",
+    "fa": "استعلام فنی، درخواست مطالعه یا درخواست اطلاعات روی جدول TechnicalQueries، فقط خواندنی."
+  },
+  "payload": {
+    "model": {
+      "module": "documents",
+      "slug": "technical-query",
+      "titleField": "query-number"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "TechnicalQuery",
+        "table": {
+          "name": "TechnicalQueries",
+          "key": "TechnicalQueryId"
+        },
+        "columns": {
+          "query-number": "QueryNumber",
+          "query-type": "QueryType",
+          "project": "ProjectId",
+          "discipline": "DisciplineId",
+          "subject": "Subject",
+          "related-equipment": "RelatedEquipmentId",
+          "raised-date": "RaisedDate",
+          "required-response-date": "RequiredResponseDate",
+          "status": "Status",
+          "priority": "Priority"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": false
+      }
+    },
+    "fields": [
+      {
+        "slug": "query-number",
+        "type": "text",
+        "title": {
+          "en": "Number",
+          "fa": "شماره"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "query-type",
+        "type": "text",
+        "title": {
+          "en": "Type",
+          "fa": "نوع"
+        },
+        "maxLength": 10
+      },
+      {
+        "slug": "project",
+        "type": "lookup",
+        "title": {
+          "en": "Project",
+          "fa": "پروژه"
+        },
+        "target": "entity:Project",
+        "targetLabel": "ProjectName",
+        "labelWith": "model"
+      },
+      {
+        "slug": "discipline",
+        "type": "lookup",
+        "title": {
+          "en": "Discipline",
+          "fa": "دیسیپلین"
+        },
+        "target": "entity:Discipline",
+        "targetLabel": "Name",
+        "labelWith": "model"
+      },
+      {
+        "slug": "subject",
+        "type": "text",
+        "title": {
+          "en": "Subject",
+          "fa": "موضوع"
+        }
+      },
+      {
+        "slug": "related-equipment",
+        "type": "lookup",
+        "title": {
+          "en": "Equipment",
+          "fa": "تجهیز"
+        },
+        "target": "assets.equipment"
+      },
+      {
+        "slug": "raised-date",
+        "type": "datetime",
+        "title": {
+          "en": "Raised on",
+          "fa": "تاریخ ثبت"
+        }
+      },
+      {
+        "slug": "required-response-date",
+        "type": "datetime",
+        "title": {
+          "en": "Answer due",
+          "fa": "مهلت پاسخ"
+        }
+      },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": {
+          "en": "Status",
+          "fa": "وضعیت"
+        },
+        "maxLength": 30
+      },
+      {
+        "slug": "priority",
+        "type": "text",
+        "title": {
+          "en": "Priority",
+          "fa": "اولویت"
+        },
+        "maxLength": 20
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "read",
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ]
+    },
+    "sources": {
+      "equipment-tqs": {
+        "version": 1,
+        "title": {
+          "en": "Technical queries of an equipment",
+          "fa": "استعلام‌های فنی یک تجهیز"
+        },
+        "description": {
+          "en": "The active technical queries of one equipment, newest first; one past its answer date is urgent.",
+          "fa": "استعلام‌های فنی فعال یک تجهیز، جدیدترین اول؛ استعلامی که از مهلت پاسخ گذشته فوری است."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "documents.technical-query",
+            "fields": [
+              "id",
+              "query-number",
+              "query-type",
+              "status",
+              "raised-date",
+              "required-response-date"
+            ],
+            "where": {
+              "related-equipment": "param:id",
+              "is-active": true
+            },
+            "sort": [
+              "-raised-date"
+            ],
+            "computed": [
+              {
+                "name": "nodeType",
+                "expression": "'TechnicalQuery'"
+              },
+              {
+                "name": "subLabel",
+                "expression": "text(row['query-type']) + ' — ' + text(row.status)"
+              },
+              {
+                "name": "priority",
+                "expression": "(row.status == 'Open' or row.status == 'Reopened') and !isEmpty(row['required-response-date']) and row['required-response-date'] < now() ? 'Urgent' : null"
+              },
+              {
+                "name": "isAIProposed",
+                "expression": "false"
+              },
+              {
+                "name": "isConfirmed",
+                "expression": "false"
+              }
+            ],
+            "as": {
+              "nodeId": "id",
+              "label": "query-number",
+              "plannedOrDueDate": "required-response-date"
+            }
+          }
+        }
+      }
+    }
+  }
+}

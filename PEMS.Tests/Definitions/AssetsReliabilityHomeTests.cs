@@ -13,7 +13,6 @@ public class AssetsReliabilityHomeTests
 {
     public static TheoryData<string, string, string?, string?> Operations => new()
     {
-        { "EquipmentPage", "Passport", null, null },
         { "RelationshipPage", "Explore", "Relationship.View", null },
     };
 
@@ -32,7 +31,6 @@ public class AssetsReliabilityHomeTests
 
     public static TheoryData<Type, Type> Services => new()
     {
-        { typeof(PEMS.Web.Functions.Assets.EquipmentService), typeof(IEquipmentService) },
         { typeof(PEMS.Web.Functions.Assets.FunctionalLocationService), typeof(IFunctionalLocationService) },
         { typeof(PEMS.Web.Functions.Reliability.RelationshipService), typeof(IRelationshipService) },
     };

@@ -93,6 +93,11 @@ public static class RecordReadColumns
             New(c, at);
             RecordSourceCounts.Check(c, at, own, errors);
         }
+        foreach (var (n, at) in List(RecordNearest.Property))   // SCRUM-1086 (ERP finish B3): the record whose number is nearest to a text of the row
+        {
+            New(n, at);
+            RecordNearest.Check(n, at, own, errors);
+        }
         foreach (var (l, at) in List("labels"))
         {
             // the names before this one are what a template may read
@@ -144,11 +149,13 @@ public static class RecordReadColumns
 
     /// <summary>The names of the columns the three lists add, in order.</summary>
     public static IReadOnlyList<string> Added(JsonObject? parameters)
-        => new[] { "counts", RecordSourceCounts.Property, "labels", "computed" }.SelectMany(k => (parameters?[k] as JsonArray ?? []).OfType<JsonObject>()).Select(o => EntityJson.Str(o["name"])).OfType<string>().ToList();
+        => new[] { "counts", RecordSourceCounts.Property, RecordNearest.Property, "labels", "computed" }.SelectMany(k => (parameters?[k] as JsonArray ?? []).OfType<JsonObject>()).Select(o => EntityJson.Str(o["name"])).OfType<string>().ToList();
 
     /// <summary>The start check of the counts of a source over <paramref name="parent"/>: the child exists, its parent field points to this record type, and the named fields are its fields.</summary>
     public static IEnumerable<string> Problems(string what, JsonObject parameters, RecordType parent, IReadOnlyDictionary<string, RecordType> types)
     {
+        foreach (var n in (parameters[RecordNearest.Property] as JsonArray ?? []).OfType<JsonObject>())
+            foreach (var problem in RecordNearest.Problems($"{what}: the nearest column '{EntityJson.Str(n["name"])}'", n, types)) yield return problem;
         foreach (var c in (parameters["counts"] as JsonArray ?? []).OfType<JsonObject>())
         {
             var at = $"{what}: the count '{EntityJson.Str(c["name"])}'";
@@ -287,8 +294,8 @@ public static class RecordReadColumns
         IReadOnlyCollection<string> roles, string? userName, Func<string, string?> parameter, CancellationToken ct)
     {
         JsonArray? List(string key) => parameters.GetValueOrDefault(key) is { } json ? JsonNode.Parse(json) as JsonArray : null;
-        var counts = List("counts"); var labels = List("labels"); var computed = List("computed"); var sourced = List(RecordSourceCounts.Property);
-        if (rows.Count == 0 || counts is null && sourced is null && labels is null && computed is null) return;
+        var counts = List("counts"); var labels = List("labels"); var computed = List("computed"); var sourced = List(RecordSourceCounts.Property); var nearest = List(RecordNearest.Property);
+        if (rows.Count == 0 || counts is null && sourced is null && nearest is null && labels is null && computed is null) return;
 
         var ids = rows.Select(r => RecordLookups.Id(r.GetValueOrDefault("id"))).OfType<int>().Distinct().ToList();
         foreach (var c in (counts ?? []).OfType<JsonObject>())
@@ -326,6 +333,7 @@ public static class RecordReadColumns
             FillCount(rows, name, measure, values, measure == Running ? null : on);
         }
         await RecordSourceCounts.FillAsync(services, rows, sourced, roles, userName, ct);   // SCRUM-1111 (ERP finish B3)
+        await RecordNearest.FillAsync(services, db, rows, nearest, roles, userName, ct);   // SCRUM-1086 (ERP finish B3)
         FillLabels(rows, labels);
         if (computed is null) return;
         // SCRUM-1250 (wave 2, P19): a gate column asks the model's named gate for the page's rows in one query, the same question an action with that gate asks
