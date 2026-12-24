@@ -3701,6 +3701,29 @@
             }
           }
         }
+      },
+      "eng-doc-alike": {
+        "version": 1,
+        "title": {
+          "en": "Documents near in meaning to a text",
+          "fa": "مدارک هم‌معنا با یک متن"
+        },
+        "description": {
+          "en": "Documents near in meaning to a text",
+          "fa": "مدارک هم‌معنا با یک متن"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "semantic-search",
+          "parameters": {
+            "text": "q",
+            "top": 8,
+            "types": [
+              "EngineeringDocument"
+            ],
+            "least": 0.6
+          }
+        }
       }
     },
     "actions": {
@@ -3716,13 +3739,66 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
           "parameters": {
-            "model": "EngineeringDocument",
-            "action": "AnalyzeRelationships",
-            "args": {
-              "id": "field:id"
-            }
+            "steps": [
+              {
+                "as": "d",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "documents.item",
+                  "match": {
+                    "id": "id"
+                  },
+                  "missing": {
+                    "en": "The document was not found.",
+                    "fa": "مدرک پیدا نشد."
+                  }
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "as": "c",
+                "handler": "values.compute",
+                "parameters": {
+                  "values": {
+                    "text": "trim(coalesce(values.number, '') + ' ' + coalesce(values.title, ''))"
+                  }
+                },
+                "values": {
+                  "number": "step:d.document-no",
+                  "title": "step:d.title"
+                }
+              },
+              {
+                "handler": "record.create-rows",
+                "parameters": {
+                  "recordType": "reliability.engineering-relationship",
+                  "source": "eng-doc-alike",
+                  "args": {
+                    "q": "param:text"
+                  },
+                  "where": "text(row.sourceId) != text(values.id)",
+                  "values": {
+                    "source-type": "'Document'",
+                    "source-id": "number(values.id)",
+                    "target-type": "'Document'",
+                    "target-id": "row.sourceId",
+                    "relationship-type": "'SemanticallyRelated'",
+                    "confidence": "row.similarityScore",
+                    "ai-proposed": "true",
+                    "review-status": "'Draft'"
+                  }
+                },
+                "values": {
+                  "id": "field:id",
+                  "text": "step:c.text"
+                }
+              }
+            ],
+            "transaction": false
           },
           "success": {
             "en": "The relationship analysis finished; see the Relationship Explorer.",

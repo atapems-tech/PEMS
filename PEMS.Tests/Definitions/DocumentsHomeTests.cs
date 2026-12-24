@@ -24,7 +24,6 @@ public class DocumentsHomeTests
         { "EngineeringDocument", "Delete", "EngineeringDocuments.Delete" },
         { "EngineeringDocument", "DeleteAttachment", "EngineeringDocuments.Edit" },
         { "EngineeringDocument", "CreateRevision", "EngineeringDocuments.Create" },
-        { "EngineeringDocument", "AnalyzeRelationships", null },
         { "EngDocForm", "Create", "EngineeringDocuments.Create" },
         { "EngDocForm", "One", "EngineeringDocuments.Edit" },
         { "EngDocForm", "Edit", "EngineeringDocuments.Edit" },

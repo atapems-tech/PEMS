@@ -263,12 +263,6 @@
           "redirect": "/Meeting/Details/{meeting}"
         }
       }
-    },
-    "settings": {
-      "roles": {
-        "relationship-context": "relationship-context",
-        "ai-link": "reliability.engineering-relationship"
-      }
     }
   }
 }

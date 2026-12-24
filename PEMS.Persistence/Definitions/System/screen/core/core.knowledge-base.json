@@ -94,14 +94,10 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "semantic-search",
           "parameters": {
-            "model": "KnowledgeBase",
-            "action": "Search",
-            "args": {
-              "query": "param:search",
-              "topK": "literal:10"
-            }
+            "text": "text",
+            "top": 10
           }
         }
       }

@@ -16,7 +16,7 @@ namespace PEMS.Web.Definitions;
 // SCRUM-1350: "counts": { "late": "row.days > 30" }     the number of rows an expression over row and values holds for; a text takes the same rows with "where", at most "limit" of them, and
 // ends with "more" when rows were left out ({more} is their number): { "row": "{tag}", "separator": ", ", "where": "row.state == 'late'", "limit": 20, "more": " (+{more})" }.
 // It returns count, the names of first, of counts and of texts. args are the args of rows-pipeline over the values of the step. The source is read as the signed-in user, with its own
-// permission, gate and row access; a refused source refuses the step.
+// permission, gate and row access; a refused source refuses the step, or with "optional": true (SCRUM-1374) gives it no rows.
 public sealed class RowsReadStep(IServiceScopeFactory scopes) : IActionHandler, IStepResultKeys, IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "rows.read";
@@ -37,6 +37,7 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : IActionHandler, 
         if (parameters is null) return [new("/source", "required", "Def_Err_Required", "source is the key of a grid data source.")];
         foreach (var name in Properties.Unknown(parameters)) errors.Add(new("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a parameter of rows.read."));
         CheckSource(parameters, MaxRows, errors);
+        if (parameters["optional"] is { } optional && !(optional is JsonValue o && o.TryGetValue<bool>(out _))) errors.Add(new("/optional", "wrong-type", "Def_Err_Type", "optional is true or false."));
         var names = new HashSet<string>(StringComparer.Ordinal) { "count" };
         foreach (var section in new[] { "first", "counts", "texts" })
         {
@@ -78,7 +79,7 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : IActionHandler, 
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);
-        return EntityJson.Str(invocation.Parameters?["source"]) is not { } source
+        return Optional(invocation.Parameters) || EntityJson.Str(invocation.Parameters?["source"]) is not { } source
             || await scope.ServiceProvider.GetRequiredService<DataSourceExecutor>().AccessAsync(source, invocation.Culture, invocation.Roles, invocation.UserName, "core", ct) == DataStatus.Ok;
     }
 
@@ -92,6 +93,8 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : IActionHandler, 
         catch (UnauthorizedAccessException) { return ([], ActionOutcome.Refused(TranslatableText.Of(("en", "You may not do this."), ("fa", "اجازه‌ی انجام این کار را ندارید.")))); }
         catch (GridQueryException ex) { return ([], ActionOutcome.Refused(TranslatableText.Of(("en", ex.Message), ("fa", "ردیف‌های لازم برای این کنش خوانده نشدند: " + ex.Message)))); }
     }
+
+    private static bool Optional(JsonObject? parameters) => parameters?["optional"] is JsonValue o && o.TryGetValue<bool>(out var optional) && optional;
 
     internal static string? Show(object? value) => value is null ? null : EntityJson.Show(RecordValues.Shown(value));
 
@@ -129,6 +132,6 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : IActionHandler, 
     {
         using var scope = ActionScope.Open(scopes);
         var (rows, refused) = await RowsAsync(scope.ServiceProvider, invocation, DefaultRows, ct);
-        return refused ?? ActionOutcome.Done(null, null, Returned(invocation.Parameters!, rows, invocation.Values));
+        return (Optional(invocation.Parameters) ? null : refused) ?? ActionOutcome.Done(null, null, Returned(invocation.Parameters!, rows, invocation.Values));
     }
 }

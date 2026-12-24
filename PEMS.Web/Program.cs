@@ -11,8 +11,6 @@ using PEMS.Persistence.Workflow;
 using PEMS.Application.AI.Interfaces;
 using PEMS.Application.AI.OCR;
 using PEMS.Application.AI.Parser;
-using PEMS.Application.AI.Search.Interfaces;
-using PEMS.Application.AI.Search.Services;
 using PEMS.Application.AI.Services;
 
 using PEMS.AI.Interfaces;
@@ -732,8 +730,6 @@ builder.Services.AddScoped<IDocumentTextExtractorFactory, DocumentTextExtractorF
 
 builder.Services.AddScoped<IDocumentAIService, DocumentAIService>();
 
-
-builder.Services.AddScoped<IDocumentSearchAIService, DocumentSearchAIService>();
 
 
 var ollamaUrl = PEMS.Web.Configuration.PemsConfigurationExtensions.Required(builder.Configuration, "Ollama:Url");

@@ -1555,3 +1555,12 @@ Used by the intake, the files of the documents and the table extraction (module 
 - **`action.run` with `askWhenRun: true`**: the right of the other action is asked when the step runs, not beforehand: for a step with a `when` whose right most users do not need.
 - **Model `index.when`**: an expression over `row`; only a record it holds for is found by the semantic search. Use it when a table also holds confidential rows.
 - `rows.read` returns up to 30 values per section (was 10); `record.create-rows` makes up to 5000 rows (was 2000).
+
+## Records near in meaning, and an AI text that may be missing (SCRUM-1374)
+
+Used by the assistant, the insights, the semantic search page and the links proposed for a document; spec tests `AiAssistantShippedTests.cs`.
+
+- **Source `semantic-search`** (`SemanticSearchSource.cs`): the entries of the model input `index` that are near in meaning to a text: `{ "text": "q", "top": 8, "types": ["Item"], "least": 0.6 }`. `text` names the filter with the text; without it the search box of the grid is the text. Columns: `sourceType`, `sourceId`, `content`, `similarityScore`, `percent`. An entry does not know the row access of its reader: give a source over confidential types a permission.
+- **`text.generate` with `optional: true`**: a missing answer does not refuse; `text` is the text of `noAnswer` or `failure`, and `answered` is `false`.
+- **`rows.read` with `optional: true`**: a source the user may not read, or that cannot be read, gives no rows.
+- **`steps-row` may use `rows.read` and `text.generate`**: a row of figures with a written summary. Read the figures of a page from a pipeline of their own, so only the summary waits for the model.

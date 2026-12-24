@@ -8,10 +8,10 @@ namespace PEMS.Web.Functions.Documents;
 /// <summary>
 /// SCRUM-1330 (W3-D): in the named-function home of the module documents: the operations of the area EngineeringDocument, moved without change (same model, action, permission, parameters and texts).
 /// Was: SCRUM-690: the lifecycle commands of EngineeringDocumentsController (same status rules, same messages, same services).
-/// Contract: SCRUM-690: the lifecycle commands of the engineering document details page as operations (freeze, hold, the review and approval steps, the issue, the client response, the comment action and the relationship analysis). Each keeps the status rule and the messages of EngineeringDocumentsController; the module permission is the floor of the operation, and the separation-of-duties guard of the approval is the <c>guard</c> of the action definition. The actor (employee, discipline, roles, address, browser) comes from the context of the signed-in user. The list, the details page, create, edit, delete, the attachments and the new revision stay on the controller until the form engine can express them.
+/// Contract: SCRUM-690: the lifecycle commands of the engineering document details page as operations (freeze, hold, the review and approval steps, the issue, the client response and the comment action). Each keeps the status rule and the messages of EngineeringDocumentsController; the module permission is the floor of the operation, and the separation-of-duties guard of the approval is the <c>guard</c> of the action definition. The actor (employee, discipline, roles, address, browser) comes from the context of the signed-in user. The list, the details page, create, edit, delete, the attachments and the new revision stay on the controller until the form engine can express them.
 /// </summary>
 public sealed class EngineeringDocumentFunctions(PEMSDbContext context, IEngineeringDocumentService service, IDocumentWorkflowService workflow,
-    IEngineeringCopilotService copilot, IAccessControlService access, IRecordRows rows)
+    IAccessControlService access, IRecordRows rows)
 {
     private const string NotFound = "Document not found.";
 
@@ -196,14 +196,6 @@ public sealed class EngineeringDocumentFunctions(PEMSDbContext context, IEnginee
             var comment = (await rows.RowsAsync("vdr.comment", [], new System.Text.Json.Nodes.JsonObject { ["id"] = triggeringCommentId.Value, ["vdr-item"] = id }, take: 1)).FirstOrDefault();
             if (comment is not null) await rows.UpdateAsync("vdr.comment", triggeringCommentId.Value, new Dictionary<string, object?> { ["triggered-revision"] = revision.RevisionId });
         }
-        return (true, null);
-    }
-
-    /// <summary>Asks the AI copilot for semantic relationships of the document (an offline model: none found is not an error).</summary>
-    [PEMS.Application.Common.PemsOperation("EngineeringDocument", "AnalyzeRelationships")]
-    public async Task<(bool Success, string? Error)> AnalyzeRelationshipsAsync(int id)
-    {
-        await copilot.AnalyzeDocumentRelationshipsAsync(id);
         return (true, null);
     }
 }

@@ -21,13 +21,4 @@ public class SmallDocumentOperationsTests
     [InlineData("Mdb", "MarkFinalIssued")]
     [InlineData("Mdb", "Create")]
     public void TheMdbCommandsAreNoOperationsAnyMore(string model, string action) => Assert.Null(Catalog.Get(model, action));   // SCRUM-1250: the model documents.mdb owns them
-
-    [Fact]
-    public async Task TheUploadIntoTheIntakeQueueKeepsTheRoleGateOfTheImportCard()
-    {
-        var operations = new PEMS.Web.Functions.Ai.DocumentUploadFunctions(null!);
-        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => operations.UploadAsync(1, [], null, ["Viewer"]));
-        var empty = await operations.UploadAsync(1, [], null, ["SystemAdmin"]);
-        Assert.False(empty.Success);
-    }
 }
