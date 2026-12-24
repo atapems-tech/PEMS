@@ -1,0 +1,635 @@
+{
+  "kind": "model",
+  "key": "correspondence.letter-template",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "قالب نامه",
+    "en": "Letter template"
+  },
+  "description": {
+    "fa": "متن آماده‌ی نامه با نشانه‌هایی که هنگام استفاده پر می‌شوند (جدول LetterTemplates).",
+    "en": "A ready letter text with tokens that are filled when it is used (the LetterTemplates table)."
+  },
+  "payload": {
+    "model": {
+      "module": "correspondence",
+      "slug": "letter-template",
+      "titleField": "name"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "LetterTemplate",
+        "table": {
+          "name": "LetterTemplates",
+          "key": "LetterTemplateId"
+        },
+        "columns": {
+          "name": "Name",
+          "letter-type": "LetterType",
+          "subject": "Subject",
+          "body": "Body",
+          "priority": "Priority",
+          "confidentiality": "ConfidentialityLevel"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "name",
+        "type": "text",
+        "title": {
+          "fa": "نام قالب",
+          "en": "Template name"
+        },
+        "required": true,
+        "maxLength": 150,
+        "normalize": [
+          "trim"
+        ]
+      },
+      {
+        "slug": "letter-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع",
+          "en": "Type"
+        },
+        "maxLength": 20,
+        "normalize": [
+          "trim",
+          "emptyNull"
+        ]
+      },
+      {
+        "slug": "subject",
+        "type": "text",
+        "title": {
+          "fa": "موضوع",
+          "en": "Subject"
+        },
+        "required": true,
+        "maxLength": 300,
+        "normalize": [
+          "trim"
+        ]
+      },
+      {
+        "slug": "body",
+        "type": "text",
+        "title": {
+          "fa": "متن",
+          "en": "Body"
+        },
+        "multiline": true,
+        "sanitize": "rich-text"
+      },
+      {
+        "slug": "priority",
+        "type": "text",
+        "title": {
+          "fa": "اولویت",
+          "en": "Priority"
+        },
+        "required": true,
+        "maxLength": 20
+      },
+      {
+        "slug": "confidentiality",
+        "type": "text",
+        "title": {
+          "fa": "محرمانگی",
+          "en": "Confidentiality"
+        },
+        "required": true,
+        "maxLength": 30
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "permissions": {
+        "create": "Correspondence.Approve",
+        "edit": "Correspondence.Approve"
+      },
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ]
+          },
+          {
+            "permission": "Correspondence.Approve"
+          },
+          {
+            "permission": "Correspondence.Create",
+            "where": {
+              "is-active": true
+            }
+          }
+        ]
+      }
+    },
+    "rules": {
+      "validation": [
+        {
+          "when": "!isEmpty(values['letter-type']) and !(values['letter-type'] in ['Incoming', 'Outgoing', 'Internal'])",
+          "field": "letter-type",
+          "message": {
+            "fa": "نوع نامه‌ی قالب نامعتبر است.",
+            "en": "The letter type of the template is not valid."
+          }
+        },
+        {
+          "when": "!(values.priority in ['Low', 'Normal', 'High', 'Urgent'])",
+          "field": "priority",
+          "message": {
+            "fa": "اولویت قالب نامعتبر است.",
+            "en": "The priority of the template is not valid."
+          }
+        },
+        {
+          "when": "!(values.confidentiality in ['Public', 'Internal', 'Confidential', 'Restricted', 'HighlyConfidential'])",
+          "field": "confidentiality",
+          "message": {
+            "fa": "سطح محرمانگی قالب نامعتبر است.",
+            "en": "The confidentiality level of the template is not valid."
+          }
+        },
+        {
+          "when": "!isEmpty(except(tokens(lower(values.subject), lower(values.body)), ['date', 'username', 'lettertype', 'sendername', 'sendertitle', 'senderdepartment', 'parentnumber', 'parentsubject', 'parentdate', 'counterparty', 'parentproject']))",
+          "message": {
+            "fa": "نشانه‌ی جایگزینی ناشناخته - نشانه‌های مجاز: {{Date}}, {{UserName}}, {{LetterType}}, {{SenderName}}, {{SenderTitle}}, {{SenderDepartment}}, {{ParentNumber}}, {{ParentSubject}}, {{ParentDate}}, {{Counterparty}}, {{ParentProject}}",
+            "en": "Unknown placeholder - allowed placeholders: {{Date}}, {{UserName}}, {{LetterType}}, {{SenderName}}, {{SenderTitle}}, {{SenderDepartment}}, {{ParentNumber}}, {{ParentSubject}}, {{ParentDate}}, {{Counterparty}}, {{ParentProject}}"
+          }
+        }
+      ],
+      "unique": [
+        {
+          "fields": [
+            "name",
+            "letter-type"
+          ],
+          "message": {
+            "fa": "قالبی با همین نام برای همین نوع نامه از قبل وجود دارد.",
+            "en": "A template with this name already exists for this letter type."
+          }
+        }
+      ]
+    },
+    "forms": {
+      "letter-template": {
+        "version": 1,
+        "title": {
+          "en": "New letter template",
+          "fa": "قالب نامه‌ی جدید"
+        },
+        "description": {
+          "en": "New letter template / Letter template (one form, create and edit modes)",
+          "fa": "قالب نامه‌ی جدید / قالب نامه (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "letter-template",
+          "title": {
+            "en": "Letter template",
+            "fa": "قالب نامه"
+          },
+          "columns": 2,
+          "variant": "card",
+          "permission": "Correspondence.Approve",
+          "fields": [
+            {
+              "name": "name",
+              "label": {
+                "en": "Template name",
+                "fa": "نام قالب"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 150
+            },
+            {
+              "name": "letterType",
+              "label": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "kind": "select",
+              "options": [
+                {
+                  "value": "",
+                  "label": {
+                    "en": "All types",
+                    "fa": "همه‌ی انواع"
+                  }
+                },
+                {
+                  "value": "Incoming",
+                  "label": {
+                    "en": "Incoming",
+                    "fa": "وارده"
+                  }
+                },
+                {
+                  "value": "Outgoing",
+                  "label": {
+                    "en": "Outgoing",
+                    "fa": "صادره"
+                  }
+                },
+                {
+                  "value": "Internal",
+                  "label": {
+                    "en": "Internal",
+                    "fa": "داخلی"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "subject",
+              "label": {
+                "en": "Subject",
+                "fa": "موضوع"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 300,
+              "span": 2
+            },
+            {
+              "name": "body",
+              "label": {
+                "en": "Body",
+                "fa": "متن"
+              },
+              "kind": "richText",
+              "span": 2,
+              "uploadUrl": "/a/letter-editor-image",
+              "helpText": {
+                "en": "Placeholders you can use. Type a token such as {{Date}} in the subject or body; it is replaced when the template is applied. Unknown tokens are rejected when you save. {{Date}} today's date; {{UserName}} your full name; {{LetterType}} Incoming, Outgoing or Internal; {{SenderName}} your full name; {{SenderTitle}} your job title; {{SenderDepartment}} your department. Only filled on the Reply screen (left as typed when creating a new letter): {{ParentNumber}} number of the letter being answered; {{ParentSubject}} subject of the letter being answered; {{ParentDate}} date of the letter being answered; {{Counterparty}} the other party of that letter; {{ParentProject}} project of that letter.",
+                "fa": "نشانه‌های قابل استفاده. نشانه‌ای مانند {{Date}} را در موضوع یا متن بنویسید؛ هنگام اعمال قالب جایگزین می‌شود. نشانه‌ی ناشناخته هنگام ذخیره رد می‌شود. {{Date}} تاریخ امروز؛ {{UserName}} نام کامل شما؛ {{LetterType}} نوع نامه (Incoming/Outgoing/Internal)؛ {{SenderName}} نام کامل شما؛ {{SenderTitle}} سمت شما؛ {{SenderDepartment}} واحد سازمانی شما. فقط در صفحه‌ی پاسخ مقدار می‌گیرند (در ایجاد نامه‌ی جدید همان‌طور که تایپ شده می‌مانند): {{ParentNumber}} شماره‌ی نامه‌ای که به آن پاسخ می‌دهید؛ {{ParentSubject}} موضوع نامه‌ای که به آن پاسخ می‌دهید؛ {{ParentDate}} تاریخ نامه‌ای که به آن پاسخ می‌دهید؛ {{Counterparty}} طرف مقابل آن نامه؛ {{ParentProject}} پروژه‌ی آن نامه."
+              }
+            },
+            {
+              "name": "priority",
+              "label": {
+                "en": "Priority",
+                "fa": "اولویت"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "Normal",
+                  "label": {
+                    "en": "Normal",
+                    "fa": "عادی"
+                  }
+                },
+                {
+                  "value": "Low",
+                  "label": {
+                    "en": "Low",
+                    "fa": "کم"
+                  }
+                },
+                {
+                  "value": "High",
+                  "label": {
+                    "en": "High",
+                    "fa": "زیاد"
+                  }
+                },
+                {
+                  "value": "Urgent",
+                  "label": {
+                    "en": "Urgent",
+                    "fa": "فوری"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "confidentialityLevel",
+              "label": {
+                "en": "Confidentiality",
+                "fa": "محرمانگی"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "Internal",
+                  "label": {
+                    "en": "Internal",
+                    "fa": "داخلی"
+                  }
+                },
+                {
+                  "value": "Public",
+                  "label": {
+                    "en": "Public",
+                    "fa": "عمومی"
+                  }
+                },
+                {
+                  "value": "Confidential",
+                  "label": {
+                    "en": "Confidential",
+                    "fa": "محرمانه"
+                  }
+                },
+                {
+                  "value": "Restricted",
+                  "label": {
+                    "en": "Restricted",
+                    "fa": "خیلی محرمانه"
+                  }
+                },
+                {
+                  "value": "HighlyConfidential",
+                  "label": {
+                    "en": "Highly confidential",
+                    "fa": "سری"
+                  }
+                }
+              ]
+            }
+          ],
+          "modes": {
+            "create": {
+              "actionKey": "letter-template-create",
+              "pageTitle": {
+                "en": "New letter template",
+                "fa": "قالب نامه‌ی جدید"
+              }
+            },
+            "edit": {
+              "actionKey": "letter-template-save"
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "letter-templates": {
+        "version": 1,
+        "title": {
+          "fa": "قالب‌های نامه",
+          "en": "Letter templates"
+        },
+        "description": {
+          "fa": "قالب‌های نامه",
+          "en": "Letter templates"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "correspondence.letter-template",
+            "fields": [
+              "id",
+              "name",
+              "letter-type",
+              "subject",
+              "priority",
+              "confidentiality",
+              "is-active"
+            ],
+            "search": [
+              "name",
+              "subject"
+            ],
+            "sort": [
+              "name"
+            ],
+            "as": {
+              "letterTemplateId": "id",
+              "letterType": "letter-type",
+              "confidentialityLevel": "confidentiality",
+              "isActive": "is-active"
+            }
+          },
+          "permission": "Correspondence.Approve"
+        }
+      },
+      "letter-compose-templates-opts": {
+        "version": 1,
+        "title": {
+          "fa": "قالب‌های نامه",
+          "en": "Letter templates"
+        },
+        "description": {
+          "fa": "قالب‌های نامه",
+          "en": "Letter templates"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "record-options",
+          "parameters": {
+            "recordType": "correspondence.letter-template",
+            "value": "id",
+            "label": "name",
+            "order": "name",
+            "where": {
+              "is-active": true
+            }
+          },
+          "permission": "Correspondence.Create"
+        }
+      },
+      "letter-template-preview": {
+        "version": 1,
+        "title": {
+          "fa": "پیش‌نمایش قالب نامه",
+          "en": "Letter template preview"
+        },
+        "description": {
+          "fa": "پیش‌نمایش قالب نامه",
+          "en": "Letter template preview"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "correspondence.letter-template",
+            "fields": [
+              "id",
+              "name",
+              "letter-type",
+              "priority",
+              "confidentiality",
+              "subject",
+              "body"
+            ],
+            "where": {
+              "id": "param:id"
+            },
+            "computed": [
+              {
+                "name": "subjectText",
+                "expression": "fillTokens(row.subject, 'Date', today(), 'UserName', 'Sample User', 'LetterType', if(isEmpty(row['letter-type']), 'Outgoing', row['letter-type']), 'ParentNumber', 'LTR-0001', 'ParentSubject', 'Sample subject', 'ParentDate', today(), 'Counterparty', 'Sample Company', 'ParentProject', 'Sample Project')"
+              },
+              {
+                "name": "bodyText",
+                "expression": "fillTokensHtml(row.body, 'Date', today(), 'UserName', 'Sample User', 'LetterType', if(isEmpty(row['letter-type']), 'Outgoing', row['letter-type']), 'ParentNumber', 'LTR-0001', 'ParentSubject', 'Sample subject', 'ParentDate', today(), 'Counterparty', 'Sample Company', 'ParentProject', 'Sample Project')"
+              }
+            ],
+            "as": {
+              "type": "letter-type"
+            }
+          },
+          "permission": "Correspondence.Approve"
+        }
+      }
+    },
+    "actions": {
+      "letter-template-create": {
+        "version": 1,
+        "title": {
+          "en": "Create a letter template",
+          "fa": "ایجاد قالب نامه"
+        },
+        "description": {
+          "en": "Create a letter template",
+          "fa": "ایجاد قالب نامه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.create",
+          "parameters": {
+            "recordType": "correspondence.letter-template",
+            "map": {
+              "name": "name",
+              "letterType": "letter-type",
+              "subject": "subject",
+              "body": "body",
+              "priority": "priority",
+              "confidentialityLevel": "confidentiality"
+            }
+          },
+          "success": {
+            "en": "Template saved.",
+            "fa": "قالب ذخیره شد."
+          },
+          "redirect": "/p/letter-templates"
+        }
+      },
+      "letter-template-save": {
+        "version": 1,
+        "title": {
+          "en": "Save the letter template",
+          "fa": "ذخیره‌ی قالب نامه"
+        },
+        "description": {
+          "en": "Save the letter template",
+          "fa": "ذخیره‌ی قالب نامه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.update",
+          "parameters": {
+            "recordType": "correspondence.letter-template",
+            "map": {
+              "name": "name",
+              "letterType": "letter-type",
+              "subject": "subject",
+              "body": "body",
+              "priority": "priority",
+              "confidentialityLevel": "confidentiality"
+            }
+          },
+          "success": {
+            "en": "Template saved.",
+            "fa": "قالب ذخیره شد."
+          },
+          "redirect": "/p/letter-templates"
+        }
+      },
+      "letter-template-activate": {
+        "version": 1,
+        "title": {
+          "en": "Activate the letter template",
+          "fa": "فعال‌سازی قالب نامه"
+        },
+        "description": {
+          "en": "Activate the letter template",
+          "fa": "فعال‌سازی قالب نامه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.toggle",
+          "parameters": {
+            "recordType": "correspondence.letter-template",
+            "deny": [
+              {
+                "when": "row['is-active'] == true",
+                "message": {
+                  "en": "The template is already active.",
+                  "fa": "قالب از قبل فعال است."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Template activated.",
+            "fa": "قالب فعال شد."
+          },
+          "redirect": "/p/letter-templates"
+        }
+      },
+      "letter-template-deactivate": {
+        "version": 1,
+        "title": {
+          "en": "Deactivate the letter template",
+          "fa": "غیرفعال‌سازی قالب نامه"
+        },
+        "description": {
+          "en": "Deactivate the letter template",
+          "fa": "غیرفعال‌سازی قالب نامه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.toggle",
+          "parameters": {
+            "recordType": "correspondence.letter-template",
+            "deny": [
+              {
+                "when": "row['is-active'] == false",
+                "message": {
+                  "en": "The template is already inactive.",
+                  "fa": "قالب از قبل غیرفعال است."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Template deactivated.",
+            "fa": "قالب غیرفعال شد."
+          },
+          "redirect": "/p/letter-templates"
+        }
+      }
+    }
+  }
+}

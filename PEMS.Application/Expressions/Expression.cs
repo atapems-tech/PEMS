@@ -361,6 +361,7 @@ public static partial class ExpressionCompiler
             ["today"] = (0, 0), ["year"] = (1, 1), ["month"] = (1, 1), ["day"] = (1, 1), ["addDays"] = (2, 2), ["diffDays"] = (2, 2),
             ["jalaliYear"] = (1, 1), ["jalaliMonth"] = (1, 1), ["jalaliDay"] = (1, 1),
             ["tokens"] = (1, int.MaxValue), ["except"] = (2, 2),   // SCRUM-1145
+            ["fillTokens"] = (3, int.MaxValue), ["fillTokensHtml"] = (3, int.MaxValue),   // SCRUM-1080
             // SCRUM-1250 (wave 2, P10)
             ["addWorkingDays"] = (2, 3), ["now"] = (0, 0), ["left"] = (2, 2), ["right"] = (2, 2), ["padLeft"] = (2, 3), ["digits"] = (1, 1), ["alphanumeric"] = (1, 1), ["collapse"] = (1, 1), ["plainText"] = (1, 1),
             ["before"] = (2, 2), ["after"] = (2, 2), ["matches"] = (2, 2), ["isUrl"] = (1, 1), ["hasRole"] = (1, 1), ["hasPermission"] = (1, 1),
@@ -624,6 +625,17 @@ public static partial class ExpressionCompiler
                 case "digits": return args[0] is null ? null : string.Concat(Str(args[0], "digits").Where(ch => ch is >= '0' and <= '9'));
                 case "alphanumeric": return args[0] is null ? null : new string(Str(args[0], "alphanumeric").Where(char.IsLetterOrDigit).ToArray());   // SCRUM-1069: only the letters and digits (two codes compared without their separators)
                 case "collapse": return args[0] is null ? null : string.Join(' ', Str(args[0], "collapse").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+                // SCRUM-1080: fillTokens(text, 'Name', value, ...): each {{Name}} of the text (any case) as its value; a token without a value (null, or not named) stays as typed.
+                // fillTokensHtml is the same for a rich text: the values are encoded, so what a user typed never becomes a tag
+                case "fillTokens" or "fillTokensHtml":
+                {
+                    if (args[0] is null) return null;
+                    if (args.Count % 2 == 0) throw new ExpressionException("arity", $"{c.Name} needs a text and then pairs of a name and a value.");
+                    var fills = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                    for (var i = 1; i < args.Count; i += 2) if (args[i + 1] is not null) fills[Str(args[i], c.Name)] = Str(args[i + 1], c.Name);
+                    return TokenPattern.Replace(Str(args[0], c.Name), m => !fills.TryGetValue(m.Groups[1].Value, out var fill) ? m.Value
+                        : c.Name == "fillTokens" ? fill : fill.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;").Replace("\"", "&quot;").Replace("'", "&#39;"));
+                }
                 case "plainText": return args[0] is null ? null : HtmlText(Str(args[0], "plainText"));   // SCRUM-1082: the words of a rich text, without its tags
                 case "before" or "after":
                 {

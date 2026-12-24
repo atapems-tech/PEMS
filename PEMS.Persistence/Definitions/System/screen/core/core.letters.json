@@ -1803,31 +1803,6 @@
             "limit": 200
           }
         }
-      },
-      "letter-compose-templates-opts": {
-        "version": 1,
-        "title": {
-          "en": "Letter templates",
-          "fa": "قالب‌های نامه"
-        },
-        "description": {
-          "en": "Letter templates",
-          "fa": "قالب‌های نامه"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "LetterTemplate",
-            "value": "LetterTemplateId",
-            "label": "Name",
-            "active": "IsActive",
-            "orderBy": [
-              "Name",
-              "LetterTemplateId"
-            ]
-          }
-        }
       }
     },
     "actions": {

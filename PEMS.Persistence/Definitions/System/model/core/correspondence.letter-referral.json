@@ -520,6 +520,62 @@
             ]
           }
         }
+      },
+      "report-correspondence-referrals": {
+        "version": 1,
+        "title": {
+          "fa": "شمارش‌های گزارش مکاتبات",
+          "en": "Counts of the correspondence report"
+        },
+        "description": {
+          "fa": "شمارش‌های گزارش مکاتبات",
+          "en": "Counts of the correspondence report"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "correspondence.letter-referral",
+            "allRows": true,
+            "where": {
+              "letter.is-active": true,
+              "letter.project": "param:projectId?",
+              "letter.discipline": "param:disciplineId?",
+              "letter.letter-date": {
+                "gte": "param:fromDate?",
+                "lte": "param:toDate?"
+              }
+            },
+            "measures": [
+              {
+                "name": "OverdueReferrals",
+                "fn": "count",
+                "where": {
+                  "status": {
+                    "ne": "Completed"
+                  },
+                  "due-date": {
+                    "lt": "$now"
+                  }
+                }
+              },
+              {
+                "name": "average",
+                "fn": "avg",
+                "days": {
+                  "from": "created-at",
+                  "to": "completed-date"
+                },
+                "where": {
+                  "status": "Completed",
+                  "completed-date": {
+                    "null": false
+                  }
+                }
+              }
+            ]
+          }
+        }
       }
     }
   }

@@ -5168,10 +5168,6 @@
                 "expression": "if(isEmpty(row['signed-by']), null, row['signed-by'] + ' ' + if(isEmpty(row['signed-date']), '', left(row['signed-date'], 10)))"
               },
               {
-                "name": "text",
-                "expression": "plainText(row.body)"
-              },
-              {
                 "name": "printed",
                 "expression": "now()"
               }
@@ -5182,6 +5178,479 @@
               "reference": "reference-number",
               "senderTitle": "sender-title"
             }
+          }
+        }
+      },
+      "report-correspondence-letters": {
+        "version": 1,
+        "title": {
+          "fa": "شمارش‌های گزارش مکاتبات",
+          "en": "Counts of the correspondence report"
+        },
+        "description": {
+          "fa": "شمارش‌های گزارش مکاتبات",
+          "en": "Counts of the correspondence report"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "correspondence.letter",
+            "allRows": true,
+            "where": {
+              "is-active": true,
+              "project": "param:projectId?",
+              "discipline": "param:disciplineId?",
+              "letter-date": {
+                "gte": "param:fromDate?",
+                "lte": "param:toDate?"
+              }
+            },
+            "measures": [
+              {
+                "name": "TotalLetters",
+                "fn": "count"
+              },
+              {
+                "name": "TotalIncoming",
+                "fn": "count",
+                "where": {
+                  "letter-type": "Incoming"
+                }
+              },
+              {
+                "name": "TotalOutgoing",
+                "fn": "count",
+                "where": {
+                  "letter-type": "Outgoing"
+                }
+              },
+              {
+                "name": "TotalInternal",
+                "fn": "count",
+                "where": {
+                  "letter-type": "Internal"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "report-correspondence-grid": {
+        "version": 1,
+        "title": {
+          "en": "Correspondence report rows",
+          "fa": "ردیف‌های گزارش مکاتبات"
+        },
+        "description": {
+          "en": "Correspondence report rows",
+          "fa": "ردیف‌های گزارش مکاتبات"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "report-correspondence-letters",
+            "args": {
+              "projectId": "param:projectId?",
+              "disciplineId": "param:disciplineId?",
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "stages": [
+              {
+                "join": {
+                  "source": "report-correspondence-referrals",
+                  "args": {
+                    "projectId": "param:projectId?",
+                    "disciplineId": "param:disciplineId?",
+                    "fromDate": "param:fromDate?",
+                    "toDate": "param:toDate?"
+                  },
+                  "columns": {
+                    "OverdueReferrals": "OverdueReferrals",
+                    "average": "average"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "AvgReferralCompletionDays": "if(row.average == null, null, if(contains(text(round(row.average, 1)), '.'), text(round(row.average, 1)), text(round(row.average, 1)) + '.0'))"
+                }
+              },
+              {
+                "unpivot": {
+                  "columns": [
+                    "TotalLetters",
+                    "TotalIncoming",
+                    "TotalOutgoing",
+                    "TotalInternal",
+                    "OverdueReferrals",
+                    "AvgReferralCompletionDays"
+                  ],
+                  "name": "field",
+                  "value": "value",
+                  "skipEmpty": true
+                }
+              },
+              {
+                "select": {
+                  "field": "field",
+                  "value": "value"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "report-correspondence-months": {
+        "version": 1,
+        "title": {
+          "fa": "دوازده ماه اخیر",
+          "en": "The last twelve months"
+        },
+        "description": {
+          "fa": "دوازده ماه اخیر",
+          "en": "The last twelve months"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "calendar",
+          "parameters": {
+            "unit": "month",
+            "preset": "All",
+            "openMonths": 12
+          }
+        }
+      },
+      "report-correspondence-volume": {
+        "version": 1,
+        "title": {
+          "fa": "حجم مکاتبات هر ماه",
+          "en": "Letters of each month"
+        },
+        "description": {
+          "fa": "حجم مکاتبات هر ماه",
+          "en": "Letters of each month"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "correspondence.letter",
+            "allRows": true,
+            "where": {
+              "is-active": true,
+              "project": "param:projectId?",
+              "discipline": "param:disciplineId?",
+              "letter-date": {
+                "gte": "param:fromDate?",
+                "lte": "param:toDate?"
+              }
+            },
+            "groupBy": "letter-date",
+            "bucket": "month",
+            "measures": [
+              {
+                "name": "incoming",
+                "fn": "count",
+                "where": {
+                  "letter-type": "Incoming"
+                }
+              },
+              {
+                "name": "outgoing",
+                "fn": "count",
+                "where": {
+                  "letter-type": "Outgoing"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "report-correspondence-chart-volume-by-month": {
+        "version": 1,
+        "title": {
+          "en": "Correspondence chart: Volume by month",
+          "fa": "نمودار correspondence: حجم به تفکیک ماه"
+        },
+        "description": {
+          "en": "Correspondence chart: Volume by month",
+          "fa": "نمودار correspondence: حجم به تفکیک ماه"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "report-correspondence-months",
+            "stages": [
+              {
+                "join": {
+                  "source": "report-correspondence-volume",
+                  "args": {
+                    "projectId": "param:projectId?",
+                    "disciplineId": "param:disciplineId?",
+                    "fromDate": "param:fromDate?",
+                    "toDate": "param:toDate?"
+                  },
+                  "match": {
+                    "key": "letter-date"
+                  },
+                  "columns": {
+                    "number": "incoming",
+                    "number2": "outgoing"
+                  },
+                  "default": 0
+                }
+              },
+              {
+                "select": {
+                  "name": "key",
+                  "number": "number",
+                  "number2": "number2"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "report-correspondence-chart-by-status-counts": {
+        "version": 1,
+        "title": {
+          "en": "Correspondence chart: By status",
+          "fa": "نمودار correspondence: بر اساس وضعیت"
+        },
+        "description": {
+          "en": "Correspondence chart: By status",
+          "fa": "نمودار correspondence: بر اساس وضعیت"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "correspondence.letter",
+            "allRows": true,
+            "where": {
+              "is-active": true,
+              "project": "param:projectId?",
+              "discipline": "param:disciplineId?",
+              "letter-date": {
+                "gte": "param:fromDate?",
+                "lte": "param:toDate?"
+              }
+            },
+            "groupBy": "status",
+            "measures": [
+              {
+                "name": "count",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "report-correspondence-chart-by-status": {
+        "version": 1,
+        "title": {
+          "en": "Correspondence chart: By status",
+          "fa": "نمودار correspondence: بر اساس وضعیت"
+        },
+        "description": {
+          "en": "Correspondence chart: By status",
+          "fa": "نمودار correspondence: بر اساس وضعیت"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "report-correspondence-chart-by-status-counts",
+            "args": {
+              "projectId": "param:projectId?",
+              "disciplineId": "param:disciplineId?",
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "stages": [
+              {
+                "sort": [
+                  "-count"
+                ]
+              },
+              {
+                "select": {
+                  "name": "status",
+                  "number": "count"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "report-correspondence-chart-by-discipline-counts": {
+        "version": 1,
+        "title": {
+          "en": "Correspondence chart: By discipline",
+          "fa": "نمودار correspondence: بر اساس دیسیپلین"
+        },
+        "description": {
+          "en": "Correspondence chart: By discipline",
+          "fa": "نمودار correspondence: بر اساس دیسیپلین"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "correspondence.letter",
+            "allRows": true,
+            "where": {
+              "is-active": true,
+              "project": "param:projectId?",
+              "discipline": "param:disciplineId?",
+              "letter-date": {
+                "gte": "param:fromDate?",
+                "lte": "param:toDate?"
+              },
+              "$all": [
+                {
+                  "discipline": {
+                    "null": false
+                  }
+                }
+              ]
+            },
+            "groupBy": "discipline",
+            "lookups": [
+              {
+                "name": "disciplineName",
+                "field": "discipline",
+                "label": "{Name}"
+              }
+            ],
+            "measures": [
+              {
+                "name": "count",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "report-correspondence-chart-by-discipline": {
+        "version": 1,
+        "title": {
+          "en": "Correspondence chart: By discipline",
+          "fa": "نمودار correspondence: بر اساس دیسیپلین"
+        },
+        "description": {
+          "en": "Correspondence chart: By discipline",
+          "fa": "نمودار correspondence: بر اساس دیسیپلین"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "report-correspondence-chart-by-discipline-counts",
+            "args": {
+              "projectId": "param:projectId?",
+              "disciplineId": "param:disciplineId?",
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "stages": [
+              {
+                "sort": [
+                  "-count"
+                ]
+              },
+              {
+                "select": {
+                  "name": "disciplineName",
+                  "number": "count"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "report-correspondence-top-senders-counts": {
+        "version": 1,
+        "title": {
+          "en": "Top Senders",
+          "fa": "فرستندگان برتر"
+        },
+        "description": {
+          "en": "Top Senders",
+          "fa": "فرستندگان برتر"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "correspondence.letter",
+            "allRows": true,
+            "where": {
+              "is-active": true,
+              "project": "param:projectId?",
+              "discipline": "param:disciplineId?",
+              "letter-date": {
+                "gte": "param:fromDate?",
+                "lte": "param:toDate?"
+              },
+              "sender": {
+                "notIn": [
+                  ""
+                ],
+                "null": false
+              }
+            },
+            "groupBy": "sender",
+            "measures": [
+              {
+                "name": "count",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "report-correspondence-top-senders": {
+        "version": 1,
+        "title": {
+          "en": "Top Senders",
+          "fa": "فرستندگان برتر"
+        },
+        "description": {
+          "en": "Top Senders",
+          "fa": "فرستندگان برتر"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "report-correspondence-top-senders-counts",
+            "args": {
+              "projectId": "param:projectId?",
+              "disciplineId": "param:disciplineId?",
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "stages": [
+              {
+                "sort": [
+                  "-count"
+                ]
+              },
+              {
+                "limit": 10
+              },
+              {
+                "select": {
+                  "name": "sender",
+                  "number": "count"
+                }
+              }
+            ]
           }
         }
       }

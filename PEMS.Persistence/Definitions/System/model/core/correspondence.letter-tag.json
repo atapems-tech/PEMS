@@ -127,6 +127,88 @@
           },
           "permission": "Correspondence.View"
         }
+      },
+      "report-correspondence-top-tags-counts": {
+        "version": 1,
+        "title": {
+          "en": "Top Tags",
+          "fa": "برچسب‌های پرکاربرد"
+        },
+        "description": {
+          "en": "Top Tags",
+          "fa": "برچسب‌های پرکاربرد"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "correspondence.letter-tag",
+            "allRows": true,
+            "where": {
+              "letter.is-active": true,
+              "letter.project": "param:projectId?",
+              "letter.discipline": "param:disciplineId?",
+              "letter.letter-date": {
+                "gte": "param:fromDate?",
+                "lte": "param:toDate?"
+              }
+            },
+            "groupBy": "tag",
+            "lookups": [
+              {
+                "name": "tagName",
+                "field": "tag",
+                "label": "name"
+              }
+            ],
+            "measures": [
+              {
+                "name": "count",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "report-correspondence-top-tags": {
+        "version": 1,
+        "title": {
+          "en": "Top Tags",
+          "fa": "برچسب‌های پرکاربرد"
+        },
+        "description": {
+          "en": "Top Tags",
+          "fa": "برچسب‌های پرکاربرد"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "report-correspondence-top-tags-counts",
+            "args": {
+              "projectId": "param:projectId?",
+              "disciplineId": "param:disciplineId?",
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "stages": [
+              {
+                "sort": [
+                  "-count"
+                ]
+              },
+              {
+                "limit": 10
+              },
+              {
+                "select": {
+                  "name": "tagName",
+                  "number": "count"
+                }
+              }
+            ]
+          }
+        }
       }
     }
   }

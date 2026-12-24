@@ -713,6 +713,18 @@
    "expect": "a < b"
   },
   {
+   "expr": "fillTokens('Re {{parentNumber}} of {{ Date }}: {{Nobody}} {{UserName}}', 'ParentNumber', 'L-1', 'Date', '2026-12-24', 'UserName', null)",
+   "expect": "Re L-1 of 2026-12-24: {{Nobody}} {{UserName}}"
+  },
+  {
+   "expr": "fillTokensHtml('<p>{{UserName}}</p>', 'UserName', 'A & <b>')",
+   "expect": "<p>A &amp; &lt;b&gt;</p>"
+  },
+  {
+   "expr": "fillTokens(null, 'Date', 'x')",
+   "expect": null
+  },
+  {
    "expr": "plainText(null)",
    "expect": null
   },
