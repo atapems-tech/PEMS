@@ -198,20 +198,7 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
             var name = EntityJson.Str(m["name"]);
             if (name is null || string.IsNullOrWhiteSpace(name) || !names.Add(name)) errors.Add(new($"/measures/{i}/name", "duplicate", "Def_Err_Duplicate", "A measure has a name of its own (the column key)."));
             var fn = EntityJson.Str(m["fn"]);
-            if (fn == "expr")   // SCRUM-1209
-            {
-                if (EntityJson.Str(m["expr"]) is not { } source || !ExpressionCompiler.TryCompile(source, out _, out _, ExprRoots))
-                    errors.Add(new($"/measures/{i}/expr", "invalid-expression", "Def_Err_Type", "expr is an expression over measures (the group values and the measures before it) and settings."));
-                if (m["settings"] is { } st && (EntityJson.Str(st) is not { } sk || !RecordSql.TypeKey.IsMatch(sk)))
-                    errors.Add(new($"/measures/{i}/settings", "invalid-name", "Def_Err_Key", "settings names the record type whose newest active row the expression reads."));
-                continue;
-            }
-            if (fn is not null && Derived.Contains(fn))
-            {
-                if (EntityJson.Str(m["of"]) is not { } of || !measured.Contains(of)) errors.Add(new($"/measures/{i}/of", "unknown-measure", "Def_Err_Type", $"{fn} names an earlier count, sum, avg, min or max measure (of)."));
-                if (fn == "ratio" && (EntityJson.Str(m["by"]) is not { } by || !measured.Contains(by))) errors.Add(new($"/measures/{i}/by", "unknown-measure", "Def_Err_Type", "ratio divides by an earlier count, sum, avg, min or max measure (by)."));
-                continue;
-            }
+            if (fn is not null && Derived.Contains(fn)) { CheckDerived(m, fn, $"/measures/{i}", measured, errors); continue; }
             // SCRUM-1250 (E13): a plain measure may count or total only the rows that pass its own where (the record where grammar, with the operator form)
             if (m["where"] is { } measureWhere && !RecordFilter.IsWhere(measureWhere, requireEntry: true))
                 errors.Add(new($"/measures/{i}/where", "wrong-type", "Def_Err_Type", "A measure where is an object of at least one field: a value, or operators (eq, ne, gt, gte, lt, lte, in, notIn, null)."));
@@ -235,6 +222,22 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
             errors.Add(new("/filterable", "invalid-name", "Def_Err_Key", "filterable is a list of the field names a page may filter (f.{field})."));
         RecordLookups.Check(parameters, groups, "groupBy fields", errors);   // SCRUM-1028: the label of a lookup group
         return errors;
+    }
+
+    // a measure worked out from the ones before it: an expression (SCRUM-1209), a share or a ratio
+    private static void CheckDerived(JsonObject m, string fn, string at, HashSet<string> measured, List<DefinitionFieldError> errors)
+    {
+        const string Earlier = "an earlier count, sum, avg, min or max measure";
+        if (fn != "expr")
+        {
+            if (EntityJson.Str(m["of"]) is not { } of || !measured.Contains(of)) errors.Add(new(at + "/of", "unknown-measure", "Def_Err_Type", $"{fn} names {Earlier} (of)."));
+            if (fn == "ratio" && (EntityJson.Str(m["by"]) is not { } by || !measured.Contains(by))) errors.Add(new(at + "/by", "unknown-measure", "Def_Err_Type", $"ratio divides by {Earlier} (by)."));
+            return;
+        }
+        if (EntityJson.Str(m["expr"]) is not { } source || !ExpressionCompiler.TryCompile(source, out _, out _, ExprRoots))
+            errors.Add(new(at + "/expr", "invalid-expression", "Def_Err_Type", "expr is an expression over measures (the group values and the measures before it) and settings."));
+        if (m["settings"] is { } st && (EntityJson.Str(st) is not { } sk || !RecordSql.TypeKey.IsMatch(sk)))
+            errors.Add(new(at + "/settings", "invalid-name", "Def_Err_Key", "settings names the record type whose newest active row the expression reads."));
     }
 
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
@@ -271,7 +274,8 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
                 : EntityJson.Str(m["fn"]) == "count" ? null : valueFields.IndexOf(EntityJson.Str(m["field"])!) + groups.Count,
             m["where"] is JsonObject mw ? groups.Count + valueFields.Count + measureWheres.IndexOf(mw.ToJsonString()) : null)).ToList();
         var measures = measureNodes.Select((m, i) => AggregateMeasure.Grouped(m, groups.Count + i)).ToList();
-        var maxRows = int.TryParse(request.Parameters.GetValueOrDefault("maxRows"), CultureInfo.InvariantCulture, out var configured) ? Math.Clamp(configured, 1, EntityAggregateProvider.AbsoluteMaxRows) : EntityAggregateProvider.DefaultMaxRows;
+        var maxRows = int.TryParse(request.Parameters.GetValueOrDefault("maxRows"), CultureInfo.InvariantCulture, out var configured)
+            ? Math.Clamp(configured, 1, EntityAggregateProvider.AbsoluteMaxRows) : EntityAggregateProvider.DefaultMaxRows;
 
         var parameters = new List<object?> { maxRows + 1 };
         var filter = new RecordFilter(type, parameters);
