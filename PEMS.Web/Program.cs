@@ -513,9 +513,6 @@ builder.Services.AddScoped<PEMS.Web.Navigation.CommandPaletteService>();
 builder.Services.AddScoped<PEMS.Application.Interfaces.ICurrentUserContext, PEMS.Web.Security.CurrentUserContext>();
 
 
-
-builder.Services.AddScoped<IProjectService, ProjectService>();
-
 PEMS.Web.Definitions.EngineRegistrations.AddModelEngineSearch(builder.Services);   // SCRUM-1286: the engines' search providers (record types that declare search), after the module providers
 
 
