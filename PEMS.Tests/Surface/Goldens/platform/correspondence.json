@@ -944,6 +944,7 @@
           {
             "counts": [],
             "field": "response-due-date",
+            "holds": [],
             "lookups": {},
             "message": {
               "en": "A letter that needs a response needs a response due date.",
@@ -955,6 +956,7 @@
           {
             "counts": [],
             "field": "response-due-date",
+            "holds": [],
             "lookups": {},
             "message": {
               "en": "The response due date cannot be before the letter date.",

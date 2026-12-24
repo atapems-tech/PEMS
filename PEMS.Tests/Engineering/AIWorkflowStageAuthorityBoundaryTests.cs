@@ -18,8 +18,7 @@ public class AIWorkflowStageAuthorityBoundaryTests
     private static async Task<(PEMS.Persistence.Context.PEMSDbContext ctx, EngineeringDocumentIntelligenceService svc, EngineeringDocument doc)> SeedAsync(string dbName)
     {
         var ctx = PemsDbContextFactory.CreateInMemory(dbName);
-        var vendorService = new VendorService(ctx);
-        var svc = new EngineeringDocumentIntelligenceService(ctx, vendorService, new FakeRecordRows());
+        var svc = new EngineeringDocumentIntelligenceService(ctx, new FakeRecordRows());
 
         var doc = new EngineeringDocument
         {

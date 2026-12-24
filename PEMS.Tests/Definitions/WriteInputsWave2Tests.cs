@@ -236,14 +236,13 @@ public sealed class WriteInputsWave2Tests
         var type = LinkType() with { RowAccess = [new RowAccessRule([], null) { Permission = "Link.View" }] };
         using var planner = new ServiceCollection().AddSingleton<IDefinitionAccess>(new Holds("Plan.Create")).BuildServiceProvider();
         using var stranger = new ServiceCollection().AddSingleton<IDefinitionAccess>(new Holds("Other.View")).BuildServiceProvider();
-        var under = Obj("""{ "recordType": "wq.link", "permission": "Plan.Create" }""");
 
-        var opened = await RecordReadAction.ReadableAsync(planner, type, under, ["Planner"], default);
+        var opened = await RecordAccess.ReaderAsync(planner, type, "Plan.Create", ["Planner"], default);
         Assert.NotNull(opened);
         Assert.Null(opened.RowAccess);
         Assert.Null(RecordRowAccess.Condition(opened, ["Planner"], "sara", _ => "@p0"));
         Assert.NotNull(type.RowAccess);   // the model itself keeps its rule for every other reader
-        Assert.Null(await RecordReadAction.ReadableAsync(stranger, type, under, ["Planner"], default));
+        Assert.Null(await RecordAccess.ReaderAsync(stranger, type, "Plan.Create", ["Planner"], default));
     }
 
     // ---------- P20: bulk ----------

@@ -1,0 +1,2374 @@
+{
+  "kind": "model",
+  "key": "core.purchase-order",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Purchase order",
+    "fa": "سفارش خرید"
+  },
+  "description": {
+    "en": "The purchase order on the PurchaseOrders table: its number from the numbering scheme, its lists and its actions (create, lines from an MR, submit with routing by the PO authority rules, approve, return, issue); the status moves are the flow core.purchase-order.",
+    "fa": "سفارش خرید روی جدول PurchaseOrders: شماره از الگوی شماره‌گذاری، فهرست‌ها و کنش‌ها (ایجاد، ردیف از MR، ارسال با مسیردهی بر پایه‌ی قواعد اختیار، تأیید، برگشت، صدور)؛ تغییر وضعیت با گردش core.purchase-order است."
+  },
+  "payload": {
+    "model": {
+      "module": "core",
+      "slug": "purchase-order",
+      "titleField": "po-number",
+      "workflow": "purchase-order"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "PurchaseOrder",
+        "table": {
+          "name": "PurchaseOrders",
+          "key": "PoId"
+        },
+        "write": true,
+        "columns": {
+          "po-number": "PoNumber",
+          "project-id": "ProjectId",
+          "vendor-id": "VendorId",
+          "contract-id": "ContractId",
+          "description": "Description",
+          "value": "Value",
+          "currency": "Currency",
+          "state": {
+            "column": "Status",
+            "values": {
+              "draft": "Draft",
+              "submitted": "Submitted",
+              "approved": "Approved",
+              "issued": "Issued",
+              "closed": "Closed",
+              "cancelled": "Cancelled"
+            }
+          },
+          "requisition-id": "MaterialRequisitionId",
+          "submitted-at": "SubmittedAt",
+          "submitted-by": "SubmittedByUserName",
+          "authority-rule": "AuthorityRuleId",
+          "approver-role": "ApproverRole",
+          "approved-at": "ApprovedAt",
+          "approved-by": "ApprovedByUserName",
+          "rejection-reason": "RejectionReason"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "po-number",
+        "type": "text",
+        "title": {
+          "en": "PO number",
+          "fa": "شماره سفارش"
+        },
+        "required": true,
+        "maxLength": 50,
+        "normalize": [
+          "trim"
+        ],
+        "numberingScheme": {
+          "type": "PurchaseOrder",
+          "project": "project-id"
+        }
+      },
+      {
+        "slug": "project-id",
+        "type": "lookup",
+        "title": {
+          "en": "Project",
+          "fa": "پروژه"
+        },
+        "target": "entity:Project",
+        "targetLabel": "ProjectName",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "vendor-id",
+        "type": "lookup",
+        "title": {
+          "en": "Vendor",
+          "fa": "تأمین‌کننده"
+        },
+        "target": "entity:Vendor",
+        "targetLabel": "Name",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "contract-id",
+        "type": "lookup",
+        "title": {
+          "en": "Contract",
+          "fa": "قرارداد"
+        },
+        "target": "entity:Contract",
+        "targetLabel": "ContractNo",
+        "labelWith": "model"
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "en": "Description",
+          "fa": "شرح"
+        },
+        "multiline": true,
+        "maxLength": 1000
+      },
+      {
+        "slug": "value",
+        "type": "decimal",
+        "title": {
+          "en": "Value",
+          "fa": "مبلغ"
+        }
+      },
+      {
+        "slug": "currency",
+        "type": "text",
+        "title": {
+          "en": "Currency",
+          "fa": "ارز"
+        },
+        "maxLength": 10,
+        "default": "USD"
+      },
+      {
+        "slug": "state",
+        "type": "status",
+        "title": {
+          "en": "Status",
+          "fa": "وضعیت"
+        }
+      },
+      {
+        "slug": "requisition-id",
+        "type": "lookup",
+        "title": {
+          "en": "MR",
+          "fa": "MR"
+        },
+        "target": "supply.material-requisition"
+      },
+      {
+        "slug": "submitted-at",
+        "type": "datetime",
+        "title": {
+          "en": "Submitted",
+          "fa": "زمان ارسال"
+        }
+      },
+      {
+        "slug": "submitted-by",
+        "type": "text",
+        "title": {
+          "en": "Submitted by",
+          "fa": "ارسال‌کننده"
+        }
+      },
+      {
+        "slug": "authority-rule",
+        "type": "lookup",
+        "title": {
+          "en": "Authority level",
+          "fa": "سطح اختیار"
+        },
+        "target": "core.po-authority-rule"
+      },
+      {
+        "slug": "approver-role",
+        "type": "text",
+        "title": {
+          "en": "Approver role",
+          "fa": "نقش تأییدکننده"
+        }
+      },
+      {
+        "slug": "approved-at",
+        "type": "datetime",
+        "title": {
+          "en": "Approved",
+          "fa": "زمان تأیید"
+        }
+      },
+      {
+        "slug": "approved-by",
+        "type": "text",
+        "title": {
+          "en": "Approved by",
+          "fa": "تأییدکننده"
+        }
+      },
+      {
+        "slug": "rejection-reason",
+        "type": "text",
+        "title": {
+          "en": "Reason for returning",
+          "fa": "دلیل برگشت"
+        },
+        "multiline": true,
+        "maxLength": 1000
+      }
+    ],
+    "rules": {
+      "unique": [
+        {
+          "fields": [
+            "project-id",
+            "po-number"
+          ],
+          "message": {
+            "en": "A purchase order with the number \"{po-number}\" already exists in this project.",
+            "fa": "سفارش خریدی با شماره‌ی «{po-number}» در این پروژه از قبل وجود دارد."
+          }
+        }
+      ],
+      "validation": [
+        {
+          "when": "values.value != null && values.value < 0",
+          "field": "value",
+          "message": {
+            "en": "The value of a purchase order cannot be negative.",
+            "fa": "مبلغ سفارش خرید نمی‌تواند منفی باشد."
+          }
+        }
+      ]
+    },
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit",
+        "steps"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "PurchaseOrder.View"
+          },
+          {
+            "permission": "PurchaseOrder.Create"
+          },
+          {
+            "permission": "PurchaseOrder.Edit"
+          },
+          {
+            "permission": "PurchaseOrder.Approve"
+          }
+        ]
+      },
+      "gates": {
+        "create": {
+          "permission": "PurchaseOrder.Create",
+          "message": {
+            "en": "You do not have permission for this action.",
+            "fa": "برای این کار مجوز ندارید."
+          }
+        },
+        "edit": {
+          "permission": "PurchaseOrder.Edit",
+          "message": {
+            "en": "You do not have permission for this action.",
+            "fa": "برای این کار مجوز ندارید."
+          }
+        },
+        "approve": {
+          "permission": "PurchaseOrder.Approve",
+          "message": {
+            "en": "You do not have permission for this action.",
+            "fa": "برای این کار مجوز ندارید."
+          }
+        }
+      }
+    },
+    "sources": {
+      "purchase-orders-grid": {
+        "version": 1,
+        "title": {
+          "en": "Purchase orders",
+          "fa": "سفارش‌های خرید"
+        },
+        "description": {
+          "en": "Purchase orders",
+          "fa": "سفارش‌های خرید"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "PurchaseOrder.View",
+          "parameters": {
+            "recordType": "core.purchase-order",
+            "fields": [
+              "id",
+              "po-number",
+              "description",
+              "value",
+              {
+                "name": "created-at",
+                "hidden": true
+              },
+              {
+                "name": "state",
+                "hidden": true
+              },
+              {
+                "name": "project-id",
+                "hidden": true
+              },
+              {
+                "name": "vendor-id",
+                "hidden": true
+              },
+              {
+                "name": "contract-id",
+                "hidden": true
+              }
+            ],
+            "sort": [
+              "-created-at",
+              "-id"
+            ],
+            "limit": 5000,
+            "search": [
+              "po-number",
+              "description"
+            ],
+            "counts": [
+              {
+                "name": "vdrItems",
+                "recordType": "vdr.item",
+                "parent": "po",
+                "on": "id",
+                "everyRow": true
+              }
+            ],
+            "lookups": [
+              {
+                "name": "project",
+                "field": "project-id",
+                "label": "ProjectName"
+              },
+              {
+                "name": "vendor",
+                "field": "vendor-id",
+                "label": "Name"
+              },
+              {
+                "name": "contract",
+                "field": "contract-id",
+                "label": "ContractNo"
+              }
+            ],
+            "computed": [
+              {
+                "name": "status",
+                "expression": "row.state",
+                "texts": {
+                  "draft": {
+                    "en": "Draft",
+                    "fa": "Draft"
+                  },
+                  "submitted": {
+                    "en": "Submitted",
+                    "fa": "Submitted"
+                  },
+                  "approved": {
+                    "en": "Approved",
+                    "fa": "Approved"
+                  },
+                  "issued": {
+                    "en": "Issued",
+                    "fa": "Issued"
+                  },
+                  "closed": {
+                    "en": "Closed",
+                    "fa": "Closed"
+                  },
+                  "cancelled": {
+                    "en": "Cancelled",
+                    "fa": "Cancelled"
+                  }
+                }
+              }
+            ],
+            "as": {
+              "poId": "id",
+              "poNumber": "po-number"
+            }
+          }
+        }
+      },
+      "purchase-order-detail": {
+        "version": 1,
+        "title": {
+          "en": "Purchase order",
+          "fa": "سفارش خرید"
+        },
+        "description": {
+          "en": "Purchase order",
+          "fa": "سفارش خرید"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "PurchaseOrder.View",
+          "parameters": {
+            "recordType": "core.purchase-order",
+            "fields": [
+              "id",
+              "po-number",
+              "description",
+              "value",
+              "currency",
+              "approver-role",
+              "submitted-at",
+              "submitted-by",
+              "approved-at",
+              "approved-by",
+              "rejection-reason",
+              "created-by",
+              {
+                "name": "state",
+                "hidden": true
+              },
+              {
+                "name": "is-active",
+                "hidden": true
+              },
+              {
+                "name": "project-id",
+                "hidden": true
+              },
+              {
+                "name": "vendor-id",
+                "hidden": true
+              },
+              {
+                "name": "contract-id",
+                "hidden": true
+              },
+              {
+                "name": "requisition-id",
+                "hidden": true
+              },
+              {
+                "name": "authority-rule",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "id": "param:id"
+            },
+            "counts": [
+              {
+                "name": "lineCount",
+                "recordType": "core.po-line",
+                "parent": "order",
+                "everyRow": true
+              },
+              {
+                "name": "total",
+                "recordType": "core.po-line",
+                "parent": "order",
+                "measure": "sum",
+                "expr": "row.quantity * row['unit-price']",
+                "everyRow": true
+              }
+            ],
+            "lookups": [
+              {
+                "name": "project",
+                "field": "project-id",
+                "label": "ProjectName"
+              },
+              {
+                "name": "vendor",
+                "field": "vendor-id",
+                "label": "Name"
+              },
+              {
+                "name": "contract",
+                "field": "contract-id",
+                "label": "ContractNo"
+              },
+              {
+                "name": "requisition",
+                "field": "requisition-id",
+                "label": "mr-number",
+                "permission": "PurchaseOrder.View"
+              },
+              {
+                "name": "ruleRole",
+                "field": "authority-rule",
+                "label": "approver-role",
+                "columns": {
+                  "authorityLevel": "level",
+                  "ruleActive": "is-active"
+                },
+                "permission": "PurchaseOrder.View"
+              }
+            ],
+            "computed": [
+              {
+                "name": "status",
+                "expression": "row.state",
+                "texts": {
+                  "draft": {
+                    "en": "Draft",
+                    "fa": "Draft"
+                  },
+                  "submitted": {
+                    "en": "Submitted",
+                    "fa": "Submitted"
+                  },
+                  "approved": {
+                    "en": "Approved",
+                    "fa": "Approved"
+                  },
+                  "issued": {
+                    "en": "Issued",
+                    "fa": "Issued"
+                  },
+                  "closed": {
+                    "en": "Closed",
+                    "fa": "Closed"
+                  },
+                  "cancelled": {
+                    "en": "Cancelled",
+                    "fa": "Cancelled"
+                  }
+                }
+              },
+              {
+                "name": "responsibleNotSet",
+                "expression": "row.state == 'submitted' && isEmpty(row['approver-role'])"
+              },
+              {
+                "name": "routeInvalid",
+                "expression": "row.state == 'submitted' && !isEmpty(row['approver-role']) && !(row.ruleActive == true && lower(coalesce(row.ruleRole, '')) == lower(row['approver-role']))"
+              },
+              {
+                "name": "returnedBecause",
+                "expression": "row.state == 'draft' ? coalesce(row['rejection-reason'], '') : ''"
+              },
+              {
+                "name": "canEditLines",
+                "expression": "row.state == 'draft' && hasPermission('PurchaseOrder.Edit')"
+              },
+              {
+                "name": "canAddFromMr",
+                "expression": "row.state == 'draft' && hasPermission('PurchaseOrder.Edit')"
+              },
+              {
+                "name": "canSubmit",
+                "expression": "row.state == 'draft' && hasPermission('PurchaseOrder.Edit') && coalesce(row.lineCount, 0) > 0"
+              },
+              {
+                "name": "canRoute",
+                "expression": "(row.responsibleNotSet == true || row.routeInvalid == true) && hasPermission('PurchaseOrder.Edit')"
+              },
+              {
+                "name": "canApprove",
+                "expression": "row.state == 'submitted' && (!isEmpty(row['approver-role']) && hasRole(row['approver-role'])) && !((!isEmpty(trim(coalesce(row['created-by'], ''))) && !isEmpty(user.name) && lower(trim(row['created-by'])) == lower(trim(user.name))) || (!isEmpty(trim(coalesce(row['submitted-by'], ''))) && !isEmpty(user.name) && lower(trim(row['submitted-by'])) == lower(trim(user.name))))"
+              },
+              {
+                "name": "canReject",
+                "expression": "row.state == 'submitted' && ((!isEmpty(row['approver-role']) && hasRole(row['approver-role'])) || ((row.responsibleNotSet == true || row.routeInvalid == true) && hasPermission('PurchaseOrder.Edit')))"
+              },
+              {
+                "name": "canIssue",
+                "expression": "row.state == 'approved' && hasPermission('PurchaseOrder.Approve')"
+              },
+              {
+                "name": "ownOrderNote",
+                "expression": "row.state == 'submitted' && (!isEmpty(row['approver-role']) && hasRole(row['approver-role'])) && ((!isEmpty(trim(coalesce(row['created-by'], ''))) && !isEmpty(user.name) && lower(trim(row['created-by'])) == lower(trim(user.name))) || (!isEmpty(trim(coalesce(row['submitted-by'], ''))) && !isEmpty(user.name) && lower(trim(row['submitted-by'])) == lower(trim(user.name))))"
+              }
+            ],
+            "as": {
+              "poId": "id",
+              "poNumber": "po-number",
+              "materialRequisitionId": "requisition-id",
+              "approverRole": "approver-role",
+              "submittedAt": "submitted-at",
+              "submittedBy": "submitted-by",
+              "approvedAt": "approved-at",
+              "approvedBy": "approved-by",
+              "rejectionReason": "rejection-reason",
+              "createdBy": "created-by"
+            }
+          }
+        }
+      },
+      "purchase-order-lines": {
+        "version": 1,
+        "title": {
+          "en": "Purchase order lines",
+          "fa": "ردیف‌های سفارش خرید"
+        },
+        "description": {
+          "en": "Purchase order lines",
+          "fa": "ردیف‌های سفارش خرید"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "PurchaseOrder.View",
+          "parameters": {
+            "recordType": "core.po-line",
+            "fields": [
+              "id",
+              "line-no",
+              "description",
+              "part-number",
+              "quantity",
+              "unit",
+              "unit-price",
+              "required-date",
+              "is-stock-line",
+              "free-text-reason",
+              {
+                "name": "material-item",
+                "hidden": true
+              },
+              {
+                "name": "catalogue-request",
+                "hidden": true
+              },
+              {
+                "name": "commodity-group-id",
+                "hidden": true
+              },
+              {
+                "name": "warehouse-id",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "order": "param:id"
+            },
+            "sort": [
+              "line-no",
+              "id"
+            ],
+            "limit": 2000,
+            "lookups": [
+              {
+                "name": "commodityGroup",
+                "field": "commodity-group-id",
+                "label": "{Code} - {Description}"
+              },
+              {
+                "name": "warehouse",
+                "field": "warehouse-id",
+                "label": "Code"
+              }
+            ],
+            "computed": [
+              {
+                "name": "inCatalogue",
+                "expression": "row['material-item'] != null || row['catalogue-request'] != null"
+              },
+              {
+                "name": "lineAmount",
+                "expression": "coalesce(row.quantity, 0) * coalesce(row['unit-price'], 0)"
+              }
+            ],
+            "as": {
+              "purchaseOrderLineId": "id",
+              "lineNo": "line-no",
+              "partNumber": "part-number",
+              "unitPrice": "unit-price",
+              "requiredDate": "required-date",
+              "isStockLine": "is-stock-line",
+              "freeTextReason": "free-text-reason"
+            }
+          }
+        }
+      },
+      "po-stock-material": {
+        "version": 1,
+        "title": {
+          "en": "Stock material of a part code",
+          "fa": "کالای انبار یک کد قطعه"
+        },
+        "description": {
+          "en": "Stock material of a part code",
+          "fa": "کالای انبار یک کد قطعه"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "PurchaseOrder.View",
+          "parameters": {
+            "recordType": "supply.material-part",
+            "fields": [
+              "id",
+              "material-code"
+            ],
+            "sort": [
+              "id"
+            ],
+            "limit": 1,
+            "where": {
+              "is-active": true,
+              "is-stock-item": true,
+              "$or": [
+                {
+                  "material-code": "param:code"
+                },
+                {
+                  "exists": {
+                    "model": "supply.catalogue-part",
+                    "match": {
+                      "part-number": "material-code"
+                    },
+                    "where": {
+                      "id": "param:request"
+                    }
+                  }
+                }
+              ]
+            },
+            "permission": "PurchaseOrder.View"
+          }
+        }
+      },
+      "po-contracts": {
+        "version": 1,
+        "title": {
+          "en": "Contracts",
+          "fa": "قراردادها"
+        },
+        "description": {
+          "en": "Contracts",
+          "fa": "قراردادها"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "record-options",
+          "permission": "PurchaseOrder.Create",
+          "parameters": {
+            "recordType": "supply.contract",
+            "value": "id",
+            "label": "contract-no",
+            "activeOnly": false,
+            "permission": "PurchaseOrder.Create"
+          }
+        }
+      },
+      "po-projects": {
+        "version": 1,
+        "title": {
+          "en": "Projects",
+          "fa": "پروژه‌ها"
+        },
+        "description": {
+          "en": "Projects",
+          "fa": "پروژه‌ها"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "permission": "PurchaseOrder.Create",
+          "parameters": {
+            "entity": "Project",
+            "value": "ProjectId",
+            "label": "ProjectName",
+            "active": "IsActive"
+          }
+        }
+      },
+      "po-requisitions": {
+        "version": 1,
+        "title": {
+          "en": "Requisitions that may feed an order",
+          "fa": "MRهای قابل تبدیل به سفارش"
+        },
+        "description": {
+          "en": "Requisitions that may feed an order",
+          "fa": "MRهای قابل تبدیل به سفارش"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "record-options",
+          "permission": "PurchaseOrder.View",
+          "parameters": {
+            "recordType": "supply.material-requisition",
+            "value": "id",
+            "label": "{mr-number} - {description}",
+            "where": {
+              "is-active": true,
+              "state": {
+                "notIn": [
+                  "closed",
+                  "cancelled"
+                ]
+              },
+              "$or": [
+                {
+                  "state": "issued"
+                },
+                {
+                  "exists": {
+                    "model": "supply.mr-item",
+                    "match": {
+                      "requisition": "id"
+                    }
+                  },
+                  "notExists": {
+                    "model": "supply.mr-item",
+                    "match": {
+                      "requisition": "id"
+                    },
+                    "where": {
+                      "demand": null
+                    }
+                  }
+                }
+              ],
+              "notExists": {
+                "model": "supply.demand",
+                "match": {
+                  "source-requisition": "id"
+                },
+                "where": {
+                  "source-type": "MaterialRequisition",
+                  "status": "Open"
+                }
+              }
+            },
+            "permission": "PurchaseOrder.View"
+          }
+        }
+      }
+    },
+    "actions": {
+      "po-create": {
+        "version": 1,
+        "title": {
+          "en": "New purchase order",
+          "fa": "سفارش خرید جدید"
+        },
+        "description": {
+          "en": "New purchase order",
+          "fa": "سفارش خرید جدید"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "PurchaseOrder.Create",
+          "parameters": {
+            "steps": [
+              {
+                "as": "po",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "core.purchase-order",
+                  "gate": "create",
+                  "map": {
+                    "poNumber": "po-number",
+                    "projectId": "project-id",
+                    "vendorId": "vendor-id",
+                    "contractId": "contract-id",
+                    "description": "description",
+                    "value": "value"
+                  }
+                }
+              },
+              {
+                "as": "made",
+                "handler": "access.record",
+                "parameters": {
+                  "resource": "PurchaseOrder",
+                  "action": "Create",
+                  "reason": "Created the purchase order"
+                },
+                "values": {
+                  "resourceId": "step:po.id"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The purchase order was created as a Draft.",
+            "fa": "سفارش خرید به‌صورت پیش‌نویس ساخته شد."
+          },
+          "redirect": "/p/purchase-orders"
+        }
+      },
+      "po-create-from-mr": {
+        "version": 1,
+        "title": {
+          "en": "Create a purchase order from an MR",
+          "fa": "ایجاد سفارش خرید از MR"
+        },
+        "description": {
+          "en": "Create a purchase order from an MR",
+          "fa": "ایجاد سفارش خرید از MR"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "PurchaseOrder.Create",
+          "parameters": {
+            "steps": [
+              {
+                "as": "mr",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "supply.material-requisition",
+                  "match": {
+                    "id": "mrId"
+                  },
+                  "where": {
+                    "is-active": true,
+                    "state": {
+                      "notIn": [
+                        "closed",
+                        "cancelled"
+                      ]
+                    },
+                    "$or": [
+                      {
+                        "state": "issued"
+                      },
+                      {
+                        "exists": {
+                          "model": "supply.mr-item",
+                          "match": {
+                            "requisition": "id"
+                          }
+                        },
+                        "notExists": {
+                          "model": "supply.mr-item",
+                          "match": {
+                            "requisition": "id"
+                          },
+                          "where": {
+                            "demand": null
+                          }
+                        }
+                      }
+                    ],
+                    "notExists": {
+                      "model": "supply.demand",
+                      "match": {
+                        "source-requisition": "id"
+                      },
+                      "where": {
+                        "source-type": "MaterialRequisition",
+                        "status": "Open"
+                      }
+                    }
+                  },
+                  "optional": true,
+                  "permission": "PurchaseOrder.Create"
+                },
+                "values": {
+                  "mrId": "field:mrId"
+                }
+              },
+              {
+                "as": "c",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "values.found != 'true'",
+                      "message": {
+                        "en": "This MR cannot feed a purchase order: it must be issued to procurement (and accepted in the procurement cartable) or raised from the cartable.",
+                        "fa": "از این MR نمی‌توان سفارش خرید ساخت: باید به تدارکات ارسال شده باشد (و در کارتابل تدارکات پذیرفته شده باشد) یا از کارتابل تدارکات ساخته شده باشد."
+                      }
+                    },
+                    {
+                      "when": "isEmpty(trim(coalesce(values.currency, '')))",
+                      "message": {
+                        "en": "Enter the currency.",
+                        "fa": "ارز را وارد کنید."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "currency": "upper(trim(values.currency))",
+                    "description": "left('From ' + values.mrNumber + ': ' + coalesce(values.mrDescription, ''), 1000)"
+                  }
+                },
+                "values": {
+                  "found": "step:mr.found",
+                  "mrNumber": "step:mr.mr-number",
+                  "mrDescription": "step:mr.description"
+                }
+              },
+              {
+                "as": "vendor",
+                "handler": "entity.read",
+                "parameters": {
+                  "entity": "Vendor",
+                  "match": {
+                    "VendorId": "vendorId"
+                  },
+                  "where": {
+                    "IsActive": true
+                  },
+                  "missing": {
+                    "en": "Choose an active vendor.",
+                    "fa": "یک فروشنده‌ی فعال انتخاب کنید."
+                  },
+                  "permission": "PurchaseOrder.Create"
+                }
+              },
+              {
+                "as": "po",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "core.purchase-order",
+                  "gate": "create",
+                  "map": {
+                    "poNumber": "po-number",
+                    "projectId": "project-id",
+                    "vendorId": "vendor-id",
+                    "description": "description",
+                    "currency": "currency",
+                    "mrId": "requisition-id"
+                  }
+                },
+                "values": {
+                  "projectId": "step:mr.project-id",
+                  "description": "step:c.description",
+                  "currency": "step:c.currency"
+                }
+              },
+              {
+                "as": "award",
+                "when": "!isEmpty(steps.mr.package)",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "core.tender",
+                  "match": {
+                    "package": "packageId"
+                  },
+                  "where": {
+                    "is-active": true,
+                    "awarded-bid": {
+                      "null": false
+                    }
+                  },
+                  "order": "id",
+                  "desc": true,
+                  "optional": true,
+                  "permission": "PurchaseOrder.Create"
+                },
+                "values": {
+                  "packageId": "step:mr.package"
+                }
+              },
+              {
+                "as": "lines",
+                "handler": "record.createFrom",
+                "parameters": {
+                  "recordType": "core.po-line",
+                  "parent": "order",
+                  "limit": 500,
+                  "source": {
+                    "recordType": "supply.mr-item",
+                    "match": {
+                      "requisition": "mrId"
+                    },
+                    "order": "id",
+                    "where": {
+                      "notExists": {
+                        "model": "core.po-line",
+                        "match": {
+                          "requisition-item": "id"
+                        }
+                      }
+                    },
+                    "lookups": [
+                      {
+                        "name": "demandWarehouse",
+                        "field": "demand",
+                        "label": "warehouse-id",
+                        "permission": "PurchaseOrder.Create"
+                      }
+                    ],
+                    "permission": "PurchaseOrder.Create"
+                  },
+                  "map": {
+                    "unit": "unit",
+                    "part-number": "part-number",
+                    "material-item": "material-item",
+                    "catalogue-request": "catalogue-request"
+                  },
+                  "values": {
+                    "requisition-item": "source.id",
+                    "description": "left(source.description, 500)",
+                    "quantity": "coalesce(source.quantity, 0)",
+                    "unit-price": "0",
+                    "required-date": "values.requiredDate",
+                    "is-stock-line": "source['material-item'] != null || source['catalogue-request'] != null",
+                    "tender": "values.tenderId",
+                    "bid": "values.bidId",
+                    "warehouse-id": "source.demandWarehouse"
+                  },
+                  "empty": {
+                    "en": "Every item of this MR is already on a purchase order.",
+                    "fa": "همه‌ی اقلام این MR از قبل روی سفارش خرید هستند."
+                  }
+                },
+                "values": {
+                  "parentId": "step:po.id",
+                  "requiredDate": "step:mr.required-date",
+                  "tenderId": "step:award.id",
+                  "bidId": "step:award.awarded-bid"
+                }
+              },
+              {
+                "as": "made",
+                "handler": "access.record",
+                "parameters": {
+                  "resource": "PurchaseOrder",
+                  "action": "Create",
+                  "reason": "Created the purchase order from an MR"
+                },
+                "values": {
+                  "resourceId": "step:po.id"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The purchase order was created.",
+            "fa": "سفارش خرید ساخته شد."
+          },
+          "redirect": "/p/purchase-orders"
+        }
+      },
+      "po-add-lines": {
+        "version": 1,
+        "title": {
+          "en": "Add the lines of an MR",
+          "fa": "افزودن ردیف‌های یک MR"
+        },
+        "description": {
+          "en": "Add the lines of an MR",
+          "fa": "افزودن ردیف‌های یک MR"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "PurchaseOrder.Edit",
+          "parameters": {
+            "steps": [
+              {
+                "as": "po",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "core.purchase-order",
+                  "match": {
+                    "id": "poKey"
+                  },
+                  "missing": {
+                    "en": "Purchase order or line not found.",
+                    "fa": "سفارش خرید یا ردیف پیدا نشد."
+                  }
+                },
+                "values": {
+                  "poKey": "field:id"
+                }
+              },
+              {
+                "as": "mr",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "supply.material-requisition",
+                  "match": {
+                    "id": "mrId"
+                  },
+                  "where": {
+                    "is-active": true,
+                    "state": {
+                      "notIn": [
+                        "closed",
+                        "cancelled"
+                      ]
+                    },
+                    "$or": [
+                      {
+                        "state": "issued"
+                      },
+                      {
+                        "exists": {
+                          "model": "supply.mr-item",
+                          "match": {
+                            "requisition": "id"
+                          }
+                        },
+                        "notExists": {
+                          "model": "supply.mr-item",
+                          "match": {
+                            "requisition": "id"
+                          },
+                          "where": {
+                            "demand": null
+                          }
+                        }
+                      }
+                    ],
+                    "notExists": {
+                      "model": "supply.demand",
+                      "match": {
+                        "source-requisition": "id"
+                      },
+                      "where": {
+                        "source-type": "MaterialRequisition",
+                        "status": "Open"
+                      }
+                    }
+                  },
+                  "optional": true,
+                  "permission": "PurchaseOrder.Edit"
+                },
+                "values": {
+                  "mrId": "field:mrId"
+                }
+              },
+              {
+                "as": "c",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "values.state != 'draft'",
+                      "message": {
+                        "en": "Lines can be changed only while the PO is a draft.",
+                        "fa": "ردیف‌ها فقط وقتی سفارش پیش‌نویس است تغییر می‌کنند."
+                      }
+                    },
+                    {
+                      "when": "values.found != 'true'",
+                      "message": {
+                        "en": "This MR cannot feed a purchase order: it must be issued to procurement (and accepted in the procurement cartable) or raised from the cartable.",
+                        "fa": "از این MR نمی‌توان سفارش خرید ساخت: باید به تدارکات ارسال شده باشد (و در کارتابل تدارکات پذیرفته شده باشد) یا از کارتابل تدارکات ساخته شده باشد."
+                      }
+                    },
+                    {
+                      "when": "text(values.mrProject) != text(values.poProject)",
+                      "message": {
+                        "en": "The MR belongs to another project.",
+                        "fa": "این MR مال پروژه‌ی دیگری است."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "link": "isEmpty(values.linked) ? 'true' : 'false'"
+                  }
+                },
+                "values": {
+                  "state": "step:po.state",
+                  "found": "step:mr.found",
+                  "mrProject": "step:mr.project-id",
+                  "poProject": "step:po.project-id",
+                  "linked": "step:po.requisition-id"
+                }
+              },
+              {
+                "as": "award",
+                "when": "!isEmpty(steps.mr.package)",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "core.tender",
+                  "match": {
+                    "package": "packageId"
+                  },
+                  "where": {
+                    "is-active": true,
+                    "awarded-bid": {
+                      "null": false
+                    }
+                  },
+                  "order": "id",
+                  "desc": true,
+                  "optional": true,
+                  "permission": "PurchaseOrder.Edit"
+                },
+                "values": {
+                  "packageId": "step:mr.package"
+                }
+              },
+              {
+                "as": "lines",
+                "handler": "record.createFrom",
+                "parameters": {
+                  "recordType": "core.po-line",
+                  "parent": "order",
+                  "limit": 500,
+                  "source": {
+                    "recordType": "supply.mr-item",
+                    "match": {
+                      "requisition": "mrId"
+                    },
+                    "order": "id",
+                    "where": {
+                      "notExists": {
+                        "model": "core.po-line",
+                        "match": {
+                          "requisition-item": "id"
+                        }
+                      }
+                    },
+                    "lookups": [
+                      {
+                        "name": "demandWarehouse",
+                        "field": "demand",
+                        "label": "warehouse-id",
+                        "permission": "PurchaseOrder.Edit"
+                      }
+                    ],
+                    "permission": "PurchaseOrder.Edit"
+                  },
+                  "map": {
+                    "unit": "unit",
+                    "part-number": "part-number",
+                    "material-item": "material-item",
+                    "catalogue-request": "catalogue-request"
+                  },
+                  "values": {
+                    "requisition-item": "source.id",
+                    "description": "left(source.description, 500)",
+                    "quantity": "coalesce(source.quantity, 0)",
+                    "unit-price": "0",
+                    "required-date": "values.requiredDate",
+                    "is-stock-line": "source['material-item'] != null || source['catalogue-request'] != null",
+                    "tender": "values.tenderId",
+                    "bid": "values.bidId",
+                    "warehouse-id": "source.demandWarehouse"
+                  },
+                  "empty": {
+                    "en": "Every item of this MR is already on a purchase order.",
+                    "fa": "همه‌ی اقلام این MR از قبل روی سفارش خرید هستند."
+                  }
+                },
+                "values": {
+                  "parentId": "field:id",
+                  "requiredDate": "step:mr.required-date",
+                  "tenderId": "step:award.id",
+                  "bidId": "step:award.awarded-bid"
+                }
+              },
+              {
+                "as": "link",
+                "when": "steps.c.link == 'true'",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "core.purchase-order",
+                  "gate": "edit",
+                  "map": {
+                    "mrId": "requisition-id"
+                  }
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The lines were added.",
+            "fa": "اقلام افزوده شد."
+          },
+          "redirect": "/p/purchase-order-details?id={id}"
+        }
+      },
+      "po-update-line": {
+        "version": 1,
+        "title": {
+          "en": "Edit a line",
+          "fa": "ویرایش ردیف"
+        },
+        "description": {
+          "en": "Edit a line",
+          "fa": "ویرایش ردیف"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "PurchaseOrder.Edit",
+          "parameters": {
+            "steps": [
+              {
+                "as": "line",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "core.po-line",
+                  "match": {
+                    "id": "lineKey"
+                  },
+                  "missing": {
+                    "en": "Purchase order or line not found.",
+                    "fa": "سفارش خرید یا ردیف پیدا نشد."
+                  }
+                },
+                "values": {
+                  "lineKey": "field:lineId"
+                }
+              },
+              {
+                "as": "po",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "core.purchase-order",
+                  "match": {
+                    "id": "poKey"
+                  },
+                  "missing": {
+                    "en": "Purchase order or line not found.",
+                    "fa": "سفارش خرید یا ردیف پیدا نشد."
+                  }
+                },
+                "values": {
+                  "poKey": "step:line.order"
+                }
+              },
+              {
+                "as": "c",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "values.state != 'draft'",
+                      "message": {
+                        "en": "Lines can be changed only while the PO is a draft.",
+                        "fa": "ردیف‌ها فقط وقتی سفارش پیش‌نویس است تغییر می‌کنند."
+                      }
+                    },
+                    {
+                      "when": "isEmpty(values.quantity) || number(values.quantity) <= 0",
+                      "message": {
+                        "en": "The quantity must be greater than zero.",
+                        "fa": "مقدار باید بیشتر از صفر باشد."
+                      }
+                    },
+                    {
+                      "when": "isEmpty(values.unitPrice) || number(values.unitPrice) < 0",
+                      "message": {
+                        "en": "The unit price cannot be negative.",
+                        "fa": "قیمت واحد نمی‌تواند منفی باشد."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "reason": "left(trim(coalesce(values.freeTextReason, '')), 500)"
+                  }
+                },
+                "values": {
+                  "state": "step:po.state"
+                }
+              },
+              {
+                "as": "store",
+                "when": "!isEmpty(values.warehouseId)",
+                "handler": "entity.read",
+                "parameters": {
+                  "entity": "Warehouse",
+                  "match": {
+                    "WarehouseId": "warehouseId"
+                  },
+                  "where": {
+                    "IsActive": true
+                  },
+                  "missing": {
+                    "en": "The selected warehouse was not found or is inactive.",
+                    "fa": "انبار انتخاب‌شده پیدا نشد یا غیرفعال است."
+                  },
+                  "permission": "PurchaseOrder.Edit"
+                }
+              },
+              {
+                "as": "save",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "core.po-line",
+                  "map": {
+                    "quantity": "quantity",
+                    "unitPrice": "unit-price",
+                    "requiredDate": "required-date",
+                    "isStockLine": "is-stock-line",
+                    "commodityGroupId": "commodity-group-id",
+                    "reason": "free-text-reason"
+                  }
+                },
+                "values": {
+                  "id": "field:lineId",
+                  "reason": "step:c.reason"
+                }
+              },
+              {
+                "as": "place",
+                "when": "!isEmpty(values.warehouseId)",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "core.po-line",
+                  "map": {
+                    "warehouseId": "warehouse-id"
+                  }
+                },
+                "values": {
+                  "id": "field:lineId"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The line was saved.",
+            "fa": "قلم ذخیره شد."
+          },
+          "redirect": "/p/purchase-order-details?id={id}"
+        }
+      },
+      "po-remove-line": {
+        "version": 1,
+        "title": {
+          "en": "Remove a line",
+          "fa": "حذف ردیف"
+        },
+        "description": {
+          "en": "Remove a line",
+          "fa": "حذف ردیف"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "PurchaseOrder.Edit",
+          "parameters": {
+            "steps": [
+              {
+                "as": "line",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "core.po-line",
+                  "match": {
+                    "id": "lineKey"
+                  },
+                  "missing": {
+                    "en": "Purchase order or line not found.",
+                    "fa": "سفارش خرید یا ردیف پیدا نشد."
+                  }
+                },
+                "values": {
+                  "lineKey": "field:lineId"
+                }
+              },
+              {
+                "as": "po",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "core.purchase-order",
+                  "match": {
+                    "id": "poKey"
+                  },
+                  "missing": {
+                    "en": "Purchase order or line not found.",
+                    "fa": "سفارش خرید یا ردیف پیدا نشد."
+                  }
+                },
+                "values": {
+                  "poKey": "step:line.order"
+                }
+              },
+              {
+                "as": "c",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "values.state != 'draft'",
+                      "message": {
+                        "en": "Lines can be changed only while the PO is a draft.",
+                        "fa": "ردیف‌ها فقط وقتی سفارش پیش‌نویس است تغییر می‌کنند."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "ok": "'true'"
+                  }
+                },
+                "values": {
+                  "state": "step:po.state"
+                }
+              },
+              {
+                "as": "gone",
+                "handler": "record.delete",
+                "parameters": {
+                  "recordType": "core.po-line"
+                },
+                "values": {
+                  "id": "field:lineId"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The line was removed.",
+            "fa": "قلم حذف شد."
+          },
+          "redirect": "/p/purchase-order-details?id={id}"
+        }
+      },
+      "po-submit": {
+        "version": 1,
+        "title": {
+          "en": "Submit for approval",
+          "fa": "ارسال برای تأیید"
+        },
+        "description": {
+          "en": "Submit for approval",
+          "fa": "ارسال برای تأیید"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "PurchaseOrder.Edit",
+          "parameters": {
+            "steps": [
+              {
+                "as": "po",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "core.purchase-order",
+                  "match": {
+                    "id": "poKey"
+                  },
+                  "missing": {
+                    "en": "Purchase order or line not found.",
+                    "fa": "سفارش خرید یا ردیف پیدا نشد."
+                  }
+                },
+                "values": {
+                  "poKey": "field:id"
+                }
+              },
+              {
+                "as": "n",
+                "handler": "record.measure",
+                "parameters": {
+                  "measures": [
+                    {
+                      "name": "lines",
+                      "recordType": "core.po-line",
+                      "where": {
+                        "order": "param:id"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "as": "c",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "values.state != 'draft'",
+                      "message": {
+                        "en": "Lines can be changed only while the PO is a draft.",
+                        "fa": "ردیف‌ها فقط وقتی سفارش پیش‌نویس است تغییر می‌کنند."
+                      }
+                    },
+                    {
+                      "when": "number(values.lines) == 0",
+                      "message": {
+                        "en": "A purchase order needs at least one line.",
+                        "fa": "سفارش خرید دست‌کم یک ردیف لازم دارد."
+                      }
+                    },
+                    {
+                      "when": "isEmpty(trim(coalesce(values.currency, '')))",
+                      "message": {
+                        "en": "Enter the currency.",
+                        "fa": "ارز را وارد کنید."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "currency": "upper(trim(values.currency))"
+                  }
+                },
+                "values": {
+                  "state": "step:po.state",
+                  "lines": "step:n.lines",
+                  "currency": "step:po.currency"
+                }
+              },
+              {
+                "as": "link",
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "core.po-line",
+                  "where": {
+                    "order": "param:id",
+                    "is-stock-line": true,
+                    "material-item": {
+                      "null": true
+                    },
+                    "catalogue-request": {
+                      "null": false
+                    }
+                  },
+                  "find": {
+                    "source": "po-stock-material",
+                    "params": {
+                      "request": "row['catalogue-request']",
+                      "code": "isEmpty(trim(coalesce(row['part-number'], ''))) ? '(none)' : trim(row['part-number'])"
+                    }
+                  },
+                  "refuse": [
+                    {
+                      "when": "isEmpty(found.id)",
+                      "message": {
+                        "en": "Line {= row['line-no']}: the part {= coalesce(row['part-number'], row.description)} has no material record, so it cannot be received into stock. Create the material record with this code, or mark the line as direct use / service.",
+                        "fa": "ردیف {= row['line-no']}: قطعه‌ی {= coalesce(row['part-number'], row.description)} رکورد کالا ندارد و نمی‌تواند وارد انبار شود. رکورد کالا را با همین کد بسازید یا ردیف را «مصرف مستقیم / خدمات» کنید."
+                      }
+                    }
+                  ],
+                  "set": {
+                    "material-item": "found.id"
+                  }
+                }
+              },
+              {
+                "as": "sum",
+                "handler": "record.measure",
+                "parameters": {
+                  "measures": [
+                    {
+                      "name": "total",
+                      "recordType": "core.po-line",
+                      "where": {
+                        "order": "param:id"
+                      },
+                      "measure": "sum",
+                      "expr": "row.quantity * row['unit-price']"
+                    }
+                  ]
+                }
+              },
+              {
+                "as": "rule",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "core.po-authority-rule",
+                  "match": {
+                    "currency": "currency"
+                  },
+                  "optional": true,
+                  "order": "level",
+                  "where": {
+                    "is-active": true,
+                    "min-amount": {
+                      "lte": "param:total"
+                    },
+                    "$or": [
+                      {
+                        "max-amount": {
+                          "null": true
+                        }
+                      },
+                      {
+                        "max-amount": {
+                          "gte": "param:total"
+                        }
+                      }
+                    ]
+                  },
+                  "permission": "PurchaseOrder.Edit"
+                },
+                "values": {
+                  "currency": "step:c.currency",
+                  "total": "step:sum.total"
+                }
+              },
+              {
+                "as": "move",
+                "handler": "workflow.transition",
+                "parameters": {
+                  "recordType": "core.purchase-order"
+                },
+                "values": {
+                  "id": "field:id",
+                  "transition": "literal:submit",
+                  "total": "step:sum.total",
+                  "rule": "step:rule.id",
+                  "role": "step:rule.approver-role"
+                }
+              },
+              {
+                "as": "task",
+                "when": "steps.rule.found == 'true'",
+                "handler": "workflow.start",
+                "parameters": {
+                  "workflow": "supply-purchase-order-approval",
+                  "recordType": "core.purchase-order",
+                  "objectType": "PurchaseOrder",
+                  "project": "project-id"
+                },
+                "values": {
+                  "recordId": "field:id",
+                  "participants": "step:rule.approver-role"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The order was submitted.",
+            "fa": "سفارش ارسال شد."
+          },
+          "redirect": "/p/purchase-order-details?id={id}"
+        }
+      },
+      "po-route": {
+        "version": 1,
+        "title": {
+          "en": "Route again",
+          "fa": "مسیردهی دوباره"
+        },
+        "description": {
+          "en": "Route again",
+          "fa": "مسیردهی دوباره"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "PurchaseOrder.Edit",
+          "parameters": {
+            "steps": [
+              {
+                "as": "po",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "core.purchase-order",
+                  "match": {
+                    "id": "poKey"
+                  },
+                  "missing": {
+                    "en": "Purchase order or line not found.",
+                    "fa": "سفارش خرید یا ردیف پیدا نشد."
+                  }
+                },
+                "values": {
+                  "poKey": "field:id"
+                }
+              },
+              {
+                "as": "cur",
+                "when": "!isEmpty(steps.po['authority-rule'])",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "core.po-authority-rule",
+                  "match": {
+                    "id": "ruleId"
+                  },
+                  "optional": true,
+                  "permission": "PurchaseOrder.Edit"
+                },
+                "values": {
+                  "ruleId": "step:po.authority-rule"
+                }
+              },
+              {
+                "as": "c",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "values.state != 'submitted'",
+                      "message": {
+                        "en": "The PO already has an approver.",
+                        "fa": "این سفارش تأییدکننده دارد."
+                      }
+                    },
+                    {
+                      "when": "!isEmpty(values.role) && !(!isEmpty(values.role) && !(values.curFound == 'true' && lower(text(values.curActive)) == 'true' && lower(coalesce(values.curRole, '')) == lower(values.role)))",
+                      "message": {
+                        "en": "The PO already has an approver.",
+                        "fa": "این سفارش تأییدکننده دارد."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "currency": "upper(trim(coalesce(values.currency, '')))",
+                    "total": "text(coalesce(number(values.value), 0))",
+                    "routed": "isEmpty(values.role) ? 'false' : 'true'"
+                  }
+                },
+                "values": {
+                  "state": "step:po.state",
+                  "role": "step:po.approver-role",
+                  "curFound": "step:cur.found",
+                  "curActive": "step:cur.is-active",
+                  "curRole": "step:cur.approver-role",
+                  "currency": "step:po.currency",
+                  "value": "step:po.value"
+                }
+              },
+              {
+                "as": "stop",
+                "when": "steps.c.routed == 'true'",
+                "handler": "workflow.cancel",
+                "parameters": {
+                  "recordType": "core.purchase-order",
+                  "objectType": "PurchaseOrder"
+                },
+                "values": {
+                  "recordId": "field:id",
+                  "reason": "literal:Re-routed: the routed role is no longer a valid approver"
+                }
+              },
+              {
+                "as": "rule",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "core.po-authority-rule",
+                  "match": {
+                    "currency": "currency"
+                  },
+                  "optional": true,
+                  "order": "level",
+                  "where": {
+                    "is-active": true,
+                    "min-amount": {
+                      "lte": "param:total"
+                    },
+                    "$or": [
+                      {
+                        "max-amount": {
+                          "null": true
+                        }
+                      },
+                      {
+                        "max-amount": {
+                          "gte": "param:total"
+                        }
+                      }
+                    ]
+                  },
+                  "permission": "PurchaseOrder.Edit"
+                },
+                "values": {
+                  "currency": "step:c.currency",
+                  "total": "step:c.total"
+                }
+              },
+              {
+                "as": "route",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "core.purchase-order",
+                  "gate": "edit",
+                  "map": {
+                    "ruleId": "authority-rule",
+                    "role": "approver-role"
+                  }
+                },
+                "values": {
+                  "id": "field:id",
+                  "ruleId": "step:rule.id",
+                  "role": "step:rule.approver-role"
+                }
+              },
+              {
+                "as": "task",
+                "when": "steps.rule.found == 'true'",
+                "handler": "workflow.start",
+                "parameters": {
+                  "workflow": "supply-purchase-order-approval",
+                  "recordType": "core.purchase-order",
+                  "objectType": "PurchaseOrder",
+                  "project": "project-id"
+                },
+                "values": {
+                  "recordId": "field:id",
+                  "participants": "step:rule.approver-role"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The order was routed again.",
+            "fa": "سفارش دوباره مسیریابی شد."
+          },
+          "redirect": "/p/purchase-order-details?id={id}"
+        }
+      },
+      "po-approve": {
+        "version": 1,
+        "title": {
+          "en": "Approve the order",
+          "fa": "تأیید سفارش"
+        },
+        "description": {
+          "en": "Approve the order",
+          "fa": "تأیید سفارش"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "PurchaseOrder.View",
+          "parameters": {
+            "steps": [
+              {
+                "as": "po",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "core.purchase-order",
+                  "match": {
+                    "id": "poKey"
+                  },
+                  "missing": {
+                    "en": "Purchase order or line not found.",
+                    "fa": "سفارش خرید یا ردیف پیدا نشد."
+                  }
+                },
+                "values": {
+                  "poKey": "field:id"
+                }
+              },
+              {
+                "as": "c",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "values.state != 'submitted'",
+                      "message": {
+                        "en": "The PO is not waiting for approval.",
+                        "fa": "این سفارش در انتظار تأیید نیست."
+                      }
+                    },
+                    {
+                      "when": "isEmpty(values.role)",
+                      "message": {
+                        "en": "Responsible not set: no active PO authority rule matches this currency and amount. Ask the administrator to add one (Administration > PO authority), then route again.",
+                        "fa": "مسئول تعیین نشده: هیچ سطح فعالِ جدول حد اختیار PO با این ارز و مبلغ جور نیست. از مدیر سیستم بخواهید یک سطح اضافه کند (مدیریت > حد اختیار PO) و بعد دوباره ارجاع دهید."
+                      }
+                    },
+                    {
+                      "when": "!hasRole(values.role)",
+                      "message": {
+                        "en": "Only the approver role of this PO's authority level can decide it.",
+                        "fa": "فقط نقش تأییدکننده‌ی سطح حد اختیار این سفارش می‌تواند درباره‌ی آن تصمیم بگیرد."
+                      }
+                    },
+                    {
+                      "when": "(!isEmpty(trim(coalesce(values.createdBy, ''))) && !isEmpty(user.name) && lower(trim(values.createdBy)) == lower(trim(user.name))) || (!isEmpty(trim(coalesce(values.submittedBy, ''))) && !isEmpty(user.name) && lower(trim(values.submittedBy)) == lower(trim(user.name)))",
+                      "message": {
+                        "en": "The person who created or submitted the PO cannot approve it (segregation of duties).",
+                        "fa": "کسی که سفارش را ساخته یا ارسال کرده نمی‌تواند آن را تأیید کند (تفکیک وظایف)."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "ok": "'true'"
+                  }
+                },
+                "values": {
+                  "state": "step:po.state",
+                  "role": "step:po.approver-role",
+                  "createdBy": "step:po.created-by",
+                  "submittedBy": "step:po.submitted-by"
+                }
+              },
+              {
+                "as": "move",
+                "handler": "workflow.transition",
+                "parameters": {
+                  "recordType": "core.purchase-order"
+                },
+                "values": {
+                  "id": "field:id",
+                  "transition": "literal:approve"
+                }
+              },
+              {
+                "as": "task",
+                "handler": "workflow.execute",
+                "parameters": {
+                  "objectTypes": [
+                    "PurchaseOrder"
+                  ],
+                  "objectType": "PurchaseOrder",
+                  "idle": "skip"
+                },
+                "values": {
+                  "recordId": "field:id",
+                  "actionType": "literal:Approve"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The order was approved.",
+            "fa": "سفارش تأیید شد."
+          },
+          "redirect": "/p/purchase-order-details?id={id}"
+        }
+      },
+      "po-reject": {
+        "version": 1,
+        "title": {
+          "en": "Return the order to draft",
+          "fa": "برگرداندن سفارش به پیش‌نویس"
+        },
+        "description": {
+          "en": "Return the order to draft",
+          "fa": "برگرداندن سفارش به پیش‌نویس"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "PurchaseOrder.View",
+          "parameters": {
+            "steps": [
+              {
+                "as": "ask",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "isEmpty(trim(coalesce(values.reason, '')))",
+                      "message": {
+                        "en": "A reason is required.",
+                        "fa": "ذکر دلیل الزامی است."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "reason": "left(trim(values.reason), 1000)"
+                  }
+                }
+              },
+              {
+                "as": "po",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "core.purchase-order",
+                  "match": {
+                    "id": "poKey"
+                  },
+                  "missing": {
+                    "en": "Purchase order or line not found.",
+                    "fa": "سفارش خرید یا ردیف پیدا نشد."
+                  }
+                },
+                "values": {
+                  "poKey": "field:id"
+                }
+              },
+              {
+                "as": "cur",
+                "when": "!isEmpty(steps.po['authority-rule'])",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "core.po-authority-rule",
+                  "match": {
+                    "id": "ruleId"
+                  },
+                  "optional": true,
+                  "permission": "PurchaseOrder.View"
+                },
+                "values": {
+                  "ruleId": "step:po.authority-rule"
+                }
+              },
+              {
+                "as": "c",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "values.state != 'submitted'",
+                      "message": {
+                        "en": "The PO is not waiting for approval.",
+                        "fa": "این سفارش در انتظار تأیید نیست."
+                      }
+                    },
+                    {
+                      "when": "!isEmpty(values.role) && !(!isEmpty(values.role) && !(values.curFound == 'true' && lower(text(values.curActive)) == 'true' && lower(coalesce(values.curRole, '')) == lower(values.role))) && !hasRole(values.role)",
+                      "message": {
+                        "en": "Only the approver role of this PO's authority level can decide it.",
+                        "fa": "فقط نقش تأییدکننده‌ی سطح حد اختیار این سفارش می‌تواند درباره‌ی آن تصمیم بگیرد."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "transition": "!isEmpty(values.role) && hasRole(values.role) ? 'reject' : 'take-back'"
+                  }
+                },
+                "values": {
+                  "state": "step:po.state",
+                  "role": "step:po.approver-role",
+                  "curFound": "step:cur.found",
+                  "curActive": "step:cur.is-active",
+                  "curRole": "step:cur.approver-role"
+                }
+              },
+              {
+                "as": "move",
+                "handler": "workflow.transition",
+                "parameters": {
+                  "recordType": "core.purchase-order"
+                },
+                "values": {
+                  "id": "field:id",
+                  "transition": "step:c.transition",
+                  "reason": "step:ask.reason"
+                }
+              },
+              {
+                "as": "task",
+                "when": "steps.c.transition == 'reject'",
+                "handler": "workflow.execute",
+                "parameters": {
+                  "objectTypes": [
+                    "PurchaseOrder"
+                  ],
+                  "objectType": "PurchaseOrder",
+                  "idle": "skip"
+                },
+                "values": {
+                  "recordId": "field:id",
+                  "actionType": "literal:Reject",
+                  "comment": "step:ask.reason"
+                }
+              },
+              {
+                "as": "stop",
+                "when": "steps.c.transition == 'take-back'",
+                "handler": "workflow.cancel",
+                "parameters": {
+                  "recordType": "core.purchase-order",
+                  "objectType": "PurchaseOrder"
+                },
+                "values": {
+                  "recordId": "field:id",
+                  "reason": "step:ask.reason"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The order was rejected.",
+            "fa": "سفارش رد شد."
+          },
+          "redirect": "/p/purchase-order-details?id={id}"
+        }
+      },
+      "po-issue": {
+        "version": 1,
+        "title": {
+          "en": "Issue the order",
+          "fa": "صدور سفارش"
+        },
+        "description": {
+          "en": "Issue the order",
+          "fa": "صدور سفارش"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "PurchaseOrder.Approve",
+          "parameters": {
+            "steps": [
+              {
+                "as": "may",
+                "handler": "access.check",
+                "parameters": {
+                  "resource": "PurchaseOrder",
+                  "action": "Approve",
+                  "mode": "strict"
+                },
+                "values": {
+                  "resourceId": "field:id"
+                }
+              },
+              {
+                "as": "po",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "core.purchase-order",
+                  "match": {
+                    "id": "poKey"
+                  },
+                  "missing": {
+                    "en": "The purchase order was not found.",
+                    "fa": "Purchase Order یافت نشد."
+                  }
+                },
+                "values": {
+                  "poKey": "field:id"
+                }
+              },
+              {
+                "as": "c",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "values.state != 'approved'",
+                      "message": {
+                        "en": "Only an approved purchase order can be issued.",
+                        "fa": "فقط Purchase Order تأییدشده (Approved) قابل صدور است."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "ok": "'true'"
+                  }
+                },
+                "values": {
+                  "state": "step:po.state"
+                }
+              },
+              {
+                "as": "move",
+                "handler": "workflow.transition",
+                "parameters": {
+                  "recordType": "core.purchase-order"
+                },
+                "values": {
+                  "id": "field:id",
+                  "transition": "literal:issue"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The purchase order was issued.",
+            "fa": "سفارش خرید صادر شد."
+          },
+          "redirect": "/p/purchase-order-details?id={id}"
+        }
+      }
+    }
+  }
+}

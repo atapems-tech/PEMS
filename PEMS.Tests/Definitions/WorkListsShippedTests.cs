@@ -92,13 +92,13 @@ public sealed class WorkListsShippedTests
         var asked = new Dictionary<string, string?> { ["recordType"] = "maintenance.failure-mode", ["permission"] = (string?)Parameters("work-request-failure-modes")["permission"] };
         static string? Condition(RecordType type) => RecordRowAccess.Condition(type, ["Requester"], "ali", _ => "@p0");
 
-        var (type, open) = await RecordOptionsProvider.GateAsync(services, asked, ["Requester"], default);
+        var (type, open) = await RecordAccess.ReadGateAsync(services, asked, ["Requester"], default);
         Assert.Equal(may, open);
         if (may) Assert.Null(Condition(type!));   // every row the where keeps
 
         // the same user through the model's own read: the row access keeps every row back
         asked.Remove("permission");
-        var (own, _) = await RecordOptionsProvider.GateAsync(services, asked, ["Requester"], default);
+        var (own, _) = await RecordAccess.ReadGateAsync(services, asked, ["Requester"], default);
         Assert.Contains("1 = 0", Condition(own!), StringComparison.Ordinal);
     }
 

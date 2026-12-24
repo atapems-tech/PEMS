@@ -56,7 +56,6 @@ public class PemsWorkflowContractTests : IDisposable
         await WorkOrderLifecycleWorkflowSeeder.SeedAsync(sp);
         await WorkOrderLifecycleWorkflowV2Seeder.SeedAsync(sp);
         await ShippedPermissionSets.ApplyAsync(sp.GetRequiredService<PEMSDbContext>());
-        await ShippedFlows.ShipAsync(sp, ShippedFlows.NcrApproval);
         await ShippedFlows.ShipAsync(sp, ShippedFlows.IrnDisposition);
         await ShippedFlows.ShipAsync(sp, ShippedFlows.MaintenanceStrategy);
         await ShippedFlows.ShipAsync(sp, ShippedFlows.Contract);
@@ -86,11 +85,11 @@ public class PemsWorkflowContractTests : IDisposable
     }
 
     [Fact]
-    public void There_is_one_contract_per_module_workflow_and_fifteen_in_all()
+    public void There_is_one_contract_per_module_workflow_and_thirteen_in_all()
     {
-        Assert.Equal(14, PemsWorkflowContracts.All.Count);   // SCRUM-472 warehouse intake, SCRUM-471 pre-procurement, SCRUM-470 PO approval, SCRUM-473 IRN hold   // SCRUM-1250: MOC left for its model flow
-        Assert.Equal(14, PemsWorkflowContracts.All.Select(c => (c.Module, c.Category)).Distinct().Count());
-        Assert.Equal(14, PemsWorkflowContracts.CreateRegistry().All().Count);
+        Assert.Equal(13, PemsWorkflowContracts.All.Count);   // SCRUM-472 warehouse intake, SCRUM-471 pre-procurement, SCRUM-470 PO approval, SCRUM-473 IRN hold   // SCRUM-1250: MOC left for its model flow
+        Assert.Equal(13, PemsWorkflowContracts.All.Select(c => (c.Module, c.Category)).Distinct().Count());
+        Assert.Equal(13, PemsWorkflowContracts.CreateRegistry().All().Count);
     }
 
     [Theory]
@@ -140,7 +139,7 @@ public class PemsWorkflowContractTests : IDisposable
         var rows = await _admin.ListAsync(_actor);
         var moduleRows = rows.Where(r => PemsWorkflowContracts.All.Any(c => c.Module == r.Module && c.Category == r.Category) && r.IsActive).ToList();
 
-        Assert.Equal(14, moduleRows.Count);   // SCRUM-1250: MOC's and VDR's workflows are the model flows moc.change and vdr.item
+        Assert.Equal(13, moduleRows.Count);   // SCRUM-1250: the workflows of MOC, VDR and the critical NCR are the model flows moc.change, vdr.item and quality.ncr
         Assert.All(moduleRows, r => Assert.True(r.Editable, $"{r.Module}/{r.Category}: {r.EditableReason}"));
         var doc = moduleRows.Single(r => r.Module == EngineeringDocumentFlow.Module);
         Assert.Contains("IDC (Parallel)", doc.EditableReason);
@@ -154,7 +153,6 @@ public class PemsWorkflowContractTests : IDisposable
         Assert.Equal(Const(typeof(DocumentWorkflowService), "BusinessObjectType"), Contract("EngineeringDocument", "Approval").EntityType);
         Assert.Equal(Const(typeof(TechnicalQueryService), "BusinessObjectType"), Contract("TechnicalQuery", "Response").EntityType);
         Assert.Equal(Const(typeof(WorkOrderReviewService), "BusinessObjectType"), Contract("WorkOrder", "MultiDisciplineReview").EntityType);
-        Assert.Equal(Const(typeof(PEMS.Web.Functions.Quality.QualityControl), "NcrBusinessObjectType"), Contract("NCR", "CriticalApproval").EntityType);
         await Task.CompletedTask;
     }
 
@@ -241,14 +239,14 @@ public class PemsWorkflowContractTests : IDisposable
     [Fact]
     public async Task Edits_outside_the_contract_validate_publish_and_leave_running_instances_on_their_version()
     {
-        var c = Contract("NCR", "CriticalApproval");
+        var c = Contract("Permit", "PermitApproval");
         var v1 = await LegacyChoiceAsync(c);
         var runtime = new WorkflowRuntimeService(_ctx, new WorkflowBindingService(_ctx));
         var running = await runtime.StartInstanceAsync(c.Module, c.EntityType, 501, c.Category, null, null);
 
-        // a typical BPMS edit: labels, SLA, participants and an extra review stage before the QA approval
-        var v2 = await CloneAsync("NCR", "CriticalApproval");
-        var qa = Edit(await StageAsync(v2, "QAApproval"));
+        // a typical BPMS edit: labels, SLA, participants and an extra review stage before the HSE review
+        var v2 = await CloneAsync("Permit", "PermitApproval");
+        var qa = Edit(await StageAsync(v2, "HSEReview"));
         qa.NameFa = "تأیید تضمین کیفیت";
         qa.TimeoutHours = 48;
         Assert.True((await _admin.UpdateStageAsync(_actor, v2, null, qa)).Success);

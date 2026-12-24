@@ -12,13 +12,6 @@ namespace PEMS.Tests.Cmms;
 /// </summary>
 public class ProductionDowntimeServiceTests
 {
-    private class FakeNumberingService : PEMS.Application.Interfaces.INumberingService
-    {
-        private int _counter;
-        public Task<string> GetNextNumberAsync(string documentType, string? scopeKey = null) =>
-            Task.FromResult($"{documentType}-{++_counter:0000}");
-    }
-
     private static PEMS.Persistence.Context.PEMSDbContext CreateContext(string dbName) =>
         PemsDbContextFactory.CreateInMemory($"ProductionDowntime_{dbName}");
 
@@ -38,16 +31,15 @@ public class ProductionDowntimeServiceTests
         ctx.ProductionWorkCenters.Add(workCenter);
         await ctx.SaveChangesAsync();
 
-        var numbering = new FakeNumberingService();
-        var orderService = new ProductionOrderService(ctx, numbering);
-        var (_, _, orderId) = await orderService.CreateAsync(material.MaterialItemId, 100m, null, workCenter.ProductionWorkCenterId, null, null, null, null, null, null);
-        await orderService.PlanAsync(orderId!.Value, null);
-        await orderService.ReleaseAsync(orderId.Value, null);
+        // SCRUM-1250: the order and run services are gone; a released order and its planned run as rows
+        var order = new ProductionOrder { OrderNumber = "PRO-0001", MaterialItemId = material.MaterialItemId, PlannedQuantity = 100m, ProductionWorkCenterId = workCenter.ProductionWorkCenterId, Status = "Released", IsActive = true, CreatedDate = DateTime.Now };
+        ctx.ProductionOrders.Add(order);
+        await ctx.SaveChangesAsync();
+        var run = new ProductionRun { ProductionOrderId = order.ProductionOrderId, RunNumber = "PRN-0001", Status = "Planned", ProductionWorkCenterId = workCenter.ProductionWorkCenterId, CreatedDate = DateTime.Now };
+        ctx.ProductionRuns.Add(run);
+        await ctx.SaveChangesAsync();
 
-        var runService = new ProductionRunService(ctx, numbering, new MaterialStockService(ctx), orderService);
-        var (_, _, runId) = await runService.CreateAsync(orderId.Value, workCenter.ProductionWorkCenterId, null, null, null, null, null);
-
-        return (workCenter, runId!.Value, equipment);
+        return (workCenter, run.ProductionRunId, equipment);
     }
 
     [Fact]

@@ -82,7 +82,6 @@ public class WorkMaintenanceOrganizationHomeTests
         { typeof(PEMS.Web.Functions.Organization.CrewService), typeof(ICrewService) },
         { typeof(PEMS.Web.Functions.Organization.EmployeeLaborRateService), typeof(IEmployeeLaborRateService) },
         { typeof(PEMS.Web.Functions.Organization.EmployeeSkillService), typeof(IEmployeeSkillService) },
-        { typeof(PEMS.Web.Functions.Supply.MaterialRequisitionService), typeof(IMaterialRequisitionService) },
         { typeof(PEMS.Web.Functions.Supply.PreProcurementService), typeof(IPreProcurementService) },
         { typeof(PEMS.Web.Functions.Supply.PreProcurementService), typeof(IProcurementPipeline) },
     };

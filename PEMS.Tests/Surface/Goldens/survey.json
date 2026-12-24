@@ -10478,6 +10478,7 @@
           {
             "counts": [],
             "field": "rating",
+            "holds": [],
             "lookups": {},
             "message": {
               "en": "The score is higher than the scale of the question.",
@@ -10489,6 +10490,7 @@
           {
             "counts": [],
             "field": "rating",
+            "holds": [],
             "lookups": {},
             "message": {
               "en": "This question is answered in text, without a score.",
@@ -10500,6 +10502,7 @@
           {
             "counts": [],
             "field": "rating",
+            "holds": [],
             "lookups": {
               "campaign": "campaign"
             },
@@ -10536,6 +10539,7 @@
           {
             "counts": [],
             "field": "close-date",
+            "holds": [],
             "lookups": {},
             "message": {
               "en": "The campaign closes before it opens.",
@@ -10665,6 +10669,7 @@
           {
             "counts": [],
             "field": "campaign",
+            "holds": [],
             "lookups": {
               "campaign": "campaign"
             },
@@ -10687,6 +10692,7 @@
               }
             ],
             "field": "campaign",
+            "holds": [],
             "lookups": {},
             "message": {
               "en": "You have already answered this campaign; open your response from the list.",

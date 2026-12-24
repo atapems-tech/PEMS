@@ -68,9 +68,11 @@ public class NumberingSchemeSqlTests
         async Task<string> CreateAsync(string? typed, int projectId)
         {
             await using var ctx = PemsDbContextFactory.CreateIsolatedSqlServerOrThrow(Db);
-            var svc = new PurchaseOrderService(ctx, new NumberingService(ctx));
-            var id = await svc.CreateAsync(typed!, projectId, vendorId, null, "numbering test", 1m);
-            return (await ctx.PurchaseOrders.AsNoTracking().FirstAsync(x => x.PoId == id)).PoNumber;
+            // the number as the model field's numbering scheme resolves it (the purchase order service is gone: model core.purchase-order)
+            var number = await new NumberingService(ctx).ResolveNumberAsync("PurchaseOrder", typed!, projectId);
+            ctx.PurchaseOrders.Add(new PurchaseOrder { PoNumber = number, ProjectId = projectId, VendorId = vendorId, Description = "numbering test", Value = 1m, Status = PurchaseOrderStatuses.Draft });
+            await ctx.SaveChangesAsync();
+            return number;
         }
 
         Assert.Equal($"{lit}-{code1}-0002", await CreateAsync(null, p1));                    // 0001 exists: skipped

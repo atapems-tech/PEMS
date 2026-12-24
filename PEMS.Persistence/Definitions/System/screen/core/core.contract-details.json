@@ -22,7 +22,7 @@
     },
     "pages": {
       "contract-details": {
-        "version": 2,
+        "version": 3,
         "title": {
           "en": "Contract",
           "fa": "قرارداد"
@@ -358,7 +358,7 @@
                       "type": "bool"
                     },
                     {
-                      "key": "reviewer",
+                      "key": "reviewerName",
                       "header": {
                         "en": "Reviewer",
                         "fa": "بررسی‌کننده"
@@ -446,7 +446,7 @@
                       "width": 240
                     },
                     {
-                      "key": "requestedBy",
+                      "key": "requestedByName",
                       "header": {
                         "en": "Requested by",
                         "fa": "درخواست"
@@ -454,7 +454,7 @@
                       "width": 160
                     },
                     {
-                      "key": "approvedBy",
+                      "key": "approvedByName",
                       "header": {
                         "en": "Approved by",
                         "fa": "تأیید"
@@ -741,606 +741,6 @@
             }
           ]
         }
-      },
-      "contract-approve": {
-        "version": 1,
-        "title": {
-          "en": "Approve",
-          "fa": "تأیید"
-        },
-        "description": {
-          "en": "Approve",
-          "fa": "تأیید"
-        },
-        "payload": {
-          "id": "contract-approve",
-          "title": {
-            "en": "Approve",
-            "fa": "تأیید"
-          },
-          "submitLabel": {
-            "en": "Confirm",
-            "fa": "تأیید"
-          },
-          "actionKey": "contract-approve",
-          "columns": 1,
-          "fields": [
-            {
-              "name": "contractId",
-              "label": {
-                "en": "Contract id",
-                "fa": "شناسه‌ی قرارداد"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "comment",
-              "label": {
-                "en": "Comment",
-                "fa": "توضیح"
-              },
-              "kind": "text",
-              "maxLength": 2000
-            }
-          ]
-        }
-      },
-      "contract-approve-revision": {
-        "version": 1,
-        "title": {
-          "en": "Approve the revision",
-          "fa": "تأیید بازنگری"
-        },
-        "description": {
-          "en": "Approve the revision",
-          "fa": "تأیید بازنگری"
-        },
-        "payload": {
-          "id": "contract-approve-revision",
-          "title": {
-            "en": "Approve the revision",
-            "fa": "تأیید بازنگری"
-          },
-          "submitLabel": {
-            "en": "Confirm",
-            "fa": "تأیید"
-          },
-          "actionKey": "contract-approve-revision",
-          "columns": 1,
-          "fields": [
-            {
-              "name": "contractId",
-              "label": {
-                "en": "Contract id",
-                "fa": "شناسه‌ی قرارداد"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "contractRevisionId",
-              "label": {
-                "en": "Revision id",
-                "fa": "شناسه‌ی بازنگری"
-              },
-              "kind": "number",
-              "required": true
-            }
-          ]
-        }
-      },
-      "contract-complete": {
-        "version": 1,
-        "title": {
-          "en": "Complete",
-          "fa": "تکمیل"
-        },
-        "description": {
-          "en": "Complete",
-          "fa": "تکمیل"
-        },
-        "payload": {
-          "id": "contract-complete",
-          "title": {
-            "en": "Complete",
-            "fa": "تکمیل"
-          },
-          "submitLabel": {
-            "en": "Confirm",
-            "fa": "تأیید"
-          },
-          "actionKey": "contract-complete",
-          "columns": 1,
-          "fields": [
-            {
-              "name": "contractId",
-              "label": {
-                "en": "Contract id",
-                "fa": "شناسه‌ی قرارداد"
-              },
-              "kind": "number",
-              "required": true
-            }
-          ]
-        }
-      },
-      "contract-issue-ntp": {
-        "version": 1,
-        "title": {
-          "en": "Issue the notice to proceed",
-          "fa": "صدور ابلاغ شروع کار (NTP)"
-        },
-        "description": {
-          "en": "Issue the notice to proceed",
-          "fa": "صدور ابلاغ شروع کار (NTP)"
-        },
-        "payload": {
-          "id": "contract-issue-ntp",
-          "title": {
-            "en": "Issue the notice to proceed",
-            "fa": "صدور ابلاغ شروع کار (NTP)"
-          },
-          "submitLabel": {
-            "en": "Issue",
-            "fa": "صدور"
-          },
-          "actionKey": "contract-issue-ntp",
-          "columns": 1,
-          "fields": [
-            {
-              "name": "contractId",
-              "label": {
-                "en": "Contract id",
-                "fa": "شناسه‌ی قرارداد"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "reference",
-              "label": {
-                "en": "Reference",
-                "fa": "مرجع"
-              },
-              "kind": "text",
-              "maxLength": 200
-            },
-            {
-              "name": "effectiveStartDate",
-              "label": {
-                "en": "Effective start date",
-                "fa": "تاریخ شروع مؤثر"
-              },
-              "kind": "date"
-            }
-          ]
-        }
-      },
-      "contract-mark-effective": {
-        "version": 1,
-        "title": {
-          "en": "Mark effective",
-          "fa": "اجراپذیر کردن"
-        },
-        "description": {
-          "en": "Mark effective",
-          "fa": "اجراپذیر کردن"
-        },
-        "payload": {
-          "id": "contract-mark-effective",
-          "title": {
-            "en": "Mark effective",
-            "fa": "اجراپذیر کردن"
-          },
-          "submitLabel": {
-            "en": "Confirm",
-            "fa": "تأیید"
-          },
-          "actionKey": "contract-mark-effective",
-          "columns": 1,
-          "fields": [
-            {
-              "name": "contractId",
-              "label": {
-                "en": "Contract id",
-                "fa": "شناسه‌ی قرارداد"
-              },
-              "kind": "number",
-              "required": true
-            }
-          ]
-        }
-      },
-      "contract-record-discipline-review": {
-        "version": 1,
-        "title": {
-          "en": "Record a discipline review",
-          "fa": "ثبت بررسی دیسیپلین"
-        },
-        "description": {
-          "en": "Record a discipline review",
-          "fa": "ثبت بررسی دیسیپلین"
-        },
-        "payload": {
-          "id": "contract-record-discipline-review",
-          "title": {
-            "en": "Record a discipline review",
-            "fa": "ثبت بررسی دیسیپلین"
-          },
-          "submitLabel": {
-            "en": "Record",
-            "fa": "ثبت"
-          },
-          "actionKey": "contract-record-discipline-review",
-          "columns": 1,
-          "fields": [
-            {
-              "name": "contractId",
-              "label": {
-                "en": "Contract id",
-                "fa": "شناسه‌ی قرارداد"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "disciplineRole",
-              "label": {
-                "en": "Discipline",
-                "fa": "دیسیپلین"
-              },
-              "kind": "text",
-              "required": true,
-              "maxLength": 100
-            },
-            {
-              "name": "decision",
-              "label": {
-                "en": "Decision",
-                "fa": "تصمیم"
-              },
-              "kind": "select",
-              "required": true,
-              "options": [
-                {
-                  "value": "Approved",
-                  "label": {
-                    "en": "Approved",
-                    "fa": "تأیید"
-                  }
-                },
-                {
-                  "value": "Rejected",
-                  "label": {
-                    "en": "Rejected",
-                    "fa": "رد"
-                  }
-                },
-                {
-                  "value": "Pending",
-                  "label": {
-                    "en": "Pending",
-                    "fa": "در انتظار"
-                  }
-                }
-              ]
-            },
-            {
-              "name": "comment",
-              "label": {
-                "en": "Comment",
-                "fa": "توضیح"
-              },
-              "kind": "text",
-              "maxLength": 2000
-            }
-          ]
-        }
-      },
-      "contract-reject": {
-        "version": 1,
-        "title": {
-          "en": "Reject",
-          "fa": "رد"
-        },
-        "description": {
-          "en": "Reject",
-          "fa": "رد"
-        },
-        "payload": {
-          "id": "contract-reject",
-          "title": {
-            "en": "Reject",
-            "fa": "رد"
-          },
-          "submitLabel": {
-            "en": "Confirm",
-            "fa": "تأیید"
-          },
-          "actionKey": "contract-reject",
-          "columns": 1,
-          "fields": [
-            {
-              "name": "contractId",
-              "label": {
-                "en": "Contract id",
-                "fa": "شناسه‌ی قرارداد"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "comment",
-              "label": {
-                "en": "Comment",
-                "fa": "توضیح"
-              },
-              "kind": "text",
-              "required": true,
-              "maxLength": 2000
-            }
-          ]
-        }
-      },
-      "contract-request-revision": {
-        "version": 1,
-        "title": {
-          "en": "Request a revision",
-          "fa": "درخواست بازنگری"
-        },
-        "description": {
-          "en": "Request a revision",
-          "fa": "درخواست بازنگری"
-        },
-        "payload": {
-          "id": "contract-request-revision",
-          "title": {
-            "en": "Request a revision",
-            "fa": "درخواست بازنگری"
-          },
-          "submitLabel": {
-            "en": "Request",
-            "fa": "درخواست"
-          },
-          "actionKey": "contract-request-revision",
-          "columns": 1,
-          "fields": [
-            {
-              "name": "contractId",
-              "label": {
-                "en": "Contract id",
-                "fa": "شناسه‌ی قرارداد"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "changeType",
-              "label": {
-                "en": "Change type",
-                "fa": "نوع تغییر"
-              },
-              "kind": "text",
-              "required": true,
-              "maxLength": 50
-            },
-            {
-              "name": "newValue",
-              "label": {
-                "en": "New value",
-                "fa": "مبلغ جدید"
-              },
-              "kind": "number"
-            },
-            {
-              "name": "reason",
-              "label": {
-                "en": "Reason",
-                "fa": "دلیل"
-              },
-              "kind": "text",
-              "required": true,
-              "maxLength": 2000
-            },
-            {
-              "name": "changeDescription",
-              "label": {
-                "en": "Change description",
-                "fa": "شرح تغییر"
-              },
-              "kind": "text",
-              "maxLength": 4000
-            }
-          ]
-        }
-      },
-      "contract-schedule-kickoff": {
-        "version": 1,
-        "title": {
-          "en": "Schedule the kick-off meeting",
-          "fa": "برنامه‌ریزی جلسه Kick-off"
-        },
-        "description": {
-          "en": "Schedule the kick-off meeting",
-          "fa": "برنامه‌ریزی جلسه Kick-off"
-        },
-        "payload": {
-          "id": "contract-schedule-kickoff",
-          "title": {
-            "en": "Schedule the kick-off meeting",
-            "fa": "برنامه‌ریزی جلسه Kick-off"
-          },
-          "submitLabel": {
-            "en": "Schedule",
-            "fa": "برنامه‌ریزی"
-          },
-          "actionKey": "contract-schedule-kickoff",
-          "columns": 1,
-          "fields": [
-            {
-              "name": "contractId",
-              "label": {
-                "en": "Contract id",
-                "fa": "شناسه‌ی قرارداد"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "meetingDate",
-              "label": {
-                "en": "Date and time",
-                "fa": "تاریخ و ساعت"
-              },
-              "kind": "text",
-              "required": true,
-              "messages": {
-                "pattern": {
-                  "en": "Type the date and the time as YYYY-MM-DD HH:mm.",
-                  "fa": "تاریخ و ساعت را به شکل YYYY-MM-DD HH:mm بنویسید."
-                }
-              },
-              "placeholder": {
-                "en": "YYYY-MM-DD HH:mm",
-                "fa": "YYYY-MM-DD HH:mm"
-              },
-              "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?"
-            },
-            {
-              "name": "location",
-              "label": {
-                "en": "Location",
-                "fa": "محل"
-              },
-              "kind": "text",
-              "maxLength": 200
-            },
-            {
-              "name": "agenda",
-              "label": {
-                "en": "Agenda",
-                "fa": "دستور جلسه"
-              },
-              "kind": "text",
-              "maxLength": 2000
-            }
-          ]
-        }
-      },
-      "contract-sign": {
-        "version": 1,
-        "title": {
-          "en": "Sign",
-          "fa": "امضا"
-        },
-        "description": {
-          "en": "Sign",
-          "fa": "امضا"
-        },
-        "payload": {
-          "id": "contract-sign",
-          "title": {
-            "en": "Sign",
-            "fa": "امضا"
-          },
-          "submitLabel": {
-            "en": "Confirm",
-            "fa": "تأیید"
-          },
-          "actionKey": "contract-sign",
-          "columns": 1,
-          "fields": [
-            {
-              "name": "contractId",
-              "label": {
-                "en": "Contract id",
-                "fa": "شناسه‌ی قرارداد"
-              },
-              "kind": "number",
-              "required": true
-            }
-          ]
-        }
-      },
-      "contract-submit-for-review": {
-        "version": 1,
-        "title": {
-          "en": "Submit for review",
-          "fa": "ارسال برای بررسی"
-        },
-        "description": {
-          "en": "Submit for review",
-          "fa": "ارسال برای بررسی"
-        },
-        "payload": {
-          "id": "contract-submit-for-review",
-          "title": {
-            "en": "Submit for review",
-            "fa": "ارسال برای بررسی"
-          },
-          "submitLabel": {
-            "en": "Confirm",
-            "fa": "تأیید"
-          },
-          "actionKey": "contract-submit-for-review",
-          "columns": 1,
-          "fields": [
-            {
-              "name": "contractId",
-              "label": {
-                "en": "Contract id",
-                "fa": "شناسه‌ی قرارداد"
-              },
-              "kind": "number",
-              "required": true
-            }
-          ]
-        }
-      },
-      "contract-terminate": {
-        "version": 1,
-        "title": {
-          "en": "Terminate",
-          "fa": "فسخ"
-        },
-        "description": {
-          "en": "Terminate",
-          "fa": "فسخ"
-        },
-        "payload": {
-          "id": "contract-terminate",
-          "title": {
-            "en": "Terminate",
-            "fa": "فسخ"
-          },
-          "submitLabel": {
-            "en": "Confirm",
-            "fa": "تأیید"
-          },
-          "actionKey": "contract-terminate",
-          "columns": 1,
-          "fields": [
-            {
-              "name": "contractId",
-              "label": {
-                "en": "Contract id",
-                "fa": "شناسه‌ی قرارداد"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "reason",
-              "label": {
-                "en": "Reason",
-                "fa": "دلیل"
-              },
-              "kind": "text",
-              "maxLength": 2000
-            }
-          ]
-        }
       }
     },
     "sources": {
@@ -1377,7 +777,7 @@
         }
       },
       "contract-head": {
-        "version": 1,
+        "version": 2,
         "title": {
           "en": "Contract: Contract",
           "fa": "قرارداد: Contract"
@@ -1388,18 +788,120 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "entity",
+          "permission": "Contracts.View",
           "parameters": {
-            "model": "ContractPage",
-            "action": "Head",
-            "args": {
-              "id": "param:id"
-            }
+            "entity": "Contract",
+            "fields": [
+              "ContractNo",
+              "ProjectId",
+              "VendorId",
+              "ScopeOfWork",
+              "ContractValue",
+              "Currency",
+              "StartDate",
+              "EndDate",
+              "Status",
+              "RequiresInspection",
+              "CreatedDate"
+            ],
+            "search": [],
+            "lookups": [
+              {
+                "name": "project",
+                "entity": "Project",
+                "foreignKey": "ProjectId",
+                "label": "ProjectName",
+                "labelAccess": "grid"
+              },
+              {
+                "name": "vendor",
+                "entity": "Vendor",
+                "foreignKey": "VendorId",
+                "label": "Name",
+                "labelAccess": "grid"
+              }
+            ],
+            "counts": [
+              {
+                "name": "purchaseOrdersCount",
+                "entity": "PurchaseOrder",
+                "foreignKey": "ContractId"
+              }
+            ],
+            "joins": [
+              {
+                "name": "tenderId",
+                "entity": "Tender",
+                "foreignKey": "ContractId",
+                "text": "{TenderId}",
+                "limit": 1
+              },
+              {
+                "name": "tenderNumber",
+                "entity": "Tender",
+                "foreignKey": "ContractId",
+                "text": "TenderNumber",
+                "limit": 1
+              },
+              {
+                "name": "packageId",
+                "entity": "Tender",
+                "foreignKey": "ContractId",
+                "text": "{ProcurementPackageId}",
+                "limit": 1
+              },
+              {
+                "name": "packageNumber",
+                "entity": "Tender",
+                "foreignKey": "ContractId",
+                "text": "{package}",
+                "limit": 1,
+                "lookups": [
+                  {
+                    "name": "package",
+                    "entity": "ProcurementPackage",
+                    "foreignKey": "ProcurementPackageId",
+                    "label": "PackageNumber"
+                  }
+                ]
+              }
+            ],
+            "computed": [
+              {
+                "name": "canSubmit",
+                "expression": "Status == 'Draft' or Status == 'Rejected'"
+              },
+              {
+                "name": "canDecide",
+                "expression": "Status == 'UnderReview'"
+              },
+              {
+                "name": "canSign",
+                "expression": "Status == 'Approved'"
+              },
+              {
+                "name": "canMarkEffective",
+                "expression": "Status == 'Signed'"
+              },
+              {
+                "name": "canComplete",
+                "expression": "Status == 'Effective'"
+              },
+              {
+                "name": "canTerminate",
+                "expression": "Status != 'Completed' and Status != 'Terminated'"
+              },
+              {
+                "name": "canExecute",
+                "expression": "Status == 'Signed' or Status == 'Effective'"
+              }
+            ]
           }
         }
       },
       "contract-itps": {
-        "version": 1,
+        "version": 2,
         "title": {
           "en": "Contract: Linked ITPs",
           "fa": "قرارداد: Linked ITPs"
@@ -1410,12 +912,19 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
+          "permission": "Contracts.View",
           "parameters": {
-            "model": "ContractPage",
-            "action": "Itps",
-            "args": {
-              "id": "param:id"
+            "recordType": "quality.itp",
+            "fields": [
+              "itp-number",
+              "status"
+            ],
+            "where": {
+              "contract": "param:id"
+            },
+            "as": {
+              "itpNumber": "itp-number"
             }
           }
         }
@@ -1483,55 +992,11 @@
             ]
           }
         }
-      },
-      "contract-reviews": {
-        "version": 1,
-        "title": {
-          "en": "Contract: Discipline reviews",
-          "fa": "قرارداد: Discipline reviews"
-        },
-        "description": {
-          "en": "Contract: Discipline reviews",
-          "fa": "قرارداد: Discipline reviews"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "ContractPage",
-            "action": "Reviews",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      },
-      "contract-revisions": {
-        "version": 1,
-        "title": {
-          "en": "Contract: Revisions",
-          "fa": "قرارداد: Revisions"
-        },
-        "description": {
-          "en": "Contract: Revisions",
-          "fa": "قرارداد: Revisions"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "ContractPage",
-            "action": "Revisions",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
       }
     },
     "actions": {
       "contract-add-document": {
-        "version": 1,
+        "version": 2,
         "title": {
           "en": "Add a contract document",
           "fa": "افزودن سند قرارداد"
@@ -1542,389 +1007,77 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
           "parameters": {
-            "model": "ContractPage",
-            "action": "AddDocument",
-            "args": {
-              "userId": "context:userId",
-              "ip": "context:ip",
-              "contractId": "field:contractId",
-              "documentNo": "field:documentNo",
-              "title": "field:title",
-              "documentType": "field:documentType",
-              "clauseReference": "field:clauseReference"
-            }
+            "steps": [
+              {
+                "as": "c",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "supply.contract",
+                  "match": {
+                    "id": "contractId"
+                  },
+                  "missing": {
+                    "en": "The contract was not found.",
+                    "fa": "قرارداد پیدا نشد."
+                  }
+                },
+                "values": {
+                  "contractId": "field:contractId"
+                }
+              },
+              {
+                "as": "doc",
+                "handler": "entity.create",
+                "parameters": {
+                  "entity": "ContractDocument",
+                  "map": {
+                    "contractId": "ContractId",
+                    "projectId": "ProjectId",
+                    "documentNo": "DocumentNo",
+                    "title": "Title",
+                    "documentType": "DocumentType",
+                    "clauseReference": "ClauseReference"
+                  },
+                  "required": [
+                    "ContractId",
+                    "ProjectId",
+                    "DocumentNo",
+                    "Title",
+                    "DocumentType"
+                  ],
+                  "defaults": {
+                    "DocumentKind": "Contract",
+                    "Status": "Draft"
+                  }
+                },
+                "values": {
+                  "contractId": "field:contractId",
+                  "documentNo": "field:documentNo",
+                  "title": "field:title",
+                  "documentType": "field:documentType",
+                  "clauseReference": "field:clauseReference",
+                  "projectId": "step:c.project"
+                }
+              },
+              {
+                "as": "event",
+                "handler": "access.record",
+                "parameters": {
+                  "resource": "Contracts",
+                  "action": "Edit",
+                  "reason": "Added a contract document"
+                },
+                "values": {
+                  "resourceId": "field:contractId"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The contract document was recorded.",
             "fa": "سند قرارداد ثبت شد."
-          },
-          "redirect": "/Contract/Details/{contractId}"
-        }
-      },
-      "contract-approve": {
-        "version": 1,
-        "title": {
-          "en": "Approve contract",
-          "fa": "تایید قرارداد"
-        },
-        "description": {
-          "en": "Approve contract",
-          "fa": "تایید قرارداد"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Contract",
-            "action": "Approve",
-            "args": {
-              "contractId": "field:contractId",
-              "actorEmployeeId": "context:employeeId",
-              "actorRoles": "context:roles",
-              "comment": "field:comment",
-              "currentUserId": "context:userId",
-              "ipAddress": "context:ip"
-            }
-          },
-          "success": {
-            "en": "The contract was approved.",
-            "fa": "قرارداد تایید شد."
-          },
-          "redirect": "/Contract/Details/{contractId}"
-        }
-      },
-      "contract-approve-revision": {
-        "version": 1,
-        "title": {
-          "en": "Approve contract value change",
-          "fa": "تایید تغییر ارزش قرارداد"
-        },
-        "description": {
-          "en": "Approve contract value change",
-          "fa": "تایید تغییر ارزش قرارداد"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Contract",
-            "action": "ApproveRevision",
-            "args": {
-              "contractRevisionId": "field:contractRevisionId",
-              "actorEmployeeId": "context:employeeId",
-              "actorRoles": "context:roles",
-              "currentUserId": "context:userId",
-              "ipAddress": "context:ip"
-            }
-          },
-          "success": {
-            "en": "The value change was approved.",
-            "fa": "تغییر ارزش قرارداد تایید شد."
-          },
-          "redirect": "/Contract/Details/{contractId}"
-        }
-      },
-      "contract-complete": {
-        "version": 1,
-        "title": {
-          "en": "Complete contract",
-          "fa": "تکمیل قرارداد"
-        },
-        "description": {
-          "en": "Complete contract",
-          "fa": "تکمیل قرارداد"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Contract",
-            "action": "Complete",
-            "args": {
-              "contractId": "field:contractId",
-              "actorRoles": "context:roles"
-            }
-          },
-          "success": {
-            "en": "The contract was completed.",
-            "fa": "قرارداد تکمیل شد."
-          },
-          "redirect": "/Contract/Details/{contractId}"
-        }
-      },
-      "contract-issue-ntp": {
-        "version": 1,
-        "title": {
-          "en": "Issue the NTP",
-          "fa": "صدور NTP"
-        },
-        "description": {
-          "en": "Issue the NTP",
-          "fa": "صدور NTP"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "ContractPage",
-            "action": "IssueNtp",
-            "args": {
-              "employeeId": "context:employeeId",
-              "contractId": "field:contractId",
-              "reference": "field:reference",
-              "effectiveStartDate": "field:effectiveStartDate"
-            }
-          },
-          "success": {
-            "en": "The NTP was issued.",
-            "fa": "NTP صادر شد."
-          },
-          "redirect": "/Contract/Details/{contractId}"
-        }
-      },
-      "contract-mark-effective": {
-        "version": 1,
-        "title": {
-          "en": "Mark contract effective",
-          "fa": "مؤثر شدن قرارداد"
-        },
-        "description": {
-          "en": "Mark contract effective",
-          "fa": "مؤثر شدن قرارداد"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Contract",
-            "action": "MarkEffective",
-            "args": {
-              "contractId": "field:contractId",
-              "actorRoles": "context:roles"
-            }
-          },
-          "success": {
-            "en": "The contract is now Effective.",
-            "fa": "قرارداد به وضعیت Effective رسید."
-          },
-          "redirect": "/Contract/Details/{contractId}"
-        }
-      },
-      "contract-record-discipline-review": {
-        "version": 1,
-        "title": {
-          "en": "Record discipline review",
-          "fa": "ثبت تصمیم بازبینی"
-        },
-        "description": {
-          "en": "Record discipline review",
-          "fa": "ثبت تصمیم بازبینی"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Contract",
-            "action": "RecordDisciplineReview",
-            "args": {
-              "contractId": "field:contractId",
-              "actorEmployeeId": "context:employeeId",
-              "actorRoles": "context:roles",
-              "disciplineRole": "field:disciplineRole",
-              "decision": "field:decision",
-              "comment": "field:comment"
-            }
-          },
-          "success": {
-            "en": "The review decision was recorded.",
-            "fa": "تصمیم بازبینی ثبت شد."
-          },
-          "redirect": "/Contract/Details/{contractId}"
-        }
-      },
-      "contract-reject": {
-        "version": 1,
-        "title": {
-          "en": "Reject contract",
-          "fa": "رد قرارداد"
-        },
-        "description": {
-          "en": "Reject contract",
-          "fa": "رد قرارداد"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Contract",
-            "action": "Reject",
-            "args": {
-              "contractId": "field:contractId",
-              "actorEmployeeId": "context:employeeId",
-              "actorRoles": "context:roles",
-              "comment": "field:comment"
-            }
-          },
-          "success": {
-            "en": "The contract was rejected and returned to Draft.",
-            "fa": "قرارداد رد شد و به Draft بازگشت."
-          },
-          "redirect": "/Contract/Details/{contractId}"
-        }
-      },
-      "contract-request-revision": {
-        "version": 1,
-        "title": {
-          "en": "Request contract value change",
-          "fa": "درخواست تغییر ارزش قرارداد"
-        },
-        "description": {
-          "en": "Request contract value change",
-          "fa": "درخواست تغییر ارزش قرارداد"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Contract",
-            "action": "RequestRevision",
-            "args": {
-              "contractId": "field:contractId",
-              "changeType": "field:changeType",
-              "newValue": "field:newValue",
-              "reason": "field:reason",
-              "changeDescription": "field:changeDescription",
-              "actorEmployeeId": "context:employeeId",
-              "editorUserId": "context:userId",
-              "ipAddress": "context:ip"
-            }
-          },
-          "success": {
-            "en": "The value change request was recorded (awaiting approval).",
-            "fa": "درخواست تغییر ارزش قرارداد ثبت شد (در انتظار تایید)."
-          },
-          "redirect": "/Contract/Details/{contractId}"
-        }
-      },
-      "contract-schedule-kickoff": {
-        "version": 1,
-        "title": {
-          "en": "Schedule the kick-off meeting",
-          "fa": "برنامه‌ریزی جلسه Kick-off"
-        },
-        "description": {
-          "en": "Schedule the kick-off meeting",
-          "fa": "برنامه‌ریزی جلسه Kick-off"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "ContractPage",
-            "action": "ScheduleKickoff",
-            "args": {
-              "contractId": "field:contractId",
-              "meetingDate": "field:meetingDate",
-              "location": "field:location",
-              "agenda": "field:agenda"
-            }
-          },
-          "success": {
-            "en": "The kick-off meeting was scheduled.",
-            "fa": "جلسه‌ی Kick-off برنامه‌ریزی شد."
-          },
-          "redirect": "/Contract/Details/{contractId}"
-        }
-      },
-      "contract-sign": {
-        "version": 1,
-        "title": {
-          "en": "Sign contract",
-          "fa": "امضای قرارداد"
-        },
-        "description": {
-          "en": "Sign contract",
-          "fa": "امضای قرارداد"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Contract",
-            "action": "Sign",
-            "args": {
-              "contractId": "field:contractId",
-              "actorEmployeeId": "context:employeeId",
-              "actorRoles": "context:roles",
-              "currentUserId": "context:userId",
-              "ipAddress": "context:ip"
-            }
-          },
-          "success": {
-            "en": "The contract was signed.",
-            "fa": "قرارداد امضا شد."
-          },
-          "redirect": "/Contract/Details/{contractId}"
-        }
-      },
-      "contract-submit-for-review": {
-        "version": 1,
-        "title": {
-          "en": "Submit contract for review",
-          "fa": "ارسال قرارداد برای بازبینی"
-        },
-        "description": {
-          "en": "Submit contract for review",
-          "fa": "ارسال قرارداد برای بازبینی"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Contract",
-            "action": "SubmitForReview",
-            "args": {
-              "contractId": "field:contractId",
-              "actorEmployeeId": "context:employeeId",
-              "actorRoles": "context:roles",
-              "editorUserId": "context:userId",
-              "ipAddress": "context:ip"
-            }
-          },
-          "success": {
-            "en": "The contract was sent for multi-discipline review.",
-            "fa": "قرارداد برای بازبینی چند-رشته‌ای ارسال شد."
-          },
-          "redirect": "/Contract/Details/{contractId}"
-        }
-      },
-      "contract-terminate": {
-        "version": 1,
-        "title": {
-          "en": "Terminate contract",
-          "fa": "فسخ قرارداد"
-        },
-        "description": {
-          "en": "Terminate contract",
-          "fa": "فسخ قرارداد"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Contract",
-            "action": "Terminate",
-            "args": {
-              "contractId": "field:contractId",
-              "reason": "field:reason",
-              "actorRoles": "context:roles"
-            }
-          },
-          "success": {
-            "en": "The contract was terminated.",
-            "fa": "قرارداد فسخ شد."
           },
           "redirect": "/Contract/Details/{contractId}"
         }

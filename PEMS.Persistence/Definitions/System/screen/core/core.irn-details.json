@@ -156,8 +156,8 @@
                       "type": "link",
                       "href": "/f/irn-disposition-lines?id={{params.id}}",
                       "text": {
-                        "en": "Record the disposition (chosen lines)",
-                        "fa": "ثبت Disposition (اقلام انتخابی)"
+                        "fa": "ارسال Disposition ثبت‌شده‌ی اقلام",
+                        "en": "Send the disposition recorded line by line"
                       }
                     },
                     {
@@ -278,6 +278,15 @@
                       "sortable": false,
                       "filterable": false,
                       "actions": [
+                        {
+                          "key": "disposition",
+                          "label": {
+                            "fa": "ثبت Disposition",
+                            "en": "Record the disposition"
+                          },
+                          "url": "/f/irn-disposition-line?id={{params.id}}&lineId={id}",
+                          "method": "get"
+                        },
                         {
                           "key": "reject",
                           "label": {
@@ -659,14 +668,14 @@
               "required": true,
               "options": [
                 {
-                  "value": "Approve",
+                  "value": "approve",
                   "label": {
                     "en": "Approve (post the accepted quantity to stock)",
                     "fa": "تأیید (ثبت مقدار پذیرفته در موجودی)"
                   }
                 },
                 {
-                  "value": "Reject",
+                  "value": "reject",
                   "label": {
                     "en": "Reject (back for re-inspection)",
                     "fa": "رد (بازگشت برای بازرسی مجدد)"
@@ -882,18 +891,18 @@
       "irn-disposition-lines": {
         "version": 1,
         "title": {
-          "en": "Record the disposition of chosen lines",
-          "fa": "ثبت Disposition اقلام انتخابی"
+          "fa": "ارسال Disposition ثبت‌شده‌ی اقلام",
+          "en": "Send the recorded disposition of the lines"
         },
         "description": {
-          "en": "Record the disposition of chosen lines",
-          "fa": "ثبت Disposition اقلام انتخابی"
+          "fa": "ارسال Disposition ثبت‌شده‌ی اقلام",
+          "en": "Send the recorded disposition of the lines"
         },
         "payload": {
           "id": "irn-disposition-lines",
           "title": {
-            "en": "Record the disposition of chosen lines",
-            "fa": "ثبت Disposition اقلام انتخابی"
+            "fa": "ارسال Disposition ثبت‌شده‌ی اقلام",
+            "en": "Send the recorded disposition of the lines"
           },
           "submitLabel": {
             "en": "Record",
@@ -910,16 +919,6 @@
               },
               "kind": "number",
               "required": true
-            },
-            {
-              "name": "lines",
-              "label": {
-                "en": "Lines: lineId:accepted:rejected:hold, separated by semicolons (every line of the receipt)",
-                "fa": "اقلام: شناسه:پذیرفته:ردشده:معلق، با نقطه‌ویرگول (همه‌ی اقلام رسید)"
-              },
-              "kind": "textArea",
-              "required": true,
-              "maxLength": 2000
             },
             {
               "name": "notes",
@@ -1113,269 +1112,76 @@
             }
           ]
         }
-      }
-    },
-    "sources": {
-      "irn-po-lines": {
-        "version": 1,
-        "title": {
-          "en": "Order lines of the IRN",
-          "fa": "Order lines of the IRN"
-        },
-        "description": {
-          "en": "Order lines of the IRN",
-          "fa": "Order lines of the IRN"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "Irn",
-            "action": "PoLines",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      }
-    },
-    "actions": {
-      "irn-approve": {
-        "version": 1,
-        "title": {
-          "en": "QA decision on the disposition",
-          "fa": "تصمیم QA درباره‌ی Disposition"
-        },
-        "description": {
-          "en": "QA decision on the disposition",
-          "fa": "تصمیم QA درباره‌ی Disposition"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Irn",
-            "action": "Approve",
-            "args": {
-              "userRoles": "context:roles",
-              "id": "field:id",
-              "decision": "field:decision",
-              "comment": "field:comment",
-              "employeeId": "context:employeeId",
-              "ip": "context:ip",
-              "userAgent": "context:userAgent"
-            }
-          },
-          "success": {
-            "en": "The QA decision was recorded.",
-            "fa": "تصمیم QA ثبت شد."
-          },
-          "redirect": "/p/irn-details?id={id}"
-        }
       },
-      "irn-cancel": {
+      "irn-disposition-line": {
         "version": 1,
         "title": {
-          "en": "Cancel the IRN",
-          "fa": "لغو IRN"
+          "fa": "ثبت Disposition یک قلم",
+          "en": "Record the disposition of one line"
         },
         "description": {
-          "en": "Cancel the IRN",
-          "fa": "لغو IRN"
+          "fa": "ثبت Disposition یک قلم",
+          "en": "Record the disposition of one line"
         },
         "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Irn",
-            "action": "Cancel",
-            "args": {
-              "irnReceiptId": "field:id",
-              "reason": "field:reason",
-              "changedByEmployeeId": "context:employeeId"
+          "id": "irn-disposition-line",
+          "title": {
+            "fa": "ثبت Disposition یک قلم",
+            "en": "Record the disposition of one line"
+          },
+          "submitLabel": {
+            "fa": "ثبت",
+            "en": "Record"
+          },
+          "actionKey": "irn-disposition-line",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "IRN id",
+                "fa": "شناسه‌ی IRN"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "lineId",
+              "label": {
+                "en": "Line id",
+                "fa": "شناسه‌ی قلم"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "accepted",
+              "label": {
+                "en": "Accepted quantity",
+                "fa": "مقدار پذیرفته"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "rejected",
+              "label": {
+                "en": "Rejected quantity",
+                "fa": "مقدار ردشده"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "hold",
+              "label": {
+                "fa": "مقدار معلق",
+                "en": "Hold quantity"
+              },
+              "kind": "number",
+              "required": true
             }
-          },
-          "success": {
-            "en": "The IRN was cancelled.",
-            "fa": "IRN لغو شد."
-          },
-          "redirect": "/p/irn-details?id={id}"
-        }
-      },
-      "irn-decide-rejection": {
-        "version": 1,
-        "title": {
-          "en": "Decide the rejection",
-          "fa": "تصمیم درباره‌ی رد"
-        },
-        "description": {
-          "en": "Decide the rejection",
-          "fa": "تصمیم درباره‌ی رد"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Irn",
-            "action": "DecideRejection",
-            "args": {
-              "irnReceiptLineId": "field:lineId",
-              "action": "field:action"
-            }
-          },
-          "success": {
-            "en": "The decision was recorded.",
-            "fa": "تصمیم ثبت شد."
-          },
-          "redirect": "/p/irn-details?id={id}"
-        }
-      },
-      "irn-disposition": {
-        "version": 1,
-        "title": {
-          "en": "Record the disposition",
-          "fa": "ثبت Disposition"
-        },
-        "description": {
-          "en": "Record the disposition",
-          "fa": "ثبت Disposition"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Irn",
-            "action": "Disposition",
-            "args": {
-              "id": "field:id",
-              "mode": "field:mode",
-              "notes": "field:notes",
-              "employeeId": "context:employeeId"
-            }
-          },
-          "success": {
-            "en": "Disposition recorded - awaiting QA approval.",
-            "fa": "Disposition ثبت شد - در انتظار تأیید QA."
-          },
-          "redirect": "/p/irn-details?id={id}"
-        }
-      },
-      "irn-disposition-lines": {
-        "version": 1,
-        "title": {
-          "en": "Record the disposition of chosen lines",
-          "fa": "ثبت Disposition اقلام انتخابی"
-        },
-        "description": {
-          "en": "Record the disposition of chosen lines",
-          "fa": "ثبت Disposition اقلام انتخابی"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Irn",
-            "action": "DispositionLines",
-            "args": {
-              "id": "field:id",
-              "lines": "field:lines",
-              "notes": "field:notes",
-              "employeeId": "context:employeeId"
-            }
-          },
-          "success": {
-            "en": "Disposition recorded - awaiting QA approval.",
-            "fa": "Disposition ثبت شد - در انتظار تأیید QA."
-          },
-          "redirect": "/p/irn-details?id={id}"
-        }
-      },
-      "irn-receive-from-po": {
-        "version": 1,
-        "title": {
-          "en": "Receive against an order line",
-          "fa": "دریافت از خط سفارش"
-        },
-        "description": {
-          "en": "Receive against an order line",
-          "fa": "دریافت از خط سفارش"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Irn",
-            "action": "ReceiveFromPo",
-            "args": {
-              "id": "field:id",
-              "purchaseOrderLineId": "field:purchaseOrderLineId",
-              "quantity": "field:quantity"
-            }
-          },
-          "success": {
-            "en": "The line was received.",
-            "fa": "قلم دریافت شد."
-          },
-          "redirect": "/p/irn-details?id={id}"
-        }
-      },
-      "irn-resolve-hold": {
-        "version": 1,
-        "title": {
-          "en": "Resolve the hold",
-          "fa": "رفع تعلیق"
-        },
-        "description": {
-          "en": "Resolve the hold",
-          "fa": "رفع تعلیق"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Irn",
-            "action": "ResolveHold",
-            "args": {
-              "irnReceiptLineId": "field:lineId",
-              "accepted": "field:accepted",
-              "rejected": "field:rejected",
-              "notes": "field:notes"
-            }
-          },
-          "success": {
-            "en": "The hold was resolved.",
-            "fa": "تعلیق رفع شد."
-          },
-          "redirect": "/p/irn-details?id={id}"
-        }
-      },
-      "irn-submit": {
-        "version": 1,
-        "title": {
-          "en": "Submit for inspection",
-          "fa": "ارسال برای بازرسی"
-        },
-        "description": {
-          "en": "Submit for inspection",
-          "fa": "ارسال برای بازرسی"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Irn",
-            "action": "Submit",
-            "args": {
-              "irnReceiptId": "field:id",
-              "reason": "field:reason",
-              "changedByEmployeeId": "context:employeeId"
-            }
-          },
-          "success": {
-            "en": "The IRN was submitted for inspection.",
-            "fa": "IRN برای بازرسی ارسال شد."
-          },
-          "redirect": "/p/irn-details?id={id}"
+          ]
         }
       }
     }

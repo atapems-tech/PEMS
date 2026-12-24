@@ -21630,6 +21630,7 @@
           {
             "counts": [],
             "field": "score",
+            "holds": [],
             "lookups": {
               "criterion": "criterionId"
             },

@@ -223,11 +223,9 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
     public string Key => HandlerKey;
     public IReadOnlyCollection<string>? AllowedRoles => null;
     private static readonly CatalogInputs Properties = CatalogInputs.Of("action:record.read");
-    private static readonly System.Text.RegularExpressions.Regex PermissionName = new(@"^[A-Z][A-Za-z0-9]*\.[A-Za-z][A-Za-z0-9]*$", System.Text.RegularExpressions.RegexOptions.Compiled);
+    /// <summary>SCRUM-1250 (ERP round 1): <c>"optional": true</c> - a match that finds no row is not a refusal: the step is done with <c>found</c> = false and no field (a later step's <c>when</c> reads it).</summary>
+    public const string Optional = "optional", Found = "found";
     private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
-
-    /// <summary>A permission as a definition names it: <c>Module.Action</c>.</summary>
-    public static bool IsPermission(JsonNode node) => EntityJson.Str(node) is { } named && PermissionName.IsMatch(named);
 
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
@@ -235,6 +233,7 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
         RecordFields.CheckKey(parameters, errors);
         if (parameters is null) return errors;
         foreach (var p in parameters) if (!Properties.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of record.read."));
+        RecordAccess.CheckPermission(parameters[RecordAccess.Permission], "/permission", errors);   // SCRUM-1364: the row is read under this permission, not under the model's read right and row access
         if (parameters["match"] is { } m)
         {
             if (m is not JsonObject match || match.Count == 0 || match.Any(x => !RecordSql.IsName(x.Key) || EntityJson.Str(x.Value) is not { Length: > 0 }))
@@ -246,26 +245,18 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
         if (parameters["desc"] is { } d && !(d is JsonValue dv && dv.TryGetValue<bool>(out _))) errors.Add(new("/desc", "wrong-type", "Def_Err_Type", "desc is true or false."));
         RecordReadPick.Check(parameters, errors);   // SCRUM-1350: orderExpr, agree
         // SCRUM-1250 (wave 2): "missing": { fa, en } - what the step answers when no row of the match fits the where (a read that is a check: "a review is running")
+        if (parameters[Optional] is { } optional && (parameters["match"] is null || parameters["missing"] is not null || !(optional is JsonValue ov && ov.TryGetValue<bool>(out _))))
+            errors.Add(new("/" + Optional, "wrong-type", "Def_Err_Type", "optional is true or false, on a read with match and without missing: no row is then not a refusal."));
         // SCRUM-1250 (ERP round 1): and without a match, what the step answers when the posted id names no row the user sees (in place of "The record no longer exists.")
         if (parameters["missing"] is { } missing) DataSourceDefinitionKind.CheckLabel(missing, "/missing", errors);
-        if (parameters["permission"] is { } permission && !IsPermission(permission)) errors.Add(new("/permission", "invalid-name", "Def_Err_Key", "permission is Module.Action."));   // SCRUM-1250 (ERP round 1)
         return errors;
     }
-
-    /// <summary>
-    /// SCRUM-1250 (ERP round 1): the type as this step reads it, null when the user may not: under the named <c>permission</c> without the model's row access
-    /// (<see cref="RecordRowAccess.Without"/>), else under the model's own read right, with its row access.
-    /// </summary>
-    public static async Task<RecordType?> ReadableAsync(IServiceProvider services, RecordType type, JsonObject? p, IReadOnlyCollection<string> roles, CancellationToken ct)
-        => p?["permission"] is { } permission
-            ? EntityJson.Str(permission) is { Length: > 0 } named && await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync(named, roles, ct) ? RecordRowAccess.Without(type) : null
-            : await RecordAccess.CanReadAsync(services, type, roles, ct) ? type : null;
 
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);
         var type = await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(invocation.Parameters?["recordType"]), ct);
-        return type is not null && await ReadableAsync(scope.ServiceProvider, type, invocation.Parameters, invocation.Roles, ct) is not null;
+        return type is not null && await RecordAccess.ReaderAsync(scope.ServiceProvider, type, EntityJson.Str(invocation.Parameters?[RecordAccess.Permission]), invocation.Roles, ct) is not null;
     }
 
     /// <summary>The read that picks the row of a <c>match</c>: the first row, in the order, whose fields hold the step values, under row access and the where. Null when a field is unknown or a value does not fit.</summary>
@@ -275,6 +266,22 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
         var filter = new RecordFilter(type, parameters);
         RecordRowAccess.Apply(filter, type, roles, userName);
         filter.Fixed(p["where"] as JsonObject, userName);
+        return Pick(type, p, values, userName, filter, parameters);
+    }
+
+    /// <summary>SCRUM-1250 (ERP round 1): the same read with the where prepared first, so it may hold <c>param:name</c> (a value of the step; a missing required one finds no row), <c>$or</c>, <c>exists</c> and paths.</summary>
+    public static async Task<(string Sql, List<object?> Parameters)?> PickSqlAsync(IServiceProvider services, RecordType type, JsonObject p, IReadOnlyDictionary<string, string?> values, IReadOnlyCollection<string> roles,
+        string? userName, CancellationToken ct)
+    {
+        var parameters = new List<object?>();
+        var filter = new RecordFilter(type, parameters);
+        RecordRowAccess.Apply(filter, type, roles, userName);
+        filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, p["where"] as JsonObject, key => values.GetValueOrDefault(key), ct), userName);
+        return Pick(type, p, values, userName, filter, parameters);
+    }
+
+    private static (string Sql, List<object?> Parameters)? Pick(RecordType type, JsonObject p, IReadOnlyDictionary<string, string?> values, string? userName, RecordFilter filter, List<object?> parameters)
+    {
         foreach (var (name, valueName) in p["match"] as JsonObject ?? [])
         {
             if (RecordFields.Of(type, name) is not { } field) return null;
@@ -295,8 +302,8 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
         var p = invocation.Parameters;
         var type = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(p?["recordType"]), ct);
         if (p is null || type is null) return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
-        if (await ReadableAsync(services, type, p, invocation.Roles, ct) is not { } readable) return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));
-        type = await RecordRowAccess.BindAsync(services, readable, invocation.Roles, ct);
+        if (await RecordAccess.ReaderAsync(services, type, EntityJson.Str(p[RecordAccess.Permission]), invocation.Roles, ct) is not { } readable) return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));
+        type = readable;
         var db = services.GetRequiredService<PEMSDbContext>();
         var notFound = p["match"] is null && p["missing"] is JsonObject gone && EntityJson.Str(gone["en"]) is { } goneEn && EntityJson.Str(gone["fa"]) is { } goneFa
             ? ActionOutcome.Refused(Msg(goneEn, goneFa))   // SCRUM-1250 (ERP round 1): the text the definition gives for a posted id that names no row
@@ -304,7 +311,7 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
         int? id;
         if (p["match"] is JsonObject)
         {
-            if (PickSql(type, p, invocation.Values, invocation.Roles, invocation.UserName) is not { } pick) return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
+            if (await PickSqlAsync(services, type, p, invocation.Values, invocation.Roles, invocation.UserName, ct) is not { } pick) return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
             id = RecordLookups.Id(await RecordDb.ScalarAsync(db, pick.Sql, pick.Parameters, ct));
             if (id is null && p["missing"] is JsonObject text && EntityJson.Str(text["en"]) is { } en && EntityJson.Str(text["fa"]) is { } fa) return ActionOutcome.Refused(Msg(en, fa));   // SCRUM-1250 (wave 2)
         }
@@ -313,11 +320,14 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
             id = int.TryParse(invocation.Values.GetValueOrDefault("id"), NumberStyles.None, CultureInfo.InvariantCulture, out var posted) && posted > 0 ? posted : null;
             if (id is { } asked && !await RecordRowAccess.CanSeeAsync(db, type, asked, invocation.Roles, invocation.UserName, ct)) return notFound;
         }
+        if (id is null && p["match"] is JsonObject && p[Optional] is JsonValue optional && optional.TryGetValue<bool>(out var may) && may)
+            return ActionOutcome.Done(null, null, new Dictionary<string, string?>(StringComparer.Ordinal) { [Found] = "false" });
         if (id is not { } found || await RecordFields.RowAsync(db, type, found, ct) is not { } row) return notFound;
         if (await RecordReadPick.RefusalAsync(services, db, type, invocation, row, ct) is { } differs) return differs;   // SCRUM-1350: agree
         var hidden = type.HiddenFrom(invocation.Roles);
         var returned = row.Where(r => !hidden.Contains(r.Key)).ToDictionary(r => r.Key, r => (string?)EntityJson.Show(RecordValues.Shown(r.Value)), StringComparer.Ordinal);
         returned["id"] = found.ToString(CultureInfo.InvariantCulture);
+        returned[Found] = "true";
         return ActionOutcome.Done(null, null, returned);
     }
 }

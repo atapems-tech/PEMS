@@ -75,8 +75,11 @@ public class ProductionPlanningServiceTests
         await db.SaveChangesAsync();
 
         var recipeSvc = new ProductionRecipeService(db);
-        var recipe = await recipeSvc.CreateAsync(new CreateProductionRecipeInput("RCP-200", "Recipe 200", "FG-200", "Product 200", 1, "Hybrid", 10m, "KG", null));
-        await recipeSvc.AddItemAsync(new AddProductionRecipeItemInput(recipe.ProductionRecipeId, 10, "RM-01", "Resin", "RawMaterial", 10m, "KG", 0m, true, null));
+        var recipe = new ProductionRecipe { Code = "RCP-200", Name = "Recipe 200", ProductCode = "FG-200", ProductName = "Product 200", VersionNumber = 1, ManufacturingMode = "Hybrid", BaseOutputQuantity = 10m, BaseOutputUnit = "KG", IsActive = true };
+        db.ProductionRecipes.Add(recipe);
+        await db.SaveChangesAsync();
+        db.ProductionRecipeItems.Add(new ProductionRecipeItem { ProductionRecipeId = recipe.ProductionRecipeId, SequenceNo = 10, MaterialCode = "RM-01", MaterialName = "Resin", ItemType = "RawMaterial", StandardQuantityPerBase = 10m, Unit = "KG", ScrapAllowancePercent = 0m, IsCritical = true });
+        await db.SaveChangesAsync();
 
         var svc = new ProductionPlanningService(db, recipeSvc);
         var summary = await svc.CheckOrderMaterialShortageAsync(order.ProductionOrderId);

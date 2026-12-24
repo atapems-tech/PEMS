@@ -21,4 +21,7 @@ public sealed class FakeRecordCreator : IRecordCreator
         Created.Add((recordType, values));
         return Task.FromResult(new RecordCreateResult(_nextId++, null));
     }
+
+    public Task<RecordCreateResult> FindOrCreateByTitleAsync(string recordType, string title, string? userName = null, CancellationToken ct = default)
+        => CreateAsync(recordType, new Dictionary<string, object?> { ["title"] = title.Trim() }, userName, null, ct);
 }

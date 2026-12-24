@@ -76,8 +76,6 @@ internal static class EntityCatalogDefaults
             .Writable("MinValue", "MaxValue", "CriticalityClass", "RequiredApproverRole", "Description", "Priority", "IsActive"))
         .Add<RoutingRule>("RoutingRuleId", e => e.Roles(AdminRoles, null).Readable("DocumentCategory", "TargetModule", "AllowAutoRouting", "Description", "IsActive"))
         .Add<AIConfidenceSettings>("AIConfidenceSettingsId", e => e.Roles(AdminRoles, null).Readable("HighThreshold", "MediumThreshold", "ModifiedDate"))
-        .Add<PurchaseOrderAuthorityRule>("PurchaseOrderAuthorityRuleId", e => e.Roles(AdminRoles, AdminRoles).Readable("Level", "MinAmount", "MaxAmount", "Currency", "ApproverRole", "Description", "IsActive")
-            .Writable("IsActive"))   // SCRUM-940: only the baseline activate/deactivate toggle writes through the catalog; the rule itself is saved by PoAuthority.Save
         .Add<StorageRoute>("StorageRouteId", e => e.Roles(AdminRoles, null).Readable("Module", "DocumentType", "StorageProviderId", "RelativeRootPath", "IsEnabled", "IsDefault", "Priority", "IsActive"))   // R6: the baseline counted the active routes of a provider
         .Add<StorageProvider>("StorageProviderId", e => e.Roles(AdminRoles, null).Readable("Name", "Code", "ProviderType", "Host", "Port", "Username", "RootPath", "BaseUrl", "UseSsl", "UsePassiveMode", "AllowRead", "AllowWrite", "AllowDelete", "IsEnabled", "IsDefault", "LastHealthStatus", "LastHealthCheckAt"))
         // read-only registrations used for related counts and labels
@@ -430,7 +428,9 @@ internal static class EntityCatalogDefaults
             .Writable("DocumentId", "FromStatus", "ToStatus", "ActionType", "Comment", "ActionDate", "IsActive"))
         // SCRUM-1250 (wave 2, MDR): the quotation a staged document import adds to the requisition it makes (the vendor is not known yet)
         .Add<MaterialRequisitionQuotation>("MRQId", e => e.Read("MaterialRequisition.View")
-            .Readable("MRId", "MRQNumber")
+            .Readable("MRId", "MRQNumber", "ProcurementPackageId", "VendorName", "QuotedAmount", "QuotationStatus", "ApprovalStatus")
+            // SCRUM-1250 (ERP round 1): the quotations of a procurement package, shown on its page to its readers as before
+            .ReadFields("ProcurementPackage.View", "MRId", "MRQNumber", "ProcurementPackageId", "VendorName", "QuotedAmount", "QuotationStatus", "ApprovalStatus")
             .Writable("MRQNumber", "MRId", "VendorName", "QuotationStatus", "IsActive", "CreatedDate"))
         .Add<DocumentAttachment>("AttachmentId", e => e.Read("OCRProcessing.View")
             .Readable("AIStatus", "IntakeStage", "IsActive", "FileName", "FileExtension", "UploadDate")
@@ -471,10 +471,12 @@ internal static class EntityCatalogDefaults
             .Readable("MRNumber", "ProjectId", "ProcurementPackageId", "DisciplineId", "EquipmentTagNumber", "Description", "RequiredDate", "ResponsibleEngineerId", "Status",
                 "RelatedDocumentId", "IsActive", "CreatedDate")
             // SCRUM-1250 (wave 2, E1-b): a staged import creates the requisition a document refers to when it does not exist
-            .Writable("MRNumber", "ProjectId", "DisciplineId", "Description", "Status", "IsActive", "CreatedDate")
+            .Writable("MRNumber", "ProjectId", "DisciplineId", "Description", "Status", "IsActive", "CreatedDate", "ProcurementPackageId")   // SCRUM-1250 (ERP round 1): the link of a requisition to a package is an entity.update step of the package
             // SCRUM-1171: the requisition choices of pre-procurement and the procurement package edit form (B10, agreed by B9)
             .ReadFields("PreProcurement.View", "MRNumber", "Description", "Status", "IsActive", "ProcurementPackageId")
             .ReadFields("ProcurementPackage.Edit", "MRNumber", "Description", "Status", "IsActive", "ProcurementPackageId")
+            // SCRUM-1250 (ERP round 1): the requisitions of a procurement package and their count, shown on its pages to its readers as before
+            .ReadFields("ProcurementPackage.View", "MRNumber", "Description", "Status", "RequiredDate", "IsActive", "ProcurementPackageId")
             // B5 PPL (SCRUM-1105, B9 OK): the MR list of a discipline (read with the discipline view right)
             .ReadFields("DisciplineWorkspace.View", "DisciplineId", "ProjectId", "MRNumber", "Status")
             // SCRUM-1081 (B4 COR; B9 agrees): the requisition choices of the letter compose and register-incoming forms (LetterCompose.Requisitions checked Correspondence.Create)
@@ -519,17 +521,22 @@ internal static class EntityCatalogDefaults
             .ReadFields("Vendors.View", "VendorId"))   // SCRUM-1051 (B10): the contract count of the vendor list and details, shown to Vendors.View users before (parity)
         .Add<ContractNTP>("ContractNTPId", e => e.Read("Contracts.View")
             .Readable("ContractId", "NTPNumber", "IssuedDate", "EffectiveStartDate", "Status"))
-        .Add<ContractDocument>("DocumentId", e => e.Read("Contracts.View")
-            .Readable("ContractId", "DocumentNo", "Title", "DocumentType", "ClauseReference", "Status", "CreatedDate"))
+        // SCRUM-1250 (ERP round 1): a contract document is added by the action contract-add-document (entity.create under Contracts.Edit, the permission the operation asked)
+        .Add<ContractDocument>("DocumentId", e => e.Read("Contracts.View").Create("Contracts.Edit")
+            .Readable("ContractId", "DocumentNo", "Title", "DocumentType", "ClauseReference", "Status", "CreatedDate")
+            .Writable("ContractId", "ProjectId", "DocumentKind", "DocumentNo", "Title", "DocumentType", "ClauseReference", "Status"))
         // Robust DEC B10 PUR (SCRUM-1056): tenders, their invited vendors, bids and bid evaluations, read only with Tender.View, the permission the TenderPage and TenderDetails
         // reads checked; the fields those screens and the procurement reports (B3) read. Requirements texts, submission references and the awarding employee stay unreadable.
         // Award, invitations, clarifications and negotiation stay on the operations (E7)
         .Add<Tender>("TenderId", e => e.Read("Tender.View")
-            .Readable("TenderNumber", "ProcurementPackageId", "Title", "IssueDate", "ResponseDeadline", "RequiresVendorQualification", "Status", "AwardedBidId", "AwardedDate", "ContractId", "IsActive"))
+            .Readable("TenderNumber", "ProcurementPackageId", "Title", "IssueDate", "ResponseDeadline", "RequiresVendorQualification", "Status", "AwardedBidId", "AwardedDate", "ContractId", "IsActive")
+            // SCRUM-1250 (ERP round 1): the tenders of a procurement package, shown on its page to its readers as before
+            .ReadFields("ProcurementPackage.View", "TenderNumber", "ProcurementPackageId", "Title", "Status", "AwardedBidId", "AwardedDate", "ContractId"))
         .Add<TenderInvitedVendor>("TenderInvitedVendorId", e => e.Read("Tender.View")
             .Readable("TenderId", "VendorId", "InvitedDate", "QualificationConfirmed", "IsActive"))
         .Add<Bid>("BidId", e => e.Read("Tender.View")
-            .Readable("BidNumber", "TenderId", "VendorId", "SubmittedDate", "OriginalValue", "Currency", "NegotiatedValue", "FinalValue", "Status", "IsActive"))
+            .Readable("BidNumber", "TenderId", "VendorId", "SubmittedDate", "OriginalValue", "Currency", "NegotiatedValue", "FinalValue", "Status", "IsActive")
+            .ReadFields("ProcurementPackage.View", "BidNumber"))   // SCRUM-1250 (ERP round 1): the awarded bid of a tender on the package page
         .Add<BidEvaluation>("BidEvaluationId", e => e.Read("Tender.View")
             .Readable("BidId", "EvaluationType", "DisciplineRole", "Decision", "EvaluationDate", "IsActive"))
         // Robust DEC B2 PRD (SCRUM-1078, B7 confirmed): shift definitions, read only with Production.View, the permission Production.ShiftChoices checked; only production reads them

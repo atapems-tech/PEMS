@@ -6,7 +6,7 @@ namespace PEMS.Domain.Entities;
 /// <summary>
 /// اخطار شروع به کار (Notice to Proceed) - طبق ممیزی §C/§I (قاعده‌ی ۵): پیش از این هیچ
 /// نمایندگی‌ای برای NTP وجود نداشت. گیت "NTP نباید پیش از تایید/امضای قرارداد صادر شود" در
-/// ContractWorkflowService پیاده می‌شود (Contract.Status باید Signed یا Effective باشد)، نه اینجا.
+/// the contract flow definition پیاده می‌شود (Contract.Status باید Signed یا Effective باشد)، نه اینجا.
 /// نام این Entity عمداً "ContractNTP" است، نه "IRN" - طبق هشدار صریح ممیزی درباره‌ی برخورد نام با
 /// IrnReceipt موجود در ماژول Material Management (Incoming Receipt Note).
 /// </summary>
