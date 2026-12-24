@@ -191,6 +191,27 @@ public sealed class CorrespondenceActionsShippedTests
         Assert.DoesNotContain("PendingApproval", timer.Where!["status"]!.ToJsonString());
     }
 
+    /// <summary>A condition word the engine does not know is refused only when the row is read, so every condition of the flow and of the reminders is checked here.</summary>
+    [Theory]
+    [InlineData("flow", "correspondence.letter")]
+    [InlineData("model", "correspondence.letter-referral")]
+    public void Every_condition_on_rows_is_one_the_engine_knows(string kind, string key)
+    {
+        var wrong = new List<string>();
+        void Walk(JsonNode? node)
+        {
+            if (node is JsonObject o)
+                foreach (var (name, value) in o)
+                {
+                    if (name == "where" && !RecordFilter.IsWhere(value)) wrong.Add(value!.ToJsonString());
+                    Walk(value);
+                }
+            else if (node is JsonArray a) foreach (var item in a) Walk(item);
+        }
+        Walk(ShippedDefinitions.ContainerPayload(kind, key));
+        Assert.Empty(wrong);
+    }
+
     // ---------------------------------------------------------------- organisations and the outside readers
     [Fact]
     public void A_vendor_is_an_organisation_letters_can_name()

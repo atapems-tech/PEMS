@@ -2048,7 +2048,7 @@
                       }
                     },
                     {
-                      "when": "left(values.responseDueDate, 10) < left(row['letter-date'], 10)",
+                      "when": "diffDays(row['letter-date'], values.responseDueDate) >= 1",
                       "message": {
                         "fa": "مهلت پاسخ نمی‌تواند قبل از تاریخ نامه باشد.",
                         "en": "The response due date cannot be before the letter date."

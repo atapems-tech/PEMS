@@ -362,7 +362,7 @@ public static class SlugWorkflowShape
         if (!Slug.TryParseKey(SlugKinds.Model, KindChecks.Str(effect["model"]), out _, out _, out _)) errors.Add(new(e + "/model", "required", "Def_Err_Required", "An update-records effect names the model as module.model (slugs)."));
         if (effect["match"] is { } match && (match is not JsonObject m || m.Any(p => !Slug.IsValid(p.Key) || !Slug.IsValid(KindChecks.Str(p.Value)?.StartsWith(ModelFlows.PostedPrefix, StringComparison.Ordinal) == true ? KindChecks.Str(p.Value)![ModelFlows.PostedPrefix.Length..] : KindChecks.Str(p.Value)))))
             errors.Add(new(e + "/match", "wrong-type", "Def_Err_Type", "match is an object: a field of the matched model to a field of this record, both slugs; or to param:name, a value the step's request posts."));   // SCRUM-1250 (G4)
-        if (effect["where"] is { } where && where is not JsonObject) errors.Add(new(e + "/where", "wrong-type", "Def_Err_Type", "where is an object: a field of the matched model to a value."));
+        if (effect["where"] is { } where && !RecordFilter.IsWhere(where)) errors.Add(new(e + "/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape));
         if (effect["exceptSelf"] is { } self && !(self is JsonValue b && b.TryGetValue<bool>(out _))) errors.Add(new(e + "/exceptSelf", "wrong-type", "Def_Err_Type", "exceptSelf is true or false."));
         if (effect["first"] is { } first)   // SCRUM-1250 (wave 2d): only the first matched row, in an order
         {

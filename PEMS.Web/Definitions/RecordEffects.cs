@@ -57,7 +57,7 @@ public static class RecordNotify
                     { Key: "members", Value: JsonObject m } => RecordSql.IsTypeKey(EntityJson.Str(m["model"])) && (m["employee"] is null) != (m["user"] is null) && RecordSql.IsName(EntityJson.Str(m["employee"] ?? m["user"]))
                         && (m["first"] is null || m["first"] is JsonObject order && RecordSql.IsName(EntityJson.Str(order["order"])) && order.All(x => x.Key is "order" or "desc"))
                         && m["match"] is JsonObject { Count: > 0 } match && match.All(x => RecordSql.IsName(x.Key) && RecordSql.IsName(EntityJson.Str(x.Value)))
-                        && (m["where"] is null or JsonObject) && m.All(x => x.Key is "model" or "match" or "employee" or "user" or "where" or "first"),
+                        && (m["where"] is null || RecordFilter.IsWhere(m["where"])) && m.All(x => x.Key is "model" or "match" or "employee" or "user" or "where" or "first"),
                     _ => false,
                 };
                 if (!ok) errors.Add(new($"{at}/to/{i}", "wrong-type", "Def_Err_Type", "A target is { employee: field }, { user: field }, { candidates: true }, { members: { model, match, employee or user, where, first } }, { permission: name }, { firstOf: [targets] }, { roles: [...] }, { department: name } or { discipline: code }."));
