@@ -5,7 +5,7 @@ using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Definitions;
-using PEMS.Application.Interfaces;
+using PEMS.WorkflowPlatform.Interfaces;
 using PEMS.Persistence.Context;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
