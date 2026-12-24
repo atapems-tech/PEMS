@@ -38,13 +38,13 @@ public sealed class KpiFunctions(IKpiService kpi, PEMS.Web.Definitions.IDefinedR
     {
         var cost = await kpi.GetCostKpisAsync(fromDate, toDate);
         var maintenance = await kpi.GetMaintenanceKpisAsync(fromDate, toDate);
-        var fleet = await FleetFigures.ReadAsync(defined);
+        var fleet = (await defined.RowsOfRoleAsync("fleet-summary", null, 1)).FirstOrDefault();
         var rows = new List<ReportRow>();
         rows.AddRange(ReportReads.Flatten(cost, Label).Select(r => r with { Section = T("Rpt_Cost") }));
         rows.AddRange(ReportReads.Flatten(maintenance, Label).Select(r => r with { Section = T("Rpt_Maintenance") }));
-        rows.Add(new(T("Rpt_Reliability"), T("Rpt_EquipmentWithFailures"), fleet?.EquipmentCount.ToString(Inv) ?? "", "Summary", fleet?.EquipmentCount, Field: "EquipmentWithFailuresCount"));
-        rows.Add(new(T("Rpt_Reliability"), T("Rpt_TotalFailureCount"), fleet?.FailureCount.ToString(Inv) ?? "", "Summary", fleet?.FailureCount, Field: "TotalFailureCount"));
-        rows.Add(new(T("Rpt_Reliability"), T("Rpt_AverageAvailabilityPercent"), fleet?.AvailabilityPercent?.ToString("N1", Inv) ?? "", "Summary", fleet?.AvailabilityPercent, Field: "AverageAvailabilityPercent"));
+        rows.Add(new(T("Rpt_Reliability"), T("Rpt_EquipmentWithFailures"), ExecutiveKpiService.Number(fleet, "equipmentCount")?.ToString(Inv) ?? "", "Summary", ExecutiveKpiService.Number(fleet, "equipmentCount"), Field: "EquipmentWithFailuresCount"));
+        rows.Add(new(T("Rpt_Reliability"), T("Rpt_TotalFailureCount"), ExecutiveKpiService.Number(fleet, "failureCount")?.ToString(Inv) ?? "", "Summary", ExecutiveKpiService.Number(fleet, "failureCount"), Field: "TotalFailureCount"));
+        rows.Add(new(T("Rpt_Reliability"), T("Rpt_AverageAvailabilityPercent"), ExecutiveKpiService.Number(fleet, "availabilityPercent")?.ToString("N1", Inv) ?? "", "Summary", ExecutiveKpiService.Number(fleet, "availabilityPercent"), Field: "AverageAvailabilityPercent"));
         // SCRUM-944: the two splits the baseline drew as donuts (cost by cost type, work mix), one row per slice under a stable key
         rows.Add(new(T("Rpt_Cost"), T("Labor Cost"), cost.LaborCost.ToString("N0", Inv), "CostSplit", (double)cost.LaborCost));
         rows.Add(new(T("Rpt_Cost"), T("Material Cost"), cost.MaterialCost.ToString("N0", Inv), "CostSplit", (double)cost.MaterialCost));
