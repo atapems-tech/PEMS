@@ -41,37 +41,3 @@ public interface IOrganizationResolver
     /// <summary>دارندگان معتبر (تخصیص فعال، در بازه‌ی تاریخ، کارمند فعال) یک سمت.</summary>
     Task<IReadOnlyList<int>> GetPositionHoldersAsync(int positionId, DateTime? asOf = null, CancellationToken ct = default);
 }
-
-public static class DepartmentConsistencyStatuses
-{
-    public const string Consistent = "CONSISTENT";
-    public const string Conflict = "CONFLICT";
-    public const string EmployeeOnly = "EMPLOYEE_ONLY";
-    public const string PositionOnly = "POSITION_ONLY";
-    public const string NoDepartment = "NO_DEPARTMENT";
-}
-
-public static class LegacyPositionStatuses
-{
-    public const string NoConflict = "NO_CONFLICT";
-    public const string LegacyMatch = "LEGACY_MATCH";
-    public const string LegacyConflict = "LEGACY_CONFLICT";
-    public const string LegacyReferenceInvalid = "LEGACY_REFERENCE_INVALID";
-}
-
-public sealed record EmployeeDepartmentConsistencyRow(
-    int EmployeeId, string EmployeeName, int? EmployeeDepartmentId, string? EmployeeDepartment,
-    int PrimaryPositionId, string PrimaryPositionTitle, int? PositionDepartmentId, string? PositionDepartment, string Status);
-
-public sealed record LegacyPositionRow(
-    int EmployeeId, string EmployeeName, int LegacyPositionId, int? PrimaryPositionId, string Status);
-
-/// <summary>تشخیص‌های فقط‌خواندنیِ سازگاری Employee/Position. هرگز چیزی را اصلاح یا حذف نمی‌کند.</summary>
-public interface IOrganizationConsistencyService
-{
-    /// <summary>برای هر کارمند فعالِ دارای سمت اصلیِ معتبر: وضعیت سازگاری Department کارمند با Department سمت.</summary>
-    Task<IReadOnlyList<EmployeeDepartmentConsistencyRow>> GetDepartmentConsistencyAsync(CancellationToken ct = default);
-
-    /// <summary>کارمندانی که Employee.PositionId (میراثی) دارند و وضعیتشان نسبت به تخصیص اصلیِ معتبر.</summary>
-    Task<IReadOnlyList<LegacyPositionRow>> GetLegacyPositionConflictsAsync(CancellationToken ct = default);
-}

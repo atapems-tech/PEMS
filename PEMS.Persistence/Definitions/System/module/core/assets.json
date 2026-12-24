@@ -15,6 +15,130 @@
     "module": {
       "slug": "assets"
     },
+    "contents": {
+      "models": [
+        "assets.alarm",
+        "assets.asset",
+        "assets.calibration",
+        "assets.cause-effect",
+        "assets.classification-suggestion",
+        "assets.control-loop",
+        "assets.equipment",
+        "assets.equipment-class",
+        "assets.equipment-criticality",
+        "assets.equipment-tag",
+        "assets.functional-location",
+        "assets.inspection",
+        "assets.instrument",
+        "assets.mechanical-equipment",
+        "assets.rotating-equipment",
+        "assets.static-equipment"
+      ]
+    },
+    "permissions": {
+      "assets-defaults": {
+        "version": 1,
+        "title": {
+          "en": "Assets default access",
+          "fa": "دسترسی پیش‌فرض دارایی‌ها"
+        },
+        "description": {
+          "en": "The default rows of the permission matrix of the equipment, functional location, equipment import, location import and location assignment modules. Added only for a role that has no row of that module.",
+          "fa": "ردیف‌های پیش‌فرض ماتریس مجوز ماژول‌های تجهیز، محل عملکردی، ورود تجهیزات، ورود محل‌ها و تخصیص محل. فقط برای نقشی که در آن ماژول ردیفی ندارد افزوده می‌شود."
+        },
+        "payload": {
+          "module": "Assets",
+          "matrix": [
+            {
+              "role": "MaintenanceEngineer",
+              "module": "Equipment",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "FunctionalLocation",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "EngineeringSupervisor",
+              "module": "FunctionalLocation",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "MaintenanceEngineer",
+              "module": "FunctionalLocation",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "DisciplineEngineer",
+              "module": "FunctionalLocation"
+            },
+            {
+              "role": "Viewer",
+              "module": "FunctionalLocation"
+            },
+            {
+              "role": "MaintenanceEngineer",
+              "module": "EquipmentImport",
+              "create": true,
+              "delete": true,
+              "approve": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "EquipmentImport",
+              "create": true,
+              "delete": true,
+              "approve": true
+            },
+            {
+              "role": "Viewer",
+              "module": "EquipmentImport"
+            },
+            {
+              "role": "MaintenanceEngineer",
+              "module": "EquipmentFunctionalLocationAssignment",
+              "create": true,
+              "delete": true,
+              "approve": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "EquipmentFunctionalLocationAssignment",
+              "create": true,
+              "delete": true,
+              "approve": true
+            },
+            {
+              "role": "Viewer",
+              "module": "EquipmentFunctionalLocationAssignment"
+            },
+            {
+              "role": "MaintenanceEngineer",
+              "module": "FunctionalLocationImport",
+              "create": true,
+              "delete": true,
+              "approve": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "FunctionalLocationImport",
+              "create": true,
+              "delete": true,
+              "approve": true
+            },
+            {
+              "role": "Viewer",
+              "module": "FunctionalLocationImport"
+            }
+          ]
+        }
+      }
+    },
     "forms": {
       "asset": {
         "version": 1,
@@ -383,8 +507,7 @@
               },
               "actionKey": "equipment-edit",
               "load": {
-                "model": "EquipmentPage",
-                "action": "GetForEdit",
+                "source": "equipment-for-edit",
                 "args": {
                   "id": "param:id"
                 }
@@ -1064,27 +1187,6 @@
       }
     },
     "sources": {
-      "asset-location-options": {
-        "version": 1,
-        "title": {
-          "en": "Functional location choices",
-          "fa": "گزینه‌های محل عملکردی"
-        },
-        "description": {
-          "en": "Functional location choices",
-          "fa": "گزینه‌های محل عملکردی"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-options",
-          "parameters": {
-            "model": "Asset",
-            "action": "LocationOptions",
-            "value": "value",
-            "label": "label"
-          }
-        }
-      },
       "equipment-discipline-options": {
         "version": 1,
         "title": {
@@ -1097,12 +1199,14 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "entity-options",
           "parameters": {
-            "model": "EquipmentPage",
-            "action": "DisciplineOptions",
-            "value": "value",
-            "label": "label"
+            "entity": "Discipline",
+            "value": "DisciplineId",
+            "label": "Name",
+            "active": "IsActive",
+            "model": "assets.equipment",
+            "field": "discipline"
           }
         }
       },
@@ -1138,37 +1242,14 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "entity-options",
           "parameters": {
-            "model": "EquipmentPage",
-            "action": "ProjectOptions",
-            "value": "value",
-            "label": "label"
-          }
-        }
-      },
-      "functional-location-tree-nodes": {
-        "version": 1,
-        "title": {
-          "en": "Functional location tree nodes",
-          "fa": "گره‌های درخت محل عملکردی"
-        },
-        "description": {
-          "en": "Functional location tree nodes",
-          "fa": "گره‌های درخت محل عملکردی"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-file",
-          "parameters": {
-            "model": "FunctionalLocation",
-            "action": "TreeNodes",
-            "args": {
-              "parentId": "param:parentId",
-              "q": "param:q",
-              "page": "param:page"
-            },
-            "disposition": "inline"
+            "entity": "Project",
+            "value": "ProjectId",
+            "label": "ProjectName",
+            "active": "IsActive",
+            "model": "assets.equipment",
+            "field": "project"
           }
         }
       }
@@ -1289,35 +1370,6 @@
           "redirect": "/p/assets"
         }
       },
-      "classification-accept": {
-        "version": 1,
-        "title": {
-          "en": "Accept classification",
-          "fa": "تأیید طبقه‌بندی"
-        },
-        "description": {
-          "en": "Accept classification",
-          "fa": "تأیید طبقه‌بندی"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "EquipmentClassification",
-            "action": "Accept",
-            "args": {
-              "id": "field:id",
-              "comment": "field:comment"
-            }
-          },
-          "success": {
-            "en": "طبقه‌بندی تایید و اعمال شد.",
-            "fa": "طبقه‌بندی تایید و اعمال شد."
-          },
-          "redirect": "/p/classification-review-queue",
-          "redirectBack": true
-        }
-      },
       "equipment-create": {
         "version": 1,
         "title": {
@@ -1363,47 +1415,6 @@
             "fa": "تجهیز ایجاد شد."
           },
           "redirect": "/p/equipments"
-        }
-      },
-      "equipment-edit": {
-        "version": 1,
-        "title": {
-          "en": "Edit equipment details",
-          "fa": "ویرایش جزئیات تجهیز"
-        },
-        "description": {
-          "en": "Updates all details of an equipment record.",
-          "fa": "به‌روزرسانی کامل مشخصات تجهیز."
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Equipment",
-            "action": "UpdateDetails",
-            "args": {
-              "equipmentId": "field:equipmentId",
-              "tagNumber": "field:tagNumber",
-              "name": "field:name",
-              "equipmentType": "field:equipmentType",
-              "projectId": "field:projectId",
-              "disciplineId": "field:disciplineId",
-              "manufacturer": "field:manufacturer",
-              "model": "field:model",
-              "status": "field:status",
-              "area": "field:area",
-              "pidNumber": "field:pidNumber",
-              "functionalLocationId": "field:functionalLocationId",
-              "parentEquipmentId": "field:parentEquipmentId",
-              "installationDate": "field:installationDate",
-              "description": "field:description"
-            }
-          },
-          "success": {
-            "en": "Equipment details updated.",
-            "fa": "مشخصات تجهیز به‌روزرسانی شد."
-          },
-          "redirect": "/p/equipment-passport?id={equipmentId}"
         }
       },
       "instrument-edit": {
@@ -1589,11 +1600,6 @@
           "redirect": "/p/mechanical-equipment-passport?id={id}"
         }
       }
-    },
-    "contents": {
-      "models": [
-        "assets.equipment-class"
-      ]
     }
   }
 }

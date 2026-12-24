@@ -1419,50 +1419,6 @@
           }
         }
       },
-      "instrument-calibrations": {
-        "version": 1,
-        "title": {
-          "en": "Instrument calibrations",
-          "fa": "ابزار Calibrations"
-        },
-        "description": {
-          "en": "Instrument calibrations",
-          "fa": "ابزار Calibrations"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "Instrument",
-            "action": "Calibrations",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      },
-      "instrument-cause-effects": {
-        "version": 1,
-        "title": {
-          "en": "Instrument causeeffects",
-          "fa": "ابزار CauseEffects"
-        },
-        "description": {
-          "en": "Instrument causeeffects",
-          "fa": "ابزار CauseEffects"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "Instrument",
-            "action": "CauseEffects",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      },
       "instrument-control-loop": {
         "version": 1,
         "title": {
@@ -1494,28 +1450,6 @@
             ],
             "where": {
               "IsActive": true
-            }
-          }
-        }
-      },
-      "instrument-head": {
-        "version": 1,
-        "title": {
-          "en": "Instrument head",
-          "fa": "ابزار Head"
-        },
-        "description": {
-          "en": "Instrument head",
-          "fa": "ابزار Head"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "Instrument",
-            "action": "Head",
-            "args": {
-              "id": "param:id"
             }
           }
         }
@@ -1562,140 +1496,6 @@
       }
     },
     "actions": {
-      "instrument-add-alarm": {
-        "version": 1,
-        "title": {
-          "en": "Add alarm",
-          "fa": "ثبت آلارم"
-        },
-        "description": {
-          "en": "Add alarm",
-          "fa": "ثبت آلارم"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Instrument",
-            "action": "AddAlarm",
-            "args": {
-              "instrumentId": "field:instrumentId",
-              "alarmTag": "field:alarmTag",
-              "alarmType": "field:alarmType",
-              "priority": "field:priority",
-              "setPoint": "field:setPoint",
-              "unit": "field:unit",
-              "description": "field:description",
-              "action": "field:action"
-            }
-          },
-          "success": {
-            "en": "Alarm recorded.",
-            "fa": "آلارم ثبت شد."
-          },
-          "redirect": "/p/instrument-passport?id={instrumentId}"
-        }
-      },
-      "instrument-add-calibration": {
-        "version": 1,
-        "title": {
-          "en": "Record calibration",
-          "fa": "ثبت کالیبراسیون"
-        },
-        "description": {
-          "en": "Record calibration",
-          "fa": "ثبت کالیبراسیون"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Instrument",
-            "action": "AddCalibration",
-            "args": {
-              "instrumentId": "field:instrumentId",
-              "calibrationDate": "field:calibrationDate",
-              "calibrationType": "field:calibrationType",
-              "standardReference": "field:standardReference",
-              "asFound": "field:asFound",
-              "asLeft": "field:asLeft",
-              "result": "field:result",
-              "technicianEmployeeId": "field:technicianEmployeeId",
-              "certificateNo": "field:certificateNo",
-              "remarks": "field:remarks"
-            }
-          },
-          "success": {
-            "en": "Calibration recorded.",
-            "fa": "کالیبراسیون ثبت شد."
-          },
-          "redirect": "/p/instrument-passport?id={instrumentId}"
-        }
-      },
-      "instrument-add-cause-effect": {
-        "version": 1,
-        "title": {
-          "en": "Add cause and effect",
-          "fa": "ثبت علت و معلول"
-        },
-        "description": {
-          "en": "Add cause and effect",
-          "fa": "ثبت علت و معلول"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Instrument",
-            "action": "AddCauseEffect",
-            "args": {
-              "alarmId": "field:alarmId",
-              "cause": "field:cause",
-              "effect": "field:effect",
-              "actionType": "field:actionType",
-              "tripSignal": "field:tripSignal",
-              "description": "field:description"
-            }
-          },
-          "success": {
-            "en": "Cause and effect recorded.",
-            "fa": "Cause & Effect ثبت شد."
-          },
-          "redirect": "/p/instruments"
-        }
-      },
-      "instrument-assign-control-loop": {
-        "version": 1,
-        "title": {
-          "en": "Assign control loop",
-          "fa": "تخصیص حلقه کنترل"
-        },
-        "description": {
-          "en": "Assign control loop",
-          "fa": "تخصیص حلقه کنترل"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Instrument",
-            "action": "AssignControlLoop",
-            "args": {
-              "instrumentId": "field:instrumentId",
-              "loopNumber": "field:loopNumber",
-              "description": "field:description",
-              "processArea": "field:processArea",
-              "controllerType": "field:controllerType",
-              "controllerSystem": "field:controllerSystem"
-            }
-          },
-          "success": {
-            "en": "Control loop recorded.",
-            "fa": "Control Loop ثبت شد."
-          },
-          "redirect": "/p/instrument-passport?id={instrumentId}"
-        }
-      },
       "instrument-generate-calibration-work-order": {
         "version": 1,
         "title": {
@@ -1708,47 +1508,100 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
           "parameters": {
-            "model": "Instrument",
-            "action": "GenerateCalibrationWorkOrder",
-            "args": {
-              "instrumentId": "field:instrumentId"
-            }
+            "steps": [
+              {
+                "handler": "record.read",
+                "as": "instrument",
+                "parameters": {
+                  "recordType": "assets.instrument",
+                  "match": {
+                    "id": "instrument"
+                  },
+                  "missing": {
+                    "fa": "ابزار یافت نشد.",
+                    "en": "Instrument not found."
+                  }
+                },
+                "values": {
+                  "instrument": "field:instrumentId"
+                }
+              },
+              {
+                "handler": "record.read",
+                "as": "equipment",
+                "parameters": {
+                  "recordType": "assets.equipment",
+                  "match": {
+                    "id": "equipment"
+                  },
+                  "optional": true
+                },
+                "values": {
+                  "equipment": "step:instrument.equipment"
+                }
+              },
+              {
+                "handler": "person.read",
+                "as": "creator",
+                "values": {
+                  "employee": "context:employeeId"
+                }
+              },
+              {
+                "handler": "values.compute",
+                "as": "text",
+                "parameters": {
+                  "values": {
+                    "description": "'Calibration due for instrument ' + coalesce(values.tag, '')"
+                  }
+                },
+                "values": {
+                  "tag": "step:equipment.tag-number"
+                }
+              },
+              {
+                "handler": "record.create",
+                "as": "order",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "map": {
+                    "equipment": "equipment",
+                    "type": "work-order-type",
+                    "priority": "priority",
+                    "description": "description",
+                    "organization": "originating-organization",
+                    "discipline": "originating-discipline",
+                    "requestedBy": "originating-requested-by"
+                  },
+                  "deny": [
+                    {
+                      "when": "coalesce(values.organization, '') == '' or coalesce(values.discipline, '') == ''",
+                      "message": {
+                        "fa": "دامنه‌ی سازمانی/دیسیپلین شما مشخص نیست؛ دیسیپلین مبدأ ثبت نمی‌شود.",
+                        "en": "Your organization domain / discipline is not defined; the originating discipline cannot be recorded."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "equipment": "step:instrument.equipment",
+                  "type": "literal:Preventive",
+                  "priority": "literal:Medium",
+                  "description": "step:text.description",
+                  "organization": "step:creator.domain",
+                  "discipline": "step:creator.discipline",
+                  "requestedBy": "step:creator.employee"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The calibration work order was created.",
             "fa": "دستور کار کالیبراسیون ساخته شد."
           },
           "redirect": "/p/instrument-passport?id={instrumentId}"
-        }
-      },
-      "instrument-raise-work-request": {
-        "version": 1,
-        "title": {
-          "en": "Raise a work request from a cause and effect",
-          "fa": "ثبت درخواست کار از علت و معلول"
-        },
-        "description": {
-          "en": "Raise a work request from a cause and effect",
-          "fa": "ثبت درخواست کار از علت و معلول"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Instrument",
-            "action": "RaiseWorkRequest",
-            "args": {
-              "causeEffectId": "field:id"
-            }
-          },
-          "success": {
-            "en": "The work request was created.",
-            "fa": "درخواست کار ساخته شد."
-          },
-          "redirect": "/p/instruments",
-          "redirectBack": true
         }
       }
     }

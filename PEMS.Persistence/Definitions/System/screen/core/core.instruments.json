@@ -385,46 +385,7 @@
         }
       }
     },
-    "sources": {
-      "instrument-counts": {
-        "version": 1,
-        "title": {
-          "en": "instrument-counts",
-          "fa": "instrument-counts"
-        },
-        "description": {
-          "en": "instrument-counts",
-          "fa": "instrument-counts"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "Instrument",
-            "action": "Counts"
-          }
-        }
-      },
-      "instrument-grid": {
-        "version": 1,
-        "title": {
-          "en": "Instrument list",
-          "fa": "ابزار List"
-        },
-        "description": {
-          "en": "Instrument list",
-          "fa": "ابزار List"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "Instrument",
-            "action": "List"
-          }
-        }
-      }
-    },
+    "sources": {},
     "actions": {
       "instrument-create": {
         "version": 1,

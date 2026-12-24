@@ -1849,6 +1849,76 @@
             }
           }
         }
+      },
+      "equipment-mocs": {
+        "version": 1,
+        "title": {
+          "en": "equipment mocs",
+          "fa": "equipment mocs"
+        },
+        "description": {
+          "en": "equipment mocs",
+          "fa": "equipment mocs"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "moc.change",
+            "fields": [
+              "id",
+              "moc-number",
+              "risk-level",
+              "status",
+              "requested-date"
+            ],
+            "where": {
+              "related-equipment": "param:id",
+              "is-active": true
+            },
+            "sort": [
+              "-requested-date"
+            ],
+            "computed": [
+              {
+                "name": "nodeType",
+                "expression": "'MOC'"
+              },
+              {
+                "name": "subLabel",
+                "expression": "text(row.riskName) + ' — ' + text(row.statusName)"
+              },
+              {
+                "name": "priority",
+                "expression": "row['risk-level'] == 'high' ? 'Urgent' : null"
+              },
+              {
+                "name": "isAIProposed",
+                "expression": "false"
+              },
+              {
+                "name": "isConfirmed",
+                "expression": "false"
+              }
+            ],
+            "allRows": true,
+            "as": {
+              "nodeId": "id",
+              "label": "moc-number",
+              "plannedOrDueDate": "requested-date"
+            },
+            "lookups": [
+              {
+                "name": "riskName",
+                "field": "risk-level"
+              },
+              {
+                "name": "statusName",
+                "field": "status"
+              }
+            ]
+          }
+        }
       }
     },
     "actions": {

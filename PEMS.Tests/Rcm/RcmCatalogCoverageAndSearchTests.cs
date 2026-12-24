@@ -6,7 +6,6 @@ using PEMS.Domain.Entities;
 using PEMS.Persistence.Services;
 using PEMS.Web.Functions.Maintenance;
 using PEMS.Tests.TestSupport;
-using PEMS.Web.Functions.Reliability;
 using PEMS.Web.Functions.Workspace.SearchProviders;
 
 namespace PEMS.Tests.Rcm;
@@ -47,21 +46,6 @@ public class RcmCatalogCoverageAndSearchTests
         Assert.Equal("UNC-A", Assert.Single(report.CriticalWithoutStrategy).Equipment.Tag);
         Assert.Equal(1, report.CriticalWithoutStrategyTotal);
         Assert.Equal(33.3, report.ByClass.Single(c => c.Key == "Test PUMP_T").CoveragePercent);
-    }
-
-    [Fact]
-    public async Task Coverage_ReadinessCounters_RecognizeAssignmentsAsStrategyCoverage()
-    {
-        var env = await RcmTestFactory.CreateEnvAsync("Readiness");
-        var (classId, modeId) = await RcmTestFactory.SeedCatalogAsync(env.Ctx);
-        var id = await RcmTestFactory.CreateActiveStrategyAsync(env, classId, modeId);
-        var tag = await RcmTestFactory.AddEquipmentAsync(env.Ctx, "RD-1", classId);
-        await env.Assignments.AssignAsync(id, new[] { tag.EquipmentId }, RcmTestFactory.Actor(5));
-        var intelligence = new EquipmentReadinessService(env.Ctx, new EquipmentClassCoverageService(env.Ctx));
-
-        var summary = await intelligence.GetOperationalReadinessSummaryAsync();
-
-        Assert.Equal(1, summary.StrategyReadyEquipment);
     }
 
     // ---------- equipment search (issue 22) ----------

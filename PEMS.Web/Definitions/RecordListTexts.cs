@@ -7,14 +7,15 @@ namespace PEMS.Web.Definitions;
 // SCRUM-1250 (ERP round 1): the "list" of a record grid count as composed texts. A count of measure list with "text" shows one text per child row, joined into one column of the parent:
 //   "counts": [ { "name": "people", "recordType": "shop.order-line", "parent": "order", "measure": "list", "text": "{buyer.FirstName} {buyer.LastName} ({kind.Name})",
 //                 "separator": ", ", "order": "line-no", "where": { "is-active": true } } ]
-// A placeholder is a field of the child ({quantity}) or a property of the entity row one of its lookups points to ({buyer.FirstName}); an empty value reads as nothing and the text of a
+// A placeholder is a field of the child ({quantity}) or a property of the entity row one of its lookups points to ({buyer.FirstName}); SCRUM-1111 (ERP finish B3): or a property of the row that
+// row refers to ({buyer.Department.Name}); an empty value reads as nothing and the text of a
 // row is trimmed. The texts come in the order of "order" (when given), then of the child rows. It is read in the one grouped read of the count, under the child's read right, row access
 // and where, as every count. Without "text" a list is the comma list of the values of "field", as before.
 public static partial class RecordListTexts
 {
     public const int MaxText = 300;
 
-    [GeneratedRegex(@"\{([a-z][a-z0-9-]*)(?:\.([A-Za-z][A-Za-z0-9]*))?\}")]
+    [GeneratedRegex(@"\{([a-z][a-z0-9-]*)(?:\.([A-Za-z][A-Za-z0-9]*)(?:\.([A-Za-z][A-Za-z0-9]*))?)?\}")]
     private static partial Regex Part();
 
     public static void Check(JsonObject count, string at, List<DefinitionFieldError> errors)
@@ -28,8 +29,19 @@ public static partial class RecordListTexts
 
     /// <summary>The first placeholder of <paramref name="text"/> the child cannot give: neither a field of it nor a property of the entity a lookup of it points to. Null when all are known.</summary>
     public static string? Unknown(RecordType child, string text)
-        => Part().Matches(text).Select(m => (Name: m.Groups[1].Value, Property: m.Groups[2].Success ? m.Groups[2].Value : null, Whole: m.Value))
-            .FirstOrDefault(p => p.Property is null ? RecordFields.Of(child, p.Name) is null : RecordGridProvider.EntityLabelOrderSql(child, p.Name, p.Property) is null).Whole;
+        => Part().Matches(text).FirstOrDefault(m => m.Groups[2].Success ? LookedUp(child, m) is null : RecordFields.Of(child, m.Groups[1].Value) is null)?.Value;
+
+    /// <summary>The SQL value of a placeholder of two or three parts: a property of the entity row a lookup points to, or of the row that one refers to; null when a part is unknown.</summary>
+    private static string? LookedUp(RecordType child, Match m)
+        => m.Groups[3].Success ? RelatedSql(child, m.Groups[1].Value, m.Groups[2].Value, m.Groups[3].Value) : RecordGridProvider.EntityLabelOrderSql(child, m.Groups[1].Value, m.Groups[2].Value);
+
+    private static string? RelatedSql(RecordType child, string lookup, string navigation, string property)
+    {
+        if (child.Field(lookup) is not { Type: "lookup", Target: { } target } || RecordEntityLookups.EntityName(target) is not { } entityName || RecordWhere.EntityKeyTable(entityName) is not { } entity
+            || RecordWhere.EntityReference(entityName, navigation) is not { } reference || RecordWhere.EntityKeyTable(reference.Entity) is not { } related || !related.Columns.TryGetValue(property, out var column)) return null;
+        var own = RecordSql.Column(child, lookup);
+        return $"(SELECT TOP (1) r_s.{column} FROM {entity.Table} e_s INNER JOIN {related.Table} r_s ON r_s.{related.Key} = e_s.{reference.Column} WHERE e_s.{entity.Key} = {(own.StartsWith('[') ? RecordSql.Quoted(child.Key) + "." : "")}{own})";
+    }
 
     /// <summary>The SQL text of one child row: the fixed parts of the template as parameters, each placeholder as the column or the looked-up property, empty for nothing; trimmed. Pure.</summary>
     public static string Sql(RecordType child, string text, Func<object?, string> param)
@@ -39,7 +51,7 @@ public static partial class RecordListTexts
         foreach (Match m in Part().Matches(text))
         {
             if (m.Index > at) parts.Add(param(text[at..m.Index]));
-            var value = m.Groups[2].Success ? RecordGridProvider.EntityLabelOrderSql(child, m.Groups[1].Value, m.Groups[2].Value) : RecordSql.Column(child, m.Groups[1].Value);
+            var value = m.Groups[2].Success ? LookedUp(child, m) : RecordSql.Column(child, m.Groups[1].Value);
             parts.Add($"COALESCE(CONVERT(nvarchar(400), {value ?? "NULL"}), N'')");
             at = m.Index + m.Length;
         }

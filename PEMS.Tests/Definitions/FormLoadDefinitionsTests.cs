@@ -14,7 +14,6 @@ public class FormLoadDefinitionsTests
     }
 
     [Theory]
-    [InlineData("organization-import-confirm", "OrganizationImport", "Pending")]
     [InlineData("definition-edit-json", "Definition", "Draft")]        // SCRUM-1202: the forms of the generic definition editor
     [InlineData("designer-set-text", "Designer", "Value")]
     [InlineData("designer-set-scalar", "Designer", "Value")]

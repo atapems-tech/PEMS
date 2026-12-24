@@ -22,7 +22,7 @@
     },
     "pages": {
       "organization-import": {
-        "version": 1,
+        "version": 2,
         "title": {
           "en": "Organization Import",
           "fa": "ایمپورت ساختار سازمانی"
@@ -66,7 +66,7 @@
                     },
                     {
                       "type": "link",
-                      "href": "/f/organization-import-template",
+                      "href": "/a/organization-import-template",
                       "text": {
                         "en": "Download template",
                         "fa": "دانلود قالب"
@@ -86,6 +86,487 @@
                         "en": "Rejected: unknown parent/employee/department, duplicate codes, self-parent, cycles, inactive holders, invalid dates, duplicate primary positions, positions already held by someone else.",
                         "fa": "رد می‌شود: مافوق/کارمند/دپارتمان ناشناخته، کد تکراری، والدِ خود، دور، دارنده‌ی غیرفعال، تاریخ نامعتبر، سمت اصلیِ تکراری، سمتی که دارنده‌ی دیگری دارد."
                       }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "batches",
+                "component": "data-grid",
+                "inputs": {
+                  "id": "organization-import-batches",
+                  "url": "/d/organization-import-batches",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "fileName",
+                      "width": 240,
+                      "header": {
+                        "en": "File",
+                        "fa": "فایل"
+                      }
+                    },
+                    {
+                      "key": "status",
+                      "width": 110
+                    },
+                    {
+                      "key": "totalRows",
+                      "width": 80,
+                      "type": "number",
+                      "header": {
+                        "en": "Rows",
+                        "fa": "ردیف"
+                      }
+                    },
+                    {
+                      "key": "validRows",
+                      "width": 80,
+                      "type": "number",
+                      "header": {
+                        "en": "Valid",
+                        "fa": "معتبر"
+                      }
+                    },
+                    {
+                      "key": "invalidRows",
+                      "width": 80,
+                      "type": "number",
+                      "header": {
+                        "en": "Error",
+                        "fa": "خطا"
+                      }
+                    },
+                    {
+                      "key": "createdRows",
+                      "width": 90,
+                      "type": "number",
+                      "header": {
+                        "en": "New",
+                        "fa": "جدید"
+                      }
+                    },
+                    {
+                      "key": "updatedRows",
+                      "width": 110,
+                      "type": "number",
+                      "header": {
+                        "en": "Updates",
+                        "fa": "به‌روزرسانی"
+                      }
+                    },
+                    {
+                      "key": "createdAtUtc",
+                      "width": 150,
+                      "type": "date",
+                      "header": {
+                        "en": "Date",
+                        "fa": "تاریخ"
+                      }
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "review",
+                          "url": "/p/organization-import-review?batchId={id}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ],
+                  "viewsKey": "organization-import-batches"
+                },
+                "settings": {
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "organization-import-review": {
+        "version": 1,
+        "title": {
+          "en": "Review the organization import",
+          "fa": "بازبینی ایمپورت ساختار سازمانی"
+        },
+        "description": {
+          "en": "The checked rows of an organization file; the whole file is saved, or nothing.",
+          "fa": "ردیف‌های بررسی‌شده‌ی فایل ساختار سازمانی؛ یا کل فایل ذخیره می‌شود یا هیچ."
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "organization-import-review",
+          "grant": "staged-import.read",
+          "regions": {
+            "content": [
+              {
+                "id": "t-file",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "fa": "فایل منبع",
+                    "en": "Source file"
+                  },
+                  "icon": "bi-file-earmark-spreadsheet"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/staged-import-review-batch?f.id=eq:{{params.batchId|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "fileName"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-status",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "fa": "وضعیت دسته",
+                    "en": "Batch status"
+                  },
+                  "icon": "bi-flag"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/staged-import-review-batch?f.id=eq:{{params.batchId|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "status"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-total",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "fa": "کل ردیف‌ها",
+                    "en": "All rows"
+                  },
+                  "icon": "bi-list-ol"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/staged-import-review-batch?f.id=eq:{{params.batchId|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "totalRows"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-valid",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "fa": "پذیرفته‌شده",
+                    "en": "Included"
+                  },
+                  "icon": "bi-check-circle"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/staged-import-review-batch?f.id=eq:{{params.batchId|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "validRows"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-invalid",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "fa": "دارای خطا",
+                    "en": "With errors"
+                  },
+                  "icon": "bi-exclamation-triangle"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/staged-import-review-batch?f.id=eq:{{params.batchId|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "invalidRows"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-unresolved",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "fa": "تطبیق‌نیافته",
+                    "en": "Unresolved"
+                  },
+                  "icon": "bi-question-circle"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/staged-import-review-batch?f.id=eq:{{params.batchId|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "unresolvedRows"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-created",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "fa": "ایجادشده",
+                    "en": "Created"
+                  },
+                  "icon": "bi-plus-circle"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/staged-import-review-batch?f.id=eq:{{params.batchId|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "createdRows"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-updated",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "fa": "به‌روزشده",
+                    "en": "Updated"
+                  },
+                  "icon": "bi-arrow-repeat"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/staged-import-review-batch?f.id=eq:{{params.batchId|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "updatedRows"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-committed",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "fa": "ثبت‌شده",
+                    "en": "Committed"
+                  },
+                  "icon": "bi-check2-all"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/staged-import-review-batch?f.id=eq:{{params.batchId|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "committedRows"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-holder-new",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "fa": "تخصیص جدید",
+                    "en": "New assignments"
+                  },
+                  "icon": "bi-person-plus"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/staged-import-group-counts?f.batchId=eq:{{params.batchId|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "newRows"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-holder-changed",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "fa": "تخصیص تغییریافته",
+                    "en": "Changed assignments"
+                  },
+                  "icon": "bi-person-gear"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/staged-import-group-counts?f.batchId=eq:{{params.batchId|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "changedRows"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-holder-same",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "fa": "تخصیص بدون تغییر",
+                    "en": "Unchanged assignments"
+                  },
+                  "icon": "bi-person-check"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/staged-import-group-counts?f.batchId=eq:{{params.batchId|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "sameRows"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "actions",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "organization-import-review-actions",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/organization-import-commit?id={{params.batchId|url}}",
+                      "text": {
+                        "fa": "ثبت نهایی ردیف‌های تأییدشده",
+                        "en": "Commit approved rows"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/a/organization-import-errors?id={{params.batchId|url}}",
+                      "text": {
+                        "fa": "دریافت گزارش خطا",
+                        "en": "Download the error report"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/organization-import-discard?id={{params.batchId|url}}",
+                      "text": {
+                        "fa": "لغو دسته",
+                        "en": "Discard batch"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/import-center",
+                      "text": {
+                        "fa": "بازگشت به مرکز ایمپورت",
+                        "en": "Back to the import center"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "rows",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 50,
+                  "height": 540,
+                  "variant": "embedded",
+                  "density": "compact"
+                },
+                "inputs": {
+                  "id": "organization-import-rows",
+                  "url": "/d/staged-import-review-rows?f.batchId=eq:{{params.batchId|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "sourceRowNumber",
+                      "header": {
+                        "fa": "ردیف",
+                        "en": "Row"
+                      },
+                      "width": 75,
+                      "type": "number"
+                    },
+                    {
+                      "key": "previewTitle",
+                      "header": {
+                        "fa": "عنوان",
+                        "en": "Title"
+                      },
+                      "width": 260
+                    },
+                    {
+                      "key": "previewSubtitle",
+                      "header": {
+                        "fa": "جزئیات",
+                        "en": "Details"
+                      },
+                      "width": 220
+                    },
+                    {
+                      "key": "level",
+                      "header": {
+                        "fa": "سطح",
+                        "en": "Level"
+                      },
+                      "width": 90
+                    },
+                    {
+                      "key": "rowStatus",
+                      "header": {
+                        "fa": "وضعیت ردیف",
+                        "en": "Row status"
+                      },
+                      "width": 150
+                    },
+                    {
+                      "key": "rowAction",
+                      "header": {
+                        "fa": "اقدام",
+                        "en": "Action"
+                      },
+                      "width": 100
+                    },
+                    {
+                      "key": "validationErrors",
+                      "header": {
+                        "fa": "پیام‌ها",
+                        "en": "Messages"
+                      },
+                      "width": 260
+                    },
+                    {
+                      "key": "committedRecordId",
+                      "header": {
+                        "fa": "شناسه ثبت‌شده",
+                        "en": "Committed ID"
+                      },
+                      "width": 110,
+                      "type": "number"
                     }
                   ]
                 }
@@ -116,7 +597,7 @@
             "en": "Validate file",
             "fa": "اعتبارسنجی فایل"
           },
-          "actionKey": "organization-import",
+          "actionKey": "organization-import-stage",
           "columns": 1,
           "warnOnLeave": true,
           "fields": [
@@ -132,89 +613,153 @@
           ]
         }
       },
-      "organization-import-template": {
+      "organization-import-commit": {
         "version": 1,
         "title": {
-          "en": "Organization import template",
-          "fa": "قالب ایمپورت ساختار سازمانی"
+          "en": "Commit the batch",
+          "fa": "ثبت دسته"
         },
         "description": {
-          "en": "Organization import template",
-          "fa": "قالب ایمپورت ساختار سازمانی"
+          "en": "Commit the batch",
+          "fa": "ثبت دسته"
         },
         "payload": {
-          "id": "organization-import-template",
+          "id": "organization-import-commit",
+          "openIn": "dialog",
           "title": {
-            "en": "Organization import template",
-            "fa": "قالب ایمپورت ساختار سازمانی"
+            "en": "Commit the batch",
+            "fa": "ثبت دسته"
           },
           "submitLabel": {
-            "en": "Download",
-            "fa": "دریافت"
+            "en": "Save the validated organization structure",
+            "fa": "ذخیره‌ی ساختار سازمانی اعتبارسنجی‌شده"
           },
-          "actionKey": "organization-import-template",
+          "actionKey": "organization-import-commit",
           "columns": 1,
-          "warnOnLeave": true,
           "fields": [
             {
-              "name": "note",
+              "name": "id",
               "label": {
-                "en": "Download the empty template with the reference sheets (departments, employees, positions).",
-                "fa": "قالب خالی همراه با برگه‌های مرجع (دپارتمان‌ها، کارمندان، سمت‌ها) را دریافت کنید."
+                "en": "Import batch ID",
+                "fa": "شناسه‌ی دسته‌ی ایمپورت"
               },
-              "kind": "text",
-              "readOnly": true
+              "kind": "number",
+              "required": true,
+              "readonly": true
+            }
+          ]
+        }
+      },
+      "organization-import-discard": {
+        "version": 1,
+        "title": {
+          "en": "Discard the batch",
+          "fa": "حذف دسته"
+        },
+        "description": {
+          "en": "Discard the batch",
+          "fa": "حذف دسته"
+        },
+        "payload": {
+          "id": "organization-import-discard",
+          "openIn": "dialog",
+          "title": {
+            "en": "Discard the batch",
+            "fa": "حذف دسته"
+          },
+          "submitLabel": {
+            "en": "Discard the whole batch",
+            "fa": "حذف کل دسته"
+          },
+          "actionKey": "organization-import-discard",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Import batch ID",
+                "fa": "شناسه‌ی دسته‌ی ایمپورت"
+              },
+              "kind": "number",
+              "required": true,
+              "readonly": true
             }
           ]
         }
       }
     },
-    "actions": {
-      "organization-import": {
+    "sources": {
+      "organization-import-batches": {
         "version": 1,
         "title": {
-          "en": "Validate the organization file",
-          "fa": "اعتبارسنجی فایل ساختار سازمانی"
+          "en": "Organization import batches",
+          "fa": "دسته‌های ایمپورت ساختار سازمانی"
         },
         "description": {
-          "en": "Validate the organization file",
-          "fa": "اعتبارسنجی فایل ساختار سازمانی"
+          "en": "The staged imports of the organization structure, newest first.",
+          "fa": "ایمپورت‌های مرحله‌ای ساختار سازمانی، جدیدترین اول."
         },
         "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
+          "kind": "grid",
+          "provider": "record",
           "parameters": {
-            "model": "ImportPreview",
-            "action": "Validate",
-            "args": {
-              "kind": "literal:organization",
-              "file": "file:file"
-            },
-            "upload": {
-              "profile": "spreadsheet",
-              "maxFileMb": 5
+            "recordType": "staged-import-batch",
+            "fields": [
+              "mappingVersion",
+              "parentRecordId",
+              "fileName",
+              "status",
+              "totalRows",
+              "validRows",
+              "invalidRows",
+              "duplicateRows",
+              "committedRows",
+              "createdRows",
+              "updatedRows",
+              "committedBy",
+              "committedAt",
+              "createdAtUtc"
+            ],
+            "search": [
+              "fileName"
+            ],
+            "sort": [
+              "-createdAtUtc"
+            ],
+            "where": {
+              "profileKey": "organization-import-stage"
             }
-          },
-          "redirect": "/p/import-preview?token={result}"
+          }
         }
       },
-      "organization-import-template": {
+      "organization-import-departments": {
         "version": 1,
         "title": {
-          "en": "Download the organization import template",
-          "fa": "دریافت قالب ایمپورت ساختار سازمانی"
+          "en": "Active departments for the import template",
+          "fa": "دپارتمان‌های فعال برای قالب ایمپورت"
         },
         "description": {
-          "en": "Download the organization import template",
-          "fa": "دریافت قالب ایمپورت ساختار سازمانی"
+          "en": "Active departments for the import template",
+          "fa": "دپارتمان‌های فعال برای قالب ایمپورت"
         },
         "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
+          "kind": "grid",
+          "provider": "entity",
           "parameters": {
-            "model": "OrganizationImport",
-            "action": "Template"
-          }
+            "entity": "Department",
+            "fields": [
+              "Name"
+            ],
+            "where": {
+              "IsActive": true
+            },
+            "sort": [
+              "Name"
+            ]
+          },
+          "roles": [
+            "SystemAdmin"
+          ]
         }
       }
     }

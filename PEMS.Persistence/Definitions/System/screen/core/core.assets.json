@@ -150,27 +150,6 @@
         }
       }
     },
-    "sources": {
-      "asset-grid": {
-        "version": 1,
-        "title": {
-          "en": "asset grid",
-          "fa": "asset grid"
-        },
-        "description": {
-          "en": "asset grid",
-          "fa": "asset grid"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "Asset",
-            "action": "List"
-          }
-        }
-      }
-    },
     "actions": {
       "asset-toggle-active": {
         "version": 1,

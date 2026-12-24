@@ -43,6 +43,7 @@
               "IsOnHold",
               "ModifiedBy",
               "ModifiedDate",
+              "PlannedDate",
               "ProjectId",
               "RevisionNo",
               "Status",
@@ -64,12 +65,16 @@
           "issue-purpose": "IssuePurpose",
           "description": "Description",
           "actual-date": "ActualDate",
+          "planned-date": "PlannedDate",
           "frozen": "IsFrozen",
           "frozen-date": "FrozenDate",
           "on-hold": "IsOnHold",
           "document-kind": "DocumentKind",
           "ai-stage": "AIWorkflowStage",
-          "related-mr": "RelatedMRId"
+          "related-mr": "RelatedMRId",
+          "vendor": "VendorId",
+          "contract": "ContractId",
+          "equipment": "EquipmentId"
         },
         "system": {
           "is-active": "IsActive",
@@ -196,6 +201,14 @@
         }
       },
       {
+        "slug": "planned-date",
+        "type": "datetime",
+        "title": {
+          "en": "Planned date",
+          "fa": "تاریخ برنامه‌ریزی‌شده"
+        }
+      },
+      {
         "slug": "frozen",
         "type": "bool",
         "title": {
@@ -246,6 +259,39 @@
         },
         "target": "entity:MaterialRequisition",
         "targetLabel": "MRNumber",
+        "labelWith": "model"
+      },
+      {
+        "slug": "vendor",
+        "type": "lookup",
+        "title": {
+          "en": "Vendor",
+          "fa": "فروشنده"
+        },
+        "target": "entity:Vendor",
+        "targetLabel": "Name",
+        "labelWith": "model"
+      },
+      {
+        "slug": "contract",
+        "type": "lookup",
+        "title": {
+          "en": "Contract",
+          "fa": "قرارداد"
+        },
+        "target": "entity:Contract",
+        "targetLabel": "ContractNo",
+        "labelWith": "model"
+      },
+      {
+        "slug": "equipment",
+        "type": "lookup",
+        "title": {
+          "en": "Equipment",
+          "fa": "تجهیز"
+        },
+        "target": "entity:Equipment",
+        "targetLabel": "TagNumber",
         "labelWith": "model"
       }
     ],
@@ -866,6 +912,48 @@
         "success": {
           "fa": "فایل برای بازبینی مرحله‌ای شد.",
           "en": "The workbook was staged for review."
+        }
+      }
+    },
+    "sources": {
+      "equipment-documents": {
+        "version": 1,
+        "title": {
+          "en": "equipment documents",
+          "fa": "equipment documents"
+        },
+        "description": {
+          "en": "equipment documents",
+          "fa": "equipment documents"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "documents.item",
+            "fields": [
+              "id",
+              "document-no",
+              "title",
+              "document-type",
+              "revision-no",
+              "status"
+            ],
+            "where": {
+              "equipment": "param:id",
+              "is-active": true
+            },
+            "sort": [
+              "id"
+            ],
+            "allRows": true,
+            "as": {
+              "documentId": "id",
+              "documentNo": "document-no",
+              "documentType": "document-type",
+              "revisionNo": "revision-no"
+            }
+          }
         }
       }
     }

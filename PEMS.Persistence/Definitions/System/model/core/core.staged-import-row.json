@@ -287,6 +287,50 @@
           }
         }
       },
+      "staged-import-group-counts": {
+        "version": 1,
+        "title": {
+          "fa": "شمار ردیف‌های وابسته‌ی ایمپورت",
+          "en": "Import related row counts"
+        },
+        "description": {
+          "fa": "شمار ردیف‌های وابسته‌ی جدید، تغییریافته و بدون تغییر یک دسته‌ی ایمپورت، برای پروفایلی که tally دارد.",
+          "en": "How many related rows of an import batch are new, changed or unchanged, for a profile with tally."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "staged-import-row",
+            "filterable": [
+              "batchId"
+            ],
+            "measures": [
+              {
+                "name": "newRows",
+                "fn": "count",
+                "where": {
+                  "groupKey": "new"
+                }
+              },
+              {
+                "name": "changedRows",
+                "fn": "count",
+                "where": {
+                  "groupKey": "changed"
+                }
+              },
+              {
+                "name": "sameRows",
+                "fn": "count",
+                "where": {
+                  "groupKey": "same"
+                }
+              }
+            ]
+          }
+        }
+      },
       "staged-import-review-rows": {
         "version": 1,
         "title": {

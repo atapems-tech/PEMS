@@ -891,6 +891,45 @@
           "reason": "Attempt to change a {phase} Work Order ({code})."
         }
       }
+    },
+    "sources": {
+      "equipment-work-orders": {
+        "version": 1,
+        "title": {
+          "en": "equipment work orders",
+          "fa": "equipment work orders"
+        },
+        "description": {
+          "en": "equipment work orders",
+          "fa": "equipment work orders"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "work.work-order",
+            "fields": [
+              "id",
+              "work-order-number",
+              "description",
+              "status",
+              "created-at"
+            ],
+            "where": {
+              "equipment": "param:id"
+            },
+            "sort": [
+              "-created-at"
+            ],
+            "allRows": true,
+            "as": {
+              "workOrderId": "id",
+              "workOrderNo": "work-order-number",
+              "createdDate": "created-at"
+            }
+          }
+        }
+      }
     }
   }
 }

@@ -1,0 +1,147 @@
+{
+  "kind": "model",
+  "key": "reliability.engineering-relationship",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Engineering link",
+    "fa": "ارتباط مهندسی"
+  },
+  "description": {
+    "en": "A link between two records that no column of theirs holds, such as a drawing the AI found named in another document; a person reviews it.",
+    "fa": "ارتباط دو رکورد که در هیچ ستونی از آن‌ها نگه داشته نمی‌شود، مانند نقشه‌ای که هوش مصنوعی نامش را در مدرکی دیگر یافته است؛ یک نفر آن را بازبینی می‌کند."
+  },
+  "payload": {
+    "model": {
+      "module": "reliability",
+      "slug": "engineering-relationship",
+      "titleField": "relationship-type"
+    },
+    "storage": {
+      "adopt": {
+        "table": {
+          "name": "EngineeringRelationships",
+          "key": "EngineeringRelationshipId"
+        },
+        "write": true,
+        "columns": {
+          "source-type": "SourceType",
+          "source-id": "SourceId",
+          "target-type": "TargetType",
+          "target-id": "TargetId",
+          "relationship-type": "RelationshipType",
+          "confidence": "Confidence",
+          "ai-proposed": "IsAIProposed",
+          "review-status": "ReviewStatus"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "source-type",
+        "type": "text",
+        "title": {
+          "en": "Source type",
+          "fa": "نوع مبدأ"
+        },
+        "maxLength": 50,
+        "required": true
+      },
+      {
+        "slug": "source-id",
+        "type": "number",
+        "title": {
+          "en": "Source",
+          "fa": "مبدأ"
+        },
+        "required": true
+      },
+      {
+        "slug": "target-type",
+        "type": "text",
+        "title": {
+          "en": "Target type",
+          "fa": "نوع مقصد"
+        },
+        "maxLength": 50,
+        "required": true
+      },
+      {
+        "slug": "target-id",
+        "type": "number",
+        "title": {
+          "en": "Target",
+          "fa": "مقصد"
+        },
+        "required": true
+      },
+      {
+        "slug": "relationship-type",
+        "type": "text",
+        "title": {
+          "en": "Link",
+          "fa": "نوع ارتباط"
+        },
+        "maxLength": 100,
+        "default": "RelatesTo"
+      },
+      {
+        "slug": "confidence",
+        "type": "decimal",
+        "title": {
+          "en": "Confidence",
+          "fa": "اطمینان"
+        },
+        "precision": 9,
+        "scale": 6
+      },
+      {
+        "slug": "ai-proposed",
+        "type": "bool",
+        "title": {
+          "en": "Found by AI",
+          "fa": "یافته‌ی هوش مصنوعی"
+        }
+      },
+      {
+        "slug": "review-status",
+        "type": "text",
+        "title": {
+          "en": "Review status",
+          "fa": "وضعیت بازبینی"
+        },
+        "maxLength": 30,
+        "default": "Draft"
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "Relationship.View"
+          }
+        ]
+      }
+    }
+  }
+}

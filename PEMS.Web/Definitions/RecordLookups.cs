@@ -93,7 +93,7 @@ public static class RecordLookups
         if (node is not JsonArray lookups) { errors.Add(new("/lookups", "wrong-type", "Def_Err_Type", "lookups is a list.")); return; }
         for (var i = 0; i < lookups.Count; i++)
             // SCRUM-1203: label may be left out; a choice field then shows its option's title and a status field its stage name (a lookup field still needs it, checked when it runs)
-            if (lookups[i] is not JsonObject l || string.IsNullOrWhiteSpace(EntityJson.Str(l["name"])) || (l["from"] is null && !fields.Contains(EntityJson.Str(l["field"]) ?? ""))
+            if (lookups[i] is not JsonObject l || string.IsNullOrWhiteSpace(EntityJson.Str(l["name"])) || (l["from"] is null && !(RecordLookupVia.Check(l, fields) ?? fields.Contains(EntityJson.Str(l["field"]) ?? "")))
                 || (l["label"] is { } lb && !IsLabelNode(lb)))   // SCRUM-1258: a slug labels from a model; SCRUM-1250 (wave 2, P6): a template, or one per language
                 errors.Add(new($"/lookups/{i}", "wrong-lookup", "Def_Err_Type", $"A lookup is {{ name, field (a lookup, choice or status field among the {among}), label (a field of the target, or a readable property of a platform entity, or a template of them such as \"{{FirstName}} {{LastName}}\", or {{ fa, en }} of these; optional for a choice or status field) }}."));
             else
@@ -201,6 +201,7 @@ public static class RecordLookups
         if (rows.Count == 0 || JsonNode.Parse(lookupsJson ?? "[]") is not JsonArray lookups) return;
         foreach (var l in lookups.OfType<JsonObject>())
         {
+            if (l[RecordLookupVia.Property] is not null) { await RecordLookupVia.ApplyAsync(services, db, type, l, rows, roles, userName, culture, ct); continue; }   // SCRUM-1111 (ERP finish B3): a label two steps away
             var column = EntityJson.Str(l["name"])!;
             var source = SourceOf(type, l);   // SCRUM-1250 (ERP round 1): or the value an earlier lookup gave
             var underGrid = UnderGrid(l);

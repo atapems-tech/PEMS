@@ -41,7 +41,7 @@ using var scope = provider.CreateScope();
 var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
 var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
 var roles = scope.ServiceProvider.GetRequiredService<RoleManager<ApplicationRole>>();
-var hierarchy = new OrganizationHierarchyService(db, new OrganizationValidationService(db));
+var hierarchy = new OrganizationHierarchyService(db);
 var sync = new UserRoleAssignmentSynchronizer(db);
 
 var dbName = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(cs).InitialCatalog;
@@ -129,9 +129,11 @@ async Task<int?> EnsurePositionAsync(string code, string title, int? parentId)
     if (p != null) { Say("REUSE", $"Position {code} (id {p.PositionId})"); return p.PositionId; }
     Say(apply ? "CREATE" : "WOULD", $"Position {code} '{title}'{(parentId.HasValue ? $" (parent id {parentId})" : "")}");
     if (!apply) return null;
-    var res = await hierarchy.CreatePositionAsync(title, code, dept!.DepartmentId, "TEST-PCAT virtual position", parentId);
-    if (!res.Success) { Console.Error.WriteLine($"Position {code} failed: {res.ErrorKey} {res.Detail}"); return null; }
-    return (await db.Positions.FirstAsync(x => x.PositionCode == code)).PositionId;
+    // SCRUM-1111: the position writes of the application are definitions of organization.position; this tool only adds its own test row
+    if (parentId.HasValue && !await db.Positions.AnyAsync(x => x.PositionId == parentId.Value && x.IsActive)) { Console.Error.WriteLine($"Position {code} failed: the parent is not active"); return null; }
+    p = new Position { Title = title, PositionCode = code, DepartmentId = dept!.DepartmentId, Description = "TEST-PCAT virtual position", ParentPositionId = parentId, IsActive = true, CreatedDate = DateTime.Now };
+    db.Positions.Add(p); await db.SaveChangesAsync();
+    return p.PositionId;
 }
 
 // parent (direct-manager) position first, then the rest
@@ -165,7 +167,7 @@ foreach (var pe in people)
         if (!has)
         {
             Say(apply ? "ASSIGN" : "WOULD", $"primary position {pe.PosCode}");
-            if (apply) { var r = await hierarchy.SetPrimaryPositionAsync(emp.EmployeeId, posId); if (!r.Success) Say("ERROR", $"assign failed: {r.ErrorKey} {r.Detail}"); }
+            if (apply) { var r = await hierarchy.AssignAsync(new PEMS.Application.Organization.OrganizationAssignmentRequest(posId, emp.EmployeeId, true, DateTime.Now, null, "Position assignment")); if (!r.Success) Say("ERROR", $"assign failed: {r.ErrorKey} {r.Detail}"); }
         }
     }
 

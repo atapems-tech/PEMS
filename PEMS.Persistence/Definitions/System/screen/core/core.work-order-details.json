@@ -4265,44 +4265,6 @@
           "redirect": "/WorkOrder/Details/{workOrderId}"
         }
       },
-      "work-order-create-crew": {
-        "version": 1,
-        "title": {
-          "en": "Create crew for work order",
-          "fa": "ساخت Crew برای Work Order"
-        },
-        "description": {
-          "en": "Create crew for work order",
-          "fa": "ساخت Crew برای Work Order"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Crew",
-            "action": "Create",
-            "phaseGuard": {
-              "recordType": "work.work-order",
-              "part": "Crew",
-              "action": "Add",
-              "recordId": "field:workOrderId",
-              "recordRef": "field:code",
-              "audit": "Code={code}; Name={name}",
-              "recordRefFromResult": true
-            },
-            "args": {
-              "code": "field:code",
-              "name": "field:name",
-              "workOrderId": "field:workOrderId"
-            }
-          },
-          "success": {
-            "en": "Crew created.",
-            "fa": "Crew ساخته شد."
-          },
-          "redirect": "/WorkOrder/Details/{workOrderId}"
-        }
-      },
       "work-order-remove-required-material": {
         "version": 1,
         "title": {

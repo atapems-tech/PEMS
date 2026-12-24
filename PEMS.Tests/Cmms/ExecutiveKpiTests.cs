@@ -5,7 +5,6 @@ using PEMS.Persistence.Context;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Functions.Indicators;
-using PEMS.Web.Functions.Reliability;
 
 namespace PEMS.Tests.Cmms;
 
@@ -141,8 +140,8 @@ public class ExecutiveKpiTests
 
     // ------------------------------------------------------------------ dashboard
 
-    private static ExecutiveKpiService NewDashboard(PEMSDbContext ctx) =>
-        new(ctx, new KpiService(ctx), new ReliabilityService(ctx), new ReliabilityIntelligenceService(ctx), new KpiTargetService(ctx));
+    private static ExecutiveKpiService NewDashboard(PEMSDbContext ctx, FakeDefinedReads? reads = null) =>
+        new(ctx, new KpiService(ctx), reads ?? Reads(), new KpiTargetService(ctx));
 
     private static KpiTileDto Tile(ExecutiveKpiDashboardDto d, string key) => d.Tiles.Single(t => t.Key == key);
 
@@ -345,26 +344,47 @@ public class ExecutiveKpiTests
     private static Equipment Eq(int id, string status, bool active = true) =>
         new() { EquipmentId = id, TagNumber = "E" + id, Name = "E" + id, EquipmentType = "Pump", ProjectId = 1, DisciplineId = 1, Status = status, IsActive = active };
 
-    [Fact]
-    public async Task Reliability_FleetMeansMatchTheReliabilityService_AndStateHowManyEquipmentWereUsed()
+    /// <summary>What the reliability module's sources answer: the fleet in one row, the repeats of the period, the class A equipment.</summary>
+    private static FakeDefinedReads Reads(int equipment = 0, int failures = 0, int withMtbf = 0, double? mtbf = null, int repeats = 0, (int Equipment, int Uncovered)? critical = null)
     {
-        var ctx = PemsDbContextFactory.CreateInMemory(nameof(Reliability_FleetMeansMatchTheReliabilityService_AndStateHowManyEquipmentWereUsed));
-        ctx.Equipments.AddRange(Eq(1, "Active"), Eq(2, "Active"));
-        foreach (var (id, equipmentId, daysAgo) in new[] { (1, 1, 300), (2, 1, 200), (3, 1, 100), (4, 2, 50) })
-            ctx.FailureRecords.Add(new FailureRecord { FailureRecordId = id, EquipmentId = equipmentId, FailureDate = Today.AddDays(-daysAgo), FailureMode = "Leakage", IsActive = true });
-        await ctx.SaveChangesAsync();
-        var fleet = await new ReliabilityService(ctx).GetFleetReliabilityAsync();
+        var reads = new FakeDefinedReads();
+        reads.Rows["fleet-summary"] = [new Dictionary<string, object?> { ["equipmentCount"] = equipment, ["failureCount"] = (double)failures, ["mtbfCount"] = withMtbf, ["mtbfHours"] = mtbf, ["mttrCount"] = 0, ["mttrHours"] = null, ["availabilityCount"] = 0, ["availabilityPercent"] = null }];
+        reads.Rows["repeat-failure-summary"] = [new Dictionary<string, object?> { ["groupCount"] = repeats }];
+        if (critical is { } a) reads.Rows["critical-coverage"] = [new Dictionary<string, object?> { ["criticalityClass"] = "A", ["equipmentCount"] = a.Equipment, ["uncoveredCount"] = a.Uncovered }];
+        return reads;
+    }
 
-        var d = await NewDashboard(ctx).GetAsync(Today.AddDays(-29), Today);
+    [Fact]
+    public async Task Reliability_TheFleetFiguresComeFromTheModulesSources_AndStateHowManyEquipmentWereUsed()
+    {
+        var ctx = PemsDbContextFactory.CreateInMemory(nameof(Reliability_TheFleetFiguresComeFromTheModulesSources_AndStateHowManyEquipmentWereUsed));
+        var reads = Reads(equipment: 2, failures: 4, withMtbf: 1, mtbf: 2400.4, repeats: 3, critical: (5, 2));
+
+        var d = await NewDashboard(ctx, reads).GetAsync(new DateTime(2026, 11, 1), new DateTime(2026, 11, 30));
 
         Assert.Equal(4m, Tile(d, "failure_count").Value);
-        var mtbfValues = fleet.Where(f => f.MTBFHours.HasValue).Select(f => f.MTBFHours!.Value).ToList();
-        var mtbf = Tile(d, "fleet_mtbf");
-        if (mtbfValues.Count == 0) { Assert.Null(mtbf.Value); Assert.Equal(KpiStatuses.NoData, mtbf.Status); }
-        else
-        {
-            Assert.Equal(Math.Round((decimal)mtbfValues.Average(), 0), mtbf.Value);
-            Assert.Contains($"n={mtbfValues.Count} of {fleet.Count}", mtbf.Detail);
-        }
+        Assert.Equal(2400m, Tile(d, "fleet_mtbf").Value);
+        Assert.Contains("n=1 of 2", Tile(d, "fleet_mtbf").Detail);
+        Assert.Null(Tile(d, "fleet_mttr").Value);
+        Assert.Equal(KpiStatuses.NoData, Tile(d, "fleet_mttr").Status);
+        Assert.Equal(3m, Tile(d, "repeat_failure_groups").Value);
+        Assert.Equal(2m, Tile(d, "uncovered_critical_equipment").Value);
+        Assert.Contains("5 class A", Tile(d, "uncovered_critical_equipment").Detail);
+        Assert.Contains(("repeat-failure-summary", "f.from=2026-11-01T00:00:00&f.to=2026-11-30T23:59:59"), reads.Asked);   // the last day counts whole
+    }
+
+    [Fact]
+    public async Task Reliability_WithoutFailuresOrARefusedSource_ShowsNoDataAndNeverAZero()
+    {
+        var ctx = PemsDbContextFactory.CreateInMemory(nameof(Reliability_WithoutFailuresOrARefusedSource_ShowsNoDataAndNeverAZero));
+
+        var none = await NewDashboard(ctx, Reads()).GetAsync(Today.AddDays(-29), Today);
+        Assert.Null(Tile(none, "failure_count").Value);
+        Assert.Equal(0m, Tile(none, "repeat_failure_groups").Value);   // the source answered: no repeats
+        Assert.Null(Tile(none, "uncovered_critical_equipment").Value);
+
+        var refused = await NewDashboard(ctx, new FakeDefinedReads()).GetAsync(Today.AddDays(-29), Today);
+        Assert.Null(Tile(refused, "failure_count").Value);
+        Assert.Null(Tile(refused, "repeat_failure_groups").Value);
     }
 }

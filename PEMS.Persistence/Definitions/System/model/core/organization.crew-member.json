@@ -1,0 +1,629 @@
+{
+  "kind": "model",
+  "key": "organization.crew-member",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Crew member",
+    "fa": "عضو گروه کاری"
+  },
+  "description": {
+    "en": "A person in a crew with a role; one row per crew and person, ended with a left date and switched on again on a new join.",
+    "fa": "یک فرد در گروه کاری با نقش؛ برای هر گروه و فرد یک ردیف که با تاریخ خروج پایان می‌یابد و با عضویت دوباره فعال می‌شود."
+  },
+  "payload": {
+    "model": {
+      "module": "organization",
+      "slug": "crew-member"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "CrewMember",
+        "table": {
+          "name": "CrewMembers",
+          "key": "CrewMemberId"
+        },
+        "columns": {
+          "crew": "CrewId",
+          "employee": "EmployeeId",
+          "role": "RoleId",
+          "joined-date": "JoinedDate",
+          "left-date": "LeftDate"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "crew",
+        "type": "lookup",
+        "title": {
+          "en": "Crew",
+          "fa": "گروه"
+        },
+        "target": "organization.crew",
+        "required": true
+      },
+      {
+        "slug": "employee",
+        "type": "lookup",
+        "title": {
+          "en": "Person",
+          "fa": "فرد"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "role",
+        "type": "lookup",
+        "title": {
+          "en": "Role",
+          "fa": "نقش"
+        },
+        "target": "entity:MaintenanceRole",
+        "targetLabel": "Name",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "joined-date",
+        "type": "datetime",
+        "title": {
+          "en": "Joined",
+          "fa": "تاریخ عضویت"
+        },
+        "required": true,
+        "default": "$now"
+      },
+      {
+        "slug": "left-date",
+        "type": "datetime",
+        "title": {
+          "en": "Left",
+          "fa": "تاریخ خروج"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition",
+        "read"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "Crew.View"
+          },
+          {
+            "permission": "Crew.Edit"
+          }
+        ]
+      }
+    },
+    "rules": {
+      "validation": [
+        {
+          "on": "create",
+          "when": "counts.person == 0",
+          "message": {
+            "en": "The employee was not found.",
+            "fa": "کارمند یافت نشد."
+          },
+          "counts": {
+            "person": {
+              "entity": "Employee",
+              "match": {
+                "EmployeeId": "employee"
+              }
+            }
+          }
+        },
+        {
+          "on": "create",
+          "when": "counts.activePerson == 0",
+          "message": {
+            "en": "This employee is inactive and cannot be added to a crew.",
+            "fa": "این کارمند غیرفعال است و نمی‌تواند به Crew جدید اضافه شود."
+          },
+          "counts": {
+            "activePerson": {
+              "entity": "Employee",
+              "match": {
+                "EmployeeId": "employee"
+              },
+              "where": {
+                "IsActive": true
+              }
+            }
+          }
+        },
+        {
+          "on": "update",
+          "when": "values['is-active'] == true and counts.person == 0",
+          "message": {
+            "en": "The employee was not found.",
+            "fa": "کارمند یافت نشد."
+          },
+          "counts": {
+            "person": {
+              "entity": "Employee",
+              "match": {
+                "EmployeeId": "employee"
+              }
+            }
+          }
+        },
+        {
+          "on": "update",
+          "when": "values['is-active'] == true and counts.activePerson == 0",
+          "message": {
+            "en": "This employee is inactive and cannot be added to a crew.",
+            "fa": "این کارمند غیرفعال است و نمی‌تواند به Crew جدید اضافه شود."
+          },
+          "counts": {
+            "activePerson": {
+              "entity": "Employee",
+              "match": {
+                "EmployeeId": "employee"
+              },
+              "where": {
+                "IsActive": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    "forms": {
+      "crew-add-member": {
+        "version": 1,
+        "title": {
+          "en": "Add a crew member",
+          "fa": "افزودن عضو"
+        },
+        "description": {
+          "en": "Add a crew member",
+          "fa": "افزودن عضو"
+        },
+        "payload": {
+          "id": "crew-add-member",
+          "title": {
+            "en": "Add a crew member",
+            "fa": "افزودن عضو"
+          },
+          "submitLabel": {
+            "en": "Add",
+            "fa": "افزودن"
+          },
+          "actionKey": "crew-add-member",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "crewId",
+              "label": {
+                "en": "Crew id",
+                "fa": "شناسه‌ی گروه"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "employeeIdToAdd",
+              "label": {
+                "en": "Person",
+                "fa": "فرد"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "crew-employees"
+            },
+            {
+              "name": "roleId",
+              "label": {
+                "en": "Role",
+                "fa": "نقش"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "crew-roles"
+            }
+          ]
+        }
+      },
+      "crew-remove-member": {
+        "version": 1,
+        "title": {
+          "en": "Remove a crew member",
+          "fa": "خروج عضو"
+        },
+        "description": {
+          "en": "Remove a crew member",
+          "fa": "خروج عضو"
+        },
+        "payload": {
+          "id": "crew-remove-member",
+          "title": {
+            "en": "Remove a crew member",
+            "fa": "خروج عضو"
+          },
+          "submitLabel": {
+            "en": "Remove",
+            "fa": "خروج"
+          },
+          "actionKey": "crew-remove-member",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "crewMemberId",
+              "label": {
+                "en": "Member id",
+                "fa": "شناسه‌ی عضو"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "crew-members": {
+        "version": 1,
+        "title": {
+          "en": "Crew members",
+          "fa": "اعضای گروه‌ها"
+        },
+        "description": {
+          "en": "Crew members",
+          "fa": "اعضای گروه‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "Crew.View",
+          "parameters": {
+            "recordType": "organization.crew-member",
+            "fields": [
+              "crew",
+              "employee",
+              "role"
+            ],
+            "where": {
+              "is-active": true,
+              "crew.is-active": true
+            },
+            "sort": [
+              "crew.name"
+            ],
+            "limit": 5000,
+            "lookups": [
+              {
+                "name": "crewName",
+                "field": "crew",
+                "label": "name"
+              },
+              {
+                "name": "employeeName",
+                "field": "employee",
+                "label": "{FirstName} {LastName}"
+              },
+              {
+                "name": "roleName",
+                "field": "role",
+                "label": "Name"
+              }
+            ],
+            "as": {
+              "crew": "crewName",
+              "employee": "employeeName",
+              "role": "roleName"
+            }
+          }
+        }
+      },
+      "crew-employees": {
+        "version": 1,
+        "title": {
+          "en": "People",
+          "fa": "افراد"
+        },
+        "description": {
+          "en": "People",
+          "fa": "افراد"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "Employee",
+            "value": "EmployeeId",
+            "label": "{FirstName} {LastName}",
+            "active": "IsActive"
+          }
+        }
+      },
+      "crew-roles": {
+        "version": 1,
+        "title": {
+          "en": "Maintenance roles",
+          "fa": "نقش‌های نگهداری"
+        },
+        "description": {
+          "en": "Maintenance roles",
+          "fa": "نقش‌های نگهداری"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "MaintenanceRole",
+            "value": "MaintenanceRoleId",
+            "label": "Name",
+            "active": "IsActive"
+          }
+        }
+      }
+    },
+    "actions": {
+      "crew-add-member": {
+        "version": 1,
+        "title": {
+          "en": "Add a crew member",
+          "fa": "افزودن عضو"
+        },
+        "description": {
+          "en": "Add a crew member",
+          "fa": "افزودن عضو"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Crew.Edit",
+          "parameters": {
+            "transaction": false,
+            "steps": [
+              {
+                "as": "crew",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "organization.crew"
+                },
+                "values": {
+                  "id": "field:crewId"
+                }
+              },
+              {
+                "handler": "phase.check",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "part": "Crew",
+                  "action": "Add",
+                  "optional": true
+                },
+                "values": {
+                  "recordId": "step:crew.work-order",
+                  "recordRef": "field:crewId"
+                }
+              },
+              {
+                "as": "m",
+                "handler": "record.measure",
+                "parameters": {
+                  "measures": [
+                    {
+                      "name": "active",
+                      "recordType": "organization.crew-member",
+                      "where": {
+                        "crew": "param:crewId",
+                        "employee": "param:employeeIdToAdd",
+                        "is-active": true
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "crewId": "field:crewId",
+                  "employeeIdToAdd": "field:employeeIdToAdd"
+                }
+              },
+              {
+                "as": "member",
+                "handler": "record.save",
+                "parameters": {
+                  "recordType": "organization.crew-member",
+                  "key": [
+                    "crew",
+                    "employee"
+                  ],
+                  "onExisting": "update",
+                  "map": {
+                    "crewId": "crew",
+                    "employeeIdToAdd": "employee",
+                    "roleId": "role",
+                    "isActive": "is-active"
+                  },
+                  "deny": [
+                    {
+                      "when": "values.crewActive == 'false'",
+                      "message": {
+                        "en": "This crew is inactive and cannot take a new member.",
+                        "fa": "این Crew غیرفعال است و نمی‌تواند عضو جدید بگیرد."
+                      }
+                    },
+                    {
+                      "when": "number(values.active) > 0",
+                      "message": {
+                        "en": "This employee is already an active member of this crew.",
+                        "fa": "این کارمند از قبل عضو فعال این Crew است."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "id": "literal:",
+                  "crewId": "field:crewId",
+                  "employeeIdToAdd": "field:employeeIdToAdd",
+                  "roleId": "field:roleId",
+                  "isActive": "literal:true",
+                  "crewActive": "step:crew.is-active",
+                  "active": "step:m.active"
+                }
+              },
+              {
+                "as": "joined",
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "organization.crew-member",
+                  "where": {
+                    "crew": "param:crewId",
+                    "employee": "param:employeeIdToAdd",
+                    "is-active": true
+                  },
+                  "set": {
+                    "joined-date": "now()",
+                    "left-date": "null"
+                  }
+                },
+                "values": {
+                  "crewId": "field:crewId",
+                  "employeeIdToAdd": "field:employeeIdToAdd"
+                }
+              },
+              {
+                "handler": "phase.record",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "part": "Crew",
+                  "action": "Add",
+                  "optional": true,
+                  "audit": "EmployeeId={employeeIdToAdd}; RoleId={roleId}"
+                },
+                "values": {
+                  "recordId": "step:crew.work-order",
+                  "recordRef": "field:crewId"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The member was added.",
+            "fa": "عضو اضافه شد."
+          },
+          "redirect": "/p/crews"
+        }
+      },
+      "crew-remove-member": {
+        "version": 1,
+        "title": {
+          "en": "Remove a crew member",
+          "fa": "خروج عضو"
+        },
+        "description": {
+          "en": "Remove a crew member",
+          "fa": "خروج عضو"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Crew.Edit",
+          "parameters": {
+            "transaction": false,
+            "steps": [
+              {
+                "as": "member",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "organization.crew-member"
+                },
+                "values": {
+                  "id": "field:crewMemberId"
+                }
+              },
+              {
+                "as": "crew",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "organization.crew"
+                },
+                "values": {
+                  "id": "step:member.crew"
+                }
+              },
+              {
+                "handler": "phase.check",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "part": "Crew",
+                  "action": "Remove",
+                  "optional": true
+                },
+                "values": {
+                  "recordId": "step:crew.work-order",
+                  "recordRef": "field:crewMemberId"
+                }
+              },
+              {
+                "as": "left",
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "organization.crew-member",
+                  "where": {
+                    "id": "param:crewMemberId"
+                  },
+                  "set": {
+                    "is-active": "false",
+                    "left-date": "now()"
+                  }
+                },
+                "values": {
+                  "crewMemberId": "field:crewMemberId"
+                }
+              },
+              {
+                "handler": "phase.record",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "part": "Crew",
+                  "action": "Remove",
+                  "optional": true,
+                  "audit": "Active=false",
+                  "before": "CrewMemberId={crewMemberId}; Active=true"
+                },
+                "values": {
+                  "recordId": "step:crew.work-order",
+                  "recordRef": "field:crewMemberId"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The member was removed from the crew.",
+            "fa": "عضو از Crew خارج شد."
+          },
+          "redirect": "/p/crews"
+        }
+      }
+    }
+  }
+}

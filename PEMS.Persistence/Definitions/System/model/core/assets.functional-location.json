@@ -8,8 +8,8 @@
     "fa": "محل عملکردی"
   },
   "description": {
-    "en": "The functional location tree on the FunctionalLocations table, read side: the path from the root in the forms and pages of other modules. Nothing is written through it.",
-    "fa": "درخت محل‌های عملکردی روی جدول FunctionalLocations، سمت خواندن: مسیر از ریشه در فرم‌ها و صفحه‌های ماژول‌های دیگر. چیزی از این مدل نوشته نمی‌شود."
+    "en": "The functional location tree on the FunctionalLocations table: the list with the parent code, the path from the root and the counts of equipment and assets, and the location choices labelled by their path are data.",
+    "fa": "درخت محل‌های عملکردی روی جدول FunctionalLocations: فهرست با کد والد، مسیر از ریشه و شمار تجهیزها و دارایی‌ها، و گزینه‌های محل با برچسب مسیر در تعریف است."
   },
   "payload": {
     "model": {
@@ -20,10 +20,7 @@
     "storage": {
       "adopt": {
         "entity": "FunctionalLocation",
-        "table": {
-          "name": "FunctionalLocations",
-          "key": "FunctionalLocationId"
-        },
+        "write": true,
         "columns": {
           "code": "Code",
           "name": "Name",
@@ -112,9 +109,27 @@
         "multiline": true
       }
     ],
+    "rules": {
+      "unique": [
+        {
+          "fields": [
+            "code"
+          ],
+          "where": {
+            "is-active": true
+          },
+          "message": {
+            "en": "This code is already used.",
+            "fa": "این کد قبلاً استفاده شده است."
+          }
+        }
+      ]
+    },
     "access": {
       "everyone": [
-        "read"
+        "read",
+        "create",
+        "edit"
       ],
       "derivedOff": [
         "create",
@@ -123,14 +138,195 @@
         "export",
         "toggle",
         "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "permission": "FunctionalLocation.View"
+      ]
+    },
+    "sources": {
+      "functional-location-grid": {
+        "version": 1,
+        "title": {
+          "en": "functional location grid",
+          "fa": "functional location grid"
+        },
+        "description": {
+          "en": "functional location grid",
+          "fa": "functional location grid"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "FunctionalLocation.View",
+          "parameters": {
+            "recordType": "assets.functional-location",
+            "fields": [
+              "id",
+              "code",
+              "name",
+              "plant",
+              "area",
+              "unit",
+              "parent",
+              "is-active"
+            ],
+            "where": {
+              "is-active": true
+            },
+            "sort": [
+              "path"
+            ],
+            "lookups": [
+              {
+                "name": "parentCode",
+                "field": "parent",
+                "label": "code"
+              },
+              {
+                "name": "path",
+                "field": "id",
+                "label": "code",
+                "path": true
+              }
+            ],
+            "counts": [
+              {
+                "name": "equipmentCount",
+                "recordType": "assets.equipment",
+                "parent": "functional-location",
+                "where": {
+                  "is-active": true
+                }
+              },
+              {
+                "name": "assetCount",
+                "recordType": "assets.asset",
+                "parent": "functional-location",
+                "where": {
+                  "is-active": true
+                }
+              }
+            ],
+            "as": {
+              "isActive": "is-active"
+            }
           }
-        ]
+        }
+      },
+      "asset-location-options": {
+        "version": 1,
+        "title": {
+          "en": "asset location options",
+          "fa": "asset location options"
+        },
+        "description": {
+          "en": "asset location options",
+          "fa": "asset location options"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "record-options",
+          "parameters": {
+            "recordType": "assets.functional-location",
+            "value": "id",
+            "label": "code",
+            "path": true
+          }
+        }
+      }
+    },
+    "import": {
+      "fl-import": {
+        "label": {
+          "en": "Functional locations",
+          "fa": "محل‌های عملکردی"
+        },
+        "stage": {
+          "file": "file",
+          "folder": "functional-location/imports",
+          "maxRows": 20000,
+          "mappingVersion": "functional-location-v1",
+          "sheets": {
+            "mode": "first"
+          },
+          "header": {
+            "detect": {
+              "scan": 6,
+              "keys": [
+                "areaname",
+                "areacode"
+              ],
+              "match": "contains"
+            }
+          },
+          "columns": {
+            "name": [
+              "areaname",
+              "area"
+            ],
+            "code": [
+              "areacode",
+              "code"
+            ],
+            "area": [
+              "areaname",
+              "area"
+            ]
+          },
+          "normalizers": {
+            "name": "trim",
+            "code": "trim",
+            "area": "trim"
+          },
+          "split": {
+            "field": "code",
+            "separators": [
+              ",",
+              ";",
+              "/"
+            ],
+            "parent": {
+              "code": "{name}"
+            }
+          },
+          "commit": {
+            "parentKey": "parent"
+          },
+          "identityKey": [
+            "code"
+          ],
+          "conflictOn": [
+            "name"
+          ],
+          "existing": "skip",
+          "existingFirst": true,
+          "statuses": {
+            "new": "New",
+            "existing": "Existing",
+            "conflict": "Conflict",
+            "duplicateInFile": "Conflict",
+            "contradiction": "Conflict",
+            "invalid": "Invalid"
+          },
+          "actions": {
+            "new": "Create",
+            "existing": "Skip",
+            "conflict": "Conflict",
+            "duplicateInFile": "Conflict",
+            "contradiction": "Conflict",
+            "invalid": "Reject"
+          },
+          "previewTitle": "{code}",
+          "previewSubtitle": "{name}",
+          "permissions": {
+            "stage": "FunctionalLocationImport.Create",
+            "commit": "FunctionalLocationImport.Approve",
+            "discard": "FunctionalLocationImport.Delete",
+            "reject": "FunctionalLocationImport.Approve",
+            "read": "FunctionalLocationImport.View"
+          }
+        },
+        "success": {
+          "en": "The workbook was staged; review the rows before the commit.",
+          "fa": "فایل مرحله‌بندی شد؛ پیش از ثبت ردیف‌ها را بازبینی کنید."
+        }
       }
     }
   }
