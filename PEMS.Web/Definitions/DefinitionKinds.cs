@@ -197,6 +197,9 @@ public sealed class PageDefinitionKind : IDefinitionKind
             errors.Add(new("/context", "wrong-type", "Def_Err_Type", "context is a key of up to 100 characters: the topbar context button of the page asks the context drawer for it."));
         if (root["public"] is { } pub && pub.GetValueKind() is not (JsonValueKind.True or JsonValueKind.False)) errors.Add(new("/public", "wrong-type", "Def_Err_Type", "public is true or false: a public page opens without signing in (the status page)."));
 
+        if (root["frame"] is { } frame && !(frame is JsonValue fv && fv.GetValueKind() == JsonValueKind.String && (string?)fv is "card" or "showcase"))
+            errors.Add(new("/frame", "invalid", "Def_Err_Type", "frame is card (a small card alone on the screen) or showcase (the card beside the product's name and features); left out, the page stands in the main frame."));
+
         // SCRUM-589: a page may be a template (a component definition that supplies the regions) with its arguments; its own regions are added after the template's
         var template = root["template"] is JsonValue tv && tv.GetValueKind() == JsonValueKind.String ? (string?)tv : null;
         if (root["template"] is not null && string.IsNullOrWhiteSpace(template)) errors.Add(new("/template", "wrong-type", "Def_Err_Type", "template is the key of a component definition."));
