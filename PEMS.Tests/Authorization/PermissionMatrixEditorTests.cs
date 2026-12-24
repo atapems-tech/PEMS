@@ -20,7 +20,7 @@ public class PermissionMatrixEditorTests
 
     private static async Task<(PEMSDbContext ctx, PermissionMatrixEditor editor, AccessControlService access)> SeedAsync(string dbName)
     {
-        var ctx = PemsDbContextFactory.CreateInMemory(dbName);
+        var ctx = PemsDbContextFactory.CreateInMemory(nameof(PermissionMatrixEditorTests) + dbName);
 
         foreach (var roleName in SystemRoles.All)
             ctx.Roles.Add(new ApplicationRole(roleName) { NormalizedName = roleName.ToUpperInvariant() });
