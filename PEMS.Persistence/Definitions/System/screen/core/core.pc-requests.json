@@ -597,15 +597,76 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record-aggregate",
+          "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
-            "model": "PartCatalogueRequest",
-            "action": "Summary",
-            "args": {
-              "userRoles": "context:roles",
-              "employeeId": "context:employeeId",
-              "userId": "context:userId"
-            }
+            "recordType": "part-catalogue.request",
+            "where": {
+              "is-active": true
+            },
+            "measures": [
+              {
+                "name": "total",
+                "fn": "count"
+              },
+              {
+                "name": "draft",
+                "fn": "count",
+                "where": {
+                  "status": "Draft"
+                }
+              },
+              {
+                "name": "inApproval",
+                "fn": "count",
+                "where": {
+                  "status": "InApproval"
+                }
+              },
+              {
+                "name": "returned",
+                "fn": "count",
+                "where": {
+                  "status": "Returned"
+                }
+              },
+              {
+                "name": "completed",
+                "fn": "count",
+                "where": {
+                  "status": "Completed"
+                }
+              },
+              {
+                "name": "cancelled",
+                "fn": "count",
+                "where": {
+                  "status": "Cancelled"
+                }
+              },
+              {
+                "name": "urgent",
+                "fn": "count",
+                "where": {
+                  "urgent": true,
+                  "status": {
+                    "in": [
+                      "InApproval",
+                      "Returned",
+                      "Draft"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "awaitingMe",
+                "fn": "count",
+                "where": {
+                  "status": "InApproval",
+                  "candidate": true
+                }
+              }
+            ]
           }
         }
       },
@@ -621,20 +682,114 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
+          "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
-            "model": "PartCatalogueRequest",
-            "action": "List",
-            "args": {
-              "userRoles": "context:roles",
-              "employeeId": "context:employeeId",
-              "userId": "context:userId",
-              "search": "param:search",
-              "status": "param:status",
-              "requestType": "param:requestType",
-              "sectionId": "param:sectionId",
-              "view": "param:view",
-              "urgent": "param:urgent"
+            "recordType": "part-catalogue.request",
+            "fields": [
+              "request-number",
+              "request-type",
+              "status",
+              "urgent",
+              "current-step-key",
+              "assigned-part-number",
+              "created-at",
+              "submitted-date",
+              {
+                "name": "section",
+                "hidden": true
+              },
+              {
+                "name": "technical-class",
+                "hidden": true
+              },
+              {
+                "name": "requester",
+                "hidden": true
+              },
+              {
+                "name": "existing-part-number",
+                "hidden": true
+              }
+            ],
+            "search": [
+              "request-number",
+              "assigned-part-number",
+              "existing-part-number",
+              "technical-class.code",
+              "technical-class.description"
+            ],
+            "searchParam": "search",
+            "where": {
+              "is-active": true,
+              "status": "param:status?",
+              "request-type": "param:requestType?",
+              "section": "param:sectionId?",
+              "urgent": "param:urgent?",
+              "$when": [
+                {
+                  "param": "view",
+                  "equals": "mine",
+                  "where": {
+                    "requester": "$userEmployee"
+                  }
+                },
+                {
+                  "param": "view",
+                  "equals": "awaiting",
+                  "where": {
+                    "candidate": true,
+                    "route-status": {
+                      "null": false
+                    }
+                  }
+                }
+              ]
+            },
+            "orderBy": [
+              {
+                "expression": "row.urgent and (row.status == 'InApproval' or row.status == 'Draft' or row.status == 'Returned')",
+                "desc": true
+              },
+              {
+                "expression": "coalesce(row['submitted-date'], row['created-at'])",
+                "desc": true
+              }
+            ],
+            "sort": [
+              "-id"
+            ],
+            "lookups": [
+              {
+                "name": "sectionCode",
+                "field": "section",
+                "label": "code"
+              },
+              {
+                "name": "technicalClassCode",
+                "field": "technical-class",
+                "label": "code"
+              },
+              {
+                "name": "technicalClassDescription",
+                "field": "technical-class",
+                "label": "description"
+              },
+              {
+                "name": "requesterName",
+                "field": "requester",
+                "label": "{FirstName} {LastName}"
+              }
+            ],
+            "as": {
+              "requestNumber": "request-number",
+              "requestType": "request-type",
+              "currentStep": "current-step-key",
+              "section": "sectionCode",
+              "requester": "requesterName",
+              "assignedPartNumber": "assigned-part-number",
+              "createdDate": "created-at",
+              "submittedDate": "submitted-date"
             }
           }
         }
@@ -653,16 +808,53 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
           "parameters": {
-            "model": "PartCatalogueRequest",
-            "action": "NewDraft",
-            "args": {
-              "userRoles": "context:roles",
-              "employeeId": "context:employeeId",
-              "userId": "context:userId",
-              "requestType": "field:requestType"
-            }
+            "steps": [
+              {
+                "as": "v",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "isEmpty(values.employee)",
+                      "message": {
+                        "en": "Your user account is not linked to an employee record.",
+                        "fa": "حساب کاربری شما به پرونده کارمند متصل نیست."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "type": "if(values.requestType == 'Change', 'Change', 'Add')"
+                  }
+                },
+                "values": {
+                  "employee": "context:employeeId"
+                }
+              },
+              {
+                "as": "r",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "part-catalogue.request",
+                  "map": {
+                    "type": "request-type",
+                    "employee": "requester",
+                    "attributes": "attributes"
+                  },
+                  "defaults": {
+                    "status": "Draft",
+                    "asset-type": "None"
+                  }
+                },
+                "values": {
+                  "id": "literal:",
+                  "type": "step:v.type",
+                  "employee": "context:employeeId",
+                  "attributes": "literal:FREE FORMAT TEXT = "
+                }
+              }
+            ]
           },
           "success": {
             "en": "The draft was created; open it from the list to fill it in.",

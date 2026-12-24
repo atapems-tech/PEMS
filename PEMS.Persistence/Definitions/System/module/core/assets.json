@@ -1381,33 +1381,31 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
+          "permission": "Equipment.Create",
           "parameters": {
-            "entity": "Equipment",
+            "recordType": "assets.equipment",
             "map": {
-              "tagNumber": "TagNumber",
-              "name": "Name",
-              "equipmentType": "EquipmentType",
-              "projectId": "ProjectId",
-              "disciplineId": "DisciplineId",
-              "manufacturer": "Manufacturer",
-              "model": "Model",
-              "serialNumber": "SerialNumber",
-              "description": "Description"
+              "tagNumber": "tag-number",
+              "name": "name",
+              "equipmentType": "equipment-type",
+              "projectId": "project",
+              "disciplineId": "discipline",
+              "manufacturer": "manufacturer",
+              "model": "model",
+              "serialNumber": "serial-number",
+              "description": "description"
             },
             "required": [
-              "TagNumber",
-              "Name",
-              "EquipmentType",
-              "ProjectId",
-              "DisciplineId"
+              "tag-number",
+              "name",
+              "equipment-type",
+              "project",
+              "discipline"
             ],
             "defaults": {
-              "IsActive": true,
-              "CreatedDate": "$now",
-              "Status": "Active"
-            },
-            "unique": []
+              "status": "Active"
+            }
           },
           "success": {
             "en": "Equipment created.",
@@ -1428,48 +1426,47 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.update",
+          "handler": "record.update",
           "parameters": {
-            "entity": "Instrument",
+            "recordType": "assets.instrument",
             "map": {
-              "instrumentType": "InstrumentType",
-              "rangeMin": "RangeMin",
-              "rangeMax": "RangeMax",
-              "alarmSetpoint": "AlarmSetpoint",
-              "tripSetpoint": "TripSetpoint",
-              "calibrationInterval": "CalibrationInterval",
-              "loopNumber": "LoopNumber",
-              "system": "System",
-              "signalClass": "SignalClass",
-              "unit": "Unit",
-              "signalType": "SignalType",
-              "processVariable": "ProcessVariable",
-              "accuracy": "Accuracy",
-              "outputSignal": "OutputSignal",
-              "powerSupply": "PowerSupply",
-              "communication": "Communication",
-              "ipRating": "IPRating",
-              "processConnection": "ProcessConnection",
-              "electricalConnection": "ElectricalConnection",
-              "hazardousArea": "HazardousArea",
-              "exProtection": "ExProtection",
-              "zone": "Zone",
-              "gasGroup": "GasGroup",
-              "tempClass": "TempClass",
-              "failAction": "FailAction",
-              "sil": "SIL",
-              "junctionBox": "JunctionBox",
-              "marshallingCabinet": "MarshallingCabinet",
-              "cableNumber": "CableNumber",
-              "barrierRelay": "BarrierRelay",
-              "ioCardChannel": "IOCardChannel",
-              "systemCabinet": "SystemCabinet",
-              "currentStatus": "CurrentStatus"
+              "instrumentType": "instrument-type",
+              "rangeMin": "range-min",
+              "rangeMax": "range-max",
+              "alarmSetpoint": "alarm-setpoint",
+              "tripSetpoint": "trip-setpoint",
+              "calibrationInterval": "calibration-interval",
+              "loopNumber": "loop-number",
+              "system": "system",
+              "signalClass": "signal-class",
+              "unit": "unit",
+              "signalType": "signal-type",
+              "processVariable": "process-variable",
+              "accuracy": "accuracy",
+              "outputSignal": "output-signal",
+              "powerSupply": "power-supply",
+              "communication": "communication",
+              "ipRating": "ip-rating",
+              "processConnection": "process-connection",
+              "electricalConnection": "electrical-connection",
+              "hazardousArea": "hazardous-area",
+              "exProtection": "ex-protection",
+              "zone": "zone",
+              "gasGroup": "gas-group",
+              "tempClass": "temp-class",
+              "failAction": "fail-action",
+              "sil": "sil",
+              "junctionBox": "junction-box",
+              "marshallingCabinet": "marshalling-cabinet",
+              "cableNumber": "cable-number",
+              "barrierRelay": "barrier-relay",
+              "ioCardChannel": "io-card-channel",
+              "systemCabinet": "system-cabinet",
+              "currentStatus": "current-status"
             },
             "required": [
-              "InstrumentType"
-            ],
-            "unique": []
+              "instrument-type"
+            ]
           },
           "success": {
             "en": "Instrument updated.",
@@ -1522,29 +1519,25 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "MechanicalEquipment",
+            "recordType": "assets.mechanical-equipment",
             "map": {
-              "equipmentId": "EquipmentId",
-              "tagNumber": "TagNumber",
-              "equipmentType": "EquipmentType",
-              "manufacturer": "Manufacturer",
-              "model": "Model",
-              "description": "Description"
+              "equipmentId": "equipment",
+              "tagNumber": "tag-number",
+              "equipmentType": "equipment-type",
+              "manufacturer": "manufacturer",
+              "model": "model",
+              "description": "description"
             },
             "required": [
-              "TagNumber",
-              "EquipmentType"
+              "tag-number",
+              "equipment-type"
             ],
-            "defaults": {
-              "IsActive": true,
-              "CreatedDate": "$now"
-            },
             "unique": [
               {
                 "fields": [
-                  "EquipmentId"
+                  "equipment"
                 ],
                 "message": {
                   "en": "This equipment already has a mechanical equipment profile.",
@@ -1573,24 +1566,23 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.update",
+          "handler": "record.update",
           "parameters": {
-            "entity": "MechanicalEquipment",
+            "recordType": "assets.mechanical-equipment",
             "map": {
-              "equipmentType": "EquipmentType",
-              "manufacturer": "Manufacturer",
-              "model": "Model",
-              "material": "Material",
-              "designPressure": "DesignPressure",
-              "designTemperature": "DesignTemperature",
-              "operatingPressure": "OperatingPressure",
-              "operatingTemperature": "OperatingTemperature",
-              "description": "Description"
+              "equipmentType": "equipment-type",
+              "manufacturer": "manufacturer",
+              "model": "model",
+              "material": "material",
+              "designPressure": "design-pressure",
+              "designTemperature": "design-temperature",
+              "operatingPressure": "operating-pressure",
+              "operatingTemperature": "operating-temperature",
+              "description": "description"
             },
             "required": [
-              "EquipmentType"
-            ],
-            "unique": []
+              "equipment-type"
+            ]
           },
           "success": {
             "en": "Mechanical equipment updated.",

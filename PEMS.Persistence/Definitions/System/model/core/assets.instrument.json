@@ -617,7 +617,8 @@
                 "on": "equipment",
                 "measure": "latest",
                 "field": "execution-date",
-                "order": "execution-date"
+                "order": "execution-date",
+                "everyRow": true
               },
               {
                 "name": "latestAction",
@@ -626,7 +627,8 @@
                 "on": "equipment",
                 "measure": "latest",
                 "field": "action-taken",
-                "order": "execution-date"
+                "order": "execution-date",
+                "everyRow": true
               },
               {
                 "name": "latestDescription",
@@ -635,7 +637,8 @@
                 "on": "equipment",
                 "measure": "latest",
                 "field": "description",
-                "order": "execution-date"
+                "order": "execution-date",
+                "everyRow": true
               }
             ],
             "computed": [

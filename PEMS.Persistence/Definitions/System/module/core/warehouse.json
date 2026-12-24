@@ -15,6 +15,30 @@
     "module": {
       "slug": "warehouse"
     },
+    "permissions": {
+      "warehouse-access": {
+        "version": 1,
+        "title": {
+          "fa": "دسترسی پیش‌فرض انبار",
+          "en": "Warehouse default access"
+        },
+        "description": {
+          "fa": "مدیر انبار محاسبه‌ی تأمین را اجرا می‌کند و توصیه‌ها را رد یا بازگشایی می‌کند. فقط برای نقشی که در این ماژول ردیفی ندارد افزوده می‌شود.",
+          "en": "The warehouse manager runs the replenishment calculation and dismisses or reopens its recommendations. Added only for a role that has no row of that module."
+        },
+        "payload": {
+          "module": "Warehouse",
+          "matrix": [
+            {
+              "role": "WH.Manager",
+              "module": "ReplenishmentRecommendation",
+              "create": true,
+              "edit": true
+            }
+          ]
+        }
+      }
+    },
     "forms": {
       "warehouses": {
         "version": 1,

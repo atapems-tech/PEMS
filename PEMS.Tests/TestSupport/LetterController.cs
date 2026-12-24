@@ -36,7 +36,6 @@ public class LetterController : Controller
     private readonly IConfiguration _configuration;
     private readonly ILetterCartableService? _cartable;
     private readonly ILetterTagTreeService? _tagTree;
-    private readonly ILetterUserSettingsService? _userSettings;
 
     public LetterController(ILetterService letterService, ILetterReferralService referralService,
         PEMSDbContext context, ICurrentUserService currentUser, IPermissionService permissionService,
@@ -45,11 +44,10 @@ public class LetterController : Controller
         INotificationService notifications, ILetterTemplateService? templateService = null,
         ILetterReminderService? reminderService = null, ILetterComposeService? composeService = null,
         IConfiguration? configuration = null, ILetterCartableService? cartable = null,
-        ILetterTagTreeService? tagTree = null, ILetterUserSettingsService? userSettings = null)
+        ILetterTagTreeService? tagTree = null)
     {
         _cartable = cartable;
         _tagTree = tagTree;
-        _userSettings = userSettings;
         _composeService = composeService;
         _configuration = configuration ?? new ConfigurationBuilder().Build();
         _templates = templateService;

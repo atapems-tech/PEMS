@@ -12,6 +12,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
+using PEMS.Application.Definitions;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
@@ -48,11 +49,22 @@ public class DynamicSidebarTests
         return dir!.FullName;
     }
 
+    /// <summary>
+    /// SCRUM-1070: the default menu with the links that moved to the menu of their module (<c>MenuSection</c> of the shipped container) and stayed in the place they had: the same parent and order.
+    /// The module's own section is not one of them.
+    /// </summary>
+    private static readonly IReadOnlyList<NavigationMenuItemDefinition> Shown =
+    [
+        .. NavigationMenuDefaults.All,
+        .. MenuDefinitions.From(ShippedDefinitions.All("menu").Where(d => d.Held && d.Key == MenuSection.KeyOf("part-catalogue"))
+            .Select(d => new PublishedDefinition("menu", d.Key, d.AppKey, 1, d.PayloadJson, "h"))).Where(i => i.ParentKey is not null),
+    ];
+
     /// <summary>B12 (SCRUM-1142): the former sidebar view is gone; the parity it proved (every link with the same target, icon, title key and
     /// order, plus the visibility rule) is pinned in Snapshots/sidebar-menu.txt, one line per item in the order the sidebar shows them.</summary>
     private static List<string> CatalogLines()
     {
-        var all = NavigationMenuDefaults.All;
+        var all = Shown;
         var lines = new List<string>();
         void Walk(string? parent, int depth)
         {
@@ -130,8 +142,6 @@ public class DynamicSidebarTests
     // 3) رفتار نمایش
     // ==============================================================================
 
-    private sealed class Repl : IReplenishmentAvailability { public bool IsEnabled { get; set; } }
-
     private sealed class Env
     {
         public PEMSDbContext Ctx = null!;
@@ -157,7 +167,7 @@ public class DynamicSidebarTests
         var services = new ServiceCollection();
         services.AddSingleton(ctx);
         await AccessControlSeeder.SeedFromLegacyAsync(services.BuildServiceProvider());
-        await new NavigationMenuService(ctx, new MemoryCache(new MemoryCacheOptions())).SyncDefaultsAsync(NavigationMenuDefaults.All);   // SCRUM-393: the default menu is part of the copied baseline, a test's own sync then finds nothing to add
+        await new NavigationMenuService(ctx, new MemoryCache(new MemoryCacheOptions())).SyncDefaultsAsync(Shown);   // SCRUM-393: the default menu is part of the copied baseline, a test's own sync then finds nothing to add
 
         // read every table with tracking so the property values (shadow keys included) can be copied
         ctx.ChangeTracker.Clear();
@@ -187,9 +197,9 @@ public class DynamicSidebarTests
         var access = new AccessControlService(ctx);
         var permissions = new PermissionService(ctx, access);
         var menu = new NavigationMenuService(ctx, new MemoryCache(new MemoryCacheOptions()));
-        await menu.SyncDefaultsAsync(NavigationMenuDefaults.All);
+        await menu.SyncDefaultsAsync(Shown);
         var builder = new DynamicSidebarBuilder(menu, new NavigationVisibilityResolver(new NavigationVisibilityOverrideService(ctx), access),
-            permissions, new RoleModuleActionService(ctx, access), new Repl());
+            permissions, new RoleModuleActionService(ctx, access));
         return new Env { Ctx = ctx, Menu = menu, Builder = builder, Permissions = permissions, Access = access };
     }
 
@@ -240,13 +250,12 @@ public class DynamicSidebarTests
     }
 
     [Fact]
-    public async Task SystemAdmin_SeesEveryBuiltInLink_ExceptTheDisabledReplenishmentFeature()
+    public async Task SystemAdmin_SeesEveryBuiltInLink()
     {
-        var env = await EnvAsync(nameof(SystemAdmin_SeesEveryBuiltInLink_ExceptTheDisabledReplenishmentFeature));
+        var env = await EnvAsync(nameof(SystemAdmin_SeesEveryBuiltInLink));
         var keys = Keys(await BuildAsync(env, new[] { SystemRoles.SystemAdmin }));
-        var expected = NavigationMenuDefaults.All.Where(d => d.Kind == NavigationMenuItemKinds.Link && d.Key != "proc.wh.replenishment").Select(d => d.Key);
+        var expected = NavigationMenuDefaults.All.Where(d => d.Kind == NavigationMenuItemKinds.Link).Select(d => d.Key);
         Assert.Empty(expected.Except(keys));
-        Assert.DoesNotContain("proc.wh.replenishment", keys);
     }
 
     [Fact]
@@ -286,15 +295,15 @@ public class DynamicSidebarTests
     [InlineData("proc.milestones", "Module:ContractManagement")]
     [InlineData("proc.claims", "Module:ContractManagement")]
     [InlineData("proc.wh.irn", "Module:Inventory&Perm:IRN.View")]
-    [InlineData("proc.wh.partcatalogue", "Flag:PartCatalogue")]
-    [InlineData("proc.wh.partcatalogue.reports", "Flag:PartCatalogueReports")]   // SCRUM-478
+    [InlineData("proc.wh.partcatalogue", "RoleAction:PartCatalogue.Create|RoleAction:PartCatalogue.Review|RoleAction:PartCatalogue.Approve|RoleAction:PartCatalogue.Admin")]
+    [InlineData("proc.wh.partcatalogue.reports", "RoleAction:PartCatalogue.View|RoleAction:PartCatalogue.Review|RoleAction:PartCatalogue.Approve|RoleAction:PartCatalogue.Admin")]   // SCRUM-478
     public void ProcurementSection_KeepsEveryLinksFormerGate(string key, string rule)
     {
-        var all = NavigationMenuDefaults.All;
+        var all = Shown;
         Assert.Equal(rule, all.Single(d => d.Key == key).VisibilityRule);
         var section = all.Single(d => d.Key == "sec.procurement");
         // SCRUM-478: a user with only PartCatalogue View sees the section for the Part Catalogue reports
-        Assert.Equal("Module:EngineeringManagement|Module:ContractManagement|Module:Inventory|Flag:PartCatalogue|Flag:PartCatalogueReports", section.VisibilityRule);
+        Assert.Equal("Module:EngineeringManagement|Module:ContractManagement|Module:Inventory|RoleAction:PartCatalogue.View|RoleAction:PartCatalogue.Create|RoleAction:PartCatalogue.Review|RoleAction:PartCatalogue.Approve|RoleAction:PartCatalogue.Admin", section.VisibilityRule);
         string? parent = all.Single(d => d.Key == key).ParentKey;
         while (parent != null && parent != "sec.procurement") parent = all.Single(d => d.Key == parent).ParentKey;
         Assert.Equal("sec.procurement", parent);
@@ -684,7 +693,7 @@ public class DynamicSidebarTests
     [InlineData("Module:EngineeringManagement", false)]
     [InlineData("Module:Inventory&Perm:IRN.View", true)]
     [InlineData("CmmsItem:WorkOrder", true)]
-    [InlineData("Flag:PartCatalogue", true)]
+    [InlineData("Flag:Replenishment", true)]
     public void NoPermissionSignal_MeansOnlySectionGateOrAlways(string rule, bool hasSignal)
         => Assert.Equal(hasSignal, PEMS.Web.Services.NavigationMenuPageService.HasPermissionSignal(rule));
 

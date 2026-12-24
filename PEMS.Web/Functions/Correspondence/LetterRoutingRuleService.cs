@@ -11,7 +11,6 @@ namespace PEMS.Web.Functions.Correspondence;
 
 public class LetterRoutingRuleService : ILetterRoutingRuleService
 {
-    public const int MaxRulesPerUser = 30;
     private readonly PEMSDbContext _ctx;
     private readonly IOrganizationSubordinateResolver _org;
     private readonly ILetterReferralService? _referrals;
@@ -21,94 +20,6 @@ public class LetterRoutingRuleService : ILetterRoutingRuleService
         _ctx = ctx;
         _org = org;
         _referrals = referrals;
-    }
-
-    public async Task<List<LetterRoutingRuleDto>> GetAsync(int userId)
-    {
-        var rules = await _ctx.LetterRoutingRules.AsNoTracking().Where(r => r.OwnerUserId == userId).OrderBy(r => r.SortOrder).ThenBy(r => r.LetterRoutingRuleId).ToListAsync();
-        var tagIds = rules.Where(r => r.ApplyTagId.HasValue).Select(r => r.ApplyTagId!.Value).Distinct().ToList();
-        var empIds = rules.Where(r => r.ReferToEmployeeId.HasValue).Select(r => r.ReferToEmployeeId!.Value).Distinct().ToList();
-        var tagNames = await _ctx.Tags.AsNoTracking().Where(t => tagIds.Contains(t.TagId)).ToDictionaryAsync(t => t.TagId, t => t.Name);
-        var empNames = await _ctx.Employees.AsNoTracking().Where(e => empIds.Contains(e.EmployeeId)).ToDictionaryAsync(e => e.EmployeeId, e => (e.FirstName + " " + e.LastName).Trim());
-
-        return rules.Select(r => new LetterRoutingRuleDto
-        {
-            LetterRoutingRuleId = r.LetterRoutingRuleId, Name = r.Name, IsActive = r.IsActive, SortOrder = r.SortOrder,
-            MatchLetterType = r.MatchLetterType, MatchPriority = r.MatchPriority, MatchCategory = r.MatchCategory,
-            MatchProjectId = r.MatchProjectId, MatchDisciplineId = r.MatchDisciplineId,
-            MatchSenderContains = r.MatchSenderContains, MatchSubjectContains = r.MatchSubjectContains,
-            ApplyTagId = r.ApplyTagId, ApplyTagName = r.ApplyTagId.HasValue ? tagNames.GetValueOrDefault(r.ApplyTagId.Value) : null,
-            StarLetter = r.StarLetter,
-            ReferToEmployeeId = r.ReferToEmployeeId, ReferToName = r.ReferToEmployeeId.HasValue ? empNames.GetValueOrDefault(r.ReferToEmployeeId.Value) : null,
-            ReferInstruction = r.ReferInstruction, MatchCount = r.MatchCount, LastMatchedDate = r.LastMatchedDate
-        }).ToList();
-    }
-
-    private static string? Clean(string? s, int max) { s = s?.Trim(); return string.IsNullOrEmpty(s) ? null : s[..Math.Min(max, s.Length)]; }
-
-    public async Task<CartableOpResult> SaveAsync(LetterRoutingRuleDto dto, int userId)
-    {
-        var name = Clean(dto.Name, 120);
-        if (name == null) return CartableOpResult.Fail("Rule_Err_Name");
-
-        var cond = new LetterRoutingCondition(Clean(dto.MatchLetterType, 20), Clean(dto.MatchPriority, 20), Clean(dto.MatchCategory, 60),
-            dto.MatchProjectId, dto.MatchDisciplineId, Clean(dto.MatchSenderContains, 120), Clean(dto.MatchSubjectContains, 120));
-        if (cond.IsEmpty) return CartableOpResult.Fail("Rule_Err_NoCondition");
-        if (!dto.ApplyTagId.HasValue && !dto.StarLetter && !dto.ReferToEmployeeId.HasValue) return CartableOpResult.Fail("Rule_Err_NoAction");
-
-        if (dto.ApplyTagId.HasValue)
-        {
-            var tagOk = await _ctx.Tags.AsNoTracking().AnyAsync(t => t.TagId == dto.ApplyTagId && t.IsActive && (t.OwnerUserId == null || t.OwnerUserId == userId));
-            if (!tagOk) return CartableOpResult.Fail("Rule_Err_Tag");
-        }
-
-        // ارجاع خودکار فقط به زیردستان سازمانیِ صاحب قانون (چارت سازمانی)
-        if (dto.ReferToEmployeeId.HasValue)
-        {
-            var myEmployeeId = await _ctx.Users.AsNoTracking().Where(u => u.Id == userId).Select(u => u.EmployeeId).FirstOrDefaultAsync();
-            var subs = myEmployeeId.HasValue ? (await _org.GetSubordinatesAsync(myEmployeeId.Value)).Select(s => s.EmployeeId).ToHashSet() : new HashSet<int>();
-            if (!subs.Contains(dto.ReferToEmployeeId.Value)) return CartableOpResult.Fail("Rule_Err_NotSubordinate");
-        }
-
-        LetterRoutingRule? row;
-        if (dto.LetterRoutingRuleId > 0)
-        {
-            row = await _ctx.LetterRoutingRules.FirstOrDefaultAsync(r => r.LetterRoutingRuleId == dto.LetterRoutingRuleId && r.OwnerUserId == userId);
-            if (row == null) return CartableOpResult.Fail("Rule_Err_NotFound");
-        }
-        else
-        {
-            if (await _ctx.LetterRoutingRules.CountAsync(r => r.OwnerUserId == userId) >= MaxRulesPerUser) return CartableOpResult.Fail("Rule_Err_TooMany");
-            row = new LetterRoutingRule { OwnerUserId = userId, SortOrder = (await _ctx.LetterRoutingRules.Where(r => r.OwnerUserId == userId).MaxAsync(r => (int?)r.SortOrder) ?? 0) + 1 };
-            _ctx.LetterRoutingRules.Add(row);
-        }
-
-        row.Name = name; row.IsActive = dto.IsActive;
-        row.MatchLetterType = cond.LetterType; row.MatchPriority = cond.Priority; row.MatchCategory = cond.Category;
-        row.MatchProjectId = cond.ProjectId; row.MatchDisciplineId = cond.DisciplineId;
-        row.MatchSenderContains = cond.SenderContains; row.MatchSubjectContains = cond.SubjectContains;
-        row.ApplyTagId = dto.ApplyTagId; row.StarLetter = dto.StarLetter;
-        row.ReferToEmployeeId = dto.ReferToEmployeeId; row.ReferInstruction = Clean(dto.ReferInstruction, 300);
-        await _ctx.SaveChangesAsync();
-        return CartableOpResult.Ok(1, row.LetterRoutingRuleId);
-    }
-
-    public async Task<CartableOpResult> SetActiveAsync(int ruleId, bool active, int userId)
-    {
-        var row = await _ctx.LetterRoutingRules.FirstOrDefaultAsync(r => r.LetterRoutingRuleId == ruleId && r.OwnerUserId == userId);
-        if (row == null) return CartableOpResult.Fail("Rule_Err_NotFound");
-        row.IsActive = active;
-        await _ctx.SaveChangesAsync();
-        return CartableOpResult.Ok();
-    }
-
-    public async Task<CartableOpResult> DeleteAsync(int ruleId, int userId)
-    {
-        var row = await _ctx.LetterRoutingRules.FirstOrDefaultAsync(r => r.LetterRoutingRuleId == ruleId && r.OwnerUserId == userId);
-        if (row == null) return CartableOpResult.Fail("Rule_Err_NotFound");
-        _ctx.LetterRoutingRules.Remove(row);   // قانون پیکربندی شخصی است (نه سند رسمی)
-        await _ctx.SaveChangesAsync();
-        return CartableOpResult.Ok();
     }
 
     // ---------------------------------------------------------------- اجرا

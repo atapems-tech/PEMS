@@ -86,7 +86,6 @@ public class WorkMaintenanceOrganizationHomeTests
         { typeof(PEMS.Web.Functions.Work.ShiftHandoverService), typeof(IShiftHandoverService) },
         { typeof(PEMS.Web.Functions.Maintenance.StrategyAssignmentService), typeof(IStrategyAssignmentService) },
         { typeof(PEMS.Web.Functions.Supply.PreProcurementService), typeof(IPreProcurementService) },
-        { typeof(PEMS.Web.Functions.Supply.PreProcurementService), typeof(IProcurementPipeline) },
     };
 
     [Theory]

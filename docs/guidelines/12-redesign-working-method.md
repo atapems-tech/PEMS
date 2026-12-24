@@ -24,6 +24,17 @@ A **merge train** is one integration worktree that merges all ready stream (or s
 5. Work that depends on PRs of a running train branches from the pushed train branch `origin/train/<n>`, not from `main`.
 6. Machine limit: 11.7 GB RAM. Five parallel builds crashed it, so **every** build or test goes through `C:/titan-wt/scratch/with-build-lock.ps1` (2 slots). Worktrees, build output and scratch live on `D:` (see the heavy-files rule) when `C:` is short.
 
+### 2a. One shared build, light tests per batch, the heavy run once at the end (owner, 2026-12-24)
+
+Owner: "heavy tests, heavy builds, heavy compiles should be done at the end of all these tasks" and "Focus on doing tasks, not test them. Make the tests more batch-wise." Until the last conversion batch is on main:
+
+1. **Job sessions run no build and no test.** They write definitions, engine parts and spec tests, delete the C#, run the Python guards, push, and list the branch as ready with its commit, its Jira keys and its new and changed test classes.
+2. **One session runs the train and is the only one that builds:** merge the ready branches, build once, collect all compile errors and fix them together.
+3. **Light tests once:** the test classes the branches added or changed, the tests of a touched engine file, and the definition checks (`ShippedContainerDraftsTests`, `DefinitionGuardTests`, the definition catalog tests). No SQL Server test, no surface test, no golden recording. This replaces the tiers of point 1 above.
+4. **One fix round,** then only the failed classes run again. A branch that still fails leaves the train and rides with the next one.
+5. **The heavy run comes once, at the end:** clean build, full test suite, surface and goldens, SQL Server tests, a running main on a converted database, the browser. Until then these are open lines on the QA checklists ("not done - heavy run at the end") and do not hold In Review.
+6. **Known price:** between trains a break in a class nobody changed can stay unseen until the heavy run.
+
 This replaces, for the redesign, "merge each finished slice into `main` immediately" (chapter 00 section 0.3, AGENTS.md step 4) and "each slice runs its own full gate" (chapter 05). The forward-only rule of chapter 00 still holds: a train never restores an older implementation over a newer one.
 
 ## 3. Acceptance and reviews (owner 2026-12-12)

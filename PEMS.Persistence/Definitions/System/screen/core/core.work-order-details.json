@@ -3829,9 +3829,6 @@
             "model": "WorkOrderWarehouse",
             "action": "SetSupplyCode",
             "args": {
-              "actorEmployeeId": "context:employeeId",
-              "userRoles": "context:roles",
-              "userName": "context:userName",
               "workOrderMaterialId": "field:workOrderMaterialId",
               "workOrderId": "field:workOrderId",
               "supplyCode": "field:supplyCode"

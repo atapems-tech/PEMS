@@ -451,6 +451,17 @@ public sealed class RecordSaveAction(IServiceScopeFactory scopes) : IActionHandl
                 update = true;
             }
         }
+        // SCRUM-1250 (ERP round 1): without an id and without "key", a save on a singleton model is the save of its one active row (none yet: a create).
+        // Not where the action turns the create off ("create": false): that save needs the id it is posted, and is refused below before anything is read.
+        else if (!update && !(invocation.Parameters?["create"] is JsonValue off && off.TryGetValue<bool>(out var creates) && !creates) && EntityJson.Str(invocation.Parameters?["recordType"]) is { } singleton)
+        {
+            using var scope = ActionScope.Open(_scopes);
+            if (await ModelSingletons.NewestAsync(scope.ServiceProvider, singleton, ct) is (true, { } row))
+            {
+                invocation = invocation with { Values = new Dictionary<string, string?>(invocation.Values, StringComparer.Ordinal) { ["id"] = row.ToString(CultureInfo.InvariantCulture) } };
+                update = true;
+            }
+        }
         return await SaveAsync(invocation, update, ct);
     }
 

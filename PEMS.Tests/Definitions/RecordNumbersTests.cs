@@ -161,6 +161,8 @@ public sealed class RecordNumbersTests
               "pattern": "{field:project.PlantCode}-{code:discipline}-{tail:mr.MRNumber:4:digits}-{counter:VdrDocument:VDRItem:{id}:3}-{field:revision-no:int}",
               "require": { "mr": { "fa": "این مدرک به MR وصل نیست.", "en": "This document is not linked to an MR." }, "project.PlantCode": { "fa": "پروژه کد پلنت ندارد.", "en": "The project has no plant code." } }
             """)));
+        Assert.Empty(handler.ValidateParameters(P(""", "into": ["a"], "pattern": "{id}", "scheme": "Order" """)));   // SCRUM-1069: an administrator's scheme first, the pattern without one
+        Assert.Contains(handler.ValidateParameters(P(""", "into": ["a"], "pattern": "{id}", "scheme": "no spaces" """)), e => e.Pointer == "/scheme");
         Assert.Contains(handler.ValidateParameters(P(""", "pattern": "{id}" """)), e => e.Pointer == "/into");
         Assert.Contains(handler.ValidateParameters(P(""", "into": ["a", "a"], "pattern": "{id}" """)), e => e.Pointer == "/into");
         Assert.Contains(handler.ValidateParameters(P(""", "into": ["a"] """)), e => e.Pointer == "/pattern");

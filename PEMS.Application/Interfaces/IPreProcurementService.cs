@@ -25,13 +25,3 @@ public interface IPreProcurementService
     /// <summary>Source ids that already have a live demand (for showing "sent" on the source pages).</summary>
     Task<IReadOnlySet<int>> GetLiveSourceIdsAsync(string sourceType, IReadOnlyCollection<int> sourceIds);
 }
-
-/// <summary>
-/// SCRUM-471 / net-demand design §6.1 (PlannedSupply): quantity already handed to procurement for a stock shortage, so the next
-/// replenishment run does not recommend it again. Ends when the demand is dismissed or its MR is closed or cancelled
-/// (until PO lines and receipts exist, SCRUM-470/473).
-/// </summary>
-public interface IProcurementPipeline
-{
-    Task<IReadOnlyDictionary<(int MaterialItemId, int WarehouseId), decimal>> GetPlannedSupplyAsync(IReadOnlyCollection<int>? materialItemIds, CancellationToken ct = default);
-}

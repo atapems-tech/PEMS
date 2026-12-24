@@ -20,6 +20,9 @@ public sealed class ModuleSwitch
     /// <summary>The link prefixes of the definition routes (page, form, action, data source).</summary>
     private static readonly string[] RoutePrefixes = ["/p/", "/f/", "/a/", "/d/"];
 
+    /// <summary>What a setting name of <c>enabledFrom</c> starts with: a definition may ask a feature switch of the installation, never another setting.</summary>
+    public const string SettingPrefix = "Features:";
+
     private readonly bool _fixed;
     private readonly SemaphoreSlim _gate = new(1, 1);
     private volatile string[] _disabled = [];
@@ -27,6 +30,9 @@ public sealed class ModuleSwitch
 
     /// <summary>The switch of the installation: read from the module definitions.</summary>
     public ModuleSwitch() { }
+
+    /// <summary>Reads a setting of the installation by name, for a module that says <c>enabledFrom</c>. Without it only the definition decides.</summary>
+    public Func<string, string?>? Setting { get; init; }
 
     /// <summary>A fixed list of switched-off module keys (commas, semicolons or spaces between them), never read from the store: for tests and tools.</summary>
     public ModuleSwitch(string? disabled)
@@ -43,9 +49,17 @@ public sealed class ModuleSwitch
 
     public bool Any => _disabled.Length > 0;
 
-    /// <summary>The keys of the module definitions that say <c>"enabled": false</c>; a definition without a readable <c>enabled</c> leaves its module on.</summary>
-    public static IReadOnlyList<string> DisabledOf(IEnumerable<PublishedDefinition> modules)
-        => Normalize(modules.Where(d => JsonNode.Parse(d.PayloadJson) is JsonObject o && o["enabled"] is JsonValue v && v.TryGetValue<bool>(out var on) && !on).Select(d => d.Key));
+    /// <summary>
+    /// The keys of the module definitions that say <c>"enabled": false</c>; a definition without a readable <c>enabled</c> leaves its module on. SCRUM-1066: <c>enabledFrom</c> names the
+    /// feature switch the installation used before the module became a definition (<c>"Features:X:Enabled"</c>): while that setting is exactly true the module is on, so an upgrade keeps it on.
+    /// </summary>
+    public static IReadOnlyList<string> DisabledOf(IEnumerable<PublishedDefinition> modules, Func<string, string?>? setting = null)
+        => Normalize(modules.Where(d => JsonNode.Parse(d.PayloadJson) is JsonObject o && o["enabled"] is JsonValue v && v.TryGetValue<bool>(out var on) && !on && !SwitchedOn(o["enabledFrom"], setting)).Select(d => d.Key));
+
+    /// <summary>Whether a value is the name of a feature switch.</summary>
+    public static bool IsSettingName(JsonNode? node) => node is JsonValue v && v.TryGetValue<string>(out var name) && name.Length > SettingPrefix.Length && name.StartsWith(SettingPrefix, StringComparison.Ordinal);
+
+    private static bool SwitchedOn(JsonNode? name, Func<string, string?>? setting) => setting is not null && IsSettingName(name) && bool.TryParse(setting(name!.GetValue<string>()), out var on) && on;
 
     /// <summary>Reads the module definitions again from <paramref name="store"/> when the list is older than <see cref="Fresh"/> (or after <see cref="Changed"/>). A fixed list is never read.</summary>
     public async Task RefreshAsync(IDefinitionStore store, CancellationToken ct = default)
@@ -55,7 +69,7 @@ public sealed class ModuleSwitch
         try
         {
             if (DateTime.UtcNow.Ticks - Interlocked.Read(ref _readAtTicks) < Fresh.Ticks) return;
-            _disabled = Normalize(DisabledOf(await store.ListPublishedAsync(Kind, "core", ct)));
+            _disabled = Normalize(DisabledOf(await store.ListPublishedAsync(Kind, "core", ct), Setting));
             Interlocked.Exchange(ref _readAtTicks, DateTime.UtcNow.Ticks);
         }
         finally { _gate.Release(); }

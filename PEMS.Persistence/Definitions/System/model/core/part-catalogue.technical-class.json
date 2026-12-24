@@ -1,0 +1,93 @@
+{
+  "kind": "model",
+  "key": "part-catalogue.technical-class",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "کلاس فنی",
+    "en": "Technical class"
+  },
+  "description": {
+    "fa": "کلاس‌های فنی مرجع کاتالوگ قطعه (کد و نام استاندارد)، روی جدول PartCatalogueTechnicalClasses.",
+    "en": "The technical classes of the part catalogue (code and standard name), on the table PartCatalogueTechnicalClasses."
+  },
+  "payload": {
+    "model": {
+      "module": "part-catalogue",
+      "slug": "technical-class",
+      "titleField": "description"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "PartCatalogueTechnicalClass",
+        "table": {
+          "name": "PartCatalogueTechnicalClasses",
+          "key": "TechnicalClassId"
+        },
+        "columns": {
+          "code": "Code",
+          "description": "Description",
+          "long-description": "LongDescription"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": null,
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 30,
+        "required": true,
+        "unique": true
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "fa": "شرح",
+          "en": "Description"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "slug": "long-description",
+        "type": "text",
+        "title": {
+          "fa": "شرح کامل",
+          "en": "Long description"
+        },
+        "multiline": true
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "permissions": {
+        "create": "PartCatalogue.Admin",
+        "edit": "PartCatalogue.Admin",
+        "delete": "PartCatalogue.Admin"
+      },
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ]
+    }
+  }
+}

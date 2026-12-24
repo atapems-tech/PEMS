@@ -23,7 +23,7 @@ public sealed class VdrServicesGoneShippedTests
         Assert.Equal("correspondence.letter", parameters["recordType"]!.GetValue<string>());
         Assert.Equal("param:id", parameters["where"]!["related-document"]!.GetValue<string>());
         Assert.True(parameters["where"]!["is-active"]!.GetValue<bool>());
-        Assert.True(parameters["allRows"]!.GetValue<bool>());   // every reader of the item sees what is related to it, as the operation let them
+        Assert.Equal("VDR.View", parameters["permission"]!.GetValue<string>());   // every reader of the item sees what is related to it, as the operation let them
         Assert.Equal("-letter-date", parameters["sort"]![0]!.GetValue<string>());
         var letter = ShippedDefinitions.Payload("model", "correspondence.letter")["fields"]!.AsArray().Select(f => f!["slug"]!.GetValue<string>()).ToHashSet();
         Assert.All(parameters["fields"]!.AsArray().Select(f => f!.GetValue<string>()), f => Assert.Contains(f, letter));

@@ -44,29 +44,6 @@ public class CartableOpResult
     public static CartableOpResult Fail(string key) => new() { Success = false, ErrorKey = key };
 }
 
-public class LetterRoutingRuleDto
-{
-    public int LetterRoutingRuleId { get; set; }
-    public string Name { get; set; } = "";
-    public bool IsActive { get; set; } = true;
-    public int SortOrder { get; set; }
-    public string? MatchLetterType { get; set; }
-    public string? MatchPriority { get; set; }
-    public string? MatchCategory { get; set; }
-    public int? MatchProjectId { get; set; }
-    public int? MatchDisciplineId { get; set; }
-    public string? MatchSenderContains { get; set; }
-    public string? MatchSubjectContains { get; set; }
-    public int? ApplyTagId { get; set; }
-    public string? ApplyTagName { get; set; }
-    public bool StarLetter { get; set; }
-    public int? ReferToEmployeeId { get; set; }
-    public string? ReferToName { get; set; }
-    public string? ReferInstruction { get; set; }
-    public int MatchCount { get; set; }
-    public DateTime? LastMatchedDate { get; set; }
-}
-
 /// <summary>گزارش شخصی کارتابل + SLA + (برای مدیران) عملکرد زیردستان از چارت سازمانی.</summary>
 public class CartableReportDto
 {

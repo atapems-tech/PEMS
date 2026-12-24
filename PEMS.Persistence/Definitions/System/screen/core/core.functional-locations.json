@@ -257,54 +257,23 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
+          "permission": "FunctionalLocation.Create",
           "parameters": {
-            "entity": "FunctionalLocation",
+            "recordType": "assets.functional-location",
             "map": {
-              "code": "Code",
-              "name": "Name",
-              "parentId": "ParentId",
-              "plant": "Plant",
-              "area": "Area",
-              "unit": "Unit",
-              "description": "Description"
+              "code": "code",
+              "name": "name",
+              "parentId": "parent",
+              "plant": "plant",
+              "area": "area",
+              "unit": "unit",
+              "description": "description"
             },
             "required": [
-              "Code",
-              "Name"
-            ],
-            "defaults": {
-              "IsActive": true,
-              "CreatedDate": "$now"
-            },
-            "unique": [
-              {
-                "fields": [
-                  "Code"
-                ],
-                "where": {
-                  "IsActive": true
-                },
-                "message": {
-                  "en": "This code is already used.",
-                  "fa": "این کد قبلاً استفاده شده است."
-                }
-              }
-            ],
-            "exists": [
-              {
-                "field": "ParentId",
-                "entity": "FunctionalLocation",
-                "active": "IsActive",
-                "message": {
-                  "en": "The selected parent is invalid.",
-                  "fa": "Parent انتخاب‌شده نامعتبره."
-                }
-              }
-            ],
-            "tree": {
-              "parent": "ParentId"
-            }
+              "code",
+              "name"
+            ]
           },
           "success": {
             "en": "Functional location created.",
@@ -325,50 +294,23 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.update",
+          "handler": "record.update",
+          "permission": "FunctionalLocation.Edit",
           "parameters": {
-            "entity": "FunctionalLocation",
+            "recordType": "assets.functional-location",
             "map": {
-              "code": "Code",
-              "name": "Name",
-              "parentId": "ParentId",
-              "plant": "Plant",
-              "area": "Area",
-              "unit": "Unit",
-              "description": "Description"
+              "code": "code",
+              "name": "name",
+              "parentId": "parent",
+              "plant": "plant",
+              "area": "area",
+              "unit": "unit",
+              "description": "description"
             },
             "required": [
-              "Code",
-              "Name"
-            ],
-            "unique": [
-              {
-                "fields": [
-                  "Code"
-                ],
-                "where": {
-                  "IsActive": true
-                },
-                "message": {
-                  "en": "This code is already used.",
-                  "fa": "این کد قبلاً استفاده شده است."
-                }
-              }
-            ],
-            "exists": [
-              {
-                "field": "ParentId",
-                "entity": "FunctionalLocation",
-                "active": "IsActive",
-                "message": {
-                  "en": "The selected parent is invalid.",
-                  "fa": "Parent انتخاب‌شده نامعتبره."
-                }
-              }
-            ],
-            "tree": {
-              "parent": "ParentId"
-            }
+              "code",
+              "name"
+            ]
           },
           "success": {
             "en": "Functional location updated.",
