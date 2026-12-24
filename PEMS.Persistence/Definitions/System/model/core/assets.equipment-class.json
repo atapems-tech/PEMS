@@ -1344,6 +1344,75 @@
             "permission": "Equipment.View"
           }
         }
+      },
+      "cmms-readiness-classes": {
+        "version": 1,
+        "title": {
+          "en": "Class activation backlog",
+          "fa": "بک‌لاگ فعال‌سازی کلاس‌ها"
+        },
+        "description": {
+          "en": "Class activation backlog",
+          "fa": "بک‌لاگ فعال‌سازی کلاس‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "MaintenanceMasterData.View",
+          "parameters": {
+            "source": "class-coverage",
+            "permission": "MaintenanceMasterData.View",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "where": "row.equipmentCount > 0"
+              },
+              {
+                "join": {
+                  "source": "class-readiness",
+                  "match": {
+                    "id": "equipmentClassId"
+                  },
+                  "columns": {
+                    "criticalityReadyCount": "criticalityReadyCount",
+                    "strategyReadyCount": "strategyReadyCount",
+                    "pmPlanReadyCount": "pmPlanReadyCount",
+                    "executionReadyCount": "executionReadyCount"
+                  },
+                  "default": 0
+                }
+              },
+              {
+                "compute": {
+                  "equipmentClassId": "row.id",
+                  "basis": "if(row.pmTemplates > 0 or row.failureModes > 0, 1, 0)",
+                  "missingList": "if(row.criticalityReadyCount == 0, 'CRITICALITY ASSESSMENT REQUIRED; ', '') + if(row.basis == 0, 'No defensible basis yet (no PM Template or Failure Mode defined for this class); ', '') + if(row.strategyReadyCount == 0 and row.basis == 1, 'STRATEGY_REQUIRED - defensible basis exists but no MaintenanceStrategy created yet; ', '') + if(row.jobPlans == 0, 'JOB_PLAN_REQUIRED; ', '')",
+                  "missing": "if(len(row.missingList) > 2, left(row.missingList, len(row.missingList) - 2), '')"
+                }
+              },
+              {
+                "sort": [
+                  "-basis",
+                  "-equipmentCount",
+                  "name"
+                ]
+              },
+              {
+                "select": {
+                  "equipmentClassId": "equipmentClassId",
+                  "code": "code",
+                  "name": "name",
+                  "equipmentCount": "equipmentCount",
+                  "criticalityReadyCount": "criticalityReadyCount",
+                  "strategyReadyCount": "strategyReadyCount",
+                  "pmPlanReadyCount": "pmPlanReadyCount",
+                  "executionReadyCount": "executionReadyCount",
+                  "missing": "missing"
+                }
+              }
+            ]
+          }
+        }
       }
     }
   }

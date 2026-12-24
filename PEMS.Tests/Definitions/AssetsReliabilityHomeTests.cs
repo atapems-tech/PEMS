@@ -15,9 +15,6 @@ public class AssetsReliabilityHomeTests
     {
         { "EquipmentPage", "Passport", null, null },
         { "RelationshipPage", "Explore", "Relationship.View", null },
-        { "CmmsReadiness", "Totals", "MaintenanceMasterData.View", null },
-        { "CmmsReadiness", "ClassBacklog", "MaintenanceMasterData.View", null },
-        { "CmmsReadiness", "Equipment", "MaintenanceMasterData.View", null },
     };
 
     [Theory]
@@ -37,9 +34,7 @@ public class AssetsReliabilityHomeTests
     {
         { typeof(PEMS.Web.Functions.Assets.EquipmentService), typeof(IEquipmentService) },
         { typeof(PEMS.Web.Functions.Assets.FunctionalLocationService), typeof(IFunctionalLocationService) },
-        { typeof(PEMS.Web.Functions.Reliability.EquipmentClassCoverageService), typeof(IEquipmentClassCoverageService) },
         { typeof(PEMS.Web.Functions.Reliability.RelationshipService), typeof(IRelationshipService) },
-        { typeof(PEMS.Web.Functions.Maintenance.EquipmentReadinessService), typeof(IEquipmentReadinessService) },
     };
 
     [Theory]

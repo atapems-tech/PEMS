@@ -1358,6 +1358,364 @@
             }
           }
         }
+      },
+      "equipment-readiness-rows": {
+        "version": 1,
+        "title": {
+          "en": "Active equipment for the readiness",
+          "fa": "تجهیزات فعال برای آمادگی"
+        },
+        "description": {
+          "en": "Active equipment for the readiness",
+          "fa": "تجهیزات فعال برای آمادگی"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "MaintenanceMasterData.View",
+          "parameters": {
+            "recordType": "assets.equipment",
+            "fields": [
+              "tag-number",
+              {
+                "name": "equipment-class",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "is-active": true
+            },
+            "sort": [
+              "tag-number"
+            ],
+            "lookups": [
+              {
+                "name": "equipmentClassName",
+                "field": "equipment-class",
+                "label": "name"
+              }
+            ],
+            "as": {
+              "tagNumber": "tag-number",
+              "equipmentClassId": "equipment-class"
+            }
+          }
+        }
+      },
+      "equipment-active-plans": {
+        "version": 1,
+        "title": {
+          "en": "Active maintenance plans by equipment",
+          "fa": "برنامه‌های فعال نگهداری به تفکیک تجهیز"
+        },
+        "description": {
+          "en": "Active maintenance plans by equipment",
+          "fa": "برنامه‌های فعال نگهداری به تفکیک تجهیز"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "work.pm-plan",
+            "fields": [
+              "id",
+              {
+                "name": "equipment",
+                "hidden": true
+              },
+              {
+                "name": "job-plan",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "is-active": true
+            },
+            "sort": [
+              "id"
+            ],
+            "as": {
+              "equipmentId": "equipment",
+              "jobPlanId": "job-plan"
+            }
+          }
+        }
+      },
+      "equipment-plan-counts": {
+        "version": 1,
+        "title": {
+          "en": "Maintenance plans of each equipment",
+          "fa": "تعداد برنامه‌های نگهداری هر تجهیز"
+        },
+        "description": {
+          "en": "Maintenance plans of each equipment",
+          "fa": "تعداد برنامه‌های نگهداری هر تجهیز"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "equipment-active-plans",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "group": {
+                  "by": [
+                    "equipmentId"
+                  ],
+                  "measures": {
+                    "plans": {
+                      "calc": "count"
+                    },
+                    "plansWithJob": {
+                      "calc": "count",
+                      "when": "not isEmpty(row.jobPlanId)"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "equipment-readiness": {
+        "version": 1,
+        "title": {
+          "en": "Readiness of each equipment",
+          "fa": "آمادگی هر تجهیز"
+        },
+        "description": {
+          "en": "Readiness of each equipment",
+          "fa": "آمادگی هر تجهیز"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "MaintenanceMasterData.View",
+          "parameters": {
+            "source": "equipment-readiness-rows",
+            "permission": "MaintenanceMasterData.View",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "join": {
+                  "source": "equipment-published-criticality",
+                  "match": {
+                    "id": "equipmentId"
+                  },
+                  "columns": {
+                    "criticalityId": "id"
+                  }
+                }
+              },
+              {
+                "join": {
+                  "source": "rcm-strategy-equipment",
+                  "match": {
+                    "id": "equipmentId"
+                  },
+                  "columns": {
+                    "strategyId": "strategyId"
+                  }
+                }
+              },
+              {
+                "join": {
+                  "source": "equipment-plan-counts",
+                  "match": {
+                    "id": "equipmentId"
+                  },
+                  "columns": {
+                    "plans": "plans",
+                    "plansWithJob": "plansWithJob"
+                  },
+                  "default": 0
+                }
+              },
+              {
+                "compute": {
+                  "classified": "not isEmpty(row.equipmentClassId)",
+                  "assessed": "not isEmpty(row.criticalityId)",
+                  "planned": "not isEmpty(row.strategyId)",
+                  "executionReady": "not isEmpty(row.equipmentClassId) and not isEmpty(row.criticalityId) and not isEmpty(row.strategyId) and row.plansWithJob > 0"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "cmms-readiness-totals": {
+        "version": 1,
+        "title": {
+          "en": "CMMS readiness totals",
+          "fa": "جمع‌های آمادگی CMMS"
+        },
+        "description": {
+          "en": "CMMS readiness totals",
+          "fa": "جمع‌های آمادگی CMMS"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "MaintenanceMasterData.View",
+          "parameters": {
+            "source": "equipment-readiness",
+            "permission": "MaintenanceMasterData.View",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "group": {
+                  "by": [],
+                  "measures": {
+                    "totalActiveEquipment": {
+                      "calc": "count"
+                    },
+                    "classifiedEquipment": {
+                      "calc": "count",
+                      "when": "row.classified"
+                    },
+                    "unclassifiedEquipment": {
+                      "calc": "count",
+                      "when": "not row.classified"
+                    },
+                    "criticalityReadyEquipment": {
+                      "calc": "count",
+                      "when": "row.assessed"
+                    },
+                    "strategyReadyEquipment": {
+                      "calc": "count",
+                      "when": "row.planned"
+                    },
+                    "pmPlanReadyEquipment": {
+                      "calc": "count",
+                      "when": "row.plans > 0"
+                    },
+                    "jobPlanReadyEquipment": {
+                      "calc": "count",
+                      "when": "row.plansWithJob > 0"
+                    },
+                    "executionReadyEquipment": {
+                      "calc": "count",
+                      "when": "row.executionReady"
+                    }
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "id": "1",
+                  "safetyReadyEquipment": "row.jobPlanReadyEquipment"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "cmms-readiness-equipment-grid": {
+        "version": 1,
+        "title": {
+          "en": "Equipment readiness rows",
+          "fa": "ردیف‌های آمادگی تجهیزات"
+        },
+        "description": {
+          "en": "Equipment readiness rows",
+          "fa": "ردیف‌های آمادگی تجهیزات"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "MaintenanceMasterData.View",
+          "parameters": {
+            "source": "equipment-readiness",
+            "permission": "MaintenanceMasterData.View",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "compute": {
+                  "equipmentId": "row.id",
+                  "equipmentClassName": "if(isEmpty(row.equipmentClassName), '', row.equipmentClassName)",
+                  "classification": "if(row.classified, 'READY', 'NOT_READY')",
+                  "criticality": "if(row.assessed, 'READY', 'NOT_READY')",
+                  "strategy": "if(row.planned, 'READY', 'NOT_READY')",
+                  "pmPlan": "if(row.plans > 0, 'READY', 'NOT_READY')",
+                  "jobPlan": "if(row.plans == 0, 'NOT_APPLICABLE', if(row.plansWithJob > 0, 'READY', 'MISSING_MASTER_DATA'))",
+                  "safety": "if(row.plans == 0, 'NOT_APPLICABLE', if(row.plansWithJob > 0, 'READY', 'BLOCKED_BY_SAFETY'))"
+                }
+              },
+              {
+                "sort": [
+                  "tagNumber"
+                ]
+              },
+              {
+                "select": {
+                  "equipmentId": "equipmentId",
+                  "tagNumber": "tagNumber",
+                  "equipmentClassId": "equipmentClassId",
+                  "equipmentClassName": "equipmentClassName",
+                  "classification": "classification",
+                  "criticality": "criticality",
+                  "strategy": "strategy",
+                  "pmPlan": "pmPlan",
+                  "jobPlan": "jobPlan",
+                  "safety": "safety",
+                  "executionReady": "executionReady"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "class-readiness": {
+        "version": 1,
+        "title": {
+          "en": "Ready equipment of each class",
+          "fa": "تجهیزات آماده‌ی هر کلاس"
+        },
+        "description": {
+          "en": "Ready equipment of each class",
+          "fa": "تجهیزات آماده‌ی هر کلاس"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "MaintenanceMasterData.View",
+          "parameters": {
+            "source": "equipment-readiness",
+            "permission": "MaintenanceMasterData.View",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "where": "row.classified"
+              },
+              {
+                "group": {
+                  "by": [
+                    "equipmentClassId"
+                  ],
+                  "measures": {
+                    "criticalityReadyCount": {
+                      "calc": "count",
+                      "when": "row.assessed"
+                    },
+                    "strategyReadyCount": {
+                      "calc": "count",
+                      "when": "row.planned"
+                    },
+                    "pmPlanReadyCount": {
+                      "calc": "count",
+                      "when": "row.plans > 0"
+                    },
+                    "executionReadyCount": {
+                      "calc": "count",
+                      "when": "row.executionReady"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
       }
     },
     "import": {

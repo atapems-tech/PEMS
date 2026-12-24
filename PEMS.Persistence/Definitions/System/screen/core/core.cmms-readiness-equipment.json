@@ -116,27 +116,6 @@
           }
         }
       }
-    },
-    "sources": {
-      "cmms-readiness-equipment-grid": {
-        "version": 1,
-        "title": {
-          "en": "Equipment readiness rows",
-          "fa": "ردیف‌های آمادگی تجهیزات"
-        },
-        "description": {
-          "en": "Equipment readiness rows",
-          "fa": "ردیف‌های آمادگی تجهیزات"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "CmmsReadiness",
-            "action": "Equipment"
-          }
-        }
-      }
     }
   }
 }
