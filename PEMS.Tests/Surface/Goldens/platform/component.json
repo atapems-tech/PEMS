@@ -284,7 +284,7 @@
       "kind": "Link",
       "order": 50,
       "parent": "definition-studio",
-      "rule": "Module:Administration&Perm:Definitions.View",
+      "rule": "Perm:Definitions.View",
       "title": {
         "en": "Component catalog",
         "fa": "فهرست مؤلفه‌ها"
@@ -552,7 +552,9 @@
         "/p/component-catalog": true,
         "/p/component-catalog-details": true
       },
-      "menu": {},
+      "menu": {
+        "definition-studio.components": true
+      },
       "shows": {
         "/p/component-catalog": {
           "grid": {

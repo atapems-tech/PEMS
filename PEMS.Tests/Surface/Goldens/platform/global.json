@@ -3,15 +3,7 @@
     "/d/global-search-grid": {
       "key": "global-search-grid",
       "kind": "data-source",
-      "parameters": {
-        "action": "Search",
-        "args": {
-          "query": "param:search"
-        },
-        "model": "GlobalSearch"
-      },
-      "provider": "operation",
-      "providerGate": true,
+      "provider": "global-search",
       "serves": "grid"
     },
     "/p/global-search": {

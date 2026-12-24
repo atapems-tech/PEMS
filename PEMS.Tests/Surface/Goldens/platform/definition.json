@@ -494,6 +494,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "changeSummary": {
@@ -518,6 +519,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -550,6 +552,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "kind": {
@@ -584,6 +587,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "payload": {
@@ -618,6 +622,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -649,6 +654,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "titleFa": {
@@ -679,6 +685,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -729,6 +736,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "changeSummary": {
@@ -753,6 +761,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -785,6 +794,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "kind": {
@@ -819,6 +829,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "payload": {
@@ -853,6 +864,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -884,6 +896,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "titleFa": {
@@ -914,6 +927,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -959,6 +973,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "changeSummary": {
@@ -983,6 +998,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1008,6 +1024,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "kind": {
@@ -1032,6 +1049,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "payload": {
@@ -1066,6 +1084,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1091,6 +1110,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1136,6 +1156,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "changeSummary": {
@@ -1160,6 +1181,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1185,6 +1207,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "kind": {
@@ -1209,6 +1232,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "payload": {
@@ -1243,6 +1267,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1268,6 +1293,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1318,6 +1344,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "effect": {
@@ -1348,6 +1375,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "kind": {
@@ -1378,6 +1406,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "reason": {
@@ -1402,6 +1431,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1433,6 +1463,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1483,6 +1514,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "effect": {
@@ -1513,6 +1545,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "kind": {
@@ -1543,6 +1576,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "reason": {
@@ -1567,6 +1601,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1598,6 +1633,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1637,6 +1673,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1676,6 +1713,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1724,6 +1762,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "changeSummary": {
@@ -1748,6 +1787,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1779,6 +1819,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "kind": {
@@ -1809,6 +1850,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "payload": {
@@ -1843,6 +1885,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         }
@@ -1892,6 +1935,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "changeSummary": {
@@ -1916,6 +1960,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1947,6 +1992,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "kind": {
@@ -1977,6 +2023,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "payload": {
@@ -2011,6 +2058,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         }
@@ -2247,6 +2295,7 @@
         "reset",
         "json",
         "top",
+        "stored",
         "history",
         "details",
         "parts-title",
@@ -2944,6 +2993,16 @@
         },
         "schema-title": {
           "component": "content-blocks"
+        },
+        "stored": {
+          "component": "button",
+          "label": {
+            "en": "Sections as stored",
+            "fa": "بخش‌ها به شکل ذخیره‌شده"
+          },
+          "links": {
+            "href": "/p/definition-editor?ref={{params.ref|url}}%40stored&pointer=%2F"
+          }
         },
         "top": {
           "component": "button",
@@ -4592,7 +4651,7 @@
       "kind": "Link",
       "order": 60,
       "parent": "definition-studio",
-      "rule": "Module:Administration&Perm:Definitions.Create",
+      "rule": "Always",
       "title": {
         "en": "Import a definition",
         "fa": "ورود یک تعریف"
@@ -4604,7 +4663,7 @@
       "kind": "Link",
       "order": 30,
       "parent": "definition-studio",
-      "rule": "Module:Administration&Perm:Definitions.View",
+      "rule": "Always",
       "title": {
         "en": "Definition kinds",
         "fa": "انواع تعریف"
@@ -4616,7 +4675,7 @@
       "kind": "Link",
       "order": 20,
       "parent": "definition-studio",
-      "rule": "Module:Administration&Perm:Definitions.View",
+      "rule": "Always",
       "title": {
         "en": "Definition workbench",
         "fa": "میز کار تعریف‌ها"
@@ -4668,7 +4727,11 @@
         "/p/definition-translations": true,
         "/p/definition-workbench": true
       },
-      "menu": {},
+      "menu": {
+        "definition-studio.import": true,
+        "definition-studio.kinds": true,
+        "definition-studio.workbench": true
+      },
       "shows": {
         "/p/definition-details": {
           "back": true,
@@ -4704,6 +4767,7 @@
           "publish": true,
           "reset": true,
           "schema-title": true,
+          "stored": true,
           "top": true,
           "upstream-title": true,
           "validate": true
@@ -4847,6 +4911,7 @@
           "publish": true,
           "reset": true,
           "schema-title": true,
+          "stored": true,
           "top": true,
           "upstream-title": true,
           "validate": true

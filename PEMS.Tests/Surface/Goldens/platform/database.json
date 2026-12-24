@@ -94,6 +94,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -132,6 +133,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -761,7 +763,11 @@
       "kind": "Link",
       "order": 25,
       "parent": "admin.sub.monitoring",
-      "rule": "Module:Administration",
+      "rule": "Always",
+      "title": {
+        "en": "Database Update",
+        "fa": "به‌روزرسانی پایگاه داده"
+      },
       "titleKey": "Database Update",
       "url": "/p/database-update"
     }
@@ -1063,7 +1069,9 @@
         "/p/database-update": true,
         "/p/database-update-pending": true
       },
-      "menu": {},
+      "menu": {
+        "admin.dbupdate": true
+      },
       "shows": {
         "/p/database-update": {
           "intro": true,

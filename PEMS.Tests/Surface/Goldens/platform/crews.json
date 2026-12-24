@@ -276,7 +276,11 @@
       "kind": "Link",
       "order": 100,
       "parent": "sec.cmms",
-      "rule": "CmmsItem:Crew",
+      "rule": "Always",
+      "title": {
+        "en": "Crews",
+        "fa": "خدمه"
+      },
       "titleKey": "Crews",
       "url": "/p/crews"
     }
@@ -366,7 +370,9 @@
       "may": {
         "/p/crews": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.crew": true
+      },
       "shows": {
         "/p/crews": {
           "actions": true,

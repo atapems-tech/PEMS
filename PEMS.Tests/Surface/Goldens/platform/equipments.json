@@ -678,7 +678,11 @@
       "kind": "Link",
       "order": 10,
       "parent": "sec.cmms",
-      "rule": "CmmsItem:Equipment",
+      "rule": "Always",
+      "title": {
+        "en": "Equipment",
+        "fa": "تجهیزات"
+      },
       "titleKey": "Equipment",
       "url": "/p/equipments"
     }
@@ -961,7 +965,9 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
           "k-active": true,
@@ -982,7 +988,9 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
           "k-active": true,
@@ -1849,7 +1857,9 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
           "k-active": true,
@@ -2376,7 +2386,9 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
           "k-active": true,

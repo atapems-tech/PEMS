@@ -1,0 +1,68 @@
+{
+  "addresses": {
+    "/d/standard-names": {
+      "key": "standard-names",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "StandardReference",
+        "fields": [
+          "Code",
+          "Title"
+        ]
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "data-source": [
+      "standard-names"
+    ]
+  },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
+  "group": "platform/standard",
+  "menus": {},
+  "roles": {
+    "EngineeringManager": {
+      "may": {
+        "/d/standard-names": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/d/standard-names": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/d/standard-names": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/d/standard-names": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Viewer": {
+      "may": {
+        "/d/standard-names": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

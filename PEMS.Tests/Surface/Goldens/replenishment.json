@@ -1,0 +1,4901 @@
+{
+  "addresses": {
+    "/a/replenishment-dismiss": {
+      "handler": "action.steps",
+      "handlerGate": true,
+      "key": "replenishment-dismiss",
+      "kind": "action",
+      "parameters": {
+        "steps": [
+          {
+            "as": "sources",
+            "handler": "record.merge",
+            "parameters": {
+              "cases": [
+                {
+                  "set": {
+                    "dismissed-shortage": "current['shortage-quantity']",
+                    "dismissed-source-keys": "row.keys"
+                  },
+                  "write": "update"
+                }
+              ],
+              "current": {
+                "state": "open"
+              },
+              "lock": "'replenishment'",
+              "match": {
+                "id": "id"
+              },
+              "recordType": "warehouse.replenishment",
+              "refuse": [
+                {
+                  "message": {
+                    "en": "A dismissal reason is required.",
+                    "fa": "دلیل رد کردن الزامی است."
+                  },
+                  "when": "isEmpty(posted.reason)"
+                },
+                {
+                  "message": {
+                    "en": "Recommendation not found.",
+                    "fa": "توصیه پیدا نشد."
+                  },
+                  "when": "sets.rows.size == 0"
+                },
+                {
+                  "message": {
+                    "en": "Only an Open recommendation can be dismissed.",
+                    "fa": "فقط توصیه‌ی باز قابل رد کردن است."
+                  },
+                  "when": "sets.rows.first.state != 'open'"
+                }
+              ],
+              "rows": "rows",
+              "sets": {
+                "heads": {
+                  "fields": {
+                    "id": "id",
+                    "revision": "revision",
+                    "state": "state"
+                  },
+                  "model": "warehouse.replenishment",
+                  "where": {
+                    "id": "param:id"
+                  }
+                },
+                "keys": {
+                  "add": {
+                    "key": "row.type == 1 ? 'S:' + text(row.line) : 'W:' + text(row.orderLine)"
+                  },
+                  "from": "parts",
+                  "group": {
+                    "by": [
+                      "recommendation"
+                    ],
+                    "measures": {
+                      "keys": {
+                        "expr": "row.key",
+                        "fn": "list"
+                      }
+                    }
+                  }
+                },
+                "parts": {
+                  "by": {
+                    "column": "id",
+                    "field": "replenishment",
+                    "set": "heads"
+                  },
+                  "fields": {
+                    "covered": "covered-quantity",
+                    "gross": "gross-quantity",
+                    "line": "store-requisition-line",
+                    "orderLine": "work-order-material",
+                    "recommendation": "replenishment",
+                    "revision": "revision",
+                    "type": "source-type",
+                    "unreserved": "unreserved-quantity"
+                  },
+                  "join": {
+                    "head": {
+                      "on": "row.recommendation",
+                      "set": "heads"
+                    }
+                  },
+                  "model": "warehouse.replenishment-source",
+                  "sort": [
+                    "type",
+                    "line",
+                    "orderLine"
+                  ],
+                  "when": "row.revision == head.revision"
+                },
+                "rows": {
+                  "add": {
+                    "keys": "part.keys"
+                  },
+                  "from": "heads",
+                  "join": {
+                    "part": {
+                      "on": {
+                        "recommendation": "row.id"
+                      },
+                      "set": "keys"
+                    }
+                  }
+                }
+              }
+            },
+            "values": {
+              "id": "field:id",
+              "reason": "field:reason"
+            }
+          },
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "warehouse.replenishment"
+            },
+            "values": {
+              "comment": "field:reason",
+              "id": "field:id",
+              "reason": "field:reason",
+              "transition": "literal:dismiss"
+            }
+          }
+        ]
+      },
+      "permission": "ReplenishmentRecommendation.Edit",
+      "redirect": "/p/replenishment-details?id={id}",
+      "success": {
+        "en": "The recommendation was dismissed.",
+        "fa": "توصیه رد شد."
+      }
+    },
+    "/a/replenishment-reopen": {
+      "handler": "action.steps",
+      "handlerGate": true,
+      "key": "replenishment-reopen",
+      "kind": "action",
+      "parameters": {
+        "steps": [
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "warehouse.replenishment"
+            },
+            "values": {
+              "comment": "field:note",
+              "id": "field:id",
+              "note": "field:note",
+              "transition": "literal:reopen"
+            }
+          }
+        ]
+      },
+      "permission": "ReplenishmentRecommendation.Edit",
+      "redirect": "/p/replenishment-details?id={id}",
+      "success": {
+        "en": "The recommendation was reopened.",
+        "fa": "توصیه دوباره باز شد."
+      }
+    },
+    "/a/replenishment-run": {
+      "handler": "record.merge",
+      "handlerGate": true,
+      "key": "replenishment-run",
+      "kind": "action",
+      "parameters": {
+        "cases": [
+          {
+            "count": "attribution",
+            "note": "row.label + ': RequiresWarehouseAttribution (work-order demand ' + text(row.gross) + ' has no warehouse; it is not assigned to one by inference)'",
+            "when": "isEmpty(row.warehouse)"
+          },
+          {
+            "children": [
+              {
+                "link": "replenishment",
+                "model": "warehouse.replenishment-history",
+                "values": {
+                  "action": "'NotDefinitive'",
+                  "from-status": "current.state == 'dismissed' ? 'Dismissed' : 'Open'",
+                  "input-fingerprint": "saved['input-fingerprint']",
+                  "note": "'no longer definitive: ' + row.blockingText",
+                  "occurred-at": "now()",
+                  "revision": "saved.revision",
+                  "run": "run.id",
+                  "shortage-quantity": "saved['shortage-quantity']",
+                  "to-status": "current.state == 'dismissed' ? 'Dismissed' : 'Open'",
+                  "unreserved-demand": "saved['unreserved-demand']",
+                  "usable-quantity": "saved['usable-quantity']"
+                }
+              }
+            ],
+            "count": [
+              "evaluated",
+              "notDefinitive"
+            ],
+            "note": "row.label + ': ' + row.blockingText",
+            "set": {
+              "blocking-codes": "row.blocking",
+              "is-definitive": "false",
+              "last-evaluated-at": "now()",
+              "last-run": "run.id"
+            },
+            "when": "not row.definitive and not isEmpty(current) and current['is-definitive']",
+            "write": "update"
+          },
+          {
+            "count": [
+              "evaluated",
+              "notDefinitive"
+            ],
+            "note": "row.label + ': ' + row.blockingText",
+            "set": {
+              "blocking-codes": "row.blocking",
+              "last-evaluated-at": "now()",
+              "last-run": "run.id"
+            },
+            "when": "not row.definitive and not isEmpty(current)",
+            "write": "update"
+          },
+          {
+            "count": [
+              "evaluated",
+              "notDefinitive"
+            ],
+            "note": "row.label + ': ' + row.blockingText",
+            "when": "not row.definitive"
+          },
+          {
+            "children": [
+              {
+                "link": "replenishment",
+                "model": "warehouse.replenishment-history",
+                "values": {
+                  "action": "'Closed'",
+                  "from-status": "current.state == 'dismissed' ? 'Dismissed' : 'Open'",
+                  "input-fingerprint": "saved['input-fingerprint']",
+                  "note": "saved['closed-reason']",
+                  "occurred-at": "now()",
+                  "revision": "saved.revision",
+                  "run": "run.id",
+                  "shortage-quantity": "saved['shortage-quantity']",
+                  "to-status": "'Closed'",
+                  "unreserved-demand": "saved['unreserved-demand']",
+                  "usable-quantity": "saved['usable-quantity']"
+                }
+              }
+            ],
+            "count": [
+              "evaluated",
+              "closed"
+            ],
+            "set": {
+              "closed-at": "now()",
+              "closed-reason": "row.coveredByProcurement ? 'CoveredByProcurement' : 'ShortageResolved'",
+              "last-evaluated-at": "now()",
+              "last-run": "run.id"
+            },
+            "step": "close",
+            "when": "row.shortage <= 0 and not isEmpty(current)",
+            "write": "update"
+          },
+          {
+            "count": [
+              "evaluated",
+              "unchanged"
+            ],
+            "when": "row.shortage <= 0"
+          },
+          {
+            "children": [
+              {
+                "from": "requisitionDemand",
+                "link": "replenishment",
+                "match": {
+                  "counted": "true",
+                  "item": "row.item",
+                  "warehouse": "row.warehouse"
+                },
+                "model": "warehouse.replenishment-source",
+                "values": {
+                  "covered-quantity": "child.covered",
+                  "gross-quantity": "child.gross",
+                  "revision": "saved.revision",
+                  "source-type": "1",
+                  "store-requisition-line": "child.id",
+                  "unreserved-quantity": "child.gross - child.covered"
+                }
+              },
+              {
+                "link": "replenishment",
+                "model": "warehouse.replenishment-history",
+                "values": {
+                  "action": "'Created'",
+                  "actor": "user.employee",
+                  "input-fingerprint": "saved['input-fingerprint']",
+                  "occurred-at": "now()",
+                  "revision": "saved.revision",
+                  "run": "run.id",
+                  "shortage-quantity": "saved['shortage-quantity']",
+                  "to-status": "'Open'",
+                  "unreserved-demand": "saved['unreserved-demand']",
+                  "usable-quantity": "saved['usable-quantity']"
+                }
+              }
+            ],
+            "count": [
+              "evaluated",
+              "created"
+            ],
+            "set": {
+              "blocking-codes": "null",
+              "covered-quantity": "row.covered",
+              "demand-last-changed-at": "row.demandChangedAt",
+              "first-detected-at": "now()",
+              "first-run": "run.id",
+              "gross-demand": "row.gross",
+              "input-fingerprint": "row.fingerprint",
+              "is-definitive": "true",
+              "last-evaluated-at": "now()",
+              "last-run": "run.id",
+              "material-item": "row.item",
+              "notice-codes": "row.notices",
+              "on-hand-quantity": "row.onHand",
+              "recommended-quantity": "row.shortage",
+              "reserved-quantity": "row.reserved",
+              "revision": "1",
+              "shortage-quantity": "row.shortage",
+              "stock-last-updated-at": "row.stockUpdatedAt",
+              "unreserved-demand": "row.unreserved",
+              "uom": "row.uom",
+              "usable-quantity": "row.usable",
+              "warehouse": "row.warehouse"
+            },
+            "when": "isEmpty(current)",
+            "write": "create"
+          },
+          {
+            "count": [
+              "evaluated",
+              "unchanged"
+            ],
+            "set": {
+              "demand-last-changed-at": "row.demandChangedAt",
+              "last-evaluated-at": "now()",
+              "last-run": "run.id",
+              "on-hand-quantity": "row.onHand",
+              "reserved-quantity": "row.reserved",
+              "stock-last-updated-at": "row.stockUpdatedAt"
+            },
+            "when": "row.fingerprint == current['input-fingerprint'] and current['is-definitive']",
+            "write": "update"
+          },
+          {
+            "children": [
+              {
+                "from": "requisitionDemand",
+                "link": "replenishment",
+                "match": {
+                  "counted": "true",
+                  "item": "row.item",
+                  "warehouse": "row.warehouse"
+                },
+                "model": "warehouse.replenishment-source",
+                "values": {
+                  "covered-quantity": "child.covered",
+                  "gross-quantity": "child.gross",
+                  "revision": "saved.revision",
+                  "source-type": "1",
+                  "store-requisition-line": "child.id",
+                  "unreserved-quantity": "child.gross - child.covered"
+                }
+              },
+              {
+                "link": "replenishment",
+                "model": "warehouse.replenishment-history",
+                "values": {
+                  "action": "'AutoReopened'",
+                  "from-status": "'Dismissed'",
+                  "input-fingerprint": "saved['input-fingerprint']",
+                  "note": "row.shortage > coalesce(current['dismissed-shortage'], 0) ? 'shortage increased from ' + text(coalesce(current['dismissed-shortage'], 0)) + ' (at dismissal) to ' + text(row.shortage) : 'a demand source that did not exist at dismissal now contributes'",
+                  "occurred-at": "now()",
+                  "revision": "saved.revision",
+                  "run": "run.id",
+                  "shortage-quantity": "saved['shortage-quantity']",
+                  "to-status": "'Open'",
+                  "unreserved-demand": "saved['unreserved-demand']",
+                  "usable-quantity": "saved['usable-quantity']"
+                }
+              }
+            ],
+            "count": [
+              "evaluated",
+              "updated",
+              "autoReopened"
+            ],
+            "set": {
+              "blocking-codes": "null",
+              "covered-quantity": "row.covered",
+              "demand-last-changed-at": "row.demandChangedAt",
+              "dismissed-at": "null",
+              "dismissed-by": "null",
+              "dismissed-reason": "null",
+              "dismissed-shortage": "null",
+              "dismissed-source-keys": "null",
+              "gross-demand": "row.gross",
+              "input-fingerprint": "row.fingerprint",
+              "is-definitive": "true",
+              "last-evaluated-at": "now()",
+              "last-run": "run.id",
+              "notice-codes": "row.notices",
+              "on-hand-quantity": "row.onHand",
+              "recommended-quantity": "row.shortage",
+              "reserved-quantity": "row.reserved",
+              "revision": "current.revision + 1",
+              "shortage-quantity": "row.shortage",
+              "stock-last-updated-at": "row.stockUpdatedAt",
+              "unreserved-demand": "row.unreserved",
+              "usable-quantity": "row.usable"
+            },
+            "step": "auto-reopen",
+            "when": "current.state == 'dismissed' and (row.shortage > coalesce(current['dismissed-shortage'], 0) or row.newSource)",
+            "write": "update"
+          },
+          {
+            "children": [
+              {
+                "from": "requisitionDemand",
+                "link": "replenishment",
+                "match": {
+                  "counted": "true",
+                  "item": "row.item",
+                  "warehouse": "row.warehouse"
+                },
+                "model": "warehouse.replenishment-source",
+                "values": {
+                  "covered-quantity": "child.covered",
+                  "gross-quantity": "child.gross",
+                  "revision": "saved.revision",
+                  "source-type": "1",
+                  "store-requisition-line": "child.id",
+                  "unreserved-quantity": "child.gross - child.covered"
+                }
+              },
+              {
+                "link": "replenishment",
+                "model": "warehouse.replenishment-history",
+                "values": {
+                  "action": "current['is-definitive'] ? 'Updated' : 'DefinitiveAgain'",
+                  "from-status": "'Dismissed'",
+                  "input-fingerprint": "saved['input-fingerprint']",
+                  "note": "'dismissed recommendation re-evaluated; no material increase, stays dismissed'",
+                  "occurred-at": "now()",
+                  "revision": "saved.revision",
+                  "run": "run.id",
+                  "shortage-quantity": "saved['shortage-quantity']",
+                  "to-status": "'Dismissed'",
+                  "unreserved-demand": "saved['unreserved-demand']",
+                  "usable-quantity": "saved['usable-quantity']"
+                }
+              }
+            ],
+            "count": [
+              "evaluated",
+              "updated"
+            ],
+            "set": {
+              "blocking-codes": "null",
+              "covered-quantity": "row.covered",
+              "demand-last-changed-at": "row.demandChangedAt",
+              "gross-demand": "row.gross",
+              "input-fingerprint": "row.fingerprint",
+              "is-definitive": "true",
+              "last-evaluated-at": "now()",
+              "last-run": "run.id",
+              "notice-codes": "row.notices",
+              "on-hand-quantity": "row.onHand",
+              "recommended-quantity": "row.shortage",
+              "reserved-quantity": "row.reserved",
+              "revision": "current.revision + 1",
+              "shortage-quantity": "row.shortage",
+              "stock-last-updated-at": "row.stockUpdatedAt",
+              "unreserved-demand": "row.unreserved",
+              "usable-quantity": "row.usable"
+            },
+            "when": "current.state == 'dismissed'",
+            "write": "update"
+          },
+          {
+            "children": [
+              {
+                "from": "requisitionDemand",
+                "link": "replenishment",
+                "match": {
+                  "counted": "true",
+                  "item": "row.item",
+                  "warehouse": "row.warehouse"
+                },
+                "model": "warehouse.replenishment-source",
+                "values": {
+                  "covered-quantity": "child.covered",
+                  "gross-quantity": "child.gross",
+                  "revision": "saved.revision",
+                  "source-type": "1",
+                  "store-requisition-line": "child.id",
+                  "unreserved-quantity": "child.gross - child.covered"
+                }
+              },
+              {
+                "link": "replenishment",
+                "model": "warehouse.replenishment-history",
+                "values": {
+                  "action": "current['is-definitive'] ? 'Updated' : 'DefinitiveAgain'",
+                  "from-status": "'Open'",
+                  "input-fingerprint": "saved['input-fingerprint']",
+                  "occurred-at": "now()",
+                  "revision": "saved.revision",
+                  "run": "run.id",
+                  "shortage-quantity": "saved['shortage-quantity']",
+                  "to-status": "'Open'",
+                  "unreserved-demand": "saved['unreserved-demand']",
+                  "usable-quantity": "saved['usable-quantity']"
+                }
+              }
+            ],
+            "count": [
+              "evaluated",
+              "updated"
+            ],
+            "set": {
+              "blocking-codes": "null",
+              "covered-quantity": "row.covered",
+              "demand-last-changed-at": "row.demandChangedAt",
+              "gross-demand": "row.gross",
+              "input-fingerprint": "row.fingerprint",
+              "is-definitive": "true",
+              "last-evaluated-at": "now()",
+              "last-run": "run.id",
+              "notice-codes": "row.notices",
+              "on-hand-quantity": "row.onHand",
+              "recommended-quantity": "row.shortage",
+              "reserved-quantity": "row.reserved",
+              "revision": "current.revision + 1",
+              "shortage-quantity": "row.shortage",
+              "stock-last-updated-at": "row.stockUpdatedAt",
+              "unreserved-demand": "row.unreserved",
+              "usable-quantity": "row.usable"
+            },
+            "write": "update"
+          }
+        ],
+        "current": {
+          "state": {
+            "in": [
+              "open",
+              "dismissed"
+            ]
+          }
+        },
+        "lock": "'replenishment'",
+        "log": {
+          "conflict": {
+            "en": "Concurrent changes were not resolved after 3 attempts; no recommendation was changed.",
+            "fa": "تعارض هم‌زمان پس از ۳ تلاش حل نشد؛ هیچ توصیه‌ای تغییر نکرد."
+          },
+          "done": {
+            "auto-reopened": "counts.autoReopened",
+            "closed": "counts.closed",
+            "completed-at": "now()",
+            "created": "counts.created",
+            "not-comparable": "counts.attribution",
+            "not-definitive": "counts.notDefinitive",
+            "not-definitive-summary": "notes",
+            "results-evaluated": "counts.evaluated",
+            "status": "'Completed'",
+            "unchanged": "counts.unchanged",
+            "updated": "counts.updated"
+          },
+          "failed": {
+            "completed-at": "now()",
+            "failure-message": "error",
+            "status": "'Failed'"
+          },
+          "key": {
+            "request-key": "posted.requestKey"
+          },
+          "model": "warehouse.replenishment-run",
+          "refused": {
+            "en": "{=isEmpty(log['failure-message']) ? 'The earlier run with this key did not complete.' : log['failure-message']}",
+            "fa": "{=isEmpty(log['failure-message']) ? 'اجرای قبلی با همین کلید کامل نشده است.' : log['failure-message']}"
+          },
+          "replayed": "log.status == 'Completed'",
+          "start": {
+            "calculator-version": "3",
+            "requested-by": "user.employee",
+            "started-at": "now()",
+            "status": "'Started'"
+          }
+        },
+        "match": {
+          "material-item": "item",
+          "warehouse": "warehouse"
+        },
+        "missing": [
+          {
+            "children": [
+              {
+                "link": "replenishment",
+                "model": "warehouse.replenishment-history",
+                "values": {
+                  "action": "'Closed'",
+                  "from-status": "current.state == 'dismissed' ? 'Dismissed' : 'Open'",
+                  "input-fingerprint": "saved['input-fingerprint']",
+                  "note": "'NoRemainingDemand'",
+                  "occurred-at": "now()",
+                  "revision": "saved.revision",
+                  "run": "run.id",
+                  "shortage-quantity": "saved['shortage-quantity']",
+                  "to-status": "'Closed'",
+                  "unreserved-demand": "saved['unreserved-demand']",
+                  "usable-quantity": "saved['usable-quantity']"
+                }
+              }
+            ],
+            "count": "closed",
+            "set": {
+              "closed-at": "now()",
+              "closed-reason": "'NoRemainingDemand'",
+              "last-evaluated-at": "now()",
+              "last-run": "run.id"
+            },
+            "step": "close",
+            "write": "update"
+          }
+        ],
+        "recordType": "warehouse.replenishment",
+        "rows": "result",
+        "sets": {
+          "blockers": {
+            "from": "evaluated",
+            "group": {
+              "by": [
+                "item",
+                "warehouse"
+              ],
+              "measures": {
+                "text": {
+                  "expr": "row.code",
+                  "fn": "join"
+                }
+              }
+            },
+            "split": {
+              "as": "code",
+              "field": "blocking"
+            }
+          },
+          "changes": {
+            "by": {
+              "column": "requisition",
+              "field": "store-requisition",
+              "set": "openLines"
+            },
+            "fields": {
+              "date": "changed-date",
+              "requisition": "store-requisition"
+            },
+            "group": {
+              "by": [
+                "requisition"
+              ],
+              "measures": {
+                "last": {
+                  "expr": "row.date",
+                  "fn": "max"
+                }
+              }
+            },
+            "model": "warehouse.store-requisition-history"
+          },
+          "committedLines": {
+            "from": "requisitionLines",
+            "group": {
+              "by": [
+                "requisition",
+                "item"
+              ],
+              "measures": {
+                "lines": {
+                  "expr": "1",
+                  "fn": "count"
+                }
+              }
+            },
+            "when": "row.committed"
+          },
+          "compared": {
+            "add": {
+              "blockingText": "coalesce(why.text, '')",
+              "coveredByProcurement": "row.plannedQuantity > 0 and row.needed > 0 and row.needed <= row.plannedQuantity",
+              "definitive": "isEmpty(row.blocking)",
+              "newSource": "len(except(row.sourceKeys, before.keys)) > 0",
+              "plannedQuantity": "row.definitive ? coalesce(plan.quantity, 0) : 0",
+              "shortage": "max(0, row.needed - row.plannedQuantity)",
+              "version": "'v3'"
+            },
+            "digest": {
+              "fingerprint": [
+                "version",
+                "item",
+                "warehouse",
+                "usable",
+                "gross",
+                "covered",
+                "unreserved",
+                "shortage",
+                "blocking",
+                "notices",
+                "print"
+              ]
+            },
+            "from": "evaluated",
+            "join": {
+              "before": {
+                "on": {
+                  "item": "row.item",
+                  "warehouse": "row.warehouse"
+                },
+                "set": "dismissedKeys"
+              },
+              "plan": {
+                "on": {
+                  "item": "row.item",
+                  "warehouse": "row.warehouse"
+                },
+                "set": "planned"
+              },
+              "why": {
+                "on": {
+                  "item": "row.item",
+                  "warehouse": "row.warehouse"
+                },
+                "set": "blockers"
+              }
+            }
+          },
+          "demand": {
+            "from": "requisitionDemand",
+            "group": {
+              "by": [
+                "item",
+                "warehouse"
+              ],
+              "measures": {
+                "covered": {
+                  "expr": "row.covered",
+                  "fn": "sum"
+                },
+                "dated": {
+                  "fn": "count",
+                  "when": "row.counted and not isEmpty(row.changedAt)"
+                },
+                "demandNotices": {
+                  "expr": "row.notices",
+                  "fn": "list"
+                },
+                "gross": {
+                  "expr": "row.gross",
+                  "fn": "sum"
+                },
+                "issues": {
+                  "expr": "row.blocking",
+                  "fn": "list"
+                },
+                "lastChange": {
+                  "expr": "row.changedAt",
+                  "fn": "max",
+                  "when": "row.counted"
+                },
+                "lines": {
+                  "fn": "count",
+                  "when": "row.counted"
+                },
+                "print": {
+                  "expr": "row.source + '=' + text(row.gross) + '/' + text(row.covered)",
+                  "fn": "join",
+                  "separator": ";",
+                  "when": "row.counted"
+                },
+                "sourceKeys": {
+                  "expr": "row.source",
+                  "fn": "list",
+                  "when": "row.counted"
+                }
+              }
+            }
+          },
+          "demands": {
+            "entity": "ProcurementDemand",
+            "fields": {
+              "id": "ProcurementDemandId",
+              "item": "MaterialItemId",
+              "quantity": "Quantity",
+              "request": "MaterialRequisitionId",
+              "status": "Status",
+              "warehouse": "WarehouseId"
+            },
+            "where": {
+              "MaterialItemId": {},
+              "SourceType": "Replenishment",
+              "Status": {
+                "in": [
+                  "Open",
+                  "Converted"
+                ]
+              },
+              "WarehouseId": {}
+            }
+          },
+          "dismissedKeys": {
+            "fields": {
+              "item": "material-item",
+              "keys": "dismissed-source-keys",
+              "warehouse": "warehouse"
+            },
+            "group": {
+              "by": [
+                "item",
+                "warehouse"
+              ],
+              "measures": {
+                "keys": {
+                  "expr": "row.key",
+                  "fn": "list"
+                }
+              }
+            },
+            "model": "warehouse.replenishment",
+            "split": {
+              "as": "key",
+              "by": ",",
+              "field": "keys"
+            },
+            "where": {
+              "state": "dismissed"
+            }
+          },
+          "evaluated": {
+            "add": {
+              "comparable": "row.known and coalesce(stock.loose, 0) <= 1",
+              "demandChangedAt": "row.lines > 0 and row.dated == row.lines ? row.lastChange : null",
+              "known": "not isEmpty(material) and material.active and material.stockItem and not isEmpty(material.uom) and not isEmpty(site) and site.active",
+              "label": "coalesce(material.code + ' (I' + text(row.item) + ')', 'I' + text(row.item)) + ' @ ' + coalesce(site.code + ' (W' + text(row.warehouse) + ')', 'W' + text(row.warehouse))",
+              "needed": "row.comparable ? max(0, row.unreserved - max(0, row.usable) - coalesce(supply.quantity, 0)) : 0",
+              "onHand": "row.comparable ? coalesce(stock.onHand, 0) : 0",
+              "reserved": "row.comparable ? coalesce(stock.reserved, 0) : 0",
+              "stockCount": "coalesce(stock.rows, 0)",
+              "stockUpdatedAt": "row.stockCount > 0 and stock.dated == row.stockCount ? stock.updated : null",
+              "unreserved": "row.gross - row.covered",
+              "uom": "material.uom",
+              "usable": "row.onHand - row.reserved"
+            },
+            "codes": {
+              "blocking": [
+                {
+                  "list": "row.issues"
+                },
+                {
+                  "list": "orders.issues"
+                },
+                {
+                  "list": "supply.issues"
+                },
+                {
+                  "list": "supplyItem.issues"
+                },
+                {
+                  "code": "MaterialNotFound",
+                  "when": "isEmpty(material)"
+                },
+                {
+                  "code": "InactiveMaterial",
+                  "when": "not isEmpty(material) and not material.active"
+                },
+                {
+                  "code": "NotStockItem",
+                  "when": "not isEmpty(material) and not material.stockItem"
+                },
+                {
+                  "code": "UnitUnknown",
+                  "when": "not isEmpty(material) and isEmpty(material.uom)"
+                },
+                {
+                  "code": "WarehouseNotFound",
+                  "when": "isEmpty(site)"
+                },
+                {
+                  "code": "WarehouseInactive",
+                  "when": "not isEmpty(site) and not site.active"
+                },
+                {
+                  "code": "StockAmbiguousRows",
+                  "when": "row.known and not row.comparable"
+                },
+                {
+                  "code": "StockInactiveRowHasQuantity",
+                  "when": "row.known and coalesce(stock.hidden, 0) > 0"
+                },
+                {
+                  "code": "StockMultipleLocationRows",
+                  "when": "row.comparable and row.stockCount > 1"
+                },
+                {
+                  "code": "StockNegativeOnHand",
+                  "when": "row.comparable and coalesce(stock.negativeOnHand, 0) > 0"
+                },
+                {
+                  "code": "StockNegativeReserved",
+                  "when": "row.comparable and coalesce(stock.negativeReserved, 0) > 0"
+                },
+                {
+                  "code": "StockReservedExceedsOnHand",
+                  "when": "row.comparable and row.reserved > row.onHand"
+                },
+                {
+                  "code": "NotCalculable",
+                  "when": "not row.comparable"
+                },
+                {
+                  "code": "RequiresWarehouseAttribution",
+                  "when": "not isEmpty(orders) and contains(orders.issues, 'WorkOrderDemandNotAttributableToWarehouse')"
+                }
+              ],
+              "notices": [
+                {
+                  "list": "row.demandNotices"
+                },
+                {
+                  "code": "StockNoRecord",
+                  "when": "row.known and row.stockCount == 0"
+                },
+                {
+                  "code": "ReorderPolicyNotEvaluated",
+                  "when": "row.comparable and row.stockCount == 1 and stock.reorder > 0"
+                }
+              ]
+            },
+            "from": "demand",
+            "join": {
+              "material": {
+                "on": "row.item",
+                "set": "materials"
+              },
+              "orders": {
+                "on": {
+                  "item": "row.item"
+                },
+                "set": "workOrderItems"
+              },
+              "site": {
+                "on": "row.warehouse",
+                "set": "sites"
+              },
+              "stock": {
+                "on": {
+                  "item": "row.item",
+                  "warehouse": "row.warehouse"
+                },
+                "set": "stock"
+              },
+              "supply": {
+                "on": {
+                  "item": "row.item",
+                  "warehouse": "row.warehouse"
+                },
+                "set": "incoming"
+              },
+              "supplyItem": {
+                "on": {
+                  "item": "row.item"
+                },
+                "set": "incomingItems"
+              }
+            }
+          },
+          "incoming": {
+            "from": [
+              "outstanding",
+              "receiptLines"
+            ],
+            "group": {
+              "by": [
+                "item",
+                "warehouse"
+              ],
+              "measures": {
+                "issues": {
+                  "expr": "row.issues",
+                  "fn": "list"
+                },
+                "quantity": {
+                  "expr": "row.quantity",
+                  "fn": "sum"
+                }
+              }
+            },
+            "when": "not isEmpty(row.warehouse)"
+          },
+          "incomingItems": {
+            "from": "outstanding",
+            "group": {
+              "by": [
+                "item"
+              ],
+              "measures": {
+                "issues": {
+                  "expr": "row.issues",
+                  "fn": "list"
+                }
+              }
+            },
+            "when": "isEmpty(row.warehouse)"
+          },
+          "items": {
+            "from": [
+              "openLines",
+              "workOrderLines"
+            ],
+            "group": {
+              "by": [
+                "item"
+              ],
+              "measures": {}
+            }
+          },
+          "lineReservations": {
+            "from": "reservations",
+            "group": {
+              "by": [
+                "requisition",
+                "item",
+                "line"
+              ],
+              "measures": {
+                "quantity": {
+                  "expr": "row.outstanding",
+                  "fn": "sum"
+                }
+              }
+            },
+            "when": "not isEmpty(row.line)"
+          },
+          "linked": {
+            "from": "requisitionLines",
+            "group": {
+              "by": [
+                "workOrderLine"
+              ],
+              "measures": {
+                "sourced": {
+                  "expr": "row.quantity",
+                  "fn": "sum"
+                }
+              }
+            },
+            "when": "not isEmpty(row.workOrderLine)"
+          },
+          "looseReservations": {
+            "from": "reservations",
+            "group": {
+              "by": [
+                "requisition",
+                "item"
+              ],
+              "measures": {
+                "quantity": {
+                  "expr": "row.outstanding",
+                  "fn": "sum"
+                }
+              }
+            },
+            "when": "isEmpty(row.line)"
+          },
+          "materials": {
+            "by": {
+              "column": "item",
+              "field": "id",
+              "set": "items"
+            },
+            "fields": {
+              "active": "is-active",
+              "code": "material-code",
+              "id": "id",
+              "stockItem": "is-stock-item",
+              "uom": "uom"
+            },
+            "model": "warehouse.material-item"
+          },
+          "openLines": {
+            "from": "requisitionLines",
+            "sort": [
+              "requisition",
+              "id"
+            ],
+            "when": "row.committed or row.state == 'submitted'"
+          },
+          "orderLines": {
+            "by": {
+              "column": "id",
+              "field": "PoId",
+              "set": "orders"
+            },
+            "entity": "PurchaseOrderLine",
+            "fields": {
+              "id": "PurchaseOrderLineId",
+              "item": "MaterialItemId",
+              "order": "PoId",
+              "quantity": "Quantity",
+              "requestItem": "MaterialRequisitionItemId",
+              "stockLine": "IsStockLine",
+              "unit": "Unit",
+              "warehouse": "WarehouseId"
+            }
+          },
+          "ordered": {
+            "add": {
+              "demand": "asked.demand"
+            },
+            "from": "orderLines",
+            "group": {
+              "by": [
+                "demand"
+              ],
+              "measures": {
+                "quantity": {
+                  "expr": "row.quantity",
+                  "fn": "sum"
+                }
+              }
+            },
+            "join": {
+              "asked": {
+                "on": "row.requestItem",
+                "set": "requestItems"
+              }
+            },
+            "when": "not isEmpty(asked)"
+          },
+          "orders": {
+            "entity": "PurchaseOrder",
+            "fields": {
+              "active": "IsActive",
+              "id": "PoId",
+              "status": "Status"
+            },
+            "where": {
+              "Status": {
+                "in": [
+                  "Issued",
+                  "Closed"
+                ]
+              }
+            }
+          },
+          "outstanding": {
+            "add": {
+              "quantity": "row.fits ? max(0, row.quantity - coalesce(got.received, 0) + coalesce(got.replaced, 0)) : 0"
+            },
+            "codes": {
+              "issues": [
+                {
+                  "code": "IncomingUnitIncompatible",
+                  "when": "not row.fits"
+                },
+                {
+                  "code": "IncomingWarehouseUnknown",
+                  "when": "row.quantity > 0 and isEmpty(row.warehouse)"
+                }
+              ]
+            },
+            "from": "supplyLines",
+            "join": {
+              "got": {
+                "on": {
+                  "line": "row.id"
+                },
+                "set": "received"
+              }
+            }
+          },
+          "overlaps": {
+            "from": "requisitionLines",
+            "group": {
+              "by": [
+                "workOrder",
+                "item"
+              ],
+              "measures": {
+                "lines": {
+                  "expr": "1",
+                  "fn": "count"
+                }
+              }
+            },
+            "when": "isEmpty(row.workOrderLine) and not isEmpty(row.workOrder)"
+          },
+          "planned": {
+            "from": "demands",
+            "group": {
+              "by": [
+                "item",
+                "warehouse"
+              ],
+              "measures": {
+                "quantity": {
+                  "expr": "max(0, row.quantity - coalesce(bought.quantity, 0))",
+                  "fn": "sum"
+                }
+              }
+            },
+            "join": {
+              "bought": {
+                "on": {
+                  "demand": "row.id"
+                },
+                "set": "ordered"
+              },
+              "request": {
+                "on": "row.request",
+                "set": "requests"
+              }
+            },
+            "when": "row.status == 'Open' or (not isEmpty(request) and request.status != 'Closed' and request.status != 'Cancelled')"
+          },
+          "receiptLines": {
+            "add": {
+              "inspected": "receipt.status == 'Closed'",
+              "item": "ordered.item",
+              "quantity": "not row.inspected and ordered.fits ? max(0, row.received) : 0",
+              "replaced": "row.inspected and row.action != 'CloseShort' ? coalesce(row.rejected, 0) + (isEmpty(row.resolved) ? 0 : coalesce(row.holdRejected, 0)) : 0",
+              "warehouse": "receipt.warehouse"
+            },
+            "by": {
+              "column": "id",
+              "field": "PurchaseOrderLineId",
+              "set": "supplyLines"
+            },
+            "entity": "IrnReceiptLine",
+            "fields": {
+              "action": "RejectionAction",
+              "holdRejected": "HoldRejectedQuantity",
+              "line": "PurchaseOrderLineId",
+              "receipt": "IrnReceiptId",
+              "received": "ReceivedQuantity",
+              "rejected": "RejectedQuantity",
+              "resolved": "HoldResolvedAt"
+            },
+            "join": {
+              "ordered": {
+                "on": "row.line",
+                "set": "supplyLines"
+              },
+              "receipt": {
+                "on": "row.receipt",
+                "set": "receipts"
+              }
+            },
+            "when": "not isEmpty(receipt)",
+            "where": {
+              "IsActive": true
+            }
+          },
+          "receipts": {
+            "entity": "IrnReceipt",
+            "fields": {
+              "id": "IrnReceiptId",
+              "status": "Status",
+              "warehouse": "WarehouseId"
+            },
+            "where": {
+              "IsActive": true,
+              "Status": {
+                "in": [
+                  "Submitted",
+                  "PendingApproval",
+                  "Closed"
+                ]
+              }
+            }
+          },
+          "received": {
+            "from": "receiptLines",
+            "group": {
+              "by": [
+                "line"
+              ],
+              "measures": {
+                "received": {
+                  "expr": "row.received",
+                  "fn": "sum"
+                },
+                "replaced": {
+                  "expr": "row.replaced",
+                  "fn": "sum"
+                }
+              }
+            }
+          },
+          "requestItems": {
+            "by": {
+              "column": "id",
+              "field": "ProcurementDemandId",
+              "set": "demands"
+            },
+            "entity": "MaterialRequisitionItem",
+            "fields": {
+              "demand": "ProcurementDemandId",
+              "id": "MRItemId"
+            }
+          },
+          "requests": {
+            "by": {
+              "column": "request",
+              "field": "MRId",
+              "set": "demands"
+            },
+            "entity": "MaterialRequisition",
+            "fields": {
+              "id": "MRId",
+              "status": "Status"
+            }
+          },
+          "requisitionDemand": {
+            "add": {
+              "blocking": "row.counted or (row.fault == 'PotentialDemandNotCommitted' or row.fault == 'DirectPurchaseNotStockDemand') ? '' : row.fault",
+              "changedAt": "changed.last",
+              "counted": "row.fault == ''",
+              "covered": "row.counted ? min(row.remaining, row.outstanding) : 0",
+              "fault": "row.state == 'submitted' ? 'PotentialDemandNotCommitted' : isEmpty(material) ? 'MaterialNotFound' : not material.active ? 'InactiveMaterial' : not material.stockItem ? 'NotStockItem' : row.quantity < 0 or row.issued < 0 ? 'InvalidQuantity' : row.remaining <= 0 ? 'Settled' : not isEmpty(loose) and siblings.lines != 1 ? 'AmbiguousReservationAttribution' : isEmpty(material.uom) ? 'UnitUnknown' : not isEmpty(row.uom) and row.uom != material.uom ? 'UnitIncompatible' : ''",
+              "gross": "row.counted ? row.remaining : 0",
+              "outstanding": "coalesce(own.quantity, 0) + coalesce(loose.quantity, 0)",
+              "remaining": "row.quantity - row.issued",
+              "source": "'S:' + text(row.id)",
+              "type": "1"
+            },
+            "codes": {
+              "notices": [
+                {
+                  "code": "PotentialDemandNotCommitted",
+                  "when": "row.fault == 'PotentialDemandNotCommitted'"
+                },
+                {
+                  "code": "ReservationExceedsRemainingDemand",
+                  "when": "(row.counted or startsWith(row.fault, 'Unit')) and row.outstanding > row.remaining"
+                }
+              ]
+            },
+            "from": "openLines",
+            "join": {
+              "changed": {
+                "on": {
+                  "requisition": "row.requisition"
+                },
+                "set": "changes"
+              },
+              "loose": {
+                "on": {
+                  "item": "row.item",
+                  "requisition": "row.requisition"
+                },
+                "set": "looseReservations"
+              },
+              "material": {
+                "on": "row.item",
+                "set": "materials"
+              },
+              "own": {
+                "on": {
+                  "item": "row.item",
+                  "line": "row.id",
+                  "requisition": "row.requisition"
+                },
+                "set": "lineReservations"
+              },
+              "siblings": {
+                "on": {
+                  "item": "row.item",
+                  "requisition": "row.requisition"
+                },
+                "set": "committedLines"
+              }
+            },
+            "when": "row.fault != 'Settled'"
+          },
+          "requisitionLines": {
+            "add": {
+              "committed": "head.state == 'approved' or head.state == 'reserved' or head.state == 'partially-issued'",
+              "quantity": "coalesce(row.approved, row.requested)",
+              "state": "head.state",
+              "warehouse": "head.warehouse",
+              "workOrder": "head.workOrder"
+            },
+            "by": {
+              "column": "id",
+              "field": "store-requisition",
+              "set": "requisitions"
+            },
+            "fields": {
+              "approved": "approved-quantity",
+              "id": "id",
+              "issued": "issued-quantity",
+              "item": "material-item",
+              "requested": "requested-quantity",
+              "requisition": "store-requisition",
+              "uom": "uom",
+              "workOrderLine": "work-order-material"
+            },
+            "join": {
+              "head": {
+                "on": "row.requisition",
+                "set": "requisitions"
+              }
+            },
+            "model": "warehouse.store-requisition-line",
+            "when": "not isEmpty(head)",
+            "where": {
+              "is-active": true
+            }
+          },
+          "requisitions": {
+            "fields": {
+              "id": "id",
+              "state": "state",
+              "warehouse": "warehouse",
+              "workOrder": "work-order"
+            },
+            "model": "warehouse.store-requisition",
+            "where": {
+              "is-active": true,
+              "state": {
+                "notIn": [
+                  "rejected",
+                  "cancelled"
+                ]
+              }
+            }
+          },
+          "reservations": {
+            "add": {
+              "outstanding": "max(0, row.quantity - row.issued)"
+            },
+            "fields": {
+              "issued": "issued-quantity",
+              "item": "material-item",
+              "line": "store-requisition-line",
+              "quantity": "quantity",
+              "requisition": "store-requisition"
+            },
+            "model": "warehouse.reservation",
+            "where": {
+              "is-active": true,
+              "status": {
+                "in": [
+                  "Active",
+                  "PartiallyIssued"
+                ]
+              },
+              "store-requisition": {
+                "null": false
+              }
+            }
+          },
+          "result": {
+            "from": [
+              "compared",
+              "unattributed"
+            ],
+            "sort": [
+              "item",
+              "warehouse"
+            ]
+          },
+          "sites": {
+            "entity": "Warehouse",
+            "fields": {
+              "active": "IsActive",
+              "code": "Code",
+              "id": "WarehouseId"
+            }
+          },
+          "stock": {
+            "from": "stockRows",
+            "group": {
+              "by": [
+                "item",
+                "warehouse"
+              ],
+              "measures": {
+                "dated": {
+                  "fn": "count",
+                  "when": "row.active and not isEmpty(row.updated)"
+                },
+                "hidden": {
+                  "fn": "count",
+                  "when": "not row.active and (row.onHand != 0 or row.reserved != 0)"
+                },
+                "loose": {
+                  "fn": "count",
+                  "when": "row.active and isEmpty(row.location)"
+                },
+                "negativeOnHand": {
+                  "fn": "count",
+                  "when": "row.active and row.onHand < 0"
+                },
+                "negativeReserved": {
+                  "fn": "count",
+                  "when": "row.active and row.reserved < 0"
+                },
+                "onHand": {
+                  "expr": "row.onHand",
+                  "fn": "sum",
+                  "when": "row.active"
+                },
+                "reorder": {
+                  "fn": "count",
+                  "when": "row.active and not isEmpty(row.reorder)"
+                },
+                "reserved": {
+                  "expr": "row.reserved",
+                  "fn": "sum",
+                  "when": "row.active"
+                },
+                "rows": {
+                  "fn": "count",
+                  "when": "row.active"
+                },
+                "updated": {
+                  "expr": "row.updated",
+                  "fn": "max",
+                  "when": "row.active"
+                }
+              }
+            }
+          },
+          "stockRows": {
+            "by": {
+              "column": "item",
+              "field": "material-item",
+              "set": "demand"
+            },
+            "fields": {
+              "active": "is-active",
+              "item": "material-item",
+              "location": "storage-location",
+              "onHand": "on-hand-quantity",
+              "reorder": "reorder-point",
+              "reserved": "reserved-quantity",
+              "updated": "last-updated",
+              "warehouse": "warehouse"
+            },
+            "model": "warehouse.stock"
+          },
+          "supplyLines": {
+            "add": {
+              "fits": "isEmpty(row.unit) or (not isEmpty(unit) and (lower(trim(row.unit)) == lower(trim(unit.code)) or lower(trim(row.unit)) == lower(trim(unit.name))))"
+            },
+            "from": "orderLines",
+            "join": {
+              "material": {
+                "on": "row.item",
+                "set": "materials"
+              },
+              "order": {
+                "on": "row.order",
+                "set": "orders"
+              },
+              "unit": {
+                "on": "material.uom",
+                "set": "units"
+              },
+              "wanted": {
+                "on": {
+                  "item": "row.item"
+                },
+                "set": "demand"
+              }
+            },
+            "when": "order.status == 'Issued' and order.active and row.stockLine and not isEmpty(wanted)"
+          },
+          "unattributed": {
+            "add": {
+              "label": "coalesce(material.code + ' (I' + text(row.item) + ')', 'I' + text(row.item))"
+            },
+            "from": "workOrderItems",
+            "join": {
+              "material": {
+                "on": "row.item",
+                "set": "materials"
+              }
+            }
+          },
+          "units": {
+            "entity": "MaterialUOM",
+            "fields": {
+              "code": "Code",
+              "id": "MaterialUOMId",
+              "name": "Name"
+            }
+          },
+          "usageLines": {
+            "add": {
+              "net": "row.quantity - coalesce(row.returned, 0)",
+              "wrong": "row.quantity < 0 or row.net < 0"
+            },
+            "by": {
+              "column": "id",
+              "field": "WorkOrderId",
+              "set": "workOrders"
+            },
+            "entity": "MaintenanceSpareUsage",
+            "fields": {
+              "item": "MaterialItemId",
+              "quantity": "Quantity",
+              "returned": "ReturnedQuantity",
+              "workOrder": "WorkOrderId"
+            },
+            "where": {
+              "IsActive": true
+            }
+          },
+          "usages": {
+            "from": "usageLines",
+            "group": {
+              "by": [
+                "workOrder",
+                "item"
+              ],
+              "measures": {
+                "consumed": {
+                  "expr": "row.net",
+                  "fn": "sum",
+                  "when": "not row.wrong"
+                },
+                "wrong": {
+                  "fn": "count",
+                  "when": "row.wrong"
+                }
+              }
+            }
+          },
+          "workOrderDemand": {
+            "add": {
+              "fault": "order.status == 'Open' ? 'PotentialDemandNotCommitted' : not (order.status == 'Assigned' or order.status == 'InProgress' or order.status == 'OnHold') ? 'UnknownLifecycleStatus' : row.supply == 'DirectPurchase' ? 'DirectPurchaseNotStockDemand' : isEmpty(material) ? 'MaterialNotFound' : not material.active ? 'InactiveMaterial' : not material.stockItem ? 'NotStockItem' : row.required < 0 ? 'InvalidQuantity' : row.required == 0 ? 'Settled' : not isEmpty(overlap) ? 'AmbiguousOverlapWithStoreRequisition' : coalesce(usage.wrong, 0) > 0 ? 'InvalidQuantity' : row.remaining <= 0 ? 'Settled' : isEmpty(material.uom) ? 'UnitUnknown' : not isEmpty(row.uom) and row.uom != material.uom ? 'UnitIncompatible' : ''",
+              "inherited": "(row.fault == 'PotentialDemandNotCommitted' or row.fault == 'DirectPurchaseNotStockDemand') ? '' : (row.fault == '' or startsWith(row.fault, 'Unit') ? 'WorkOrderDemandNotAttributableToWarehouse' : row.fault)",
+              "remaining": "row.required - max(coalesce(usage.consumed, 0), coalesce(sourcing.sourced, 0))"
+            },
+            "from": "workOrderLines",
+            "join": {
+              "material": {
+                "on": "row.item",
+                "set": "materials"
+              },
+              "order": {
+                "on": "row.workOrder",
+                "set": "workOrders"
+              },
+              "overlap": {
+                "on": {
+                  "item": "row.item",
+                  "workOrder": "row.workOrder"
+                },
+                "set": "overlaps"
+              },
+              "sourcing": {
+                "on": {
+                  "workOrderLine": "row.id"
+                },
+                "set": "linked"
+              },
+              "usage": {
+                "on": {
+                  "item": "row.item",
+                  "workOrder": "row.workOrder"
+                },
+                "set": "usages"
+              }
+            },
+            "when": "row.fault != 'Settled'"
+          },
+          "workOrderItems": {
+            "from": "workOrderDemand",
+            "group": {
+              "by": [
+                "item"
+              ],
+              "measures": {
+                "gross": {
+                  "expr": "row.remaining",
+                  "fn": "sum",
+                  "when": "row.fault == ''"
+                },
+                "issues": {
+                  "expr": "row.inherited",
+                  "fn": "list"
+                }
+              }
+            }
+          },
+          "workOrderLines": {
+            "by": {
+              "column": "id",
+              "field": "WorkOrderId",
+              "set": "workOrders"
+            },
+            "entity": "WorkOrderMaterial",
+            "fields": {
+              "id": "WorkOrderMaterialId",
+              "item": "MaterialItemId",
+              "required": "RequiredQuantity",
+              "supply": "SupplyCode",
+              "uom": "UomId",
+              "workOrder": "WorkOrderId"
+            },
+            "sort": [
+              "workOrder",
+              "id"
+            ]
+          },
+          "workOrders": {
+            "entity": "WorkOrder",
+            "fields": {
+              "id": "WorkOrderId",
+              "status": "Status"
+            },
+            "where": {
+              "IsActive": true,
+              "Status": {
+                "notIn": [
+                  "Completed",
+                  "Closed",
+                  "Cancelled",
+                  "Rejected"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "permission": "ReplenishmentRecommendation.Create",
+      "redirect": "/p/replenishment",
+      "success": {
+        "en": "The calculation finished.",
+        "fa": "محاسبه کامل شد."
+      }
+    },
+    "/d/replenishment-demand-line": {
+      "key": "replenishment-demand-line",
+      "kind": "data-source",
+      "parameters": {
+        "columns": [
+          "id",
+          "item",
+          "warehouse",
+          "unit",
+          "quantity",
+          "description",
+          "refusal"
+        ],
+        "recordType": "warehouse.replenishment",
+        "rows": "lines",
+        "sets": {
+          "heads": {
+            "fields": {
+              "definitive": "is-definitive",
+              "id": "id",
+              "item": "material-item",
+              "quantity": "recommended-quantity",
+              "state": "state",
+              "unit": "uom",
+              "warehouse": "warehouse"
+            },
+            "model": "warehouse.replenishment",
+            "where": {
+              "id": "param:id"
+            }
+          },
+          "lines": {
+            "add": {
+              "description": "left(not isEmpty(item.description) ? item.description : coalesce(item.code, '#' + text(row.item)), 500)",
+              "refusal": "row.state != 'open' or not row.definitive or row.quantity <= 0 ? 'not-open' : not isEmpty(live) ? 'raised' : ''"
+            },
+            "from": "heads",
+            "join": {
+              "item": {
+                "on": "row.item",
+                "set": "materials"
+              },
+              "live": {
+                "on": {
+                  "source": "row.id"
+                },
+                "set": "raised"
+              }
+            }
+          },
+          "materials": {
+            "by": {
+              "column": "item",
+              "field": "id",
+              "set": "heads"
+            },
+            "fields": {
+              "code": "material-code",
+              "description": "description",
+              "id": "id"
+            },
+            "model": "warehouse.material-item"
+          },
+          "raised": {
+            "by": {
+              "column": "id",
+              "field": "source-row",
+              "set": "heads"
+            },
+            "fields": {
+              "id": "id",
+              "source": "source-row"
+            },
+            "model": "supply.demand",
+            "where": {
+              "source-type": "Replenishment",
+              "status": {
+                "in": [
+                  "Open",
+                  "Converted",
+                  "Accepted"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "permission": "ReplenishmentRecommendation.Edit",
+      "provider": "record-sets",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/replenishment-detail": {
+      "key": "replenishment-detail",
+      "kind": "data-source",
+      "parameters": {
+        "columns": [
+          "id",
+          "materialCode",
+          "material",
+          "warehouse",
+          "revision",
+          "status",
+          "definitive",
+          "firstDetected",
+          "lastEvaluated",
+          "usable",
+          "onHand",
+          "reserved",
+          "grossDemand",
+          "covered",
+          "shortage",
+          "blockingIssues",
+          "notices",
+          "requiresWarehouseAttribution",
+          "lastRunStarted",
+          "lastRunCompleted",
+          "stockUpdated",
+          "demandChanged",
+          "dismissedAt",
+          "dismissedReason",
+          "closedReason",
+          "canSend"
+        ],
+        "recordType": "warehouse.replenishment",
+        "rows": "rows",
+        "sets": {
+          "heads": {
+            "fields": {
+              "blockingIssues": "blocking-codes",
+              "closedReason": "closed-reason",
+              "covered": "covered-quantity",
+              "definitive": "is-definitive",
+              "demandChanged": "demand-last-changed-at",
+              "dismissedAt": "dismissed-at",
+              "dismissedReason": "dismissed-reason",
+              "firstDetected": "first-detected-at",
+              "grossDemand": "gross-demand",
+              "id": "id",
+              "item": "material-item",
+              "lastEvaluated": "last-evaluated-at",
+              "lastRun": "last-run",
+              "notices": "notice-codes",
+              "onHand": "on-hand-quantity",
+              "reserved": "reserved-quantity",
+              "revision": "revision",
+              "shortage": "shortage-quantity",
+              "state": "state",
+              "stockUpdated": "stock-last-updated-at",
+              "unreservedDemand": "unreserved-demand",
+              "usable": "usable-quantity",
+              "warehouse": "warehouse"
+            },
+            "model": "warehouse.replenishment",
+            "where": {
+              "id": "param:id"
+            }
+          },
+          "materials": {
+            "by": {
+              "column": "item",
+              "field": "id",
+              "set": "heads"
+            },
+            "fields": {
+              "code": "material-code",
+              "description": "description",
+              "id": "id",
+              "uom": "uom"
+            },
+            "model": "warehouse.material-item"
+          },
+          "rows": {
+            "add": {
+              "blockingIssues": "coalesce(row.blockingIssues, '')",
+              "canSend": "hasPermission('ReplenishmentRecommendation.Edit') and row.state == 'open' and row.definitive",
+              "closedReason": "coalesce(row.closedReason, '')",
+              "dismissedReason": "coalesce(row.dismissedReason, '')",
+              "lastRunCompleted": "run.completed",
+              "lastRunStarted": "run.started",
+              "material": "coalesce(item.code, '') + ' - ' + coalesce(item.description, '')",
+              "materialCode": "coalesce(item.code, '')",
+              "notices": "coalesce(row.notices, '')",
+              "requiresWarehouseAttribution": "contains(row.blockingIssues, 'RequiresWarehouseAttribution')",
+              "status": "row.state == 'open' ? 'Open' : row.state == 'dismissed' ? 'Dismissed' : row.state == 'converted' ? 'Converted' : row.state == 'superseded' ? 'Superseded' : 'Closed'",
+              "warehouse": "coalesce(site.code, '')"
+            },
+            "from": "heads",
+            "join": {
+              "item": {
+                "on": "row.item",
+                "set": "materials"
+              },
+              "run": {
+                "on": "row.lastRun",
+                "set": "runs"
+              },
+              "site": {
+                "on": "row.warehouse",
+                "set": "sites"
+              }
+            }
+          },
+          "runs": {
+            "by": {
+              "column": "lastRun",
+              "field": "id",
+              "set": "heads"
+            },
+            "fields": {
+              "completed": "completed-at",
+              "id": "id",
+              "started": "started-at"
+            },
+            "model": "warehouse.replenishment-run"
+          },
+          "sites": {
+            "entity": "Warehouse",
+            "fields": {
+              "code": "Code",
+              "id": "WarehouseId"
+            }
+          }
+        }
+      },
+      "permission": "ReplenishmentRecommendation.View",
+      "provider": "record-sets",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/replenishment-history": {
+      "key": "replenishment-history",
+      "kind": "data-source",
+      "parameters": {
+        "columns": [
+          "index",
+          "date",
+          "revision",
+          "action",
+          "status",
+          "shortage",
+          "usable",
+          "by",
+          "note"
+        ],
+        "recordType": "warehouse.replenishment",
+        "rows": "rows",
+        "sets": {
+          "events": {
+            "by": {
+              "column": "id",
+              "field": "replenishment",
+              "set": "heads"
+            },
+            "fields": {
+              "action": "action",
+              "actor": "actor",
+              "date": "occurred-at",
+              "from": "from-status",
+              "id": "id",
+              "note": "note",
+              "revision": "revision",
+              "shortage": "shortage-quantity",
+              "to": "to-status",
+              "usable": "usable-quantity"
+            },
+            "limit": 200,
+            "model": "warehouse.replenishment-history",
+            "sort": [
+              "-id"
+            ]
+          },
+          "heads": {
+            "fields": {
+              "id": "id",
+              "revision": "revision"
+            },
+            "model": "warehouse.replenishment",
+            "where": {
+              "id": "param:id"
+            }
+          },
+          "people": {
+            "by": {
+              "column": "actor",
+              "field": "EmployeeId",
+              "set": "events"
+            },
+            "entity": "Employee",
+            "fields": {
+              "first": "FirstName",
+              "id": "EmployeeId",
+              "last": "LastName"
+            }
+          },
+          "rows": {
+            "add": {
+              "by": "coalesce(person.first + ' ' + person.last, '')",
+              "note": "coalesce(row.note, '')",
+              "status": "(isEmpty(row.from) ? '' : row.from + ' → ') + row.to"
+            },
+            "from": "events",
+            "join": {
+              "person": {
+                "on": "row.actor",
+                "set": "people"
+              }
+            },
+            "number": "index"
+          }
+        }
+      },
+      "permission": "ReplenishmentRecommendation.View",
+      "provider": "record-sets",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/replenishment-last-run": {
+      "key": "replenishment-last-run",
+      "kind": "data-source",
+      "parameters": {
+        "columns": [
+          "runId",
+          "status",
+          "startedAt",
+          "completedAt",
+          "evaluated",
+          "created",
+          "updated",
+          "closed",
+          "notDefinitive"
+        ],
+        "recordType": "warehouse.replenishment",
+        "rows": "runs",
+        "sets": {
+          "runs": {
+            "fields": {
+              "closed": "closed",
+              "completedAt": "completed-at",
+              "created": "created",
+              "evaluated": "results-evaluated",
+              "notDefinitive": "not-definitive",
+              "notes": "not-definitive-summary",
+              "runId": "id",
+              "startedAt": "started-at",
+              "status": "status",
+              "updated": "updated"
+            },
+            "limit": 1,
+            "model": "warehouse.replenishment-run",
+            "sort": [
+              "-runId"
+            ]
+          }
+        }
+      },
+      "permission": "ReplenishmentRecommendation.View",
+      "provider": "record-sets",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/replenishment-list": {
+      "key": "replenishment-list",
+      "kind": "data-source",
+      "parameters": {
+        "columns": [
+          "id",
+          "materialCode",
+          "material",
+          "warehouse",
+          "usable",
+          "unreservedDemand",
+          "shortage",
+          "status",
+          "definitive",
+          "lastEvaluated"
+        ],
+        "recordType": "warehouse.replenishment",
+        "rows": "rows",
+        "sets": {
+          "heads": {
+            "fields": {
+              "definitive": "is-definitive",
+              "id": "id",
+              "item": "material-item",
+              "lastEvaluated": "last-evaluated-at",
+              "shortage": "shortage-quantity",
+              "state": "state",
+              "unreservedDemand": "unreserved-demand",
+              "usable": "usable-quantity",
+              "warehouse": "warehouse"
+            },
+            "model": "warehouse.replenishment"
+          },
+          "materials": {
+            "by": {
+              "column": "item",
+              "field": "id",
+              "set": "heads"
+            },
+            "fields": {
+              "code": "material-code",
+              "description": "description",
+              "id": "id",
+              "uom": "uom"
+            },
+            "model": "warehouse.material-item"
+          },
+          "rows": {
+            "add": {
+              "material": "coalesce(item.code, '') + ' - ' + coalesce(item.description, '')",
+              "materialCode": "coalesce(item.code, '')",
+              "rank": "row.state == 'open' ? 0 : row.state == 'dismissed' ? 1 : 2",
+              "status": "row.state == 'open' ? 'Open' : row.state == 'dismissed' ? 'Dismissed' : row.state == 'converted' ? 'Converted' : row.state == 'superseded' ? 'Superseded' : 'Closed'",
+              "warehouse": "coalesce(site.code, '')"
+            },
+            "from": "heads",
+            "join": {
+              "item": {
+                "on": "row.item",
+                "set": "materials"
+              },
+              "site": {
+                "on": "row.warehouse",
+                "set": "sites"
+              }
+            },
+            "limit": 2000,
+            "sort": [
+              "rank",
+              "-shortage",
+              "id"
+            ],
+            "when": "(isEmpty(posted.status) or row.status == posted.status) and (isEmpty(posted.definitiveOnly) or posted.definitiveOnly != 'true' or row.definitive) and (isEmpty(posted.q) or contains(lower(row.material), lower(trim(posted.q))) or contains(lower(row.warehouse), lower(trim(posted.q))))"
+          },
+          "sites": {
+            "entity": "Warehouse",
+            "fields": {
+              "code": "Code",
+              "id": "WarehouseId"
+            }
+          }
+        }
+      },
+      "permission": "ReplenishmentRecommendation.View",
+      "provider": "record-sets",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/replenishment-notes-attribution": {
+      "key": "replenishment-notes-attribution",
+      "kind": "data-source",
+      "parameters": {
+        "columns": [
+          "text"
+        ],
+        "recordType": "warehouse.replenishment",
+        "rows": "notes",
+        "sets": {
+          "notes": {
+            "from": "runs",
+            "split": {
+              "as": "text",
+              "by": " ; ",
+              "field": "notes"
+            },
+            "when": "contains(row.text, 'RequiresWarehouseAttribution')"
+          },
+          "runs": {
+            "fields": {
+              "closed": "closed",
+              "completedAt": "completed-at",
+              "created": "created",
+              "evaluated": "results-evaluated",
+              "notDefinitive": "not-definitive",
+              "notes": "not-definitive-summary",
+              "runId": "id",
+              "startedAt": "started-at",
+              "status": "status",
+              "updated": "updated"
+            },
+            "limit": 1,
+            "model": "warehouse.replenishment-run",
+            "sort": [
+              "-runId"
+            ]
+          }
+        }
+      },
+      "permission": "ReplenishmentRecommendation.View",
+      "provider": "record-sets",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/replenishment-notes-other": {
+      "key": "replenishment-notes-other",
+      "kind": "data-source",
+      "parameters": {
+        "columns": [
+          "text"
+        ],
+        "recordType": "warehouse.replenishment",
+        "rows": "notes",
+        "sets": {
+          "notes": {
+            "from": "runs",
+            "split": {
+              "as": "text",
+              "by": " ; ",
+              "field": "notes"
+            },
+            "when": "not contains(row.text, 'RequiresWarehouseAttribution')"
+          },
+          "runs": {
+            "fields": {
+              "closed": "closed",
+              "completedAt": "completed-at",
+              "created": "created",
+              "evaluated": "results-evaluated",
+              "notDefinitive": "not-definitive",
+              "notes": "not-definitive-summary",
+              "runId": "id",
+              "startedAt": "started-at",
+              "status": "status",
+              "updated": "updated"
+            },
+            "limit": 1,
+            "model": "warehouse.replenishment-run",
+            "sort": [
+              "-runId"
+            ]
+          }
+        }
+      },
+      "permission": "ReplenishmentRecommendation.View",
+      "provider": "record-sets",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/replenishment-sources": {
+      "key": "replenishment-sources",
+      "kind": "data-source",
+      "parameters": {
+        "columns": [
+          "index",
+          "sourceType",
+          "number",
+          "gross",
+          "covered",
+          "unreserved"
+        ],
+        "recordType": "warehouse.replenishment",
+        "rows": "rows",
+        "sets": {
+          "heads": {
+            "fields": {
+              "id": "id",
+              "revision": "revision"
+            },
+            "model": "warehouse.replenishment",
+            "where": {
+              "id": "param:id"
+            }
+          },
+          "lines": {
+            "by": {
+              "column": "line",
+              "field": "id",
+              "set": "parts"
+            },
+            "fields": {
+              "id": "id",
+              "requisition": "store-requisition"
+            },
+            "model": "warehouse.store-requisition-line"
+          },
+          "orderLines": {
+            "by": {
+              "column": "orderLine",
+              "field": "WorkOrderMaterialId",
+              "set": "parts"
+            },
+            "entity": "WorkOrderMaterial",
+            "fields": {
+              "id": "WorkOrderMaterialId",
+              "order": "WorkOrderId"
+            }
+          },
+          "orders": {
+            "by": {
+              "column": "order",
+              "field": "WorkOrderId",
+              "set": "orderLines"
+            },
+            "entity": "WorkOrder",
+            "fields": {
+              "id": "WorkOrderId",
+              "number": "WorkOrderNumber"
+            }
+          },
+          "parts": {
+            "by": {
+              "column": "id",
+              "field": "replenishment",
+              "set": "heads"
+            },
+            "fields": {
+              "covered": "covered-quantity",
+              "gross": "gross-quantity",
+              "line": "store-requisition-line",
+              "orderLine": "work-order-material",
+              "recommendation": "replenishment",
+              "revision": "revision",
+              "type": "source-type",
+              "unreserved": "unreserved-quantity"
+            },
+            "join": {
+              "head": {
+                "on": "row.recommendation",
+                "set": "heads"
+              }
+            },
+            "model": "warehouse.replenishment-source",
+            "sort": [
+              "type",
+              "line",
+              "orderLine"
+            ],
+            "when": "row.revision == head.revision"
+          },
+          "requisitions": {
+            "by": {
+              "column": "requisition",
+              "field": "id",
+              "set": "lines"
+            },
+            "fields": {
+              "id": "id",
+              "number": "requisition-number"
+            },
+            "model": "warehouse.store-requisition"
+          },
+          "rows": {
+            "add": {
+              "number": "row.type == 1 ? (hasPermission('StoreRequisition.View') ? coalesce(requisition.number, '#' + text(row.line)) : '(restricted)') : hasPermission('WorkOrder.View') ? coalesce(order.number, '#' + text(row.orderLine)) : '(restricted)'",
+              "sourceType": "row.type == 1 ? 'Store requisition' : 'Work order'"
+            },
+            "from": "parts",
+            "join": {
+              "line": {
+                "on": "row.line",
+                "set": "lines"
+              },
+              "order": {
+                "on": "orderLine.order",
+                "set": "orders"
+              },
+              "orderLine": {
+                "on": "row.orderLine",
+                "set": "orderLines"
+              },
+              "requisition": {
+                "on": "line.requisition",
+                "set": "requisitions"
+              }
+            },
+            "number": "index"
+          }
+        }
+      },
+      "permission": "ReplenishmentRecommendation.View",
+      "provider": "record-sets",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/replenishment-dismiss": {
+      "fieldOrder": [
+        "id",
+        "reason"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Recommendation id",
+            "fa": "شناسه‌ی توصیه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "replenishment-dismiss",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/replenishment-dismiss",
+      "title": {
+        "en": "Dismiss a recommendation",
+        "fa": "رد توصیه"
+      }
+    },
+    "/f/replenishment-dismiss/{id}": {
+      "fieldOrder": [
+        "id",
+        "reason"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Recommendation id",
+            "fa": "شناسه‌ی توصیه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "replenishment-dismiss",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/replenishment-dismiss",
+      "title": {
+        "en": "Dismiss a recommendation",
+        "fa": "رد توصیه"
+      }
+    },
+    "/f/replenishment-reopen": {
+      "fieldOrder": [
+        "id",
+        "note"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Recommendation id",
+            "fa": "شناسه‌ی توصیه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "slugFrozen": false
+        },
+        "note": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Note",
+            "fa": "یادداشت"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "note",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "replenishment-reopen",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/replenishment-reopen",
+      "title": {
+        "en": "Reopen a recommendation",
+        "fa": "بازگشایی توصیه"
+      }
+    },
+    "/f/replenishment-reopen/{id}": {
+      "fieldOrder": [
+        "id",
+        "note"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Recommendation id",
+            "fa": "شناسه‌ی توصیه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "slugFrozen": false
+        },
+        "note": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Note",
+            "fa": "یادداشت"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "note",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "replenishment-reopen",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/replenishment-reopen",
+      "title": {
+        "en": "Reopen a recommendation",
+        "fa": "بازگشایی توصیه"
+      }
+    },
+    "/p/replenishment": {
+      "key": "replenishment",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "note",
+        "filters",
+        "run",
+        "t-run",
+        "t-run-status",
+        "t-run-evaluated",
+        "t-run-created",
+        "t-run-updated",
+        "t-run-closed",
+        "t-run-nd",
+        "fresh",
+        "h-attribution",
+        "attribution",
+        "h-notrec",
+        "not-recommended",
+        "recommendations"
+      ],
+      "parts": {
+        "attribution": {
+          "columnOrder": [
+            "text"
+          ],
+          "columns": {
+            "text": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Note",
+                "fa": "یادداشت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "text",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 700
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/replenishment-notes-attribution"
+          }
+        },
+        "filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "q",
+            "status",
+            "definitiveOnly"
+          ],
+          "fields": {
+            "definitiveOnly": {
+              "kind": "select",
+              "label": {
+                "en": "Definitive only",
+                "fa": "فقط قطعی"
+              },
+              "name": "definitiveOnly",
+              "options": [
+                {
+                  "label": {
+                    "en": "Yes",
+                    "fa": "بله"
+                  },
+                  "value": "true"
+                }
+              ],
+              "value": "{{params.definitiveOnly}}"
+            },
+            "q": {
+              "kind": "text",
+              "label": {
+                "en": "Search",
+                "fa": "جستجو"
+              },
+              "name": "q",
+              "value": "{{params.q}}"
+            },
+            "status": {
+              "allText": {
+                "en": "All statuses",
+                "fa": "همه‌ی وضعیت‌ها"
+              },
+              "kind": "select",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "name": "status",
+              "options": [
+                {
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز"
+                  },
+                  "value": "Open"
+                },
+                {
+                  "label": {
+                    "en": "Dismissed",
+                    "fa": "ردشده"
+                  },
+                  "value": "Dismissed"
+                },
+                {
+                  "label": {
+                    "en": "Closed",
+                    "fa": "بسته"
+                  },
+                  "value": "Closed"
+                },
+                {
+                  "label": {
+                    "en": "Converted",
+                    "fa": "تبدیل‌شده"
+                  },
+                  "value": "Converted"
+                }
+              ],
+              "value": "{{params.status}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/replenishment"
+          }
+        },
+        "fresh": {
+          "component": "content-blocks"
+        },
+        "h-attribution": {
+          "component": "content-blocks"
+        },
+        "h-notrec": {
+          "component": "content-blocks"
+        },
+        "not-recommended": {
+          "columnOrder": [
+            "text"
+          ],
+          "columns": {
+            "text": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Note",
+                "fa": "یادداشت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "text",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 700
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/replenishment-notes-other"
+          }
+        },
+        "note": {
+          "component": "content-blocks"
+        },
+        "recommendations": {
+          "columnOrder": [
+            "material",
+            "warehouse",
+            "usable",
+            "unreservedDemand",
+            "shortage",
+            "status",
+            "definitive",
+            "lastEvaluated",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "details",
+                  "label": {
+                    "en": "Details",
+                    "fa": "جزئیات"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/replenishment-details?id={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 140
+            },
+            "definitive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Definitive",
+                "fa": "قطعی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "definitive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 100
+            },
+            "lastEvaluated": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Evaluated",
+                "fa": "بررسی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "lastEvaluated",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 160
+            },
+            "material": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Material",
+                "fa": "ماده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "material",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 320
+            },
+            "shortage": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Shortage",
+                "fa": "کمبود"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "shortage",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "tones": {
+                "Closed": "success",
+                "Converted": "success",
+                "Dismissed": "neutral",
+                "Open": "warning",
+                "Superseded": "success"
+              },
+              "type": "badge",
+              "width": 120
+            },
+            "unreservedDemand": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Unreserved demand",
+                "fa": "تقاضای رزروشده‌نشده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "unreservedDemand",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 150
+            },
+            "usable": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Usable",
+                "fa": "قابل استفاده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "usable",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "warehouse": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Warehouse",
+                "fa": "انبار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "warehouse",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/replenishment-list?f.q={{params.q|url}}&f.status={{params.status|url}}&f.definitiveOnly={{params.definitiveOnly|url}}"
+          }
+        },
+        "run": {
+          "component": "action-button",
+          "label": {
+            "en": "Run the calculation",
+            "fa": "اجرای محاسبه"
+          }
+        },
+        "t-run": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Last run",
+            "fa": "آخرین اجرا"
+          }
+        },
+        "t-run-closed": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Closed",
+            "fa": "بسته‌شده"
+          }
+        },
+        "t-run-created": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "New",
+            "fa": "جدید"
+          }
+        },
+        "t-run-evaluated": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Evaluated",
+            "fa": "بررسی‌شده"
+          }
+        },
+        "t-run-nd": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Not definitive",
+            "fa": "غیرقطعی"
+          }
+        },
+        "t-run-status": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Run status",
+            "fa": "وضعیت اجرا"
+          }
+        },
+        "t-run-updated": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Updated",
+            "fa": "به‌روز"
+          }
+        }
+      },
+      "permission": "ReplenishmentRecommendation.View",
+      "problems": {
+        "Instance \"t-run\": the record cannot be read here.": true,
+        "Instance \"t-run-closed\": the record cannot be read here.": true,
+        "Instance \"t-run-created\": the record cannot be read here.": true,
+        "Instance \"t-run-evaluated\": the record cannot be read here.": true,
+        "Instance \"t-run-nd\": the record cannot be read here.": true,
+        "Instance \"t-run-status\": the record cannot be read here.": true,
+        "Instance \"t-run-updated\": the record cannot be read here.": true
+      },
+      "route": "replenishment",
+      "title": {
+        "en": "Replenishment Recommendations",
+        "fa": "توصیه‌های تأمین"
+      }
+    },
+    "/p/replenishment-details": {
+      "key": "replenishment-details",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "record",
+        "actions",
+        "sources",
+        "sources.title",
+        "sources.grid",
+        "history",
+        "history.title",
+        "history.grid"
+      ],
+      "parts": {
+        "actions": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/pre-procurement-send-recommendation?recommendationId={{params.id}}",
+            "blocks[1].href": "/f/replenishment-dismiss?id={{params.id}}",
+            "blocks[2].href": "/f/replenishment-reopen?id={{params.id}}",
+            "blocks[3].href": "/p/replenishment"
+          }
+        },
+        "history": {
+          "columnOrder": [
+            "date",
+            "revision",
+            "action",
+            "status",
+            "shortage",
+            "usable",
+            "by",
+            "note"
+          ],
+          "columns": {
+            "action": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Action",
+                "fa": "اقدام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "action",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "by": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "By",
+                "fa": "توسط"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "by",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "date": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Date",
+                "fa": "تاریخ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "date",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 160
+            },
+            "note": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Note",
+                "fa": "یادداشت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "note",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "revision": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Revision",
+                "fa": "بازنگری"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "revision",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "shortage": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Shortage",
+                "fa": "کمبود"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "shortage",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "usable": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Usable",
+                "fa": "قابل استفاده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "usable",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            }
+          },
+          "component": "def:related-table",
+          "label": {
+            "en": "History",
+            "fa": "تاریخچه"
+          },
+          "links": {
+            "url": "/d/replenishment-history?f.id={{params.id|url}}"
+          }
+        },
+        "history.grid": {
+          "columnOrder": [
+            "date",
+            "revision",
+            "action",
+            "status",
+            "shortage",
+            "usable",
+            "by",
+            "note"
+          ],
+          "columns": {
+            "action": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Action",
+                "fa": "اقدام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "action",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "by": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "By",
+                "fa": "توسط"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "by",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "date": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Date",
+                "fa": "تاریخ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "date",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 160
+            },
+            "note": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Note",
+                "fa": "یادداشت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "note",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "revision": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Revision",
+                "fa": "بازنگری"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "revision",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "shortage": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Shortage",
+                "fa": "کمبود"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "shortage",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "usable": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Usable",
+                "fa": "قابل استفاده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "usable",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/replenishment-history?f.id={{params.id|url}}"
+          }
+        },
+        "history.title": {
+          "component": "content-blocks"
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "material",
+            "warehouse",
+            "revision",
+            "status",
+            "definitive",
+            "firstDetected",
+            "lastEvaluated",
+            "usable",
+            "onHand",
+            "reserved",
+            "grossDemand",
+            "covered",
+            "shortage",
+            "blockingIssues",
+            "notices",
+            "lastRunStarted",
+            "lastRunCompleted",
+            "stockUpdated",
+            "demandChanged",
+            "dismissedAt",
+            "dismissedReason",
+            "closedReason"
+          ],
+          "fields": {
+            "blockingIssues": {
+              "key": "blockingIssues",
+              "label": {
+                "en": "Why not definitive",
+                "fa": "علت غیرقطعی بودن"
+              },
+              "wide": true
+            },
+            "closedReason": {
+              "key": "closedReason",
+              "label": {
+                "en": "Closed reason",
+                "fa": "دلیل بسته شدن"
+              },
+              "wide": true
+            },
+            "covered": {
+              "key": "covered",
+              "label": {
+                "en": "Covered by reservations",
+                "fa": "پوشش با رزرو"
+              },
+              "type": "number"
+            },
+            "definitive": {
+              "key": "definitive",
+              "label": {
+                "en": "Definitive",
+                "fa": "قطعی"
+              },
+              "type": "bool"
+            },
+            "demandChanged": {
+              "key": "demandChanged",
+              "label": {
+                "en": "Demand changed",
+                "fa": "تغییر تقاضا"
+              },
+              "type": "date"
+            },
+            "dismissedAt": {
+              "key": "dismissedAt",
+              "label": {
+                "en": "Dismissed at",
+                "fa": "زمان رد"
+              },
+              "type": "date"
+            },
+            "dismissedReason": {
+              "key": "dismissedReason",
+              "label": {
+                "en": "Dismissal reason",
+                "fa": "دلیل رد"
+              },
+              "wide": true
+            },
+            "firstDetected": {
+              "key": "firstDetected",
+              "label": {
+                "en": "First detected",
+                "fa": "اولین شناسایی"
+              },
+              "type": "date"
+            },
+            "grossDemand": {
+              "key": "grossDemand",
+              "label": {
+                "en": "Gross demand",
+                "fa": "تقاضای کل"
+              },
+              "type": "number"
+            },
+            "lastEvaluated": {
+              "key": "lastEvaluated",
+              "label": {
+                "en": "Evaluated",
+                "fa": "آخرین بررسی"
+              },
+              "type": "date"
+            },
+            "lastRunCompleted": {
+              "key": "lastRunCompleted",
+              "label": {
+                "en": "Calculated to",
+                "fa": "محاسبه تا"
+              },
+              "type": "date"
+            },
+            "lastRunStarted": {
+              "key": "lastRunStarted",
+              "label": {
+                "en": "Calculated from",
+                "fa": "محاسبه از"
+              },
+              "type": "date"
+            },
+            "material": {
+              "key": "material",
+              "label": {
+                "en": "Material",
+                "fa": "ماده"
+              },
+              "wide": true
+            },
+            "notices": {
+              "key": "notices",
+              "label": {
+                "en": "Notices",
+                "fa": "هشدارها"
+              },
+              "wide": true
+            },
+            "onHand": {
+              "key": "onHand",
+              "label": {
+                "en": "On hand",
+                "fa": "موجودی"
+              },
+              "type": "number"
+            },
+            "reserved": {
+              "key": "reserved",
+              "label": {
+                "en": "Reserved",
+                "fa": "رزرو"
+              },
+              "type": "number"
+            },
+            "revision": {
+              "key": "revision",
+              "label": {
+                "en": "Revision",
+                "fa": "بازنگری"
+              }
+            },
+            "shortage": {
+              "key": "shortage",
+              "label": {
+                "en": "Shortage",
+                "fa": "کمبود"
+              },
+              "type": "number"
+            },
+            "status": {
+              "key": "status",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              }
+            },
+            "stockUpdated": {
+              "key": "stockUpdated",
+              "label": {
+                "en": "Stock updated",
+                "fa": "به‌روزرسانی موجودی"
+              },
+              "type": "date"
+            },
+            "usable": {
+              "key": "usable",
+              "label": {
+                "en": "Usable",
+                "fa": "قابل استفاده"
+              },
+              "type": "number"
+            },
+            "warehouse": {
+              "key": "warehouse",
+              "label": {
+                "en": "Warehouse",
+                "fa": "انبار"
+              }
+            }
+          }
+        },
+        "sources": {
+          "columnOrder": [
+            "sourceType",
+            "number",
+            "gross",
+            "covered",
+            "unreserved"
+          ],
+          "columns": {
+            "covered": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Covered",
+                "fa": "پوشش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "covered",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "gross": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Gross demand",
+                "fa": "تقاضای کل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "gross",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 130
+            },
+            "number": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Number",
+                "fa": "شماره"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "number",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "sourceType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "sourceType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "unreserved": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Unreserved",
+                "fa": "رزروشده‌نشده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "unreserved",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 130
+            }
+          },
+          "component": "def:related-table",
+          "label": {
+            "en": "Sources of the demand",
+            "fa": "منابع تقاضا"
+          },
+          "links": {
+            "url": "/d/replenishment-sources?f.id={{params.id|url}}"
+          }
+        },
+        "sources.grid": {
+          "columnOrder": [
+            "sourceType",
+            "number",
+            "gross",
+            "covered",
+            "unreserved"
+          ],
+          "columns": {
+            "covered": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Covered",
+                "fa": "پوشش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "covered",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "gross": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Gross demand",
+                "fa": "تقاضای کل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "gross",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 130
+            },
+            "number": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Number",
+                "fa": "شماره"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "number",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "sourceType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "sourceType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "unreserved": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Unreserved",
+                "fa": "رزروشده‌نشده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "unreserved",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 130
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/replenishment-sources?f.id={{params.id|url}}"
+          }
+        },
+        "sources.title": {
+          "component": "content-blocks"
+        }
+      },
+      "permission": "ReplenishmentRecommendation.View",
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "route": "replenishment-details",
+      "title": {
+        "en": "Replenishment recommendation",
+        "fa": "توصیه‌ی تأمین"
+      }
+    },
+    "redirect /replenishment": {
+      "declared": "/p/replenishment",
+      "definition": "replenishment",
+      "goesTo": "/p/replenishment",
+      "kind": "redirect",
+      "sample": "/replenishment"
+    },
+    "redirect /replenishment-details": {
+      "declared": "/p/replenishment-details",
+      "definition": "replenishment-details",
+      "goesTo": "/p/replenishment-details",
+      "kind": "redirect",
+      "sample": "/replenishment-details"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "replenishment-dismiss",
+      "replenishment-reopen",
+      "replenishment-run"
+    ],
+    "data-source": [
+      "replenishment-demand-line",
+      "replenishment-detail",
+      "replenishment-history",
+      "replenishment-last-run",
+      "replenishment-list",
+      "replenishment-notes-attribution",
+      "replenishment-notes-other",
+      "replenishment-sources"
+    ],
+    "form": [
+      "replenishment-dismiss",
+      "replenishment-reopen"
+    ],
+    "module": [
+      "replenishment"
+    ],
+    "page": [
+      "replenishment"
+    ]
+  },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
+  "group": "replenishment",
+  "menus": {
+    "proc.wh.replenishment": {
+      "kind": "Link",
+      "order": 60,
+      "parent": "proc.sub.warehouse",
+      "rule": "Always",
+      "title": {
+        "en": "Replenishment",
+        "fa": "توصیه‌های تأمین"
+      },
+      "titleKey": "Replenishment",
+      "url": "/p/replenishment"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/replenishment-dismiss": true,
+        "/a/replenishment-reopen": true,
+        "/a/replenishment-run": true,
+        "/d/replenishment-demand-line": true,
+        "/d/replenishment-detail": true,
+        "/d/replenishment-history": true,
+        "/d/replenishment-last-run": true,
+        "/d/replenishment-list": true,
+        "/d/replenishment-notes-attribution": true,
+        "/d/replenishment-notes-other": true,
+        "/d/replenishment-sources": true,
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true,
+        "/p/replenishment": true,
+        "/p/replenishment-details": true
+      },
+      "menu": {
+        "proc.wh.replenishment": true
+      },
+      "shows": {
+        "/p/replenishment": {
+          "attribution": true,
+          "filters": true,
+          "fresh": true,
+          "h-attribution": true,
+          "h-notrec": true,
+          "not-recommended": true,
+          "note": true,
+          "recommendations": {
+            "details": true
+          },
+          "run": true,
+          "t-run": true,
+          "t-run-closed": true,
+          "t-run-created": true,
+          "t-run-evaluated": true,
+          "t-run-nd": true,
+          "t-run-status": true,
+          "t-run-updated": true
+        },
+        "/p/replenishment-details": {
+          "actions": true,
+          "history": true,
+          "history.grid": true,
+          "history.title": true,
+          "record": true,
+          "sources": true,
+          "sources.grid": true,
+          "sources.title": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Manager": {
+      "may": {
+        "/a/replenishment-dismiss": true,
+        "/a/replenishment-reopen": true,
+        "/a/replenishment-run": true,
+        "/d/replenishment-demand-line": true,
+        "/d/replenishment-detail": true,
+        "/d/replenishment-history": true,
+        "/d/replenishment-last-run": true,
+        "/d/replenishment-list": true,
+        "/d/replenishment-notes-attribution": true,
+        "/d/replenishment-notes-other": true,
+        "/d/replenishment-sources": true,
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true,
+        "/p/replenishment": true,
+        "/p/replenishment-details": true
+      },
+      "menu": {
+        "proc.wh.replenishment": true
+      },
+      "shows": {
+        "/p/replenishment": {
+          "attribution": true,
+          "filters": true,
+          "fresh": true,
+          "h-attribution": true,
+          "h-notrec": true,
+          "not-recommended": true,
+          "note": true,
+          "recommendations": {
+            "details": true
+          },
+          "run": true,
+          "t-run": true,
+          "t-run-closed": true,
+          "t-run-created": true,
+          "t-run-evaluated": true,
+          "t-run-nd": true,
+          "t-run-status": true,
+          "t-run-updated": true
+        },
+        "/p/replenishment-details": {
+          "actions": true,
+          "history": true,
+          "history.grid": true,
+          "history.title": true,
+          "record": true,
+          "sources": true,
+          "sources.grid": true,
+          "sources.title": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "shippedOff": true,
+  "workflows": {}
+}

@@ -340,8 +340,12 @@
       "kind": "Link",
       "order": 10,
       "parent": "admin.sub.monitoring",
-      "rule": "Module:Administration",
-      "titleKey": "AuditLog",
+      "rule": "Always",
+      "title": {
+        "en": "Audit Log",
+        "fa": "گزارش رخدادها"
+      },
+      "titleKey": "Audit Log",
       "url": "/p/audit-log"
     }
   },

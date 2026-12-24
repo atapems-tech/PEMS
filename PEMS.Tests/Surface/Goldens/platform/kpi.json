@@ -1,55 +1,918 @@
 {
   "addresses": {
     "/a/kpi-save-target": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "kpi-save-target",
       "kind": "action",
       "parameters": {
-        "action": "SaveTarget",
-        "args": {
-          "key": "field:key",
-          "target": "field:target",
-          "warn": "field:warn"
-        },
-        "model": "Kpi"
+        "steps": [
+          {
+            "as": "kpi",
+            "handler": "rows.read",
+            "parameters": {
+              "args": {
+                "key": "param:key"
+              },
+              "first": {
+                "direction": "direction",
+                "found": "key",
+                "unit": "unit"
+              },
+              "source": "kpi-catalog"
+            },
+            "values": {
+              "key": "field:key"
+            }
+          },
+          {
+            "as": "given",
+            "handler": "values.compute",
+            "parameters": {
+              "values": {
+                "target": "matches(replace(trim(coalesce(values.target, '')), ',', ''), '[+]?([0-9]+[.]?[0-9]*|[.][0-9]+)') ? '0' + replace(replace(trim(coalesce(values.target, '')), ',', ''), '+', '') + (contains(replace(trim(coalesce(values.target, '')), ',', ''), '.') ? '0' : '') : replace(trim(coalesce(values.target, '')), ',', '')",
+                "warn": "matches(replace(trim(coalesce(values.warn, '')), ',', ''), '[+]?([0-9]+[.]?[0-9]*|[.][0-9]+)') ? '0' + replace(replace(trim(coalesce(values.warn, '')), ',', ''), '+', '') + (contains(replace(trim(coalesce(values.warn, '')), ',', ''), '.') ? '0' : '') : replace(trim(coalesce(values.warn, '')), ',', '')"
+              }
+            },
+            "values": {
+              "target": "field:target",
+              "warn": "field:warn"
+            }
+          },
+          {
+            "as": "checked",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "Enter numbers only.",
+                    "fa": "فقط عدد وارد کنید."
+                  },
+                  "when": "(not isEmpty(values.target) and isEmpty(number(values.target))) or (not isEmpty(values.warn) and isEmpty(number(values.warn)))"
+                },
+                {
+                  "message": {
+                    "en": "Unknown KPI.",
+                    "fa": "شاخص ناشناخته."
+                  },
+                  "when": "isEmpty(values.found) or values.found != values.key"
+                },
+                {
+                  "message": {
+                    "en": "Value is out of range (0-100 for percentages).",
+                    "fa": "مقدار خارج از محدوده است (برای درصد ۰ تا ۱۰۰)."
+                  },
+                  "when": "not isEmpty(values.target) and (number(values.target) < 0 or number(values.target) > if(values.unit == '%', 100, 1000000000))"
+                },
+                {
+                  "message": {
+                    "en": "Value is out of range (0-100 for percentages).",
+                    "fa": "مقدار خارج از محدوده است (برای درصد ۰ تا ۱۰۰)."
+                  },
+                  "when": "not isEmpty(values.target) and not isEmpty(values.warn) and (number(values.warn) < 0 or number(values.warn) > if(values.unit == '%', 100, 1000000000))"
+                },
+                {
+                  "message": {
+                    "en": "For a lower-is-better KPI the near-target threshold must be at or above the target.",
+                    "fa": "برای شاخصی که کمتر بهتر است، آستانه‌ی نزدیک به هدف باید برابر یا بیشتر از هدف باشد."
+                  },
+                  "when": "not isEmpty(values.target) and not isEmpty(values.warn) and values.direction == 'Lower' and number(values.warn) < number(values.target)"
+                },
+                {
+                  "message": {
+                    "en": "For a higher-is-better KPI the near-target threshold must be at or below the target.",
+                    "fa": "برای شاخصی که بیشتر بهتر است، آستانه‌ی نزدیک به هدف باید برابر یا کمتر از هدف باشد."
+                  },
+                  "when": "not isEmpty(values.target) and not isEmpty(values.warn) and values.direction == 'Higher' and number(values.warn) > number(values.target)"
+                }
+              ],
+              "values": {
+                "enabled": "if(not isEmpty(values.target), 'true', 'false')",
+                "target": "if(not isEmpty(values.target), text(round(number(values.target), 4)), '0')",
+                "warn": "if(not isEmpty(values.target) and not isEmpty(values.warn), text(round(number(values.warn), 4)), '')"
+              }
+            },
+            "values": {
+              "direction": "step:kpi.direction",
+              "found": "step:kpi.found",
+              "key": "field:key",
+              "target": "step:given.target",
+              "unit": "step:kpi.unit",
+              "warn": "step:given.warn"
+            }
+          },
+          {
+            "handler": "record.save",
+            "parameters": {
+              "key": [
+                "kpi-key"
+              ],
+              "map": {
+                "enabled": "enabled",
+                "key": "kpi-key",
+                "target": "target-value",
+                "warn": "warn-value"
+              },
+              "onExisting": "update",
+              "recordType": "reliability.kpi-target"
+            },
+            "values": {
+              "enabled": "step:checked.enabled",
+              "key": "field:key",
+              "target": "step:checked.target",
+              "warn": "step:checked.warn"
+            }
+          }
+        ]
       },
+      "permission": "Reliability.Edit",
       "redirect": "/p/kpi-executive",
       "success": {
         "en": "Target saved.",
         "fa": "هدف ذخیره شد."
       }
     },
+    "/d/kpi-backlog-hours": {
+      "key": "kpi-backlog-hours",
+      "kind": "data-source",
+      "parameters": {
+        "measures": [
+          {
+            "field": "planned-hours",
+            "fn": "sum",
+            "name": "backlogHours"
+          }
+        ],
+        "permission": "Reliability.View",
+        "recordType": "work.order-skill",
+        "where": {
+          "work-order": {
+            "inRows": {
+              "model": "work.work-order",
+              "where": {
+                "status": {
+                  "in": [
+                    "Open",
+                    "Assigned",
+                    "InProgress",
+                    "OnHold"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "permission": "Reliability.View",
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/kpi-backlog-orders": {
+      "key": "kpi-backlog-orders",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "createdAt": "created-at",
+          "dueDate": "due-date"
+        },
+        "fields": [
+          "id",
+          "created-at",
+          "due-date"
+        ],
+        "permission": "Reliability.View",
+        "recordType": "work.work-order",
+        "where": {
+          "status": {
+            "in": [
+              "Open",
+              "Assigned",
+              "InProgress",
+              "OnHold"
+            ]
+          }
+        }
+      },
+      "permission": "Reliability.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/kpi-backlog-totals": {
+      "key": "kpi-backlog-totals",
+      "kind": "data-source",
+      "parameters": {
+        "maxRows": 50000,
+        "permission": "Reliability.View",
+        "source": "kpi-backlog-orders",
+        "stages": [
+          {
+            "compute": {
+              "age": "diffDays(today(), left(row.createdAt, 10))",
+              "late": "not isEmpty(row.dueDate) and left(row.dueDate, 10) < today()"
+            }
+          },
+          {
+            "group": {
+              "by": [],
+              "measures": {
+                "agingDays": {
+                  "calc": "avg",
+                  "of": "age"
+                },
+                "backlog": {
+                  "calc": "count"
+                },
+                "backlogLate": {
+                  "calc": "count",
+                  "when": "row.late == true"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
     "/d/kpi-breakdown-grid": {
       "key": "kpi-breakdown-grid",
       "kind": "data-source",
       "parameters": {
-        "action": "Breakdown",
-        "args": {
-          "fromDate": "param:fromDate",
-          "toDate": "param:toDate"
-        },
-        "model": "Kpi"
+        "maxRows": 50000,
+        "permission": "Reliability.View",
+        "source": "kpi-chart-equipment-by-status",
+        "stages": [
+          {
+            "union": {
+              "args": {
+                "fromDate": "param:fromDate?",
+                "toDate": "param:toDate?"
+              },
+              "source": "kpi-chart-top-equipment-by-cost"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/kpi-catalog": {
+      "key": "kpi-catalog",
+      "kind": "data-source",
+      "parameters": {
+        "rows": [
+          {
+            "columns": {
+              "decimals": "0",
+              "defaultTarget": "null",
+              "defaultWarn": "null",
+              "direction": "'Lower'",
+              "key": "'cost_total'",
+              "name": {
+                "en": "Total maintenance cost",
+                "fa": "هزینه‌ی کل نگهداری"
+              },
+              "section": {
+                "en": "Cost",
+                "fa": "هزینه"
+              },
+              "sectionKey": "'Cost'",
+              "suffix": "''",
+              "unit": "'currency'"
+            }
+          },
+          {
+            "columns": {
+              "decimals": "1",
+              "defaultTarget": "null",
+              "defaultWarn": "null",
+              "direction": "'Lower'",
+              "key": "'cost_labor_share'",
+              "name": {
+                "en": "Labor share of cost",
+                "fa": "سهم نیروی کار از هزینه"
+              },
+              "section": {
+                "en": "Cost",
+                "fa": "هزینه"
+              },
+              "sectionKey": "'Cost'",
+              "suffix": "'%'",
+              "unit": "'%'"
+            }
+          },
+          {
+            "columns": {
+              "decimals": "1",
+              "defaultTarget": "null",
+              "defaultWarn": "null",
+              "direction": "'Lower'",
+              "key": "'cost_material_share'",
+              "name": {
+                "en": "Spare parts share of cost",
+                "fa": "سهم قطعات یدکی از هزینه"
+              },
+              "section": {
+                "en": "Cost",
+                "fa": "هزینه"
+              },
+              "sectionKey": "'Cost'",
+              "suffix": "'%'",
+              "unit": "'%'"
+            }
+          },
+          {
+            "columns": {
+              "decimals": "1",
+              "defaultTarget": "null",
+              "defaultWarn": "null",
+              "direction": "'Lower'",
+              "key": "'cost_contractor_share'",
+              "name": {
+                "en": "Contractor share of cost",
+                "fa": "سهم پیمانکار از هزینه"
+              },
+              "section": {
+                "en": "Cost",
+                "fa": "هزینه"
+              },
+              "sectionKey": "'Cost'",
+              "suffix": "'%'",
+              "unit": "'%'"
+            }
+          },
+          {
+            "columns": {
+              "decimals": "1",
+              "defaultTarget": "null",
+              "defaultWarn": "null",
+              "direction": "'Lower'",
+              "key": "'cost_corrective_share'",
+              "name": {
+                "en": "Corrective + emergency share of cost",
+                "fa": "سهم هزینه‌ی اصلاحی و اضطراری"
+              },
+              "section": {
+                "en": "Cost",
+                "fa": "هزینه"
+              },
+              "sectionKey": "'Cost'",
+              "suffix": "'%'",
+              "unit": "'%'"
+            }
+          },
+          {
+            "columns": {
+              "decimals": "1",
+              "defaultTarget": "95",
+              "defaultWarn": "90",
+              "direction": "'Higher'",
+              "key": "'pm_compliance'",
+              "name": {
+                "en": "PM compliance (plans not overdue)",
+                "fa": "تبعیت از PM (برنامه‌های بدون تأخیر)"
+              },
+              "section": {
+                "en": "Maintenance",
+                "fa": "نگهداری و تعمیرات"
+              },
+              "sectionKey": "'Maintenance'",
+              "suffix": "'%'",
+              "unit": "'%'"
+            }
+          },
+          {
+            "columns": {
+              "decimals": "0",
+              "defaultTarget": "null",
+              "defaultWarn": "null",
+              "direction": "'Lower'",
+              "key": "'pm_overdue'",
+              "name": {
+                "en": "Overdue PM plans",
+                "fa": "برنامه‌های PM معوق"
+              },
+              "section": {
+                "en": "Maintenance",
+                "fa": "نگهداری و تعمیرات"
+              },
+              "sectionKey": "'Maintenance'",
+              "suffix": "''",
+              "unit": "'count'"
+            }
+          },
+          {
+            "columns": {
+              "decimals": "1",
+              "defaultTarget": "90",
+              "defaultWarn": "80",
+              "direction": "'Higher'",
+              "key": "'wo_completion_rate'",
+              "name": {
+                "en": "Work order completion rate",
+                "fa": "نرخ تکمیل دستورکار"
+              },
+              "section": {
+                "en": "Maintenance",
+                "fa": "نگهداری و تعمیرات"
+              },
+              "sectionKey": "'Maintenance'",
+              "suffix": "'%'",
+              "unit": "'%'"
+            }
+          },
+          {
+            "columns": {
+              "decimals": "0",
+              "defaultTarget": "null",
+              "defaultWarn": "null",
+              "direction": "'Lower'",
+              "key": "'backlog_count'",
+              "name": {
+                "en": "Open backlog (work orders)",
+                "fa": "دستورکارهای باز (Backlog)"
+              },
+              "section": {
+                "en": "Maintenance",
+                "fa": "نگهداری و تعمیرات"
+              },
+              "sectionKey": "'Maintenance'",
+              "suffix": "''",
+              "unit": "'count'"
+            }
+          },
+          {
+            "columns": {
+              "decimals": "0",
+              "defaultTarget": "null",
+              "defaultWarn": "null",
+              "direction": "'Lower'",
+              "key": "'backlog_hours'",
+              "name": {
+                "en": "Backlog planned hours",
+                "fa": "ساعت برنامه‌ریزی‌شده‌ی Backlog"
+              },
+              "section": {
+                "en": "Maintenance",
+                "fa": "نگهداری و تعمیرات"
+              },
+              "sectionKey": "'Maintenance'",
+              "suffix": "' h'",
+              "unit": "'h'"
+            }
+          },
+          {
+            "columns": {
+              "decimals": "1",
+              "defaultTarget": "2",
+              "defaultWarn": "5",
+              "direction": "'Lower'",
+              "key": "'backlog_overdue_pct'",
+              "name": {
+                "en": "Backlog past due date",
+                "fa": "سهم Backlog عقب‌افتاده"
+              },
+              "section": {
+                "en": "Maintenance",
+                "fa": "نگهداری و تعمیرات"
+              },
+              "sectionKey": "'Maintenance'",
+              "suffix": "'%'",
+              "unit": "'%'"
+            }
+          },
+          {
+            "columns": {
+              "decimals": "1",
+              "defaultTarget": "null",
+              "defaultWarn": "null",
+              "direction": "'Lower'",
+              "key": "'wo_aging_days'",
+              "name": {
+                "en": "Average backlog age",
+                "fa": "میانگین سن Backlog"
+              },
+              "section": {
+                "en": "Maintenance",
+                "fa": "نگهداری و تعمیرات"
+              },
+              "sectionKey": "'Maintenance'",
+              "suffix": "' d'",
+              "unit": "'d'"
+            }
+          },
+          {
+            "columns": {
+              "decimals": "1",
+              "defaultTarget": "null",
+              "defaultWarn": "null",
+              "direction": "'Lower'",
+              "key": "'emergency_share'",
+              "name": {
+                "en": "Emergency work order share",
+                "fa": "سهم دستورکار اضطراری"
+              },
+              "section": {
+                "en": "Maintenance",
+                "fa": "نگهداری و تعمیرات"
+              },
+              "sectionKey": "'Maintenance'",
+              "suffix": "'%'",
+              "unit": "'%'"
+            }
+          },
+          {
+            "columns": {
+              "decimals": "0",
+              "defaultTarget": "2400",
+              "defaultWarn": "2000",
+              "direction": "'Higher'",
+              "key": "'fleet_mtbf'",
+              "name": {
+                "en": "Mean MTBF",
+                "fa": "میانگین MTBF"
+              },
+              "section": {
+                "en": "Reliability",
+                "fa": "قابلیت اطمینان"
+              },
+              "sectionKey": "'Reliability'",
+              "suffix": "' h'",
+              "unit": "'h'"
+            }
+          },
+          {
+            "columns": {
+              "decimals": "1",
+              "defaultTarget": "5",
+              "defaultWarn": "8",
+              "direction": "'Lower'",
+              "key": "'fleet_mttr'",
+              "name": {
+                "en": "Mean MTTR",
+                "fa": "میانگین MTTR"
+              },
+              "section": {
+                "en": "Reliability",
+                "fa": "قابلیت اطمینان"
+              },
+              "sectionKey": "'Reliability'",
+              "suffix": "' h'",
+              "unit": "'h'"
+            }
+          },
+          {
+            "columns": {
+              "decimals": "1",
+              "defaultTarget": "95",
+              "defaultWarn": "90",
+              "direction": "'Higher'",
+              "key": "'fleet_availability'",
+              "name": {
+                "en": "Mean availability",
+                "fa": "میانگین دسترس‌پذیری"
+              },
+              "section": {
+                "en": "Reliability",
+                "fa": "قابلیت اطمینان"
+              },
+              "sectionKey": "'Reliability'",
+              "suffix": "'%'",
+              "unit": "'%'"
+            }
+          },
+          {
+            "columns": {
+              "decimals": "0",
+              "defaultTarget": "null",
+              "defaultWarn": "null",
+              "direction": "'Lower'",
+              "key": "'failure_count'",
+              "name": {
+                "en": "Recorded failures",
+                "fa": "خرابی‌های ثبت‌شده"
+              },
+              "section": {
+                "en": "Reliability",
+                "fa": "قابلیت اطمینان"
+              },
+              "sectionKey": "'Reliability'",
+              "suffix": "''",
+              "unit": "'count'"
+            }
+          },
+          {
+            "columns": {
+              "decimals": "0",
+              "defaultTarget": "null",
+              "defaultWarn": "null",
+              "direction": "'Lower'",
+              "key": "'repeat_failure_groups'",
+              "name": {
+                "en": "Repeat failure groups",
+                "fa": "گروه‌های خرابی تکراری"
+              },
+              "section": {
+                "en": "Reliability",
+                "fa": "قابلیت اطمینان"
+              },
+              "sectionKey": "'Reliability'",
+              "suffix": "''",
+              "unit": "'count'"
+            }
+          },
+          {
+            "columns": {
+              "decimals": "0",
+              "defaultTarget": "null",
+              "defaultWarn": "null",
+              "direction": "'Lower'",
+              "key": "'uncovered_critical_equipment'",
+              "name": {
+                "en": "Class A equipment without strategy",
+                "fa": "تجهیز کلاس A بدون استراتژی"
+              },
+              "section": {
+                "en": "Reliability",
+                "fa": "قابلیت اطمینان"
+              },
+              "sectionKey": "'Reliability'",
+              "suffix": "''",
+              "unit": "'count'"
+            }
+          },
+          {
+            "columns": {
+              "decimals": "0",
+              "defaultTarget": "null",
+              "defaultWarn": "null",
+              "direction": "'Higher'",
+              "key": "'equipment_total'",
+              "name": {
+                "en": "Active equipment",
+                "fa": "تجهیزات فعال"
+              },
+              "section": {
+                "en": "Equipment",
+                "fa": "تجهیزات"
+              },
+              "sectionKey": "'Equipment'",
+              "suffix": "''",
+              "unit": "'count'"
+            }
+          },
+          {
+            "columns": {
+              "decimals": "1",
+              "defaultTarget": "95",
+              "defaultWarn": "90",
+              "direction": "'Higher'",
+              "key": "'stock_in_rate'",
+              "name": {
+                "en": "Items in stock",
+                "fa": "سهم اقلام موجود"
+              },
+              "section": {
+                "en": "Inventory",
+                "fa": "موجودی"
+              },
+              "sectionKey": "'Inventory'",
+              "suffix": "'%'",
+              "unit": "'%'"
+            }
+          },
+          {
+            "columns": {
+              "decimals": "0",
+              "defaultTarget": "null",
+              "defaultWarn": "null",
+              "direction": "'Lower'",
+              "key": "'low_stock_items'",
+              "name": {
+                "en": "Low-stock items",
+                "fa": "اقلام کم‌موجودی"
+              },
+              "section": {
+                "en": "Inventory",
+                "fa": "موجودی"
+              },
+              "sectionKey": "'Inventory'",
+              "suffix": "''",
+              "unit": "'count'"
+            }
+          },
+          {
+            "columns": {
+              "decimals": "0",
+              "defaultTarget": "null",
+              "defaultWarn": "null",
+              "direction": "'Lower'",
+              "key": "'out_of_stock_items'",
+              "name": {
+                "en": "Out-of-stock items",
+                "fa": "اقلام ناموجود"
+              },
+              "section": {
+                "en": "Inventory",
+                "fa": "موجودی"
+              },
+              "sectionKey": "'Inventory'",
+              "suffix": "''",
+              "unit": "'count'"
+            }
+          },
+          {
+            "columns": {
+              "decimals": "1",
+              "defaultTarget": "null",
+              "defaultWarn": "null",
+              "direction": "'Higher'",
+              "key": "'po_on_time_rate'",
+              "name": {
+                "en": "Production orders finished on time",
+                "fa": "سفارش‌های تولید به‌موقع تکمیل‌شده"
+              },
+              "section": {
+                "en": "Production",
+                "fa": "تولید"
+              },
+              "sectionKey": "'Production'",
+              "suffix": "'%'",
+              "unit": "'%'"
+            }
+          },
+          {
+            "columns": {
+              "decimals": "0",
+              "defaultTarget": "null",
+              "defaultWarn": "null",
+              "direction": "'Lower'",
+              "key": "'po_overdue_open'",
+              "name": {
+                "en": "Open production orders past due",
+                "fa": "سفارش‌های تولید باز و عقب‌افتاده"
+              },
+              "section": {
+                "en": "Production",
+                "fa": "تولید"
+              },
+              "sectionKey": "'Production'",
+              "suffix": "''",
+              "unit": "'count'"
+            }
+          },
+          {
+            "columns": {
+              "decimals": "0",
+              "defaultTarget": "null",
+              "defaultWarn": "null",
+              "direction": "'Higher'",
+              "key": "'po_completed'",
+              "name": {
+                "en": "Production orders completed",
+                "fa": "سفارش‌های تولید تکمیل‌شده"
+              },
+              "section": {
+                "en": "Production",
+                "fa": "تولید"
+              },
+              "sectionKey": "'Production'",
+              "suffix": "''",
+              "unit": "'count'"
+            }
+          },
+          {
+            "columns": {
+              "decimals": "1",
+              "defaultTarget": "null",
+              "defaultWarn": "null",
+              "direction": "'Lower'",
+              "key": "'production_downtime_hours'",
+              "name": {
+                "en": "Production downtime",
+                "fa": "توقف تولید"
+              },
+              "section": {
+                "en": "Production",
+                "fa": "تولید"
+              },
+              "sectionKey": "'Production'",
+              "suffix": "' h'",
+              "unit": "'h'"
+            }
+          },
+          {
+            "columns": {
+              "decimals": "0",
+              "defaultTarget": "null",
+              "defaultWarn": "null",
+              "direction": "'Higher'",
+              "key": "'docs_total'",
+              "name": {
+                "en": "Engineering documents",
+                "fa": "مدارک مهندسی"
+              },
+              "section": {
+                "en": "Engineering documents",
+                "fa": "مدارک مهندسی"
+              },
+              "sectionKey": "'Documents'",
+              "suffix": "''",
+              "unit": "'count'"
+            }
+          },
+          {
+            "columns": {
+              "decimals": "0",
+              "defaultTarget": "null",
+              "defaultWarn": "null",
+              "direction": "'Lower'",
+              "key": "'docs_under_review'",
+              "name": {
+                "en": "Documents under review",
+                "fa": "مدارک در حال بازبینی"
+              },
+              "section": {
+                "en": "Engineering documents",
+                "fa": "مدارک مهندسی"
+              },
+              "sectionKey": "'Documents'",
+              "suffix": "''",
+              "unit": "'count'"
+            }
+          },
+          {
+            "columns": {
+              "decimals": "0",
+              "defaultTarget": "null",
+              "defaultWarn": "null",
+              "direction": "'Lower'",
+              "key": "'docs_rejected'",
+              "name": {
+                "en": "Rejected documents",
+                "fa": "مدارک ردشده"
+              },
+              "section": {
+                "en": "Engineering documents",
+                "fa": "مدارک مهندسی"
+              },
+              "sectionKey": "'Documents'",
+              "suffix": "''",
+              "unit": "'count'"
+            }
+          }
+        ]
+      },
+      "permission": "Reliability.View",
+      "provider": "figures",
       "serves": "grid"
     },
     "/d/kpi-chart-equipment-by-status": {
       "key": "kpi-chart-equipment-by-status",
       "kind": "data-source",
       "parameters": {
-        "action": "Breakdown",
-        "args": {
-          "fromDate": "param:fromDate",
-          "toDate": "param:toDate"
-        },
-        "model": "Kpi",
-        "where": {
-          "key": "EquipmentByStatus"
-        }
+        "maxRows": 50000,
+        "permission": "Reliability.View",
+        "source": "kpi-equipment-status",
+        "stages": [
+          {
+            "compute": {
+              "section": "'EquipmentByStatus'",
+              "value": "grouped(row.number, 0)"
+            }
+          },
+          {
+            "texts": {
+              "section": {
+                "of": "section",
+                "texts": {
+                  "EquipmentByStatus": {
+                    "en": "Equipment by status",
+                    "fa": "تجهیزات به تفکیک وضعیت"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "select": {
+              "name": "status",
+              "number": "number",
+              "section": "section",
+              "value": "value"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -57,17 +920,62 @@
       "key": "kpi-chart-top-equipment-by-cost",
       "kind": "data-source",
       "parameters": {
-        "action": "Breakdown",
         "args": {
-          "fromDate": "param:fromDate",
-          "toDate": "param:toDate"
+          "fromDate": "param:fromDate?",
+          "toDate": "param:toDate?"
         },
-        "model": "Kpi",
-        "where": {
-          "key": "TopEquipmentByCost"
-        }
+        "maxRows": 50000,
+        "permission": "Reliability.View",
+        "source": "kpi-period",
+        "stages": [
+          {
+            "join": {
+              "args": {
+                "fromDate": "row:from",
+                "toDate": "row:to"
+              },
+              "columns": {
+                "name": "name",
+                "number": "number",
+                "value": "value"
+              },
+              "many": true,
+              "source": "kpi-dashboard-top-equipment"
+            }
+          },
+          {
+            "limit": 5
+          },
+          {
+            "compute": {
+              "section": "'TopEquipmentByCost'"
+            }
+          },
+          {
+            "texts": {
+              "section": {
+                "of": "section",
+                "texts": {
+                  "TopEquipmentByCost": {
+                    "en": "Top equipment by cost",
+                    "fa": "پرهزینه‌ترین تجهیزات"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "select": {
+              "name": "name",
+              "number": "number",
+              "section": "section",
+              "value": "value"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -75,17 +983,74 @@
       "key": "kpi-cost-by-location",
       "kind": "data-source",
       "parameters": {
-        "action": "Dashboard",
         "args": {
-          "fromDate": "param:fromDate",
-          "toDate": "param:toDate"
+          "fromDate": "param:fromDate?",
+          "toDate": "param:toDate?"
         },
-        "model": "Kpi",
-        "where": {
-          "key": "CostByFunctionalLocation"
-        }
+        "maxRows": 50000,
+        "permission": "Reliability.View",
+        "source": "kpi-cost-equipment",
+        "stages": [
+          {
+            "join": {
+              "args": {
+                "fromDate": "param:fromDate?",
+                "toDate": "param:toDate?"
+              },
+              "columns": {
+                "place": "place"
+              },
+              "match": {
+                "equipment": "id"
+              },
+              "source": "kpi-cost-places"
+            }
+          },
+          {
+            "compute": {
+              "name": "if(isEmpty(row.place), 'Unassigned', row.place)"
+            }
+          },
+          {
+            "group": {
+              "by": [
+                "name"
+              ],
+              "measures": {
+                "number": {
+                  "calc": "sum",
+                  "of": "number"
+                }
+              }
+            }
+          },
+          {
+            "texts": {
+              "name": {
+                "of": "name",
+                "texts": {
+                  "Unassigned": {
+                    "en": "Unassigned",
+                    "fa": "بدون محل"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "compute": {
+              "value": "grouped(row.number, 0)"
+            }
+          },
+          {
+            "sort": [
+              "-number"
+            ]
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -93,17 +1058,236 @@
       "key": "kpi-cost-by-type",
       "kind": "data-source",
       "parameters": {
-        "action": "Dashboard",
         "args": {
-          "fromDate": "param:fromDate",
-          "toDate": "param:toDate"
+          "fromDate": "param:fromDate?",
+          "toDate": "param:toDate?"
         },
-        "model": "Kpi",
+        "maxRows": 50000,
+        "permission": "Reliability.View",
+        "source": "kpi-cost-order-types",
+        "stages": [
+          {
+            "select": {
+              "name": "orderType",
+              "number": "cost"
+            }
+          },
+          {
+            "texts": {
+              "name": {
+                "of": "name",
+                "texts": {
+                  "Unknown": {
+                    "en": "Unknown",
+                    "fa": "نامشخص"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "compute": {
+              "value": "grouped(row.number, 0)"
+            }
+          },
+          {
+            "sort": [
+              "-number"
+            ]
+          }
+        ]
+      },
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/kpi-cost-equipment": {
+      "key": "kpi-cost-equipment",
+      "kind": "data-source",
+      "parameters": {
+        "groupBy": "equipment",
+        "measures": [
+          {
+            "field": "cost",
+            "fn": "sum",
+            "name": "number"
+          }
+        ],
+        "permission": "Reliability.View",
+        "recordType": "work.maintenance-history",
         "where": {
-          "key": "CostByMaintenanceType"
+          "execution-date": {
+            "gte": "param:fromDate?",
+            "lte": "param:toDate?"
+          },
+          "is-active": true
         }
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/kpi-cost-order-types": {
+      "key": "kpi-cost-order-types",
+      "kind": "data-source",
+      "parameters": {
+        "args": {
+          "fromDate": "param:fromDate?",
+          "toDate": "param:toDate?"
+        },
+        "maxRows": 50000,
+        "permission": "Reliability.View",
+        "source": "kpi-cost-orders",
+        "stages": [
+          {
+            "join": {
+              "args": {
+                "fromDate": "param:fromDate?",
+                "toDate": "param:toDate?"
+              },
+              "columns": {
+                "contractorCost": "contractorCost",
+                "orderType": "orderType"
+              },
+              "match": {
+                "work-order": "id"
+              },
+              "source": "kpi-maintained-orders"
+            }
+          },
+          {
+            "compute": {
+              "contractor": "coalesce(row.contractorCost, 0) * row.times",
+              "orderType": "if(isEmpty(row.orderType), 'Unknown', row.orderType)"
+            }
+          },
+          {
+            "group": {
+              "by": [
+                "orderType"
+              ],
+              "measures": {
+                "contractor": {
+                  "calc": "sum",
+                  "of": "contractor"
+                },
+                "cost": {
+                  "calc": "sum",
+                  "of": "cost"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/kpi-cost-orders": {
+      "key": "kpi-cost-orders",
+      "kind": "data-source",
+      "parameters": {
+        "groupBy": "work-order",
+        "measures": [
+          {
+            "field": "cost",
+            "fn": "sum",
+            "name": "cost"
+          },
+          {
+            "fn": "count",
+            "name": "times"
+          }
+        ],
+        "permission": "Reliability.View",
+        "recordType": "work.maintenance-history",
+        "where": {
+          "execution-date": {
+            "gte": "param:fromDate?",
+            "lte": "param:toDate?"
+          },
+          "is-active": true
+        }
+      },
+      "permission": "Reliability.View",
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/kpi-cost-parts": {
+      "key": "kpi-cost-parts",
+      "kind": "data-source",
+      "parameters": {
+        "args": {
+          "fromDate": "param:fromDate?",
+          "toDate": "param:toDate?"
+        },
+        "maxRows": 50000,
+        "permission": "Reliability.View",
+        "source": "kpi-cost-order-types",
+        "stages": [
+          {
+            "group": {
+              "by": [],
+              "measures": {
+                "contractorCost": {
+                  "calc": "sum",
+                  "of": "contractor"
+                },
+                "correctiveCost": {
+                  "calc": "sum",
+                  "of": "cost",
+                  "when": "row.orderType in ['Corrective', 'Emergency']"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/kpi-cost-places": {
+      "key": "kpi-cost-places",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "id",
+          "functional-location"
+        ],
+        "lookups": [
+          {
+            "field": "functional-location",
+            "label": "code",
+            "name": "place"
+          }
+        ],
+        "permission": "Reliability.View",
+        "recordType": "assets.equipment",
+        "where": {
+          "id": {
+            "inRows": {
+              "model": "work.maintenance-history",
+              "take": "equipment",
+              "where": {
+                "execution-date": {
+                  "gte": "param:fromDate?",
+                  "lte": "param:toDate?"
+                },
+                "is-active": true
+              }
+            }
+          }
+        }
+      },
+      "permission": "Reliability.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -111,17 +1295,132 @@
       "key": "kpi-cost-split",
       "kind": "data-source",
       "parameters": {
-        "action": "Dashboard",
-        "args": {
-          "fromDate": "param:fromDate",
-          "toDate": "param:toDate"
+        "figures": {
+          "contractorCost": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "contractorCost",
+            "source": "kpi-work-totals"
+          },
+          "laborCost": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "laborCost",
+            "source": "kpi-work-totals"
+          },
+          "materialCost": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "materialCost",
+            "source": "kpi-work-totals"
+          }
         },
-        "model": "Kpi",
+        "permission": "Reliability.View",
+        "rows": [
+          {
+            "columns": {
+              "name": {
+                "en": "Labor Cost",
+                "fa": "هزینه نیروی کار"
+              },
+              "number": "figures.laborCost",
+              "value": "grouped(figures.laborCost, 0)"
+            }
+          },
+          {
+            "columns": {
+              "name": {
+                "en": "Material Cost",
+                "fa": "هزینه مواد"
+              },
+              "number": "figures.materialCost",
+              "value": "grouped(figures.materialCost, 0)"
+            }
+          },
+          {
+            "columns": {
+              "name": {
+                "en": "Contractor Cost",
+                "fa": "هزینه پیمانکار"
+              },
+              "number": "figures.contractorCost",
+              "value": "grouped(figures.contractorCost, 0)"
+            }
+          }
+        ]
+      },
+      "permission": "Reliability.View",
+      "provider": "figures",
+      "serves": "grid"
+    },
+    "/d/kpi-cost-top": {
+      "key": "kpi-cost-top",
+      "kind": "data-source",
+      "parameters": {
+        "groupBy": "equipment",
+        "limit": 10,
+        "lookups": [
+          {
+            "field": "equipment",
+            "label": "TagNumber",
+            "labelAccess": "grid",
+            "name": "name"
+          }
+        ],
+        "measures": [
+          {
+            "field": "cost",
+            "fn": "sum",
+            "name": "number"
+          }
+        ],
+        "permission": "Reliability.View",
+        "recordType": "work.maintenance-history",
+        "sort": [
+          "-number"
+        ],
         "where": {
-          "key": "CostSplit"
+          "execution-date": {
+            "gte": "param:fromDate?",
+            "lte": "param:toDate?"
+          },
+          "is-active": true
         }
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/kpi-cost-totals": {
+      "key": "kpi-cost-totals",
+      "kind": "data-source",
+      "parameters": {
+        "measures": [
+          {
+            "field": "cost",
+            "fn": "sum",
+            "name": "totalCost"
+          }
+        ],
+        "permission": "Reliability.View",
+        "recordType": "work.maintenance-history",
+        "where": {
+          "execution-date": {
+            "gte": "param:fromDate?",
+            "lte": "param:toDate?"
+          },
+          "is-active": true
+        }
+      },
+      "permission": "Reliability.View",
+      "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -129,32 +1428,648 @@
       "key": "kpi-dashboard-grid",
       "kind": "data-source",
       "parameters": {
-        "action": "Dashboard",
-        "args": {
-          "fromDate": "param:fromDate",
-          "toDate": "param:toDate"
+        "figures": {
+          "agingDays": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "agingDays",
+            "source": "kpi-work-totals"
+          },
+          "availability": {
+            "column": "availabilityPercent",
+            "source": "rel-fleet-summary"
+          },
+          "backlog": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "backlog",
+            "source": "kpi-work-totals"
+          },
+          "backlogHours": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "backlogHours",
+            "source": "kpi-work-totals"
+          },
+          "contractorCost": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "contractorCost",
+            "source": "kpi-work-totals"
+          },
+          "failures": {
+            "column": "failureCount",
+            "source": "rel-fleet-summary"
+          },
+          "fleetEquipment": {
+            "column": "equipmentCount",
+            "source": "rel-fleet-summary"
+          },
+          "laborCost": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "laborCost",
+            "source": "kpi-work-totals"
+          },
+          "materialCost": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "materialCost",
+            "source": "kpi-work-totals"
+          },
+          "orders": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "orders",
+            "source": "kpi-work-totals"
+          },
+          "ordersDone": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "ordersDone",
+            "source": "kpi-work-totals"
+          },
+          "plans": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "plans",
+            "source": "kpi-work-totals"
+          },
+          "plansOverdue": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "plansOverdue",
+            "source": "kpi-work-totals"
+          },
+          "totalCost": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "totalCost",
+            "source": "kpi-work-totals"
+          }
         },
-        "model": "Kpi"
+        "permission": "Reliability.View",
+        "rows": [
+          {
+            "columns": {
+              "field": "'TotalCost'",
+              "name": {
+                "en": "Total Maintenance Cost",
+                "fa": "کل هزینه نگهداری"
+              },
+              "number": "figures.totalCost",
+              "value": "grouped(figures.totalCost, 1)"
+            }
+          },
+          {
+            "columns": {
+              "field": "'LaborCost'",
+              "name": {
+                "en": "Labor Cost",
+                "fa": "هزینه نیروی کار"
+              },
+              "number": "figures.laborCost",
+              "value": "grouped(figures.laborCost, 1)"
+            }
+          },
+          {
+            "columns": {
+              "field": "'MaterialCost'",
+              "name": {
+                "en": "Material Cost",
+                "fa": "هزینه مواد"
+              },
+              "number": "figures.materialCost",
+              "value": "grouped(figures.materialCost, 1)"
+            }
+          },
+          {
+            "columns": {
+              "field": "'ContractorCost'",
+              "name": {
+                "en": "Contractor Cost",
+                "fa": "هزینه پیمانکار"
+              },
+              "number": "figures.contractorCost",
+              "value": "grouped(figures.contractorCost, 1)"
+            }
+          },
+          {
+            "columns": {
+              "field": "'BacklogHours'",
+              "name": {
+                "en": "Backlog Hours",
+                "fa": "ساعات کار عقب‌افتاده"
+              },
+              "number": "figures.backlogHours",
+              "value": "grouped(figures.backlogHours, 1)"
+            }
+          },
+          {
+            "columns": {
+              "field": "'PmActivePlanCount'",
+              "name": {
+                "en": "Active PM plans",
+                "fa": "برنامه‌های PM فعال"
+              },
+              "number": "figures.plans",
+              "value": "text(figures.plans)"
+            },
+            "when": "not isEmpty(figures.plans)"
+          },
+          {
+            "columns": {
+              "field": "'PmOverdueCount'",
+              "name": {
+                "en": "PM Overdue",
+                "fa": "PM معوق"
+              },
+              "number": "figures.plansOverdue",
+              "value": "text(figures.plansOverdue)"
+            },
+            "when": "not isEmpty(figures.plansOverdue)"
+          },
+          {
+            "columns": {
+              "field": "'BacklogCount'",
+              "name": {
+                "en": "Backlog",
+                "fa": "کار عقب‌افتاده"
+              },
+              "number": "figures.backlog",
+              "value": "text(figures.backlog)"
+            },
+            "when": "not isEmpty(figures.backlog)"
+          },
+          {
+            "columns": {
+              "field": "'TotalWorkOrdersInPeriod'",
+              "name": {
+                "en": "Work orders in the period",
+                "fa": "دستورکارهای این بازه"
+              },
+              "number": "figures.orders",
+              "value": "text(figures.orders)"
+            },
+            "when": "not isEmpty(figures.orders)"
+          },
+          {
+            "columns": {
+              "field": "'EquipmentWithFailuresCount'",
+              "name": {
+                "en": "Equipment with Failures",
+                "fa": "تجهیزات دارای خرابی"
+              },
+              "number": "figures.fleetEquipment",
+              "value": "text(figures.fleetEquipment)"
+            },
+            "when": "not isEmpty(figures.fleetEquipment)"
+          },
+          {
+            "columns": {
+              "field": "'TotalFailureCount'",
+              "name": {
+                "en": "Total Failures",
+                "fa": "کل خرابی‌ها"
+              },
+              "number": "figures.failures",
+              "value": "text(figures.failures)"
+            },
+            "when": "not isEmpty(figures.failures)"
+          },
+          {
+            "columns": {
+              "field": "'PmCompliancePercent'",
+              "name": {
+                "en": "PM Compliance",
+                "fa": "پایبندی به PM"
+              },
+              "number": "(figures.plans - figures.plansOverdue) * 100 / figures.plans",
+              "value": "grouped((figures.plans - figures.plansOverdue) * 100 / figures.plans, 1)"
+            },
+            "when": "figures.plans > 0"
+          },
+          {
+            "columns": {
+              "field": "'WorkOrderCompletionRatePercent'",
+              "name": {
+                "en": "Completion Rate",
+                "fa": "نرخ تکمیل"
+              },
+              "number": "figures.ordersDone * 100 / figures.orders",
+              "value": "grouped(figures.ordersDone * 100 / figures.orders, 1)"
+            },
+            "when": "figures.orders > 0"
+          },
+          {
+            "columns": {
+              "field": "'WorkOrderAgingDays'",
+              "name": {
+                "en": "WO Aging (avg days)",
+                "fa": "عمر دستورکار (میانگین روز)"
+              },
+              "number": "figures.agingDays",
+              "value": "grouped(figures.agingDays, 1)"
+            },
+            "when": "not isEmpty(figures.agingDays)"
+          },
+          {
+            "columns": {
+              "field": "'AverageAvailabilityPercent'",
+              "name": {
+                "en": "Avg. Availability",
+                "fa": "میانگین دسترس‌پذیری"
+              },
+              "number": "figures.availability",
+              "value": "grouped(figures.availability, 1)"
+            },
+            "when": "not isEmpty(figures.availability)"
+          }
+        ]
       },
-      "provider": "operation",
-      "providerGate": true,
+      "permission": "Reliability.View",
+      "provider": "figures",
       "serves": "grid"
     },
     "/d/kpi-dashboard-top-equipment": {
       "key": "kpi-dashboard-top-equipment",
       "kind": "data-source",
       "parameters": {
-        "action": "Dashboard",
         "args": {
-          "fromDate": "param:fromDate",
-          "toDate": "param:toDate"
+          "fromDate": "param:fromDate?",
+          "toDate": "param:toDate?"
         },
-        "model": "Kpi",
+        "maxRows": 50000,
+        "permission": "Reliability.View",
+        "source": "kpi-cost-top",
+        "stages": [
+          {
+            "compute": {
+              "value": "grouped(row.number, 0)"
+            }
+          },
+          {
+            "select": {
+              "name": "name",
+              "number": "number",
+              "value": "value"
+            }
+          }
+        ]
+      },
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/kpi-document-totals": {
+      "key": "kpi-document-totals",
+      "kind": "data-source",
+      "parameters": {
+        "measures": [
+          {
+            "fn": "count",
+            "name": "documents"
+          },
+          {
+            "fn": "count",
+            "name": "documentsInReview",
+            "where": {
+              "status": {
+                "in": [
+                  "Submitted",
+                  "Under Review"
+                ]
+              }
+            }
+          },
+          {
+            "fn": "count",
+            "name": "documentsRejected",
+            "where": {
+              "status": "Rejected"
+            }
+          }
+        ],
+        "permission": "Reliability.View",
+        "recordType": "documents.item",
         "where": {
-          "key": "TopEquipmentByCost"
+          "is-active": true
         }
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/kpi-downtime-events": {
+      "key": "kpi-downtime-events",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "ended": "end-time",
+          "started": "start-time"
+        },
+        "fields": [
+          "id",
+          "start-time",
+          "end-time"
+        ],
+        "permission": "Reliability.View",
+        "recordType": "production.downtime",
+        "where": {
+          "start-time": {
+            "gte": "param:fromDate?",
+            "lte": "param:toDate?"
+          }
+        }
+      },
+      "permission": "Reliability.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/kpi-downtime-totals": {
+      "key": "kpi-downtime-totals",
+      "kind": "data-source",
+      "parameters": {
+        "args": {
+          "fromDate": "param:fromDate?",
+          "toDate": "param:toDate?"
+        },
+        "maxRows": 50000,
+        "permission": "Reliability.View",
+        "source": "kpi-downtime-events",
+        "stages": [
+          {
+            "compute": {
+              "until": "if(not isEmpty(row.ended), row.ended, if(isEmpty(param.toDate), now(), if(now() < param.toDate, now(), param.toDate)))"
+            }
+          },
+          {
+            "compute": {
+              "span": {
+                "calc": "hours",
+                "from": "started",
+                "to": "until"
+              }
+            }
+          },
+          {
+            "compute": {
+              "hours": "if(row.span > 0, row.span, 0)"
+            }
+          },
+          {
+            "group": {
+              "by": [],
+              "measures": {
+                "downtimeEvents": {
+                  "calc": "count"
+                },
+                "downtimeHours": {
+                  "calc": "sum",
+                  "of": "hours"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/kpi-equipment-status": {
+      "key": "kpi-equipment-status",
+      "kind": "data-source",
+      "parameters": {
+        "groupBy": "status",
+        "measures": [
+          {
+            "fn": "count",
+            "name": "number"
+          }
+        ],
+        "permission": "Reliability.View",
+        "recordType": "assets.equipment",
+        "sort": [
+          "-number",
+          "status"
+        ],
+        "where": {
+          "is-active": true
+        }
+      },
+      "permission": "Reliability.View",
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/kpi-equipment-total": {
+      "key": "kpi-equipment-total",
+      "kind": "data-source",
+      "parameters": {
+        "measures": [
+          {
+            "fn": "count",
+            "name": "equipment"
+          }
+        ],
+        "permission": "Reliability.View",
+        "recordType": "assets.equipment",
+        "where": {
+          "is-active": true
+        }
+      },
+      "permission": "Reliability.View",
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/kpi-labor-totals": {
+      "key": "kpi-labor-totals",
+      "kind": "data-source",
+      "parameters": {
+        "measures": [
+          {
+            "field": "labor-cost",
+            "fn": "sum",
+            "name": "laborCost"
+          }
+        ],
+        "permission": "Reliability.View",
+        "recordType": "work.work-order-labor",
+        "where": {
+          "is-active": true,
+          "work-order": {
+            "inRows": {
+              "model": "work.maintenance-history",
+              "take": "work-order",
+              "where": {
+                "execution-date": {
+                  "gte": "param:fromDate?",
+                  "lte": "param:toDate?"
+                },
+                "is-active": true
+              }
+            }
+          }
+        }
+      },
+      "permission": "Reliability.View",
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/kpi-maintained-orders": {
+      "key": "kpi-maintained-orders",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "contractorCost": "contractor-cost",
+          "orderType": "work-order-type"
+        },
+        "fields": [
+          "id",
+          "work-order-type",
+          "contractor-cost"
+        ],
+        "permission": "Reliability.View",
+        "recordType": "work.work-order",
+        "where": {
+          "id": {
+            "inRows": {
+              "model": "work.maintenance-history",
+              "take": "work-order",
+              "where": {
+                "execution-date": {
+                  "gte": "param:fromDate?",
+                  "lte": "param:toDate?"
+                },
+                "is-active": true
+              }
+            }
+          }
+        }
+      },
+      "permission": "Reliability.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/kpi-material-totals": {
+      "key": "kpi-material-totals",
+      "kind": "data-source",
+      "parameters": {
+        "measures": [
+          {
+            "field": "total-cost",
+            "fn": "sum",
+            "name": "materialCost"
+          }
+        ],
+        "permission": "Reliability.View",
+        "recordType": "work.spare-usage",
+        "where": {
+          "is-active": true,
+          "work-order": {
+            "inRows": {
+              "model": "work.maintenance-history",
+              "take": "work-order",
+              "where": {
+                "execution-date": {
+                  "gte": "param:fromDate?",
+                  "lte": "param:toDate?"
+                },
+                "is-active": true
+              }
+            }
+          }
+        }
+      },
+      "permission": "Reliability.View",
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/kpi-order-totals": {
+      "key": "kpi-order-totals",
+      "kind": "data-source",
+      "parameters": {
+        "measures": [
+          {
+            "fn": "count",
+            "name": "orders"
+          },
+          {
+            "fn": "count",
+            "name": "ordersDone",
+            "where": {
+              "status": {
+                "in": [
+                  "Completed",
+                  "Closed"
+                ]
+              }
+            }
+          },
+          {
+            "fn": "count",
+            "name": "ordersPlanned",
+            "where": {
+              "work-order-type": "Preventive"
+            }
+          },
+          {
+            "fn": "count",
+            "name": "ordersUnplanned",
+            "where": {
+              "work-order-type": "Corrective"
+            }
+          },
+          {
+            "fn": "count",
+            "name": "ordersEmergency",
+            "where": {
+              "work-order-type": "Emergency"
+            }
+          }
+        ],
+        "permission": "Reliability.View",
+        "recordType": "work.work-order",
+        "where": {
+          "created-at": {
+            "gte": "param:fromDate?",
+            "lte": "param:toDate?"
+          }
+        }
+      },
+      "permission": "Reliability.View",
+      "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -162,14 +2077,533 @@
       "key": "kpi-overview-grid",
       "kind": "data-source",
       "parameters": {
-        "action": "Overview",
-        "args": {
-          "fromDate": "param:fromDate",
-          "toDate": "param:toDate"
+        "figures": {
+          "met": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "met",
+            "source": "kpi-status-counts"
+          },
+          "missed": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "missed",
+            "source": "kpi-status-counts"
+          },
+          "near": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "near",
+            "source": "kpi-status-counts"
+          },
+          "noData": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "noData",
+            "source": "kpi-status-counts"
+          }
         },
-        "model": "Kpi"
+        "permission": "Reliability.View",
+        "rows": [
+          {
+            "columns": {
+              "count": "figures.met",
+              "icon": "'bi-check-circle'",
+              "iconClass": "'bg-icon-green'",
+              "status": {
+                "en": "Met",
+                "fa": "محقق"
+              },
+              "statusKey": "'Met'",
+              "tone": "'success'"
+            }
+          },
+          {
+            "columns": {
+              "count": "figures.near",
+              "icon": "'bi-exclamation-circle'",
+              "iconClass": "'bg-icon-amber'",
+              "status": {
+                "en": "Near target",
+                "fa": "نزدیک به هدف"
+              },
+              "statusKey": "'Near'",
+              "tone": "'warning'"
+            }
+          },
+          {
+            "columns": {
+              "count": "figures.missed",
+              "icon": "'bi-x-circle'",
+              "iconClass": "'bg-icon-red'",
+              "status": {
+                "en": "Missed",
+                "fa": "محقق نشده"
+              },
+              "statusKey": "'Missed'",
+              "tone": "'danger'"
+            }
+          },
+          {
+            "columns": {
+              "count": "figures.noData",
+              "icon": "'bi-question-circle'",
+              "iconClass": "'bg-icon-slate'",
+              "status": {
+                "en": "No data",
+                "fa": "بدون داده"
+              },
+              "statusKey": "'NoData'",
+              "tone": "''"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "figures",
+      "serves": "grid"
+    },
+    "/d/kpi-period": {
+      "key": "kpi-period",
+      "kind": "data-source",
+      "parameters": {
+        "figures": {
+          "end": {
+            "expr": "if(figures.first > figures.last, figures.first, figures.last)"
+          },
+          "first": {
+            "expr": "coalesce(addDays(param.fromDate, 0), addDays(figures.last, -29))"
+          },
+          "from": {
+            "expr": "if(diffDays(figures.end, figures.start) > 366, addDays(figures.end, -366), figures.start)"
+          },
+          "last": {
+            "expr": "coalesce(addDays(param.toDate, 0), today())"
+          },
+          "start": {
+            "expr": "if(figures.first > figures.last, figures.last, figures.first)"
+          },
+          "to": {
+            "expr": "figures.end + 'T23:59:59'"
+          }
+        }
+      },
+      "permission": "Reliability.View",
+      "provider": "figures",
+      "serves": "grid"
+    },
+    "/d/kpi-period-totals": {
+      "key": "kpi-period-totals",
+      "kind": "data-source",
+      "parameters": {
+        "args": {
+          "fromDate": "param:fromDate?",
+          "toDate": "param:toDate?"
+        },
+        "maxRows": 50000,
+        "permission": "Reliability.View",
+        "source": "kpi-period",
+        "stages": [
+          {
+            "join": {
+              "args": {
+                "fromDate": "row:from",
+                "toDate": "row:to"
+              },
+              "columns": {
+                "agingDays": "agingDays",
+                "backlog": "backlog",
+                "backlogHours": "backlogHours",
+                "backlogLate": "backlogLate",
+                "contractorCost": "contractorCost",
+                "correctiveCost": "correctiveCost",
+                "laborCost": "laborCost",
+                "materialCost": "materialCost",
+                "orders": "orders",
+                "ordersDone": "ordersDone",
+                "ordersEmergency": "ordersEmergency",
+                "ordersPlanned": "ordersPlanned",
+                "ordersUnplanned": "ordersUnplanned",
+                "plans": "plans",
+                "plansOverdue": "plansOverdue",
+                "totalCost": "totalCost"
+              },
+              "source": "kpi-work-totals"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "availability": "availabilityPercent",
+                "availabilityCount": "availabilityCount",
+                "failures": "failureCount",
+                "fleetEquipment": "equipmentCount",
+                "mtbfCount": "mtbfCount",
+                "mtbfHours": "mtbfHours",
+                "mttrCount": "mttrCount",
+                "mttrHours": "mttrHours"
+              },
+              "source": "rel-fleet-summary"
+            }
+          },
+          {
+            "join": {
+              "args": {
+                "from": "row:from",
+                "to": "row:to"
+              },
+              "columns": {
+                "repeatGroups": "groupCount"
+              },
+              "source": "rel-repeat-summary"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "criticalEquipment": "equipmentCount",
+                "criticalUncovered": "uncoveredCount"
+              },
+              "source": "rel-critical-coverage"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "equipment": "equipment"
+              },
+              "source": "kpi-equipment-total"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "stockIn": "stockIn",
+                "stockItems": "stockItems",
+                "stockLow": "stockLow",
+                "stockOut": "stockOut"
+              },
+              "source": "kpi-stock-totals"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "productionLate": "productionLate",
+                "productionOrders": "productionOrders"
+              },
+              "source": "kpi-production-totals"
+            }
+          },
+          {
+            "join": {
+              "args": {
+                "fromDate": "row:from",
+                "toDate": "row:to"
+              },
+              "columns": {
+                "productionDone": "productionDone",
+                "productionOnTime": "productionOnTime",
+                "productionPlanned": "productionPlanned"
+              },
+              "source": "kpi-production-finished-totals"
+            }
+          },
+          {
+            "join": {
+              "args": {
+                "fromDate": "row:from",
+                "toDate": "row:to"
+              },
+              "columns": {
+                "downtimeEvents": "downtimeEvents",
+                "downtimeHours": "downtimeHours"
+              },
+              "source": "kpi-downtime-totals"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "documents": "documents",
+                "documentsInReview": "documentsInReview",
+                "documentsRejected": "documentsRejected"
+              },
+              "source": "kpi-document-totals"
+            }
+          }
+        ]
+      },
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/kpi-plan-totals": {
+      "key": "kpi-plan-totals",
+      "kind": "data-source",
+      "parameters": {
+        "measures": [
+          {
+            "fn": "count",
+            "name": "plans"
+          },
+          {
+            "fn": "count",
+            "name": "plansOverdue",
+            "where": {
+              "next-due-date": {
+                "lt": "$today"
+              }
+            }
+          }
+        ],
+        "permission": "Reliability.View",
+        "recordType": "work.pm-plan",
+        "where": {
+          "is-active": true,
+          "next-due-date": {
+            "null": false
+          }
+        }
+      },
+      "permission": "Reliability.View",
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/kpi-production-finished": {
+      "key": "kpi-production-finished",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "actual": "actual-finish",
+          "planned": "planned-finish"
+        },
+        "fields": [
+          "id",
+          "planned-finish",
+          "actual-finish"
+        ],
+        "permission": "Reliability.View",
+        "recordType": "production.order",
+        "where": {
+          "actual-finish": {
+            "gte": "param:fromDate?",
+            "lte": "param:toDate?"
+          },
+          "is-active": true,
+          "status": {
+            "in": [
+              "completed",
+              "closed"
+            ]
+          }
+        }
+      },
+      "permission": "Reliability.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/kpi-production-finished-totals": {
+      "key": "kpi-production-finished-totals",
+      "kind": "data-source",
+      "parameters": {
+        "args": {
+          "fromDate": "param:fromDate?",
+          "toDate": "param:toDate?"
+        },
+        "maxRows": 50000,
+        "permission": "Reliability.View",
+        "source": "kpi-production-finished",
+        "stages": [
+          {
+            "group": {
+              "by": [],
+              "measures": {
+                "productionDone": {
+                  "calc": "count",
+                  "when": "not isEmpty(row.actual)"
+                },
+                "productionOnTime": {
+                  "calc": "count",
+                  "when": "not isEmpty(row.actual) and not isEmpty(row.planned) and left(row.actual, 10) <= left(row.planned, 10)"
+                },
+                "productionPlanned": {
+                  "calc": "count",
+                  "when": "not isEmpty(row.actual) and not isEmpty(row.planned)"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/kpi-production-totals": {
+      "key": "kpi-production-totals",
+      "kind": "data-source",
+      "parameters": {
+        "measures": [
+          {
+            "fn": "count",
+            "name": "productionOrders"
+          },
+          {
+            "fn": "count",
+            "name": "productionLate",
+            "where": {
+              "planned-finish": {
+                "lt": "$today"
+              },
+              "status": {
+                "in": [
+                  "planned",
+                  "released",
+                  "in-progress",
+                  "on-hold"
+                ]
+              }
+            }
+          }
+        ],
+        "permission": "Reliability.View",
+        "recordType": "production.order",
+        "where": {
+          "is-active": true
+        }
+      },
+      "permission": "Reliability.View",
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/kpi-status-counts": {
+      "key": "kpi-status-counts",
+      "kind": "data-source",
+      "parameters": {
+        "args": {
+          "fromDate": "param:fromDate?",
+          "toDate": "param:toDate?"
+        },
+        "maxRows": 50000,
+        "permission": "Reliability.View",
+        "source": "kpi-tiles-grid",
+        "stages": [
+          {
+            "group": {
+              "by": [],
+              "measures": {
+                "met": {
+                  "calc": "count",
+                  "when": "row.statusKey == 'Met'"
+                },
+                "missed": {
+                  "calc": "count",
+                  "when": "row.statusKey == 'Missed'"
+                },
+                "near": {
+                  "calc": "count",
+                  "when": "row.statusKey == 'Near'"
+                },
+                "noData": {
+                  "calc": "count",
+                  "when": "row.statusKey == 'NoData'"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/kpi-stock-items": {
+      "key": "kpi-stock-items",
+      "kind": "data-source",
+      "parameters": {
+        "groupBy": "material-item",
+        "measures": [
+          {
+            "field": "on-hand-quantity",
+            "fn": "sum",
+            "name": "onHand"
+          },
+          {
+            "fn": "count",
+            "name": "low",
+            "where": {
+              "$expr": "row['reorder-point'] != null && row['on-hand-quantity'] - row['reserved-quantity'] <= row['reorder-point']"
+            }
+          }
+        ],
+        "permission": "Reliability.View",
+        "recordType": "warehouse.stock",
+        "where": {
+          "is-active": true,
+          "material-item": {
+            "inRows": {
+              "model": "warehouse.material-item",
+              "where": {
+                "is-active": true
+              }
+            }
+          }
+        }
+      },
+      "permission": "Reliability.View",
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/kpi-stock-totals": {
+      "key": "kpi-stock-totals",
+      "kind": "data-source",
+      "parameters": {
+        "maxRows": 50000,
+        "permission": "Reliability.View",
+        "source": "kpi-stock-items",
+        "stages": [
+          {
+            "group": {
+              "by": [],
+              "measures": {
+                "stockIn": {
+                  "calc": "count",
+                  "when": "row.onHand > 0"
+                },
+                "stockItems": {
+                  "calc": "count"
+                },
+                "stockLow": {
+                  "calc": "count",
+                  "when": "row.onHand > 0 and row.low > 0"
+                },
+                "stockOut": {
+                  "calc": "count",
+                  "when": "row.onHand <= 0"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -177,38 +2611,868 @@
       "key": "kpi-target-options",
       "kind": "data-source",
       "parameters": {
-        "action": "TargetChoices",
-        "label": "label",
-        "model": "Kpi",
-        "value": "value"
+        "label": "{name}",
+        "source": "kpi-catalog",
+        "value": "key"
       },
-      "provider": "operation-options",
+      "permission": "Reliability.View",
+      "provider": "rows-options",
       "providerGate": true,
       "serves": "provider"
+    },
+    "/d/kpi-target-rows": {
+      "key": "kpi-target-rows",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "key": "kpi-key",
+          "savedTarget": "target-value",
+          "savedWarn": "warn-value"
+        },
+        "fields": [
+          "id",
+          "kpi-key",
+          "target-value",
+          "warn-value",
+          "enabled"
+        ],
+        "permission": "Reliability.View",
+        "recordType": "reliability.kpi-target"
+      },
+      "permission": "Reliability.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/kpi-targets-effective": {
+      "key": "kpi-targets-effective",
+      "kind": "data-source",
+      "parameters": {
+        "maxRows": 50000,
+        "permission": "Reliability.View",
+        "source": "kpi-catalog",
+        "stages": [
+          {
+            "join": {
+              "columns": {
+                "saved": "id",
+                "savedOn": "enabled",
+                "savedTarget": "savedTarget",
+                "savedWarn": "savedWarn"
+              },
+              "match": {
+                "key": "key"
+              },
+              "source": "kpi-target-rows"
+            }
+          },
+          {
+            "compute": {
+              "source": "if(isEmpty(row.saved), 'Default', 'Custom')",
+              "target": "if(isEmpty(row.saved), row.defaultTarget, if(row.savedOn == true, row.savedTarget, null))",
+              "warn": "if(isEmpty(row.saved), row.defaultWarn, if(row.savedOn == true, row.savedWarn, null))"
+            }
+          }
+        ]
+      },
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
     },
     "/d/kpi-targets-grid": {
       "key": "kpi-targets-grid",
       "kind": "data-source",
       "parameters": {
-        "action": "Targets",
-        "model": "Kpi"
+        "maxRows": 50000,
+        "permission": "Reliability.View",
+        "source": "kpi-targets-effective",
+        "stages": [
+          {
+            "compute": {
+              "target": "if(isEmpty(row.target), '', text(row.target))",
+              "warn": "if(isEmpty(row.warn), '', text(row.warn))"
+            }
+          },
+          {
+            "texts": {
+              "direction": {
+                "of": "direction",
+                "texts": {
+                  "Higher": {
+                    "en": "Higher is better",
+                    "fa": "بیشتر بهتر است"
+                  },
+                  "Lower": {
+                    "en": "Lower is better",
+                    "fa": "کمتر بهتر است"
+                  }
+                }
+              },
+              "source": {
+                "of": "source",
+                "texts": {
+                  "Custom": {
+                    "en": "Custom",
+                    "fa": "سفارشی"
+                  },
+                  "Default": {
+                    "en": "Default",
+                    "fa": "پیش‌فرض"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "select": {
+              "direction": "direction",
+              "key": "name",
+              "section": "section",
+              "source": "source",
+              "target": "target",
+              "unit": "unit",
+              "warn": "warn"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/kpi-tile-values": {
+      "key": "kpi-tile-values",
+      "kind": "data-source",
+      "parameters": {
+        "figures": {
+          "agingDays": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "agingDays",
+            "source": "kpi-period-totals"
+          },
+          "availability": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "availability",
+            "source": "kpi-period-totals"
+          },
+          "availabilityCount": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "availabilityCount",
+            "source": "kpi-period-totals"
+          },
+          "backlog": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "backlog",
+            "source": "kpi-period-totals"
+          },
+          "backlogHours": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "backlogHours",
+            "source": "kpi-period-totals"
+          },
+          "backlogLate": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "backlogLate",
+            "source": "kpi-period-totals"
+          },
+          "contractorCost": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "contractorCost",
+            "source": "kpi-period-totals"
+          },
+          "correctiveCost": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "correctiveCost",
+            "source": "kpi-period-totals"
+          },
+          "criticalEquipment": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "criticalEquipment",
+            "source": "kpi-period-totals"
+          },
+          "criticalUncovered": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "criticalUncovered",
+            "source": "kpi-period-totals"
+          },
+          "documents": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "documents",
+            "source": "kpi-period-totals"
+          },
+          "documentsInReview": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "documentsInReview",
+            "source": "kpi-period-totals"
+          },
+          "documentsRejected": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "documentsRejected",
+            "source": "kpi-period-totals"
+          },
+          "downtimeEvents": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "downtimeEvents",
+            "source": "kpi-period-totals"
+          },
+          "downtimeHours": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "downtimeHours",
+            "source": "kpi-period-totals"
+          },
+          "equipment": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "equipment",
+            "source": "kpi-period-totals"
+          },
+          "failures": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "failures",
+            "source": "kpi-period-totals"
+          },
+          "fleetEquipment": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "fleetEquipment",
+            "source": "kpi-period-totals"
+          },
+          "laborCost": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "laborCost",
+            "source": "kpi-period-totals"
+          },
+          "materialCost": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "materialCost",
+            "source": "kpi-period-totals"
+          },
+          "mtbfCount": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "mtbfCount",
+            "source": "kpi-period-totals"
+          },
+          "mtbfHours": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "mtbfHours",
+            "source": "kpi-period-totals"
+          },
+          "mttrCount": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "mttrCount",
+            "source": "kpi-period-totals"
+          },
+          "mttrHours": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "mttrHours",
+            "source": "kpi-period-totals"
+          },
+          "orders": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "orders",
+            "source": "kpi-period-totals"
+          },
+          "ordersDone": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "ordersDone",
+            "source": "kpi-period-totals"
+          },
+          "ordersEmergency": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "ordersEmergency",
+            "source": "kpi-period-totals"
+          },
+          "ordersPlanned": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "ordersPlanned",
+            "source": "kpi-period-totals"
+          },
+          "ordersUnplanned": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "ordersUnplanned",
+            "source": "kpi-period-totals"
+          },
+          "plans": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "plans",
+            "source": "kpi-period-totals"
+          },
+          "plansOverdue": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "plansOverdue",
+            "source": "kpi-period-totals"
+          },
+          "productionDone": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "productionDone",
+            "source": "kpi-period-totals"
+          },
+          "productionLate": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "productionLate",
+            "source": "kpi-period-totals"
+          },
+          "productionOnTime": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "productionOnTime",
+            "source": "kpi-period-totals"
+          },
+          "productionOrders": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "productionOrders",
+            "source": "kpi-period-totals"
+          },
+          "productionPlanned": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "productionPlanned",
+            "source": "kpi-period-totals"
+          },
+          "repeatGroups": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "repeatGroups",
+            "source": "kpi-period-totals"
+          },
+          "stockIn": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "stockIn",
+            "source": "kpi-period-totals"
+          },
+          "stockItems": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "stockItems",
+            "source": "kpi-period-totals"
+          },
+          "stockLow": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "stockLow",
+            "source": "kpi-period-totals"
+          },
+          "stockOut": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "stockOut",
+            "source": "kpi-period-totals"
+          },
+          "totalCost": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "totalCost",
+            "source": "kpi-period-totals"
+          }
+        },
+        "permission": "Reliability.View",
+        "rows": [
+          {
+            "columns": {
+              "detail": "''",
+              "key": "'cost_total'",
+              "number": "if(figures.totalCost > 0, figures.totalCost, null)"
+            }
+          },
+          {
+            "columns": {
+              "detail": "''",
+              "key": "'cost_labor_share'",
+              "number": "if(figures.totalCost > 0, round(figures.laborCost * 100 / figures.totalCost, 1), null)"
+            }
+          },
+          {
+            "columns": {
+              "detail": "''",
+              "key": "'cost_material_share'",
+              "number": "if(figures.totalCost > 0, round(figures.materialCost * 100 / figures.totalCost, 1), null)"
+            }
+          },
+          {
+            "columns": {
+              "detail": "''",
+              "key": "'cost_contractor_share'",
+              "number": "if(figures.totalCost > 0, round(figures.contractorCost * 100 / figures.totalCost, 1), null)"
+            }
+          },
+          {
+            "columns": {
+              "detail": "''",
+              "key": "'cost_corrective_share'",
+              "number": "if(figures.totalCost > 0, round(figures.correctiveCost * 100 / figures.totalCost, 1), null)"
+            }
+          },
+          {
+            "columns": {
+              "detail": [
+                {
+                  "en": "{plans} active plans",
+                  "fa": "{plans} برنامه فعال",
+                  "when": "figures.plans > 0"
+                }
+              ],
+              "key": "'pm_compliance'",
+              "number": "if(figures.plans > 0, round((figures.plans - figures.plansOverdue) * 100 / figures.plans, 1), null)"
+            }
+          },
+          {
+            "columns": {
+              "detail": "''",
+              "key": "'pm_overdue'",
+              "number": "if(figures.plans > 0, figures.plansOverdue, null)"
+            }
+          },
+          {
+            "columns": {
+              "detail": [
+                {
+                  "en": "{orders} work orders created in period",
+                  "fa": "{orders} دستور کار ایجادشده در بازه",
+                  "when": "figures.orders > 0"
+                }
+              ],
+              "key": "'wo_completion_rate'",
+              "number": "if(figures.orders > 0, round(figures.ordersDone * 100 / figures.orders, 1), null)"
+            }
+          },
+          {
+            "columns": {
+              "detail": "''",
+              "key": "'backlog_count'",
+              "number": "figures.backlog"
+            }
+          },
+          {
+            "columns": {
+              "detail": "''",
+              "key": "'backlog_hours'",
+              "number": "if(figures.backlog > 0, figures.backlogHours, null)"
+            }
+          },
+          {
+            "columns": {
+              "detail": [
+                {
+                  "en": "{backlogLate} of {backlog} open work orders past due date",
+                  "fa": "{backlogLate} از {backlog} دستور کار باز گذشته از سررسید",
+                  "when": "figures.backlog > 0"
+                }
+              ],
+              "key": "'backlog_overdue_pct'",
+              "number": "if(figures.backlog > 0, round(figures.backlogLate * 100 / figures.backlog, 1), null)"
+            }
+          },
+          {
+            "columns": {
+              "detail": "''",
+              "key": "'wo_aging_days'",
+              "number": "round(figures.agingDays, 1)"
+            }
+          },
+          {
+            "columns": {
+              "detail": "''",
+              "key": "'emergency_share'",
+              "number": "if(figures.orders > 0, round(figures.ordersEmergency * 100 / figures.orders, 1), null)"
+            }
+          },
+          {
+            "columns": {
+              "detail": [
+                {
+                  "en": "n={mtbfCount} of {fleetEquipment} equipment with enough data (all-time)",
+                  "fa": "{mtbfCount} از {fleetEquipment} تجهیز با داده کافی (از ابتدا)",
+                  "when": "figures.mtbfCount > 0"
+                }
+              ],
+              "key": "'fleet_mtbf'",
+              "number": "if(figures.mtbfCount > 0, round(figures.mtbfHours, 0), null)"
+            }
+          },
+          {
+            "columns": {
+              "detail": [
+                {
+                  "en": "n={mttrCount} of {fleetEquipment} equipment with enough data (all-time)",
+                  "fa": "{mttrCount} از {fleetEquipment} تجهیز با داده کافی (از ابتدا)",
+                  "when": "figures.mttrCount > 0"
+                }
+              ],
+              "key": "'fleet_mttr'",
+              "number": "if(figures.mttrCount > 0, round(figures.mttrHours, 1), null)"
+            }
+          },
+          {
+            "columns": {
+              "detail": [
+                {
+                  "en": "n={availabilityCount} of {fleetEquipment} equipment with enough data (all-time)",
+                  "fa": "{availabilityCount} از {fleetEquipment} تجهیز با داده کافی (از ابتدا)",
+                  "when": "figures.availabilityCount > 0"
+                }
+              ],
+              "key": "'fleet_availability'",
+              "number": "if(figures.availabilityCount > 0, round(figures.availability, 1), null)"
+            }
+          },
+          {
+            "columns": {
+              "detail": [
+                {
+                  "en": "all-time, active failure records",
+                  "fa": "از ابتدا، رکوردهای خرابی فعال",
+                  "when": "figures.fleetEquipment > 0"
+                }
+              ],
+              "key": "'failure_count'",
+              "number": "if(figures.fleetEquipment > 0, figures.failures, null)"
+            }
+          },
+          {
+            "columns": {
+              "detail": {
+                "en": "90-day window",
+                "fa": "پنجره ۹۰ روزه"
+              },
+              "key": "'repeat_failure_groups'",
+              "number": "figures.repeatGroups"
+            }
+          },
+          {
+            "columns": {
+              "detail": [
+                {
+                  "en": "class A equipment without an active maintenance strategy ({criticalEquipment} class A in total)",
+                  "fa": "تجهیز کلاس A بدون استراتژی نگهداری فعال (از {criticalEquipment} تجهیز کلاس A)",
+                  "when": "not isEmpty(figures.criticalEquipment)"
+                }
+              ],
+              "key": "'uncovered_critical_equipment'",
+              "number": "figures.criticalUncovered"
+            }
+          },
+          {
+            "columns": {
+              "detail": "''",
+              "key": "'equipment_total'",
+              "number": "if(figures.equipment > 0, figures.equipment, null)"
+            }
+          },
+          {
+            "columns": {
+              "detail": [
+                {
+                  "en": "{stockItems} stocked items",
+                  "fa": "{stockItems} قلم کالای انبار",
+                  "when": "figures.stockItems > 0"
+                }
+              ],
+              "key": "'stock_in_rate'",
+              "number": "if(figures.stockItems > 0, round(figures.stockIn * 100 / figures.stockItems, 1), null)"
+            }
+          },
+          {
+            "columns": {
+              "detail": [
+                {
+                  "en": "at or below reorder point, still in stock",
+                  "fa": "در نقطه سفارش یا کمتر، هنوز موجود",
+                  "when": "figures.stockItems > 0"
+                }
+              ],
+              "key": "'low_stock_items'",
+              "number": "if(figures.stockItems > 0, figures.stockLow, null)"
+            }
+          },
+          {
+            "columns": {
+              "detail": [
+                {
+                  "en": "{stockItems} stocked items",
+                  "fa": "{stockItems} قلم کالای انبار",
+                  "when": "figures.stockItems > 0"
+                }
+              ],
+              "key": "'out_of_stock_items'",
+              "number": "if(figures.stockItems > 0, figures.stockOut, null)"
+            }
+          },
+          {
+            "columns": {
+              "detail": [
+                {
+                  "en": "{productionPlanned} completed orders with a planned date",
+                  "fa": "{productionPlanned} سفارش تکمیل‌شده با تاریخ برنامه‌ای",
+                  "when": "figures.productionPlanned > 0"
+                }
+              ],
+              "key": "'po_on_time_rate'",
+              "number": "if(figures.productionPlanned > 0, round(figures.productionOnTime * 100 / figures.productionPlanned, 1), null)"
+            }
+          },
+          {
+            "columns": {
+              "detail": "''",
+              "key": "'po_overdue_open'",
+              "number": "if(figures.productionOrders > 0, figures.productionLate, null)"
+            }
+          },
+          {
+            "columns": {
+              "detail": "''",
+              "key": "'po_completed'",
+              "number": "if(figures.productionOrders > 0, figures.productionDone, null)"
+            }
+          },
+          {
+            "columns": {
+              "detail": [
+                {
+                  "en": "{downtimeEvents} downtime events started in period",
+                  "fa": "{downtimeEvents} توقف آغازشده در بازه",
+                  "when": "figures.productionOrders > 0"
+                }
+              ],
+              "key": "'production_downtime_hours'",
+              "number": "if(figures.productionOrders > 0, round(figures.downtimeHours, 1), null)"
+            }
+          },
+          {
+            "columns": {
+              "detail": [
+                {
+                  "en": "active engineering documents",
+                  "fa": "مدارک مهندسی فعال",
+                  "when": "figures.documents > 0"
+                }
+              ],
+              "key": "'docs_total'",
+              "number": "if(figures.documents > 0, figures.documents, null)"
+            }
+          },
+          {
+            "columns": {
+              "detail": "''",
+              "key": "'docs_under_review'",
+              "number": "if(figures.documents > 0, figures.documentsInReview, null)"
+            }
+          },
+          {
+            "columns": {
+              "detail": "''",
+              "key": "'docs_rejected'",
+              "number": "if(figures.documents > 0, figures.documentsRejected, null)"
+            }
+          }
+        ]
+      },
+      "permission": "Reliability.View",
+      "provider": "figures",
       "serves": "grid"
     },
     "/d/kpi-tiles-grid": {
       "key": "kpi-tiles-grid",
       "kind": "data-source",
       "parameters": {
-        "action": "Tiles",
         "args": {
-          "fromDate": "param:fromDate",
-          "toDate": "param:toDate"
+          "fromDate": "param:fromDate?",
+          "toDate": "param:toDate?"
         },
-        "model": "Kpi"
+        "maxRows": 50000,
+        "permission": "Reliability.View",
+        "source": "kpi-tile-values",
+        "stages": [
+          {
+            "join": {
+              "columns": {
+                "decimals": "decimals",
+                "direction": "direction",
+                "goal": "target",
+                "kpi": "name",
+                "section": "section",
+                "sectionKey": "sectionKey",
+                "suffix": "suffix",
+                "warn": "warn"
+              },
+              "match": {
+                "key": "key"
+              },
+              "source": "kpi-targets-effective"
+            }
+          },
+          {
+            "compute": {
+              "statusKey": "if(isEmpty(row.number), 'NoData', if(isEmpty(row.goal), 'NoTarget', if(row.direction == 'Lower', if(row.number <= row.goal, 'Met', if(not isEmpty(row.warn) and row.number <= row.warn, 'Near', 'Missed')), if(row.number >= row.goal, 'Met', if(not isEmpty(row.warn) and row.number >= row.warn, 'Near', 'Missed')))))",
+              "target": "if(isEmpty(row.goal), '', if(row.direction == 'Lower', '<= ', '>= ') + grouped(row.goal, row.decimals) + row.suffix)",
+              "tone": "if(row.statusKey == 'Met', 'success', if(row.statusKey == 'Near', 'warning', if(row.statusKey == 'Missed', 'danger', '')))",
+              "value": "if(isEmpty(row.number), '', grouped(row.number, row.decimals) + row.suffix)"
+            }
+          },
+          {
+            "texts": {
+              "status": {
+                "of": "statusKey",
+                "texts": {
+                  "Met": {
+                    "en": "Met",
+                    "fa": "محقق"
+                  },
+                  "Missed": {
+                    "en": "Missed",
+                    "fa": "محقق نشده"
+                  },
+                  "Near": {
+                    "en": "Near target",
+                    "fa": "نزدیک به هدف"
+                  },
+                  "NoData": {
+                    "en": "No data",
+                    "fa": "بدون داده"
+                  },
+                  "NoTarget": {
+                    "en": "No target",
+                    "fa": "بدون هدف"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "select": {
+              "detail": "detail",
+              "kpi": "kpi",
+              "section": "section",
+              "sectionKey": "sectionKey",
+              "status": "status",
+              "statusKey": "statusKey",
+              "target": "target",
+              "tone": "tone",
+              "value": "value"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -216,17 +3480,184 @@
       "key": "kpi-work-mix",
       "kind": "data-source",
       "parameters": {
-        "action": "Dashboard",
-        "args": {
-          "fromDate": "param:fromDate",
-          "toDate": "param:toDate"
+        "figures": {
+          "orders": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "orders",
+            "source": "kpi-order-totals"
+          },
+          "ordersEmergency": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "ordersEmergency",
+            "source": "kpi-order-totals"
+          },
+          "ordersPlanned": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "ordersPlanned",
+            "source": "kpi-order-totals"
+          },
+          "ordersUnplanned": {
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "column": "ordersUnplanned",
+            "source": "kpi-order-totals"
+          }
         },
-        "model": "Kpi",
-        "where": {
-          "key": "WorkMix"
-        }
+        "permission": "Reliability.View",
+        "rows": [
+          {
+            "columns": {
+              "name": {
+                "en": "Planned (Preventive)",
+                "fa": "برنامه‌ریزی‌شده (پیشگیرانه)"
+              },
+              "number": "if(figures.orders > 0, figures.ordersPlanned * 100 / figures.orders, 0)",
+              "value": "grouped(if(figures.orders > 0, figures.ordersPlanned * 100 / figures.orders, 0), 1)"
+            }
+          },
+          {
+            "columns": {
+              "name": {
+                "en": "Unplanned (Corrective)",
+                "fa": "برنامه‌ریزی‌نشده (اصلاحی)"
+              },
+              "number": "if(figures.orders > 0, figures.ordersUnplanned * 100 / figures.orders, 0)",
+              "value": "grouped(if(figures.orders > 0, figures.ordersUnplanned * 100 / figures.orders, 0), 1)"
+            }
+          },
+          {
+            "columns": {
+              "name": {
+                "en": "Emergency",
+                "fa": "اضطراری"
+              },
+              "number": "if(figures.orders > 0, figures.ordersEmergency * 100 / figures.orders, 0)",
+              "value": "grouped(if(figures.orders > 0, figures.ordersEmergency * 100 / figures.orders, 0), 1)"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "figures",
+      "serves": "grid"
+    },
+    "/d/kpi-work-totals": {
+      "key": "kpi-work-totals",
+      "kind": "data-source",
+      "parameters": {
+        "args": {
+          "fromDate": "param:fromDate?",
+          "toDate": "param:toDate?"
+        },
+        "maxRows": 50000,
+        "permission": "Reliability.View",
+        "source": "kpi-cost-totals",
+        "stages": [
+          {
+            "join": {
+              "args": {
+                "fromDate": "param:fromDate?",
+                "toDate": "param:toDate?"
+              },
+              "columns": {
+                "laborCost": "laborCost"
+              },
+              "source": "kpi-labor-totals"
+            }
+          },
+          {
+            "join": {
+              "args": {
+                "fromDate": "param:fromDate?",
+                "toDate": "param:toDate?"
+              },
+              "columns": {
+                "materialCost": "materialCost"
+              },
+              "source": "kpi-material-totals"
+            }
+          },
+          {
+            "join": {
+              "args": {
+                "fromDate": "param:fromDate?",
+                "toDate": "param:toDate?"
+              },
+              "columns": {
+                "contractorCost": "contractorCost",
+                "correctiveCost": "correctiveCost"
+              },
+              "source": "kpi-cost-parts"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "plans": "plans",
+                "plansOverdue": "plansOverdue"
+              },
+              "source": "kpi-plan-totals"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "agingDays": "agingDays",
+                "backlog": "backlog",
+                "backlogLate": "backlogLate"
+              },
+              "source": "kpi-backlog-totals"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "backlogHours": "backlogHours"
+              },
+              "source": "kpi-backlog-hours"
+            }
+          },
+          {
+            "join": {
+              "args": {
+                "fromDate": "param:fromDate?",
+                "toDate": "param:toDate?"
+              },
+              "columns": {
+                "orders": "orders",
+                "ordersDone": "ordersDone",
+                "ordersEmergency": "ordersEmergency",
+                "ordersPlanned": "ordersPlanned",
+                "ordersUnplanned": "ordersUnplanned"
+              },
+              "source": "kpi-order-totals"
+            }
+          },
+          {
+            "compute": {
+              "backlogHours": "coalesce(row.backlogHours, 0)",
+              "contractorCost": "coalesce(row.contractorCost, 0)",
+              "correctiveCost": "coalesce(row.correctiveCost, 0)",
+              "laborCost": "coalesce(row.laborCost, 0)",
+              "materialCost": "coalesce(row.materialCost, 0)",
+              "totalCost": "coalesce(row.totalCost, 0)"
+            }
+          }
+        ]
+      },
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -265,6 +3696,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -290,6 +3722,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "warn": {
@@ -314,6 +3747,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -361,6 +3795,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -386,6 +3821,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "warn": {
@@ -410,6 +3846,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -743,7 +4180,7 @@
         "chart-equipment-by-status": {
           "component": "def:entity-chart",
           "links": {
-            "url": "/d/kpi-chart-equipment-by-status?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}"
+            "url": "/d/kpi-chart-equipment-by-status"
           }
         },
         "chart-equipment-by-status.chart": {
@@ -1123,19 +4560,52 @@
       "kpi-save-target"
     ],
     "data-source": [
+      "kpi-backlog-hours",
+      "kpi-backlog-orders",
+      "kpi-backlog-totals",
       "kpi-breakdown-grid",
+      "kpi-catalog",
       "kpi-chart-equipment-by-status",
       "kpi-chart-top-equipment-by-cost",
       "kpi-cost-by-location",
       "kpi-cost-by-type",
+      "kpi-cost-equipment",
+      "kpi-cost-order-types",
+      "kpi-cost-orders",
+      "kpi-cost-parts",
+      "kpi-cost-places",
       "kpi-cost-split",
+      "kpi-cost-top",
+      "kpi-cost-totals",
       "kpi-dashboard-grid",
       "kpi-dashboard-top-equipment",
+      "kpi-document-totals",
+      "kpi-downtime-events",
+      "kpi-downtime-totals",
+      "kpi-equipment-status",
+      "kpi-equipment-total",
+      "kpi-labor-totals",
+      "kpi-maintained-orders",
+      "kpi-material-totals",
+      "kpi-order-totals",
       "kpi-overview-grid",
+      "kpi-period",
+      "kpi-period-totals",
+      "kpi-plan-totals",
+      "kpi-production-finished",
+      "kpi-production-finished-totals",
+      "kpi-production-totals",
+      "kpi-status-counts",
+      "kpi-stock-items",
+      "kpi-stock-totals",
       "kpi-target-options",
+      "kpi-target-rows",
+      "kpi-targets-effective",
       "kpi-targets-grid",
+      "kpi-tile-values",
       "kpi-tiles-grid",
-      "kpi-work-mix"
+      "kpi-work-mix",
+      "kpi-work-totals"
     ],
     "form": [
       "kpi-target"
@@ -1155,7 +4625,11 @@
       "kind": "Link",
       "order": 210,
       "parent": "sec.cmms",
-      "rule": "CmmsItem:Kpi",
+      "rule": "Always",
+      "title": {
+        "en": "KPI Dashboard",
+        "fa": "داشبورد شاخص‌ها"
+      },
       "titleKey": "KPI Dashboard",
       "url": "/p/kpi"
     }
@@ -1284,19 +4758,52 @@
     "EngineeringManager": {
       "may": {
         "/a/kpi-save-target": true,
+        "/d/kpi-backlog-hours": true,
+        "/d/kpi-backlog-orders": true,
+        "/d/kpi-backlog-totals": true,
         "/d/kpi-breakdown-grid": true,
+        "/d/kpi-catalog": true,
         "/d/kpi-chart-equipment-by-status": true,
         "/d/kpi-chart-top-equipment-by-cost": true,
         "/d/kpi-cost-by-location": true,
         "/d/kpi-cost-by-type": true,
+        "/d/kpi-cost-equipment": true,
+        "/d/kpi-cost-order-types": true,
+        "/d/kpi-cost-orders": true,
+        "/d/kpi-cost-parts": true,
+        "/d/kpi-cost-places": true,
         "/d/kpi-cost-split": true,
+        "/d/kpi-cost-top": true,
+        "/d/kpi-cost-totals": true,
         "/d/kpi-dashboard-grid": true,
         "/d/kpi-dashboard-top-equipment": true,
+        "/d/kpi-document-totals": true,
+        "/d/kpi-downtime-events": true,
+        "/d/kpi-downtime-totals": true,
+        "/d/kpi-equipment-status": true,
+        "/d/kpi-equipment-total": true,
+        "/d/kpi-labor-totals": true,
+        "/d/kpi-maintained-orders": true,
+        "/d/kpi-material-totals": true,
+        "/d/kpi-order-totals": true,
         "/d/kpi-overview-grid": true,
+        "/d/kpi-period": true,
+        "/d/kpi-period-totals": true,
+        "/d/kpi-plan-totals": true,
+        "/d/kpi-production-finished": true,
+        "/d/kpi-production-finished-totals": true,
+        "/d/kpi-production-totals": true,
+        "/d/kpi-status-counts": true,
+        "/d/kpi-stock-items": true,
+        "/d/kpi-stock-totals": true,
         "/d/kpi-target-options": true,
+        "/d/kpi-target-rows": true,
+        "/d/kpi-targets-effective": true,
         "/d/kpi-targets-grid": true,
+        "/d/kpi-tile-values": true,
         "/d/kpi-tiles-grid": true,
         "/d/kpi-work-mix": true,
+        "/d/kpi-work-totals": true,
         "/f/kpi-target": true,
         "/f/kpi-target/{id}": true,
         "/p/kpi": true,
@@ -1379,19 +4886,52 @@
     "EngineeringSupervisor": {
       "may": {
         "/a/kpi-save-target": true,
+        "/d/kpi-backlog-hours": true,
+        "/d/kpi-backlog-orders": true,
+        "/d/kpi-backlog-totals": true,
         "/d/kpi-breakdown-grid": true,
+        "/d/kpi-catalog": true,
         "/d/kpi-chart-equipment-by-status": true,
         "/d/kpi-chart-top-equipment-by-cost": true,
         "/d/kpi-cost-by-location": true,
         "/d/kpi-cost-by-type": true,
+        "/d/kpi-cost-equipment": true,
+        "/d/kpi-cost-order-types": true,
+        "/d/kpi-cost-orders": true,
+        "/d/kpi-cost-parts": true,
+        "/d/kpi-cost-places": true,
         "/d/kpi-cost-split": true,
+        "/d/kpi-cost-top": true,
+        "/d/kpi-cost-totals": true,
         "/d/kpi-dashboard-grid": true,
         "/d/kpi-dashboard-top-equipment": true,
+        "/d/kpi-document-totals": true,
+        "/d/kpi-downtime-events": true,
+        "/d/kpi-downtime-totals": true,
+        "/d/kpi-equipment-status": true,
+        "/d/kpi-equipment-total": true,
+        "/d/kpi-labor-totals": true,
+        "/d/kpi-maintained-orders": true,
+        "/d/kpi-material-totals": true,
+        "/d/kpi-order-totals": true,
         "/d/kpi-overview-grid": true,
+        "/d/kpi-period": true,
+        "/d/kpi-period-totals": true,
+        "/d/kpi-plan-totals": true,
+        "/d/kpi-production-finished": true,
+        "/d/kpi-production-finished-totals": true,
+        "/d/kpi-production-totals": true,
+        "/d/kpi-status-counts": true,
+        "/d/kpi-stock-items": true,
+        "/d/kpi-stock-totals": true,
         "/d/kpi-target-options": true,
+        "/d/kpi-target-rows": true,
+        "/d/kpi-targets-effective": true,
         "/d/kpi-targets-grid": true,
+        "/d/kpi-tile-values": true,
         "/d/kpi-tiles-grid": true,
         "/d/kpi-work-mix": true,
+        "/d/kpi-work-totals": true,
         "/f/kpi-target": true,
         "/f/kpi-target/{id}": true,
         "/p/kpi": true,
@@ -1674,19 +5214,52 @@
     "MaintenanceEngineer": {
       "may": {
         "/a/kpi-save-target": true,
+        "/d/kpi-backlog-hours": true,
+        "/d/kpi-backlog-orders": true,
+        "/d/kpi-backlog-totals": true,
         "/d/kpi-breakdown-grid": true,
+        "/d/kpi-catalog": true,
         "/d/kpi-chart-equipment-by-status": true,
         "/d/kpi-chart-top-equipment-by-cost": true,
         "/d/kpi-cost-by-location": true,
         "/d/kpi-cost-by-type": true,
+        "/d/kpi-cost-equipment": true,
+        "/d/kpi-cost-order-types": true,
+        "/d/kpi-cost-orders": true,
+        "/d/kpi-cost-parts": true,
+        "/d/kpi-cost-places": true,
         "/d/kpi-cost-split": true,
+        "/d/kpi-cost-top": true,
+        "/d/kpi-cost-totals": true,
         "/d/kpi-dashboard-grid": true,
         "/d/kpi-dashboard-top-equipment": true,
+        "/d/kpi-document-totals": true,
+        "/d/kpi-downtime-events": true,
+        "/d/kpi-downtime-totals": true,
+        "/d/kpi-equipment-status": true,
+        "/d/kpi-equipment-total": true,
+        "/d/kpi-labor-totals": true,
+        "/d/kpi-maintained-orders": true,
+        "/d/kpi-material-totals": true,
+        "/d/kpi-order-totals": true,
         "/d/kpi-overview-grid": true,
+        "/d/kpi-period": true,
+        "/d/kpi-period-totals": true,
+        "/d/kpi-plan-totals": true,
+        "/d/kpi-production-finished": true,
+        "/d/kpi-production-finished-totals": true,
+        "/d/kpi-production-totals": true,
+        "/d/kpi-status-counts": true,
+        "/d/kpi-stock-items": true,
+        "/d/kpi-stock-totals": true,
         "/d/kpi-target-options": true,
+        "/d/kpi-target-rows": true,
+        "/d/kpi-targets-effective": true,
         "/d/kpi-targets-grid": true,
+        "/d/kpi-tile-values": true,
         "/d/kpi-tiles-grid": true,
         "/d/kpi-work-mix": true,
+        "/d/kpi-work-totals": true,
         "/f/kpi-target": true,
         "/f/kpi-target/{id}": true,
         "/p/kpi": true,
@@ -2057,19 +5630,52 @@
     "SystemAdmin": {
       "may": {
         "/a/kpi-save-target": true,
+        "/d/kpi-backlog-hours": true,
+        "/d/kpi-backlog-orders": true,
+        "/d/kpi-backlog-totals": true,
         "/d/kpi-breakdown-grid": true,
+        "/d/kpi-catalog": true,
         "/d/kpi-chart-equipment-by-status": true,
         "/d/kpi-chart-top-equipment-by-cost": true,
         "/d/kpi-cost-by-location": true,
         "/d/kpi-cost-by-type": true,
+        "/d/kpi-cost-equipment": true,
+        "/d/kpi-cost-order-types": true,
+        "/d/kpi-cost-orders": true,
+        "/d/kpi-cost-parts": true,
+        "/d/kpi-cost-places": true,
         "/d/kpi-cost-split": true,
+        "/d/kpi-cost-top": true,
+        "/d/kpi-cost-totals": true,
         "/d/kpi-dashboard-grid": true,
         "/d/kpi-dashboard-top-equipment": true,
+        "/d/kpi-document-totals": true,
+        "/d/kpi-downtime-events": true,
+        "/d/kpi-downtime-totals": true,
+        "/d/kpi-equipment-status": true,
+        "/d/kpi-equipment-total": true,
+        "/d/kpi-labor-totals": true,
+        "/d/kpi-maintained-orders": true,
+        "/d/kpi-material-totals": true,
+        "/d/kpi-order-totals": true,
         "/d/kpi-overview-grid": true,
+        "/d/kpi-period": true,
+        "/d/kpi-period-totals": true,
+        "/d/kpi-plan-totals": true,
+        "/d/kpi-production-finished": true,
+        "/d/kpi-production-finished-totals": true,
+        "/d/kpi-production-totals": true,
+        "/d/kpi-status-counts": true,
+        "/d/kpi-stock-items": true,
+        "/d/kpi-stock-totals": true,
         "/d/kpi-target-options": true,
+        "/d/kpi-target-rows": true,
+        "/d/kpi-targets-effective": true,
         "/d/kpi-targets-grid": true,
+        "/d/kpi-tile-values": true,
         "/d/kpi-tiles-grid": true,
         "/d/kpi-work-mix": true,
+        "/d/kpi-work-totals": true,
         "/f/kpi-target": true,
         "/f/kpi-target/{id}": true,
         "/p/kpi": true,
@@ -2151,25 +5757,60 @@
     },
     "Viewer": {
       "may": {
+        "/d/kpi-backlog-hours": true,
+        "/d/kpi-backlog-orders": true,
+        "/d/kpi-backlog-totals": true,
         "/d/kpi-breakdown-grid": true,
+        "/d/kpi-catalog": true,
         "/d/kpi-chart-equipment-by-status": true,
         "/d/kpi-chart-top-equipment-by-cost": true,
         "/d/kpi-cost-by-location": true,
         "/d/kpi-cost-by-type": true,
+        "/d/kpi-cost-equipment": true,
+        "/d/kpi-cost-order-types": true,
+        "/d/kpi-cost-orders": true,
+        "/d/kpi-cost-parts": true,
+        "/d/kpi-cost-places": true,
         "/d/kpi-cost-split": true,
+        "/d/kpi-cost-top": true,
+        "/d/kpi-cost-totals": true,
         "/d/kpi-dashboard-grid": true,
         "/d/kpi-dashboard-top-equipment": true,
+        "/d/kpi-document-totals": true,
+        "/d/kpi-downtime-events": true,
+        "/d/kpi-downtime-totals": true,
+        "/d/kpi-equipment-status": true,
+        "/d/kpi-equipment-total": true,
+        "/d/kpi-labor-totals": true,
+        "/d/kpi-maintained-orders": true,
+        "/d/kpi-material-totals": true,
+        "/d/kpi-order-totals": true,
         "/d/kpi-overview-grid": true,
+        "/d/kpi-period": true,
+        "/d/kpi-period-totals": true,
+        "/d/kpi-plan-totals": true,
+        "/d/kpi-production-finished": true,
+        "/d/kpi-production-finished-totals": true,
+        "/d/kpi-production-totals": true,
+        "/d/kpi-status-counts": true,
+        "/d/kpi-stock-items": true,
+        "/d/kpi-stock-totals": true,
         "/d/kpi-target-options": true,
+        "/d/kpi-target-rows": true,
+        "/d/kpi-targets-effective": true,
         "/d/kpi-targets-grid": true,
+        "/d/kpi-tile-values": true,
         "/d/kpi-tiles-grid": true,
         "/d/kpi-work-mix": true,
+        "/d/kpi-work-totals": true,
         "/f/kpi-target": true,
         "/f/kpi-target/{id}": true,
         "/p/kpi": true,
         "/p/kpi-executive": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.kpi": true
+      },
       "shows": {
         "/p/kpi": {
           "chart-cost-by-location": true,

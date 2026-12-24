@@ -1,19 +1,26 @@
 {
   "addresses": {
     "/a/isolation-cancel": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "isolation-cancel",
       "kind": "action",
       "parameters": {
-        "action": "AdvanceStatus",
-        "args": {
-          "actorEmployeeId": "context:employeeId",
-          "isolationPointId": "field:id",
-          "nextStatus": "literal:Cancelled",
-          "reason": "field:reason"
-        },
-        "model": "Isolation"
+        "steps": [
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "permission": "LOTO.Cancel",
+              "recordType": "permits.isolation-point"
+            },
+            "values": {
+              "id": "field:id",
+              "reason": "field:reason",
+              "transition": "literal:cancel"
+            }
+          }
+        ]
       },
       "permission": "LOTO.Cancel",
       "redirect": "/Permit/Details/{permitId}",
@@ -23,22 +30,89 @@
       }
     },
     "/a/isolation-create": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "isolation-create",
       "kind": "action",
       "parameters": {
-        "action": "Create",
-        "args": {
-          "energyType": "field:energyType",
-          "equipmentId": "field:equipmentId",
-          "isolationMethod": "field:isolationMethod",
-          "location": "field:location",
-          "normalState": "field:normalState",
-          "permitId": "field:permitId",
-          "requiredIsolationState": "field:requiredIsolationState"
-        },
-        "model": "Isolation"
+        "steps": [
+          {
+            "as": "permit",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "rowId"
+              },
+              "missing": {
+                "en": "The permit was not found.",
+                "fa": "Permit پیدا نشد."
+              },
+              "permission": "LOTO.Create",
+              "recordType": "permits.permit",
+              "where": {
+                "is-active": true
+              }
+            },
+            "values": {
+              "rowId": "field:permitId"
+            }
+          },
+          {
+            "as": "input",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "The energy type is not valid.",
+                    "fa": "نوع انرژی نامعتبره."
+                  },
+                  "when": "!(coalesce(values.energy, '') in ['Electrical', 'Mechanical', 'Hydraulic', 'Pneumatic', 'Pressure', 'Steam', 'Thermal', 'Chemical', 'Gravity', 'StoredEnergy', 'ProcessEnergy'])"
+                },
+                {
+                  "message": {
+                    "en": "The location of the isolation point is required.",
+                    "fa": "محل نقطه‌ی ایزوله‌سازی الزامی است."
+                  },
+                  "when": "isEmpty(trim(coalesce(values.location, '')))"
+                }
+              ],
+              "values": {
+                "location": "trim(values.location)"
+              }
+            },
+            "values": {
+              "energy": "field:energyType",
+              "location": "field:location"
+            }
+          },
+          {
+            "as": "made",
+            "handler": "record.create",
+            "parameters": {
+              "gate": "create",
+              "map": {
+                "energyType": "energy-type",
+                "equipmentId": "equipment",
+                "location": "location",
+                "method": "method",
+                "normalState": "normal-state",
+                "permitId": "permit",
+                "requiredState": "required-state"
+              },
+              "recordType": "permits.isolation-point"
+            },
+            "values": {
+              "energyType": "field:energyType",
+              "equipmentId": "field:equipmentId",
+              "location": "step:input.location",
+              "method": "field:isolationMethod",
+              "normalState": "field:normalState",
+              "permitId": "field:permitId",
+              "requiredState": "field:requiredIsolationState"
+            }
+          }
+        ]
       },
       "permission": "LOTO.Create",
       "redirect": "/Permit/Details/{permitId}",
@@ -48,19 +122,26 @@
       }
     },
     "/a/isolation-deisolate": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "isolation-deisolate",
       "kind": "action",
       "parameters": {
-        "action": "AdvanceStatus",
-        "args": {
-          "actorEmployeeId": "context:employeeId",
-          "isolationPointId": "field:id",
-          "nextStatus": "literal:Deisolated",
-          "reason": "field:reason"
-        },
-        "model": "Isolation"
+        "steps": [
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "permission": "LOTO.Deisolate",
+              "recordType": "permits.isolation-point"
+            },
+            "values": {
+              "id": "field:id",
+              "reason": "field:reason",
+              "transition": "literal:deisolate"
+            }
+          }
+        ]
       },
       "permission": "LOTO.Deisolate",
       "redirect": "/Permit/Details/{permitId}",
@@ -70,21 +151,28 @@
       }
     },
     "/a/isolation-mark-isolated": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "isolation-mark-isolated",
       "kind": "action",
       "parameters": {
-        "action": "AdvanceStatus",
-        "args": {
-          "actorEmployeeId": "context:employeeId",
-          "isolationPointId": "field:id",
-          "lockNumber": "field:lockNumber",
-          "nextStatus": "literal:Isolated",
-          "reason": "field:reason",
-          "tagNumber": "field:tagNumber"
-        },
-        "model": "Isolation"
+        "steps": [
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "permission": "LOTO.Isolate",
+              "recordType": "permits.isolation-point"
+            },
+            "values": {
+              "id": "field:id",
+              "lock": "field:lockNumber",
+              "reason": "field:reason",
+              "tag": "field:tagNumber",
+              "transition": "literal:isolate"
+            }
+          }
+        ]
       },
       "permission": "LOTO.Isolate",
       "redirect": "/Permit/Details/{permitId}",
@@ -94,21 +182,74 @@
       }
     },
     "/a/isolation-verify": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "isolation-verify",
       "kind": "action",
       "parameters": {
-        "action": "Verify",
-        "args": {
-          "employeeId": "context:employeeId",
-          "isolationPointId": "field:id",
-          "permitId": "field:permitId",
-          "reason": "field:reason",
-          "userId": "context:userId",
-          "userRoles": "context:roles"
-        },
-        "model": "Isolation"
+        "steps": [
+          {
+            "as": "authority",
+            "handler": "rows.read",
+            "parameters": {
+              "args": {
+                "case": "param:case",
+                "id": "param:id"
+              },
+              "first": {
+                "failed": "failed",
+                "text": "text"
+              },
+              "source": "permit-authority-check"
+            },
+            "values": {
+              "case": "literal:verify",
+              "id": "field:permitId"
+            }
+          },
+          {
+            "as": "allowed",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "The permit authority rules do not allow this action.",
+                    "fa": "قواعد اختیار مجوز این اقدام را نمی‌پذیرد."
+                  },
+                  "when": "isEmpty(values.failed)"
+                },
+                {
+                  "message": {
+                    "en": "{text}",
+                    "fa": "{text}"
+                  },
+                  "when": "values.failed != '0'"
+                }
+              ],
+              "values": {
+                "ok": "true"
+              }
+            },
+            "values": {
+              "failed": "step:authority.failed",
+              "text": "step:authority.text"
+            }
+          },
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "permission": "LOTO.Verify",
+              "recordType": "permits.isolation-point"
+            },
+            "values": {
+              "id": "field:id",
+              "reason": "field:reason",
+              "transition": "literal:verify"
+            }
+          }
+        ]
       },
       "permission": "LOTO.Verify",
       "redirect": "/Permit/Details/{permitId}",
@@ -146,6 +287,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "permitId": {
@@ -169,6 +311,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "reason": {
@@ -193,6 +336,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -233,6 +377,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "permitId": {
@@ -256,6 +401,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "reason": {
@@ -280,6 +426,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -402,6 +549,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "isolationMethod": {
@@ -426,6 +574,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "location": {
@@ -450,6 +599,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "normalState": {
@@ -474,6 +624,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "permitId": {
@@ -497,6 +648,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "requiredIsolationState": {
@@ -521,6 +673,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -643,6 +796,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "isolationMethod": {
@@ -667,6 +821,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "location": {
@@ -691,6 +846,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "normalState": {
@@ -715,6 +871,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "permitId": {
@@ -738,6 +895,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "requiredIsolationState": {
@@ -762,6 +920,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -802,6 +961,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "permitId": {
@@ -825,6 +985,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "reason": {
@@ -849,6 +1010,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -889,6 +1051,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "permitId": {
@@ -912,6 +1075,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "reason": {
@@ -936,6 +1100,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -978,6 +1143,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "lockNumber": {
@@ -1002,6 +1168,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "permitId": {
@@ -1025,6 +1192,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "reason": {
@@ -1049,6 +1217,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "tagNumber": {
@@ -1073,6 +1242,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1115,6 +1285,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "lockNumber": {
@@ -1139,6 +1310,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "permitId": {
@@ -1162,6 +1334,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "reason": {
@@ -1186,6 +1359,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "tagNumber": {
@@ -1210,6 +1384,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1250,6 +1425,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "permitId": {
@@ -1273,6 +1449,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "reason": {
@@ -1297,6 +1474,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1337,6 +1515,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "permitId": {
@@ -1360,6 +1539,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "reason": {
@@ -1384,6 +1564,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },

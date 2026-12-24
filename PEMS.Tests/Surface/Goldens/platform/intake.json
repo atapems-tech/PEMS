@@ -1,18 +1,380 @@
 {
   "addresses": {
+    "/a/intake-classify": {
+      "handler": "action.steps",
+      "handlerGate": true,
+      "key": "intake-classify",
+      "kind": "action",
+      "parameters": {
+        "steps": [
+          {
+            "as": "f",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "id"
+              },
+              "missing": {
+                "en": "The file is not in the intake queue.",
+                "fa": "فایل در صف دریافت نیست."
+              },
+              "recordType": "ai.file",
+              "where": {
+                "intake-stage": "Classifying"
+              }
+            },
+            "values": {
+              "id": "field:id"
+            }
+          },
+          {
+            "as": "h",
+            "handler": "rows.read",
+            "parameters": {
+              "args": {
+                "id": "param:id"
+              },
+              "first": {
+                "area": "area",
+                "category": "category",
+                "confidence": "confidence",
+                "described": "described",
+                "discipline": "discipline",
+                "documentNo": "documentNo",
+                "documentType": "documentType",
+                "error": "error",
+                "issuePurpose": "issuePurpose",
+                "keywords": "keywords",
+                "relatedMRNumber": "relatedMRNumber",
+                "revisionNo": "revisionNo",
+                "success": "success",
+                "summary": "summary",
+                "tags": "equipmentTagsKeys",
+                "vendorName": "vendorName"
+              },
+              "source": "intake-read-head"
+            },
+            "values": {
+              "id": "field:id"
+            }
+          },
+          {
+            "as": "c",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "{error}",
+                    "fa": "{error}"
+                  },
+                  "when": "lower(values.success) != 'true' and not isEmpty(values.error)"
+                },
+                {
+                  "message": {
+                    "en": "Nothing was recognised in the file.",
+                    "fa": "چیزی در فایل تشخیص داده نشد."
+                  },
+                  "when": "lower(values.success) != 'true' or lower(values.described) != 'true'"
+                }
+              ],
+              "values": {
+                "category": "isEmpty(values.read) ? 'Other' : values.read"
+              }
+            },
+            "values": {
+              "described": "step:h.described",
+              "error": "step:h.error",
+              "read": "step:h.category",
+              "success": "step:h.success"
+            }
+          },
+          {
+            "as": "r",
+            "handler": "record.read",
+            "parameters": {
+              "allRows": true,
+              "match": {
+                "category": "category"
+              },
+              "optional": true,
+              "recordType": "ai.routing-rule",
+              "where": {
+                "is-active": true
+              }
+            },
+            "values": {
+              "category": "step:c.category"
+            }
+          },
+          {
+            "as": "m",
+            "handler": "record.measure",
+            "parameters": {
+              "measures": [
+                {
+                  "name": "high",
+                  "recordType": "ai.confidence-setting",
+                  "where": {
+                    "high": {
+                      "lte": "param:confidence"
+                    }
+                  }
+                },
+                {
+                  "name": "medium",
+                  "recordType": "ai.confidence-setting",
+                  "where": {
+                    "medium": {
+                      "lte": "param:confidence"
+                    }
+                  }
+                }
+              ]
+            },
+            "values": {
+              "confidence": "step:h.confidence"
+            }
+          },
+          {
+            "as": "v",
+            "handler": "values.compute",
+            "parameters": {
+              "values": {
+                "level": "number(values.high) > 0 ? 'High' : (number(values.medium) > 0 ? 'Medium' : 'Low')",
+                "stage": "number(values.high) == 0 and number(values.medium) > 0 ? 'PendingEngineeringReview' : 'PendingManualClassification'",
+                "target": "isEmpty(values.routed) ? 'Unrouted' : values.routed"
+              }
+            },
+            "values": {
+              "high": "step:m.high",
+              "medium": "step:m.medium",
+              "routed": "step:r.target-module"
+            }
+          },
+          {
+            "handler": "record.update-where",
+            "parameters": {
+              "recordType": "ai.file",
+              "set": {
+                "ai-confidence": "values.confidence",
+                "ai-error": "''",
+                "ai-keywords": "values.keywords",
+                "ai-processed-at": "now()",
+                "ai-status": "'Completed'",
+                "ai-summary": "values.summary",
+                "ai-tags": "values.tags",
+                "intake-stage": "values.stage"
+              },
+              "where": {
+                "id": "param:id"
+              }
+            },
+            "values": {
+              "confidence": "step:h.confidence",
+              "id": "field:id",
+              "keywords": "step:h.keywords",
+              "stage": "step:v.stage",
+              "summary": "step:h.summary",
+              "tags": "step:h.tags"
+            }
+          },
+          {
+            "handler": "record.update-where",
+            "parameters": {
+              "delete": true,
+              "maxRows": 5000,
+              "recordType": "ai.classification",
+              "where": {
+                "file": "param:id",
+                "review-status": "Draft"
+              }
+            },
+            "values": {
+              "id": "field:id"
+            }
+          },
+          {
+            "handler": "record.create-rows",
+            "parameters": {
+              "args": {
+                "id": "param:id"
+              },
+              "maxRows": 1,
+              "recordType": "ai.classification",
+              "source": "intake-read-head",
+              "values": {
+                "area": "row.area",
+                "category": "values.category",
+                "confidence": "row.confidence",
+                "confidence-level": "values.level",
+                "discipline-code": "row.discipline",
+                "document-type": "row.documentType",
+                "equipment-tag": "row.equipmentTagsFirst",
+                "file": "number(values.id)",
+                "issue-purpose": "row.issuePurpose",
+                "mr-number": "row.relatedMRNumber",
+                "project-hint": "row.projectHint",
+                "review-status": "'Draft'",
+                "revision-no": "row.revisionNo",
+                "subsystem": "row.subsystem",
+                "system": "row.system",
+                "target-module": "values.target",
+                "unit": "row.unit",
+                "vendor-name": "row.vendorName"
+              }
+            },
+            "values": {
+              "category": "step:c.category",
+              "id": "field:id",
+              "level": "step:v.level",
+              "target": "step:v.target"
+            }
+          },
+          {
+            "handler": "action.queue",
+            "parameters": {
+              "action": "intake-route",
+              "pass": [
+                "attachmentId",
+                "targetModule",
+                "category",
+                "documentType",
+                "disciplineCode",
+                "projectId",
+                "area",
+                "revisionNo",
+                "issuePurpose",
+                "vendorName",
+                "mrNumber"
+              ]
+            },
+            "values": {
+              "area": "step:h.area",
+              "attachmentId": "field:id",
+              "category": "step:c.category",
+              "disciplineCode": "step:h.discipline",
+              "documentType": "step:h.documentType",
+              "issuePurpose": "step:h.issuePurpose",
+              "mrNumber": "step:h.relatedMRNumber",
+              "projectId": "step:f.project",
+              "revisionNo": "step:h.revisionNo",
+              "targetModule": "step:v.target",
+              "vendorName": "step:h.vendorName"
+            },
+            "when": "steps.v.level == 'High' and lower(steps.r['auto-route']) == 'true' and steps.v.target in ['MDR', 'VDR'] and not isEmpty(steps.h.documentNo)"
+          }
+        ]
+      },
+      "success": {
+        "en": "The file was classified.",
+        "fa": "فایل طبقه‌بندی شد."
+      }
+    },
+    "/a/intake-failed": {
+      "handler": "action.steps",
+      "handlerGate": true,
+      "key": "intake-failed",
+      "kind": "action",
+      "parameters": {
+        "steps": [
+          {
+            "handler": "record.update-where",
+            "parameters": {
+              "recordType": "ai.file",
+              "set": {
+                "ai-error": "values.reason",
+                "ai-processed-at": "now()",
+                "ai-status": "'Failed'",
+                "intake-stage": "'PendingManualClassification'"
+              },
+              "where": {
+                "id": "param:id",
+                "intake-stage": "Classifying"
+              }
+            },
+            "values": {
+              "id": "field:id",
+              "reason": "field:reason"
+            }
+          }
+        ]
+      },
+      "success": {
+        "en": "Noted.",
+        "fa": "ثبت شد."
+      }
+    },
     "/a/intake-reject": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "intake-reject",
       "kind": "action",
       "parameters": {
-        "action": "Reject",
-        "args": {
-          "attachmentId": "field:attachmentId",
-          "userId": "context:userId"
-        },
-        "model": "Intake"
+        "steps": [
+          {
+            "as": "f",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "id"
+              },
+              "missing": {
+                "en": "The file is not in the intake queue.",
+                "fa": "فایل در صف دریافت نیست."
+              },
+              "recordType": "ai.file",
+              "where": {
+                "intake-stage": {
+                  "null": false
+                }
+              }
+            },
+            "values": {
+              "id": "field:attachmentId"
+            }
+          },
+          {
+            "handler": "record.update-where",
+            "parameters": {
+              "recordType": "ai.file",
+              "set": {
+                "intake-stage": "'Rejected'"
+              },
+              "where": {
+                "id": "param:id"
+              }
+            },
+            "values": {
+              "id": "field:attachmentId"
+            }
+          },
+          {
+            "handler": "record.update-where",
+            "parameters": {
+              "first": {
+                "desc": true,
+                "order": "id"
+              },
+              "recordType": "ai.classification",
+              "set": {
+                "review-status": "'Rejected'",
+                "reviewed-at": "now()",
+                "reviewed-by": "values.user"
+              },
+              "where": {
+                "file": "param:id",
+                "review-status": "Draft"
+              }
+            },
+            "values": {
+              "id": "field:attachmentId",
+              "user": "context:userId"
+            }
+          }
+        ]
       },
+      "permission": "AIExtraction.View|EngineeringDocuments.Create|Contracts.Create",
       "redirect": "/p/intake",
       "success": {
         "en": "The file was rejected and removed from the queue.",
@@ -20,45 +382,506 @@
       }
     },
     "/a/intake-route": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "intake-route",
       "kind": "action",
       "parameters": {
-        "action": "Route",
-        "args": {
-          "area": "field:area",
-          "attachmentId": "field:attachmentId",
-          "category": "field:category",
-          "disciplineCode": "field:disciplineCode",
-          "documentType": "field:documentType",
-          "issuePurpose": "field:issuePurpose",
-          "mrNumber": "field:mrNumber",
-          "projectId": "field:projectId",
-          "revisionNo": "field:revisionNo",
-          "targetModule": "field:targetModule",
-          "userId": "context:userId",
-          "vendorName": "field:vendorName"
-        },
-        "model": "Intake"
+        "steps": [
+          {
+            "as": "f",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "id"
+              },
+              "missing": {
+                "en": "The file is not in the intake queue.",
+                "fa": "فایل در صف دریافت نیست."
+              },
+              "recordType": "ai.file",
+              "where": {
+                "intake-stage": {
+                  "null": false
+                }
+              }
+            },
+            "values": {
+              "id": "field:attachmentId"
+            }
+          },
+          {
+            "as": "c",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "Choose the target module.",
+                    "fa": "ماژول مقصد را انتخاب کنید."
+                  },
+                  "when": "isEmpty(values.targetModule)"
+                },
+                {
+                  "message": {
+                    "en": "The file already has a record in its module.",
+                    "fa": "این فایل از قبل در ماژول خود رکورد دارد."
+                  },
+                  "when": "not isEmpty(values.routed)"
+                },
+                {
+                  "message": {
+                    "en": "The project is not known.",
+                    "fa": "پروژه مشخص نیست."
+                  },
+                  "when": "isEmpty(values.projectId) and isEmpty(values.own)"
+                }
+              ],
+              "values": {
+                "by": "isEmpty(values.vendor) ? 'Unknown Vendor' : values.vendor",
+                "docType": "isEmpty(values.type) ? 'Other' : values.type",
+                "number": "not isEmpty(values.ending) and endsWith(lower(values.file), lower(values.ending)) ? left(values.file, len(values.file) - len(values.ending)) : values.file",
+                "project": "isEmpty(values.projectId) ? values.own : values.projectId",
+                "rev": "isEmpty(values.revision) ? '00' : values.revision"
+              }
+            },
+            "values": {
+              "ending": "step:f.file-extension",
+              "file": "step:f.file-name",
+              "own": "step:f.project",
+              "projectId": "field:projectId",
+              "revision": "field:revisionNo",
+              "routed": "step:f.routed-id",
+              "targetModule": "field:targetModule",
+              "type": "field:documentType",
+              "vendor": "field:vendorName"
+            }
+          },
+          {
+            "as": "d",
+            "handler": "record.read",
+            "parameters": {
+              "allRows": true,
+              "match": {
+                "code": "code"
+              },
+              "optional": true,
+              "recordType": "organization.discipline",
+              "where": {
+                "code": {
+                  "null": false
+                }
+              }
+            },
+            "values": {
+              "code": "field:disciplineCode"
+            },
+            "when": "not isEmpty(values.disciplineCode)"
+          },
+          {
+            "as": "doc",
+            "handler": "record.create",
+            "parameters": {
+              "defaults": {
+                "ai-stage": "Classified",
+                "document-kind": "Engineering",
+                "frozen": false,
+                "on-hold": false,
+                "status": "Draft"
+              },
+              "map": {
+                "area": "area",
+                "discipline": "discipline",
+                "docType": "document-type",
+                "number": "document-no",
+                "project": "project",
+                "purpose": "issue-purpose",
+                "rev": "revision-no",
+                "title": "title"
+              },
+              "recordType": "documents.item"
+            },
+            "values": {
+              "area": "field:area",
+              "discipline": "step:d.id",
+              "docType": "step:c.docType",
+              "number": "step:c.number",
+              "project": "step:c.project",
+              "purpose": "field:issuePurpose",
+              "rev": "step:c.rev",
+              "title": "step:c.number"
+            },
+            "when": "values.targetModule == 'MDR'"
+          },
+          {
+            "as": "vdr",
+            "handler": "action.run",
+            "parameters": {
+              "action": "vdr-intake-create",
+              "askWhenRun": true
+            },
+            "values": {
+              "area": "field:area",
+              "attachmentId": "field:attachmentId",
+              "disciplineId": "step:d.id",
+              "documentNumber": "step:c.number",
+              "documentTypeCode": "step:c.docType",
+              "projectId": "step:c.project",
+              "vendorName": "step:c.by"
+            },
+            "when": "values.targetModule == 'VDR'"
+          },
+          {
+            "as": "m",
+            "handler": "values.compute",
+            "parameters": {
+              "values": {
+                "made": "isEmpty(values.doc) ? coalesce(values.vdr, '') : values.doc"
+              }
+            },
+            "values": {
+              "doc": "step:doc.id",
+              "vdr": "step:vdr.item.id"
+            }
+          },
+          {
+            "handler": "record.update-where",
+            "parameters": {
+              "recordType": "ai.file",
+              "set": {
+                "intake-stage": "'Routed'",
+                "routed-id": "values.made",
+                "routed-module": "values.targetModule"
+              },
+              "where": {
+                "id": "param:id"
+              }
+            },
+            "values": {
+              "id": "field:attachmentId",
+              "made": "step:m.made",
+              "targetModule": "field:targetModule"
+            }
+          },
+          {
+            "handler": "record.update-where",
+            "parameters": {
+              "recordType": "ai.file",
+              "set": {
+                "document": "values.doc"
+              },
+              "where": {
+                "id": "param:id"
+              }
+            },
+            "values": {
+              "doc": "step:doc.id",
+              "id": "field:attachmentId"
+            },
+            "when": "not isEmpty(steps.doc.id)"
+          },
+          {
+            "handler": "record.update-where",
+            "parameters": {
+              "first": {
+                "desc": true,
+                "order": "id"
+              },
+              "recordType": "ai.classification",
+              "set": {
+                "document": "values.doc",
+                "review-status": "'Approved'",
+                "reviewed-at": "now()",
+                "reviewed-by": "values.user",
+                "target-module": "values.targetModule"
+              },
+              "where": {
+                "file": "param:id",
+                "review-status": "Draft"
+              }
+            },
+            "values": {
+              "doc": "step:doc.id",
+              "id": "field:attachmentId",
+              "targetModule": "field:targetModule",
+              "user": "context:userId"
+            }
+          },
+          {
+            "handler": "record.create-rows",
+            "parameters": {
+              "args": {
+                "id": "param:id",
+                "project": "param:project"
+              },
+              "maxRows": 2000,
+              "recordType": "reliability.engineering-relationship",
+              "source": "intake-named-documents",
+              "values": {
+                "ai-proposed": "true",
+                "confidence": "row.confidence",
+                "relationship-type": "'References'",
+                "review-status": "'Draft'",
+                "source-id": "number(values.made)",
+                "source-type": "'Document'",
+                "target-id": "row.target",
+                "target-type": "row.type"
+              },
+              "where": "not (row.type == 'Document' and text(row.target) == text(values.made))"
+            },
+            "values": {
+              "id": "field:attachmentId",
+              "made": "step:m.made",
+              "project": "step:c.project"
+            },
+            "when": "not isEmpty(steps.m.made)"
+          },
+          {
+            "handler": "record.create-rows",
+            "parameters": {
+              "args": {
+                "id": "param:id",
+                "project": "param:project"
+              },
+              "maxRows": 2000,
+              "recordType": "reliability.engineering-relationship",
+              "source": "intake-named-vendor-documents",
+              "values": {
+                "ai-proposed": "true",
+                "confidence": "row.confidence",
+                "relationship-type": "'References'",
+                "review-status": "'Draft'",
+                "source-id": "number(values.made)",
+                "source-type": "'Document'",
+                "target-id": "row.target",
+                "target-type": "row.type"
+              },
+              "where": "not (row.type == 'Document' and text(row.target) == text(values.made))"
+            },
+            "values": {
+              "id": "field:attachmentId",
+              "made": "step:m.made",
+              "project": "step:c.project"
+            },
+            "when": "not isEmpty(steps.m.made)"
+          },
+          {
+            "handler": "record.create-rows",
+            "parameters": {
+              "args": {
+                "id": "param:id",
+                "project": "param:project"
+              },
+              "maxRows": 2000,
+              "recordType": "reliability.engineering-relationship",
+              "source": "intake-named-equipment",
+              "values": {
+                "ai-proposed": "true",
+                "confidence": "row.confidence",
+                "relationship-type": "'References'",
+                "review-status": "'Draft'",
+                "source-id": "number(values.made)",
+                "source-type": "'Document'",
+                "target-id": "row.target",
+                "target-type": "row.type"
+              },
+              "where": "not (row.type == 'Document' and text(row.target) == text(values.made))"
+            },
+            "values": {
+              "id": "field:attachmentId",
+              "made": "step:m.made",
+              "project": "step:c.project"
+            },
+            "when": "not isEmpty(steps.m.made)"
+          }
+        ]
       },
+      "permission": "AIExtraction.View|EngineeringDocuments.Create|Contracts.Create",
       "redirect": "/p/intake",
       "success": {
         "en": "The file was routed.",
         "fa": "فایل مسیریابی شد."
       }
     },
+    "/a/intake-start": {
+      "handler": "action.steps",
+      "handlerGate": true,
+      "key": "intake-start",
+      "kind": "action",
+      "parameters": {
+        "steps": [
+          {
+            "as": "f",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "id"
+              },
+              "missing": {
+                "en": "The file is not in the intake queue.",
+                "fa": "فایل در صف دریافت نیست."
+              },
+              "recordType": "ai.file",
+              "where": {
+                "intake-stage": "Uploaded"
+              }
+            },
+            "values": {
+              "id": "field:id"
+            }
+          },
+          {
+            "handler": "record.update-where",
+            "parameters": {
+              "recordType": "ai.file",
+              "set": {
+                "ai-status": "'Processing'",
+                "intake-stage": "'Classifying'"
+              },
+              "where": {
+                "id": "param:id"
+              }
+            },
+            "values": {
+              "id": "field:id"
+            }
+          },
+          {
+            "handler": "action.queue",
+            "parameters": {
+              "action": "intake-classify",
+              "failed": "intake-failed",
+              "pass": [
+                "id"
+              ],
+              "tries": 3
+            },
+            "values": {
+              "id": "field:id"
+            }
+          }
+        ]
+      },
+      "success": {
+        "en": "The file is being read.",
+        "fa": "فایل در حال خوانده شدن است."
+      }
+    },
+    "/d/intake-classification": {
+      "key": "intake-classification",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "id",
+          "file",
+          "area",
+          "category",
+          "confidence",
+          "confidence-level",
+          "discipline-code",
+          "document-type",
+          "equipment-tag",
+          "issue-purpose",
+          "mr-number",
+          "project-hint",
+          "review-status",
+          "revision-no",
+          "subsystem",
+          "system",
+          "target-module",
+          "unit",
+          "vendor-name"
+        ],
+        "limit": 1,
+        "recordType": "ai.classification",
+        "sort": [
+          "-id"
+        ],
+        "where": {
+          "file": "param:id"
+        }
+      },
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
     "/d/intake-detail": {
       "key": "intake-detail",
       "kind": "data-source",
       "parameters": {
-        "action": "Detail",
         "args": {
           "id": "param:id"
         },
-        "model": "Intake"
+        "source": "intake-file",
+        "stages": [
+          {
+            "join": {
+              "args": {
+                "id": "row:id"
+              },
+              "columns": {
+                "area": "area",
+                "category": "category",
+                "discipline": "discipline-code",
+                "documentType": "document-type",
+                "equipmentTag": "equipment-tag",
+                "issuePurpose": "issue-purpose",
+                "level": "confidence-level",
+                "mrNumber": "mr-number",
+                "projectHint": "project-hint",
+                "review": "review-status",
+                "revision": "revision-no",
+                "score": "confidence",
+                "subsystem": "subsystem",
+                "suggestedModule": "target-module",
+                "system": "system",
+                "unit": "unit",
+                "vendor": "vendor-name"
+              },
+              "match": {
+                "id": "file"
+              },
+              "source": "intake-classification"
+            }
+          },
+          {
+            "compute": {
+              "confidence": "text(round(coalesce(row.score, 0) * 100, 0)) + ' %'",
+              "confidenceLevel": "coalesce(row.level, 'Low')",
+              "reviewStatus": "coalesce(row.review, 'Draft')"
+            }
+          },
+          {
+            "select": {
+              "aiError": "ai-error",
+              "aiStatus": "ai-status",
+              "area": "area",
+              "attachmentId": "id",
+              "category": "category",
+              "confidence": "confidence",
+              "confidenceLevel": "confidenceLevel",
+              "discipline": "discipline",
+              "documentType": "documentType",
+              "equipmentTag": "equipmentTag",
+              "fileName": "file-name",
+              "issuePurpose": "issuePurpose",
+              "mrNumber": "mrNumber",
+              "project": "projectName",
+              "projectHint": "projectHint",
+              "reviewStatus": "reviewStatus",
+              "revision": "revision",
+              "routedModule": "routed-module",
+              "stage": "intake-stage",
+              "subsystem": "subsystem",
+              "suggestedModule": "suggestedModule",
+              "system": "system",
+              "unit": "unit",
+              "vendor": "vendor"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -66,26 +889,384 @@
       "key": "intake-disciplines",
       "kind": "data-source",
       "parameters": {
-        "action": "Disciplines",
-        "label": "label",
-        "model": "Intake",
-        "value": "value"
+        "active": "IsActive",
+        "entity": "Discipline",
+        "label": "Name",
+        "value": "Code"
       },
-      "provider": "operation-options",
+      "provider": "entity-options",
       "providerGate": true,
       "serves": "provider"
+    },
+    "/d/intake-file": {
+      "key": "intake-file",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "id",
+          "file-name",
+          "project",
+          "ai-status",
+          "ai-error",
+          "intake-stage",
+          "routed-module"
+        ],
+        "lookups": [
+          {
+            "field": "project",
+            "label": "ProjectName",
+            "labelAccess": "grid",
+            "name": "projectName"
+          }
+        ],
+        "recordType": "ai.file",
+        "where": {
+          "$all": [
+            {
+              "id": "param:id"
+            },
+            {
+              "intake-stage": {
+                "null": false
+              }
+            }
+          ]
+        }
+      },
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/intake-named-documents": {
+      "key": "intake-named-documents",
+      "kind": "data-source",
+      "parameters": {
+        "args": {
+          "id": "param:id"
+        },
+        "maxRows": 50000,
+        "source": "intake-summary",
+        "stages": [
+          {
+            "where": "not isEmpty(row['ai-summary'])"
+          },
+          {
+            "join": {
+              "args": {
+                "project": "param:project"
+              },
+              "columns": {
+                "number": "document-no",
+                "target": "id"
+              },
+              "many": true,
+              "source": "intake-project-documents"
+            }
+          },
+          {
+            "where": "not isEmpty(row.number) and contains(lower(row['ai-summary']), lower(row.number))"
+          },
+          {
+            "compute": {
+              "confidence": "0.6",
+              "type": "'Document'"
+            }
+          }
+        ]
+      },
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/intake-named-equipment": {
+      "key": "intake-named-equipment",
+      "kind": "data-source",
+      "parameters": {
+        "args": {
+          "id": "param:id"
+        },
+        "maxRows": 50000,
+        "source": "intake-summary",
+        "stages": [
+          {
+            "where": "not isEmpty(row['ai-summary'])"
+          },
+          {
+            "join": {
+              "args": {
+                "project": "param:project"
+              },
+              "columns": {
+                "number": "tag-number",
+                "target": "id"
+              },
+              "many": true,
+              "source": "intake-project-equipment"
+            }
+          },
+          {
+            "where": "not isEmpty(row.number) and contains(lower(row['ai-summary']), lower(row.number))"
+          },
+          {
+            "compute": {
+              "confidence": "0.7",
+              "type": "'Equipment'"
+            }
+          }
+        ]
+      },
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/intake-named-vendor-documents": {
+      "key": "intake-named-vendor-documents",
+      "kind": "data-source",
+      "parameters": {
+        "args": {
+          "id": "param:id"
+        },
+        "maxRows": 50000,
+        "source": "intake-summary",
+        "stages": [
+          {
+            "where": "not isEmpty(row['ai-summary'])"
+          },
+          {
+            "join": {
+              "args": {
+                "project": "param:project"
+              },
+              "columns": {
+                "number": "document-number",
+                "target": "id"
+              },
+              "many": true,
+              "source": "intake-project-vendor-documents"
+            }
+          },
+          {
+            "where": "not isEmpty(row.number) and contains(lower(row['ai-summary']), lower(row.number))"
+          },
+          {
+            "compute": {
+              "confidence": "0.6",
+              "type": "'Document'"
+            }
+          }
+        ]
+      },
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/intake-project-documents": {
+      "key": "intake-project-documents",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "id",
+          "document-no"
+        ],
+        "recordType": "documents.item",
+        "sort": [
+          "id"
+        ],
+        "where": {
+          "is-active": true,
+          "project": "param:project"
+        }
+      },
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/intake-project-equipment": {
+      "key": "intake-project-equipment",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "id",
+          "tag-number"
+        ],
+        "recordType": "assets.equipment",
+        "sort": [
+          "id"
+        ],
+        "where": {
+          "is-active": true,
+          "project": "param:project"
+        }
+      },
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/intake-project-vendor-documents": {
+      "key": "intake-project-vendor-documents",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "id",
+          "document-number"
+        ],
+        "recordType": "vdr.item",
+        "sort": [
+          "id"
+        ],
+        "where": {
+          "is-active": true,
+          "project": "param:project"
+        }
+      },
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
     },
     "/d/intake-queue": {
       "key": "intake-queue",
       "kind": "data-source",
       "parameters": {
-        "action": "Queue",
         "args": {
-          "stage": "param:stage"
+          "stage": "param:stage?"
         },
-        "model": "Intake"
+        "source": "intake-queue-read",
+        "stages": [
+          {
+            "sort": [
+              "-uploadDate"
+            ]
+          }
+        ]
       },
-      "provider": "operation",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/intake-queue-read": {
+      "key": "intake-queue-read",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "aiStatus": "ai-status",
+          "attachmentId": "id",
+          "fileName": "file-name",
+          "project": "projectName",
+          "routedModule": "routed-module",
+          "stage": "intake-stage",
+          "uploadDate": "created-at"
+        },
+        "computed": [
+          {
+            "expression": "isEmpty(row['ai-confidence']) ? '' : text(round(row['ai-confidence'] * 100, 0)) + ' %'",
+            "name": "confidence"
+          }
+        ],
+        "counts": [
+          {
+            "everyRow": true,
+            "field": "category",
+            "measure": "latest",
+            "name": "predictedCategory",
+            "parent": "file",
+            "recordType": "ai.classification"
+          },
+          {
+            "everyRow": true,
+            "field": "target-module",
+            "measure": "latest",
+            "name": "suggestedModule",
+            "parent": "file",
+            "recordType": "ai.classification"
+          }
+        ],
+        "fields": [
+          "id",
+          "file-name",
+          "project",
+          "ai-status",
+          "intake-stage",
+          "routed-module",
+          "ai-confidence",
+          "created-at"
+        ],
+        "lookups": [
+          {
+            "field": "project",
+            "label": "ProjectName",
+            "labelAccess": "grid",
+            "name": "projectName"
+          }
+        ],
+        "recordType": "ai.file",
+        "sort": [
+          "-created-at"
+        ],
+        "where": {
+          "$all": [
+            {
+              "intake-stage": {
+                "null": false
+              }
+            }
+          ],
+          "intake-stage": "param:stage?"
+        }
+      },
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/intake-read-file": {
+      "key": "intake-read-file",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "id",
+          "file-name",
+          "file-path"
+        ],
+        "recordType": "ai.file",
+        "where": {
+          "id": "param:id",
+          "intake-stage": {
+            "null": false
+          }
+        }
+      },
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/intake-read-head": {
+      "key": "intake-read-head",
+      "kind": "data-source",
+      "parameters": {
+        "part": "head",
+        "setup": "ai-file-read-head",
+        "source": "intake-read-file"
+      },
+      "provider": "file-analysis",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/intake-summary": {
+      "key": "intake-summary",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "id",
+          "ai-summary"
+        ],
+        "recordType": "ai.file",
+        "where": {
+          "id": "param:id",
+          "intake-stage": {
+            "null": false
+          }
+        }
+      },
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -115,12 +1296,14 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
       "key": "intake-reject",
       "kind": "form",
       "mode": "create",
+      "permission": "AIExtraction.View|EngineeringDocuments.Create|Contracts.Create",
       "submits": "/a/intake-reject",
       "title": {
         "en": "Reject an intake file",
@@ -153,12 +1336,14 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
       "key": "intake-reject",
       "kind": "form",
       "mode": "edit",
+      "permission": "AIExtraction.View|EngineeringDocuments.Create|Contracts.Create",
       "submits": "/a/intake-reject",
       "title": {
         "en": "Reject an intake file",
@@ -201,6 +1386,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "attachmentId": {
@@ -224,6 +1410,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "category": {
@@ -247,6 +1434,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "disciplineCode": {
@@ -271,6 +1459,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "documentType": {
@@ -294,6 +1483,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "issuePurpose": {
@@ -317,6 +1507,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "mrNumber": {
@@ -340,6 +1531,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "projectId": {
@@ -364,6 +1556,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "revisionNo": {
@@ -387,6 +1580,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "targetModule": {
@@ -461,6 +1655,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vendorName": {
@@ -484,12 +1679,14 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
       "key": "intake-route",
       "kind": "form",
       "mode": "create",
+      "permission": "AIExtraction.View|EngineeringDocuments.Create|Contracts.Create",
       "submits": "/a/intake-route",
       "title": {
         "en": "Confirm and route",
@@ -532,6 +1729,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "attachmentId": {
@@ -555,6 +1753,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "category": {
@@ -578,6 +1777,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "disciplineCode": {
@@ -602,6 +1802,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "documentType": {
@@ -625,6 +1826,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "issuePurpose": {
@@ -648,6 +1850,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "mrNumber": {
@@ -671,6 +1874,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "projectId": {
@@ -695,6 +1899,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "revisionNo": {
@@ -718,6 +1923,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "targetModule": {
@@ -792,6 +1998,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vendorName": {
@@ -815,12 +2022,14 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
       "key": "intake-route",
       "kind": "form",
       "mode": "edit",
+      "permission": "AIExtraction.View|EngineeringDocuments.Create|Contracts.Create",
       "submits": "/a/intake-route",
       "title": {
         "en": "Confirm and route",
@@ -1103,6 +2312,7 @@
           }
         }
       },
+      "permission": "AIExtraction.View|EngineeringDocuments.Create|Contracts.Create",
       "route": "intake",
       "title": {
         "en": "AI Intake Queue",
@@ -1320,6 +2530,7 @@
           }
         }
       },
+      "permission": "AIExtraction.View|EngineeringDocuments.Create|Contracts.Create",
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
@@ -1354,13 +2565,28 @@
   "appliers": {},
   "definitions": {
     "action": [
+      "intake-classify",
+      "intake-failed",
       "intake-reject",
-      "intake-route"
+      "intake-route",
+      "intake-start"
     ],
     "data-source": [
+      "intake-classification",
       "intake-detail",
       "intake-disciplines",
-      "intake-queue"
+      "intake-file",
+      "intake-named-documents",
+      "intake-named-equipment",
+      "intake-named-vendor-documents",
+      "intake-project-documents",
+      "intake-project-equipment",
+      "intake-project-vendor-documents",
+      "intake-queue",
+      "intake-queue-read",
+      "intake-read-file",
+      "intake-read-head",
+      "intake-summary"
     ],
     "form": [
       "intake-reject",
@@ -1381,159 +2607,125 @@
       "kind": "Link",
       "order": 10,
       "parent": "admin.sub.ai",
-      "rule": "Module:Administration",
-      "titleKey": "AIIntakeQueue",
+      "rule": "Role:SystemAdmin",
+      "title": {
+        "en": "AI Intake Queue",
+        "fa": "صف دریافت هوش مصنوعی"
+      },
+      "titleKey": "AI Intake Queue",
       "url": "/p/intake"
     }
   },
   "roles": {
     "(nothing)": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Admin": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Avl.Manager": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Avl.Specialist": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Avl.Viewer": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "ContractManager": {
       "may": {
+        "/a/intake-failed": true,
         "/a/intake-reject": true,
         "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
+        "/d/intake-queue-read": true,
+        "/d/intake-read-file": true,
+        "/d/intake-read-head": true,
+        "/d/intake-summary": true,
         "/f/intake-reject": true,
         "/f/intake-reject/{id}": true,
         "/f/intake-route": true,
@@ -1557,207 +2749,149 @@
     },
     "CorpStrategy.Committee": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "CorpStrategy.Council": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "CorpStrategy.Office": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "CorpStrategy.UnitManager": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "CorpStrategy.UnitRep": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "CorpStrategy.Viewer": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Definitions.Editor": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "DisciplineEngineer": {
       "may": {
+        "/a/intake-failed": true,
         "/a/intake-reject": true,
         "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
+        "/d/intake-queue-read": true,
+        "/d/intake-read-file": true,
+        "/d/intake-read-head": true,
+        "/d/intake-summary": true,
         "/f/intake-reject": true,
         "/f/intake-reject/{id}": true,
         "/f/intake-route": true,
@@ -1781,11 +2915,23 @@
     },
     "DocumentController": {
       "may": {
+        "/a/intake-failed": true,
         "/a/intake-reject": true,
         "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
+        "/d/intake-queue-read": true,
+        "/d/intake-read-file": true,
+        "/d/intake-read-head": true,
+        "/d/intake-summary": true,
         "/f/intake-reject": true,
         "/f/intake-reject/{id}": true,
         "/f/intake-route": true,
@@ -1809,11 +2955,24 @@
     },
     "EngineeringManager": {
       "may": {
+        "/a/intake-failed": true,
         "/a/intake-reject": true,
         "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
         "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
+        "/d/intake-queue-read": true,
+        "/d/intake-read-file": true,
+        "/d/intake-read-head": true,
+        "/d/intake-summary": true,
         "/f/intake-reject": true,
         "/f/intake-reject/{id}": true,
         "/f/intake-route": true,
@@ -1839,9 +2998,18 @@
       "may": {
         "/a/intake-reject": true,
         "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true,
         "/f/intake-reject": true,
         "/f/intake-reject/{id}": true,
         "/f/intake-route": true,
@@ -1865,711 +3033,470 @@
     },
     "Erm.Auditor": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Erm.Committee": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Erm.RiskExpert": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Erm.RiskManager": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Erm.RiskOwner": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Finance": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "HSE": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Indicators.BankKeeper": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Indicators.Owner": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Knowledge.Committee": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Knowledge.Contributor": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Knowledge.ExpertReviewer": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Knowledge.Hr": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Knowledge.ProcessOwner": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Knowledge.Specialist": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Knowledge.UnitManager": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Legal": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "MNT.DisciplineHead": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "MNT.Expert": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "MNT.Manager": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "MNT.PlanningExpert": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "MNT.PlanningHead": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "MNT.SeniorExpert": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "MaintenanceEngineer": {
       "may": {
         "/a/intake-reject": true,
         "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true,
         "/f/intake-reject": true,
         "/f/intake-reject/{id}": true,
         "/f/intake-route": true,
@@ -2593,1019 +3520,676 @@
     },
     "Maturity.Assessor": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Maturity.ProcessOwner": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "OPS.IssueAuthority": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "PRC.Buyer": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
         "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "PRC.Manager": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
         "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Productivity.Assessor": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Productivity.Committee": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Productivity.FinanceReviewer": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Productivity.ProcessOwner": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Productivity.ProjectLeader": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Productivity.Specialist": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Productivity.UnitManager": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "QAManager": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Services.AccommodationOfficer": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Services.Analyst": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Services.CateringSupervisor": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Services.GeneralServicesOfficer": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Services.GroundsOfficer": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Services.Manager": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Services.NutritionOfficer": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Services.Requester": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Services.Security": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Services.SportOfficer": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Services.TravelOfficer": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Services.VehicleOfficer": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Supply.Buyer": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Supply.Committee": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Supply.Evaluator": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Supply.Expeditor": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Supply.FinanceGuarantee": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Supply.Manager": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Supply.Planner": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Supply.ProcessOwner": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Survey.Analyst": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Survey.Manager": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "Survey.Respondent": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "SystemAdmin": {
       "may": {
+        "/a/intake-classify": true,
+        "/a/intake-failed": true,
         "/a/intake-reject": true,
         "/a/intake-route": true,
+        "/a/intake-start": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
         "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
+        "/d/intake-queue-read": true,
+        "/d/intake-read-file": true,
+        "/d/intake-read-head": true,
+        "/d/intake-summary": true,
         "/f/intake-reject": true,
         "/f/intake-reject/{id}": true,
         "/f/intake-route": true,
@@ -3633,9 +4217,18 @@
       "may": {
         "/a/intake-reject": true,
         "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true,
         "/f/intake-reject": true,
         "/f/intake-reject/{id}": true,
         "/f/intake-route": true,
@@ -3659,59 +4252,39 @@
     },
     "WH.Manager": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     },
     "WH.Storekeeper": {
       "may": {
-        "/a/intake-reject": true,
-        "/a/intake-route": true,
+        "/d/intake-classification": true,
         "/d/intake-detail": true,
-        "/d/intake-disciplines": true,
+        "/d/intake-file": true,
+        "/d/intake-named-documents": true,
+        "/d/intake-named-equipment": true,
+        "/d/intake-named-vendor-documents": true,
+        "/d/intake-project-documents": true,
+        "/d/intake-project-equipment": true,
+        "/d/intake-project-vendor-documents": true,
         "/d/intake-queue": true,
-        "/f/intake-reject": true,
-        "/f/intake-reject/{id}": true,
-        "/f/intake-route": true,
-        "/f/intake-route/{id}": true,
-        "/p/intake": true,
-        "/p/intake-review": true
+        "/d/intake-queue-read": true,
+        "/d/intake-summary": true
       },
       "menu": {},
-      "shows": {
-        "/p/intake": {
-          "filters": true,
-          "queue": {
-            "review": true
-          }
-        },
-        "/p/intake-review": {
-          "actions": true,
-          "record": true
-        }
-      }
+      "shows": {}
     }
   },
   "workflows": {}

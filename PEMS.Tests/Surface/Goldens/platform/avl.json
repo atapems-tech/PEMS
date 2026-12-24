@@ -484,6 +484,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "brandModel": {
@@ -508,6 +509,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "companyName": {
@@ -532,6 +534,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "discipline": {
@@ -620,6 +623,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentGroupCode": {
@@ -644,6 +648,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentGroupName": {
@@ -668,6 +673,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "expiryDate": {
@@ -691,6 +697,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "listVersionId": {
@@ -715,6 +722,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "matchStatus": {
@@ -754,6 +762,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "notes": {
@@ -777,6 +786,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -802,6 +812,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "sourcePage": {
@@ -825,6 +836,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "sourceRow": {
@@ -848,6 +860,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vendorId": {
@@ -871,6 +884,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -951,6 +965,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "brandModel": {
@@ -975,6 +990,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "companyName": {
@@ -999,6 +1015,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "discipline": {
@@ -1087,6 +1104,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentGroupCode": {
@@ -1111,6 +1129,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentGroupName": {
@@ -1135,6 +1154,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "expiryDate": {
@@ -1158,6 +1178,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "matchStatus": {
@@ -1197,6 +1218,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "notes": {
@@ -1220,6 +1242,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1245,6 +1268,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "sourcePage": {
@@ -1268,6 +1292,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "sourceRow": {
@@ -1291,6 +1316,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vendorId": {
@@ -1314,6 +1340,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1352,6 +1379,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1390,6 +1418,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1428,6 +1457,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1466,6 +1496,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1506,6 +1537,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1531,6 +1563,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1555,6 +1588,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         }
@@ -1596,6 +1630,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1621,6 +1656,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1645,6 +1681,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         }
@@ -1693,6 +1730,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "edition": {
@@ -1717,6 +1755,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "effectiveDate": {
@@ -1740,6 +1779,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "listType": {
@@ -1764,6 +1804,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "notes": {
@@ -1787,6 +1828,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1811,6 +1853,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1836,6 +1879,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1861,6 +1905,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "status": {
@@ -1907,6 +1952,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1953,6 +1999,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "edition": {
@@ -1977,6 +2024,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "effectiveDate": {
@@ -2000,6 +2048,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "listType": {
@@ -2024,6 +2073,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "notes": {
@@ -2047,6 +2097,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -2072,6 +2123,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -2097,6 +2149,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "status": {
@@ -2143,6 +2196,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -3432,24 +3486,36 @@
       "kind": "Link",
       "order": 10,
       "parent": "proc.sub.avl",
-      "rule": "Perm:Avl.View",
-      "titleKey": "Nav_Proc_AvlEntries",
+      "rule": "Always",
+      "title": {
+        "en": "Approved Vendor List (AVL)",
+        "fa": "فهرست تأمین‌کنندگان مجاز (AVL)"
+      },
+      "titleKey": "Approved Vendor List (AVL)",
       "url": "/p/avl"
     },
     "proc.avl.imports": {
       "kind": "Link",
       "order": 30,
       "parent": "proc.sub.avl",
-      "rule": "Perm:Avl.View",
-      "titleKey": "Nav_Proc_AvlImports",
+      "rule": "Always",
+      "title": {
+        "en": "AVL Import History",
+        "fa": "ایمپورت مرحله‌ای AVL"
+      },
+      "titleKey": "AVL Import History",
       "url": "/p/avl-imports"
     },
     "proc.avl.versions": {
       "kind": "Link",
       "order": 20,
       "parent": "proc.sub.avl",
-      "rule": "Perm:Avl.View",
-      "titleKey": "Nav_Proc_AvlVersions",
+      "rule": "Always",
+      "title": {
+        "en": "AVL Versions & Sources",
+        "fa": "نسخه‌ها و منابع رسمی AVL"
+      },
+      "titleKey": "AVL Versions & Sources",
       "url": "/p/avl-versions"
     }
   },
@@ -3521,7 +3587,11 @@
         "/p/avl-imports": true,
         "/p/avl-versions": true
       },
-      "menu": {},
+      "menu": {
+        "proc.avl.entries": true,
+        "proc.avl.imports": true,
+        "proc.avl.versions": true
+      },
       "shows": {
         "/p/avl": {
           "entries": {
@@ -3589,7 +3659,11 @@
         "/p/avl-imports": true,
         "/p/avl-versions": true
       },
-      "menu": {},
+      "menu": {
+        "proc.avl.entries": true,
+        "proc.avl.imports": true,
+        "proc.avl.versions": true
+      },
       "shows": {
         "/p/avl": {
           "entries": {
@@ -3649,7 +3723,11 @@
         "/p/avl-imports": true,
         "/p/avl-versions": true
       },
-      "menu": {},
+      "menu": {
+        "proc.avl.entries": true,
+        "proc.avl.imports": true,
+        "proc.avl.versions": true
+      },
       "shows": {
         "/p/avl": {
           "entries": {

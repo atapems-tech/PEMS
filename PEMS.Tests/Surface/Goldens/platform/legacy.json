@@ -6,6 +6,174 @@
       "goesTo": "/Files/Download/1",
       "kind": "redirect",
       "sample": "/EngineeringDocuments/DownloadAttachment/1"
+    },
+    "redirect /Inventory": {
+      "declared": "/Warehouse/Inventory",
+      "definition": "legacy-redirects",
+      "goesTo": "/Warehouse/Inventory",
+      "kind": "redirect",
+      "permanent": true,
+      "sample": "/Inventory"
+    },
+    "redirect /Inventory/{action}": {
+      "declared": "/Warehouse/Inventory/{action}",
+      "definition": "legacy-redirects",
+      "goesTo": "/Warehouse/Inventory/1",
+      "kind": "redirect",
+      "permanent": true,
+      "sample": "/Inventory/1"
+    },
+    "redirect /Inventory/{action}/{id}": {
+      "declared": "/Warehouse/Inventory/{action}/{id}",
+      "definition": "legacy-redirects",
+      "goesTo": "/Warehouse/Inventory/1/1",
+      "kind": "redirect",
+      "permanent": true,
+      "sample": "/Inventory/1/1"
+    },
+    "redirect /InventoryMasterData": {
+      "declared": "/Warehouse/InventoryMasterData",
+      "definition": "legacy-redirects",
+      "goesTo": "/Warehouse/InventoryMasterData",
+      "kind": "redirect",
+      "permanent": true,
+      "sample": "/InventoryMasterData"
+    },
+    "redirect /InventoryMasterData/{action}": {
+      "declared": "/Warehouse/InventoryMasterData/{action}",
+      "definition": "legacy-redirects",
+      "goesTo": "/Warehouse/InventoryMasterData/1",
+      "kind": "redirect",
+      "permanent": true,
+      "sample": "/InventoryMasterData/1"
+    },
+    "redirect /InventoryMasterData/{action}/{id}": {
+      "declared": "/Warehouse/InventoryMasterData/{action}/{id}",
+      "definition": "legacy-redirects",
+      "goesTo": "/Warehouse/InventoryMasterData/1/1",
+      "kind": "redirect",
+      "permanent": true,
+      "sample": "/InventoryMasterData/1/1"
+    },
+    "redirect /InventoryTransaction": {
+      "declared": "/Warehouse/InventoryTransaction",
+      "definition": "legacy-redirects",
+      "goesTo": "/Warehouse/InventoryTransaction",
+      "kind": "redirect",
+      "permanent": true,
+      "sample": "/InventoryTransaction"
+    },
+    "redirect /InventoryTransaction/{action}": {
+      "declared": "/Warehouse/InventoryTransaction/{action}",
+      "definition": "legacy-redirects",
+      "goesTo": "/Warehouse/InventoryTransaction/1",
+      "kind": "redirect",
+      "permanent": true,
+      "sample": "/InventoryTransaction/1"
+    },
+    "redirect /InventoryTransaction/{action}/{id}": {
+      "declared": "/Warehouse/InventoryTransaction/{action}/{id}",
+      "definition": "legacy-redirects",
+      "goesTo": "/Warehouse/InventoryTransaction/1/1",
+      "kind": "redirect",
+      "permanent": true,
+      "sample": "/InventoryTransaction/1/1"
+    },
+    "redirect /IrnReceipt": {
+      "declared": "/Warehouse/IrnReceipt",
+      "definition": "legacy-redirects",
+      "goesTo": "/Warehouse/IrnReceipt",
+      "kind": "redirect",
+      "permanent": true,
+      "sample": "/IrnReceipt"
+    },
+    "redirect /IrnReceipt/{action}": {
+      "declared": "/Warehouse/IrnReceipt/{action}",
+      "definition": "legacy-redirects",
+      "goesTo": "/Warehouse/IrnReceipt/1",
+      "kind": "redirect",
+      "permanent": true,
+      "sample": "/IrnReceipt/1"
+    },
+    "redirect /IrnReceipt/{action}/{id}": {
+      "declared": "/Warehouse/IrnReceipt/{action}/{id}",
+      "definition": "legacy-redirects",
+      "goesTo": "/Warehouse/IrnReceipt/1/1",
+      "kind": "redirect",
+      "permanent": true,
+      "sample": "/IrnReceipt/1/1"
+    },
+    "redirect /MaterialItem": {
+      "declared": "/Warehouse/MaterialItem",
+      "definition": "legacy-redirects",
+      "goesTo": "/Warehouse/MaterialItem",
+      "kind": "redirect",
+      "permanent": true,
+      "sample": "/MaterialItem"
+    },
+    "redirect /MaterialItem/{action}": {
+      "declared": "/Warehouse/MaterialItem/{action}",
+      "definition": "legacy-redirects",
+      "goesTo": "/Warehouse/MaterialItem/1",
+      "kind": "redirect",
+      "permanent": true,
+      "sample": "/MaterialItem/1"
+    },
+    "redirect /MaterialItem/{action}/{id}": {
+      "declared": "/Warehouse/MaterialItem/{action}/{id}",
+      "definition": "legacy-redirects",
+      "goesTo": "/Warehouse/MaterialItem/1/1",
+      "kind": "redirect",
+      "permanent": true,
+      "sample": "/MaterialItem/1/1"
+    },
+    "redirect /MrsImport": {
+      "declared": "/Warehouse/MrsImport",
+      "definition": "legacy-redirects",
+      "goesTo": "/Warehouse/MrsImport",
+      "kind": "redirect",
+      "permanent": true,
+      "sample": "/MrsImport"
+    },
+    "redirect /MrsImport/{action}": {
+      "declared": "/Warehouse/MrsImport/{action}",
+      "definition": "legacy-redirects",
+      "goesTo": "/Warehouse/MrsImport/1",
+      "kind": "redirect",
+      "permanent": true,
+      "sample": "/MrsImport/1"
+    },
+    "redirect /MrsImport/{action}/{id}": {
+      "declared": "/Warehouse/MrsImport/{action}/{id}",
+      "definition": "legacy-redirects",
+      "goesTo": "/Warehouse/MrsImport/1/1",
+      "kind": "redirect",
+      "permanent": true,
+      "sample": "/MrsImport/1/1"
+    },
+    "redirect /StoreRequisition": {
+      "declared": "/Warehouse/StoreRequisition",
+      "definition": "legacy-redirects",
+      "goesTo": "/Warehouse/StoreRequisition",
+      "kind": "redirect",
+      "permanent": true,
+      "sample": "/StoreRequisition"
+    },
+    "redirect /StoreRequisition/{action}": {
+      "declared": "/Warehouse/StoreRequisition/{action}",
+      "definition": "legacy-redirects",
+      "goesTo": "/Warehouse/StoreRequisition/1",
+      "kind": "redirect",
+      "permanent": true,
+      "sample": "/StoreRequisition/1"
+    },
+    "redirect /StoreRequisition/{action}/{id}": {
+      "declared": "/Warehouse/StoreRequisition/{action}/{id}",
+      "definition": "legacy-redirects",
+      "goesTo": "/Warehouse/StoreRequisition/1/1",
+      "kind": "redirect",
+      "permanent": true,
+      "sample": "/StoreRequisition/1/1"
     }
   },
   "appliers": {},

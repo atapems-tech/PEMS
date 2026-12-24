@@ -118,14 +118,34 @@
         "fa": "وضعیت تغییر کرد."
       }
     },
+    "/d/discipline-names": {
+      "key": "discipline-names",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "Discipline",
+        "fields": [
+          "Name"
+        ],
+        "permission": "Reliability.View"
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
     "/d/discipline-workspaces-grid": {
       "key": "discipline-workspaces-grid",
       "kind": "data-source",
       "parameters": {
-        "filterRows": true,
-        "query": "documents.discipline-workspaces"
+        "permission": "DisciplineWorkspace.View",
+        "source": "dw-totals",
+        "stages": [
+          {
+            "where": "row.active == true"
+          }
+        ]
       },
-      "provider": "computed",
+      "permission": "DisciplineWorkspace.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -162,6 +182,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -193,6 +214,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "dueDate": {
@@ -216,6 +238,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "projectId": {
@@ -240,6 +263,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "responsibleEmployeeId": {
@@ -264,6 +288,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "title": {
@@ -294,6 +319,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -347,6 +373,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -392,6 +419,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -423,6 +451,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "dueDate": {
@@ -446,6 +475,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "projectId": {
@@ -470,6 +500,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "responsibleEmployeeId": {
@@ -494,6 +525,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "title": {
@@ -524,6 +556,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -577,6 +610,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1464,6 +1498,7 @@
       "discipline-task-open"
     ],
     "data-source": [
+      "discipline-names",
       "discipline-workspaces-grid"
     ],
     "form": [
@@ -1484,7 +1519,11 @@
       "kind": "Link",
       "order": 130,
       "parent": "sec.eng",
-      "rule": "Perm:DisciplineWorkspace.View",
+      "rule": "Always",
+      "title": {
+        "en": "Disciplines",
+        "fa": "دیسیپلین‌ها"
+      },
       "titleKey": "Disciplines",
       "url": "/p/discipline-workspaces"
     }
@@ -1532,6 +1571,7 @@
     },
     "ContractManager": {
       "may": {
+        "/d/discipline-names": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true
       },
@@ -1600,6 +1640,7 @@
         "/a/discipline-task-completed": true,
         "/a/discipline-task-in-progress": true,
         "/a/discipline-task-open": true,
+        "/d/discipline-names": true,
         "/d/discipline-workspaces-grid": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true,
@@ -1646,6 +1687,7 @@
     },
     "DocumentController": {
       "may": {
+        "/d/discipline-names": true,
         "/d/discipline-workspaces-grid": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true,
@@ -1696,6 +1738,7 @@
         "/a/discipline-task-completed": true,
         "/a/discipline-task-in-progress": true,
         "/a/discipline-task-open": true,
+        "/d/discipline-names": true,
         "/d/discipline-workspaces-grid": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true,
@@ -1746,6 +1789,7 @@
         "/a/discipline-task-completed": true,
         "/a/discipline-task-in-progress": true,
         "/a/discipline-task-open": true,
+        "/d/discipline-names": true,
         "/d/discipline-workspaces-grid": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true,
@@ -1944,6 +1988,7 @@
     },
     "MNT.DisciplineHead": {
       "may": {
+        "/d/discipline-names": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true
       },
@@ -1952,6 +1997,7 @@
     },
     "MNT.Expert": {
       "may": {
+        "/d/discipline-names": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true
       },
@@ -1960,6 +2006,7 @@
     },
     "MNT.Manager": {
       "may": {
+        "/d/discipline-names": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true
       },
@@ -1968,6 +2015,7 @@
     },
     "MNT.PlanningExpert": {
       "may": {
+        "/d/discipline-names": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true
       },
@@ -1976,6 +2024,7 @@
     },
     "MNT.PlanningHead": {
       "may": {
+        "/d/discipline-names": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true
       },
@@ -1984,6 +2033,7 @@
     },
     "MNT.SeniorExpert": {
       "may": {
+        "/d/discipline-names": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true
       },
@@ -1992,6 +2042,7 @@
     },
     "MaintenanceEngineer": {
       "may": {
+        "/d/discipline-names": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true
       },
@@ -2016,6 +2067,7 @@
     },
     "OPS.IssueAuthority": {
       "may": {
+        "/d/discipline-names": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true
       },
@@ -2024,6 +2076,7 @@
     },
     "PRC.Buyer": {
       "may": {
+        "/d/discipline-names": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true
       },
@@ -2032,6 +2085,7 @@
     },
     "PRC.Manager": {
       "may": {
+        "/d/discipline-names": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true
       },
@@ -2292,6 +2346,7 @@
         "/a/discipline-task-completed": true,
         "/a/discipline-task-in-progress": true,
         "/a/discipline-task-open": true,
+        "/d/discipline-names": true,
         "/d/discipline-workspaces-grid": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true,
@@ -2338,6 +2393,7 @@
     },
     "Viewer": {
       "may": {
+        "/d/discipline-names": true,
         "/d/discipline-workspaces-grid": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true,
@@ -2384,6 +2440,7 @@
     },
     "WH.Manager": {
       "may": {
+        "/d/discipline-names": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true
       },
@@ -2392,6 +2449,7 @@
     },
     "WH.Storekeeper": {
       "may": {
+        "/d/discipline-names": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true
       },

@@ -1,39 +1,83 @@
 {
   "addresses": {
     "/a/employee-certification-add": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "employee-certification-add",
       "kind": "action",
       "parameters": {
-        "action": "AddCertification",
-        "args": {
-          "certificateNumber": "field:certificateNumber",
-          "certificationId": "field:certificationId",
-          "employeeId": "field:employeeId",
-          "expiryDate": "field:expiryDate",
-          "issueDate": "field:issueDate",
-          "issuer": "field:issuer"
-        },
-        "model": "Employee"
+        "steps": [
+          {
+            "as": "certification",
+            "handler": "record.create",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "You may not do this.",
+                    "fa": "اجازه‌ی انجام این کار را ندارید."
+                  },
+                  "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)"
+                }
+              ],
+              "map": {
+                "certificateNumber": "certificate-number",
+                "certificationId": "certification",
+                "employeeId": "employee",
+                "expiryDate": "expiry-date",
+                "issueDate": "issue-date",
+                "issuer": "issuer"
+              },
+              "recordType": "organization.employee-certification"
+            },
+            "values": {
+              "certificateNumber": "field:certificateNumber",
+              "certificationId": "field:certificationId",
+              "employeeId": "field:employeeId",
+              "expiryDate": "field:expiryDate",
+              "issueDate": "field:issueDate",
+              "issuer": "field:issuer"
+            }
+          }
+        ]
       },
       "redirect": "/p/employee-details?id={employeeId}",
       "success": {
         "en": "Certification added.",
-        "fa": "گواهینامه افزوده شد."
+        "fa": "گواهینامه ثبت شد."
       }
     },
     "/a/employee-certification-remove": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "employee-certification-remove",
       "kind": "action",
       "parameters": {
-        "action": "RemoveCertification",
-        "args": {
-          "employeeCertificationId": "field:id"
-        },
-        "model": "Employee"
+        "steps": [
+          {
+            "as": "row",
+            "handler": "record.update",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "You may not do this.",
+                    "fa": "اجازه‌ی انجام این کار را ندارید."
+                  },
+                  "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)"
+                }
+              ],
+              "map": {
+                "isActive": "is-active"
+              },
+              "recordType": "organization.employee-certification"
+            },
+            "values": {
+              "id": "field:id",
+              "isActive": "literal:false"
+            }
+          }
+        ]
       },
       "success": {
         "en": "Certification removed.",
@@ -41,32 +85,211 @@
       }
     },
     "/a/employee-create": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "employee-create",
       "kind": "action",
       "parameters": {
-        "action": "Create",
-        "args": {
-          "createUser": "field:createUser",
-          "departmentId": "field:departmentId",
-          "disciplineId": "field:disciplineId",
-          "email": "field:email",
-          "firstName": "field:firstName",
-          "hireDate": "field:hireDate",
-          "homeAddress": "field:homeAddress",
-          "lastName": "field:lastName",
-          "location": "field:location",
-          "personnelCode": "field:personnelCode",
-          "personnelType": "field:personnelType",
-          "phone": "field:phone",
-          "positionId": "field:positionId",
-          "shift": "field:shift",
-          "userName": "field:userName",
-          "userRoles": "context:roles",
-          "vendorId": "field:vendorId"
-        },
-        "model": "Employee"
+        "steps": [
+          {
+            "as": "post",
+            "handler": "record.read",
+            "parameters": {
+              "gate": "administrators",
+              "recordType": "organization.position"
+            },
+            "values": {
+              "id": "field:positionId"
+            },
+            "when": "!isEmpty(values.positionId)"
+          },
+          {
+            "as": "m",
+            "handler": "record.measure",
+            "parameters": {
+              "measures": [
+                {
+                  "name": "holders",
+                  "recordType": "organization.assignment",
+                  "where": {
+                    "is-active": true,
+                    "position": "param:positionId"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "as": "v",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "A user name is required for an account.",
+                    "fa": "برای ساخت یوزر، نام کاربری الزامی است."
+                  },
+                  "when": "values.createUser == 'true' and isEmpty(trim(values.userName))"
+                }
+              ],
+              "values": {
+                "fullName": "trim(values.firstName) + ' ' + trim(values.lastName)",
+                "personnelType": "isEmpty(values.personnelType) ? 'Internal' : values.personnelType"
+              }
+            }
+          },
+          {
+            "as": "person",
+            "handler": "record.create",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "The personnel type is not valid.",
+                    "fa": "نوع پرسنل نامعتبره."
+                  },
+                  "when": "!isEmpty(values.kind) and !(values.kind == 'Internal' or values.kind == 'Contractor' or values.kind == 'External' or values.kind == 'Temporary')"
+                },
+                {
+                  "message": {
+                    "en": "Choose a vendor for personnel who are not internal.",
+                    "fa": "برای پرسنل غیر-Internal، انتخاب Vendor الزامی است."
+                  },
+                  "when": "!isEmpty(values.kind) and values.kind != 'Internal' and isEmpty(values.vendorId)"
+                },
+                {
+                  "message": {
+                    "en": "Internal personnel have no vendor; leave it empty.",
+                    "fa": "برای پرسنل Internal نباید Vendor انتخاب شود؛ آن را خالی کنید."
+                  },
+                  "when": "(isEmpty(values.kind) or values.kind == 'Internal') and !isEmpty(values.vendorId)"
+                },
+                {
+                  "message": {
+                    "en": "First and last name are required.",
+                    "fa": "نام و نام خانوادگی الزامی است."
+                  },
+                  "when": "isEmpty(trim(values.firstName)) or isEmpty(trim(values.lastName))"
+                }
+              ],
+              "map": {
+                "departmentId": "department",
+                "disciplineId": "discipline",
+                "email": "email",
+                "firstName": "first-name",
+                "hireDate": "hire-date",
+                "homeAddress": "home-address",
+                "jobTitle": "job-title",
+                "kind": "personnel-type",
+                "lastName": "last-name",
+                "location": "location",
+                "personnelCode": "personnel-code",
+                "phone": "phone",
+                "shift": "shift",
+                "vendorId": "vendor"
+              },
+              "recordType": "organization.employee",
+              "unique": [
+                {
+                  "fields": [
+                    "personnel-code"
+                  ],
+                  "ignoreEmpty": true,
+                  "message": {
+                    "en": "This personnel code is already used by another employee.",
+                    "fa": "این کد پرسنلی برای کارمند دیگری ثبت شده است."
+                  }
+                }
+              ]
+            },
+            "values": {
+              "id": "literal:",
+              "jobTitle": "step:post.title",
+              "kind": "step:v.personnelType"
+            }
+          },
+          {
+            "as": "assignment",
+            "handler": "record.create",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "The position is inactive.",
+                    "fa": "سمت غیرفعال است."
+                  },
+                  "when": "values.positionActive == 'false'"
+                },
+                {
+                  "message": {
+                    "en": "The employee is inactive.",
+                    "fa": "کارمند غیرفعال است."
+                  },
+                  "when": "values.personActive == 'false'"
+                },
+                {
+                  "message": {
+                    "en": "The position already has a holder; end that assignment first.",
+                    "fa": "سمت هم‌اکنون دارنده دارد؛ ابتدا آن تخصیص را پایان دهید."
+                  },
+                  "when": "number(values.holders) > 0"
+                }
+              ],
+              "map": {
+                "assignedEmployee": "employee",
+                "assignmentNote": "notes",
+                "positionId": "position",
+                "primary": "is-primary",
+                "type": "assignment-type"
+              },
+              "recordType": "organization.assignment"
+            },
+            "values": {
+              "assignedEmployee": "step:person.id",
+              "assignmentNote": "literal:Position assignment",
+              "holders": "step:m.holders",
+              "id": "literal:",
+              "personActive": "literal:true",
+              "positionActive": "step:post.is-active",
+              "positionId": "field:positionId",
+              "primary": "literal:true",
+              "type": "literal:Primary"
+            },
+            "when": "!isEmpty(values.positionId)"
+          },
+          {
+            "as": "account",
+            "handler": "account.create",
+            "parameters": {
+              "secret": {
+                "backLabel": {
+                  "en": "Back to employees",
+                  "fa": "بازگشت به کارکنان"
+                },
+                "backUrl": "/p/employees",
+                "label": {
+                  "en": "One-time password",
+                  "fa": "گذرواژه یک‌بارمصرف"
+                },
+                "note": {
+                  "en": "This password is shown only now and must be changed at the first sign-in.",
+                  "fa": "این گذرواژه فقط همین حالا نشان داده می‌شود و در اولین ورود باید عوض شود."
+                },
+                "title": {
+                  "en": "Employee and account created",
+                  "fa": "کارمند و حساب کاربری ساخته شد"
+                }
+              }
+            },
+            "values": {
+              "email": "field:email",
+              "employeeId": "step:person.id",
+              "fullName": "step:v.fullName",
+              "userName": "field:userName"
+            },
+            "when": "values.createUser == 'true'"
+          }
+        ]
       },
       "redirect": "/p/employees",
       "success": {
@@ -75,37 +298,61 @@
       }
     },
     "/a/employee-edit": {
-      "handler": "entity.update",
+      "handler": "record.update",
       "handlerGate": true,
       "key": "employee-edit",
       "kind": "action",
       "parameters": {
-        "entity": "Employee",
-        "map": {
-          "departmentId": "DepartmentId",
-          "disciplineId": "DisciplineId",
-          "email": "Email",
-          "firstName": "FirstName",
-          "hireDate": "HireDate",
-          "homeAddress": "HomeAddress",
-          "lastName": "LastName",
-          "location": "Location",
-          "personnelCode": "PersonnelCode",
-          "personnelType": "PersonnelType",
-          "phone": "Phone",
-          "shift": "Shift",
-          "vendorId": "VendorId"
-        },
-        "required": [
-          "FirstName",
-          "LastName",
-          "DepartmentId",
-          "DisciplineId"
+        "deny": [
+          {
+            "message": {
+              "en": "The personnel type is not valid.",
+              "fa": "نوع پرسنل نامعتبره."
+            },
+            "when": "!isEmpty(values.personnelType) and !(values.personnelType == 'Internal' or values.personnelType == 'Contractor' or values.personnelType == 'External' or values.personnelType == 'Temporary')"
+          },
+          {
+            "message": {
+              "en": "Choose a vendor for personnel who are not internal.",
+              "fa": "برای پرسنل غیر-Internal، انتخاب Vendor الزامی است."
+            },
+            "when": "!isEmpty(values.personnelType) and values.personnelType != 'Internal' and isEmpty(values.vendorId)"
+          },
+          {
+            "message": {
+              "en": "Internal personnel have no vendor; leave it empty.",
+              "fa": "برای پرسنل Internal نباید Vendor انتخاب شود؛ آن را خالی کنید."
+            },
+            "when": "(isEmpty(values.personnelType) or values.personnelType == 'Internal') and !isEmpty(values.vendorId)"
+          },
+          {
+            "message": {
+              "en": "First and last name are required.",
+              "fa": "نام و نام خانوادگی الزامی است."
+            },
+            "when": "isEmpty(trim(values.firstName)) or isEmpty(trim(values.lastName))"
+          }
         ],
+        "map": {
+          "departmentId": "department",
+          "disciplineId": "discipline",
+          "email": "email",
+          "firstName": "first-name",
+          "hireDate": "hire-date",
+          "homeAddress": "home-address",
+          "lastName": "last-name",
+          "location": "location",
+          "personnelCode": "personnel-code",
+          "personnelType": "personnel-type",
+          "phone": "phone",
+          "shift": "shift",
+          "vendorId": "vendor"
+        },
+        "recordType": "organization.employee",
         "unique": [
           {
             "fields": [
-              "PersonnelCode"
+              "personnel-code"
             ],
             "ignoreEmpty": true,
             "message": {
@@ -113,20 +360,7 @@
               "fa": "این کد پرسنلی برای کارمند دیگری ثبت شده است."
             }
           }
-        ],
-        "validate": {
-          "action": "ValidateEdit",
-          "args": {
-            "departmentId": "field:departmentId",
-            "disciplineId": "field:disciplineId",
-            "firstName": "field:firstName",
-            "id": "field:id",
-            "lastName": "field:lastName",
-            "personnelType": "field:personnelType",
-            "vendorId": "field:vendorId"
-          },
-          "model": "Employee"
-        }
+        ]
       },
       "redirect": "/p/employees",
       "success": {
@@ -135,14 +369,80 @@
       }
     },
     "/a/employee-export": {
-      "handler": "operation.invoke",
+      "handler": "file.export",
       "handlerGate": true,
       "key": "employee-export",
       "kind": "action",
       "parameters": {
-        "action": "Export",
-        "args": {},
-        "model": "Employee"
+        "columns": [
+          {
+            "field": "personnelCode",
+            "header": {
+              "en": "PersonnelCode",
+              "fa": "کد پرسنلی"
+            }
+          },
+          {
+            "field": "firstName",
+            "header": {
+              "en": "FirstName",
+              "fa": "نام"
+            }
+          },
+          {
+            "field": "lastName",
+            "header": {
+              "en": "LastName",
+              "fa": "نام خانوادگی"
+            }
+          },
+          {
+            "field": "position",
+            "header": {
+              "en": "Position",
+              "fa": "سمت"
+            }
+          },
+          {
+            "field": "email",
+            "header": {
+              "en": "Email",
+              "fa": "ایمیل"
+            }
+          },
+          {
+            "field": "phone",
+            "header": {
+              "en": "Phone",
+              "fa": "تلفن"
+            }
+          },
+          {
+            "field": "department",
+            "header": {
+              "en": "Department",
+              "fa": "دپارتمان"
+            }
+          },
+          {
+            "field": "discipline",
+            "header": {
+              "en": "Discipline",
+              "fa": "دیسیپلین"
+            }
+          },
+          {
+            "field": "isActive",
+            "header": {
+              "en": "IsActive",
+              "fa": "فعال"
+            }
+          }
+        ],
+        "dataSource": "employees-grid-base",
+        "dateSeparator": "_",
+        "fileName": "Employees",
+        "format": "xlsx"
       },
       "success": {
         "en": "Employees exported.",
@@ -150,21 +450,40 @@
       }
     },
     "/a/employee-import": {
-      "handler": "operation.invoke",
+      "handler": "record.import",
       "handlerGate": true,
       "key": "employee-import",
       "kind": "action",
       "parameters": {
-        "action": "ImportEmployees",
-        "args": {
-          "file": "file:file",
-          "userRoles": "context:roles"
+        "columns": [
+          "personnel-code",
+          "first-name",
+          "last-name",
+          "job-title",
+          "email",
+          "phone",
+          "department",
+          "discipline"
+        ],
+        "existing": "keep",
+        "file": "file",
+        "gate": "import",
+        "key": "personnel-code",
+        "keyOptional": true,
+        "lookups": {
+          "department": {
+            "code": "Code",
+            "name": "Name"
+          },
+          "discipline": {
+            "aliases": "ImportAliases",
+            "code": "Code",
+            "name": "Name"
+          }
         },
-        "model": "ImportCenter",
-        "upload": {
-          "maxFileMb": 20,
-          "profile": "spreadsheet"
-        }
+        "maxFileMb": 20,
+        "maxRows": 100000,
+        "recordType": "organization.employee"
       },
       "redirect": "/p/import-center",
       "success": {
@@ -173,20 +492,70 @@
       }
     },
     "/a/employee-labor-rate": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "employee-labor-rate",
       "kind": "action",
       "parameters": {
-        "action": "SetLaborRate",
-        "args": {
-          "currency": "field:currency",
-          "effectiveFrom": "field:effectiveFrom",
-          "employeeId": "field:employeeId",
-          "rate": "field:rate",
-          "rateType": "field:rateType"
-        },
-        "model": "Employee"
+        "steps": [
+          {
+            "as": "closed",
+            "handler": "record.update-where",
+            "parameters": {
+              "recordType": "organization.employee-labor-rate",
+              "set": {
+                "effective-to": "addDays(values.effectiveFrom, -1)"
+              },
+              "where": {
+                "employee": "param:employeeId",
+                "is-active": true,
+                "rate-type": "param:rateType"
+              }
+            },
+            "values": {
+              "effectiveFrom": "field:effectiveFrom",
+              "employeeId": "field:employeeId",
+              "rateType": "field:rateType"
+            }
+          },
+          {
+            "as": "rate",
+            "handler": "record.create",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "You may not do this.",
+                    "fa": "اجازه‌ی انجام این کار را ندارید."
+                  },
+                  "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)"
+                },
+                {
+                  "message": {
+                    "en": "The rate cannot be negative.",
+                    "fa": "نرخ نمی‌تواند منفی باشد."
+                  },
+                  "when": "number(values.rate) < 0"
+                }
+              ],
+              "map": {
+                "currency": "currency",
+                "effectiveFrom": "effective-from",
+                "employeeId": "employee",
+                "rate": "rate",
+                "rateType": "rate-type"
+              },
+              "recordType": "organization.employee-labor-rate"
+            },
+            "values": {
+              "currency": "field:currency",
+              "effectiveFrom": "field:effectiveFrom",
+              "employeeId": "field:employeeId",
+              "rate": "field:rate",
+              "rateType": "field:rateType"
+            }
+          }
+        ]
       },
       "redirect": "/p/employee-details?id={employeeId}",
       "success": {
@@ -195,18 +564,165 @@
       }
     },
     "/a/employee-position": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "employee-position",
       "kind": "action",
       "parameters": {
-        "action": "SetPosition",
-        "args": {
-          "employeeId": "field:employeeId",
-          "positionId": "field:positionId",
-          "userRoles": "context:roles"
-        },
-        "model": "Employee"
+        "steps": [
+          {
+            "as": "person",
+            "handler": "record.read",
+            "parameters": {
+              "gate": "administrators",
+              "recordType": "organization.employee"
+            },
+            "values": {
+              "id": "field:employeeId"
+            }
+          },
+          {
+            "as": "post",
+            "handler": "record.read",
+            "parameters": {
+              "recordType": "organization.position"
+            },
+            "values": {
+              "id": "field:positionId"
+            },
+            "when": "!isEmpty(values.positionId)"
+          },
+          {
+            "as": "m",
+            "handler": "record.measure",
+            "parameters": {
+              "measures": [
+                {
+                  "name": "holders",
+                  "recordType": "organization.assignment",
+                  "where": {
+                    "is-active": true,
+                    "position": "param:positionId"
+                  }
+                },
+                {
+                  "name": "primaries",
+                  "recordType": "organization.assignment",
+                  "where": {
+                    "employee": "param:employeeId",
+                    "is-active": true,
+                    "is-primary": true
+                  }
+                },
+                {
+                  "name": "same",
+                  "recordType": "organization.assignment",
+                  "where": {
+                    "employee": "param:employeeId",
+                    "is-active": true,
+                    "is-primary": true,
+                    "position": "param:positionId"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "as": "v",
+            "handler": "values.compute",
+            "parameters": {
+              "values": {
+                "change": "!(!isEmpty(values.positionId) and number(values.primaries) == 1 and number(values.same) == 1)"
+              }
+            },
+            "values": {
+              "primaries": "step:m.primaries",
+              "same": "step:m.same"
+            }
+          },
+          {
+            "as": "ended",
+            "handler": "record.update-where",
+            "parameters": {
+              "recordType": "organization.assignment",
+              "set": {
+                "end-date": "now()",
+                "is-active": "false",
+                "notes": "'Position changed'"
+              },
+              "where": {
+                "employee": "param:employeeId",
+                "is-active": true,
+                "is-primary": true
+              }
+            },
+            "when": "steps.v.change == 'true'"
+          },
+          {
+            "as": "assignment",
+            "handler": "record.create",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "The position is inactive.",
+                    "fa": "سمت غیرفعال است."
+                  },
+                  "when": "values.positionActive == 'false'"
+                },
+                {
+                  "message": {
+                    "en": "The employee is inactive.",
+                    "fa": "کارمند غیرفعال است."
+                  },
+                  "when": "values.personActive == 'false'"
+                },
+                {
+                  "message": {
+                    "en": "The position already has a holder; end that assignment first.",
+                    "fa": "سمت هم‌اکنون دارنده دارد؛ ابتدا آن تخصیص را پایان دهید."
+                  },
+                  "when": "number(values.holders) > 0"
+                }
+              ],
+              "map": {
+                "assignedEmployee": "employee",
+                "assignmentNote": "notes",
+                "positionId": "position",
+                "primary": "is-primary",
+                "type": "assignment-type"
+              },
+              "recordType": "organization.assignment"
+            },
+            "values": {
+              "assignedEmployee": "field:employeeId",
+              "assignmentNote": "literal:Position assignment",
+              "holders": "step:m.holders",
+              "id": "literal:",
+              "personActive": "step:person.is-active",
+              "positionActive": "step:post.is-active",
+              "positionId": "field:positionId",
+              "primary": "literal:true",
+              "type": "literal:Primary"
+            },
+            "when": "!isEmpty(values.positionId) and steps.v.change == 'true'"
+          },
+          {
+            "as": "title",
+            "handler": "record.update",
+            "parameters": {
+              "map": {
+                "jobTitle": "job-title"
+              },
+              "recordType": "organization.employee"
+            },
+            "values": {
+              "id": "field:employeeId",
+              "jobTitle": "step:post.title"
+            },
+            "when": "!isEmpty(values.positionId)"
+          }
+        ]
       },
       "redirect": "/p/employee-details?id={employeeId}",
       "success": {
@@ -215,38 +731,81 @@
       }
     },
     "/a/employee-qualification-add": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "employee-qualification-add",
       "kind": "action",
       "parameters": {
-        "action": "AddQualification",
-        "args": {
-          "employeeId": "field:employeeId",
-          "expiryDate": "field:expiryDate",
-          "issueDate": "field:issueDate",
-          "issuer": "field:issuer",
-          "qualificationId": "field:qualificationId"
-        },
-        "model": "Employee"
+        "steps": [
+          {
+            "as": "qualification",
+            "handler": "record.create",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "You may not do this.",
+                    "fa": "اجازه‌ی انجام این کار را ندارید."
+                  },
+                  "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)"
+                }
+              ],
+              "map": {
+                "employeeId": "employee",
+                "expiryDate": "expiry-date",
+                "issueDate": "issue-date",
+                "issuer": "issuer",
+                "qualificationId": "qualification"
+              },
+              "recordType": "organization.employee-qualification"
+            },
+            "values": {
+              "employeeId": "field:employeeId",
+              "expiryDate": "field:expiryDate",
+              "issueDate": "field:issueDate",
+              "issuer": "field:issuer",
+              "qualificationId": "field:qualificationId"
+            }
+          }
+        ]
       },
       "redirect": "/p/employee-details?id={employeeId}",
       "success": {
         "en": "Qualification added.",
-        "fa": "صلاحیت افزوده شد."
+        "fa": "صلاحیت ثبت شد."
       }
     },
     "/a/employee-qualification-remove": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "employee-qualification-remove",
       "kind": "action",
       "parameters": {
-        "action": "RemoveQualification",
-        "args": {
-          "employeeQualificationId": "field:id"
-        },
-        "model": "Employee"
+        "steps": [
+          {
+            "as": "row",
+            "handler": "record.update",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "You may not do this.",
+                    "fa": "اجازه‌ی انجام این کار را ندارید."
+                  },
+                  "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)"
+                }
+              ],
+              "map": {
+                "isActive": "is-active"
+              },
+              "recordType": "organization.employee-qualification"
+            },
+            "values": {
+              "id": "field:id",
+              "isActive": "literal:false"
+            }
+          }
+        ]
       },
       "success": {
         "en": "Qualification removed.",
@@ -254,37 +813,116 @@
       }
     },
     "/a/employee-skill-add": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "employee-skill-add",
       "kind": "action",
       "parameters": {
-        "action": "AddSkill",
-        "args": {
-          "certifiedDate": "field:certifiedDate",
-          "employeeId": "field:employeeId",
-          "proficiencyLevel": "field:proficiencyLevel",
-          "skillId": "field:skillId"
-        },
-        "model": "Employee"
+        "steps": [
+          {
+            "as": "m",
+            "handler": "record.measure",
+            "parameters": {
+              "measures": [
+                {
+                  "name": "active",
+                  "recordType": "organization.employee-skill",
+                  "where": {
+                    "employee": "param:employeeId",
+                    "is-active": true,
+                    "skill": "param:skillId"
+                  }
+                }
+              ]
+            },
+            "values": {
+              "employeeId": "field:employeeId",
+              "skillId": "field:skillId"
+            }
+          },
+          {
+            "as": "skill",
+            "handler": "record.save",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "You may not do this.",
+                    "fa": "اجازه‌ی انجام این کار را ندارید."
+                  },
+                  "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)"
+                },
+                {
+                  "message": {
+                    "en": "This skill is already assigned to this employee.",
+                    "fa": "این مهارت از قبل به این کارمند تخصیص داده شده."
+                  },
+                  "when": "number(values.active) > 0"
+                }
+              ],
+              "key": [
+                "employee",
+                "skill"
+              ],
+              "map": {
+                "certifiedDate": "certified-date",
+                "employeeId": "employee",
+                "isActive": "is-active",
+                "proficiencyLevel": "proficiency-level",
+                "skillId": "skill"
+              },
+              "onExisting": "update",
+              "recordType": "organization.employee-skill"
+            },
+            "values": {
+              "active": "step:m.active",
+              "certifiedDate": "field:certifiedDate",
+              "employeeId": "field:employeeId",
+              "id": "literal:",
+              "isActive": "literal:true",
+              "proficiencyLevel": "field:proficiencyLevel",
+              "skillId": "field:skillId"
+            }
+          }
+        ]
       },
       "redirect": "/p/employee-details?id={employeeId}",
       "success": {
         "en": "Skill added.",
-        "fa": "مهارت افزوده شد."
+        "fa": "مهارت اضافه شد."
       }
     },
     "/a/employee-skill-remove": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "employee-skill-remove",
       "kind": "action",
       "parameters": {
-        "action": "RemoveSkill",
-        "args": {
-          "employeeSkillId": "field:id"
-        },
-        "model": "Employee"
+        "steps": [
+          {
+            "as": "row",
+            "handler": "record.update",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "You may not do this.",
+                    "fa": "اجازه‌ی انجام این کار را ندارید."
+                  },
+                  "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)"
+                }
+              ],
+              "map": {
+                "isActive": "is-active"
+              },
+              "recordType": "organization.employee-skill"
+            },
+            "values": {
+              "id": "field:id",
+              "isActive": "literal:false"
+            }
+          }
+        ]
       },
       "success": {
         "en": "Skill removed.",
@@ -292,21 +930,67 @@
       }
     },
     "/a/employee-toggle-active": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "employee-toggle-active",
       "kind": "action",
       "parameters": {
-        "action": "ToggleActive",
-        "args": {
-          "employeeId": "field:id"
-        },
-        "model": "Employee"
+        "steps": [
+          {
+            "as": "person",
+            "handler": "record.read",
+            "parameters": {
+              "recordType": "organization.employee"
+            },
+            "values": {
+              "id": "field:id"
+            }
+          },
+          {
+            "as": "v",
+            "handler": "values.compute",
+            "parameters": {
+              "values": {
+                "isActive": "values.wasActive == 'true' ? 'false' : 'true'"
+              }
+            },
+            "values": {
+              "wasActive": "step:person.is-active"
+            }
+          },
+          {
+            "as": "changed",
+            "handler": "record.update",
+            "parameters": {
+              "map": {
+                "isActive": "is-active"
+              },
+              "recordType": "organization.employee"
+            },
+            "values": {
+              "id": "field:id",
+              "isActive": "step:v.isActive"
+            }
+          }
+        ]
       },
       "success": {
         "en": "Employee status changed.",
         "fa": "وضعیت کارمند تغییر کرد."
       }
+    },
+    "/d/employee-account": {
+      "key": "employee-account",
+      "kind": "data-source",
+      "parameters": {
+        "employeeId": "param:id"
+      },
+      "provider": "accounts",
+      "providerRoles": [
+        "EngineeringManager",
+        "SystemAdmin"
+      ],
+      "serves": "grid"
     },
     "/d/employee-certification-choices": {
       "key": "employee-certification-choices",
@@ -325,13 +1009,48 @@
       "key": "employee-certifications",
       "kind": "data-source",
       "parameters": {
-        "action": "Certifications",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "certificateNumber": "certificate-number",
+          "certification": "certificationName"
         },
-        "model": "Employee"
+        "computed": [
+          {
+            "expression": "row['issue-date'] == null ? '' : left(text(row['issue-date']), 10)",
+            "name": "issueDate"
+          },
+          {
+            "expression": "row['expiry-date'] == null ? '' : left(text(row['expiry-date']), 10)",
+            "name": "expiryDate"
+          },
+          {
+            "expression": "row['expiry-date'] == null ? 'Unknown' : (left(text(row['expiry-date']), 10) < today() ? 'Overdue' : (left(text(row['expiry-date']), 10) <= addDays(today(), 30) ? 'Due soon' : 'OK'))",
+            "name": "expiry"
+          }
+        ],
+        "fields": [
+          "certification",
+          "certificate-number",
+          "issuer",
+          "issue-date",
+          "expiry-date"
+        ],
+        "lookups": [
+          {
+            "field": "certification",
+            "label": "Name",
+            "name": "certificationName"
+          }
+        ],
+        "recordType": "organization.employee-certification",
+        "sort": [
+          "-issue-date"
+        ],
+        "where": {
+          "employee": "param:id",
+          "is-active": true
+        }
       },
-      "provider": "operation",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -358,13 +1077,129 @@
       "key": "employee-labor-rates",
       "kind": "data-source",
       "parameters": {
-        "action": "LaborRates",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "rateType": "rate-type"
         },
-        "model": "Employee"
+        "computed": [
+          {
+            "expression": "row['effective-from'] == null ? '' : left(text(row['effective-from']), 10)",
+            "name": "effectiveFrom"
+          },
+          {
+            "expression": "row['effective-to'] == null ? '' : left(text(row['effective-to']), 10)",
+            "name": "effectiveTo"
+          }
+        ],
+        "fields": [
+          "rate-type",
+          "rate",
+          "currency",
+          "effective-from",
+          "effective-to"
+        ],
+        "recordType": "organization.employee-labor-rate",
+        "sort": [
+          "-effective-from"
+        ],
+        "where": {
+          "employee": "param:id"
+        }
       },
-      "provider": "operation",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/employee-manager-positions": {
+      "key": "employee-manager-positions",
+      "kind": "data-source",
+      "parameters": {
+        "counts": [
+          {
+            "measure": "list",
+            "name": "managerName",
+            "parent": "position",
+            "recordType": "organization.assignment",
+            "text": "{employee.FirstName} {employee.LastName}",
+            "where": {
+              "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
+              "exists": {
+                "entity": "Employee",
+                "match": {
+                  "EmployeeId": "employee"
+                },
+                "where": {
+                  "IsActive": true
+                }
+              },
+              "is-active": true
+            }
+          },
+          {
+            "measure": "list",
+            "name": "managerIds",
+            "parent": "position",
+            "recordType": "organization.assignment",
+            "text": "{employee}",
+            "where": {
+              "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
+              "exists": {
+                "entity": "Employee",
+                "match": {
+                  "EmployeeId": "employee"
+                },
+                "where": {
+                  "IsActive": true
+                }
+              },
+              "is-active": true
+            }
+          }
+        ],
+        "fields": [
+          "title"
+        ],
+        "recordType": "organization.position",
+        "sort": [
+          "id"
+        ],
+        "where": {
+          "is-active": true
+        }
+      },
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/employee-primary-position": {
+      "key": "employee-primary-position",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "position"
+        ],
+        "lookups": [
+          {
+            "columns": {
+              "parentPosition": "parent-position",
+              "positionActive": "is-active"
+            },
+            "field": "position",
+            "label": "title",
+            "name": "positionTitle"
+          }
+        ],
+        "recordType": "organization.assignment",
+        "sort": [
+          "id"
+        ],
+        "where": {
+          "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
+          "employee": "param:id",
+          "is-active": true,
+          "is-primary": true
+        }
+      },
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -372,13 +1207,187 @@
       "key": "employee-profile",
       "kind": "data-source",
       "parameters": {
-        "action": "Profile",
         "args": {
           "id": "param:id"
         },
-        "model": "Employee"
+        "source": "employee-profile-base",
+        "stages": [
+          {
+            "join": {
+              "args": {
+                "id": "param:id"
+              },
+              "columns": {
+                "ownActive": "positionActive",
+                "ownPosition": "position",
+                "ownTitle": "positionTitle",
+                "parentPosition": "parentPosition"
+              },
+              "source": "employee-primary-position"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "managerIds": "managerIds",
+                "managerName": "managerName"
+              },
+              "match": {
+                "parentPosition": "id"
+              },
+              "source": "employee-manager-positions"
+            }
+          },
+          {
+            "join": {
+              "args": {
+                "id": "param:id",
+                "is-active": "literal:true"
+              },
+              "columns": {
+                "currentTeam": "team",
+                "memberSince": "joinedDate",
+                "teamRole": "role",
+                "teamSupervisor": "supervisor"
+              },
+              "source": "employee-team-history-base"
+            }
+          },
+          {
+            "join": {
+              "args": {
+                "id": "param:id"
+              },
+              "columns": {
+                "accountActive": "isActive",
+                "accountRoles": "roles",
+                "accountUser": "userName"
+              },
+              "source": "employee-account"
+            }
+          },
+          {
+            "compute": {
+              "accountStatus": "isEmpty(row.accountUser) ? '' : row.accountActive ? 'Active' : 'Inactive'",
+              "directManager": "row.primaries == 1 and row.ownActive and row.parentPosition != row.ownPosition and row.managerIds != text(row.id) ? row.managerName : ''",
+              "organizationalPosition": "row.primaries == 1 ? row.ownTitle : ''"
+            }
+          },
+          {
+            "select": {
+              "accountRoles": "accountRoles",
+              "accountStatus": "accountStatus",
+              "accountUser": "accountUser",
+              "currentTeam": "currentTeam",
+              "department": "departmentName",
+              "directManager": "directManager",
+              "discipline": "disciplineName",
+              "email": "email",
+              "fullName": "fullName",
+              "hireDate": "hireDate",
+              "homeAddress": "homeAddress",
+              "id": "id",
+              "location": "location",
+              "memberSince": "memberSince",
+              "organizationalPosition": "organizationalPosition",
+              "personnelCode": "personnelCode",
+              "personnelType": "personnelType",
+              "phone": "phone",
+              "position": "position",
+              "shift": "shift",
+              "status": "status",
+              "teamRole": "teamRole",
+              "teamSupervisor": "teamSupervisor"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/employee-profile-base": {
+      "key": "employee-profile-base",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "homeAddress": "home-address",
+          "personnelCode": "personnel-code",
+          "position": "job-title"
+        },
+        "computed": [
+          {
+            "expression": "row['is-active'] ? 'Active' : 'Inactive'",
+            "name": "status"
+          },
+          {
+            "expression": "row['hire-date'] == null ? '' : left(text(row['hire-date']), 10)",
+            "name": "hireDate"
+          },
+          {
+            "expression": "row['personnel-type'] + (row['personnel-type'] != 'Internal' and !isEmpty(row.vendorName) ? ' (' + row.vendorName + ')' : '')",
+            "name": "personnelType"
+          }
+        ],
+        "counts": [
+          {
+            "name": "primaries",
+            "parent": "employee",
+            "recordType": "organization.assignment",
+            "where": {
+              "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
+              "is-active": true,
+              "is-primary": true
+            }
+          }
+        ],
+        "fields": [
+          "personnel-code",
+          "first-name",
+          "last-name",
+          "job-title",
+          "department",
+          "discipline",
+          "personnel-type",
+          "vendor",
+          "hire-date",
+          "location",
+          "shift",
+          "email",
+          "phone",
+          "home-address",
+          "is-active"
+        ],
+        "labels": [
+          {
+            "name": "fullName",
+            "template": "{first-name} {last-name}"
+          }
+        ],
+        "limit": 1,
+        "lookups": [
+          {
+            "field": "department",
+            "label": "Name",
+            "name": "departmentName"
+          },
+          {
+            "field": "discipline",
+            "label": "Name",
+            "name": "disciplineName"
+          },
+          {
+            "field": "vendor",
+            "label": "Name",
+            "name": "vendorName"
+          }
+        ],
+        "recordType": "organization.employee",
+        "where": {
+          "id": "param:id"
+        }
+      },
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -399,13 +1408,46 @@
       "key": "employee-qualifications",
       "kind": "data-source",
       "parameters": {
-        "action": "Qualifications",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "qualification": "qualificationName"
         },
-        "model": "Employee"
+        "computed": [
+          {
+            "expression": "row['issue-date'] == null ? '' : left(text(row['issue-date']), 10)",
+            "name": "issueDate"
+          },
+          {
+            "expression": "row['expiry-date'] == null ? '' : left(text(row['expiry-date']), 10)",
+            "name": "expiryDate"
+          },
+          {
+            "expression": "row['expiry-date'] == null ? 'Unknown' : (left(text(row['expiry-date']), 10) < today() ? 'Overdue' : (left(text(row['expiry-date']), 10) <= addDays(today(), 30) ? 'Due soon' : 'OK'))",
+            "name": "expiry"
+          }
+        ],
+        "fields": [
+          "qualification",
+          "issuer",
+          "issue-date",
+          "expiry-date"
+        ],
+        "lookups": [
+          {
+            "field": "qualification",
+            "label": "Name",
+            "name": "qualificationName"
+          }
+        ],
+        "recordType": "organization.employee-qualification",
+        "sort": [
+          "-issue-date"
+        ],
+        "where": {
+          "employee": "param:id",
+          "is-active": true
+        }
       },
-      "provider": "operation",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -413,13 +1455,38 @@
       "key": "employee-skills",
       "kind": "data-source",
       "parameters": {
-        "action": "Skills",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "proficiency": "proficiency-level",
+          "skill": "skillName"
         },
-        "model": "Employee"
+        "computed": [
+          {
+            "expression": "row['certified-date'] == null ? '' : left(text(row['certified-date']), 10)",
+            "name": "certifiedDate"
+          }
+        ],
+        "fields": [
+          "skill",
+          "proficiency-level",
+          "certified-date"
+        ],
+        "lookups": [
+          {
+            "field": "skill",
+            "label": "Name",
+            "name": "skillName"
+          }
+        ],
+        "recordType": "organization.employee-skill",
+        "sort": [
+          "skill.Name"
+        ],
+        "where": {
+          "employee": "param:id",
+          "is-active": true
+        }
       },
-      "provider": "operation",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -427,13 +1494,75 @@
       "key": "employee-team-history",
       "kind": "data-source",
       "parameters": {
-        "action": "TeamHistory",
-        "args": {
-          "id": "param:id"
-        },
-        "model": "Employee"
+        "pass": [
+          "id"
+        ],
+        "sort": [
+          "-joinedDate"
+        ],
+        "sources": [
+          "employee-team-history-base"
+        ]
       },
-      "provider": "operation",
+      "provider": "rows-union",
+      "serves": "grid"
+    },
+    "/d/employee-team-history-base": {
+      "key": "employee-team-history-base",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "role": "roleName",
+          "team": "teamName"
+        },
+        "computed": [
+          {
+            "expression": "row['joined-date'] == null ? '' : left(text(row['joined-date']), 10)",
+            "name": "joinedDate"
+          },
+          {
+            "expression": "row['left-date'] == null ? '' : left(text(row['left-date']), 10)",
+            "name": "leftDate"
+          },
+          {
+            "expression": "row['is-active'] ? 'Active' : 'Left'",
+            "name": "status"
+          }
+        ],
+        "fields": [
+          "team",
+          "role",
+          "joined-date",
+          "left-date",
+          "is-active"
+        ],
+        "lookups": [
+          {
+            "field": "team",
+            "label": "name",
+            "name": "teamName"
+          },
+          {
+            "field": "role",
+            "label": "Name",
+            "name": "roleName"
+          },
+          {
+            "field": "supervisor",
+            "label": "{FirstName} {LastName}",
+            "name": "supervisor",
+            "via": "team"
+          }
+        ],
+        "recordType": "organization.team-member",
+        "sort": [
+          "-joined-date"
+        ],
+        "where": {
+          "employee": "param:id"
+        }
+      },
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -441,12 +1570,22 @@
       "key": "employee-vacant-positions",
       "kind": "data-source",
       "parameters": {
-        "action": "VacantPositions",
-        "label": "label",
-        "model": "Employee",
-        "value": "value"
+        "label": "{title} [{position-code}]",
+        "recordType": "organization.position",
+        "where": {
+          "is-active": true,
+          "notExists": {
+            "match": {
+              "position": "id"
+            },
+            "model": "organization.assignment",
+            "where": {
+              "is-active": true
+            }
+          }
+        }
       },
-      "provider": "operation-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -504,6 +1643,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -535,6 +1675,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "disciplineId": {
@@ -565,6 +1706,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "email": {
@@ -589,6 +1731,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "firstName": {
@@ -619,6 +1762,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "hireDate": {
@@ -642,6 +1786,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "homeAddress": {
@@ -666,6 +1811,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -697,6 +1843,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "location": {
@@ -721,6 +1868,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "personnelCode": {
@@ -745,6 +1893,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "personnelType": {
@@ -798,6 +1947,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "phone": {
@@ -822,6 +1972,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "positionId": {
@@ -846,6 +1997,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false,
           "span": 2
         },
@@ -871,6 +2023,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "userName": {
@@ -895,6 +2048,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -920,6 +2074,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         }
       },
@@ -964,6 +2119,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "certificationId": {
@@ -994,6 +2150,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "employeeId": {
@@ -1023,6 +2180,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "expiryDate": {
@@ -1046,6 +2204,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "issueDate": {
@@ -1075,6 +2234,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "issuer": {
@@ -1099,6 +2259,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1143,6 +2304,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "certificationId": {
@@ -1173,6 +2335,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "employeeId": {
@@ -1202,6 +2365,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "expiryDate": {
@@ -1225,6 +2389,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "issueDate": {
@@ -1254,6 +2419,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "issuer": {
@@ -1278,6 +2444,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1316,6 +2483,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1354,6 +2522,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1403,6 +2572,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "effectiveFrom": {
@@ -1432,6 +2602,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "employeeId": {
@@ -1461,6 +2632,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "rate": {
@@ -1490,6 +2662,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "rateType": {
@@ -1529,6 +2702,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1578,6 +2752,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "effectiveFrom": {
@@ -1607,6 +2782,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "employeeId": {
@@ -1636,6 +2812,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "rate": {
@@ -1665,6 +2842,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "rateType": {
@@ -1704,6 +2882,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1749,6 +2928,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "positionId": {
@@ -1773,6 +2953,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         }
       },
@@ -1818,6 +2999,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "positionId": {
@@ -1842,6 +3024,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         }
       },
@@ -1890,6 +3073,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "expiryDate": {
@@ -1913,6 +3097,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "issueDate": {
@@ -1942,6 +3127,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "issuer": {
@@ -1966,6 +3152,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "qualificationId": {
@@ -1996,6 +3183,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2044,6 +3232,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "expiryDate": {
@@ -2067,6 +3256,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "issueDate": {
@@ -2096,6 +3286,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "issuer": {
@@ -2120,6 +3311,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "qualificationId": {
@@ -2150,6 +3342,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2191,6 +3384,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "employeeId": {
@@ -2220,6 +3414,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "proficiencyLevel": {
@@ -2273,6 +3468,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "skillId": {
@@ -2303,6 +3499,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2344,6 +3541,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "employeeId": {
@@ -2373,6 +3571,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "proficiencyLevel": {
@@ -2426,6 +3625,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "skillId": {
@@ -2456,6 +3656,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2513,6 +3714,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "disciplineId": {
@@ -2543,6 +3745,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "email": {
@@ -2567,6 +3770,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "firstName": {
@@ -2597,6 +3801,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "hireDate": {
@@ -2620,6 +3825,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "homeAddress": {
@@ -2644,6 +3850,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -2675,6 +3882,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "location": {
@@ -2699,6 +3907,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "personnelCode": {
@@ -2723,6 +3932,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "personnelType": {
@@ -2776,6 +3986,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "phone": {
@@ -2800,6 +4011,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "shift": {
@@ -2824,6 +4036,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vendorId": {
@@ -2848,6 +4061,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         }
       },
@@ -3776,15 +4990,20 @@
       "employee-toggle-active"
     ],
     "data-source": [
+      "employee-account",
       "employee-certification-choices",
       "employee-certifications",
       "employee-departments-list",
       "employee-labor-rates",
+      "employee-manager-positions",
+      "employee-primary-position",
       "employee-profile",
+      "employee-profile-base",
       "employee-qualification-choices",
       "employee-qualifications",
       "employee-skills",
       "employee-team-history",
+      "employee-team-history-base",
       "employee-vacant-positions",
       "employee-vendors"
     ],
@@ -3810,7 +5029,18 @@
   "roles": {
     "(nothing)": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -3880,7 +5110,18 @@
     },
     "Admin": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -3950,7 +5191,18 @@
     },
     "Avl.Manager": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -4020,7 +5272,18 @@
     },
     "Avl.Specialist": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -4090,7 +5353,18 @@
     },
     "Avl.Viewer": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -4160,8 +5434,19 @@
     },
     "ContractManager": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
         "/d/employee-departments-list": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
@@ -4232,7 +5517,18 @@
     },
     "CorpStrategy.Committee": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -4302,7 +5598,18 @@
     },
     "CorpStrategy.Council": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -4372,7 +5679,18 @@
     },
     "CorpStrategy.Office": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -4442,7 +5760,18 @@
     },
     "CorpStrategy.UnitManager": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -4512,7 +5841,18 @@
     },
     "CorpStrategy.UnitRep": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -4582,7 +5922,18 @@
     },
     "CorpStrategy.Viewer": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -4652,7 +6003,18 @@
     },
     "Definitions.Editor": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -4722,8 +6084,19 @@
     },
     "DisciplineEngineer": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
         "/d/employee-departments-list": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
@@ -4794,8 +6167,19 @@
     },
     "DocumentController": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
         "/d/employee-departments-list": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -4878,15 +6262,20 @@
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
         "/a/employee-toggle-active": true,
+        "/d/employee-account": true,
         "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
         "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-manager-positions": true,
+        "/d/employee-primary-position": true,
         "/d/employee-profile": true,
+        "/d/employee-profile-base": true,
         "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
         "/d/employee-team-history": true,
+        "/d/employee-team-history-base": true,
         "/d/employee-vacant-positions": true,
         "/d/employee-vendors": true,
         "/f/employee": true,
@@ -4958,10 +6347,21 @@
     },
     "EngineeringSupervisor": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
         "/d/employee-certification-choices": true,
+        "/d/employee-certifications": true,
         "/d/employee-departments-list": true,
+        "/d/employee-labor-rates": true,
         "/d/employee-qualification-choices": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -5031,7 +6431,18 @@
     },
     "Erm.Auditor": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -5101,7 +6512,18 @@
     },
     "Erm.Committee": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -5171,7 +6593,18 @@
     },
     "Erm.RiskExpert": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -5241,7 +6674,18 @@
     },
     "Erm.RiskManager": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -5311,7 +6755,18 @@
     },
     "Erm.RiskOwner": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -5381,7 +6836,18 @@
     },
     "Finance": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
@@ -5452,7 +6918,18 @@
     },
     "HSE": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -5522,7 +6999,18 @@
     },
     "Indicators.BankKeeper": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -5592,7 +7080,18 @@
     },
     "Indicators.Owner": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -5662,7 +7161,18 @@
     },
     "Knowledge.Committee": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -5732,7 +7242,18 @@
     },
     "Knowledge.Contributor": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -5802,7 +7323,18 @@
     },
     "Knowledge.ExpertReviewer": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -5872,7 +7404,18 @@
     },
     "Knowledge.Hr": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -5942,7 +7485,18 @@
     },
     "Knowledge.ProcessOwner": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -6012,7 +7566,18 @@
     },
     "Knowledge.Specialist": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -6082,7 +7647,18 @@
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -6152,7 +7728,18 @@
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -6222,7 +7809,18 @@
     },
     "Knowledge.UnitManager": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -6292,7 +7890,18 @@
     },
     "Legal": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -6362,7 +7971,18 @@
     },
     "MNT.DisciplineHead": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -6432,7 +8052,18 @@
     },
     "MNT.Expert": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -6502,7 +8133,18 @@
     },
     "MNT.Manager": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -6572,7 +8214,18 @@
     },
     "MNT.PlanningExpert": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -6642,7 +8295,18 @@
     },
     "MNT.PlanningHead": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -6712,7 +8376,18 @@
     },
     "MNT.SeniorExpert": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -6782,9 +8457,20 @@
     },
     "MaintenanceEngineer": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
         "/d/employee-certification-choices": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
         "/d/employee-qualification-choices": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
@@ -6855,7 +8541,18 @@
     },
     "Maturity.Assessor": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -6925,7 +8622,18 @@
     },
     "Maturity.ProcessOwner": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -6995,7 +8703,18 @@
     },
     "OPS.IssueAuthority": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -7065,7 +8784,18 @@
     },
     "PRC.Buyer": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
@@ -7136,7 +8866,18 @@
     },
     "PRC.Manager": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -7206,7 +8947,18 @@
     },
     "Productivity.Assessor": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -7276,7 +9028,18 @@
     },
     "Productivity.Committee": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -7346,7 +9109,18 @@
     },
     "Productivity.FinanceReviewer": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -7416,7 +9190,18 @@
     },
     "Productivity.ProcessOwner": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -7486,7 +9271,18 @@
     },
     "Productivity.ProjectLeader": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -7556,7 +9352,18 @@
     },
     "Productivity.Specialist": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -7626,7 +9433,18 @@
     },
     "Productivity.UnitManager": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -7696,7 +9514,18 @@
     },
     "QAManager": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
@@ -7767,7 +9596,18 @@
     },
     "Services.AccommodationOfficer": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -7837,7 +9677,18 @@
     },
     "Services.Analyst": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -7907,7 +9758,18 @@
     },
     "Services.CateringSupervisor": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -7977,7 +9839,18 @@
     },
     "Services.GeneralServicesOfficer": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -8047,7 +9920,18 @@
     },
     "Services.GroundsOfficer": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -8117,7 +10001,18 @@
     },
     "Services.Manager": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -8187,7 +10082,18 @@
     },
     "Services.NutritionOfficer": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -8257,7 +10163,18 @@
     },
     "Services.Requester": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -8327,7 +10244,18 @@
     },
     "Services.Security": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -8397,7 +10325,18 @@
     },
     "Services.SportOfficer": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -8467,7 +10406,18 @@
     },
     "Services.TravelOfficer": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -8537,7 +10487,18 @@
     },
     "Services.VehicleOfficer": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -8607,7 +10568,18 @@
     },
     "Supply.Buyer": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -8677,7 +10649,18 @@
     },
     "Supply.Committee": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -8747,7 +10730,18 @@
     },
     "Supply.Evaluator": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -8817,7 +10811,18 @@
     },
     "Supply.Expeditor": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -8887,7 +10892,18 @@
     },
     "Supply.FinanceGuarantee": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -8957,7 +10973,18 @@
     },
     "Supply.Manager": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -9027,7 +11054,18 @@
     },
     "Supply.Planner": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -9097,7 +11135,18 @@
     },
     "Supply.ProcessOwner": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -9167,7 +11216,18 @@
     },
     "Survey.Analyst": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -9237,7 +11297,18 @@
     },
     "Survey.Manager": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -9307,7 +11378,18 @@
     },
     "Survey.Respondent": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -9390,15 +11472,20 @@
         "/a/employee-skill-add": true,
         "/a/employee-skill-remove": true,
         "/a/employee-toggle-active": true,
+        "/d/employee-account": true,
         "/d/employee-certification-choices": true,
         "/d/employee-certifications": true,
         "/d/employee-departments-list": true,
         "/d/employee-labor-rates": true,
+        "/d/employee-manager-positions": true,
+        "/d/employee-primary-position": true,
         "/d/employee-profile": true,
+        "/d/employee-profile-base": true,
         "/d/employee-qualification-choices": true,
         "/d/employee-qualifications": true,
         "/d/employee-skills": true,
         "/d/employee-team-history": true,
+        "/d/employee-team-history-base": true,
         "/d/employee-vacant-positions": true,
         "/d/employee-vendors": true,
         "/f/employee": true,
@@ -9470,10 +11557,21 @@
     },
     "Viewer": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
         "/d/employee-certification-choices": true,
+        "/d/employee-certifications": true,
         "/d/employee-departments-list": true,
+        "/d/employee-labor-rates": true,
         "/d/employee-qualification-choices": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -9543,7 +11641,18 @@
     },
     "WH.Manager": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,
         "/f/employee-certification-add/{id}": true,
@@ -9613,7 +11722,18 @@
     },
     "WH.Storekeeper": {
       "may": {
+        "/a/employee-certification-add": true,
+        "/a/employee-certification-remove": true,
         "/a/employee-import": true,
+        "/a/employee-labor-rate": true,
+        "/a/employee-qualification-add": true,
+        "/a/employee-qualification-remove": true,
+        "/a/employee-skill-add": true,
+        "/a/employee-skill-remove": true,
+        "/d/employee-certifications": true,
+        "/d/employee-labor-rates": true,
+        "/d/employee-qualifications": true,
+        "/d/employee-skills": true,
         "/d/employee-vendors": true,
         "/f/employee": true,
         "/f/employee-certification-add": true,

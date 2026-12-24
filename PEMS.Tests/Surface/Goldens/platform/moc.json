@@ -516,142 +516,6 @@
       "providerGate": true,
       "serves": "grid"
     },
-    "/d/moc.change": {
-      "key": "moc.change",
-      "kind": "data-source",
-      "parameters": {
-        "fields": [
-          "moc-number",
-          "title",
-          "description",
-          "reason",
-          "change-type",
-          "risk-level",
-          "project",
-          "discipline",
-          "related-document",
-          "related-equipment",
-          "temporary-expiry-date",
-          "requested-by",
-          "requested-date",
-          "risk-assessment-text",
-          "risk-assessed-by",
-          "risk-assessed-date",
-          "approved-by",
-          "approved-date",
-          "rejection-reason",
-          "implementation-plan",
-          "implemented-by",
-          "implemented-date",
-          "documents-updated",
-          "updated-documents-note",
-          "training-required",
-          "training-completed",
-          "status",
-          "closed-by",
-          "closed-date",
-          "is-active",
-          "created-at"
-        ],
-        "lookups": [
-          {
-            "field": "change-type",
-            "name": "change-type_label"
-          },
-          {
-            "field": "risk-level",
-            "name": "risk-level_label"
-          },
-          {
-            "field": "project",
-            "label": "ProjectName",
-            "name": "project_label"
-          },
-          {
-            "field": "discipline",
-            "label": "Name",
-            "name": "discipline_label"
-          },
-          {
-            "field": "related-document",
-            "label": "DocumentNo",
-            "name": "related-document_label"
-          },
-          {
-            "field": "related-equipment",
-            "label": "TagNumber",
-            "name": "related-equipment_label"
-          },
-          {
-            "field": "requested-by",
-            "label": "LastName",
-            "name": "requested-by_label"
-          },
-          {
-            "field": "risk-assessed-by",
-            "label": "LastName",
-            "name": "risk-assessed-by_label"
-          },
-          {
-            "field": "approved-by",
-            "label": "LastName",
-            "name": "approved-by_label"
-          },
-          {
-            "field": "implemented-by",
-            "label": "LastName",
-            "name": "implemented-by_label"
-          },
-          {
-            "field": "status",
-            "name": "status_label"
-          },
-          {
-            "field": "closed-by",
-            "label": "LastName",
-            "name": "closed-by_label"
-          }
-        ],
-        "recordType": "moc.change",
-        "search": [
-          "moc-number",
-          "title",
-          "description",
-          "reason",
-          "risk-assessment-text",
-          "rejection-reason",
-          "implementation-plan",
-          "updated-documents-note"
-        ],
-        "sort": [
-          "-created-at"
-        ]
-      },
-      "provider": "record",
-      "providerGate": true,
-      "serves": "grid"
-    },
-    "/d/moc.change.options": {
-      "key": "moc.change.options",
-      "kind": "data-source",
-      "parameters": {
-        "label": "moc-number",
-        "recordType": "moc.change"
-      },
-      "provider": "record-options",
-      "providerGate": true,
-      "serves": "provider"
-    },
-    "/d/moc.change.workflow": {
-      "key": "moc.change.workflow",
-      "kind": "data-source",
-      "parameters": {
-        "recordType": "moc.change"
-      },
-      "provider": "model-workflow",
-      "providerGate": true,
-      "serves": "grid"
-    },
     "/f/moc-approve": {
       "fieldOrder": [
         "mocId"
@@ -678,6 +542,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -716,6 +581,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -755,6 +621,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "riskAssessmentText": {
@@ -779,6 +646,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -818,6 +686,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "riskAssessmentText": {
@@ -842,6 +711,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -880,6 +750,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -918,6 +789,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -957,6 +829,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "note": {
@@ -981,6 +854,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1020,6 +894,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "note": {
@@ -1044,6 +919,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1082,6 +958,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1120,6 +997,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1160,6 +1038,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "mocId": {
@@ -1183,6 +1062,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1223,6 +1103,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "mocId": {
@@ -1246,6 +1127,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1285,6 +1167,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "reason": {
@@ -1309,6 +1192,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1348,6 +1232,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "reason": {
@@ -1372,6 +1257,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1412,6 +1298,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "fileName": {
@@ -1436,6 +1323,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "mocId": {
@@ -1459,6 +1347,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1499,6 +1388,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "fileName": {
@@ -1523,6 +1413,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "mocId": {
@@ -1546,6 +1437,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1610,6 +1502,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -1634,6 +1527,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "disciplineId": {
@@ -1658,6 +1552,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "projectId": {
@@ -1682,6 +1577,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "reason": {
@@ -1706,6 +1602,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "relatedDocumentId": {
@@ -1729,6 +1626,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "relatedEquipmentId": {
@@ -1752,6 +1650,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "riskLevel": {
@@ -1798,6 +1697,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "temporaryExpiryDate": {
@@ -1821,6 +1721,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -1845,6 +1746,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "trainingRequired": {
@@ -1868,6 +1770,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2642,336 +2545,8 @@
       }
     },
     "/p/moc.change._detail": {
-      "key": "moc.change._detail",
-      "kind": "page",
-      "layout": "detail-page",
-      "partOrder": [
-        "back",
-        "record",
-        "workflow",
-        "workflow.stages",
-        "workflow.history"
-      ],
-      "parts": {
-        "back": {
-          "component": "button",
-          "label": {
-            "en": "Back to the list",
-            "fa": "بازگشت به فهرست"
-          },
-          "links": {
-            "href": "/moc/change"
-          }
-        },
-        "record": {
-          "component": "record-view",
-          "fieldOrder": [
-            "moc-number",
-            "title",
-            "description",
-            "reason",
-            "change-type_label",
-            "risk-level_label",
-            "project_label",
-            "discipline_label",
-            "related-document_label",
-            "related-equipment_label",
-            "temporary-expiry-date",
-            "requested-by_label",
-            "requested-date",
-            "risk-assessment-text",
-            "risk-assessed-by_label",
-            "risk-assessed-date",
-            "approved-by_label",
-            "approved-date",
-            "rejection-reason",
-            "implementation-plan",
-            "implemented-by_label",
-            "implemented-date",
-            "documents-updated",
-            "updated-documents-note",
-            "training-required",
-            "training-completed",
-            "status_label",
-            "closed-by_label",
-            "closed-date"
-          ],
-          "fields": {
-            "approved-by_label": {
-              "key": "approved-by_label",
-              "label": {
-                "en": "Approved by",
-                "fa": "تأییدکننده"
-              },
-              "type": "text"
-            },
-            "approved-date": {
-              "key": "approved-date",
-              "label": {
-                "en": "Approved",
-                "fa": "تأیید"
-              },
-              "type": "datetime"
-            },
-            "change-type_label": {
-              "key": "change-type_label",
-              "label": {
-                "en": "Change type",
-                "fa": "نوع تغییر"
-              },
-              "type": "text"
-            },
-            "closed-by_label": {
-              "key": "closed-by_label",
-              "label": {
-                "en": "Closed by",
-                "fa": "بسته‌شده توسط"
-              },
-              "type": "text"
-            },
-            "closed-date": {
-              "key": "closed-date",
-              "label": {
-                "en": "Closed",
-                "fa": "بسته شد"
-              },
-              "type": "datetime"
-            },
-            "description": {
-              "key": "description",
-              "label": {
-                "en": "Description",
-                "fa": "شرح"
-              },
-              "type": "text",
-              "wide": true
-            },
-            "discipline_label": {
-              "key": "discipline_label",
-              "label": {
-                "en": "Discipline",
-                "fa": "دیسیپلین"
-              },
-              "type": "text"
-            },
-            "documents-updated": {
-              "key": "documents-updated",
-              "label": {
-                "en": "Documents updated",
-                "fa": "مدارک به‌روز"
-              },
-              "type": "bool"
-            },
-            "implementation-plan": {
-              "key": "implementation-plan",
-              "label": {
-                "en": "Implementation",
-                "fa": "اجرا"
-              },
-              "type": "text",
-              "wide": true
-            },
-            "implemented-by_label": {
-              "key": "implemented-by_label",
-              "label": {
-                "en": "Implemented by",
-                "fa": "مجری"
-              },
-              "type": "text"
-            },
-            "implemented-date": {
-              "key": "implemented-date",
-              "label": {
-                "en": "Implemented",
-                "fa": "تاریخ اجرا"
-              },
-              "type": "datetime"
-            },
-            "moc-number": {
-              "key": "moc-number",
-              "label": {
-                "en": "Number",
-                "fa": "شماره"
-              },
-              "type": "text"
-            },
-            "project_label": {
-              "key": "project_label",
-              "label": {
-                "en": "Project",
-                "fa": "پروژه"
-              },
-              "type": "text"
-            },
-            "reason": {
-              "key": "reason",
-              "label": {
-                "en": "Reason",
-                "fa": "دلیل"
-              },
-              "type": "text",
-              "wide": true
-            },
-            "rejection-reason": {
-              "key": "rejection-reason",
-              "label": {
-                "en": "Rejection reason",
-                "fa": "دلیل رد"
-              },
-              "type": "text",
-              "wide": true
-            },
-            "related-document_label": {
-              "key": "related-document_label",
-              "label": {
-                "en": "Related document",
-                "fa": "سند مرتبط"
-              },
-              "type": "text"
-            },
-            "related-equipment_label": {
-              "key": "related-equipment_label",
-              "label": {
-                "en": "Related equipment",
-                "fa": "تجهیز مرتبط"
-              },
-              "type": "text"
-            },
-            "requested-by_label": {
-              "key": "requested-by_label",
-              "label": {
-                "en": "Requested by",
-                "fa": "درخواست‌کننده"
-              },
-              "type": "text"
-            },
-            "requested-date": {
-              "key": "requested-date",
-              "label": {
-                "en": "Requested",
-                "fa": "درخواست"
-              },
-              "type": "datetime"
-            },
-            "risk-assessed-by_label": {
-              "key": "risk-assessed-by_label",
-              "label": {
-                "en": "Assessed by",
-                "fa": "ارزیاب"
-              },
-              "type": "text"
-            },
-            "risk-assessed-date": {
-              "key": "risk-assessed-date",
-              "label": {
-                "en": "Assessed",
-                "fa": "تاریخ ارزیابی"
-              },
-              "type": "datetime"
-            },
-            "risk-assessment-text": {
-              "key": "risk-assessment-text",
-              "label": {
-                "en": "Risk assessment",
-                "fa": "ارزیابی ریسک"
-              },
-              "type": "text",
-              "wide": true
-            },
-            "risk-level_label": {
-              "key": "risk-level_label",
-              "label": {
-                "en": "Risk level",
-                "fa": "سطح ریسک"
-              },
-              "type": "text"
-            },
-            "status_label": {
-              "key": "status_label",
-              "label": {
-                "en": "Status",
-                "fa": "وضعیت"
-              },
-              "type": "text"
-            },
-            "temporary-expiry-date": {
-              "key": "temporary-expiry-date",
-              "label": {
-                "en": "Temporary until",
-                "fa": "موقت تا"
-              },
-              "type": "date"
-            },
-            "title": {
-              "key": "title",
-              "label": {
-                "en": "Title",
-                "fa": "عنوان"
-              },
-              "type": "text"
-            },
-            "training-completed": {
-              "key": "training-completed",
-              "label": {
-                "en": "Training completed",
-                "fa": "آموزش تکمیل شد"
-              },
-              "type": "bool"
-            },
-            "training-required": {
-              "key": "training-required",
-              "label": {
-                "en": "Training required",
-                "fa": "نیاز به آموزش"
-              },
-              "type": "bool"
-            },
-            "updated-documents-note": {
-              "key": "updated-documents-note",
-              "label": {
-                "en": "Documents note",
-                "fa": "یادداشت مدارک"
-              },
-              "type": "text",
-              "wide": true
-            }
-          }
-        },
-        "workflow": {
-          "component": "def:entity-workflow",
-          "links": {
-            "url": "/d/moc.change.workflow?f.id={{params.id|url}}"
-          }
-        },
-        "workflow.history": {
-          "component": "workflow-history"
-        },
-        "workflow.stages": {
-          "component": "stepper",
-          "label": {
-            "en": "Stages",
-            "fa": "مراحل"
-          }
-        }
-      },
-      "problems": {
-        "Instance \"record\": the record cannot be read here.": true,
-        "Instance \"workflow.history\": the workflow history cannot be read here.": true,
-        "Instance \"workflow.stages\": the steps cannot be read here.": true
-      },
-      "template": "entity-details",
-      "title": {
-        "en": "Management of Change (MOC)",
-        "fa": "مدیریت تغییر (MOC)"
-      }
-    },
-    "GET /api/moc/change": {
-      "kind": "api",
-      "runs": "/d/moc.change"
-    },
-    "GET /api/moc/change/{id}": {
-      "kind": "api",
-      "runs": "/d/moc.change"
+      "found": false,
+      "kind": "page"
     },
     "redirect /MOC": {
       "declared": "/moc/change",
@@ -3068,12 +2643,18 @@
       "moc-upload-attachment",
       "moc.change"
     ],
+    "menu": [
+      "moc.change-model-menu"
+    ],
     "model": [
       "moc.change"
     ],
     "page": [
       "moc.change",
       "moc.change-details"
+    ],
+    "permission-set": [
+      "moc-entities"
     ],
     "route": [
       "moc-old-addresses"
@@ -3345,7 +2926,11 @@
       "kind": "Link",
       "order": 20,
       "parent": "sec.quality",
-      "rule": "Always",
+      "rule": "Role:SystemAdmin|Role:EngineeringManager|Role:EngineeringSupervisor|Role:QAManager|Role:ContractManager",
+      "title": {
+        "en": "MOC",
+        "fa": "MOC"
+      },
       "titleKey": "MOC",
       "url": "/moc/change"
     }
@@ -3367,9 +2952,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -3389,12 +2971,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -3418,13 +2996,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -3448,9 +3019,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -3470,12 +3038,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -3499,13 +3063,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -3529,9 +3086,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -3551,12 +3105,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -3580,13 +3130,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -3610,9 +3153,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -3632,12 +3172,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -3661,13 +3197,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -3691,9 +3220,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -3713,12 +3239,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -3742,13 +3264,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -3772,9 +3287,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -3794,12 +3306,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {
         "quality.moc": true
@@ -3825,13 +3333,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -3855,9 +3356,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -3877,12 +3375,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -3906,13 +3400,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -3936,9 +3423,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -3958,12 +3442,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -3987,13 +3467,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -4017,9 +3490,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -4039,12 +3509,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -4068,13 +3534,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -4098,9 +3557,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -4120,12 +3576,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -4149,13 +3601,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -4179,9 +3624,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -4201,12 +3643,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -4230,13 +3668,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -4260,9 +3691,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -4282,12 +3710,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -4311,13 +3735,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -4341,9 +3758,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -4363,12 +3777,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -4392,13 +3802,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -4422,9 +3825,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -4444,12 +3844,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -4473,13 +3869,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -4503,9 +3892,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -4525,12 +3911,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -4554,13 +3936,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -4584,9 +3959,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -4606,12 +3978,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {
         "quality.moc": true
@@ -4637,13 +4005,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -4674,9 +4035,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -4696,12 +4054,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {
         "quality.moc": true
@@ -4727,13 +4081,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -4760,9 +4107,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -4782,12 +4126,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -4811,13 +4151,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -4841,9 +4174,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -4863,12 +4193,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -4892,13 +4218,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -4922,9 +4241,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -4944,12 +4260,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -4973,13 +4285,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -5003,9 +4308,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -5025,12 +4327,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -5054,13 +4352,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -5084,9 +4375,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -5106,12 +4394,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -5135,13 +4419,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -5165,9 +4442,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -5187,12 +4461,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -5216,13 +4486,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -5246,9 +4509,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -5268,12 +4528,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -5297,13 +4553,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -5327,9 +4576,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -5349,12 +4595,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -5378,13 +4620,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -5408,9 +4643,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -5430,12 +4662,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -5459,13 +4687,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -5489,9 +4710,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -5511,12 +4729,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -5540,13 +4754,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -5570,9 +4777,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -5592,12 +4796,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -5621,13 +4821,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -5651,9 +4844,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -5673,12 +4863,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -5702,13 +4888,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -5732,9 +4911,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -5754,12 +4930,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -5783,13 +4955,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -5813,9 +4978,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -5835,12 +4997,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -5864,13 +5022,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -5894,9 +5045,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -5916,12 +5064,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -5945,13 +5089,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -5975,9 +5112,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -5997,12 +5131,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -6026,13 +5156,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -6056,9 +5179,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -6078,12 +5198,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -6107,13 +5223,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -6137,9 +5246,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -6159,12 +5265,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -6188,13 +5290,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -6218,9 +5313,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -6240,12 +5332,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -6269,13 +5357,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -6299,9 +5380,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -6321,12 +5399,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -6350,13 +5424,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -6380,9 +5447,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -6402,12 +5466,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -6431,13 +5491,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -6461,9 +5514,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -6483,12 +5533,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -6512,13 +5558,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -6542,9 +5581,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -6564,12 +5600,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -6593,13 +5625,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -6623,9 +5648,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -6645,12 +5667,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -6674,13 +5692,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -6704,9 +5715,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -6726,12 +5734,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -6755,13 +5759,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -6785,9 +5782,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -6807,12 +5801,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -6836,13 +5826,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -6866,9 +5849,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -6888,12 +5868,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -6917,13 +5893,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -6947,9 +5916,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -6969,12 +5935,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -6998,13 +5960,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -7028,9 +5983,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -7050,12 +6002,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -7079,13 +6027,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -7109,9 +6050,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -7131,12 +6069,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -7160,13 +6094,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -7190,9 +6117,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -7212,12 +6136,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -7241,13 +6161,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -7271,9 +6184,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -7293,12 +6203,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -7322,13 +6228,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -7352,9 +6251,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -7374,12 +6270,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -7403,13 +6295,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -7433,9 +6318,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -7455,12 +6337,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -7484,13 +6362,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -7514,9 +6385,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -7536,12 +6404,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -7565,13 +6429,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -7595,9 +6452,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -7617,12 +6471,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -7646,13 +6496,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -7676,9 +6519,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -7698,12 +6538,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -7727,13 +6563,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -7757,9 +6586,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -7779,12 +6605,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -7808,13 +6630,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -7838,9 +6653,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -7860,12 +6672,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {
         "quality.moc": true
@@ -7891,13 +6699,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -7922,9 +6723,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -7944,12 +6742,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -7973,13 +6767,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -8003,9 +6790,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -8025,12 +6809,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -8054,13 +6834,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -8084,9 +6857,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -8106,12 +6876,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -8135,13 +6901,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -8165,9 +6924,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -8187,12 +6943,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -8216,13 +6968,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -8246,9 +6991,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -8268,12 +7010,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -8297,13 +7035,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -8327,9 +7058,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -8349,12 +7077,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -8378,13 +7102,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -8408,9 +7125,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -8430,12 +7144,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -8459,13 +7169,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -8489,9 +7192,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -8511,12 +7211,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -8540,13 +7236,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -8570,9 +7259,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -8592,12 +7278,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -8621,13 +7303,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -8651,9 +7326,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -8673,12 +7345,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -8702,13 +7370,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -8732,9 +7393,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -8754,12 +7412,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -8783,13 +7437,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -8813,9 +7460,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -8835,12 +7479,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -8864,13 +7504,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -8894,9 +7527,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -8916,12 +7546,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -8945,13 +7571,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -8975,9 +7594,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -8997,12 +7613,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -9026,13 +7638,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -9056,9 +7661,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -9078,12 +7680,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -9107,13 +7705,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -9137,9 +7728,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -9159,12 +7747,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -9188,13 +7772,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -9218,9 +7795,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -9240,12 +7814,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -9269,13 +7839,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -9299,9 +7862,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -9321,12 +7881,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -9350,13 +7906,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -9380,9 +7929,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -9402,12 +7948,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -9431,13 +7973,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -9461,9 +7996,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -9483,12 +8015,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -9512,13 +8040,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -9542,9 +8063,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -9564,12 +8082,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -9593,13 +8107,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -9623,9 +8130,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -9645,12 +8149,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -9674,13 +8174,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -9704,9 +8197,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -9726,12 +8216,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -9755,13 +8241,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -9785,9 +8264,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -9807,12 +8283,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {
         "quality.moc": true
@@ -9838,13 +8310,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -9875,9 +8340,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -9897,12 +8359,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -9926,13 +8384,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -9956,9 +8407,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -9978,12 +8426,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -10007,13 +8451,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {
@@ -10037,9 +8474,6 @@
         "/d/moc-disciplines": true,
         "/d/moc-head": true,
         "/d/moc-list": true,
-        "/d/moc.change": true,
-        "/d/moc.change.options": true,
-        "/d/moc.change.workflow": true,
         "/f/moc-approve": true,
         "/f/moc-approve/{id}": true,
         "/f/moc-assess-risk": true,
@@ -10059,12 +8493,8 @@
         "/f/moc.change": true,
         "/moc/change": true,
         "/moc/change/new": true,
-        "/moc/change/{id}": true,
         "/p/moc.change": true,
-        "/p/moc.change-details": true,
-        "/p/moc.change._detail": true,
-        "GET /api/moc/change": true,
-        "GET /api/moc/change/{id}": true
+        "/p/moc.change-details": true
       },
       "menu": {},
       "shows": {
@@ -10088,13 +8518,6 @@
           },
           "attachments.title": true,
           "record": true
-        },
-        "/p/moc.change._detail": {
-          "back": true,
-          "record": true,
-          "workflow": true,
-          "workflow.history": true,
-          "workflow.stages": true
         }
       },
       "steps": {

@@ -1,0 +1,86 @@
+{
+  "addresses": {
+    "/d/failures-in-dates": {
+      "key": "failures-in-dates",
+      "kind": "data-source",
+      "parameters": {
+        "maxRows": 50000,
+        "source": "failure-rows",
+        "stages": [
+          {
+            "where": "(isEmpty(param.from) or (not isEmpty(row.failureDate) and row.failureDate >= param.from)) and (isEmpty(param.to) or (not isEmpty(row.failureDate) and row.failureDate <= if(len(param.to) <= 10, param.to + 'T00:00:00', param.to)))"
+          },
+          {
+            "group": {
+              "by": [
+                "equipmentId"
+              ],
+              "measures": {
+                "downtimeInDates": {
+                  "calc": "sum",
+                  "of": "downtimeHours"
+                },
+                "inDates": {
+                  "calc": "count"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "data-source": [
+      "failures-in-dates"
+    ]
+  },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
+  "group": "platform/failures",
+  "menus": {},
+  "roles": {
+    "EngineeringManager": {
+      "may": {
+        "/d/failures-in-dates": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/d/failures-in-dates": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/d/failures-in-dates": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/d/failures-in-dates": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Viewer": {
+      "may": {
+        "/d/failures-in-dates": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

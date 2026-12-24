@@ -86,10 +86,10 @@ public sealed class ExecutiveDashboardShippedTests
     }
 
     [Fact]
-    public void A_condition_for_a_reader_without_a_permission_names_the_permission_and_no_parameter()
+    public void A_condition_for_a_reader_without_a_permission_names_the_permission_and_may_name_a_parameter()
     {
         Assert.True(RecordWhere.IsWhere(Json("""{ "$when": [ { "without": "Order.ViewAll", "where": { "owner": "$userId" } } ] }"""), requireEntry: true));
-        Assert.False(RecordWhere.IsWhere(Json("""{ "$when": [ { "without": "Order.ViewAll", "param": "mine", "where": { "owner": "$userId" } } ] }"""), requireEntry: true));
+        Assert.True(RecordWhere.IsWhere(Json("""{ "$when": [ { "without": "Order.ViewAll", "param": "mine", "where": { "owner": "$userId" } } ] }"""), requireEntry: true));
         Assert.False(RecordWhere.IsWhere(Json("""{ "$when": [ { "without": "all", "where": { "owner": "$userId" } } ] }"""), requireEntry: true));
     }
 

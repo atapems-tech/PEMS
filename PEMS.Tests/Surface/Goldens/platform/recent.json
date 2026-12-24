@@ -1,0 +1,256 @@
+{
+  "addresses": {
+    "/d/recent-kind-total": {
+      "key": "recent-kind-total",
+      "kind": "data-source",
+      "parameters": {
+        "maxRows": 50000,
+        "source": "work-order-kinds",
+        "stages": [
+          {
+            "where": "row.createdDate >= addHours(now(), -2160) and row.createdDate <= now()"
+          },
+          {
+            "group": {
+              "by": [],
+              "measures": {
+                "all": {
+                  "calc": "count"
+                },
+                "corrective": {
+                  "calc": "count",
+                  "when": "row.typeName == 'Corrective'"
+                },
+                "emergency": {
+                  "calc": "count",
+                  "when": "row.typeName == 'Emergency'"
+                }
+              }
+            }
+          },
+          {
+            "compute": {
+              "correctiveWorkloadPercent": "if(row.corrective == 0, null, round(row.corrective * 100 / row.all, 1))",
+              "emergencyWorkloadPercent": "if(row.emergency == 0, null, round(row.emergency * 100 / row.all, 1))"
+            }
+          }
+        ]
+      },
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/recent-pm-total": {
+      "key": "recent-pm-total",
+      "kind": "data-source",
+      "parameters": {
+        "maxRows": 50000,
+        "source": "pm-work-states",
+        "stages": [
+          {
+            "where": "not isEmpty(row.dueDate) and row.dueDate >= addHours(now(), -2160) and row.dueDate <= now()"
+          },
+          {
+            "group": {
+              "by": [],
+              "measures": {
+                "completedLateCount": {
+                  "calc": "count",
+                  "when": "row.state == 'late'"
+                },
+                "compliantCount": {
+                  "calc": "count",
+                  "when": "row.state == 'compliant'"
+                },
+                "overdueCount": {
+                  "calc": "count",
+                  "when": "row.state == 'overdue'"
+                }
+              }
+            }
+          },
+          {
+            "compute": {
+              "determined": "(row.compliantCount + row.completedLateCount + row.overdueCount)",
+              "pmCompliancePercent": "if(row.determined == 0, null, round(row.compliantCount * 100 / row.determined, 1))"
+            }
+          }
+        ]
+      },
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/recent-repeat-total": {
+      "key": "recent-repeat-total",
+      "kind": "data-source",
+      "parameters": {
+        "maxRows": 50000,
+        "source": "failure-rows",
+        "stages": [
+          {
+            "where": "row.failureDate >= addHours(now(), -2160) and row.failureDate <= now()"
+          },
+          {
+            "compute": {
+              "key": "if(not isEmpty(row.modeName), row.modeName, text(row.failureMode))"
+            }
+          },
+          {
+            "group": {
+              "by": [
+                "equipmentId",
+                "key"
+              ],
+              "measures": {
+                "times": {
+                  "calc": "count"
+                }
+              }
+            }
+          },
+          {
+            "group": {
+              "by": [],
+              "measures": {
+                "repeatFailureGroupCount": {
+                  "calc": "count",
+                  "when": "row.times >= 2"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "data-source": [
+      "recent-kind-total",
+      "recent-pm-total",
+      "recent-repeat-total"
+    ]
+  },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
+  "group": "platform/recent",
+  "menus": {},
+  "roles": {
+    "DisciplineEngineer": {
+      "may": {
+        "/d/recent-kind-total": true,
+        "/d/recent-pm-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/d/recent-kind-total": true,
+        "/d/recent-pm-total": true,
+        "/d/recent-repeat-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/d/recent-kind-total": true,
+        "/d/recent-pm-total": true,
+        "/d/recent-repeat-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/d/recent-kind-total": true,
+        "/d/recent-pm-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/d/recent-kind-total": true,
+        "/d/recent-pm-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/d/recent-kind-total": true,
+        "/d/recent-pm-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/d/recent-kind-total": true,
+        "/d/recent-pm-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/d/recent-kind-total": true,
+        "/d/recent-pm-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/d/recent-kind-total": true,
+        "/d/recent-pm-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/d/recent-kind-total": true,
+        "/d/recent-pm-total": true,
+        "/d/recent-repeat-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/d/recent-kind-total": true,
+        "/d/recent-pm-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/d/recent-kind-total": true,
+        "/d/recent-pm-total": true,
+        "/d/recent-repeat-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Viewer": {
+      "may": {
+        "/d/recent-kind-total": true,
+        "/d/recent-pm-total": true,
+        "/d/recent-repeat-total": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

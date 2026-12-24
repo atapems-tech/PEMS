@@ -324,6 +324,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -348,6 +349,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -373,6 +375,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -404,6 +407,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "transmittalCode": {
@@ -428,6 +432,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -477,6 +482,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -501,6 +507,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -526,6 +533,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -557,6 +565,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "transmittalCode": {
@@ -581,6 +590,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -987,8 +997,12 @@
       "kind": "Link",
       "order": 30,
       "parent": "admin.sub.org",
-      "rule": "Module:Administration|Flag:DisciplineMaster",
-      "titleKey": "Disc_Master_Nav",
+      "rule": "Always",
+      "title": {
+        "en": "Discipline Master Data",
+        "fa": "داده‌ی پایه‌ی دیسیپلین"
+      },
+      "titleKey": "Discipline Master Data",
       "url": "/p/disciplines"
     }
   },

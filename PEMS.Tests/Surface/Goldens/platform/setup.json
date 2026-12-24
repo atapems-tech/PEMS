@@ -1,0 +1,1871 @@
+{
+  "addresses": {
+    "/d/setup-categories": {
+      "key": "setup-categories",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "MaterialCategory",
+        "measures": [
+          {
+            "fn": "count",
+            "name": "number"
+          }
+        ],
+        "openCounts": true,
+        "where": {
+          "IsActive": true
+        }
+      },
+      "provider": "entity-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/setup-departments": {
+      "key": "setup-departments",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "Department",
+        "measures": [
+          {
+            "fn": "count",
+            "name": "number"
+          }
+        ],
+        "openCounts": true,
+        "where": {
+          "IsActive": true
+        }
+      },
+      "provider": "entity-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/setup-disciplines": {
+      "key": "setup-disciplines",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "Discipline",
+        "measures": [
+          {
+            "fn": "count",
+            "name": "number"
+          }
+        ],
+        "openCounts": true,
+        "where": {
+          "IsActive": true
+        }
+      },
+      "provider": "entity-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/setup-documents": {
+      "key": "setup-documents",
+      "kind": "data-source",
+      "parameters": {
+        "measures": [
+          {
+            "fn": "count",
+            "name": "number"
+          }
+        ],
+        "openCounts": true,
+        "recordType": "documents.item",
+        "where": {
+          "is-active": true
+        }
+      },
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/setup-employees": {
+      "key": "setup-employees",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "Employee",
+        "measures": [
+          {
+            "fn": "count",
+            "name": "number"
+          }
+        ],
+        "openCounts": true,
+        "where": {
+          "IsActive": true
+        }
+      },
+      "provider": "entity-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/setup-equipment": {
+      "key": "setup-equipment",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "Equipment",
+        "measures": [
+          {
+            "fn": "count",
+            "name": "number"
+          }
+        ],
+        "openCounts": true,
+        "where": {
+          "IsActive": true
+        }
+      },
+      "provider": "entity-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/setup-grants": {
+      "key": "setup-grants",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "RolePermission",
+        "measures": [
+          {
+            "fn": "count",
+            "name": "number"
+          }
+        ],
+        "openCounts": true
+      },
+      "provider": "entity-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/setup-groups": {
+      "key": "setup-groups",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "MaintenanceGroup",
+        "measures": [
+          {
+            "fn": "count",
+            "name": "number"
+          }
+        ],
+        "openCounts": true,
+        "where": {
+          "IsActive": true
+        }
+      },
+      "provider": "entity-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/setup-items": {
+      "key": "setup-items",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "MaterialItem",
+        "measures": [
+          {
+            "fn": "count",
+            "name": "number"
+          }
+        ],
+        "openCounts": true,
+        "where": {
+          "IsActive": true
+        }
+      },
+      "provider": "entity-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/setup-projects": {
+      "key": "setup-projects",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "Project",
+        "measures": [
+          {
+            "fn": "count",
+            "name": "number"
+          }
+        ],
+        "openCounts": true,
+        "where": {
+          "IsActive": true
+        }
+      },
+      "provider": "entity-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/setup-state": {
+      "key": "setup-state",
+      "kind": "data-source",
+      "parameters": {
+        "figures": {
+          "ai": {
+            "expr": "if(true, if(site.ai, 'Ready', 'NotStarted'), 'Blocked')"
+          },
+          "categories": {
+            "column": "number",
+            "else": 0,
+            "source": "setup-categories"
+          },
+          "departments": {
+            "column": "number",
+            "else": 0,
+            "source": "setup-departments"
+          },
+          "disciplines": {
+            "column": "number",
+            "else": 0,
+            "source": "setup-disciplines"
+          },
+          "disciplinesDone": {
+            "expr": "if(true, if(figures.disciplines > 0, 'Ready', 'NotStarted'), 'Blocked')"
+          },
+          "documents": {
+            "column": "number",
+            "else": 0,
+            "source": "setup-documents"
+          },
+          "documentsDone": {
+            "expr": "if(figures.projects > 0, if(figures.documents > 0, 'Ready', 'NotStarted'), 'Blocked')"
+          },
+          "done": {
+            "expr": "if(figures.organization == 'Ready', 1, 0) + if(figures.disciplinesDone == 'Ready', 1, 0) + if(figures.employeesDone == 'Ready', 1, 0) + if(figures.teamsDone == 'Ready', 1, 0) + if(figures.equipmentDone == 'Ready', 1, 0) + if(figures.materials == 'Ready', 1, 0) + if(figures.documentsDone == 'Ready', 1, 0) + if(figures.permissions == 'Ready', 1, 0) + if(figures.ai == 'Ready', 1, 0)"
+          },
+          "employees": {
+            "column": "number",
+            "else": 0,
+            "source": "setup-employees"
+          },
+          "employeesDone": {
+            "expr": "if(figures.departments > 0 and figures.disciplines > 0, if(figures.employees > 0, 'Ready', 'NotStarted'), 'Blocked')"
+          },
+          "equipment": {
+            "column": "number",
+            "else": 0,
+            "source": "setup-equipment"
+          },
+          "equipmentDone": {
+            "expr": "if(figures.projects > 0 and figures.disciplines > 0, if(figures.equipment > 0, 'Ready', 'NotStarted'), 'Blocked')"
+          },
+          "grants": {
+            "column": "number",
+            "else": 0,
+            "source": "setup-grants"
+          },
+          "groups": {
+            "column": "number",
+            "else": 0,
+            "source": "setup-groups"
+          },
+          "items": {
+            "column": "number",
+            "else": 0,
+            "source": "setup-items"
+          },
+          "materials": {
+            "expr": "if(figures.categories > 0 and figures.units > 0, if(figures.items > 0, 'Ready', 'NotStarted'), 'Blocked')"
+          },
+          "organization": {
+            "expr": "if(true, if(figures.projects > 0 and figures.departments > 0, 'Ready', 'NotStarted'), 'Blocked')"
+          },
+          "percent": {
+            "expr": "round(figures.done * 100 / figures.total, 0)"
+          },
+          "permissions": {
+            "expr": "if(true, if(figures.grants > 0, 'Ready', 'NotStarted'), 'Blocked')"
+          },
+          "projects": {
+            "column": "number",
+            "else": 0,
+            "source": "setup-projects"
+          },
+          "teams": {
+            "column": "number",
+            "else": 0,
+            "source": "setup-teams"
+          },
+          "teamsDone": {
+            "expr": "if(figures.groups > 0, if(figures.teams > 0, 'Ready', 'NotStarted'), 'Blocked')"
+          },
+          "total": {
+            "expr": "9"
+          },
+          "units": {
+            "column": "number",
+            "else": 0,
+            "source": "setup-units"
+          }
+        }
+      },
+      "permission": "Setup.View",
+      "provider": "figures",
+      "serves": "grid"
+    },
+    "/d/setup-teams": {
+      "key": "setup-teams",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "Team",
+        "measures": [
+          {
+            "fn": "count",
+            "name": "number"
+          }
+        ],
+        "openCounts": true,
+        "where": {
+          "IsActive": true
+        }
+      },
+      "provider": "entity-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/setup-units": {
+      "key": "setup-units",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "MaterialUOM",
+        "measures": [
+          {
+            "fn": "count",
+            "name": "number"
+          }
+        ],
+        "openCounts": true,
+        "where": {
+          "IsActive": true
+        }
+      },
+      "provider": "entity-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "data-source": [
+      "setup-categories",
+      "setup-departments",
+      "setup-disciplines",
+      "setup-documents",
+      "setup-employees",
+      "setup-equipment",
+      "setup-grants",
+      "setup-groups",
+      "setup-items",
+      "setup-projects",
+      "setup-state",
+      "setup-teams",
+      "setup-units"
+    ]
+  },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
+  "group": "platform/setup",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-state": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-state": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Viewer": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Manager": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/d/setup-categories": true,
+        "/d/setup-departments": true,
+        "/d/setup-disciplines": true,
+        "/d/setup-documents": true,
+        "/d/setup-employees": true,
+        "/d/setup-equipment": true,
+        "/d/setup-grants": true,
+        "/d/setup-groups": true,
+        "/d/setup-items": true,
+        "/d/setup-projects": true,
+        "/d/setup-teams": true,
+        "/d/setup-units": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

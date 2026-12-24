@@ -1,0 +1,6222 @@
+{
+  "addresses": {
+    "/assets/alarm": {
+      "kind": "slug",
+      "target": "/p/assets.alarm"
+    },
+    "/assets/alarm/new": {
+      "kind": "slug",
+      "target": "/f/assets.alarm"
+    },
+    "/assets/alarm/{id}": {
+      "kind": "slug",
+      "target": "/p/assets.alarm._detail?id={id}"
+    },
+    "/assets/alarm/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/assets.alarm/{id}"
+    },
+    "/assets/asset": {
+      "kind": "slug",
+      "target": "/p/assets.asset"
+    },
+    "/assets/asset/new": {
+      "kind": "slug",
+      "target": "/f/assets.asset"
+    },
+    "/assets/asset/{id}": {
+      "kind": "slug",
+      "target": "/p/assets.asset._detail?id={id}"
+    },
+    "/assets/asset/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/assets.asset/{id}"
+    },
+    "/assets/calibration": {
+      "kind": "slug",
+      "target": "/p/assets.calibration"
+    },
+    "/assets/calibration/new": {
+      "kind": "slug",
+      "target": "/f/assets.calibration"
+    },
+    "/assets/calibration/{id}": {
+      "kind": "slug",
+      "target": "/p/assets.calibration._detail?id={id}"
+    },
+    "/assets/calibration/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/assets.calibration/{id}"
+    },
+    "/assets/cause-effect": {
+      "kind": "slug",
+      "target": "/p/assets.cause-effect"
+    },
+    "/assets/cause-effect/new": {
+      "kind": "slug",
+      "target": "/f/assets.cause-effect"
+    },
+    "/assets/cause-effect/{id}": {
+      "kind": "slug",
+      "target": "/p/assets.cause-effect._detail?id={id}"
+    },
+    "/assets/cause-effect/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/assets.cause-effect/{id}"
+    },
+    "/assets/classification-suggestion": {
+      "kind": "slug",
+      "target": "/p/assets.classification-suggestion"
+    },
+    "/assets/classification-suggestion/new": {
+      "kind": "slug",
+      "target": "/f/assets.classification-suggestion"
+    },
+    "/assets/classification-suggestion/{id}": {
+      "kind": "slug",
+      "target": "/p/assets.classification-suggestion._detail?id={id}"
+    },
+    "/assets/classification-suggestion/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/assets.classification-suggestion/{id}"
+    },
+    "/assets/control-loop": {
+      "kind": "slug",
+      "target": "/p/assets.control-loop"
+    },
+    "/assets/control-loop/new": {
+      "kind": "slug",
+      "target": "/f/assets.control-loop"
+    },
+    "/assets/control-loop/{id}": {
+      "kind": "slug",
+      "target": "/p/assets.control-loop._detail?id={id}"
+    },
+    "/assets/control-loop/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/assets.control-loop/{id}"
+    },
+    "/assets/equipment": {
+      "kind": "slug",
+      "target": "/p/assets.equipment"
+    },
+    "/assets/equipment-class": {
+      "kind": "slug",
+      "target": "/p/assets.equipment-class"
+    },
+    "/assets/equipment-class/new": {
+      "kind": "slug",
+      "target": "/f/assets.equipment-class"
+    },
+    "/assets/equipment-class/{id}": {
+      "kind": "slug",
+      "target": "/p/assets.equipment-class._detail?id={id}"
+    },
+    "/assets/equipment-class/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/assets.equipment-class/{id}"
+    },
+    "/assets/equipment-criticality": {
+      "kind": "slug",
+      "target": "/p/assets.equipment-criticality"
+    },
+    "/assets/equipment-criticality/new": {
+      "kind": "slug",
+      "target": "/f/assets.equipment-criticality"
+    },
+    "/assets/equipment-criticality/{id}": {
+      "kind": "slug",
+      "target": "/p/assets.equipment-criticality._detail?id={id}"
+    },
+    "/assets/equipment-criticality/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/assets.equipment-criticality/{id}"
+    },
+    "/assets/equipment-tag": {
+      "kind": "slug",
+      "target": "/p/assets.equipment-tag"
+    },
+    "/assets/equipment-tag/new": {
+      "kind": "slug",
+      "target": "/f/assets.equipment-tag"
+    },
+    "/assets/equipment-tag/{id}": {
+      "kind": "slug",
+      "target": "/p/assets.equipment-tag._detail?id={id}"
+    },
+    "/assets/equipment-tag/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/assets.equipment-tag/{id}"
+    },
+    "/assets/equipment/new": {
+      "kind": "slug",
+      "target": "/f/assets.equipment"
+    },
+    "/assets/equipment/{id}": {
+      "kind": "slug",
+      "target": "/p/assets.equipment._detail?id={id}"
+    },
+    "/assets/equipment/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/assets.equipment/{id}"
+    },
+    "/assets/functional-location": {
+      "kind": "slug",
+      "target": "/p/assets.functional-location"
+    },
+    "/assets/functional-location/new": {
+      "kind": "slug",
+      "target": "/f/assets.functional-location"
+    },
+    "/assets/functional-location/{id}": {
+      "kind": "slug",
+      "target": "/p/assets.functional-location._detail?id={id}"
+    },
+    "/assets/functional-location/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/assets.functional-location/{id}"
+    },
+    "/assets/inspection": {
+      "kind": "slug",
+      "target": "/p/assets.inspection"
+    },
+    "/assets/inspection/new": {
+      "kind": "slug",
+      "target": "/f/assets.inspection"
+    },
+    "/assets/inspection/{id}": {
+      "kind": "slug",
+      "target": "/p/assets.inspection._detail?id={id}"
+    },
+    "/assets/inspection/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/assets.inspection/{id}"
+    },
+    "/assets/instrument": {
+      "kind": "slug",
+      "target": "/p/assets.instrument"
+    },
+    "/assets/instrument/new": {
+      "kind": "slug",
+      "target": "/f/assets.instrument"
+    },
+    "/assets/instrument/{id}": {
+      "kind": "slug",
+      "target": "/p/assets.instrument._detail?id={id}"
+    },
+    "/assets/instrument/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/assets.instrument/{id}"
+    },
+    "/assets/io-point": {
+      "kind": "slug",
+      "target": "/p/assets.io-point"
+    },
+    "/assets/io-point/new": {
+      "kind": "slug",
+      "target": "/f/assets.io-point"
+    },
+    "/assets/io-point/{id}": {
+      "kind": "slug",
+      "target": "/p/assets.io-point._detail?id={id}"
+    },
+    "/assets/io-point/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/assets.io-point/{id}"
+    },
+    "/assets/mechanical-equipment": {
+      "kind": "slug",
+      "target": "/p/assets.mechanical-equipment"
+    },
+    "/assets/mechanical-equipment/new": {
+      "kind": "slug",
+      "target": "/f/assets.mechanical-equipment"
+    },
+    "/assets/mechanical-equipment/{id}": {
+      "kind": "slug",
+      "target": "/p/assets.mechanical-equipment._detail?id={id}"
+    },
+    "/assets/mechanical-equipment/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/assets.mechanical-equipment/{id}"
+    },
+    "/assets/rotating-equipment": {
+      "kind": "slug",
+      "target": "/p/assets.rotating-equipment"
+    },
+    "/assets/rotating-equipment/new": {
+      "kind": "slug",
+      "target": "/f/assets.rotating-equipment"
+    },
+    "/assets/rotating-equipment/{id}": {
+      "kind": "slug",
+      "target": "/p/assets.rotating-equipment._detail?id={id}"
+    },
+    "/assets/rotating-equipment/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/assets.rotating-equipment/{id}"
+    },
+    "/assets/static-equipment": {
+      "kind": "slug",
+      "target": "/p/assets.static-equipment"
+    },
+    "/assets/static-equipment/new": {
+      "kind": "slug",
+      "target": "/f/assets.static-equipment"
+    },
+    "/assets/static-equipment/{id}": {
+      "kind": "slug",
+      "target": "/p/assets.static-equipment._detail?id={id}"
+    },
+    "/assets/static-equipment/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/assets.static-equipment/{id}"
+    },
+    "/d/assets.equipment-class": {
+      "key": "assets.equipment-class",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "code",
+          "name",
+          "name-fa",
+          "description",
+          "parent",
+          "display-order",
+          "is-active",
+          "created-at"
+        ],
+        "lookups": [
+          {
+            "field": "parent",
+            "label": "name",
+            "name": "parent_label"
+          }
+        ],
+        "recordType": "assets.equipment-class",
+        "search": [
+          "code",
+          "name",
+          "name-fa",
+          "description"
+        ],
+        "sort": [
+          "-created-at"
+        ]
+      },
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/assets.equipment-class.options": {
+      "key": "assets.equipment-class.options",
+      "kind": "data-source",
+      "parameters": {
+        "label": "name",
+        "recordType": "assets.equipment-class"
+      },
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/assets.equipment-class.tree-nodes": {
+      "key": "assets.equipment-class.tree-nodes",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "name",
+          "parent"
+        ],
+        "nodes": {
+          "label": "name",
+          "parent": "parent"
+        },
+        "recordType": "assets.equipment-class",
+        "search": [
+          "name"
+        ],
+        "sort": [
+          "name"
+        ],
+        "where": {
+          "is-active": true
+        }
+      },
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/assets.equipment-criticality": {
+      "key": "assets.equipment-criticality",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "equipment",
+          "criticality-class",
+          "risk-level",
+          "safety-impact",
+          "production-impact",
+          "environment-impact",
+          "description",
+          "is-active",
+          "created-at"
+        ],
+        "lookups": [
+          {
+            "field": "equipment",
+            "label": "TagNumber",
+            "name": "equipment_label"
+          }
+        ],
+        "recordType": "assets.equipment-criticality",
+        "search": [
+          "criticality-class",
+          "risk-level",
+          "safety-impact",
+          "production-impact",
+          "environment-impact",
+          "description"
+        ],
+        "sort": [
+          "-created-at"
+        ]
+      },
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/assets.equipment-criticality.options": {
+      "key": "assets.equipment-criticality.options",
+      "kind": "data-source",
+      "parameters": {
+        "label": "criticality-class",
+        "recordType": "assets.equipment-criticality"
+      },
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/f/assets.alarm": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/assets.alarm/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/assets.asset": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/assets.asset/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/assets.calibration": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/assets.calibration/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/assets.cause-effect": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/assets.cause-effect/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/assets.classification-suggestion": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/assets.classification-suggestion/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/assets.control-loop": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/assets.control-loop/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/assets.equipment": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/assets.equipment-class": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/assets.equipment-class/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/assets.equipment-criticality": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/assets.equipment-criticality/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/assets.equipment-tag": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/assets.equipment-tag/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/assets.equipment/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/assets.functional-location": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/assets.functional-location/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/assets.inspection": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/assets.inspection/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/assets.instrument": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/assets.instrument/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/assets.io-point": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/assets.io-point/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/assets.mechanical-equipment": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/assets.mechanical-equipment/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/assets.rotating-equipment": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/assets.rotating-equipment/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/assets.static-equipment": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/assets.static-equipment/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/p/assets": {
+      "key": "assets",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "assetNumber",
+            "equipmentTag",
+            "equipmentName",
+            "maintenanceClass",
+            "status",
+            "commissioningDate",
+            "criticalityClass",
+            "openWorkOrderCount",
+            "functionalLocation",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "details",
+                  "label": {
+                    "en": "Details",
+                    "fa": "جزئیات"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/asset-details?id={id}",
+                  "values": {}
+                },
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/asset/{id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Change the status?",
+                    "fa": "وضعیت تغییر کند؟"
+                  },
+                  "key": "toggle",
+                  "label": {
+                    "en": "Activate / deactivate",
+                    "fa": "فعال / غیرفعال"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/asset-toggle-active",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 300
+            },
+            "assetNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Asset",
+                "fa": "دارایی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "assetNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "commissioningDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Commissioned",
+                "fa": "راه‌اندازی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "commissioningDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 120
+            },
+            "criticalityClass": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Criticality",
+                "fa": "بحرانی‌بودن"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "criticalityClass",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            },
+            "equipmentName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "equipmentName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "equipmentTag": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Equipment",
+                "fa": "تجهیز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "equipmentTag",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "functionalLocation": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Functional location",
+                "fa": "محل عملکردی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "functionalLocation",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "maintenanceClass": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Maintenance class",
+                "fa": "کلاس نگهداری"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "maintenanceClass",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "openWorkOrderCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Open work orders",
+                "fa": "دستور کار باز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "openWorkOrderCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 120
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/asset-grid"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New asset",
+            "fa": "دارایی جدید"
+          },
+          "links": {
+            "href": "/f/asset"
+          }
+        }
+      },
+      "route": "assets",
+      "template": "entity-list",
+      "title": {
+        "en": "Assets",
+        "fa": "دارایی‌ها"
+      }
+    },
+    "/p/assets.alarm": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/assets.alarm._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/assets.asset": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/assets.asset._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/assets.calibration": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/assets.calibration._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/assets.cause-effect": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/assets.cause-effect._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/assets.classification-suggestion": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/assets.classification-suggestion._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/assets.control-loop": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/assets.control-loop._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/assets.equipment": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/assets.equipment-class": {
+      "key": "assets.equipment-class",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "code",
+            "name",
+            "name-fa",
+            "parent_label",
+            "display-order",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/assets/equipment-class/{id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 140
+            },
+            "code": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "code",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "display-order": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Order",
+                "fa": "ترتیب"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "display-order",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "name-fa": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Persian name",
+                "fa": "نام فارسی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name-fa",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "parent_label": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Parent class",
+                "fa": "کلاس والد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "parent_label",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/assets.equipment-class"
+          }
+        }
+      },
+      "template": "entity-list",
+      "title": {
+        "en": "Equipment class",
+        "fa": "کلاس تجهیز"
+      }
+    },
+    "/p/assets.equipment-class._detail": {
+      "key": "assets.equipment-class._detail",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/assets/equipment-class"
+          }
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "code",
+            "name",
+            "name-fa",
+            "description",
+            "parent_label",
+            "display-order"
+          ],
+          "fields": {
+            "code": {
+              "key": "code",
+              "label": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "type": "text"
+            },
+            "description": {
+              "key": "description",
+              "label": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "type": "text",
+              "wide": true
+            },
+            "display-order": {
+              "key": "display-order",
+              "label": {
+                "en": "Order",
+                "fa": "ترتیب"
+              },
+              "type": "number"
+            },
+            "name": {
+              "key": "name",
+              "label": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "type": "text"
+            },
+            "name-fa": {
+              "key": "name-fa",
+              "label": {
+                "en": "Persian name",
+                "fa": "نام فارسی"
+              },
+              "type": "text"
+            },
+            "parent_label": {
+              "key": "parent_label",
+              "label": {
+                "en": "Parent class",
+                "fa": "کلاس والد"
+              },
+              "type": "text"
+            }
+          }
+        }
+      },
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Equipment class",
+        "fa": "کلاس تجهیز"
+      }
+    },
+    "/p/assets.equipment-criticality": {
+      "key": "assets.equipment-criticality",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "equipment_label",
+            "criticality-class",
+            "risk-level",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/assets/equipment-criticality/{id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 140
+            },
+            "criticality-class": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Criticality class",
+                "fa": "کلاس بحرانیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "criticality-class",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "equipment_label": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Equipment",
+                "fa": "تجهیز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "equipment_label",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 140
+            },
+            "risk-level": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Risk level",
+                "fa": "سطح ریسک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "risk-level",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/assets.equipment-criticality"
+          }
+        }
+      },
+      "template": "entity-list",
+      "title": {
+        "en": "Equipment criticality",
+        "fa": "بحرانیت تجهیز"
+      }
+    },
+    "/p/assets.equipment-criticality._detail": {
+      "key": "assets.equipment-criticality._detail",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/assets/equipment-criticality"
+          }
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "equipment_label",
+            "criticality-class",
+            "risk-level",
+            "safety-impact",
+            "production-impact",
+            "environment-impact",
+            "description"
+          ],
+          "fields": {
+            "criticality-class": {
+              "key": "criticality-class",
+              "label": {
+                "en": "Criticality class",
+                "fa": "کلاس بحرانیت"
+              },
+              "type": "text"
+            },
+            "description": {
+              "key": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "type": "text",
+              "wide": true
+            },
+            "environment-impact": {
+              "key": "environment-impact",
+              "label": {
+                "en": "Environment impact",
+                "fa": "اثر محیط‌زیست"
+              },
+              "type": "text",
+              "wide": true
+            },
+            "equipment_label": {
+              "key": "equipment_label",
+              "label": {
+                "en": "Equipment",
+                "fa": "تجهیز"
+              },
+              "type": "text"
+            },
+            "production-impact": {
+              "key": "production-impact",
+              "label": {
+                "en": "Production impact",
+                "fa": "اثر تولید"
+              },
+              "type": "text",
+              "wide": true
+            },
+            "risk-level": {
+              "key": "risk-level",
+              "label": {
+                "en": "Risk level",
+                "fa": "سطح ریسک"
+              },
+              "type": "text"
+            },
+            "safety-impact": {
+              "key": "safety-impact",
+              "label": {
+                "en": "Safety impact",
+                "fa": "اثر ایمنی"
+              },
+              "type": "text",
+              "wide": true
+            }
+          }
+        }
+      },
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Equipment criticality",
+        "fa": "بحرانیت تجهیز"
+      }
+    },
+    "/p/assets.equipment-tag": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/assets.equipment-tag._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/assets.equipment._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/assets.functional-location": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/assets.functional-location._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/assets.inspection": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/assets.inspection._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/assets.instrument": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/assets.instrument._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/assets.io-point": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/assets.io-point._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/assets.mechanical-equipment": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/assets.mechanical-equipment._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/assets.rotating-equipment": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/assets.rotating-equipment._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/assets.static-equipment": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/assets.static-equipment._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "GET /api/assets/equipment-class": {
+      "kind": "api",
+      "runs": "/d/assets.equipment-class"
+    },
+    "GET /api/assets/equipment-class/{id}": {
+      "kind": "api",
+      "runs": "/d/assets.equipment-class"
+    },
+    "GET /api/assets/equipment-criticality": {
+      "kind": "api",
+      "runs": "/d/assets.equipment-criticality"
+    },
+    "GET /api/assets/equipment-criticality/{id}": {
+      "kind": "api",
+      "runs": "/d/assets.equipment-criticality"
+    },
+    "redirect /assets": {
+      "declared": "/p/assets",
+      "definition": "assets",
+      "goesTo": "/p/assets",
+      "kind": "redirect",
+      "sample": "/assets"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "model": [
+      "assets.alarm",
+      "assets.asset",
+      "assets.calibration",
+      "assets.cause-effect",
+      "assets.classification-suggestion",
+      "assets.control-loop",
+      "assets.equipment",
+      "assets.equipment-class",
+      "assets.equipment-criticality",
+      "assets.equipment-tag",
+      "assets.functional-location",
+      "assets.inspection",
+      "assets.instrument",
+      "assets.io-point",
+      "assets.mechanical-equipment",
+      "assets.rotating-equipment",
+      "assets.static-equipment"
+    ],
+    "module": [
+      "assets"
+    ],
+    "page": [
+      "assets"
+    ],
+    "permission-set": [
+      "assets-defaults",
+      "assets-entities"
+    ]
+  },
+  "facts": {
+    "flows": {},
+    "records": {
+      "assets.alarm": {
+        "fields": {
+          "action": {},
+          "alarm-tag": {},
+          "alarm-type": {},
+          "description": {},
+          "instrument": {},
+          "priority": {},
+          "set-point": {},
+          "unit": {}
+        },
+        "read": {},
+        "write": {
+          "delete": "assets.alarm.delete"
+        }
+      },
+      "assets.asset": {
+        "fields": {
+          "asset-number": {},
+          "commissioning-date": {},
+          "description": {},
+          "equipment": {},
+          "functional-location": {},
+          "location-text": {},
+          "maintenance-class": {},
+          "status": {}
+        },
+        "read": {},
+        "write": {
+          "create": "assets.asset.write",
+          "delete": "assets.asset.delete",
+          "edit": "assets.asset.write"
+        }
+      },
+      "assets.calibration": {
+        "fields": {
+          "as-found": {},
+          "as-left": {},
+          "calibration-date": {},
+          "calibration-type": {},
+          "certificate-no": {},
+          "instrument": {},
+          "next-due": {},
+          "range-unit": {},
+          "remarks": {},
+          "result": {},
+          "standard-reference": {},
+          "technician-employee": {}
+        },
+        "read": {},
+        "write": {
+          "delete": "assets.calibration.delete"
+        }
+      },
+      "assets.cause-effect": {
+        "fields": {
+          "action-type": {},
+          "alarm": {},
+          "cause": {},
+          "description": {},
+          "effect": {},
+          "trip-signal": {}
+        },
+        "read": {},
+        "write": {
+          "delete": "assets.cause-effect.delete"
+        }
+      },
+      "assets.classification-suggestion": {
+        "fields": {
+          "confidence": {},
+          "equipment": {},
+          "reason": {},
+          "review-comment": {},
+          "reviewed-at": {},
+          "reviewed-by": {},
+          "source": {},
+          "status": {},
+          "suggested-class": {}
+        },
+        "read": {},
+        "write": {
+          "delete": "assets.classification-suggestion.delete"
+        }
+      },
+      "assets.control-loop": {
+        "fields": {
+          "controller-system": {},
+          "controller-type": {},
+          "description": {},
+          "instrument": {},
+          "loop-number": {},
+          "process-area": {}
+        },
+        "read": {},
+        "rules": [
+          {
+            "counts": [
+              {
+                "match": {
+                  "instrument": "instrument"
+                },
+                "name": "active",
+                "recordType": "assets.control-loop",
+                "where": {
+                  "is-active": true
+                }
+              }
+            ],
+            "field": "instrument",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "This instrument is already connected to a control loop.",
+              "fa": "این ابزار از قبل به یک حلقه کنترل وصل است."
+            },
+            "missing": false,
+            "on": "create",
+            "show": {},
+            "when": "counts.active > 0"
+          }
+        ],
+        "write": {
+          "delete": "assets.control-loop.delete"
+        }
+      },
+      "assets.equipment": {
+        "fields": {
+          "area": {},
+          "classification-confidence": {},
+          "classification-source": {},
+          "description": {},
+          "discipline": {},
+          "equipment-class": {},
+          "equipment-type": {},
+          "functional-location": {},
+          "installation-date": {},
+          "manufacturer": {},
+          "model": {},
+          "mr-number-raw": {},
+          "name": {},
+          "parent-equipment": {},
+          "pid-number": {},
+          "po-number-raw": {},
+          "project": {},
+          "related-mr": {},
+          "serial-number": {},
+          "status": {},
+          "tag-number": {}
+        },
+        "read": {},
+        "search": {
+          "fields": [
+            "tag-number",
+            "name",
+            "description",
+            "manufacturer"
+          ],
+          "icon": "bi-gear",
+          "label": "tag-number",
+          "project": "project",
+          "subLabel": "name",
+          "subLabels": [
+            "name",
+            "discipline.Name"
+          ],
+          "title": {
+            "en": "Equipment",
+            "fa": "تجهیزات"
+          },
+          "typed": {
+            "codes": [
+              "tag-number"
+            ],
+            "near": false,
+            "order": [],
+            "palette": true,
+            "pick": true,
+            "type": "Equipment",
+            "urls": [
+              "/Equipment/Details/{id}"
+            ]
+          },
+          "url": "/Equipment/Details/{id}",
+          "weights": [
+            1,
+            0.8,
+            0.6,
+            0.5
+          ]
+        },
+        "write": {
+          "delete": "assets.equipment.delete"
+        }
+      },
+      "assets.equipment-class": {
+        "fields": {
+          "code": {},
+          "description": {},
+          "display-order": {},
+          "name": {},
+          "name-fa": {},
+          "parent": {}
+        },
+        "read": {},
+        "rowAccess": [
+          {
+            "permission": "MaintenanceMasterData.View",
+            "roles": []
+          }
+        ],
+        "write": {
+          "create": "assets.equipment-class.write",
+          "delete": "assets.equipment-class.delete",
+          "edit": "assets.equipment-class.write"
+        }
+      },
+      "assets.equipment-criticality": {
+        "fields": {
+          "criticality-class": {},
+          "description": {},
+          "environment-impact": {},
+          "equipment": {},
+          "production-impact": {},
+          "risk-level": {},
+          "safety-impact": {}
+        },
+        "read": {},
+        "rowAccess": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ]
+          },
+          {
+            "permission": "EquipmentCriticality.View",
+            "roles": []
+          }
+        ],
+        "write": {
+          "delete": "assets.equipment-criticality.delete"
+        }
+      },
+      "assets.equipment-tag": {
+        "fields": {
+          "area": {},
+          "description": {},
+          "equipment": {},
+          "loop-number": {},
+          "service": {},
+          "tag-number": {},
+          "tag-type": {}
+        },
+        "read": {},
+        "search": {
+          "fields": [
+            "tag-number",
+            "tag-type",
+            "loop-number",
+            "service",
+            "area"
+          ],
+          "icon": "bi-tag",
+          "label": "tag-number",
+          "subLabel": "tag-type",
+          "subLabels": [
+            "tag-type",
+            "service",
+            "equipment.TagNumber"
+          ],
+          "title": {
+            "en": "Equipment tags",
+            "fa": "تگ‌های تجهیز"
+          },
+          "typed": {
+            "codes": [],
+            "near": true,
+            "order": [],
+            "palette": true,
+            "pick": false,
+            "type": "EquipmentTag",
+            "urls": [
+              "/Equipment/Details/{equipment}"
+            ]
+          },
+          "url": "/Equipment/Details/{equipment}",
+          "weights": [
+            1,
+            0.8,
+            0.7,
+            0.6,
+            0.5
+          ]
+        },
+        "write": {
+          "delete": "assets.equipment-tag.delete",
+          "edit": "assets.equipment-tag.write"
+        }
+      },
+      "assets.functional-location": {
+        "fields": {
+          "area": {},
+          "code": {},
+          "description": {},
+          "name": {},
+          "parent": {},
+          "plant": {},
+          "unit": {}
+        },
+        "read": {},
+        "rules": [
+          {
+            "counts": [],
+            "field": "parent",
+            "holds": [],
+            "lookups": {
+              "above": "parent"
+            },
+            "message": {
+              "en": "The selected parent was not found.",
+              "fa": "Parent انتخاب‌شده پیدا نشد."
+            },
+            "missing": true,
+            "show": {},
+            "when": "true"
+          },
+          {
+            "counts": [],
+            "field": "parent",
+            "holds": [],
+            "lookups": {
+              "above": "parent"
+            },
+            "message": {
+              "en": "The selected parent {= lookups.above.code} is inactive.",
+              "fa": "Parent انتخاب‌شده ({= lookups.above.code}) غیرفعال است."
+            },
+            "missing": false,
+            "show": {},
+            "when": "lookups.above['is-active'] != true"
+          }
+        ],
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "The code «{code}» is already used.",
+              "fa": "کد «{code}» قبلاً استفاده شده است."
+            },
+            "where": {
+              "is-active": true
+            }
+          }
+        ],
+        "write": {
+          "delete": "assets.functional-location.delete"
+        }
+      },
+      "assets.inspection": {
+        "fields": {
+          "condition": {},
+          "description": {},
+          "equipment": {},
+          "inspection-date": {},
+          "inspection-type": {},
+          "inspector": {},
+          "lower-limit": {},
+          "measurement-unit": {},
+          "measurement-value": {},
+          "next-inspection-date": {},
+          "recommendation": {},
+          "result": {
+            "formula": "((not isEmpty(values['measurement-value'])) and (((not isEmpty(values['lower-limit'])) and values['measurement-value'] < values['lower-limit']) or ((not isEmpty(values['upper-limit'])) and values['measurement-value'] > values['upper-limit']))) ? 'Warning' : 'Acceptable'"
+          },
+          "upper-limit": {}
+        },
+        "read": {},
+        "write": {
+          "delete": "assets.inspection.delete"
+        }
+      },
+      "assets.instrument": {
+        "fields": {
+          "accuracy": {},
+          "alarm-setpoint": {},
+          "barrier-relay": {},
+          "cable-number": {},
+          "calibration-interval": {},
+          "communication": {},
+          "current-status": {},
+          "electrical-connection": {},
+          "equipment": {},
+          "ex-protection": {},
+          "fail-action": {},
+          "gas-group": {},
+          "hazardous-area": {},
+          "instrument-type": {},
+          "io-card-channel": {},
+          "ip-rating": {},
+          "junction-box": {},
+          "last-calibration-date": {},
+          "last-maintenance-date": {},
+          "loop-number": {},
+          "marshalling-cabinet": {},
+          "next-calibration-due": {},
+          "next-maintenance-due": {},
+          "output-signal": {},
+          "power-supply": {},
+          "process-connection": {},
+          "process-variable": {},
+          "range-max": {},
+          "range-min": {},
+          "signal-class": {},
+          "signal-type": {},
+          "sil": {},
+          "system": {},
+          "system-cabinet": {},
+          "temp-class": {},
+          "trip-setpoint": {},
+          "unit": {},
+          "zone": {}
+        },
+        "read": {},
+        "write": {
+          "delete": "assets.instrument.delete"
+        }
+      },
+      "assets.io-point": {
+        "fields": {
+          "address": {},
+          "channel": {},
+          "description": {},
+          "instrument": {},
+          "io-type": {},
+          "tag-number": {}
+        },
+        "read": {},
+        "write": {
+          "delete": "assets.io-point.delete",
+          "edit": "assets.io-point.write"
+        }
+      },
+      "assets.mechanical-equipment": {
+        "fields": {
+          "description": {},
+          "design-pressure": {},
+          "design-temperature": {},
+          "equipment": {},
+          "equipment-type": {},
+          "manufacturer": {},
+          "material": {},
+          "model": {},
+          "operating-pressure": {},
+          "operating-temperature": {},
+          "tag-number": {}
+        },
+        "read": {},
+        "write": {
+          "delete": "assets.mechanical-equipment.delete"
+        }
+      },
+      "assets.rotating-equipment": {
+        "fields": {
+          "bearing-type": {},
+          "description": {},
+          "driver-type": {},
+          "equipment-type": {},
+          "flow-rate": {},
+          "head": {},
+          "lubrication-type": {},
+          "mechanical-equipment": {},
+          "power-kw": {},
+          "speed-rpm": {}
+        },
+        "read": {},
+        "rules": [
+          {
+            "counts": [
+              {
+                "match": {
+                  "mechanical-equipment": "mechanical-equipment"
+                },
+                "name": "other",
+                "recordType": "assets.static-equipment"
+              }
+            ],
+            "field": "mechanical-equipment",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "This equipment is already classified as static; equipment cannot be both rotating and static.",
+              "fa": "این تجهیز از قبل زیررده‌ی ثابت دارد؛ یک تجهیز نمی‌تواند هم دوار و هم ثابت باشد."
+            },
+            "missing": false,
+            "show": {},
+            "when": "counts.other > 0"
+          }
+        ],
+        "write": {
+          "delete": "assets.rotating-equipment.delete"
+        }
+      },
+      "assets.static-equipment": {
+        "fields": {
+          "code-standard": {},
+          "description": {},
+          "design-pressure": {},
+          "design-temperature": {},
+          "equipment-type": {},
+          "material": {},
+          "mechanical-equipment": {},
+          "orientation": {},
+          "volume": {}
+        },
+        "read": {},
+        "rules": [
+          {
+            "counts": [
+              {
+                "match": {
+                  "mechanical-equipment": "mechanical-equipment"
+                },
+                "name": "other",
+                "recordType": "assets.rotating-equipment"
+              }
+            ],
+            "field": "mechanical-equipment",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "This equipment is already classified as rotating; equipment cannot be both rotating and static.",
+              "fa": "این تجهیز از قبل زیررده‌ی دوار دارد؛ یک تجهیز نمی‌تواند هم دوار و هم ثابت باشد."
+            },
+            "missing": false,
+            "show": {},
+            "when": "counts.other > 0"
+          }
+        ],
+        "write": {
+          "delete": "assets.static-equipment.delete"
+        }
+      }
+    }
+  },
+  "group": "assets",
+  "menus": {
+    "cmms.asset": {
+      "kind": "Link",
+      "order": 30,
+      "parent": "sec.cmms",
+      "rule": "Role:SystemAdmin|Role:EngineeringManager|Role:EngineeringSupervisor|Role:MaintenanceEngineer",
+      "title": {
+        "en": "Assets",
+        "fa": "دارایی‌ها"
+      },
+      "titleKey": "Assets",
+      "url": "/p/assets"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {
+        "cmms.asset": true
+      },
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {
+        "cmms.asset": true
+      },
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {
+        "cmms.asset": true
+      },
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {
+        "cmms.asset": true
+      },
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/assets/equipment-class": true,
+        "/assets/equipment-class/{id}": true,
+        "/assets/equipment-criticality": true,
+        "/assets/equipment-criticality/{id}": true,
+        "/d/assets.equipment-class": true,
+        "/d/assets.equipment-class.options": true,
+        "/d/assets.equipment-class.tree-nodes": true,
+        "/d/assets.equipment-criticality": true,
+        "/d/assets.equipment-criticality.options": true,
+        "/p/assets": true,
+        "/p/assets.equipment-class": true,
+        "/p/assets.equipment-class._detail": true,
+        "/p/assets.equipment-criticality": true,
+        "/p/assets.equipment-criticality._detail": true,
+        "GET /api/assets/equipment-class": true,
+        "GET /api/assets/equipment-class/{id}": true,
+        "GET /api/assets/equipment-criticality": true,
+        "GET /api/assets/equipment-criticality/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/assets": {
+          "grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/assets.equipment-class": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-class._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/assets.equipment-criticality": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/assets.equipment-criticality._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

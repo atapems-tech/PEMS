@@ -42,7 +42,11 @@
       "kind": "Link",
       "order": 30,
       "parent": "admin.sub.monitoring",
-      "rule": "Module:Administration",
+      "rule": "Role:SystemAdmin",
+      "title": {
+        "en": "Performance Testing",
+        "fa": "آزمون کارایی"
+      },
       "titleKey": "Performance Testing",
       "url": "/p/performance"
     }

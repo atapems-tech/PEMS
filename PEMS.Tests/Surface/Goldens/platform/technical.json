@@ -1,20 +1,39 @@
 {
   "addresses": {
     "/a/technical-query-confirm": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "technical-query-confirm",
       "kind": "action",
       "parameters": {
-        "action": "Confirm",
-        "args": {
-          "actorEmployeeId": "context:employeeId",
-          "actorRoles": "context:roles",
-          "ipAddress": "context:ip",
-          "technicalQueryId": "field:technicalQueryId",
-          "userAgent": "context:userAgent"
-        },
-        "model": "TechnicalQuery"
+        "steps": [
+          {
+            "handler": "workflow.execute",
+            "parameters": {
+              "objectType": "TechnicalQuery",
+              "objectTypes": [
+                "TechnicalQuery"
+              ]
+            },
+            "values": {
+              "actionType": "literal:Confirm",
+              "recordId": "field:technicalQueryId"
+            }
+          },
+          {
+            "handler": "record.update",
+            "parameters": {
+              "map": {
+                "status": "status"
+              },
+              "recordType": "documents.technical-query"
+            },
+            "values": {
+              "id": "field:technicalQueryId",
+              "status": "literal:Closed"
+            }
+          }
+        ]
       },
       "redirect": "/TechnicalQuery/Details/{technicalQueryId}",
       "success": {
@@ -23,21 +42,40 @@
       }
     },
     "/a/technical-query-reopen": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "technical-query-reopen",
       "kind": "action",
       "parameters": {
-        "action": "Reopen",
-        "args": {
-          "actorEmployeeId": "context:employeeId",
-          "actorRoles": "context:roles",
-          "ipAddress": "context:ip",
-          "reason": "field:reason",
-          "technicalQueryId": "field:technicalQueryId",
-          "userAgent": "context:userAgent"
-        },
-        "model": "TechnicalQuery"
+        "steps": [
+          {
+            "handler": "workflow.execute",
+            "parameters": {
+              "objectType": "TechnicalQuery",
+              "objectTypes": [
+                "TechnicalQuery"
+              ]
+            },
+            "values": {
+              "actionType": "literal:Reopen",
+              "comment": "field:reason",
+              "recordId": "field:technicalQueryId"
+            }
+          },
+          {
+            "handler": "record.update",
+            "parameters": {
+              "map": {
+                "status": "status"
+              },
+              "recordType": "documents.technical-query"
+            },
+            "values": {
+              "id": "field:technicalQueryId",
+              "status": "literal:Reopened"
+            }
+          }
+        ]
       },
       "redirect": "/TechnicalQuery/Details/{technicalQueryId}",
       "success": {
@@ -46,21 +84,94 @@
       }
     },
     "/a/technical-query-respond": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "technical-query-respond",
       "kind": "action",
       "parameters": {
-        "action": "Respond",
-        "args": {
-          "actorDisciplineId": "context:disciplineId",
-          "actorEmployeeId": "context:employeeId",
-          "ipAddress": "context:ip",
-          "responseText": "field:responseText",
-          "technicalQueryId": "field:technicalQueryId",
-          "userAgent": "context:userAgent"
-        },
-        "model": "TechnicalQuery"
+        "steps": [
+          {
+            "as": "query",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "rowId"
+              },
+              "missing": {
+                "en": "The query was not found.",
+                "fa": "TQ/TSR/RFI یافت نشد."
+              },
+              "recordType": "documents.technical-query"
+            },
+            "values": {
+              "rowId": "field:technicalQueryId"
+            }
+          },
+          {
+            "as": "raiser",
+            "handler": "person.read",
+            "values": {
+              "employee": "step:query.raised-by"
+            }
+          },
+          {
+            "as": "answer",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "The response may not be empty.",
+                    "fa": "متن پاسخ نمی‌تواند خالی باشد."
+                  },
+                  "when": "trim(coalesce(values.text, '')) == ''"
+                }
+              ],
+              "values": {
+                "now": "now()",
+                "participants": "isEmpty(values.discipline) ? '' : 'Discipline:' + values.discipline"
+              }
+            },
+            "values": {
+              "discipline": "step:raiser.discipline",
+              "text": "field:responseText"
+            }
+          },
+          {
+            "handler": "workflow.execute",
+            "parameters": {
+              "actAs": "Discipline:{discipline}",
+              "objectType": "TechnicalQuery",
+              "objectTypes": [
+                "TechnicalQuery"
+              ]
+            },
+            "values": {
+              "actionType": "literal:Respond",
+              "comment": "field:responseText",
+              "participants": "step:answer.participants",
+              "recordId": "field:technicalQueryId"
+            }
+          },
+          {
+            "handler": "record.update",
+            "parameters": {
+              "map": {
+                "by": "responded-by",
+                "date": "responded-date",
+                "responseText": "response-text",
+                "status": "status"
+              },
+              "recordType": "documents.technical-query"
+            },
+            "values": {
+              "by": "context:employeeId",
+              "date": "step:answer.now",
+              "id": "field:technicalQueryId",
+              "status": "literal:PendingConfirmation"
+            }
+          }
+        ]
       },
       "redirect": "/TechnicalQuery/Details/{technicalQueryId}",
       "success": {
@@ -94,6 +205,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -132,6 +244,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -172,6 +285,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "technicalQueryId": {
@@ -195,6 +309,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -235,6 +350,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "technicalQueryId": {
@@ -258,6 +374,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -298,6 +415,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "technicalQueryId": {
@@ -321,6 +439,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -361,6 +480,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "technicalQueryId": {
@@ -384,6 +504,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1137,7 +1258,11 @@
       "kind": "Link",
       "order": 40,
       "parent": "sec.correspondence",
-      "rule": "Always",
+      "rule": "Role:SystemAdmin|Role:EngineeringManager|Role:EngineeringSupervisor|Role:DocumentController|Role:ContractManager",
+      "title": {
+        "en": "TQ / TSR / RFI",
+        "fa": "TQ / TSR / RFI"
+      },
       "titleKey": "TQ / TSR / RFI",
       "url": "/p/technical-queries"
     }

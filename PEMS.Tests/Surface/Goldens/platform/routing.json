@@ -1,28 +1,22 @@
 {
   "addresses": {
     "/a/routing-confidence-edit": {
-      "handler": "operation.invoke",
-      "handlerGate": true,
+      "handler": "record.save",
       "key": "routing-confidence-edit",
       "kind": "action",
       "parameters": {
-        "action": "SetConfidence",
-        "args": {
-          "highThreshold": "field:highThreshold",
-          "mediumThreshold": "field:mediumThreshold"
+        "create": false,
+        "map": {
+          "highThreshold": "high",
+          "mediumThreshold": "medium"
         },
-        "load": {
-          "defaults": {
-            "highThreshold": 0.85,
-            "mediumThreshold": 0.5
-          },
-          "entity": "AIConfidenceSettings",
+        "recordType": "ai.confidence-setting",
+        "update": {
           "map": {
-            "highThreshold": "HighThreshold",
-            "mediumThreshold": "MediumThreshold"
+            "highThreshold": "high",
+            "mediumThreshold": "medium"
           }
-        },
-        "model": "RoutingRule"
+        }
       },
       "redirect": "/p/routing-confidence",
       "success": {
@@ -31,28 +25,25 @@
       }
     },
     "/a/routing-rules-edit": {
-      "handler": "operation.invoke",
-      "handlerGate": true,
+      "handler": "record.save",
       "key": "routing-rules-edit",
       "kind": "action",
       "parameters": {
-        "action": "Set",
-        "args": {
-          "allowAutoRouting": "field:allowAutoRouting",
-          "category": "field:documentCategory",
-          "description": "field:description",
-          "targetModule": "field:targetModule"
+        "create": false,
+        "map": {
+          "allowAutoRouting": "auto-route",
+          "description": "description",
+          "documentCategory": "category",
+          "targetModule": "target-module"
         },
-        "load": {
-          "entity": "RoutingRule",
+        "recordType": "ai.routing-rule",
+        "update": {
           "map": {
-            "allowAutoRouting": "AllowAutoRouting",
-            "description": "Description",
-            "documentCategory": "DocumentCategory",
-            "targetModule": "TargetModule"
+            "allowAutoRouting": "auto-route",
+            "description": "description",
+            "targetModule": "target-module"
           }
-        },
-        "model": "RoutingRule"
+        }
       },
       "redirect": "/p/routing-rules",
       "success": {
@@ -64,15 +55,21 @@
       "key": "routing-confidence-grid",
       "kind": "data-source",
       "parameters": {
-        "entity": "AIConfidenceSettings",
+        "as": {
+          "aIConfidenceSettingsId": "id",
+          "highThreshold": "high",
+          "mediumThreshold": "medium",
+          "modifiedDate": "updated-at"
+        },
         "fields": [
-          "HighThreshold",
-          "MediumThreshold",
-          "ModifiedDate"
+          "id",
+          "high",
+          "medium",
+          "updated-at"
         ],
-        "search": []
+        "recordType": "ai.confidence-setting"
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -80,23 +77,33 @@
       "key": "routing-rules-grid",
       "kind": "data-source",
       "parameters": {
-        "entity": "RoutingRule",
+        "as": {
+          "allowAutoRouting": "auto-route",
+          "documentCategory": "category",
+          "routingRuleId": "id",
+          "targetModule": "target-module"
+        },
         "fields": [
-          "DocumentCategory",
-          "TargetModule",
-          "AllowAutoRouting",
-          "Description"
+          "id",
+          "category",
+          "target-module",
+          "auto-route",
+          "description"
         ],
+        "recordType": "ai.routing-rule",
         "search": [
-          "DocumentCategory",
-          "TargetModule",
-          "Description"
+          "category",
+          "target-module",
+          "description"
         ],
         "sort": [
-          "DocumentCategory"
-        ]
+          "category"
+        ],
+        "where": {
+          "is-active": true
+        }
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -135,6 +142,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "mediumThreshold": {
@@ -166,6 +174,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -213,6 +222,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "mediumThreshold": {
@@ -244,6 +254,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -285,6 +296,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -309,6 +321,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -333,6 +346,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "targetModule": {
@@ -413,6 +427,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -454,6 +469,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -478,6 +494,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -502,6 +519,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "targetModule": {
@@ -582,6 +600,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1042,7 +1061,11 @@
       "kind": "Link",
       "order": 60,
       "parent": "admin.sub.ai",
-      "rule": "Module:Administration",
+      "rule": "Role:SystemAdmin",
+      "title": {
+        "en": "AI Routing Rules",
+        "fa": "قواعد مسیریابی هوشمند"
+      },
       "titleKey": "AI Routing Rules",
       "url": "/p/routing-rules"
     },
@@ -1050,7 +1073,11 @@
       "kind": "Link",
       "order": 61,
       "parent": "admin.sub.ai",
-      "rule": "Module:Administration",
+      "rule": "Always",
+      "title": {
+        "en": "Confidence Gates",
+        "fa": "آستانه‌های اطمینان"
+      },
       "titleKey": "Confidence Gates",
       "url": "/p/routing-confidence"
     }
@@ -1058,6 +1085,7 @@
   "roles": {
     "(nothing)": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -1094,6 +1122,7 @@
     },
     "Admin": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -1130,6 +1159,7 @@
     },
     "Avl.Manager": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -1166,6 +1196,7 @@
     },
     "Avl.Specialist": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -1202,6 +1233,7 @@
     },
     "Avl.Viewer": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -1238,6 +1270,7 @@
     },
     "ContractManager": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -1274,6 +1307,7 @@
     },
     "CorpStrategy.Committee": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -1310,6 +1344,7 @@
     },
     "CorpStrategy.Council": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -1346,6 +1381,7 @@
     },
     "CorpStrategy.Office": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -1382,6 +1418,7 @@
     },
     "CorpStrategy.UnitManager": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -1418,6 +1455,7 @@
     },
     "CorpStrategy.UnitRep": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -1454,6 +1492,7 @@
     },
     "CorpStrategy.Viewer": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -1490,6 +1529,7 @@
     },
     "Definitions.Editor": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -1526,6 +1566,7 @@
     },
     "DisciplineEngineer": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -1562,6 +1603,7 @@
     },
     "DocumentController": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -1598,6 +1640,7 @@
     },
     "EngineeringManager": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -1634,6 +1677,7 @@
     },
     "EngineeringSupervisor": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -1670,6 +1714,7 @@
     },
     "Erm.Auditor": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -1706,6 +1751,7 @@
     },
     "Erm.Committee": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -1742,6 +1788,7 @@
     },
     "Erm.RiskExpert": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -1778,6 +1825,7 @@
     },
     "Erm.RiskManager": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -1814,6 +1862,7 @@
     },
     "Erm.RiskOwner": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -1850,6 +1899,7 @@
     },
     "Finance": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -1886,6 +1936,7 @@
     },
     "HSE": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -1922,6 +1973,7 @@
     },
     "Indicators.BankKeeper": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -1958,6 +2010,7 @@
     },
     "Indicators.Owner": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -1994,6 +2047,7 @@
     },
     "Knowledge.Committee": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -2030,6 +2084,7 @@
     },
     "Knowledge.Contributor": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -2066,6 +2121,7 @@
     },
     "Knowledge.ExpertReviewer": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -2102,6 +2158,7 @@
     },
     "Knowledge.Hr": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -2138,6 +2195,7 @@
     },
     "Knowledge.ProcessOwner": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -2174,6 +2232,7 @@
     },
     "Knowledge.Specialist": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -2210,6 +2269,7 @@
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -2246,6 +2306,7 @@
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -2282,6 +2343,7 @@
     },
     "Knowledge.UnitManager": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -2318,6 +2380,7 @@
     },
     "Legal": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -2354,6 +2417,7 @@
     },
     "MNT.DisciplineHead": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -2390,6 +2454,7 @@
     },
     "MNT.Expert": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -2426,6 +2491,7 @@
     },
     "MNT.Manager": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -2462,6 +2528,7 @@
     },
     "MNT.PlanningExpert": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -2498,6 +2565,7 @@
     },
     "MNT.PlanningHead": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -2534,6 +2602,7 @@
     },
     "MNT.SeniorExpert": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -2570,6 +2639,7 @@
     },
     "MaintenanceEngineer": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -2606,6 +2676,7 @@
     },
     "Maturity.Assessor": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -2642,6 +2713,7 @@
     },
     "Maturity.ProcessOwner": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -2678,6 +2750,7 @@
     },
     "OPS.IssueAuthority": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -2714,6 +2787,7 @@
     },
     "PRC.Buyer": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -2750,6 +2824,7 @@
     },
     "PRC.Manager": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -2786,6 +2861,7 @@
     },
     "Productivity.Assessor": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -2822,6 +2898,7 @@
     },
     "Productivity.Committee": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -2858,6 +2935,7 @@
     },
     "Productivity.FinanceReviewer": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -2894,6 +2972,7 @@
     },
     "Productivity.ProcessOwner": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -2930,6 +3009,7 @@
     },
     "Productivity.ProjectLeader": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -2966,6 +3046,7 @@
     },
     "Productivity.Specialist": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -3002,6 +3083,7 @@
     },
     "Productivity.UnitManager": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -3038,6 +3120,7 @@
     },
     "QAManager": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -3074,6 +3157,7 @@
     },
     "Services.AccommodationOfficer": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -3110,6 +3194,7 @@
     },
     "Services.Analyst": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -3146,6 +3231,7 @@
     },
     "Services.CateringSupervisor": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -3182,6 +3268,7 @@
     },
     "Services.GeneralServicesOfficer": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -3218,6 +3305,7 @@
     },
     "Services.GroundsOfficer": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -3254,6 +3342,7 @@
     },
     "Services.Manager": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -3290,6 +3379,7 @@
     },
     "Services.NutritionOfficer": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -3326,6 +3416,7 @@
     },
     "Services.Requester": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -3362,6 +3453,7 @@
     },
     "Services.Security": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -3398,6 +3490,7 @@
     },
     "Services.SportOfficer": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -3434,6 +3527,7 @@
     },
     "Services.TravelOfficer": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -3470,6 +3564,7 @@
     },
     "Services.VehicleOfficer": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -3506,6 +3601,7 @@
     },
     "Supply.Buyer": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -3542,6 +3638,7 @@
     },
     "Supply.Committee": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -3578,6 +3675,7 @@
     },
     "Supply.Evaluator": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -3614,6 +3712,7 @@
     },
     "Supply.Expeditor": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -3650,6 +3749,7 @@
     },
     "Supply.FinanceGuarantee": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -3686,6 +3786,7 @@
     },
     "Supply.Manager": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -3722,6 +3823,7 @@
     },
     "Supply.Planner": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -3758,6 +3860,7 @@
     },
     "Supply.ProcessOwner": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -3794,6 +3897,7 @@
     },
     "Survey.Analyst": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -3830,6 +3934,7 @@
     },
     "Survey.Manager": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -3866,6 +3971,7 @@
     },
     "Survey.Respondent": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -3945,6 +4051,7 @@
     },
     "Viewer": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -3981,6 +4088,7 @@
     },
     "WH.Manager": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,
@@ -4017,6 +4125,7 @@
     },
     "WH.Storekeeper": {
       "may": {
+        "/d/routing-rules-grid": true,
         "/f/routing-confidence-edit": true,
         "/f/routing-confidence-edit/{id}": true,
         "/f/routing-rules-edit": true,

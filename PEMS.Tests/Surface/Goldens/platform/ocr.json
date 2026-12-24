@@ -1,16 +1,24 @@
 {
   "addresses": {
     "/a/ocr-retry": {
-      "handler": "function.call",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "ocr-retry",
       "kind": "action",
       "parameters": {
-        "args": {
-          "id": "field:id"
-        },
-        "function": "documents.retry-ocr"
+        "steps": [
+          {
+            "handler": "action.run",
+            "parameters": {
+              "action": "ai-file-analyse"
+            },
+            "values": {
+              "id": "field:id"
+            }
+          }
+        ]
       },
+      "permission": "OCRProcessing.Create",
       "redirect": "/p/ocr-processing",
       "success": {
         "en": "Re-analysis started in the background.",
@@ -21,10 +29,41 @@
       "key": "ocr-counts",
       "kind": "data-source",
       "parameters": {
-        "filterRows": true,
-        "query": "documents.ocr-counts"
+        "measures": [
+          {
+            "fn": "count",
+            "name": "pending",
+            "where": {
+              "ai-status": "Pending"
+            }
+          },
+          {
+            "fn": "count",
+            "name": "processing",
+            "where": {
+              "ai-status": "Processing"
+            }
+          },
+          {
+            "fn": "count",
+            "name": "completed",
+            "where": {
+              "ai-status": "Completed"
+            }
+          },
+          {
+            "fn": "count",
+            "name": "failed",
+            "where": {
+              "ai-status": "Failed"
+            }
+          }
+        ],
+        "permission": "OCRProcessing.View",
+        "recordType": "ai.file"
       },
-      "provider": "computed",
+      "permission": "OCRProcessing.View",
+      "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -32,13 +71,50 @@
       "key": "ocr-queue",
       "kind": "data-source",
       "parameters": {
-        "args": {
-          "status": "param:status?"
+        "as": {
+          "aiError": "ai-error",
+          "aiStatus": "ai-status",
+          "aiSummary": "ai-summary",
+          "attachmentId": "id",
+          "fileExtension": "file-extension",
+          "fileName": "file-name",
+          "fileSize": "file-size",
+          "uploadDate": "created-at"
         },
-        "filterRows": true,
-        "query": "documents.ocr-queue"
+        "fields": [
+          "id",
+          "file-name",
+          "file-extension",
+          "file-size",
+          "ai-status",
+          "ai-summary",
+          "ai-error",
+          "created-at",
+          {
+            "hidden": true,
+            "name": "document"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "document",
+            "label": "document-no",
+            "labelAccess": "grid",
+            "name": "documentNo"
+          }
+        ],
+        "permission": "OCRProcessing.View",
+        "recordType": "ai.file",
+        "sort": [
+          "-created-at",
+          "-id"
+        ],
+        "where": {
+          "ai-status": "param:status?"
+        }
       },
-      "provider": "computed",
+      "permission": "OCRProcessing.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -363,7 +439,11 @@
       "kind": "Link",
       "order": 20,
       "parent": "admin.sub.ai",
-      "rule": "Module:Administration&Perm:OCRProcessing.View",
+      "rule": "Always",
+      "title": {
+        "en": "OCR Processing",
+        "fa": "پردازش OCR"
+      },
       "titleKey": "OCR Processing",
       "url": "/p/ocr-processing"
     }
@@ -371,12 +451,13 @@
   "roles": {
     "DocumentController": {
       "may": {
-        "/a/ocr-retry": true,
         "/d/ocr-counts": true,
         "/d/ocr-queue": true,
         "/p/ocr-processing": true
       },
-      "menu": {},
+      "menu": {
+        "admin.ocr": true
+      },
       "shows": {
         "/p/ocr-processing": {
           "attachments": {
@@ -392,12 +473,13 @@
     },
     "EngineeringManager": {
       "may": {
-        "/a/ocr-retry": true,
         "/d/ocr-counts": true,
         "/d/ocr-queue": true,
         "/p/ocr-processing": true
       },
-      "menu": {},
+      "menu": {
+        "admin.ocr": true
+      },
       "shows": {
         "/p/ocr-processing": {
           "attachments": {

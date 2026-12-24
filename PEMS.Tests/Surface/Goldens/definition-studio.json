@@ -48,7 +48,8 @@
       "definition-studio"
     ],
     "permission-set": [
-      "definition-studio-access"
+      "definition-studio-access",
+      "definition-studio-entities"
     ]
   },
   "facts": {
@@ -60,7 +61,7 @@
     "definition-studio": {
       "kind": "Section",
       "order": 1010,
-      "rule": "Module:Administration&Perm:Definitions.View",
+      "rule": "Always",
       "title": {
         "en": "Definition studio",
         "fa": "استودیوی تعریف‌ها"
@@ -71,7 +72,7 @@
       "kind": "Link",
       "order": 10,
       "parent": "definition-studio",
-      "rule": "Module:Administration&Perm:Definitions.View",
+      "rule": "Always",
       "title": {
         "en": "How to change without a build",
         "fa": "تغییر بدون ساخت دوباره"
@@ -85,7 +86,10 @@
       "may": {
         "/p/definition-studio": true
       },
-      "menu": {},
+      "menu": {
+        "definition-studio": true,
+        "definition-studio.home": true
+      },
       "shows": {
         "/p/definition-studio": {
           "studio": true

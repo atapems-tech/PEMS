@@ -1,28 +1,27 @@
 {
   "addresses": {
     "/a/inspection-create": {
-      "handler": "operation.invoke",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "inspection-create",
       "kind": "action",
       "parameters": {
-        "action": "Create",
-        "args": {
-          "description": "field:description",
-          "equipmentId": "field:equipmentId",
-          "inspectionDate": "field:inspectionDate",
-          "inspectionType": "field:inspectionType",
-          "inspector": "field:inspector",
-          "lowerLimit": "field:lowerLimit",
-          "measurementUnit": "field:measurementUnit",
-          "measurementValue": "field:measurementValue",
-          "nextInspectionDate": "field:nextInspectionDate",
-          "recommendation": "field:recommendation",
-          "upperLimit": "field:upperLimit"
+        "map": {
+          "description": "description",
+          "equipmentId": "equipment",
+          "inspectionDate": "inspection-date",
+          "inspectionType": "inspection-type",
+          "inspector": "inspector",
+          "lowerLimit": "lower-limit",
+          "measurementUnit": "measurement-unit",
+          "measurementValue": "measurement-value",
+          "nextInspectionDate": "next-inspection-date",
+          "recommendation": "recommendation",
+          "upperLimit": "upper-limit"
         },
-        "model": "Inspection",
-        "permission": "Inspection.Create"
+        "recordType": "assets.inspection"
       },
+      "permission": "Inspection.Create",
       "redirect": "/p/equipment-passport?id={equipmentId}",
       "success": {
         "en": "The inspection was recorded.",
@@ -99,7 +98,6 @@
           "Recommendation",
           "Description"
         ],
-        "limit": 50,
         "lookups": [
           {
             "entity": "Equipment",
@@ -158,6 +156,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -182,6 +181,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "inspectionDate": {
@@ -205,6 +205,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "inspectionType": {
@@ -232,6 +233,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -256,6 +258,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "lowerLimit": {
@@ -279,6 +282,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "step": "0.01"
         },
@@ -307,6 +311,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "measurementValue": {
@@ -330,6 +335,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "step": "0.01"
         },
@@ -354,6 +360,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "recommendation": {
@@ -377,6 +384,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -401,6 +409,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "step": "0.01"
         }
@@ -450,6 +459,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -474,6 +484,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "inspectionDate": {
@@ -497,6 +508,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "inspectionType": {
@@ -524,6 +536,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -548,6 +561,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "lowerLimit": {
@@ -571,6 +585,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "step": "0.01"
         },
@@ -599,6 +614,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "measurementValue": {
@@ -622,6 +638,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "step": "0.01"
         },
@@ -646,6 +663,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "recommendation": {
@@ -669,6 +687,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -693,6 +712,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "step": "0.01"
         }
@@ -833,6 +853,7 @@
     },
     "DisciplineEngineer": {
       "may": {
+        "/a/inspection-raise-work-request": true,
         "/f/inspection-create": true,
         "/f/inspection-create/{id}": true
       },
@@ -850,6 +871,7 @@
     "EngineeringManager": {
       "may": {
         "/a/inspection-create": true,
+        "/a/inspection-raise-work-request": true,
         "/d/inspection-fleet": true,
         "/f/inspection-create": true,
         "/f/inspection-create/{id}": true
@@ -860,6 +882,7 @@
     "EngineeringSupervisor": {
       "may": {
         "/a/inspection-create": true,
+        "/a/inspection-raise-work-request": true,
         "/d/inspection-fleet": true,
         "/f/inspection-create": true,
         "/f/inspection-create/{id}": true
@@ -1070,6 +1093,7 @@
     "MaintenanceEngineer": {
       "may": {
         "/a/inspection-create": true,
+        "/a/inspection-raise-work-request": true,
         "/d/inspection-fleet": true,
         "/f/inspection-create": true,
         "/f/inspection-create/{id}": true

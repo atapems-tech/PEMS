@@ -1,153 +1,296 @@
 {
   "addresses": {
     "/a/history-import-commit": {
-      "handler": "operation.invoke",
+      "handler": "record.import.commit",
       "handlerGate": true,
       "key": "history-import-commit",
       "kind": "action",
       "parameters": {
-        "action": "Commit",
-        "args": {
-          "batchId": "field:batchId"
-        },
-        "model": "MaintenanceHistoryImport"
-      },
-      "redirect": "/p/history-import-review?batchId={batchId}",
-      "success": {
-        "en": "The import was committed; the batch shows the counts.",
-        "fa": "ورود داده تأیید شد؛ شمارش‌ها در دسته دیده می‌شود."
+        "batchField": "id",
+        "profile": "history-import-stage",
+        "recordType": "work.maintenance-history",
+        "redirect": "/p/staged-import-review?batchId={id}&import=history-import"
       }
     },
     "/a/history-import-discard": {
-      "handler": "entity.delete",
+      "handler": "record.import.discard",
       "handlerGate": true,
       "key": "history-import-discard",
       "kind": "action",
       "parameters": {
-        "entity": "MaintenanceHistoryImportBatch"
-      },
-      "redirect": "/p/history-import",
-      "success": {
-        "en": "The batch was discarded.",
-        "fa": "دسته دور ریخته شد."
+        "batchField": "id",
+        "profile": "history-import-stage",
+        "recordType": "work.maintenance-history",
+        "redirect": "/p/history-import"
       }
     },
-    "/a/history-import-toggle-row": {
-      "handler": "entity.update",
+    "/a/history-import-errors": {
+      "handler": "record.import.errors",
       "handlerGate": true,
-      "key": "history-import-toggle-row",
+      "key": "history-import-errors",
       "kind": "action",
       "parameters": {
-        "deny": [
-          {
-            "message": {
-              "en": "A row whose equipment is unresolved or in conflict, or that has a validation error, cannot be included.",
-              "fa": "ردیفی که تجهیز نامشخص، تجهیز متعارض یا خطای اعتبارسنجی دارد، شامل نمی‌شود."
-            },
-            "when": "values.include == 'true' and row.Status in ['UnresolvedEquipment', 'ConflictEquipment', 'ValidationError']"
-          }
-        ],
-        "entity": "MaintenanceHistoryImportRow",
+        "batchField": "id",
+        "get": true,
+        "profile": "history-import-stage",
+        "recordType": "work.maintenance-history"
+      }
+    },
+    "/a/history-import-reject": {
+      "handler": "record.import.reject",
+      "handlerGate": true,
+      "key": "history-import-reject",
+      "kind": "action",
+      "parameters": {
+        "batchField": "id",
+        "profile": "history-import-stage",
+        "recordType": "work.maintenance-history",
+        "redirect": "/p/history-import"
+      }
+    },
+    "/a/history-import-row-exclude": {
+      "handler": "record.update",
+      "handlerGate": true,
+      "key": "history-import-row-exclude",
+      "kind": "action",
+      "parameters": {
+        "defaults": {
+          "decision": "Exclude"
+        },
         "map": {
-          "include": "IncludeInCommit"
-        }
+          "decision": "decision"
+        },
+        "recordType": "staged-import-row"
       },
-      "redirect": "/p/history-import-review?batchId={batchId}",
       "success": {
-        "en": "The row was updated.",
-        "fa": "ردیف به‌روز شد."
+        "en": "Row excluded from commit.",
+        "fa": "ردیف از ثبت نهایی کنار گذاشته شد."
       }
     },
-    "/a/history-import-upload": {
-      "handler": "operation.invoke",
+    "/a/history-import-row-include": {
+      "handler": "record.update",
       "handlerGate": true,
-      "key": "history-import-upload",
+      "key": "history-import-row-include",
       "kind": "action",
       "parameters": {
-        "action": "Upload",
-        "args": {
-          "employeeId": "context:employeeId",
-          "file": "file:file",
-          "fileName": "field:fileName"
+        "defaults": {
+          "decision": "Include"
         },
-        "model": "MaintenanceHistoryImport",
-        "upload": {
-          "maxFileMb": 20,
-          "profile": "spreadsheet"
-        }
+        "map": {
+          "decision": "decision"
+        },
+        "recordType": "staged-import-row"
       },
-      "redirect": "/p/history-import",
       "success": {
-        "en": "The file was staged; open the new batch to review it.",
-        "fa": "فایل مرحله‌بندی شد؛ دسته‌ی جدید را برای بررسی باز کنید."
+        "en": "Row included for commit.",
+        "fa": "ردیف برای ثبت نهایی انتخاب شد."
       }
     },
-    "/d/history-import-batch": {
-      "key": "history-import-batch",
-      "kind": "data-source",
+    "/a/history-import-stage": {
+      "handler": "record.import.stage",
+      "handlerGate": true,
+      "key": "history-import-stage",
+      "kind": "action",
       "parameters": {
-        "action": "Batch",
-        "args": {
-          "batchId": "param:batchId"
+        "columns": {
+          "action-taken": [
+            "actiontaken",
+            "action"
+          ],
+          "cost": [
+            "cost"
+          ],
+          "description": [
+            "description",
+            "remarks",
+            "notes"
+          ],
+          "duration-hours": [
+            "durationhours",
+            "duration"
+          ],
+          "equipment": [
+            "equipmenttag",
+            "tag",
+            "tagnumber",
+            "equipment"
+          ],
+          "execution-date": [
+            "executiondate",
+            "date",
+            "maintenancedate",
+            "servicedate"
+          ],
+          "finding": [
+            "finding"
+          ],
+          "technician": [
+            "technician",
+            "performedby",
+            "executedby"
+          ],
+          "work-order": [
+            "workordernumber",
+            "workorder",
+            "wo",
+            "wonumber"
+          ]
         },
-        "model": "MaintenanceHistoryImport"
-      },
-      "provider": "operation",
-      "providerGate": true,
-      "serves": "grid"
-    },
-    "/d/history-import-batches": {
-      "key": "history-import-batches",
-      "kind": "data-source",
-      "parameters": {
-        "action": "Batches",
-        "model": "MaintenanceHistoryImport"
-      },
-      "provider": "operation",
-      "providerGate": true,
-      "serves": "grid"
-    },
-    "/d/history-import-rows": {
-      "key": "history-import-rows",
-      "kind": "data-source",
-      "parameters": {
-        "action": "Rows",
-        "args": {
-          "batchId": "param:batchId",
-          "status": "param:status"
+        "file": "file",
+        "folder": "work/history-imports",
+        "header": {
+          "detect": {
+            "keys": [
+              "tag",
+              "date",
+              "workorder",
+              "action"
+            ],
+            "match": "contains",
+            "scan": 6
+          }
         },
-        "model": "MaintenanceHistoryImport"
+        "identityKey": [
+          "equipment",
+          {
+            "date": "execution-date"
+          },
+          "action-taken",
+          "technician"
+        ],
+        "inFileDuplicate": "warn",
+        "lenient": [
+          "duration-hours",
+          "cost"
+        ],
+        "lookups": {
+          "equipment": {
+            "code": "TagNumber",
+            "match": [
+              "code"
+            ],
+            "name": "TagNumber"
+          },
+          "work-order": {
+            "code": "WorkOrderNumber",
+            "match": [
+              "code"
+            ],
+            "missing": "warn",
+            "name": "WorkOrderNumber"
+          }
+        },
+        "mappingVersion": "maintenance-history-v1",
+        "maxRows": 5000,
+        "normalizers": {
+          "action-taken": "trim",
+          "description": "trim",
+          "finding": "trim",
+          "technician": "trim"
+        },
+        "permissions": {
+          "commit": "MaintenanceHistoryImport.Approve",
+          "discard": "MaintenanceHistoryImport.Delete",
+          "read": "MaintenanceHistoryImport.View",
+          "reject": "MaintenanceHistoryImport.Approve",
+          "stage": "MaintenanceHistoryImport.Create"
+        },
+        "profile": "history-import-stage",
+        "recordType": "work.maintenance-history",
+        "redirect": "/p/staged-import-review?batchId={id}&import=history-import",
+        "required": [
+          "equipment",
+          "execution-date"
+        ],
+        "sheets": {
+          "mode": "first"
+        },
+        "statuses": {
+          "duplicateExisting": "Duplicate",
+          "duplicateInFile": "Duplicate",
+          "invalid": "ValidationError",
+          "new": "New"
+        }
       },
-      "provider": "operation",
+      "success": {
+        "en": "The workbook was staged for review.",
+        "fa": "فایل برای بازبینی مرحله‌بندی شد."
+      }
+    },
+    "/a/history-import-template": {
+      "handler": "record.import.template",
+      "handlerGate": true,
+      "key": "history-import-template",
+      "kind": "action",
+      "parameters": {
+        "get": true,
+        "profile": "history-import-stage",
+        "recordType": "work.maintenance-history"
+      }
+    },
+    "/d/history-import-batches-grid": {
+      "key": "history-import-batches-grid",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "mappingVersion",
+          "parentRecordId",
+          "fileName",
+          "fileSha256",
+          "status",
+          "totalRows",
+          "validRows",
+          "invalidRows",
+          "duplicateRows",
+          "committedRows",
+          "committedBy",
+          "committedAt",
+          "createdAtUtc"
+        ],
+        "recordType": "staged-import-batch",
+        "search": [
+          "fileName",
+          "mappingVersion",
+          "fileSha256"
+        ],
+        "sort": [
+          "-createdAtUtc"
+        ],
+        "where": {
+          "targetRecordType": "work.maintenance-history"
+        }
+      },
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
     "/f/history-import-commit": {
       "fieldOrder": [
-        "batchId"
+        "id"
       ],
       "fields": {
-        "batchId": {
+        "id": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
           "kind": "number",
           "label": {
-            "en": "Batch id",
-            "fa": "شناسه‌ی دسته"
+            "en": "Import batch ID",
+            "fa": "شناسه‌ی دسته‌ی ایمپورت"
           },
           "labelHidden": false,
           "multiple": false,
-          "name": "batchId",
+          "name": "id",
           "ordered": false,
           "owner": "application",
-          "readOnly": false,
+          "readOnly": true,
           "reload": false,
           "required": true,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -156,36 +299,37 @@
       "mode": "create",
       "submits": "/a/history-import-commit",
       "title": {
-        "en": "Commit the batch (inserts real records)",
-        "fa": "تأیید دسته (رکورد واقعی درج می‌کند)"
+        "en": "Commit maintenance history import batch",
+        "fa": "ثبت نهایی دسته‌ی ورود سوابق نگهداری"
       }
     },
     "/f/history-import-commit/{id}": {
       "fieldOrder": [
-        "batchId"
+        "id"
       ],
       "fields": {
-        "batchId": {
+        "id": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
           "kind": "number",
           "label": {
-            "en": "Batch id",
-            "fa": "شناسه‌ی دسته"
+            "en": "Import batch ID",
+            "fa": "شناسه‌ی دسته‌ی ایمپورت"
           },
           "labelHidden": false,
           "multiple": false,
-          "name": "batchId",
+          "name": "id",
           "ordered": false,
           "owner": "application",
-          "readOnly": false,
+          "readOnly": true,
           "reload": false,
           "required": true,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -194,8 +338,8 @@
       "mode": "edit",
       "submits": "/a/history-import-commit",
       "title": {
-        "en": "Commit the batch (inserts real records)",
-        "fa": "تأیید دسته (رکورد واقعی درج می‌کند)"
+        "en": "Commit maintenance history import batch",
+        "fa": "ثبت نهایی دسته‌ی ورود سوابق نگهداری"
       }
     },
     "/f/history-import-discard": {
@@ -209,21 +353,22 @@
           "hidden": false,
           "kind": "number",
           "label": {
-            "en": "Batch id",
-            "fa": "شناسه‌ی دسته"
+            "en": "Import batch ID",
+            "fa": "شناسه‌ی دسته‌ی ایمپورت"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
           "owner": "application",
-          "readOnly": false,
+          "readOnly": true,
           "reload": false,
           "required": true,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -232,8 +377,8 @@
       "mode": "create",
       "submits": "/a/history-import-discard",
       "title": {
-        "en": "Discard the batch",
-        "fa": "دور ریختن دسته"
+        "en": "Discard maintenance history import batch",
+        "fa": "لغو دسته‌ی ورود سوابق نگهداری"
       }
     },
     "/f/history-import-discard/{id}": {
@@ -247,21 +392,22 @@
           "hidden": false,
           "kind": "number",
           "label": {
-            "en": "Batch id",
-            "fa": "شناسه‌ی دسته"
+            "en": "Import batch ID",
+            "fa": "شناسه‌ی دسته‌ی ایمپورت"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
           "owner": "application",
-          "readOnly": false,
+          "readOnly": true,
           "reload": false,
           "required": true,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -270,75 +416,54 @@
       "mode": "edit",
       "submits": "/a/history-import-discard",
       "title": {
-        "en": "Discard the batch",
-        "fa": "دور ریختن دسته"
+        "en": "Discard maintenance history import batch",
+        "fa": "لغو دسته‌ی ورود سوابق نگهداری"
       }
     },
-    "/f/history-import-toggle-row": {
+    "/f/history-import-reject": {
       "fieldOrder": [
         "id",
-        "batchId",
-        "include"
+        "rows",
+        "status"
       ],
       "fields": {
-        "batchId": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "number",
-          "label": {
-            "en": "Batch id",
-            "fa": "شناسه‌ی دسته"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "batchId",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false
-        },
         "id": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
           "kind": "number",
           "label": {
-            "en": "Row id",
-            "fa": "شناسه‌ی ردیف"
+            "en": "Import batch ID",
+            "fa": "شناسه‌ی دسته‌ی ایمپورت"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
           "owner": "application",
-          "readOnly": false,
+          "readOnly": true,
           "reload": false,
           "required": true,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
-        "include": {
+        "rows": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "checkbox",
+          "kind": "text",
           "label": {
-            "en": "Include in the commit",
-            "fa": "شامل در تأیید"
+            "en": "Row ids to reject (separated by commas)",
+            "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)"
           },
           "labelHidden": false,
+          "maxLength": 4000,
           "multiple": false,
-          "name": "include",
+          "name": "rows",
           "ordered": false,
           "owner": "application",
           "readOnly": false,
@@ -348,83 +473,88 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
+          "slugFrozen": false
+        },
+        "status": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Or the status of the rows",
+            "fa": "یا وضعیت ردیف‌ها"
+          },
+          "labelHidden": false,
+          "maxLength": 60,
+          "multiple": false,
+          "name": "status",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
-      "key": "history-import-toggle-row",
+      "key": "history-import-reject",
       "kind": "form",
       "mode": "create",
-      "submits": "/a/history-import-toggle-row",
+      "submits": "/a/history-import-reject",
       "title": {
-        "en": "Include or exclude a row",
-        "fa": "شمول یا حذف ردیف"
+        "en": "Reject maintenance history import rows",
+        "fa": "رد ردیف‌های ورود سوابق نگهداری"
       }
     },
-    "/f/history-import-toggle-row/{id}": {
+    "/f/history-import-reject/{id}": {
       "fieldOrder": [
         "id",
-        "batchId",
-        "include"
+        "rows",
+        "status"
       ],
       "fields": {
-        "batchId": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "number",
-          "label": {
-            "en": "Batch id",
-            "fa": "شناسه‌ی دسته"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "batchId",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false
-        },
         "id": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
           "kind": "number",
           "label": {
-            "en": "Row id",
-            "fa": "شناسه‌ی ردیف"
+            "en": "Import batch ID",
+            "fa": "شناسه‌ی دسته‌ی ایمپورت"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
           "owner": "application",
-          "readOnly": false,
+          "readOnly": true,
           "reload": false,
           "required": true,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
-        "include": {
+        "rows": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "checkbox",
+          "kind": "text",
           "label": {
-            "en": "Include in the commit",
-            "fa": "شامل در تأیید"
+            "en": "Row ids to reject (separated by commas)",
+            "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)"
           },
           "labelHidden": false,
+          "maxLength": 4000,
           "multiple": false,
-          "name": "include",
+          "name": "rows",
           "ordered": false,
           "owner": "application",
           "readOnly": false,
@@ -434,22 +564,47 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
+          "slugFrozen": false
+        },
+        "status": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Or the status of the rows",
+            "fa": "یا وضعیت ردیف‌ها"
+          },
+          "labelHidden": false,
+          "maxLength": 60,
+          "multiple": false,
+          "name": "status",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
-      "key": "history-import-toggle-row",
+      "key": "history-import-reject",
       "kind": "form",
       "mode": "edit",
-      "submits": "/a/history-import-toggle-row",
+      "submits": "/a/history-import-reject",
       "title": {
-        "en": "Include or exclude a row",
-        "fa": "شمول یا حذف ردیف"
+        "en": "Reject maintenance history import rows",
+        "fa": "رد ردیف‌های ورود سوابق نگهداری"
       }
     },
     "/f/history-import-upload": {
       "fieldOrder": [
-        "file",
-        "fileName"
+        "file"
       ],
       "fields": {
         "file": {
@@ -473,46 +628,22 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "slugFrozen": false
-        },
-        "fileName": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "File name (with extension)",
-            "fa": "نام فایل (با پسوند)"
-          },
-          "labelHidden": false,
-          "maxLength": 200,
-          "multiple": false,
-          "name": "fileName",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
       "key": "history-import-upload",
       "kind": "form",
       "mode": "create",
-      "submits": "/a/history-import-upload",
+      "submits": "/a/history-import-stage",
       "title": {
-        "en": "Upload a workbook",
-        "fa": "بارگذاری فایل"
+        "en": "Upload a maintenance history workbook",
+        "fa": "بارگذاری فایل سوابق نگهداری"
       }
     },
     "/f/history-import-upload/{id}": {
       "fieldOrder": [
-        "file",
-        "fileName"
+        "file"
       ],
       "fields": {
         "file": {
@@ -536,77 +667,53 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "slugFrozen": false
-        },
-        "fileName": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "File name (with extension)",
-            "fa": "نام فایل (با پسوند)"
-          },
-          "labelHidden": false,
-          "maxLength": 200,
-          "multiple": false,
-          "name": "fileName",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
       "key": "history-import-upload",
       "kind": "form",
       "mode": "edit",
-      "submits": "/a/history-import-upload",
+      "submits": "/a/history-import-stage",
       "title": {
-        "en": "Upload a workbook",
-        "fa": "بارگذاری فایل"
+        "en": "Upload a maintenance history workbook",
+        "fa": "بارگذاری فایل سوابق نگهداری"
       }
     },
     "/p/history-import": {
       "key": "history-import",
       "kind": "page",
-      "layout": "detail-page",
+      "layout": "list-page",
       "partOrder": [
-        "new",
+        "links",
+        "h-batches",
         "batches"
       ],
       "parts": {
         "batches": {
           "columnOrder": [
             "fileName",
-            "importDate",
             "status",
-            "importedBy",
             "totalRows",
-            "newCount",
-            "duplicateCount",
-            "unresolvedCount",
-            "conflictCount",
-            "validationErrorCount",
+            "validRows",
+            "invalidRows",
+            "duplicateRows",
+            "committedRows",
+            "createdAtUtc",
             "_actions"
           ],
           "columns": {
             "_actions": {
               "actions": [
                 {
-                  "key": "open",
+                  "key": "review",
                   "label": {
                     "en": "Review",
-                    "fa": "بررسی"
+                    "fa": "بازبینی"
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/p/history-import-review?batchId={id}",
+                  "url": "/p/staged-import-review?batchId={id}&import=history-import",
                   "values": {}
                 }
               ],
@@ -625,24 +732,41 @@
               "type": "actions",
               "width": 120
             },
-            "conflictCount": {
+            "committedRows": {
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Conflict",
-                "fa": "متعارض"
+                "en": "Committed",
+                "fa": "ثبت‌شده"
               },
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "conflictCount",
+              "key": "committedRows",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "number",
-              "width": 90
+              "width": 100
             },
-            "duplicateCount": {
+            "createdAtUtc": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Import date",
+                "fa": "تاریخ ورود"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "createdAtUtc",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 150
+            },
+            "duplicateRows": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -652,12 +776,12 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "duplicateCount",
+              "key": "duplicateRows",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "number",
-              "width": 90
+              "width": 100
             },
             "fileName": {
               "actions": [],
@@ -674,53 +798,19 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 260
+              "width": 240
             },
-            "importDate": {
+            "invalidRows": {
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Imported",
-                "fa": "تاریخ"
+                "en": "Error",
+                "fa": "خطا"
               },
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "importDate",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "date",
-              "width": 140
-            },
-            "importedBy": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "By",
-                "fa": "توسط"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "importedBy",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 160
-            },
-            "newCount": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "New",
-                "fa": "جدید"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "newCount",
+              "key": "invalidRows",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -748,8 +838,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Rows",
-                "fa": "ردیف"
+                "en": "Total",
+                "fa": "جمع"
               },
               "hidden": false,
               "hideZero": false,
@@ -761,34 +851,17 @@
               "type": "number",
               "width": 80
             },
-            "unresolvedCount": {
+            "validRows": {
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Unresolved",
-                "fa": "نامشخص"
+                "en": "Valid",
+                "fa": "معتبر"
               },
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "unresolvedCount",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 100
-            },
-            "validationErrorCount": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Errors",
-                "fa": "خطا"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "validationErrorCount",
+              "key": "validRows",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -798,13 +871,17 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/history-import-batches"
+            "url": "/d/history-import-batches-grid"
           }
         },
-        "new": {
+        "h-batches": {
+          "component": "content-blocks"
+        },
+        "links": {
           "component": "content-blocks",
           "links": {
-            "blocks[0].href": "/f/history-import-upload"
+            "blocks[1].href": "/f/history-import-upload",
+            "blocks[2].href": "/p/import-center"
           }
         }
       },
@@ -813,518 +890,6 @@
       "title": {
         "en": "Maintenance History Import",
         "fa": "ورود سوابق نگهداری"
-      }
-    },
-    "/p/history-import-review": {
-      "key": "history-import-review",
-      "kind": "page",
-      "layout": "detail-page",
-      "partOrder": [
-        "filters",
-        "actions",
-        "batch",
-        "rows"
-      ],
-      "parts": {
-        "actions": {
-          "component": "content-blocks",
-          "links": {
-            "blocks[0].href": "/f/history-import-commit?batchId={{params.batchId}}",
-            "blocks[1].href": "/f/history-import-discard?id={{params.batchId}}",
-            "blocks[2].href": "/p/history-import"
-          }
-        },
-        "batch": {
-          "columnOrder": [
-            "fileName",
-            "importDate",
-            "status",
-            "importedBy",
-            "totalRows",
-            "newCount",
-            "duplicateCount",
-            "unresolvedCount",
-            "conflictCount",
-            "validationErrorCount"
-          ],
-          "columns": {
-            "conflictCount": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Conflict",
-                "fa": "متعارض"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "conflictCount",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 90
-            },
-            "duplicateCount": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Duplicate",
-                "fa": "تکراری"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "duplicateCount",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 90
-            },
-            "fileName": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "File",
-                "fa": "فایل"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "fileName",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 260
-            },
-            "importDate": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Imported",
-                "fa": "تاریخ"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "importDate",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "date",
-              "width": 140
-            },
-            "importedBy": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "By",
-                "fa": "توسط"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "importedBy",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 160
-            },
-            "newCount": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "New",
-                "fa": "جدید"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "newCount",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 80
-            },
-            "status": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Status",
-                "fa": "وضعیت"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "status",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 110
-            },
-            "totalRows": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Rows",
-                "fa": "ردیف"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "totalRows",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 80
-            },
-            "unresolvedCount": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Unresolved",
-                "fa": "نامشخص"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "unresolvedCount",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 100
-            },
-            "validationErrorCount": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Errors",
-                "fa": "خطا"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "validationErrorCount",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 80
-            }
-          },
-          "component": "data-grid",
-          "links": {
-            "url": "/d/history-import-batch?f.batchId={{params.batchId}}"
-          }
-        },
-        "filters": {
-          "component": "page-filters",
-          "fieldOrder": [
-            "status"
-          ],
-          "fields": {
-            "status": {
-              "kind": "select",
-              "label": {
-                "en": "Row status",
-                "fa": "وضعیت ردیف"
-              },
-              "name": "status",
-              "options": [
-                {
-                  "label": {
-                    "en": "New",
-                    "fa": "جدید"
-                  },
-                  "value": "New"
-                },
-                {
-                  "label": {
-                    "en": "Duplicate",
-                    "fa": "تکراری"
-                  },
-                  "value": "Duplicate"
-                },
-                {
-                  "label": {
-                    "en": "UnresolvedEquipment",
-                    "fa": "تجهیز نامشخص"
-                  },
-                  "value": "UnresolvedEquipment"
-                },
-                {
-                  "label": {
-                    "en": "ConflictEquipment",
-                    "fa": "تجهیز متعارض"
-                  },
-                  "value": "ConflictEquipment"
-                },
-                {
-                  "label": {
-                    "en": "ValidationError",
-                    "fa": "خطای اعتبارسنجی"
-                  },
-                  "value": "ValidationError"
-                }
-              ],
-              "value": "{{params.status}}"
-            }
-          },
-          "links": {
-            "resetUrl": "/p/history-import-review?batchId={{params.batchId}}"
-          }
-        },
-        "rows": {
-          "columnOrder": [
-            "rowNumber",
-            "equipmentTag",
-            "equipmentDescription",
-            "executionDate",
-            "workOrderNumber",
-            "actionTaken",
-            "technician",
-            "includeInCommit",
-            "status",
-            "validationStatus",
-            "validationMessage",
-            "_actions"
-          ],
-          "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "key": "toggle",
-                  "label": {
-                    "en": "Include / exclude",
-                    "fa": "شمول / حذف"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/f/history-import-toggle-row?id={id}&batchId={{params.batchId}}&include={raw.includeInCommit}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 160
-            },
-            "actionTaken": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Action taken",
-                "fa": "اقدام"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "actionTaken",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 220
-            },
-            "equipmentDescription": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Description",
-                "fa": "شرح تجهیز"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "equipmentDescription",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 220
-            },
-            "equipmentTag": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Equipment",
-                "fa": "تجهیز"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "equipmentTag",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 140
-            },
-            "executionDate": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Executed",
-                "fa": "تاریخ اجرا"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "executionDate",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "date",
-              "width": 130
-            },
-            "includeInCommit": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Included",
-                "fa": "شامل"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "includeInCommit",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "bool",
-              "width": 90
-            },
-            "rowNumber": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Row",
-                "fa": "ردیف"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "rowNumber",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 70
-            },
-            "status": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Status",
-                "fa": "وضعیت"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "status",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 130
-            },
-            "technician": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Technician",
-                "fa": "تکنسین"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "technician",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 140
-            },
-            "validationMessage": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Message",
-                "fa": "پیام"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "validationMessage",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 280
-            },
-            "validationStatus": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Validation",
-                "fa": "اعتبارسنجی"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "validationStatus",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 110
-            },
-            "workOrderNumber": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Work order",
-                "fa": "دستورکار"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "workOrderNumber",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 130
-            }
-          },
-          "component": "data-grid",
-          "links": {
-            "url": "/d/history-import-rows?f.batchId={{params.batchId}}&f.status={{params.status|url}}"
-          }
-        }
-      },
-      "permission": "MaintenanceHistoryImport.View",
-      "route": "history-import-review",
-      "title": {
-        "en": "Review: Maintenance History Import",
-        "fa": "بررسی: ورود سوابق نگهداری"
       }
     },
     "redirect /MaintenanceHistoryImport": {
@@ -1341,26 +906,12 @@
       "kind": "redirect",
       "sample": "/MaintenanceHistoryImport/Index"
     },
-    "redirect /MaintenanceHistoryImport/Review": {
-      "declared": "/p/history-import-review",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/history-import-review",
-      "kind": "redirect",
-      "sample": "/MaintenanceHistoryImport/Review"
-    },
     "redirect /history-import": {
       "declared": "/p/history-import",
       "definition": "history-import",
       "goesTo": "/p/history-import",
       "kind": "redirect",
       "sample": "/history-import"
-    },
-    "redirect /history-import-review": {
-      "declared": "/p/history-import-review",
-      "definition": "history-import-review",
-      "goesTo": "/p/history-import-review",
-      "kind": "redirect",
-      "sample": "/history-import-review"
     }
   },
   "appliers": {},
@@ -1368,23 +919,24 @@
     "action": [
       "history-import-commit",
       "history-import-discard",
-      "history-import-toggle-row",
-      "history-import-upload"
+      "history-import-errors",
+      "history-import-reject",
+      "history-import-row-exclude",
+      "history-import-row-include",
+      "history-import-stage",
+      "history-import-template"
     ],
     "data-source": [
-      "history-import-batch",
-      "history-import-batches",
-      "history-import-rows"
+      "history-import-batches-grid"
     ],
     "form": [
       "history-import-commit",
       "history-import-discard",
-      "history-import-toggle-row",
+      "history-import-reject",
       "history-import-upload"
     ],
     "page": [
-      "history-import",
-      "history-import-review"
+      "history-import"
     ]
   },
   "facts": {
@@ -1396,12 +948,14 @@
   "roles": {
     "(nothing)": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -1410,12 +964,14 @@
     },
     "Admin": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -1424,12 +980,15 @@
     },
     "Avl.Manager": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
+        "/d/history-import-batches-grid": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -1438,12 +997,15 @@
     },
     "Avl.Specialist": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
+        "/d/history-import-batches-grid": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -1452,12 +1014,15 @@
     },
     "Avl.Viewer": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
+        "/d/history-import-batches-grid": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -1466,12 +1031,14 @@
     },
     "ContractManager": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -1480,12 +1047,14 @@
     },
     "CorpStrategy.Committee": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -1494,12 +1063,14 @@
     },
     "CorpStrategy.Council": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -1508,12 +1079,14 @@
     },
     "CorpStrategy.Office": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -1522,12 +1095,14 @@
     },
     "CorpStrategy.UnitManager": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -1536,12 +1111,14 @@
     },
     "CorpStrategy.UnitRep": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -1550,12 +1127,14 @@
     },
     "CorpStrategy.Viewer": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -1564,12 +1143,14 @@
     },
     "Definitions.Editor": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -1578,12 +1159,15 @@
     },
     "DisciplineEngineer": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
+        "/d/history-import-batches-grid": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -1592,12 +1176,15 @@
     },
     "DocumentController": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
+        "/d/history-import-batches-grid": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -1608,48 +1195,45 @@
       "may": {
         "/a/history-import-commit": true,
         "/a/history-import-discard": true,
-        "/a/history-import-toggle-row": true,
-        "/a/history-import-upload": true,
-        "/d/history-import-batch": true,
-        "/d/history-import-batches": true,
-        "/d/history-import-rows": true,
+        "/a/history-import-errors": true,
+        "/a/history-import-reject": true,
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
+        "/a/history-import-stage": true,
+        "/a/history-import-template": true,
+        "/d/history-import-batches-grid": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true,
-        "/p/history-import": true,
-        "/p/history-import-review": true
+        "/p/history-import": true
       },
       "menu": {},
       "shows": {
         "/p/history-import": {
           "batches": {
-            "open": true
+            "review": true
           },
-          "new": true
-        },
-        "/p/history-import-review": {
-          "actions": true,
-          "batch": true,
-          "filters": true,
-          "rows": {
-            "toggle": true
-          }
+          "h-batches": true,
+          "links": true
         }
       }
     },
     "EngineeringSupervisor": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
+        "/d/history-import-batches-grid": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -1658,12 +1242,14 @@
     },
     "Erm.Auditor": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -1672,12 +1258,14 @@
     },
     "Erm.Committee": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -1686,12 +1274,14 @@
     },
     "Erm.RiskExpert": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -1700,12 +1290,14 @@
     },
     "Erm.RiskManager": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -1714,12 +1306,14 @@
     },
     "Erm.RiskOwner": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -1728,12 +1322,14 @@
     },
     "Finance": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -1742,12 +1338,14 @@
     },
     "HSE": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -1756,12 +1354,14 @@
     },
     "Indicators.BankKeeper": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -1770,12 +1370,14 @@
     },
     "Indicators.Owner": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -1784,12 +1386,14 @@
     },
     "Knowledge.Committee": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -1798,12 +1402,14 @@
     },
     "Knowledge.Contributor": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -1812,12 +1418,14 @@
     },
     "Knowledge.ExpertReviewer": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -1826,12 +1434,14 @@
     },
     "Knowledge.Hr": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -1840,12 +1450,14 @@
     },
     "Knowledge.ProcessOwner": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -1854,12 +1466,14 @@
     },
     "Knowledge.Specialist": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -1868,12 +1482,14 @@
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -1882,12 +1498,14 @@
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -1896,12 +1514,14 @@
     },
     "Knowledge.UnitManager": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -1910,12 +1530,14 @@
     },
     "Legal": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -1924,12 +1546,14 @@
     },
     "MNT.DisciplineHead": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -1938,12 +1562,14 @@
     },
     "MNT.Expert": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -1952,12 +1578,14 @@
     },
     "MNT.Manager": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -1966,12 +1594,14 @@
     },
     "MNT.PlanningExpert": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -1980,12 +1610,14 @@
     },
     "MNT.PlanningHead": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -1994,12 +1626,14 @@
     },
     "MNT.SeniorExpert": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -2010,48 +1644,44 @@
       "may": {
         "/a/history-import-commit": true,
         "/a/history-import-discard": true,
-        "/a/history-import-toggle-row": true,
-        "/a/history-import-upload": true,
-        "/d/history-import-batch": true,
-        "/d/history-import-batches": true,
-        "/d/history-import-rows": true,
+        "/a/history-import-errors": true,
+        "/a/history-import-reject": true,
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
+        "/a/history-import-stage": true,
+        "/a/history-import-template": true,
+        "/d/history-import-batches-grid": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true,
-        "/p/history-import": true,
-        "/p/history-import-review": true
+        "/p/history-import": true
       },
       "menu": {},
       "shows": {
         "/p/history-import": {
           "batches": {
-            "open": true
+            "review": true
           },
-          "new": true
-        },
-        "/p/history-import-review": {
-          "actions": true,
-          "batch": true,
-          "filters": true,
-          "rows": {
-            "toggle": true
-          }
+          "h-batches": true,
+          "links": true
         }
       }
     },
     "Maturity.Assessor": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -2060,12 +1690,14 @@
     },
     "Maturity.ProcessOwner": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -2074,12 +1706,14 @@
     },
     "OPS.IssueAuthority": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -2088,12 +1722,14 @@
     },
     "PRC.Buyer": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -2102,12 +1738,14 @@
     },
     "PRC.Manager": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -2116,12 +1754,14 @@
     },
     "Productivity.Assessor": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -2130,12 +1770,14 @@
     },
     "Productivity.Committee": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -2144,12 +1786,14 @@
     },
     "Productivity.FinanceReviewer": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -2158,12 +1802,14 @@
     },
     "Productivity.ProcessOwner": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -2172,12 +1818,14 @@
     },
     "Productivity.ProjectLeader": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -2186,12 +1834,14 @@
     },
     "Productivity.Specialist": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -2200,12 +1850,14 @@
     },
     "Productivity.UnitManager": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -2214,12 +1866,14 @@
     },
     "QAManager": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -2228,12 +1882,14 @@
     },
     "Services.AccommodationOfficer": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -2242,12 +1898,14 @@
     },
     "Services.Analyst": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -2256,12 +1914,14 @@
     },
     "Services.CateringSupervisor": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -2270,12 +1930,14 @@
     },
     "Services.GeneralServicesOfficer": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -2284,12 +1946,14 @@
     },
     "Services.GroundsOfficer": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -2298,12 +1962,14 @@
     },
     "Services.Manager": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -2312,12 +1978,14 @@
     },
     "Services.NutritionOfficer": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -2326,12 +1994,14 @@
     },
     "Services.Requester": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -2340,12 +2010,14 @@
     },
     "Services.Security": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -2354,12 +2026,14 @@
     },
     "Services.SportOfficer": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -2368,12 +2042,14 @@
     },
     "Services.TravelOfficer": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -2382,12 +2058,14 @@
     },
     "Services.VehicleOfficer": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -2396,12 +2074,14 @@
     },
     "Supply.Buyer": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -2410,12 +2090,14 @@
     },
     "Supply.Committee": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -2424,12 +2106,14 @@
     },
     "Supply.Evaluator": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -2438,12 +2122,14 @@
     },
     "Supply.Expeditor": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -2452,12 +2138,14 @@
     },
     "Supply.FinanceGuarantee": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -2466,12 +2154,14 @@
     },
     "Supply.Manager": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -2480,12 +2170,14 @@
     },
     "Supply.Planner": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -2494,12 +2186,14 @@
     },
     "Supply.ProcessOwner": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -2508,12 +2202,14 @@
     },
     "Survey.Analyst": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -2522,12 +2218,14 @@
     },
     "Survey.Manager": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -2536,12 +2234,14 @@
     },
     "Survey.Respondent": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -2552,82 +2252,70 @@
       "may": {
         "/a/history-import-commit": true,
         "/a/history-import-discard": true,
-        "/a/history-import-toggle-row": true,
-        "/a/history-import-upload": true,
-        "/d/history-import-batch": true,
-        "/d/history-import-batches": true,
-        "/d/history-import-rows": true,
+        "/a/history-import-errors": true,
+        "/a/history-import-reject": true,
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
+        "/a/history-import-stage": true,
+        "/a/history-import-template": true,
+        "/d/history-import-batches-grid": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true,
-        "/p/history-import": true,
-        "/p/history-import-review": true
+        "/p/history-import": true
       },
       "menu": {},
       "shows": {
         "/p/history-import": {
           "batches": {
-            "open": true
+            "review": true
           },
-          "new": true
-        },
-        "/p/history-import-review": {
-          "actions": true,
-          "batch": true,
-          "filters": true,
-          "rows": {
-            "toggle": true
-          }
+          "h-batches": true,
+          "links": true
         }
       }
     },
     "Viewer": {
       "may": {
-        "/d/history-import-batch": true,
-        "/d/history-import-batches": true,
-        "/d/history-import-rows": true,
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
+        "/d/history-import-batches-grid": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true,
-        "/p/history-import": true,
-        "/p/history-import-review": true
+        "/p/history-import": true
       },
       "menu": {},
       "shows": {
         "/p/history-import": {
           "batches": {
-            "open": true
+            "review": true
           },
-          "new": true
-        },
-        "/p/history-import-review": {
-          "actions": true,
-          "batch": true,
-          "filters": true,
-          "rows": {
-            "toggle": true
-          }
+          "h-batches": true,
+          "links": true
         }
       }
     },
     "WH.Manager": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },
@@ -2636,12 +2324,14 @@
     },
     "WH.Storekeeper": {
       "may": {
+        "/a/history-import-row-exclude": true,
+        "/a/history-import-row-include": true,
         "/f/history-import-commit": true,
         "/f/history-import-commit/{id}": true,
         "/f/history-import-discard": true,
         "/f/history-import-discard/{id}": true,
-        "/f/history-import-toggle-row": true,
-        "/f/history-import-toggle-row/{id}": true,
+        "/f/history-import-reject": true,
+        "/f/history-import-reject/{id}": true,
         "/f/history-import-upload": true,
         "/f/history-import-upload/{id}": true
       },

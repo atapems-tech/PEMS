@@ -4,15 +4,97 @@
       "key": "employees-grid",
       "kind": "data-source",
       "parameters": {
-        "action": "List",
-        "args": {
-          "departmentId": "param:departmentId",
-          "disciplineId": "param:disciplineId",
-          "search": "param:search"
-        },
-        "model": "Employee"
+        "pass": [
+          "search",
+          "departmentId",
+          "disciplineId"
+        ],
+        "sort": [
+          "fullName"
+        ],
+        "sources": [
+          "employees-grid-base"
+        ]
       },
-      "provider": "operation",
+      "provider": "rows-union",
+      "serves": "grid"
+    },
+    "/d/employees-grid-base": {
+      "key": "employees-grid-base",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "department": "departmentName",
+          "discipline": "disciplineName",
+          "employeeId": "id",
+          "firstName": "first-name",
+          "isActive": "is-active",
+          "lastName": "last-name",
+          "personnelCode": "personnel-code",
+          "personnelType": "personnel-type",
+          "position": "job-title",
+          "vendor": "vendorName"
+        },
+        "computed": [
+          {
+            "expression": "row['is-active'] ? 'Active' : 'Inactive'",
+            "name": "status"
+          }
+        ],
+        "fields": [
+          "personnel-code",
+          "first-name",
+          "last-name",
+          "job-title",
+          "department",
+          "discipline",
+          "personnel-type",
+          "vendor",
+          "email",
+          "phone",
+          "is-active"
+        ],
+        "labels": [
+          {
+            "name": "fullName",
+            "template": "{first-name} {last-name}"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "department",
+            "label": "Name",
+            "name": "departmentName"
+          },
+          {
+            "field": "discipline",
+            "label": "Name",
+            "name": "disciplineName"
+          },
+          {
+            "field": "vendor",
+            "label": "Name",
+            "name": "vendorName"
+          }
+        ],
+        "recordType": "organization.employee",
+        "search": [
+          "first-name",
+          "last-name",
+          "personnel-code",
+          "email"
+        ],
+        "searchParam": "search",
+        "sort": [
+          "first-name",
+          "last-name"
+        ],
+        "where": {
+          "department": "param:departmentId?",
+          "discipline": "param:disciplineId?"
+        }
+      },
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -338,7 +420,8 @@
   "appliers": {},
   "definitions": {
     "data-source": [
-      "employees-grid"
+      "employees-grid",
+      "employees-grid-base"
     ],
     "page": [
       "employees"
@@ -354,7 +437,11 @@
       "kind": "Link",
       "order": 20,
       "parent": "admin.sub.org",
-      "rule": "Module:Administration",
+      "rule": "Always",
+      "title": {
+        "en": "Employees",
+        "fa": "کارمندان"
+      },
       "titleKey": "Employees",
       "url": "/p/employees"
     }
@@ -648,9 +735,12 @@
     "EngineeringManager": {
       "may": {
         "/d/employees-grid": true,
+        "/d/employees-grid-base": true,
         "/p/employees": true
       },
-      "menu": {},
+      "menu": {
+        "admin.employees": true
+      },
       "shows": {
         "/p/employees": {
           "add": true,
@@ -1865,6 +1955,7 @@
     "SystemAdmin": {
       "may": {
         "/d/employees-grid": true,
+        "/d/employees-grid-base": true,
         "/p/employees": true
       },
       "menu": {

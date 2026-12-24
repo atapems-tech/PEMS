@@ -1,24 +1,137 @@
 {
   "addresses": {
     "/a/crew-add-member": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "crew-add-member",
       "kind": "action",
       "parameters": {
-        "action": "AddMember",
-        "args": {
-          "crewId": "field:crewId",
-          "employeeId": "context:employeeId",
-          "employeeIdToAdd": "field:employeeIdToAdd",
-          "ip": "context:ip",
-          "roleId": "field:roleId",
-          "userId": "context:userId",
-          "userName": "context:userName",
-          "userRoles": "context:roles"
-        },
-        "model": "CrewAdmin"
+        "steps": [
+          {
+            "as": "crew",
+            "handler": "record.read",
+            "parameters": {
+              "recordType": "organization.crew"
+            },
+            "values": {
+              "id": "field:crewId"
+            }
+          },
+          {
+            "handler": "phase.check",
+            "parameters": {
+              "action": "Add",
+              "optional": true,
+              "part": "Crew",
+              "recordType": "work.work-order"
+            },
+            "values": {
+              "recordId": "step:crew.work-order",
+              "recordRef": "field:crewId"
+            }
+          },
+          {
+            "as": "m",
+            "handler": "record.measure",
+            "parameters": {
+              "measures": [
+                {
+                  "name": "active",
+                  "recordType": "organization.crew-member",
+                  "where": {
+                    "crew": "param:crewId",
+                    "employee": "param:employeeIdToAdd",
+                    "is-active": true
+                  }
+                }
+              ]
+            },
+            "values": {
+              "crewId": "field:crewId",
+              "employeeIdToAdd": "field:employeeIdToAdd"
+            }
+          },
+          {
+            "as": "member",
+            "handler": "record.save",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "This crew is inactive and cannot take a new member.",
+                    "fa": "این Crew غیرفعال است و نمی‌تواند عضو جدید بگیرد."
+                  },
+                  "when": "values.crewActive == 'false'"
+                },
+                {
+                  "message": {
+                    "en": "This employee is already an active member of this crew.",
+                    "fa": "این کارمند از قبل عضو فعال این Crew است."
+                  },
+                  "when": "number(values.active) > 0"
+                }
+              ],
+              "key": [
+                "crew",
+                "employee"
+              ],
+              "map": {
+                "crewId": "crew",
+                "employeeIdToAdd": "employee",
+                "isActive": "is-active",
+                "roleId": "role"
+              },
+              "onExisting": "update",
+              "recordType": "organization.crew-member"
+            },
+            "values": {
+              "active": "step:m.active",
+              "crewActive": "step:crew.is-active",
+              "crewId": "field:crewId",
+              "employeeIdToAdd": "field:employeeIdToAdd",
+              "id": "literal:",
+              "isActive": "literal:true",
+              "roleId": "field:roleId"
+            }
+          },
+          {
+            "as": "joined",
+            "handler": "record.update-where",
+            "parameters": {
+              "recordType": "organization.crew-member",
+              "set": {
+                "joined-date": "now()",
+                "left-date": "null"
+              },
+              "where": {
+                "crew": "param:crewId",
+                "employee": "param:employeeIdToAdd",
+                "is-active": true
+              }
+            },
+            "values": {
+              "crewId": "field:crewId",
+              "employeeIdToAdd": "field:employeeIdToAdd"
+            }
+          },
+          {
+            "handler": "phase.record",
+            "parameters": {
+              "action": "Add",
+              "audit": "EmployeeId={employeeIdToAdd}; RoleId={roleId}",
+              "optional": true,
+              "part": "Crew",
+              "recordType": "work.work-order"
+            },
+            "values": {
+              "recordId": "step:crew.work-order",
+              "recordRef": "field:crewId"
+            }
+          }
+        ],
+        "transaction": false
       },
+      "permission": "Crew.Edit",
       "redirect": "/p/crews",
       "success": {
         "en": "The member was added.",
@@ -26,24 +139,80 @@
       }
     },
     "/a/crew-create": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "crew-create",
       "kind": "action",
       "parameters": {
-        "action": "CreateCrew",
-        "args": {
-          "code": "field:code",
-          "employeeId": "context:employeeId",
-          "ip": "context:ip",
-          "name": "field:name",
-          "userId": "context:userId",
-          "userName": "context:userName",
-          "userRoles": "context:roles",
-          "workOrderId": "field:workOrderId"
-        },
-        "model": "CrewAdmin"
+        "steps": [
+          {
+            "handler": "phase.check",
+            "parameters": {
+              "action": "Add",
+              "optional": true,
+              "part": "Crew",
+              "recordType": "work.work-order"
+            },
+            "values": {
+              "recordId": "field:workOrderId",
+              "recordRef": "field:code"
+            }
+          },
+          {
+            "as": "crew",
+            "handler": "record.create",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "Crew code and name are required.",
+                    "fa": "کد و نام Crew الزامی هستند."
+                  },
+                  "when": "isEmpty(values.code) or isEmpty(values.name)"
+                }
+              ],
+              "map": {
+                "code": "code",
+                "name": "name",
+                "workOrderId": "work-order"
+              },
+              "recordType": "organization.crew",
+              "unique": [
+                {
+                  "fields": [
+                    "code"
+                  ],
+                  "message": {
+                    "en": "A crew with the code \"{code}\" already exists.",
+                    "fa": "Crew با کد «{code}» قبلاً وجود دارد."
+                  }
+                }
+              ]
+            },
+            "values": {
+              "code": "field:code",
+              "name": "field:name",
+              "workOrderId": "field:workOrderId"
+            }
+          },
+          {
+            "handler": "phase.record",
+            "parameters": {
+              "action": "Add",
+              "audit": "Code={code}; Name={name}",
+              "optional": true,
+              "part": "Crew",
+              "recordType": "work.work-order"
+            },
+            "values": {
+              "recordId": "field:workOrderId",
+              "recordRef": "step:crew.id"
+            }
+          }
+        ],
+        "transaction": false
       },
+      "permission": "Crew.Create",
       "redirect": "/p/crews",
       "success": {
         "en": "The crew was created.",
@@ -51,22 +220,81 @@
       }
     },
     "/a/crew-remove-member": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "crew-remove-member",
       "kind": "action",
       "parameters": {
-        "action": "RemoveMember",
-        "args": {
-          "crewMemberId": "field:crewMemberId",
-          "employeeId": "context:employeeId",
-          "ip": "context:ip",
-          "userId": "context:userId",
-          "userName": "context:userName",
-          "userRoles": "context:roles"
-        },
-        "model": "CrewAdmin"
+        "steps": [
+          {
+            "as": "member",
+            "handler": "record.read",
+            "parameters": {
+              "recordType": "organization.crew-member"
+            },
+            "values": {
+              "id": "field:crewMemberId"
+            }
+          },
+          {
+            "as": "crew",
+            "handler": "record.read",
+            "parameters": {
+              "recordType": "organization.crew"
+            },
+            "values": {
+              "id": "step:member.crew"
+            }
+          },
+          {
+            "handler": "phase.check",
+            "parameters": {
+              "action": "Remove",
+              "optional": true,
+              "part": "Crew",
+              "recordType": "work.work-order"
+            },
+            "values": {
+              "recordId": "step:crew.work-order",
+              "recordRef": "field:crewMemberId"
+            }
+          },
+          {
+            "as": "left",
+            "handler": "record.update-where",
+            "parameters": {
+              "recordType": "organization.crew-member",
+              "set": {
+                "is-active": "false",
+                "left-date": "now()"
+              },
+              "where": {
+                "id": "param:crewMemberId"
+              }
+            },
+            "values": {
+              "crewMemberId": "field:crewMemberId"
+            }
+          },
+          {
+            "handler": "phase.record",
+            "parameters": {
+              "action": "Remove",
+              "audit": "Active=false",
+              "before": "CrewMemberId={crewMemberId}; Active=true",
+              "optional": true,
+              "part": "Crew",
+              "recordType": "work.work-order"
+            },
+            "values": {
+              "recordId": "step:crew.work-order",
+              "recordRef": "field:crewMemberId"
+            }
+          }
+        ],
+        "transaction": false
       },
+      "permission": "Crew.Edit",
       "redirect": "/p/crews",
       "success": {
         "en": "The member was removed from the crew.",
@@ -90,10 +318,52 @@
       "key": "crew-list",
       "kind": "data-source",
       "parameters": {
-        "action": "Crews",
-        "model": "CrewAdmin"
+        "as": {
+          "workOrder": "workOrderNumber"
+        },
+        "counts": [
+          {
+            "name": "memberCount",
+            "parent": "crew",
+            "recordType": "organization.crew-member",
+            "where": {
+              "is-active": true
+            }
+          },
+          {
+            "measure": "list",
+            "name": "members",
+            "parent": "crew",
+            "recordType": "organization.crew-member",
+            "separator": ", ",
+            "text": "{employee.FirstName} {employee.LastName} ({role.Name})",
+            "where": {
+              "is-active": true
+            }
+          }
+        ],
+        "fields": [
+          "code",
+          "name",
+          "work-order"
+        ],
+        "lookups": [
+          {
+            "field": "work-order",
+            "label": "WorkOrderNumber",
+            "name": "workOrderNumber"
+          }
+        ],
+        "recordType": "organization.crew",
+        "sort": [
+          "name"
+        ],
+        "where": {
+          "is-active": true
+        }
       },
-      "provider": "operation",
+      "permission": "Crew.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -101,10 +371,44 @@
       "key": "crew-members",
       "kind": "data-source",
       "parameters": {
-        "action": "Members",
-        "model": "CrewAdmin"
+        "as": {
+          "crew": "crewName",
+          "employee": "employeeName",
+          "role": "roleName"
+        },
+        "fields": [
+          "crew",
+          "employee",
+          "role"
+        ],
+        "lookups": [
+          {
+            "field": "crew",
+            "label": "name",
+            "name": "crewName"
+          },
+          {
+            "field": "employee",
+            "label": "{FirstName} {LastName}",
+            "name": "employeeName"
+          },
+          {
+            "field": "role",
+            "label": "Name",
+            "name": "roleName"
+          }
+        ],
+        "recordType": "organization.crew-member",
+        "sort": [
+          "crew.name"
+        ],
+        "where": {
+          "crew.is-active": true,
+          "is-active": true
+        }
       },
-      "provider": "operation",
+      "permission": "Crew.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -170,6 +474,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "employeeIdToAdd": {
@@ -194,6 +499,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "roleId": {
@@ -218,6 +524,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -258,6 +565,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "employeeIdToAdd": {
@@ -282,6 +590,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "roleId": {
@@ -306,6 +615,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -347,6 +657,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "name": {
@@ -371,6 +682,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "workOrderId": {
@@ -395,6 +707,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         }
       },
@@ -436,6 +749,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "name": {
@@ -460,6 +774,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "workOrderId": {
@@ -484,6 +799,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         }
       },
@@ -522,6 +838,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -560,6 +877,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },

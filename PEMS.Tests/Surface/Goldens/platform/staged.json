@@ -1,5 +1,41 @@
 {
   "addresses": {
+    "/d/staged-import-group-counts": {
+      "key": "staged-import-group-counts",
+      "kind": "data-source",
+      "parameters": {
+        "filterable": [
+          "batchId"
+        ],
+        "measures": [
+          {
+            "fn": "count",
+            "name": "newRows",
+            "where": {
+              "groupKey": "new"
+            }
+          },
+          {
+            "fn": "count",
+            "name": "changedRows",
+            "where": {
+              "groupKey": "changed"
+            }
+          },
+          {
+            "fn": "count",
+            "name": "sameRows",
+            "where": {
+              "groupKey": "same"
+            }
+          }
+        ],
+        "recordType": "staged-import-row"
+      },
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
     "/d/staged-import-review-batch": {
       "key": "staged-import-review-batch",
       "kind": "data-source",
@@ -150,6 +186,22 @@
                   "tone": "secondary",
                   "url": "/a/{{params.import|url}}-row-exclude",
                   "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Replace the value the record already has?",
+                    "fa": "مقداری که رکورد دارد جایگزین شود؟"
+                  },
+                  "key": "replace",
+                  "label": {
+                    "en": "Replace",
+                    "fa": "جایگزینی"
+                  },
+                  "method": "post",
+                  "showWhen": "row.rowStatus == 'AlreadyAssigned'",
+                  "tone": "secondary",
+                  "url": "/a/{{params.import|url}}-row-replace",
+                  "values": {}
                 }
               ],
               "filterable": false,
@@ -165,7 +217,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 160
+              "width": 220
             },
             "committedRecordId": {
               "actions": [],
@@ -456,6 +508,34 @@
         "fa": "بازبینی و ثبت نهایی دسته‌ی ایمپورت"
       }
     },
+    "redirect /ConditionReadingImport/Review": {
+      "declared": "/p/staged-import-review?import=reading-import",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/staged-import-review?import=reading-import",
+      "kind": "redirect",
+      "sample": "/ConditionReadingImport/Review"
+    },
+    "redirect /EquipmentFunctionalLocationAssignment/Review": {
+      "declared": "/p/staged-import-review?import=efla",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/staged-import-review?import=efla",
+      "kind": "redirect",
+      "sample": "/EquipmentFunctionalLocationAssignment/Review"
+    },
+    "redirect /EquipmentImport/Review": {
+      "declared": "/p/staged-import-review?import=equipment-import",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/staged-import-review?import=equipment-import",
+      "kind": "redirect",
+      "sample": "/EquipmentImport/Review"
+    },
+    "redirect /FunctionalLocationImport/Review": {
+      "declared": "/p/staged-import-review?import=fl-import",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/staged-import-review?import=fl-import",
+      "kind": "redirect",
+      "sample": "/FunctionalLocationImport/Review"
+    },
     "redirect /MDRImport/Review": {
       "declared": "/p/staged-import-review?import=mdr-import",
       "definition": "legacy-redirects",
@@ -463,12 +543,75 @@
       "kind": "redirect",
       "sample": "/MDRImport/Review"
     },
+    "redirect /MaintenanceHistoryImport/Review": {
+      "declared": "/p/staged-import-review?import=history-import",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/staged-import-review?import=history-import",
+      "kind": "redirect",
+      "sample": "/MaintenanceHistoryImport/Review"
+    },
     "redirect /VDRImport/Review": {
       "declared": "/p/staged-import-review?import=vdr-import",
       "definition": "legacy-redirects",
       "goesTo": "/p/staged-import-review?import=vdr-import",
       "kind": "redirect",
       "sample": "/VDRImport/Review"
+    },
+    "redirect /p/efla-review": {
+      "declared": "/p/staged-import-review?import=efla",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/staged-import-review?import=efla",
+      "kind": "redirect",
+      "sample": "/p/efla-review"
+    },
+    "redirect /p/efla-review?batchId={batchId}": {
+      "declared": "/p/staged-import-review?batchId={batchId}&import=efla",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/staged-import-review?batchId=1&import=efla",
+      "kind": "redirect",
+      "sample": "/p/efla-review?batchId=1"
+    },
+    "redirect /p/equipment-import-review": {
+      "declared": "/p/staged-import-review?import=equipment-import",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/staged-import-review?import=equipment-import",
+      "kind": "redirect",
+      "sample": "/p/equipment-import-review"
+    },
+    "redirect /p/equipment-import-review?batchId={batchId}": {
+      "declared": "/p/staged-import-review?batchId={batchId}&import=equipment-import",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/staged-import-review?batchId=1&import=equipment-import",
+      "kind": "redirect",
+      "sample": "/p/equipment-import-review?batchId=1"
+    },
+    "redirect /p/fl-import-review": {
+      "declared": "/p/staged-import-review?import=fl-import",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/staged-import-review?import=fl-import",
+      "kind": "redirect",
+      "sample": "/p/fl-import-review"
+    },
+    "redirect /p/fl-import-review?batchId={batchId}": {
+      "declared": "/p/staged-import-review?batchId={batchId}&import=fl-import",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/staged-import-review?batchId=1&import=fl-import",
+      "kind": "redirect",
+      "sample": "/p/fl-import-review?batchId=1"
+    },
+    "redirect /p/history-import-review": {
+      "declared": "/p/staged-import-review?import=history-import",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/staged-import-review?import=history-import",
+      "kind": "redirect",
+      "sample": "/p/history-import-review"
+    },
+    "redirect /p/history-import-review?batchId={batchId}": {
+      "declared": "/p/staged-import-review?batchId={batchId}&import=history-import",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/staged-import-review?batchId=1&import=history-import",
+      "kind": "redirect",
+      "sample": "/p/history-import-review?batchId=1"
     },
     "redirect /p/mdr-import-review": {
       "declared": "/p/staged-import-review?import=mdr-import",
@@ -483,6 +626,20 @@
       "goesTo": "/p/staged-import-review?batchId=1&import=mdr-import",
       "kind": "redirect",
       "sample": "/p/mdr-import-review?batchId=1"
+    },
+    "redirect /p/reading-import-review": {
+      "declared": "/p/staged-import-review?import=reading-import",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/staged-import-review?import=reading-import",
+      "kind": "redirect",
+      "sample": "/p/reading-import-review"
+    },
+    "redirect /p/reading-import-review?batchId={batchId}": {
+      "declared": "/p/staged-import-review?batchId={batchId}&import=reading-import",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/staged-import-review?batchId=1&import=reading-import",
+      "kind": "redirect",
+      "sample": "/p/reading-import-review?batchId=1"
     },
     "redirect /p/vdr-import-review": {
       "declared": "/p/staged-import-review?import=vdr-import",
@@ -509,6 +666,7 @@
   "appliers": {},
   "definitions": {
     "data-source": [
+      "staged-import-group-counts",
       "staged-import-review-batch",
       "staged-import-review-rows"
     ],
@@ -618,6 +776,7 @@
               "fa": "ردیفی که خطا دارد برای ثبت نهایی انتخاب نمی‌شود؛ فایل را اصلاح و دوباره بارگذاری کنید."
             },
             "missing": false,
+            "show": {},
             "when": "values.decision == 'Include' && values.level == 'Error'"
           }
         ],
@@ -630,6 +789,7 @@
   "roles": {
     "Avl.Manager": {
       "may": {
+        "/d/staged-import-group-counts": true,
         "/d/staged-import-review-batch": true,
         "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
@@ -640,7 +800,8 @@
           "actions": true,
           "rows": {
             "exclude": true,
-            "include": true
+            "include": true,
+            "replace": true
           },
           "t-committed": true,
           "t-conflict": true,
@@ -660,6 +821,7 @@
     },
     "Avl.Specialist": {
       "may": {
+        "/d/staged-import-group-counts": true,
         "/d/staged-import-review-batch": true,
         "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
@@ -670,7 +832,8 @@
           "actions": true,
           "rows": {
             "exclude": true,
-            "include": true
+            "include": true,
+            "replace": true
           },
           "t-committed": true,
           "t-conflict": true,
@@ -690,6 +853,7 @@
     },
     "Avl.Viewer": {
       "may": {
+        "/d/staged-import-group-counts": true,
         "/d/staged-import-review-batch": true,
         "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
@@ -700,7 +864,8 @@
           "actions": true,
           "rows": {
             "exclude": true,
-            "include": true
+            "include": true,
+            "replace": true
           },
           "t-committed": true,
           "t-conflict": true,
@@ -720,6 +885,7 @@
     },
     "DisciplineEngineer": {
       "may": {
+        "/d/staged-import-group-counts": true,
         "/d/staged-import-review-batch": true,
         "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
@@ -730,7 +896,8 @@
           "actions": true,
           "rows": {
             "exclude": true,
-            "include": true
+            "include": true,
+            "replace": true
           },
           "t-committed": true,
           "t-conflict": true,
@@ -750,6 +917,7 @@
     },
     "DocumentController": {
       "may": {
+        "/d/staged-import-group-counts": true,
         "/d/staged-import-review-batch": true,
         "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
@@ -760,7 +928,8 @@
           "actions": true,
           "rows": {
             "exclude": true,
-            "include": true
+            "include": true,
+            "replace": true
           },
           "t-committed": true,
           "t-conflict": true,
@@ -780,6 +949,7 @@
     },
     "EngineeringManager": {
       "may": {
+        "/d/staged-import-group-counts": true,
         "/d/staged-import-review-batch": true,
         "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
@@ -790,7 +960,8 @@
           "actions": true,
           "rows": {
             "exclude": true,
-            "include": true
+            "include": true,
+            "replace": true
           },
           "t-committed": true,
           "t-conflict": true,
@@ -810,6 +981,7 @@
     },
     "EngineeringSupervisor": {
       "may": {
+        "/d/staged-import-group-counts": true,
         "/d/staged-import-review-batch": true,
         "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
@@ -820,7 +992,8 @@
           "actions": true,
           "rows": {
             "exclude": true,
-            "include": true
+            "include": true,
+            "replace": true
           },
           "t-committed": true,
           "t-conflict": true,
@@ -840,6 +1013,7 @@
     },
     "MaintenanceEngineer": {
       "may": {
+        "/d/staged-import-group-counts": true,
         "/d/staged-import-review-batch": true,
         "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
@@ -850,7 +1024,8 @@
           "actions": true,
           "rows": {
             "exclude": true,
-            "include": true
+            "include": true,
+            "replace": true
           },
           "t-committed": true,
           "t-conflict": true,
@@ -870,6 +1045,7 @@
     },
     "SystemAdmin": {
       "may": {
+        "/d/staged-import-group-counts": true,
         "/d/staged-import-review-batch": true,
         "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
@@ -880,7 +1056,8 @@
           "actions": true,
           "rows": {
             "exclude": true,
-            "include": true
+            "include": true,
+            "replace": true
           },
           "t-committed": true,
           "t-conflict": true,
@@ -900,6 +1077,7 @@
     },
     "Viewer": {
       "may": {
+        "/d/staged-import-group-counts": true,
         "/d/staged-import-review-batch": true,
         "/d/staged-import-review-rows": true,
         "/p/staged-import-review": true
@@ -910,7 +1088,8 @@
           "actions": true,
           "rows": {
             "exclude": true,
-            "include": true
+            "include": true,
+            "replace": true
           },
           "t-committed": true,
           "t-conflict": true,

@@ -4,14 +4,76 @@
       "key": "calendar-my-work",
       "kind": "data-source",
       "parameters": {
-        "action": "MyWork",
-        "args": {
-          "date": "param:date",
-          "employeeId": "context:employeeId"
-        },
-        "model": "CalendarPage"
+        "computed": [
+          {
+            "expression": "inConflict ? '!' : ''",
+            "name": "conflict"
+          }
+        ],
+        "entity": "WorkOrder",
+        "fields": [
+          "WorkOrderNumber",
+          "EquipmentId",
+          "WorkOrderType",
+          "Status",
+          "PlannedStart",
+          "PlannedFinish",
+          "AssignedTeamId",
+          "AssignedEmployeeId"
+        ],
+        "lookups": [
+          {
+            "entity": "Equipment",
+            "foreignKey": "EquipmentId",
+            "label": "TagNumber",
+            "labelAccess": "grid",
+            "name": "equipment"
+          },
+          {
+            "entity": "Equipment",
+            "foreignKey": "EquipmentId",
+            "label": "Description",
+            "labelAccess": "grid",
+            "name": "description"
+          },
+          {
+            "entity": "Team",
+            "foreignKey": "AssignedTeamId",
+            "label": "Name",
+            "labelAccess": "grid",
+            "name": "team"
+          }
+        ],
+        "overlaps": [
+          {
+            "by": "AssignedEmployeeId",
+            "end": "PlannedFinish",
+            "except": {
+              "Status": [
+                "Cancelled",
+                "Rejected"
+              ]
+            },
+            "name": "inConflict",
+            "over": "all",
+            "start": "PlannedStart"
+          }
+        ],
+        "sort": [
+          "PlannedStart"
+        ],
+        "where": {
+          "AssignedEmployeeId": "$user.employeeId",
+          "IsActive": true,
+          "PlannedFinish": {
+            "afterDayStart": "param:date?"
+          },
+          "PlannedStart": {
+            "beforeDayEnd": "param:date?"
+          }
+        }
       },
-      "provider": "operation",
+      "provider": "entity",
       "providerGate": true,
       "serves": "grid"
     },

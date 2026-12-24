@@ -409,7 +409,6 @@
             "name": "discipline-id"
           }
         ],
-        "limit": 2000,
         "lookups": [
           {
             "field": "project-id",
@@ -466,7 +465,6 @@
             "name": "catalogue-request"
           }
         ],
-        "limit": 2000,
         "recordType": "supply.mr-item",
         "sort": [
           "id"
@@ -484,7 +482,6 @@
       "key": "mr-letters",
       "kind": "data-source",
       "parameters": {
-        "allRows": true,
         "as": {
           "date": "letter-date",
           "number": "letter-number",
@@ -498,6 +495,7 @@
           "letter-date",
           "status"
         ],
+        "permission": "MaterialRequisition.View",
         "recordType": "correspondence.letter",
         "sort": [
           "-letter-date"
@@ -919,7 +917,6 @@
           "approval",
           "notes"
         ],
-        "limit": 2000,
         "lookups": [
           {
             "field": "requisition",
@@ -973,6 +970,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "inquiryDate": {
@@ -996,6 +994,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "mrId": {
@@ -1019,6 +1018,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "mrqNumber": {
@@ -1043,6 +1043,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "notes": {
@@ -1067,6 +1068,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "quotedAmount": {
@@ -1090,6 +1092,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vendorName": {
@@ -1114,6 +1117,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1159,6 +1163,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "inquiryDate": {
@@ -1182,6 +1187,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "mrId": {
@@ -1205,6 +1211,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "mrqNumber": {
@@ -1229,6 +1236,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "notes": {
@@ -1253,6 +1261,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "quotedAmount": {
@@ -1276,6 +1285,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vendorName": {
@@ -1300,6 +1310,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1339,6 +1350,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "status": {
@@ -1406,6 +1418,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1445,6 +1458,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "status": {
@@ -1512,6 +1526,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1558,6 +1573,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1583,6 +1599,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentTagNumber": {
@@ -1607,6 +1624,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "items": {
@@ -1674,6 +1692,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1699,6 +1718,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "projectId": {
@@ -1723,6 +1743,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "requiredDate": {
@@ -1746,6 +1767,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "responsibleEngineerId": {
@@ -1770,6 +1792,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         }
       },
@@ -1816,6 +1839,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1841,6 +1865,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentTagNumber": {
@@ -1865,6 +1890,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "items": {
@@ -1932,6 +1958,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1957,6 +1984,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "projectId": {
@@ -1981,6 +2009,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "requiredDate": {
@@ -2004,6 +2033,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "responsibleEngineerId": {
@@ -2028,6 +2058,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         }
       },
@@ -2070,6 +2101,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "commercial": {
@@ -2093,6 +2125,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "mrId": {
@@ -2116,6 +2149,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "mrqId": {
@@ -2139,6 +2173,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "technical": {
@@ -2162,6 +2197,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2204,6 +2240,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "commercial": {
@@ -2227,6 +2264,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "mrId": {
@@ -2250,6 +2288,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "mrqId": {
@@ -2273,6 +2312,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "technical": {
@@ -2296,6 +2336,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -4031,6 +4072,7 @@
         "/d/mr-engineers": true,
         "/d/mr-grid": true,
         "/d/mr-items": true,
+        "/d/mr-letters": true,
         "/d/mr-part-exact": true,
         "/d/mr-part-exact-approved": true,
         "/d/mr-part-exact-stock": true,
@@ -4108,6 +4150,7 @@
         "/d/mr-engineers": true,
         "/d/mr-grid": true,
         "/d/mr-items": true,
+        "/d/mr-letters": true,
         "/d/mr-part-exact": true,
         "/d/mr-part-exact-approved": true,
         "/d/mr-part-exact-stock": true,
@@ -4591,6 +4634,7 @@
         "/d/mr-engineers": true,
         "/d/mr-grid": true,
         "/d/mr-items": true,
+        "/d/mr-letters": true,
         "/d/mr-part-exact": true,
         "/d/mr-part-exact-approved": true,
         "/d/mr-part-exact-stock": true,
@@ -4651,6 +4695,7 @@
         "/d/mr-detail": true,
         "/d/mr-grid": true,
         "/d/mr-items": true,
+        "/d/mr-letters": true,
         "/d/mr-quotations": true,
         "/f/mr-add-quotation": true,
         "/f/mr-add-quotation/{id}": true,

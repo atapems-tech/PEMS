@@ -1,0 +1,240 @@
+{
+  "addresses": {
+    "/d/cbm-due-plans": {
+      "key": "cbm-due-plans",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "nextDueDate": "next-due-date",
+          "strategyId": "strategy"
+        },
+        "fields": [
+          "next-due-date",
+          {
+            "hidden": true,
+            "name": "equipment"
+          },
+          {
+            "hidden": true,
+            "name": "strategy"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "equipment",
+            "label": "TagNumber",
+            "name": "equipmentTagNumber"
+          }
+        ],
+        "permission": "Reliability.View",
+        "recordType": "work.pm-plan",
+        "sort": [
+          "next-due-date"
+        ],
+        "where": {
+          "is-active": true,
+          "next-due-date": {
+            "null": false
+          },
+          "strategy": {
+            "null": false
+          }
+        }
+      },
+      "permission": "Reliability.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/cbm-finding-totals": {
+      "key": "cbm-finding-totals",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "Finding",
+        "measures": [
+          {
+            "fn": "count",
+            "name": "openFindingCount",
+            "where": {
+              "Status": "Open"
+            }
+          },
+          {
+            "fn": "count",
+            "name": "linkedFindingCount",
+            "where": {
+              "Status": "Linked"
+            }
+          }
+        ],
+        "permission": "Reliability.View",
+        "where": {
+          "IsActive": true
+        }
+      },
+      "permission": "Reliability.View",
+      "provider": "entity-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/cbm-plan-rows": {
+      "key": "cbm-plan-rows",
+      "kind": "data-source",
+      "parameters": {
+        "maxRows": 50000,
+        "source": "cbm-due-plans",
+        "stages": [
+          {
+            "join": {
+              "columns": {
+                "pointId": "pointId"
+              },
+              "match": {
+                "strategyId": "id"
+              },
+              "source": "cbm-strategy-points"
+            }
+          },
+          {
+            "where": "not isEmpty(row.pointId)"
+          }
+        ]
+      },
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/cbm-plan-totals": {
+      "key": "cbm-plan-totals",
+      "kind": "data-source",
+      "parameters": {
+        "maxRows": 50000,
+        "source": "cbm-plan-rows",
+        "stages": [
+          {
+            "group": {
+              "by": [],
+              "measures": {
+                "dueSoonCbmPlanCount": {
+                  "calc": "count",
+                  "when": "row.nextDueDate >= now() and row.nextDueDate <= addHours(now(), 168)"
+                },
+                "overdueCbmPlanCount": {
+                  "calc": "count",
+                  "when": "row.nextDueDate < now()"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/cbm-strategy-points": {
+      "key": "cbm-strategy-points",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "pointId": "condition-point"
+        },
+        "fields": [
+          "strategy-type",
+          {
+            "hidden": true,
+            "name": "condition-point"
+          }
+        ],
+        "permission": "Reliability.View",
+        "recordType": "maintenance.strategy",
+        "where": {
+          "condition-point": {
+            "null": false
+          },
+          "is-active": true
+        }
+      },
+      "permission": "Reliability.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "data-source": [
+      "cbm-due-plans",
+      "cbm-finding-totals",
+      "cbm-plan-rows",
+      "cbm-plan-totals",
+      "cbm-strategy-points"
+    ]
+  },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
+  "group": "platform/cbm",
+  "menus": {},
+  "roles": {
+    "EngineeringManager": {
+      "may": {
+        "/d/cbm-due-plans": true,
+        "/d/cbm-finding-totals": true,
+        "/d/cbm-plan-rows": true,
+        "/d/cbm-plan-totals": true,
+        "/d/cbm-strategy-points": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/d/cbm-due-plans": true,
+        "/d/cbm-finding-totals": true,
+        "/d/cbm-plan-rows": true,
+        "/d/cbm-plan-totals": true,
+        "/d/cbm-strategy-points": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/d/cbm-due-plans": true,
+        "/d/cbm-finding-totals": true,
+        "/d/cbm-plan-rows": true,
+        "/d/cbm-plan-totals": true,
+        "/d/cbm-strategy-points": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/d/cbm-due-plans": true,
+        "/d/cbm-finding-totals": true,
+        "/d/cbm-plan-rows": true,
+        "/d/cbm-plan-totals": true,
+        "/d/cbm-strategy-points": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Viewer": {
+      "may": {
+        "/d/cbm-due-plans": true,
+        "/d/cbm-finding-totals": true,
+        "/d/cbm-plan-rows": true,
+        "/d/cbm-plan-totals": true,
+        "/d/cbm-strategy-points": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

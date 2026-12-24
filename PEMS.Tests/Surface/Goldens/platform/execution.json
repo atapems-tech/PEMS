@@ -1,20 +1,183 @@
 {
   "addresses": {
     "/a/execution-gate-emergency-override": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "execution-gate-emergency-override",
       "kind": "action",
       "parameters": {
-        "action": "EmergencyOverride",
-        "args": {
-          "employeeId": "context:employeeId",
-          "permitId": "field:permitId",
-          "reason": "field:reason",
-          "userId": "context:userId",
-          "userRoles": "context:roles"
-        },
-        "model": "ExecutionGate"
+        "steps": [
+          {
+            "as": "authority",
+            "handler": "rows.read",
+            "parameters": {
+              "args": {
+                "case": "param:case",
+                "id": "param:id"
+              },
+              "first": {
+                "failed": "failed",
+                "text": "text"
+              },
+              "source": "permit-authority-check"
+            },
+            "values": {
+              "case": "literal:override",
+              "id": "field:permitId"
+            }
+          },
+          {
+            "as": "allowed",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "The permit authority rules do not allow this action.",
+                    "fa": "قواعد اختیار مجوز این اقدام را نمی‌پذیرد."
+                  },
+                  "when": "isEmpty(values.failed)"
+                },
+                {
+                  "message": {
+                    "en": "{text}",
+                    "fa": "{text}"
+                  },
+                  "when": "values.failed != '0'"
+                }
+              ],
+              "values": {
+                "ok": "true"
+              }
+            },
+            "values": {
+              "failed": "step:authority.failed",
+              "text": "step:authority.text"
+            }
+          },
+          {
+            "as": "given",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "The reason of the emergency override is required.",
+                    "fa": "دلیل Emergency Override الزامی است."
+                  },
+                  "when": "isEmpty(trim(coalesce(values.reason, '')))"
+                }
+              ],
+              "values": {
+                "ok": "true"
+              }
+            },
+            "values": {
+              "reason": "field:reason"
+            }
+          },
+          {
+            "as": "permit",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "rowId"
+              },
+              "missing": {
+                "en": "The permit was not found.",
+                "fa": "Permit پیدا نشد."
+              },
+              "permission": "ExecutionGate.EmergencyOverride",
+              "recordType": "permits.permit"
+            },
+            "values": {
+              "rowId": "field:permitId"
+            }
+          },
+          {
+            "as": "fit",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "The status \"{status}\" does not allow an emergency override either: it must be Issued or Suspended.",
+                    "fa": "وضعیت «{status}» برای Emergency Override هم مناسب نیست - باید Issued یا Suspended باشد."
+                  },
+                  "when": "!(values.state in ['issued', 'suspended'])"
+                },
+                {
+                  "message": {
+                    "en": "The permit has expired: an emergency override cannot pass over that.",
+                    "fa": "Permit منقضی شده - Emergency Override نمی‌تواند انقضای Permit را نادیده بگیرد."
+                  },
+                  "when": "!isEmpty(values.validto) && values.validto < now()"
+                }
+              ],
+              "values": {
+                "ok": "true"
+              }
+            },
+            "values": {
+              "state": "step:permit.state",
+              "status": "step:permit.state.stored",
+              "validto": "step:permit.valid-to"
+            }
+          },
+          {
+            "as": "gate",
+            "handler": "rows.read",
+            "parameters": {
+              "args": {
+                "id": "param:id"
+              },
+              "first": {
+                "failed": "failed",
+                "text": "text"
+              },
+              "source": "permit-gate-override"
+            },
+            "values": {
+              "id": "field:permitId"
+            }
+          },
+          {
+            "as": "passed",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "The permit was not found.",
+                    "fa": "Permit پیدا نشد."
+                  },
+                  "when": "isEmpty(values.failed)"
+                }
+              ],
+              "values": {
+                "reasons": "values.failed == '0' ? 'هیچ‌کدام (Gate از قبل Eligible بود - Override واقعاً لازم نبوده).' : values.text"
+              }
+            },
+            "values": {
+              "failed": "step:gate.failed",
+              "text": "step:gate.text"
+            }
+          },
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "permission": "ExecutionGate.EmergencyOverride",
+              "recordType": "permits.permit"
+            },
+            "values": {
+              "id": "field:permitId",
+              "reason": "field:reason",
+              "reasons": "step:passed.reasons",
+              "transition": "literal:emergency-override"
+            }
+          }
+        ]
       },
       "permission": "ExecutionGate.EmergencyOverride",
       "redirect": "/Permit/Details/{permitId}",
@@ -25,19 +188,156 @@
       }
     },
     "/a/execution-gate-start-work": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "execution-gate-start-work",
       "kind": "action",
       "parameters": {
-        "action": "StartWork",
-        "args": {
-          "employeeId": "context:employeeId",
-          "permitId": "field:permitId",
-          "userId": "context:userId",
-          "userRoles": "context:roles"
-        },
-        "model": "ExecutionGate"
+        "steps": [
+          {
+            "as": "authority",
+            "handler": "rows.read",
+            "parameters": {
+              "args": {
+                "case": "param:case",
+                "id": "param:id"
+              },
+              "first": {
+                "failed": "failed",
+                "text": "text"
+              },
+              "source": "permit-authority-check"
+            },
+            "values": {
+              "case": "literal:start",
+              "id": "field:permitId"
+            }
+          },
+          {
+            "as": "allowed",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "The permit authority rules do not allow this action.",
+                    "fa": "قواعد اختیار مجوز این اقدام را نمی‌پذیرد."
+                  },
+                  "when": "isEmpty(values.failed)"
+                },
+                {
+                  "message": {
+                    "en": "{text}",
+                    "fa": "{text}"
+                  },
+                  "when": "values.failed != '0'"
+                }
+              ],
+              "values": {
+                "ok": "true"
+              }
+            },
+            "values": {
+              "failed": "step:authority.failed",
+              "text": "step:authority.text"
+            }
+          },
+          {
+            "as": "permit",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "rowId"
+              },
+              "missing": {
+                "en": "The permit was not found.",
+                "fa": "Permit پیدا نشد."
+              },
+              "permission": "ExecutionGate.StartWork",
+              "recordType": "permits.permit"
+            },
+            "values": {
+              "rowId": "field:permitId"
+            }
+          },
+          {
+            "as": "gate",
+            "handler": "rows.read",
+            "parameters": {
+              "args": {
+                "id": "param:id"
+              },
+              "first": {
+                "failed": "failed",
+                "text": "text"
+              },
+              "source": "permit-gate-start"
+            },
+            "values": {
+              "id": "field:permitId"
+            }
+          },
+          {
+            "afterRefusal": true,
+            "as": "blocked",
+            "handler": "record.create",
+            "parameters": {
+              "defaults": {
+                "is-override": false,
+                "result": "Blocked"
+              },
+              "gate": "create",
+              "map": {
+                "permitId": "permit",
+                "reasons": "reasons",
+                "status": "from-status",
+                "toStatus": "to-status"
+              },
+              "recordType": "permits.gate-decision"
+            },
+            "values": {
+              "permitId": "field:permitId",
+              "reasons": "step:gate.text",
+              "status": "step:permit.state.stored",
+              "toStatus": "step:permit.state.stored"
+            },
+            "when": "steps.gate.failed != '0'"
+          },
+          {
+            "as": "eligible",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "Execution Gate: BLOCKED — {text}",
+                    "fa": "Execution Gate: BLOCKED — {text}"
+                  },
+                  "when": "values.failed != '0'"
+                }
+              ],
+              "values": {
+                "ok": "true"
+              }
+            },
+            "values": {
+              "failed": "step:gate.failed",
+              "text": "step:gate.text"
+            }
+          },
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "permission": "ExecutionGate.StartWork",
+              "recordType": "permits.permit"
+            },
+            "values": {
+              "id": "field:permitId",
+              "transition": "literal:start-work"
+            }
+          }
+        ]
       },
       "permission": "ExecutionGate.StartWork",
       "redirect": "/Permit/Details/{permitId}",
@@ -74,6 +374,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "reason": {
@@ -98,6 +399,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -137,6 +439,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "reason": {
@@ -161,6 +464,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -199,6 +503,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -237,6 +542,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },

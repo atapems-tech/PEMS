@@ -1532,7 +1532,11 @@
       "kind": "Link",
       "order": 20,
       "parent": "admin.sub.monitoring",
-      "rule": "Module:Administration",
+      "rule": "Always",
+      "title": {
+        "en": "Authorization Audit",
+        "fa": "گزارش مجوزدهی"
+      },
       "titleKey": "Authorization Audit",
       "url": "/p/authorization-audit"
     }

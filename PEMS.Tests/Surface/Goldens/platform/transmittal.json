@@ -150,26 +150,192 @@
       }
     },
     "/a/transmittal-create": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "transmittal-create",
       "kind": "action",
       "parameters": {
-        "action": "TransmittalCreate",
-        "args": {
-          "description": "field:description",
-          "documentIds": "field:documentIds",
-          "from": "field:from",
-          "projectId": "field:projectId",
-          "purpose": "field:purpose",
-          "recipients": "field:recipients",
-          "responseRequired": "field:responseRequired",
-          "to": "field:to",
-          "transmittalNo": "field:transmittalNo"
-        },
-        "model": "DocumentPage"
+        "steps": [
+          {
+            "as": "people",
+            "handler": "rows.read",
+            "parameters": {
+              "lines": {
+                "cells": [
+                  "name",
+                  "type",
+                  "organization",
+                  "answer"
+                ],
+                "of": "recipients",
+                "separator": "|"
+              },
+              "texts": {
+                "names": {
+                  "row": "{name}",
+                  "separator": "; ",
+                  "where": "!isEmpty(row.name)"
+                }
+              }
+            },
+            "values": {
+              "recipients": "field:recipients"
+            }
+          },
+          {
+            "as": "chosen",
+            "handler": "rows.read",
+            "parameters": {
+              "all": true,
+              "args": {
+                "ids": "param:ids"
+              },
+              "counts": {
+                "held": "row.isOnHold == true"
+              },
+              "source": "transmittal-chosen-documents",
+              "texts": {
+                "heldDocuments": {
+                  "row": "{documentNo}",
+                  "separator": ", ",
+                  "where": "row.isOnHold == true"
+                }
+              }
+            },
+            "values": {
+              "ids": "field:documentIds"
+            }
+          },
+          {
+            "as": "v",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "Please select at least one document.",
+                    "fa": "لطفاً حداقل یک مدرک انتخاب کنید."
+                  },
+                  "when": "values.documents == '0'"
+                },
+                {
+                  "message": {
+                    "en": "Please add at least one recipient.",
+                    "fa": "لطفاً حداقل یک گیرنده اضافه کنید."
+                  },
+                  "when": "isEmpty(values.names) and isEmpty(trim(coalesce(values.to, '')))"
+                },
+                {
+                  "message": {
+                    "en": "Transmittal code is required.",
+                    "fa": "کد ترنسمیتال الزامی است."
+                  },
+                  "when": "isEmpty(trim(coalesce(values.number, '')))"
+                },
+                {
+                  "message": {
+                    "en": "One or more selected documents are on hold and cannot be transmitted: {heldDocuments}. Remove them and try again.",
+                    "fa": "یک یا چند مدرک انتخاب‌شده معلق هستند و قابل ارسال نیستند: {heldDocuments}. آن‌ها را حذف کرده و دوباره تلاش کنید."
+                  },
+                  "when": "values.held != '0'"
+                }
+              ],
+              "values": {
+                "date": "now()",
+                "to": "isEmpty(values.names) ? values.to : len(values.names) > 1000 ? left(values.names, 999) + '…' : values.names"
+              }
+            },
+            "values": {
+              "documents": "step:chosen.count",
+              "held": "step:chosen.held",
+              "heldDocuments": "step:chosen.heldDocuments",
+              "names": "step:people.names",
+              "number": "field:transmittalNo",
+              "to": "field:to"
+            }
+          },
+          {
+            "as": "made",
+            "handler": "record.create",
+            "parameters": {
+              "map": {
+                "date": "transmittal-date",
+                "description": "description",
+                "from": "from-party",
+                "projectId": "project-id",
+                "purpose": "purpose-code",
+                "responseRequired": "response-required",
+                "to": "to-party",
+                "transmittalNo": "transmittal-no"
+              },
+              "recordType": "documents.transmittal"
+            },
+            "values": {
+              "date": "step:v.date",
+              "to": "step:v.to"
+            }
+          },
+          {
+            "handler": "record.create-rows",
+            "parameters": {
+              "all": true,
+              "args": {
+                "ids": "param:ids"
+              },
+              "empty": {
+                "en": "Please select at least one document.",
+                "fa": "لطفاً حداقل یک مدرک انتخاب کنید."
+              },
+              "recordType": "documents.transmittal-item",
+              "source": "transmittal-chosen-snapshot",
+              "values": {
+                "attachment-id": "row.file",
+                "document": "row.id",
+                "revision-id": "row.revision",
+                "revision-no": "row.revisionNo",
+                "snapshot-file-hash": "row.fileHash",
+                "snapshot-file-name": "row.fileName",
+                "snapshot-file-size": "row.fileSize",
+                "transmittal": "number(values.transmittal)"
+              }
+            },
+            "values": {
+              "ids": "field:documentIds",
+              "transmittal": "step:made.id"
+            }
+          },
+          {
+            "handler": "record.create-rows",
+            "parameters": {
+              "lines": {
+                "cells": [
+                  "name",
+                  "type",
+                  "organization",
+                  "answer"
+                ],
+                "of": "recipients",
+                "separator": "|"
+              },
+              "recordType": "documents.transmittal-recipient",
+              "values": {
+                "name": "row.name",
+                "organization": "isEmpty(row.organization) ? null : row.organization",
+                "recipient-type": "row.type in ['External', 'Internal', 'Vendor', 'Client'] ? row.type : 'External'",
+                "response-required": "row.answer in ['yes', 'Yes', 'true', '1']",
+                "transmittal": "number(values.transmittal)"
+              },
+              "where": "!isEmpty(row.name)"
+            },
+            "values": {
+              "recipients": "field:recipients",
+              "transmittal": "step:made.id"
+            }
+          }
+        ]
       },
-      "redirect": "/p/transmittal-details?id={result}",
+      "permission": "Transmittal.Create",
+      "redirect": "/p/transmittal-details?id={made.id}",
       "success": {
         "en": "Transmittal created successfully",
         "fa": "ترنسمیتال ایجاد شد."
@@ -259,6 +425,163 @@
         "en": "Draft created from cancelled transmittal - update transmittal number and re-send.",
         "fa": "پیش‌نویس جدید از ترنسمیتال لغوشده ساخته شد؛ شماره را اصلاح و دوباره ارسال کنید."
       }
+    },
+    "/d/transmittal-chosen-documents": {
+      "key": "transmittal-chosen-documents",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "documentNo": "document-no",
+          "isOnHold": "on-hold",
+          "revisionNo": "revision-no"
+        },
+        "fields": [
+          "id",
+          "document-no",
+          "revision-no",
+          "on-hold"
+        ],
+        "permission": "Transmittal.Create",
+        "recordType": "documents.item",
+        "sort": [
+          "id"
+        ],
+        "where": {
+          "id": {
+            "in": "param:ids"
+          }
+        }
+      },
+      "permission": "Transmittal.Create",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/transmittal-chosen-files": {
+      "key": "transmittal-chosen-files",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "fileHash": "file-hash",
+          "fileName": "file-name",
+          "fileSize": "file-size"
+        },
+        "fields": [
+          "id",
+          "revision",
+          "file-name",
+          "file-hash",
+          "file-size",
+          {
+            "hidden": true,
+            "name": "created-at"
+          }
+        ],
+        "permission": "Transmittal.Create",
+        "recordType": "ai.file",
+        "sort": [
+          "-created-at",
+          "-id"
+        ],
+        "where": {
+          "is-active": true,
+          "official": true,
+          "revision.document": {
+            "in": "param:ids"
+          }
+        }
+      },
+      "permission": "Transmittal.Create",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/transmittal-chosen-revisions": {
+      "key": "transmittal-chosen-revisions",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "revisionNo": "revision-no"
+        },
+        "fields": [
+          "id",
+          "document",
+          "revision-no"
+        ],
+        "permission": "Transmittal.Create",
+        "recordType": "documents.revision",
+        "sort": [
+          "-id"
+        ],
+        "where": {
+          "document": {
+            "in": "param:ids"
+          }
+        }
+      },
+      "permission": "Transmittal.Create",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/transmittal-chosen-snapshot": {
+      "key": "transmittal-chosen-snapshot",
+      "kind": "data-source",
+      "parameters": {
+        "args": {
+          "ids": "param:ids"
+        },
+        "maxRows": 50000,
+        "pass": [
+          "id"
+        ],
+        "source": "transmittal-chosen-documents",
+        "stages": [
+          {
+            "compute": {
+              "revisionNo": "coalesce(row.revisionNo, '00')"
+            }
+          },
+          {
+            "join": {
+              "args": {
+                "document": "rows:id",
+                "ids": "param:ids"
+              },
+              "columns": {
+                "revision": "id"
+              },
+              "match": {
+                "id": "document",
+                "revisionNo": "revisionNo"
+              },
+              "source": "transmittal-chosen-revisions"
+            }
+          },
+          {
+            "join": {
+              "args": {
+                "ids": "param:ids",
+                "revision": "rows:revision"
+              },
+              "columns": {
+                "file": "id",
+                "fileHash": "fileHash",
+                "fileName": "fileName",
+                "fileSize": "fileSize"
+              },
+              "match": {
+                "revision": "revision"
+              },
+              "source": "transmittal-chosen-files"
+            }
+          }
+        ]
+      },
+      "permission": "Transmittal.Create",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
     },
     "/d/transmittal-documents-opts": {
       "key": "transmittal-documents-opts",
@@ -733,6 +1056,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "note": {
@@ -756,6 +1080,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "recipientId": {
@@ -779,6 +1104,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -819,6 +1145,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "note": {
@@ -842,6 +1169,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "recipientId": {
@@ -865,6 +1193,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -904,6 +1233,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "reason": {
@@ -927,6 +1257,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -966,6 +1297,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "reason": {
@@ -989,6 +1321,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1035,6 +1368,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1060,6 +1394,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false,
           "span": 2
         },
@@ -1084,6 +1419,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "projectId": {
@@ -1108,6 +1444,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "purpose": {
@@ -1190,6 +1527,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "recipients": {
@@ -1217,6 +1555,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1241,6 +1580,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "to": {
@@ -1264,6 +1604,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "transmittalNo": {
@@ -1287,6 +1628,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1333,6 +1675,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1358,6 +1701,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false,
           "span": 2
         },
@@ -1382,6 +1726,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "projectId": {
@@ -1406,6 +1751,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "purpose": {
@@ -1488,6 +1834,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "recipients": {
@@ -1515,6 +1862,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1539,6 +1887,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "to": {
@@ -1562,6 +1911,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "transmittalNo": {
@@ -1585,6 +1935,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1624,6 +1975,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "responseDueWorkingDays": {
@@ -1649,6 +2001,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1688,6 +2041,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "responseDueWorkingDays": {
@@ -1713,6 +2067,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1752,6 +2107,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "responseNote": {
@@ -1775,6 +2131,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1814,6 +2171,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "responseNote": {
@@ -1837,6 +2195,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2604,6 +2963,10 @@
       "transmittal-reissue"
     ],
     "data-source": [
+      "transmittal-chosen-documents",
+      "transmittal-chosen-files",
+      "transmittal-chosen-revisions",
+      "transmittal-chosen-snapshot",
       "transmittal-documents-opts",
       "transmittal-head",
       "transmittal-items",
@@ -2868,6 +3231,10 @@
         "/a/transmittal-create": true,
         "/a/transmittal-mark-sent": true,
         "/a/transmittal-reissue": true,
+        "/d/transmittal-chosen-documents": true,
+        "/d/transmittal-chosen-files": true,
+        "/d/transmittal-chosen-revisions": true,
+        "/d/transmittal-chosen-snapshot": true,
         "/d/transmittal-documents-opts": true,
         "/d/transmittal-head": true,
         "/d/transmittal-items": true,
@@ -2919,6 +3286,10 @@
         "/a/transmittal-mark-sent": true,
         "/a/transmittal-record-response": true,
         "/a/transmittal-reissue": true,
+        "/d/transmittal-chosen-documents": true,
+        "/d/transmittal-chosen-files": true,
+        "/d/transmittal-chosen-revisions": true,
+        "/d/transmittal-chosen-snapshot": true,
         "/d/transmittal-documents-opts": true,
         "/d/transmittal-head": true,
         "/d/transmittal-items": true,
@@ -2970,6 +3341,10 @@
         "/a/transmittal-mark-sent": true,
         "/a/transmittal-record-response": true,
         "/a/transmittal-reissue": true,
+        "/d/transmittal-chosen-documents": true,
+        "/d/transmittal-chosen-files": true,
+        "/d/transmittal-chosen-revisions": true,
+        "/d/transmittal-chosen-snapshot": true,
         "/d/transmittal-documents-opts": true,
         "/d/transmittal-head": true,
         "/d/transmittal-items": true,
@@ -3020,6 +3395,10 @@
         "/a/transmittal-mark-sent": true,
         "/a/transmittal-record-response": true,
         "/a/transmittal-reissue": true,
+        "/d/transmittal-chosen-documents": true,
+        "/d/transmittal-chosen-files": true,
+        "/d/transmittal-chosen-revisions": true,
+        "/d/transmittal-chosen-snapshot": true,
         "/d/transmittal-documents-opts": true,
         "/d/transmittal-head": true,
         "/d/transmittal-items": true,
@@ -4187,6 +4566,10 @@
         "/a/transmittal-mark-sent": true,
         "/a/transmittal-record-response": true,
         "/a/transmittal-reissue": true,
+        "/d/transmittal-chosen-documents": true,
+        "/d/transmittal-chosen-files": true,
+        "/d/transmittal-chosen-revisions": true,
+        "/d/transmittal-chosen-snapshot": true,
         "/d/transmittal-documents-opts": true,
         "/d/transmittal-head": true,
         "/d/transmittal-items": true,

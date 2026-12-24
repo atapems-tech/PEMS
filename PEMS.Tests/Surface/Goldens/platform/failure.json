@@ -1,22 +1,22 @@
 {
   "addresses": {
     "/a/failure-mode-create": {
-      "handler": "operation.invoke",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "failure-mode-create",
       "kind": "action",
       "parameters": {
-        "action": "Create",
-        "args": {
-          "causeIds": "field:causeIds",
-          "code": "field:code",
-          "description": "field:description",
-          "equipmentClassId": "field:equipmentClassId",
-          "isActive": "field:isActive",
-          "name": "field:name",
-          "nameFa": "field:nameFa"
+        "gate": "create",
+        "map": {
+          "causeIds": "causes",
+          "code": "code",
+          "description": "description",
+          "equipmentClassId": "equipment-class",
+          "isActive": "is-active",
+          "name": "name",
+          "nameFa": "name-fa"
         },
-        "model": "FailureMode"
+        "recordType": "maintenance.failure-mode"
       },
       "redirect": "/p/failure-mode-catalog",
       "success": {
@@ -49,23 +49,22 @@
       }
     },
     "/a/failure-mode-edit": {
-      "handler": "operation.invoke",
+      "handler": "record.update",
       "handlerGate": true,
       "key": "failure-mode-edit",
       "kind": "action",
       "parameters": {
-        "action": "Edit",
-        "args": {
-          "causeIds": "field:causeIds",
-          "code": "field:code",
-          "description": "field:description",
-          "equipmentClassId": "field:equipmentClassId",
-          "failureModeId": "field:failureModeId",
-          "isActive": "field:isActive",
-          "name": "field:name",
-          "nameFa": "field:nameFa"
+        "gate": "edit",
+        "map": {
+          "causeIds": "causes",
+          "code": "code",
+          "description": "description",
+          "equipmentClassId": "equipment-class",
+          "isActive": "is-active",
+          "name": "name",
+          "nameFa": "name-fa"
         },
-        "model": "FailureMode"
+        "recordType": "maintenance.failure-mode"
       },
       "redirect": "/p/failure-mode-catalog",
       "success": {
@@ -137,14 +136,326 @@
       "key": "failure-mode-grid",
       "kind": "data-source",
       "parameters": {
-        "action": "List",
-        "args": {
-          "classId": "param:classId",
-          "q": "param:q"
+        "as": {
+          "failureModeId": "id",
+          "nameFa": "name-fa"
         },
-        "model": "FailureModePage"
+        "asStored": true,
+        "fields": [
+          "code",
+          "name",
+          "name-fa",
+          "equipment-class",
+          {
+            "hidden": true,
+            "name": "causes"
+          }
+        ],
+        "linkTexts": [
+          {
+            "active": "IsActive",
+            "entity": "FailureCause",
+            "field": "causes",
+            "label": "Name",
+            "name": "causeNames",
+            "second": "NameFa"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "equipment-class",
+            "label": "Name",
+            "name": "equipmentClassName"
+          }
+        ],
+        "recordType": "maintenance.failure-mode",
+        "search": [
+          "code",
+          "name",
+          "name-fa",
+          "equipment-class.Name"
+        ],
+        "searchParam": "q",
+        "searchWords": true,
+        "sort": [
+          "name"
+        ],
+        "where": {
+          "equipment-class": {
+            "inTree": {
+              "entity": "EquipmentClass",
+              "of": "param:classId?",
+              "orEmpty": true,
+              "parent": "ParentEquipmentClassId",
+              "side": "up"
+            }
+          },
+          "is-active": true
+        }
       },
-      "provider": "operation",
+      "permission": "MaintenanceMasterData.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/failure-mode-names": {
+      "key": "failure-mode-names",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "code",
+          "name"
+        ],
+        "recordType": "maintenance.failure-mode",
+        "where": {
+          "is-active": true
+        }
+      },
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/failure-repeats": {
+      "key": "failure-repeats",
+      "kind": "data-source",
+      "parameters": {
+        "maxRows": 50000,
+        "source": "failure-rows",
+        "stages": [
+          {
+            "where": "(isEmpty(param.from) or (not isEmpty(row.failureDate) and row.failureDate >= param.from)) and (isEmpty(param.to) or (not isEmpty(row.failureDate) and row.failureDate <= if(len(param.to) <= 10, param.to + 'T00:00:00', param.to)))"
+          },
+          {
+            "compute": {
+              "failureModeKey": "if(not isEmpty(row.modeName), row.modeName, if(isEmpty(row.failureMode), 'Unspecified', row.failureMode))"
+            }
+          },
+          {
+            "window": {
+              "by": [
+                "equipmentId",
+                "failureModeKey"
+              ],
+              "columns": {
+                "previousDate": {
+                  "calc": "previous",
+                  "of": "failureDate"
+                }
+              },
+              "order": [
+                "failureDate"
+              ]
+            }
+          },
+          {
+            "compute": {
+              "gapDays": {
+                "calc": "days",
+                "from": "previousDate",
+                "to": "failureDate"
+              }
+            }
+          },
+          {
+            "group": {
+              "by": [
+                "equipmentId",
+                "tagNumber",
+                "equipmentClassId",
+                "failureModeKey"
+              ],
+              "measures": {
+                "close": {
+                  "calc": "count",
+                  "when": "not isEmpty(row.gapDays) and row.gapDays <= 90"
+                },
+                "firstOccurrence": {
+                  "calc": "min",
+                  "of": "failureDate"
+                },
+                "lastOccurrence": {
+                  "calc": "max",
+                  "of": "failureDate"
+                },
+                "occurrenceCount": {
+                  "calc": "count"
+                }
+              }
+            }
+          },
+          {
+            "where": "row.close > 0"
+          },
+          {
+            "compute": {
+              "windowDays": "90"
+            }
+          },
+          {
+            "sort": [
+              "-occurrenceCount",
+              "-lastOccurrence"
+            ]
+          }
+        ]
+      },
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/failure-rows": {
+      "key": "failure-rows",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "correctiveAction": "corrective-action",
+          "downtimeHours": "downtime-hours",
+          "equipmentId": "equipment",
+          "failureCause": "cause-text",
+          "failureCauseId": "cause",
+          "failureDate": "failure-date",
+          "failureEffect": "effect",
+          "failureMode": "mode-text",
+          "failureModeId": "mode",
+          "failureRecordId": "id",
+          "rootCause": "root-cause",
+          "workOrderId": "work-order"
+        },
+        "fields": [
+          "effect",
+          "description",
+          {
+            "hidden": true,
+            "name": "equipment"
+          },
+          {
+            "hidden": true,
+            "name": "mode"
+          },
+          {
+            "hidden": true,
+            "name": "cause"
+          },
+          {
+            "hidden": true,
+            "name": "work-order"
+          },
+          {
+            "hidden": true,
+            "name": "failure-date"
+          },
+          {
+            "hidden": true,
+            "name": "mode-text"
+          },
+          {
+            "hidden": true,
+            "name": "cause-text"
+          },
+          {
+            "hidden": true,
+            "name": "root-cause"
+          },
+          {
+            "hidden": true,
+            "name": "corrective-action"
+          },
+          {
+            "hidden": true,
+            "name": "downtime-hours"
+          }
+        ],
+        "lookups": [
+          {
+            "columns": {
+              "equipmentClassId": "EquipmentClassId",
+              "equipmentType": "EquipmentType"
+            },
+            "field": "equipment",
+            "label": "TagNumber",
+            "name": "tagNumber"
+          },
+          {
+            "columns": {
+              "modeCode": "code"
+            },
+            "field": "mode",
+            "label": "name",
+            "name": "modeName",
+            "permission": "Reliability.View"
+          },
+          {
+            "field": "cause",
+            "label": "name",
+            "name": "causeName",
+            "permission": "Reliability.View"
+          },
+          {
+            "columns": {
+              "workEnd": "CompletionDate",
+              "workStart": "StartDate"
+            },
+            "field": "work-order",
+            "label": "WorkOrderNumber",
+            "name": "workOrderNumber"
+          }
+        ],
+        "recordType": "reliability.failure-record",
+        "sort": [
+          "failure-date"
+        ],
+        "where": {
+          "is-active": true
+        }
+      },
+      "permission": "Reliability.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/failure-steps": {
+      "key": "failure-steps",
+      "kind": "data-source",
+      "parameters": {
+        "args": {
+          "equipmentId": "param:equipmentId?"
+        },
+        "maxRows": 50000,
+        "source": "failure-rows",
+        "stages": [
+          {
+            "window": {
+              "by": [
+                "equipmentId"
+              ],
+              "columns": {
+                "previousDate": {
+                  "calc": "previous",
+                  "of": "failureDate"
+                }
+              },
+              "order": [
+                "failureDate"
+              ]
+            }
+          },
+          {
+            "compute": {
+              "gapHours": {
+                "calc": "hours",
+                "from": "previousDate",
+                "to": "failureDate"
+              },
+              "repairHours": {
+                "calc": "hours",
+                "from": "workStart",
+                "to": "workEnd"
+              }
+            }
+          }
+        ]
+      },
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -181,6 +492,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "code": {
@@ -205,6 +517,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -229,6 +542,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentClassId": {
@@ -253,6 +567,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "isActive": {
@@ -276,6 +591,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "name": {
@@ -300,6 +616,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "nameFa": {
@@ -324,6 +641,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -338,7 +656,6 @@
     },
     "/f/failure-mode/{id}": {
       "fieldOrder": [
-        "failureModeId",
         "code",
         "name",
         "nameFa",
@@ -370,6 +687,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "code": {
@@ -394,6 +712,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -418,6 +737,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentClassId": {
@@ -442,29 +762,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "slugFrozen": false
-        },
-        "failureModeId": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "number",
-          "label": {
-            "en": "Id",
-            "fa": "شناسه"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "failureModeId",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "isActive": {
@@ -488,6 +786,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "name": {
@@ -512,6 +811,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "nameFa": {
@@ -536,6 +836,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -566,7 +867,7 @@
             "name",
             "nameFa",
             "equipmentClassName",
-            "causes",
+            "causeNames",
             "_actions"
           ],
           "columns": {
@@ -580,7 +881,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/f/failure-mode?formMode=edit&failureModeId={id}",
+                  "url": "/f/failure-mode/{id}",
                   "values": {}
                 },
                 {
@@ -614,7 +915,7 @@
               "type": "actions",
               "width": 150
             },
-            "causes": {
+            "causeNames": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -624,7 +925,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "causes",
+              "key": "causeNames",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -712,7 +1013,7 @@
             "name",
             "nameFa",
             "equipmentClassName",
-            "causes",
+            "causeNames",
             "_actions"
           ],
           "columns": {
@@ -726,7 +1027,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/f/failure-mode?formMode=edit&failureModeId={id}",
+                  "url": "/f/failure-mode/{id}",
                   "values": {}
                 },
                 {
@@ -760,7 +1061,7 @@
               "type": "actions",
               "width": 150
             },
-            "causes": {
+            "causeNames": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -770,7 +1071,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "causes",
+              "key": "causeNames",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -913,9 +1214,9 @@
       "sample": "/FailureModeCatalog/Edit"
     },
     "redirect /FailureModeCatalog/Edit/{id}": {
-      "declared": "/f/failure-mode?formMode=edit&failureModeId={id}",
+      "declared": "/f/failure-mode/{id}",
       "definition": "legacy-redirects",
-      "goesTo": "/f/failure-mode?formMode=edit&failureModeId=1",
+      "goesTo": "/f/failure-mode/1",
       "kind": "redirect",
       "sample": "/FailureModeCatalog/Edit/1"
     },
@@ -938,7 +1239,11 @@
     "data-source": [
       "failure-mode-cause-options",
       "failure-mode-class-filter",
-      "failure-mode-grid"
+      "failure-mode-grid",
+      "failure-mode-names",
+      "failure-repeats",
+      "failure-rows",
+      "failure-steps"
     ],
     "form": [
       "failure-mode"
@@ -956,6 +1261,7 @@
   "roles": {
     "(nothing)": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -964,6 +1270,7 @@
     },
     "Admin": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -972,6 +1279,7 @@
     },
     "Avl.Manager": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -980,6 +1288,7 @@
     },
     "Avl.Specialist": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -988,6 +1297,7 @@
     },
     "Avl.Viewer": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -996,6 +1306,7 @@
     },
     "ContractManager": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1004,6 +1315,7 @@
     },
     "CorpStrategy.Committee": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1012,6 +1324,7 @@
     },
     "CorpStrategy.Council": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1020,6 +1333,7 @@
     },
     "CorpStrategy.Office": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1028,6 +1342,7 @@
     },
     "CorpStrategy.UnitManager": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1036,6 +1351,7 @@
     },
     "CorpStrategy.UnitRep": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1044,6 +1360,7 @@
     },
     "CorpStrategy.Viewer": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1052,6 +1369,7 @@
     },
     "Definitions.Editor": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1061,6 +1379,7 @@
     "DisciplineEngineer": {
       "may": {
         "/d/failure-mode-cause-options": true,
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1069,6 +1388,7 @@
     },
     "DocumentController": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1084,6 +1404,10 @@
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-grid": true,
+        "/d/failure-mode-names": true,
+        "/d/failure-repeats": true,
+        "/d/failure-rows": true,
+        "/d/failure-steps": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true,
         "/p/failure-mode-catalog": true
@@ -1114,6 +1438,10 @@
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-grid": true,
+        "/d/failure-mode-names": true,
+        "/d/failure-repeats": true,
+        "/d/failure-rows": true,
+        "/d/failure-steps": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true,
         "/p/failure-mode-catalog": true
@@ -1137,6 +1465,7 @@
     },
     "Erm.Auditor": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1145,6 +1474,7 @@
     },
     "Erm.Committee": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1153,6 +1483,7 @@
     },
     "Erm.RiskExpert": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1161,6 +1492,7 @@
     },
     "Erm.RiskManager": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1169,6 +1501,7 @@
     },
     "Erm.RiskOwner": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1177,6 +1510,7 @@
     },
     "Finance": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1185,6 +1519,7 @@
     },
     "HSE": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1193,6 +1528,7 @@
     },
     "Indicators.BankKeeper": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1201,6 +1537,7 @@
     },
     "Indicators.Owner": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1209,6 +1546,7 @@
     },
     "Knowledge.Committee": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1217,6 +1555,7 @@
     },
     "Knowledge.Contributor": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1225,6 +1564,7 @@
     },
     "Knowledge.ExpertReviewer": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1233,6 +1573,7 @@
     },
     "Knowledge.Hr": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1241,6 +1582,7 @@
     },
     "Knowledge.ProcessOwner": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1249,6 +1591,7 @@
     },
     "Knowledge.Specialist": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1257,6 +1600,7 @@
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1265,6 +1609,7 @@
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1273,6 +1618,7 @@
     },
     "Knowledge.UnitManager": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1281,6 +1627,7 @@
     },
     "Legal": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1290,6 +1637,7 @@
     "MNT.DisciplineHead": {
       "may": {
         "/d/failure-mode-cause-options": true,
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1299,6 +1647,7 @@
     "MNT.Expert": {
       "may": {
         "/d/failure-mode-cause-options": true,
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1308,6 +1657,7 @@
     "MNT.Manager": {
       "may": {
         "/d/failure-mode-cause-options": true,
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1317,6 +1667,7 @@
     "MNT.PlanningExpert": {
       "may": {
         "/d/failure-mode-cause-options": true,
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1326,6 +1677,7 @@
     "MNT.PlanningHead": {
       "may": {
         "/d/failure-mode-cause-options": true,
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1335,6 +1687,7 @@
     "MNT.SeniorExpert": {
       "may": {
         "/d/failure-mode-cause-options": true,
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1350,6 +1703,10 @@
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-grid": true,
+        "/d/failure-mode-names": true,
+        "/d/failure-repeats": true,
+        "/d/failure-rows": true,
+        "/d/failure-steps": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true,
         "/p/failure-mode-catalog": true
@@ -1373,6 +1730,7 @@
     },
     "Maturity.Assessor": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1381,6 +1739,7 @@
     },
     "Maturity.ProcessOwner": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1390,6 +1749,7 @@
     "OPS.IssueAuthority": {
       "may": {
         "/d/failure-mode-cause-options": true,
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1398,6 +1758,7 @@
     },
     "PRC.Buyer": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1406,6 +1767,7 @@
     },
     "PRC.Manager": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1414,6 +1776,7 @@
     },
     "Productivity.Assessor": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1422,6 +1785,7 @@
     },
     "Productivity.Committee": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1430,6 +1794,7 @@
     },
     "Productivity.FinanceReviewer": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1438,6 +1803,7 @@
     },
     "Productivity.ProcessOwner": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1446,6 +1812,7 @@
     },
     "Productivity.ProjectLeader": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1454,6 +1821,7 @@
     },
     "Productivity.Specialist": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1462,6 +1830,7 @@
     },
     "Productivity.UnitManager": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1470,6 +1839,7 @@
     },
     "QAManager": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1478,6 +1848,7 @@
     },
     "Services.AccommodationOfficer": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1486,6 +1857,7 @@
     },
     "Services.Analyst": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1494,6 +1866,7 @@
     },
     "Services.CateringSupervisor": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1502,6 +1875,7 @@
     },
     "Services.GeneralServicesOfficer": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1510,6 +1884,7 @@
     },
     "Services.GroundsOfficer": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1518,6 +1893,7 @@
     },
     "Services.Manager": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1526,6 +1902,7 @@
     },
     "Services.NutritionOfficer": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1534,6 +1911,7 @@
     },
     "Services.Requester": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1542,6 +1920,7 @@
     },
     "Services.Security": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1550,6 +1929,7 @@
     },
     "Services.SportOfficer": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1558,6 +1938,7 @@
     },
     "Services.TravelOfficer": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1566,6 +1947,7 @@
     },
     "Services.VehicleOfficer": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1574,6 +1956,7 @@
     },
     "Supply.Buyer": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1582,6 +1965,7 @@
     },
     "Supply.Committee": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1590,6 +1974,7 @@
     },
     "Supply.Evaluator": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1598,6 +1983,7 @@
     },
     "Supply.Expeditor": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1606,6 +1992,7 @@
     },
     "Supply.FinanceGuarantee": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1614,6 +2001,7 @@
     },
     "Supply.Manager": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1622,6 +2010,7 @@
     },
     "Supply.Planner": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1630,6 +2019,7 @@
     },
     "Supply.ProcessOwner": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1638,6 +2028,7 @@
     },
     "Survey.Analyst": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1646,6 +2037,7 @@
     },
     "Survey.Manager": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1654,6 +2046,7 @@
     },
     "Survey.Respondent": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1669,6 +2062,10 @@
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-grid": true,
+        "/d/failure-mode-names": true,
+        "/d/failure-repeats": true,
+        "/d/failure-rows": true,
+        "/d/failure-steps": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true,
         "/p/failure-mode-catalog": true
@@ -1695,6 +2092,10 @@
         "/d/failure-mode-cause-options": true,
         "/d/failure-mode-class-filter": true,
         "/d/failure-mode-grid": true,
+        "/d/failure-mode-names": true,
+        "/d/failure-repeats": true,
+        "/d/failure-rows": true,
+        "/d/failure-steps": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true,
         "/p/failure-mode-catalog": true
@@ -1718,6 +2119,7 @@
     },
     "WH.Manager": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },
@@ -1726,6 +2128,7 @@
     },
     "WH.Storekeeper": {
       "may": {
+        "/d/failure-mode-names": true,
         "/f/failure-mode": true,
         "/f/failure-mode/{id}": true
       },

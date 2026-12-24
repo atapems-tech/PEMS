@@ -1,21 +1,53 @@
 {
   "addresses": {
     "/a/mmd-add-evaluation-limit": {
-      "handler": "operation.invoke",
+      "handler": "entity.create",
       "handlerGate": true,
       "key": "mmd-add-evaluation-limit",
       "kind": "action",
       "parameters": {
-        "action": "AddEvaluationLimit",
-        "args": {
-          "evaluationProfileId": "field:evaluationProfileId",
-          "highInclusive": "field:highInclusive",
-          "highValue": "field:highValue",
-          "lowInclusive": "field:lowInclusive",
-          "lowValue": "field:lowValue",
-          "status": "field:status"
+        "defaults": {
+          "CreatedDate": "$now",
+          "IsActive": true
         },
-        "model": "MaintenanceMasterData"
+        "deny": [
+          {
+            "message": {
+              "en": "The status is required.",
+              "fa": "وضعیت الزامی است."
+            },
+            "when": "isEmpty(trim(values.status))"
+          },
+          {
+            "message": {
+              "en": "Enter at least one of the low or high values; an empty or assumed threshold is not saved.",
+              "fa": "حداقل یکی از مقدار پایین یا بالا باید وارد شود؛ آستانه‌ی خالی یا فرضی ثبت نمی‌شود."
+            },
+            "when": "isEmpty(values.lowValue) and isEmpty(values.highValue)"
+          }
+        ],
+        "entity": "EvaluationLimit",
+        "exists": [
+          {
+            "entity": "EvaluationProfile",
+            "field": "EvaluationProfileId",
+            "message": {
+              "en": "The evaluation profile is not valid.",
+              "fa": "پروفایل ارزیابی معتبر نیست."
+            }
+          }
+        ],
+        "map": {
+          "evaluationProfileId": "EvaluationProfileId",
+          "highInclusive": "HighInclusive",
+          "highValue": "HighValue",
+          "lowInclusive": "LowInclusive",
+          "lowValue": "LowValue",
+          "status": "Status"
+        },
+        "required": [
+          "EvaluationProfileId"
+        ]
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -139,23 +171,55 @@
       }
     },
     "/a/mmd-create-evaluation-profile": {
-      "handler": "operation.invoke",
+      "handler": "entity.create",
       "handlerGate": true,
       "key": "mmd-create-evaluation-profile",
       "kind": "action",
       "parameters": {
-        "action": "CreateEvaluationProfile",
-        "args": {
-          "code": "field:code",
-          "effectiveFrom": "field:effectiveFrom",
-          "equipmentClassId": "field:equipmentClassId",
-          "name": "field:name",
-          "nameFa": "field:nameFa",
-          "operatingCondition": "field:operatingCondition",
-          "standardReferenceId": "field:standardReferenceId",
-          "variableType": "field:variableType"
+        "defaults": {
+          "CreatedDate": "$now",
+          "IsActive": true,
+          "Version": 1
         },
-        "model": "MaintenanceMasterData"
+        "deny": [
+          {
+            "message": {
+              "en": "The code, name and variable type are required.",
+              "fa": "کد، نام و نوع متغیر الزامی هستند."
+            },
+            "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name)) or isEmpty(trim(values.variableType))"
+          }
+        ],
+        "entity": "EvaluationProfile",
+        "map": {
+          "code": "Code",
+          "effectiveFrom": "EffectiveFrom",
+          "equipmentClassId": "EquipmentClassId",
+          "name": "Name",
+          "nameFa": "NameFa",
+          "operatingCondition": "OperatingCondition",
+          "standardReferenceId": "StandardReferenceId",
+          "variableType": "VariableType"
+        },
+        "transform": {
+          "EffectiveFrom": [
+            {
+              "kind": "default",
+              "value": "$now"
+            }
+          ]
+        },
+        "unique": [
+          {
+            "fields": [
+              "Code"
+            ],
+            "message": {
+              "en": "An evaluation profile with this code already exists.",
+              "fa": "پروفایل ارزیابی با همین کد از قبل وجود دارد."
+            }
+          }
+        ]
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -213,21 +277,59 @@
       }
     },
     "/a/mmd-create-maintenance-activity": {
-      "handler": "operation.invoke",
+      "handler": "entity.create",
       "handlerGate": true,
       "key": "mmd-create-maintenance-activity",
       "kind": "action",
       "parameters": {
-        "action": "CreateMaintenanceActivity",
-        "args": {
-          "code": "field:code",
-          "description": "field:description",
-          "maintenanceGroupId": "field:maintenanceGroupId",
-          "maintenanceTypeId": "field:maintenanceTypeId",
-          "name": "field:name",
-          "nameFa": "field:nameFa"
+        "defaults": {
+          "CreatedDate": "$now",
+          "IsActive": true,
+          "IsSystemDefault": false
         },
-        "model": "MaintenanceMasterData"
+        "deny": [
+          {
+            "message": {
+              "en": "The maintenance activity code and name are required.",
+              "fa": "کد و نام فعالیت تعمیراتی الزامی هستند."
+            },
+            "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name))"
+          }
+        ],
+        "entity": "MaintenanceActivity",
+        "exists": [
+          {
+            "active": "IsActive",
+            "entity": "MaintenanceGroup",
+            "field": "MaintenanceGroupId",
+            "message": {
+              "en": "The selected maintenance group is not valid or not active.",
+              "fa": "گروه تعمیراتی انتخاب‌شده معتبر یا فعال نیست."
+            }
+          }
+        ],
+        "map": {
+          "code": "Code",
+          "description": "Description",
+          "maintenanceGroupId": "MaintenanceGroupId",
+          "maintenanceTypeId": "MaintenanceTypeId",
+          "name": "Name",
+          "nameFa": "NameFa"
+        },
+        "required": [
+          "MaintenanceGroupId"
+        ],
+        "unique": [
+          {
+            "fields": [
+              "Code"
+            ],
+            "message": {
+              "en": "A maintenance activity with this code already exists.",
+              "fa": "فعالیت تعمیراتی با همین کد از قبل وجود دارد."
+            }
+          }
+        ]
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -444,20 +546,74 @@
       }
     },
     "/a/mmd-create-sub-group": {
-      "handler": "operation.invoke",
+      "handler": "entity.create",
       "handlerGate": true,
       "key": "mmd-create-sub-group",
       "kind": "action",
       "parameters": {
-        "action": "CreateSubGroup",
-        "args": {
-          "code": "field:code",
-          "description": "field:description",
-          "disciplineId": "field:disciplineId",
-          "name": "field:name",
-          "parentMaintenanceGroupId": "field:parentMaintenanceGroupId"
+        "defaults": {
+          "CreatedDate": "$now",
+          "IsActive": true
         },
-        "model": "MaintenanceMasterData"
+        "deny": [
+          {
+            "message": {
+              "en": "The code and the name of the maintenance group are required.",
+              "fa": "کد و نام گروه تعمیراتی الزامی هستند."
+            },
+            "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name))"
+          }
+        ],
+        "entity": "MaintenanceGroup",
+        "exists": [
+          {
+            "entity": "Discipline",
+            "field": "DisciplineId",
+            "message": {
+              "en": "The discipline was not found.",
+              "fa": "دیسیپلین یافت نشد."
+            }
+          },
+          {
+            "entity": "MaintenanceGroup",
+            "field": "ParentMaintenanceGroupId",
+            "message": {
+              "en": "The parent group was not found.",
+              "fa": "گروه والد یافت نشد."
+            }
+          }
+        ],
+        "map": {
+          "code": "Code",
+          "description": "Description",
+          "disciplineId": "DisciplineId",
+          "name": "Name",
+          "parentMaintenanceGroupId": "ParentMaintenanceGroupId"
+        },
+        "required": [
+          "DisciplineId",
+          "ParentMaintenanceGroupId"
+        ],
+        "unique": [
+          {
+            "fields": [
+              "Name"
+            ],
+            "message": {
+              "en": "A maintenance group with the same code or name already exists.",
+              "fa": "گروه تعمیراتی با همین کد یا نام از قبل وجود دارد."
+            }
+          },
+          {
+            "fields": [
+              "Code"
+            ],
+            "message": {
+              "en": "A maintenance group with the same code or name already exists.",
+              "fa": "گروه تعمیراتی با همین کد یا نام از قبل وجود دارد."
+            }
+          }
+        ]
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -466,17 +622,18 @@
       }
     },
     "/a/mmd-move-group": {
-      "handler": "operation.invoke",
+      "handler": "entity.update",
       "handlerGate": true,
       "key": "mmd-move-group",
       "kind": "action",
       "parameters": {
-        "action": "MoveGroup",
-        "args": {
-          "maintenanceGroupId": "field:maintenanceGroupId",
-          "newParentMaintenanceGroupId": "field:newParentMaintenanceGroupId"
+        "entity": "MaintenanceGroup",
+        "map": {
+          "newParentMaintenanceGroupId": "ParentMaintenanceGroupId"
         },
-        "model": "MaintenanceMasterData"
+        "tree": {
+          "parent": "ParentMaintenanceGroupId"
+        }
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -762,10 +919,31 @@
       "key": "mmd-certifications",
       "kind": "data-source",
       "parameters": {
-        "action": "Certifications",
-        "model": "MaintenanceMasterDataPage"
+        "entity": "Certification",
+        "fields": [
+          "Name",
+          "DisciplineId",
+          "IsActive"
+        ],
+        "lookups": [
+          {
+            "entity": "Discipline",
+            "foreignKey": "DisciplineId",
+            "label": "Name",
+            "name": "detail"
+          }
+        ],
+        "search": [
+          "Name"
+        ],
+        "sort": [
+          "Name"
+        ],
+        "where": {
+          "IsActive": true
+        }
       },
-      "provider": "operation",
+      "provider": "entity",
       "providerGate": true,
       "serves": "grid"
     },
@@ -795,12 +973,12 @@
       "key": "mmd-disciplines-choices",
       "kind": "data-source",
       "parameters": {
-        "action": "DisciplinesChoices",
-        "label": "label",
-        "model": "MaintenanceMasterDataPage",
-        "value": "value"
+        "active": "IsActive",
+        "entity": "Discipline",
+        "label": "Name",
+        "value": "DisciplineId"
       },
-      "provider": "operation-options",
+      "provider": "entity-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -933,10 +1111,65 @@
       "key": "mmd-failure-modes",
       "kind": "data-source",
       "parameters": {
-        "action": "FailureModes",
-        "model": "MaintenanceMasterDataPage"
+        "as": {
+          "failureModeId": "id",
+          "isActive": "is-active"
+        },
+        "asStored": true,
+        "fields": [
+          "code",
+          "name",
+          "is-active",
+          {
+            "hidden": true,
+            "name": "equipment-class"
+          },
+          {
+            "hidden": true,
+            "name": "effect"
+          },
+          {
+            "hidden": true,
+            "name": "consequence"
+          },
+          {
+            "hidden": true,
+            "name": "display-order"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "equipment-class",
+            "label": "Name",
+            "name": "equipmentClass"
+          },
+          {
+            "field": "effect",
+            "label": "name",
+            "name": "failureEffect"
+          },
+          {
+            "field": "consequence",
+            "label": "name",
+            "name": "failureConsequence"
+          }
+        ],
+        "recordType": "maintenance.failure-mode",
+        "search": [
+          "code",
+          "name"
+        ],
+        "sort": [
+          "equipment-class",
+          "display-order",
+          "name"
+        ],
+        "where": {
+          "is-active": true
+        }
       },
-      "provider": "operation",
+      "permission": "MaintenanceMasterData.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -944,10 +1177,33 @@
       "key": "mmd-groups",
       "kind": "data-source",
       "parameters": {
-        "action": "Groups",
-        "model": "MaintenanceMasterDataPage"
+        "entity": "MaintenanceGroup",
+        "fields": [
+          "Code",
+          "Name",
+          "DisciplineId",
+          "IsActive"
+        ],
+        "lookups": [
+          {
+            "entity": "Discipline",
+            "foreignKey": "DisciplineId",
+            "label": "Name",
+            "name": "detail"
+          }
+        ],
+        "search": [
+          "Code",
+          "Name"
+        ],
+        "sort": [
+          "Name"
+        ],
+        "where": {
+          "IsActive": true
+        }
       },
-      "provider": "operation",
+      "provider": "entity",
       "providerGate": true,
       "serves": "grid"
     },
@@ -1066,10 +1322,31 @@
       "key": "mmd-qualifications",
       "kind": "data-source",
       "parameters": {
-        "action": "Qualifications",
-        "model": "MaintenanceMasterDataPage"
+        "entity": "Qualification",
+        "fields": [
+          "Name",
+          "DisciplineId",
+          "IsActive"
+        ],
+        "lookups": [
+          {
+            "entity": "Discipline",
+            "foreignKey": "DisciplineId",
+            "label": "Name",
+            "name": "detail"
+          }
+        ],
+        "search": [
+          "Name"
+        ],
+        "sort": [
+          "Name"
+        ],
+        "where": {
+          "IsActive": true
+        }
       },
-      "provider": "operation",
+      "provider": "entity",
       "providerGate": true,
       "serves": "grid"
     },
@@ -1077,10 +1354,31 @@
       "key": "mmd-skills",
       "kind": "data-source",
       "parameters": {
-        "action": "Skills",
-        "model": "MaintenanceMasterDataPage"
+        "entity": "Skill",
+        "fields": [
+          "Name",
+          "DisciplineId",
+          "IsActive"
+        ],
+        "lookups": [
+          {
+            "entity": "Discipline",
+            "foreignKey": "DisciplineId",
+            "label": "Name",
+            "name": "detail"
+          }
+        ],
+        "search": [
+          "Name"
+        ],
+        "sort": [
+          "Name"
+        ],
+        "where": {
+          "IsActive": true
+        }
       },
-      "provider": "operation",
+      "provider": "entity",
       "providerGate": true,
       "serves": "grid"
     },
@@ -1188,6 +1486,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "highInclusive": {
@@ -1211,6 +1510,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "highValue": {
@@ -1234,6 +1534,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "lowInclusive": {
@@ -1257,6 +1558,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "lowValue": {
@@ -1280,6 +1582,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "status": {
@@ -1304,6 +1607,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1348,6 +1652,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "highInclusive": {
@@ -1371,6 +1676,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "highValue": {
@@ -1394,6 +1700,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "lowInclusive": {
@@ -1417,6 +1724,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "lowValue": {
@@ -1440,6 +1748,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "status": {
@@ -1464,6 +1773,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1505,6 +1815,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "disciplineId": {
@@ -1529,6 +1840,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "name": {
@@ -1553,6 +1865,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1594,6 +1907,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "disciplineId": {
@@ -1618,6 +1932,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "name": {
@@ -1642,6 +1957,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1682,6 +1998,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "priority": {
@@ -1706,6 +2023,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1746,6 +2064,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "priority": {
@@ -1770,6 +2089,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1812,6 +2132,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -1836,6 +2157,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "name": {
@@ -1860,6 +2182,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "nameFa": {
@@ -1884,6 +2207,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1926,6 +2250,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -1950,6 +2275,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "name": {
@@ -1974,6 +2300,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "nameFa": {
@@ -1998,6 +2325,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2044,6 +2372,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "effectiveFrom": {
@@ -2068,6 +2397,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentClassId": {
@@ -2092,6 +2422,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "name": {
@@ -2116,6 +2447,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "nameFa": {
@@ -2140,6 +2472,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "operatingCondition": {
@@ -2164,6 +2497,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "standardReferenceId": {
@@ -2188,6 +2522,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "variableType": {
@@ -2212,6 +2547,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2258,6 +2594,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "effectiveFrom": {
@@ -2282,6 +2619,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentClassId": {
@@ -2306,6 +2644,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "name": {
@@ -2330,6 +2669,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "nameFa": {
@@ -2354,6 +2694,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "operatingCondition": {
@@ -2378,6 +2719,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "standardReferenceId": {
@@ -2402,6 +2744,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "variableType": {
@@ -2426,6 +2769,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2468,6 +2812,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -2492,6 +2837,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "disciplineId": {
@@ -2516,6 +2862,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "name": {
@@ -2540,6 +2887,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2582,6 +2930,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -2606,6 +2955,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "disciplineId": {
@@ -2630,6 +2980,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "name": {
@@ -2654,6 +3005,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2698,6 +3050,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -2722,6 +3075,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "maintenanceGroupId": {
@@ -2746,6 +3100,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "maintenanceTypeId": {
@@ -2770,6 +3125,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "name": {
@@ -2794,6 +3150,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "nameFa": {
@@ -2818,6 +3175,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2862,6 +3220,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -2886,6 +3245,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "maintenanceGroupId": {
@@ -2910,6 +3270,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "maintenanceTypeId": {
@@ -2934,6 +3295,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "name": {
@@ -2958,6 +3320,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "nameFa": {
@@ -2982,6 +3345,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -3024,6 +3388,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -3048,6 +3413,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "name": {
@@ -3072,6 +3438,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "nameFa": {
@@ -3096,6 +3463,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -3138,6 +3506,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -3162,6 +3531,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "name": {
@@ -3186,6 +3556,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "nameFa": {
@@ -3210,6 +3581,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -3252,6 +3624,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -3276,6 +3649,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "name": {
@@ -3300,6 +3674,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "nameFa": {
@@ -3324,6 +3699,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -3366,6 +3742,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -3390,6 +3767,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "name": {
@@ -3414,6 +3792,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "nameFa": {
@@ -3438,6 +3817,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -3479,6 +3859,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "disciplineId": {
@@ -3503,6 +3884,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "name": {
@@ -3527,6 +3909,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -3568,6 +3951,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "disciplineId": {
@@ -3592,6 +3976,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "name": {
@@ -3616,6 +4001,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -3657,6 +4043,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "disciplineId": {
@@ -3681,6 +4068,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "name": {
@@ -3705,6 +4093,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -3746,6 +4135,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "disciplineId": {
@@ -3770,6 +4160,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "name": {
@@ -3794,6 +4185,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -3838,6 +4230,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "code": {
@@ -3862,6 +4255,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -3886,6 +4280,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "organization": {
@@ -3910,6 +4305,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "standardNumber": {
@@ -3934,6 +4330,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -3958,6 +4355,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -4002,6 +4400,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "code": {
@@ -4026,6 +4425,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -4050,6 +4450,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "organization": {
@@ -4074,6 +4475,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "standardNumber": {
@@ -4098,6 +4500,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -4122,6 +4525,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -4165,6 +4569,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -4189,6 +4594,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "disciplineId": {
@@ -4213,6 +4619,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "name": {
@@ -4237,6 +4644,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "parentMaintenanceGroupId": {
@@ -4261,6 +4669,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -4304,6 +4713,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -4328,6 +4738,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "disciplineId": {
@@ -4352,6 +4763,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "name": {
@@ -4376,6 +4788,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "parentMaintenanceGroupId": {
@@ -4400,6 +4813,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -4414,11 +4828,11 @@
     },
     "/f/mmd-move-group": {
       "fieldOrder": [
-        "maintenanceGroupId",
+        "id",
         "newParentMaintenanceGroupId"
       ],
       "fields": {
-        "maintenanceGroupId": {
+        "id": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
@@ -4429,7 +4843,7 @@
           },
           "labelHidden": false,
           "multiple": false,
-          "name": "maintenanceGroupId",
+          "name": "id",
           "optionsFrom": "mmd-groups-choices",
           "ordered": false,
           "owner": "application",
@@ -4440,6 +4854,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "newParentMaintenanceGroupId": {
@@ -4464,6 +4879,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -4478,11 +4894,11 @@
     },
     "/f/mmd-move-group/{id}": {
       "fieldOrder": [
-        "maintenanceGroupId",
+        "id",
         "newParentMaintenanceGroupId"
       ],
       "fields": {
-        "maintenanceGroupId": {
+        "id": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
@@ -4493,7 +4909,7 @@
           },
           "labelHidden": false,
           "multiple": false,
-          "name": "maintenanceGroupId",
+          "name": "id",
           "optionsFrom": "mmd-groups-choices",
           "ordered": false,
           "owner": "application",
@@ -4504,6 +4920,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "newParentMaintenanceGroupId": {
@@ -4528,6 +4945,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -4566,6 +4984,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -4604,6 +5023,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -4642,6 +5062,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -4680,6 +5101,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -4718,6 +5140,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -4756,6 +5179,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -4794,6 +5218,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -4832,6 +5257,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -4870,6 +5296,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -4908,6 +5335,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -4946,6 +5374,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -4984,6 +5413,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -5022,6 +5452,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -5060,6 +5491,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -5098,6 +5530,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -5136,6 +5569,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -5174,6 +5608,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -5212,6 +5647,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -5250,6 +5686,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -5288,6 +5725,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -5326,6 +5764,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -5364,6 +5803,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -5402,6 +5842,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -5440,6 +5881,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -5478,6 +5920,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -5516,6 +5959,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -5554,6 +5998,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -5592,6 +6037,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -5631,6 +6077,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "priority": {
@@ -5655,6 +6102,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -5694,6 +6142,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "priority": {
@@ -5718,6 +6167,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -6147,6 +6597,7 @@
     },
     "ContractManager": {
       "may": {
+        "/d/mmd-disciplines-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -6659,6 +7110,7 @@
     },
     "DisciplineEngineer": {
       "may": {
+        "/d/mmd-disciplines-choices": true,
         "/d/mmd-groups-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
@@ -6724,6 +7176,7 @@
     },
     "DocumentController": {
       "may": {
+        "/d/mmd-disciplines-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -8230,6 +8683,7 @@
     },
     "MNT.DisciplineHead": {
       "may": {
+        "/d/mmd-disciplines-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -8294,6 +8748,7 @@
     },
     "MNT.Expert": {
       "may": {
+        "/d/mmd-disciplines-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -8358,6 +8813,7 @@
     },
     "MNT.Manager": {
       "may": {
+        "/d/mmd-disciplines-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -8422,6 +8878,7 @@
     },
     "MNT.PlanningExpert": {
       "may": {
+        "/d/mmd-disciplines-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -8486,6 +8943,7 @@
     },
     "MNT.PlanningHead": {
       "may": {
+        "/d/mmd-disciplines-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -8550,6 +9008,7 @@
     },
     "MNT.SeniorExpert": {
       "may": {
+        "/d/mmd-disciplines-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -8855,6 +9314,7 @@
     },
     "OPS.IssueAuthority": {
       "may": {
+        "/d/mmd-disciplines-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -8919,6 +9379,7 @@
     },
     "PRC.Buyer": {
       "may": {
+        "/d/mmd-disciplines-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -8983,6 +9444,7 @@
     },
     "PRC.Manager": {
       "may": {
+        "/d/mmd-disciplines-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -11228,6 +11690,7 @@
     },
     "WH.Manager": {
       "may": {
+        "/d/mmd-disciplines-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,
@@ -11292,6 +11755,7 @@
     },
     "WH.Storekeeper": {
       "may": {
+        "/d/mmd-disciplines-choices": true,
         "/f/mmd-add-evaluation-limit": true,
         "/f/mmd-add-evaluation-limit/{id}": true,
         "/f/mmd-create-certification": true,

@@ -45,7 +45,6 @@
           "RiskScore",
           "IsActive"
         ],
-        "limit": 2000,
         "search": [
           "Name",
           "VendorCode",
@@ -620,7 +619,11 @@
       "kind": "Link",
       "order": 10,
       "parent": "sec.procurement",
-      "rule": "Module:ContractManagement&Perm:Vendors.View",
+      "rule": "Always",
+      "title": {
+        "en": "Vendors",
+        "fa": "فروشندگان"
+      },
       "titleKey": "Vendors",
       "url": "/p/vendors"
     }

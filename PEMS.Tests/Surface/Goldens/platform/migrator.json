@@ -84,6 +84,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -123,6 +124,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -163,6 +165,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "file": {
@@ -186,6 +189,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -226,6 +230,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "file": {
@@ -249,6 +254,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -479,7 +485,7 @@
       "kind": "Link",
       "order": 70,
       "parent": "definition-studio",
-      "rule": "Module:Administration&Perm:Definitions.Create",
+      "rule": "Always",
       "title": {
         "en": "Migrator center",
         "fa": "مرکز مهاجرت"
@@ -497,7 +503,9 @@
         "/f/migrator-run/{id}": true,
         "/p/migrator-history": true
       },
-      "menu": {},
+      "menu": {
+        "definition-studio.migrator": true
+      },
       "shows": {
         "/p/migrator-history": {
           "grid": true,

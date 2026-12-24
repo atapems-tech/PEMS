@@ -1,17 +1,379 @@
 {
   "addresses": {
     "/a/chat-ask": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "chat-ask",
       "kind": "action",
       "parameters": {
-        "action": "Ask",
-        "args": {
-          "message": "field:message",
-          "userName": "context:userName"
-        },
-        "model": "ChatAssistant"
+        "steps": [
+          {
+            "as": "c",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "Write your question.",
+                    "fa": "پرسش خود را بنویسید."
+                  },
+                  "when": "isEmpty(values.message)"
+                }
+              ],
+              "values": {
+                "q": "trim(values.message)"
+              }
+            },
+            "values": {
+              "message": "field:message"
+            }
+          },
+          {
+            "handler": "record.create",
+            "parameters": {
+              "defaults": {
+                "owner": "$userId",
+                "role": "User"
+              },
+              "map": {
+                "content": "content"
+              },
+              "recordType": "ai.chat-message"
+            },
+            "values": {
+              "content": "step:c.q"
+            }
+          },
+          {
+            "as": "foc",
+            "handler": "rows.read",
+            "parameters": {
+              "args": {
+                "q": "param:q"
+              },
+              "first": {
+                "root": "label",
+                "rootId": "rootId",
+                "rootType": "rootType"
+              },
+              "maxRows": 5000,
+              "optional": true,
+              "source": "relationship-context",
+              "texts": {
+                "contracts": {
+                  "limit": 200,
+                  "more": " | and {more} more",
+                  "row": "{label} [{subLabel}]",
+                  "separator": " | ",
+                  "where": "row.list == 'contracts'"
+                },
+                "documents": {
+                  "limit": 200,
+                  "more": " | and {more} more",
+                  "row": "{label} [{subLabel}]",
+                  "separator": " | ",
+                  "where": "row.list == 'documents'"
+                },
+                "equipment": {
+                  "limit": 200,
+                  "more": " | and {more} more",
+                  "row": "{label} ({subLabel})",
+                  "separator": " | ",
+                  "where": "row.list == 'equipment'"
+                },
+                "orders": {
+                  "limit": 200,
+                  "more": " | and {more} more",
+                  "row": "{label} [{subLabel}]",
+                  "separator": " | ",
+                  "where": "row.list == 'orders'"
+                },
+                "quotations": {
+                  "limit": 200,
+                  "more": " | and {more} more",
+                  "row": "{label} [{subLabel}]",
+                  "separator": " | ",
+                  "where": "row.list == 'quotations'"
+                },
+                "requisitions": {
+                  "limit": 200,
+                  "more": " | and {more} more",
+                  "row": "{label} [{subLabel}]",
+                  "separator": " | ",
+                  "where": "row.list == 'requisitions'"
+                },
+                "vendorDocuments": {
+                  "limit": 200,
+                  "more": " | and {more} more",
+                  "row": "{label} [{subLabel}]",
+                  "separator": " | ",
+                  "where": "row.list == 'vendorDocuments'"
+                },
+                "vendors": {
+                  "limit": 200,
+                  "more": " | and {more} more",
+                  "row": "{label} (risk: {subLabel})",
+                  "separator": " | ",
+                  "where": "row.list == 'vendors'"
+                },
+                "workOrders": {
+                  "limit": 200,
+                  "more": " | and {more} more",
+                  "row": "{label} [{subLabel}]",
+                  "separator": " | ",
+                  "where": "row.list == 'workOrders'"
+                }
+              }
+            },
+            "values": {
+              "q": "step:c.q"
+            }
+          },
+          {
+            "as": "near",
+            "handler": "rows.read",
+            "parameters": {
+              "args": {
+                "q": "param:q"
+              },
+              "optional": true,
+              "source": "chat-alike",
+              "texts": {
+                "lines": {
+                  "row": "- [{sourceType} #{sourceId}, relevance {percent} %] {content}",
+                  "separator": "\n"
+                }
+              }
+            },
+            "values": {
+              "q": "step:c.q"
+            },
+            "when": "steps.foc.count == '0'"
+          },
+          {
+            "as": "states",
+            "handler": "rows.read",
+            "parameters": {
+              "optional": true,
+              "source": "chat-documents-by-status",
+              "texts": {
+                "line": {
+                  "row": "{status}: {count}",
+                  "separator": ", "
+                }
+              }
+            },
+            "when": "steps.foc.count == '0' and steps.near.count == '0'"
+          },
+          {
+            "as": "projects",
+            "handler": "rows.read",
+            "parameters": {
+              "optional": true,
+              "source": "chat-active-projects",
+              "texts": {
+                "line": {
+                  "row": "{project-code} - {project-name} ({status})",
+                  "separator": " | "
+                }
+              }
+            },
+            "when": "steps.foc.count == '0' and steps.near.count == '0'"
+          },
+          {
+            "as": "newest",
+            "handler": "rows.read",
+            "parameters": {
+              "optional": true,
+              "source": "chat-newest-documents",
+              "texts": {
+                "line": {
+                  "row": "{document-no} - {title} ({status}, Rev {revision-no})",
+                  "separator": " | "
+                }
+              }
+            },
+            "when": "steps.foc.count == '0' and steps.near.count == '0'"
+          },
+          {
+            "as": "open",
+            "handler": "record.measure",
+            "parameters": {
+              "measures": [
+                {
+                  "name": "mrs",
+                  "recordType": "supply.material-requisition",
+                  "where": {
+                    "state": {
+                      "notIn": [
+                        "closed",
+                        "cancelled"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "orders",
+                  "recordType": "work.work-order",
+                  "where": {
+                    "is-active": true,
+                    "status": {
+                      "notIn": [
+                        "Closed",
+                        "Completed"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "files",
+                  "recordType": "ai.file",
+                  "where": {
+                    "$all": [
+                      {
+                        "intake-stage": {
+                          "null": false
+                        }
+                      },
+                      {
+                        "intake-stage": {
+                          "notIn": [
+                            "Routed",
+                            "Rejected"
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "when": "steps.foc.count == '0' and steps.near.count == '0'"
+          },
+          {
+            "as": "focused",
+            "handler": "values.compute",
+            "parameters": {
+              "values": {
+                "contractsTitle": "'\nContracts: ' + (isEmpty(values.contracts) ? 'none' : '')",
+                "data": "'Focused on: ' + values.rootType + ' \"' + values.root + '\" (id ' + values.rootId + ')'",
+                "documentsTitle": "'\nEngineering Documents: ' + (isEmpty(values.documents) ? 'none' : '')",
+                "equipmentTitle": "'\nRelated Equipment: ' + (isEmpty(values.equipment) ? 'none' : '')",
+                "ordersTitle": "'\nPurchase Orders: ' + (isEmpty(values.orders) ? 'none' : '')",
+                "quotationsTitle": "'\nQuotations (MRQ): ' + (isEmpty(values.quotations) ? 'none' : '')",
+                "requisitionsTitle": "'\nMaterial Requisitions: ' + (isEmpty(values.requisitions) ? 'none' : '')",
+                "vendorDocumentsTitle": "'\nVendor Documents (VDR): ' + (isEmpty(values.vendorDocuments) ? 'none' : '')",
+                "vendorsTitle": "'\nVendors: ' + (isEmpty(values.vendors) ? 'none' : '')",
+                "workOrdersTitle": "'\nMaintenance / Work Orders: ' + (isEmpty(values.workOrders) ? 'none' : '')"
+              }
+            },
+            "values": {
+              "contracts": "step:foc.contracts",
+              "documents": "step:foc.documents",
+              "equipment": "step:foc.equipment",
+              "orders": "step:foc.orders",
+              "quotations": "step:foc.quotations",
+              "requisitions": "step:foc.requisitions",
+              "root": "step:foc.root",
+              "rootId": "step:foc.rootId",
+              "rootType": "step:foc.rootType",
+              "vendorDocuments": "step:foc.vendorDocuments",
+              "vendors": "step:foc.vendors",
+              "workOrders": "step:foc.workOrders"
+            },
+            "when": "steps.foc.count != '0'"
+          },
+          {
+            "as": "general",
+            "handler": "values.compute",
+            "parameters": {
+              "values": {
+                "data": "'Documents by status: ' + coalesce(values.states, '') + '\nActive projects: ' + (isEmpty(values.projects) ? 'none' : values.projects) + '\nOpen Material Requisitions (MR): ' + values.mrs + '\nOpen Work Orders (CMMS): ' + values.orders + '\nFiles pending in AI Intake Queue: ' + values.files + '\nMost recent documents: ' + (isEmpty(values.newest) ? 'none' : values.newest)"
+              }
+            },
+            "values": {
+              "files": "step:open.files",
+              "mrs": "step:open.mrs",
+              "newest": "step:newest.line",
+              "orders": "step:open.orders",
+              "projects": "step:projects.line",
+              "states": "step:states.line"
+            },
+            "when": "steps.foc.count == '0' and steps.near.count == '0'"
+          },
+          {
+            "as": "d",
+            "handler": "values.compute",
+            "parameters": {
+              "values": {
+                "data": "isEmpty(values.focused) ? (isEmpty(values.general) ? 'Semantically relevant records:\n' : values.general) : values.focused"
+              }
+            },
+            "values": {
+              "focused": "step:focused.data",
+              "general": "step:general.data"
+            }
+          },
+          {
+            "as": "ai",
+            "handler": "text.generate",
+            "parameters": {
+              "failure": {
+                "en": "The local AI engine (Ollama) is currently unreachable or an error occurred. Technical detail: {detail}",
+                "fa": "متاسفانه در حال حاضر امکان ارتباط با موتور هوش مصنوعی محلی (Ollama) وجود ندارد یا خطایی رخ داد. جزئیات فنی: {detail}"
+              },
+              "maxTokens": 300,
+              "noAnswer": {
+                "en": "No response was received from the AI engine. Please try again.",
+                "fa": "پاسخی از موتور هوش مصنوعی دریافت نشد. لطفاً دوباره تلاش کنید."
+              },
+              "optional": true,
+              "part": "grounded-answer",
+              "prompt": "You are the PEMS Engineering Assistant for a petrochemical engineering management system.\nAnswer the user's question using ONLY the data below. If the answer is not in the data, say\nclearly that you don't have that information yet in the system rather than guessing. Be concise\n(max 6 sentences) and professional. Answer in the same language as the question.\n\nDATA:\n{data}{documentsTitle}{documents}{vendorDocumentsTitle}{vendorDocuments}{equipmentTitle}{equipment}{vendorsTitle}{vendors}{contractsTitle}{contracts}{ordersTitle}{orders}{requisitionsTitle}{requisitions}{quotationsTitle}{quotations}{workOrdersTitle}{workOrders}{near}\n\nQUESTION:\n{question}\n",
+              "temperature": 0.3
+            },
+            "values": {
+              "contracts": "step:foc.contracts",
+              "contractsTitle": "step:focused.contractsTitle",
+              "data": "step:d.data",
+              "documents": "step:foc.documents",
+              "documentsTitle": "step:focused.documentsTitle",
+              "equipment": "step:foc.equipment",
+              "equipmentTitle": "step:focused.equipmentTitle",
+              "near": "step:near.lines",
+              "orders": "step:foc.orders",
+              "ordersTitle": "step:focused.ordersTitle",
+              "question": "step:c.q",
+              "quotations": "step:foc.quotations",
+              "quotationsTitle": "step:focused.quotationsTitle",
+              "requisitions": "step:foc.requisitions",
+              "requisitionsTitle": "step:focused.requisitionsTitle",
+              "vendorDocuments": "step:foc.vendorDocuments",
+              "vendorDocumentsTitle": "step:focused.vendorDocumentsTitle",
+              "vendors": "step:foc.vendors",
+              "vendorsTitle": "step:focused.vendorsTitle",
+              "workOrders": "step:foc.workOrders",
+              "workOrdersTitle": "step:focused.workOrdersTitle"
+            }
+          },
+          {
+            "handler": "record.create",
+            "parameters": {
+              "defaults": {
+                "owner": "$userId",
+                "role": "Assistant"
+              },
+              "map": {
+                "content": "content"
+              },
+              "recordType": "ai.chat-message"
+            },
+            "values": {
+              "content": "step:ai.text"
+            }
+          }
+        ],
+        "transaction": false
       },
       "redirect": "/p/chat-assistant",
       "success": {
@@ -20,16 +382,17 @@
       }
     },
     "/a/chat-clear": {
-      "handler": "operation.invoke",
+      "handler": "record.update-where",
       "handlerGate": true,
       "key": "chat-clear",
       "kind": "action",
       "parameters": {
-        "action": "Clear",
-        "args": {
-          "userName": "context:userName"
-        },
-        "model": "ChatAssistant"
+        "delete": true,
+        "maxRows": 5000,
+        "recordType": "ai.chat-message",
+        "where": {
+          "owner": "$userId"
+        }
       },
       "redirect": "/p/chat-assistant",
       "success": {
@@ -37,17 +400,107 @@
         "fa": "گفتگو پاک شد."
       }
     },
+    "/d/chat-active-projects": {
+      "key": "chat-active-projects",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "id",
+          "project-code",
+          "project-name",
+          "status"
+        ],
+        "limit": 10,
+        "recordType": "core.project",
+        "sort": [
+          "id"
+        ],
+        "where": {
+          "is-active": true
+        }
+      },
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/chat-alike": {
+      "key": "chat-alike",
+      "kind": "data-source",
+      "parameters": {
+        "text": "q",
+        "top": 3
+      },
+      "provider": "semantic-search",
+      "serves": "grid"
+    },
+    "/d/chat-documents-by-status": {
+      "key": "chat-documents-by-status",
+      "kind": "data-source",
+      "parameters": {
+        "groupBy": "status",
+        "limit": 100,
+        "measures": [
+          {
+            "fn": "count",
+            "name": "count"
+          }
+        ],
+        "recordType": "documents.item"
+      },
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
     "/d/chat-history-grid": {
       "key": "chat-history-grid",
       "kind": "data-source",
       "parameters": {
-        "action": "History",
-        "args": {
-          "userName": "context:userName"
-        },
-        "model": "ChatAssistant"
+        "computed": [
+          {
+            "expression": "replace(left(text(row['created-at']), 16), 'T', ' ')",
+            "name": "createdDate"
+          }
+        ],
+        "fields": [
+          "id",
+          "role",
+          "content",
+          "created-at"
+        ],
+        "recordType": "ai.chat-message",
+        "sort": [
+          "id"
+        ],
+        "where": {
+          "owner": "$userId"
+        }
       },
-      "provider": "operation",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/chat-newest-documents": {
+      "key": "chat-newest-documents",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "id",
+          "document-no",
+          "title",
+          "status",
+          "revision-no",
+          {
+            "hidden": true,
+            "name": "created-at"
+          }
+        ],
+        "limit": 5,
+        "recordType": "documents.item",
+        "sort": [
+          "-created-at"
+        ]
+      },
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -84,6 +537,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -129,6 +583,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -178,7 +633,11 @@
       "chat-clear"
     ],
     "data-source": [
-      "chat-history-grid"
+      "chat-active-projects",
+      "chat-alike",
+      "chat-documents-by-status",
+      "chat-history-grid",
+      "chat-newest-documents"
     ],
     "form": [
       "chat-ask"
@@ -197,7 +656,11 @@
       "kind": "Link",
       "order": 40,
       "parent": "sec.ai",
-      "rule": "Always",
+      "rule": "Role:SystemAdmin|Role:EngineeringManager|Role:DisciplineEngineer|Role:DocumentController|Role:ContractManager",
+      "title": {
+        "en": "Engineering Chat Assistant",
+        "fa": "دستیار گفت‌وگوی مهندسی"
+      },
       "titleKey": "Engineering Chat Assistant",
       "url": "/p/chat-assistant"
     }
@@ -207,7 +670,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -224,7 +691,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -241,7 +712,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -258,7 +733,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -275,7 +754,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -292,7 +775,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -311,7 +798,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -328,7 +819,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -345,7 +840,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -362,7 +861,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -379,7 +882,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -396,7 +903,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -413,7 +924,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -430,7 +945,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -449,7 +968,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -468,7 +991,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -487,7 +1014,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -504,7 +1035,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -521,7 +1056,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -538,7 +1077,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -555,7 +1098,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -572,7 +1119,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -589,7 +1140,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -606,7 +1161,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -623,7 +1182,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -640,7 +1203,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -657,7 +1224,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -674,7 +1245,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -691,7 +1266,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -708,7 +1287,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -725,7 +1308,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -742,7 +1329,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -759,7 +1350,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -776,7 +1371,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -793,7 +1392,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -810,7 +1413,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -827,7 +1434,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -844,7 +1455,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -861,7 +1476,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -878,7 +1497,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -895,7 +1518,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -912,7 +1539,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -929,7 +1560,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -946,7 +1581,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -963,7 +1602,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -980,7 +1623,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -997,7 +1644,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -1014,7 +1665,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -1031,7 +1686,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -1048,7 +1707,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -1065,7 +1728,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -1082,7 +1749,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -1099,7 +1770,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -1116,7 +1791,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -1133,7 +1812,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -1150,7 +1833,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -1167,7 +1854,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -1184,7 +1875,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -1201,7 +1896,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -1218,7 +1917,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -1235,7 +1938,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -1252,7 +1959,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -1269,7 +1980,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -1286,7 +2001,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -1303,7 +2022,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -1320,7 +2043,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -1337,7 +2064,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -1354,7 +2085,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -1371,7 +2106,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -1388,7 +2127,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -1405,7 +2148,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -1422,7 +2169,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -1439,7 +2190,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -1456,7 +2211,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -1473,7 +2232,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -1490,7 +2253,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -1507,7 +2274,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -1524,7 +2295,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -1541,7 +2316,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -1558,7 +2337,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -1577,7 +2360,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -1594,7 +2381,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true
@@ -1611,7 +2402,11 @@
       "may": {
         "/a/chat-ask": true,
         "/a/chat-clear": true,
+        "/d/chat-active-projects": true,
+        "/d/chat-alike": true,
+        "/d/chat-documents-by-status": true,
         "/d/chat-history-grid": true,
+        "/d/chat-newest-documents": true,
         "/f/chat-ask": true,
         "/f/chat-ask/{id}": true,
         "/p/chat-assistant": true

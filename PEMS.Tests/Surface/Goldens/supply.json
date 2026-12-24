@@ -2657,6 +2657,7 @@
         "fields": [
           "source-type",
           "source-requisition",
+          "source-row",
           "requisition",
           "description",
           "quantity",
@@ -2918,6 +2919,7 @@
         "fields": [
           "mrq-number",
           "requisition",
+          "package",
           "vendor-name",
           "inquiry-date",
           "quoted-amount",
@@ -2996,6 +2998,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -3022,6 +3025,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -3046,6 +3050,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "titleFa": {
@@ -3070,6 +3075,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -3111,6 +3117,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -3137,6 +3144,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -3161,6 +3169,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "titleFa": {
@@ -3185,6 +3194,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -3229,6 +3239,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -3253,6 +3264,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "auditId": {
@@ -3277,6 +3289,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "closed": {
@@ -3300,6 +3313,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "dueDate": {
@@ -3323,6 +3337,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "finding": {
@@ -3346,6 +3361,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -3371,6 +3387,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -3415,6 +3432,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -3439,6 +3457,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "auditId": {
@@ -3463,6 +3482,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "closed": {
@@ -3486,6 +3506,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "dueDate": {
@@ -3509,6 +3530,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "finding": {
@@ -3532,6 +3554,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -3557,6 +3580,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -3604,6 +3628,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "committeeDate": {
@@ -3627,6 +3652,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "decisionId": {
@@ -3651,6 +3677,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "letterDate": {
@@ -3674,6 +3701,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "minutesId": {
@@ -3698,6 +3726,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "reasons": {
@@ -3721,6 +3750,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -3746,6 +3776,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "signedLetter": {
@@ -3769,6 +3800,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -3794,6 +3826,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         }
       },
@@ -3840,6 +3873,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "committeeDate": {
@@ -3863,6 +3897,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "decisionId": {
@@ -3887,6 +3922,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "letterDate": {
@@ -3910,6 +3946,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "minutesId": {
@@ -3934,6 +3971,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "reasons": {
@@ -3957,6 +3995,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -3982,6 +4021,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "winnerVendorId": {
@@ -4006,6 +4046,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         }
       },
@@ -4048,6 +4089,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -4072,6 +4114,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "reason": {
@@ -4095,6 +4138,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -4119,6 +4163,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vendorId": {
@@ -4143,6 +4188,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         }
       },
@@ -4184,6 +4230,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "reason": {
@@ -4207,6 +4254,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -4231,6 +4279,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vendorId": {
@@ -4255,6 +4304,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         }
       },
@@ -4298,6 +4348,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "listKey": {
@@ -4322,6 +4373,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "sortOrder": {
@@ -4345,6 +4397,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -4369,6 +4422,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "titleFa": {
@@ -4393,6 +4447,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -4436,6 +4491,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "listKey": {
@@ -4460,6 +4516,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "sortOrder": {
@@ -4483,6 +4540,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -4507,6 +4565,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "titleFa": {
@@ -4531,6 +4590,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -4579,6 +4639,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "leadTimeDays": {
@@ -4603,6 +4664,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "minQuotations": {
@@ -4627,6 +4689,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "route": {
@@ -4651,6 +4714,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "routeFa": {
@@ -4675,6 +4739,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "sealedOpening": {
@@ -4698,6 +4763,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "sortOrder": {
@@ -4721,6 +4787,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -4745,6 +4812,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "titleFa": {
@@ -4769,6 +4837,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "upperLimit": {
@@ -4792,6 +4861,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -4840,6 +4910,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "leadTimeDays": {
@@ -4864,6 +4935,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "minQuotations": {
@@ -4888,6 +4960,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "route": {
@@ -4912,6 +4985,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "routeFa": {
@@ -4936,6 +5010,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "sealedOpening": {
@@ -4959,6 +5034,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "sortOrder": {
@@ -4982,6 +5058,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -5006,6 +5083,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "titleFa": {
@@ -5030,6 +5108,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "upperLimit": {
@@ -5053,6 +5132,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -5100,6 +5180,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "item": {
@@ -5124,6 +5205,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "needDate": {
@@ -5147,6 +5229,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "packageId": {
@@ -5171,6 +5254,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "planId": {
@@ -5195,6 +5279,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "priority": {
@@ -5220,6 +5305,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "quantity": {
@@ -5244,6 +5330,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "unitName": {
@@ -5268,6 +5355,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "unitOfMeasure": {
@@ -5292,6 +5380,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -5339,6 +5428,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "item": {
@@ -5363,6 +5453,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "needDate": {
@@ -5386,6 +5477,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "packageId": {
@@ -5410,6 +5502,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "planId": {
@@ -5434,6 +5527,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "priority": {
@@ -5459,6 +5553,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "quantity": {
@@ -5483,6 +5578,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "unitName": {
@@ -5507,6 +5603,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "unitOfMeasure": {
@@ -5531,6 +5628,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -5582,6 +5680,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "beforeOrderPct": {
@@ -5607,6 +5706,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "bottleneckId": {
@@ -5631,6 +5731,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "completionPct": {
@@ -5656,6 +5757,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "contractualDelivery": {
@@ -5679,6 +5781,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "expeditor": {
@@ -5702,6 +5805,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "forecastDelivery": {
@@ -5725,6 +5829,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "inspectionNoticeDate": {
@@ -5748,6 +5853,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "note": {
@@ -5771,6 +5877,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -5796,6 +5903,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "purchaseOrderId": {
@@ -5820,6 +5928,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "reportDate": {
@@ -5843,6 +5952,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -5894,6 +6004,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "beforeOrderPct": {
@@ -5919,6 +6030,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "bottleneckId": {
@@ -5943,6 +6055,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "completionPct": {
@@ -5968,6 +6081,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "contractualDelivery": {
@@ -5991,6 +6105,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "expeditor": {
@@ -6014,6 +6129,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "forecastDelivery": {
@@ -6037,6 +6153,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "inspectionNoticeDate": {
@@ -6060,6 +6177,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "note": {
@@ -6083,6 +6201,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -6108,6 +6227,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "purchaseOrderId": {
@@ -6132,6 +6252,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "reportDate": {
@@ -6155,6 +6276,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -6205,6 +6327,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "document": {
@@ -6228,6 +6351,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -6252,6 +6376,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "guaranteeNumber": {
@@ -6276,6 +6401,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "issueDate": {
@@ -6299,6 +6425,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "issuer": {
@@ -6323,6 +6450,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "note": {
@@ -6346,6 +6474,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -6371,6 +6500,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "routeId": {
@@ -6395,6 +6525,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "stateId": {
@@ -6419,6 +6550,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "typeId": {
@@ -6443,6 +6575,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vendorId": {
@@ -6467,6 +6600,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         }
       },
@@ -6516,6 +6650,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "expiryDate": {
@@ -6539,6 +6674,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "guaranteeNumber": {
@@ -6563,6 +6699,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "issueDate": {
@@ -6586,6 +6723,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "issuer": {
@@ -6610,6 +6748,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "note": {
@@ -6633,6 +6772,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -6658,6 +6798,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "routeId": {
@@ -6682,6 +6823,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "stateId": {
@@ -6706,6 +6848,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "typeId": {
@@ -6730,6 +6873,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vendorId": {
@@ -6754,6 +6898,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         }
       },
@@ -6799,6 +6944,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "minutesId": {
@@ -6823,6 +6969,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "note": {
@@ -6847,6 +6994,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "offerAmount": {
@@ -6871,6 +7019,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "receivedDate": {
@@ -6894,6 +7043,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "sealIntact": {
@@ -6917,6 +7067,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vendorId": {
@@ -6941,6 +7092,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         }
       },
@@ -6986,6 +7138,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "minutesId": {
@@ -7010,6 +7163,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "note": {
@@ -7034,6 +7188,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "offerAmount": {
@@ -7058,6 +7213,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "receivedDate": {
@@ -7081,6 +7237,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "sealIntact": {
@@ -7104,6 +7261,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vendorId": {
@@ -7128,6 +7286,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         }
       },
@@ -7171,6 +7330,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -7195,6 +7355,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -7219,6 +7380,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "routeId": {
@@ -7243,6 +7405,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "secretary": {
@@ -7266,6 +7429,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "tenderReference": {
@@ -7290,6 +7454,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -7333,6 +7498,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -7357,6 +7523,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -7381,6 +7548,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "routeId": {
@@ -7405,6 +7573,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "secretary": {
@@ -7428,6 +7597,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "tenderReference": {
@@ -7452,6 +7622,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -7502,6 +7673,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "estimatedValue": {
@@ -7526,6 +7698,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "leadTimeDays": {
@@ -7550,6 +7723,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "needDate": {
@@ -7573,6 +7747,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "owner": {
@@ -7596,6 +7771,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "planId": {
@@ -7620,6 +7796,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "purchaseModelId": {
@@ -7644,6 +7821,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "safetyMarginDays": {
@@ -7668,6 +7846,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "stateId": {
@@ -7692,6 +7871,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -7716,6 +7896,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "titleFa": {
@@ -7740,6 +7921,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "unitName": {
@@ -7764,6 +7946,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -7814,6 +7997,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "estimatedValue": {
@@ -7838,6 +8022,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "leadTimeDays": {
@@ -7862,6 +8047,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "needDate": {
@@ -7885,6 +8071,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "owner": {
@@ -7908,6 +8095,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "planId": {
@@ -7932,6 +8120,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "purchaseModelId": {
@@ -7956,6 +8145,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "safetyMarginDays": {
@@ -7980,6 +8170,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "stateId": {
@@ -8004,6 +8195,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -8028,6 +8220,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "titleFa": {
@@ -8052,6 +8245,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "unitName": {
@@ -8076,6 +8270,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -8122,6 +8317,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "phase": {
@@ -8146,6 +8342,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "phaseFa": {
@@ -8170,6 +8367,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "phaseWeight": {
@@ -8195,6 +8393,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "sortOrder": {
@@ -8218,6 +8417,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "stepWeight": {
@@ -8243,6 +8443,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -8267,6 +8468,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "titleFa": {
@@ -8291,6 +8493,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -8337,6 +8540,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "phase": {
@@ -8361,6 +8565,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "phaseFa": {
@@ -8385,6 +8590,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "phaseWeight": {
@@ -8410,6 +8616,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "sortOrder": {
@@ -8433,6 +8640,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "stepWeight": {
@@ -8458,6 +8666,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -8482,6 +8691,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "titleFa": {
@@ -8506,6 +8716,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -8550,6 +8761,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "documents": {
@@ -8574,6 +8786,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "documentsFa": {
@@ -8598,6 +8811,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "sortOrder": {
@@ -8621,6 +8835,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -8645,6 +8860,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "titleFa": {
@@ -8669,6 +8885,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -8713,6 +8930,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "documents": {
@@ -8737,6 +8955,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "documentsFa": {
@@ -8761,6 +8980,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "sortOrder": {
@@ -8784,6 +9004,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -8808,6 +9029,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "titleFa": {
@@ -8832,6 +9054,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -8876,6 +9099,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "estimatedValue": {
@@ -8900,6 +9124,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "purchaseModelId": {
@@ -8924,6 +9149,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "requestReference": {
@@ -8948,6 +9174,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "splitNote": {
@@ -8971,6 +9198,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -8995,6 +9223,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "subject": {
@@ -9019,6 +9248,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -9063,6 +9293,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "estimatedValue": {
@@ -9087,6 +9318,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "purchaseModelId": {
@@ -9111,6 +9343,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "requestReference": {
@@ -9135,6 +9368,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "splitNote": {
@@ -9158,6 +9392,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -9182,6 +9417,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "subject": {
@@ -9206,6 +9442,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -9249,6 +9486,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "conclusion": {
@@ -9272,6 +9510,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -9296,6 +9535,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "resultScore": {
@@ -9321,6 +9561,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "scope": {
@@ -9344,6 +9585,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -9369,6 +9611,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         }
       },
@@ -9412,6 +9655,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "conclusion": {
@@ -9435,6 +9679,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -9459,6 +9704,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "resultScore": {
@@ -9484,6 +9730,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "scope": {
@@ -9507,6 +9754,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -9532,6 +9780,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         }
       },
@@ -9585,6 +9834,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "deliveryScore": {
@@ -9610,6 +9860,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "documentationScore": {
@@ -9635,6 +9886,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "evaluationDate": {
@@ -9658,6 +9910,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "evaluator": {
@@ -9681,6 +9934,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "hseScore": {
@@ -9706,6 +9960,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "improvements": {
@@ -9729,6 +9984,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -9754,6 +10010,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "purchaseOrderId": {
@@ -9778,6 +10035,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "qualityScore": {
@@ -9803,6 +10061,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "serviceScore": {
@@ -9828,6 +10087,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "strengths": {
@@ -9851,6 +10111,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -9877,6 +10138,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vendorId": {
@@ -9901,6 +10163,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         }
       },
@@ -9954,6 +10217,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "deliveryScore": {
@@ -9979,6 +10243,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "documentationScore": {
@@ -10004,6 +10269,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "evaluationDate": {
@@ -10027,6 +10293,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "evaluator": {
@@ -10050,6 +10317,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "hseScore": {
@@ -10075,6 +10343,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "improvements": {
@@ -10098,6 +10367,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -10123,6 +10393,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "purchaseOrderId": {
@@ -10147,6 +10418,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "qualityScore": {
@@ -10172,6 +10444,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "serviceScore": {
@@ -10197,6 +10470,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "strengths": {
@@ -10220,6 +10494,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -10246,6 +10521,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vendorId": {
@@ -10270,6 +10546,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         }
       },
@@ -10314,6 +10591,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "effectiveFrom": {
@@ -10337,6 +10615,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "evaluationId": {
@@ -10361,6 +10640,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "levelId": {
@@ -10385,6 +10665,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "note": {
@@ -10408,6 +10689,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -10433,6 +10715,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vendorId": {
@@ -10457,6 +10740,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         }
       },
@@ -10501,6 +10785,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "effectiveFrom": {
@@ -10524,6 +10809,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "evaluationId": {
@@ -10548,6 +10834,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "levelId": {
@@ -10572,6 +10859,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "note": {
@@ -10595,6 +10883,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -10620,6 +10909,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vendorId": {
@@ -10644,6 +10934,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         }
       },
@@ -18186,6 +18477,7 @@
           "columnOrder": [
             "source-type",
             "source-requisition_label",
+            "source-row",
             "requisition_label",
             "description",
             "quantity",
@@ -18455,6 +18747,23 @@
               "type": "text",
               "width": 140
             },
+            "source-row": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Source row",
+                "fa": "ردیف منبع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "source-row",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
             "source-type": {
               "actions": [],
               "filterable": true,
@@ -18577,6 +18886,7 @@
           "fieldOrder": [
             "source-type",
             "source-requisition_label",
+            "source-row",
             "requisition_label",
             "description",
             "quantity",
@@ -18698,6 +19008,14 @@
                 "fa": "MR منبع"
               },
               "type": "text"
+            },
+            "source-row": {
+              "key": "source-row",
+              "label": {
+                "en": "Source row",
+                "fa": "ردیف منبع"
+              },
+              "type": "number"
             },
             "source-type": {
               "key": "source-type",
@@ -19688,6 +20006,7 @@
           "columnOrder": [
             "mrq-number",
             "requisition_label",
+            "package",
             "vendor-name",
             "inquiry-date",
             "quoted-amount",
@@ -19831,6 +20150,23 @@
               "type": "text",
               "width": 140
             },
+            "package": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Procurement package",
+                "fa": "بسته‌ی تدارکاتی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "package",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
             "quotation-status": {
               "actions": [],
               "filterable": true,
@@ -19953,6 +20289,7 @@
           "fieldOrder": [
             "mrq-number",
             "requisition_label",
+            "package",
             "vendor-name",
             "inquiry-date",
             "quoted-amount",
@@ -20011,6 +20348,14 @@
                 "fa": "یادداشت"
               },
               "type": "text"
+            },
+            "package": {
+              "key": "package",
+              "label": {
+                "en": "Procurement package",
+                "fa": "بسته‌ی تدارکاتی"
+              },
+              "type": "number"
             },
             "quotation-status": {
               "key": "quotation-status",
@@ -20552,7 +20897,26 @@
       "supply-supplier-level"
     ],
     "menu": [
-      "supply-menu"
+      "supply-menu",
+      "supply.annual-plans-screen-menu",
+      "supply.audit-finding-model-menu",
+      "supply.awards-screen-menu",
+      "supply.blocked-suppliers-screen-menu",
+      "supply.code-model-menu",
+      "supply.dashboard-screen-menu",
+      "supply.deal-level-model-menu",
+      "supply.demand-line-model-menu",
+      "supply.evaluations-screen-menu",
+      "supply.expediting-report-model-menu",
+      "supply.guarantees-screen-menu",
+      "supply.opening-envelope-model-menu",
+      "supply.openings-screen-menu",
+      "supply.plan-package-model-menu",
+      "supply.progress-step-model-menu",
+      "supply.purchase-model-model-menu",
+      "supply.routes-screen-menu",
+      "supply.supplier-audit-model-menu",
+      "supply.supplier-level-model-menu"
     ],
     "model": [
       "supply.catalogue-part",
@@ -20595,7 +20959,10 @@
       "supply-supplier-levels"
     ],
     "permission-set": [
-      "supply-access"
+      "supply-access",
+      "supply-defaults",
+      "supply-entities",
+      "supply-role-defaults"
     ],
     "record-type": [
       "supply-annual-plan",
@@ -22343,6 +22710,7 @@
               "fa": "ارزش قرارداد نمی‌تواند منفی باشد."
             },
             "missing": false,
+            "show": {},
             "when": "not isEmpty(values['contract-value']) and values['contract-value'] < 0"
           },
           {
@@ -22355,17 +22723,53 @@
               "fa": "تاریخ پایان قرارداد نمی‌تواند قبل از تاریخ شروع باشد."
             },
             "missing": false,
+            "show": {},
             "when": "not isEmpty(values['start-date']) and not isEmpty(values['end-date']) and values['end-date'] < values['start-date']"
           }
         ],
+        "search": {
+          "fields": [
+            "contract-no",
+            "vendor.Name",
+            "scope-of-work"
+          ],
+          "icon": "bi-file-earmark-text",
+          "label": "contract-no",
+          "project": "project",
+          "subLabel": "vendor.Name",
+          "subLabels": [
+            "vendor.Name"
+          ],
+          "title": {
+            "en": "Contracts",
+            "fa": "قراردادها"
+          },
+          "typed": {
+            "codes": [],
+            "near": false,
+            "order": [],
+            "palette": true,
+            "pick": true,
+            "type": "Contract",
+            "urls": [
+              "/Contract/Details/{id}"
+            ]
+          },
+          "url": "/Contract/Details/{id}",
+          "weights": [
+            1,
+            0.7,
+            0.5
+          ]
+        },
         "unique": [
           {
             "fields": [
               "contract-no"
             ],
             "message": {
-              "en": "A contract with this number already exists.",
-              "fa": "قراردادی با این شماره از قبل وجود دارد."
+              "en": "A contract with the number {contract-no} already exists.",
+              "fa": "قراردادی با شماره‌ی {contract-no} از قبل وجود دارد."
             }
           }
         ],
@@ -22412,6 +22816,7 @@
               "fa": "این نقش در سیستم شناخته‌شده نیست."
             },
             "missing": false,
+            "show": {},
             "when": "counts.role == 0"
           },
           {
@@ -22424,6 +22829,7 @@
               "fa": "کف بازه نمی‌تواند از سقف آن بیشتر باشد."
             },
             "missing": false,
+            "show": {},
             "when": "values['min-value'] != null and values['max-value'] != null and values['min-value'] > values['max-value']"
           },
           {
@@ -22448,6 +22854,7 @@
               "fa": "یک قاعده‌ی فعال دیگر از قبل دقیقاً همین بازه/بحرانی‌بودن را پوشش می‌دهد - Priority را تغییر دهید یا قاعده‌ی موجود را ویرایش کنید."
             },
             "missing": false,
+            "show": {},
             "when": "counts.same > 0"
           }
         ],
@@ -22504,6 +22911,7 @@
               "fa": "برای این قرارداد قبلاً یک NTP فعال صادر شده است."
             },
             "missing": false,
+            "show": {},
             "when": "counts.live > 0"
           }
         ],
@@ -22601,6 +23009,7 @@
           "raised-by-user": {},
           "requisition": {},
           "source-requisition": {},
+          "source-row": {},
           "source-type": {},
           "status": {},
           "uom-id": {},
@@ -22659,6 +23068,43 @@
             "roles": []
           }
         ],
+        "search": {
+          "fields": [
+            "mr-number",
+            "equipment-tag",
+            "description"
+          ],
+          "icon": "bi-cart",
+          "label": "mr-number",
+          "project": "project-id",
+          "subLabel": "description",
+          "subLabels": [
+            "description",
+            "discipline-id.Name",
+            "state"
+          ],
+          "title": {
+            "en": "Material requisitions",
+            "fa": "درخواست‌های کالا (MR)"
+          },
+          "typed": {
+            "codes": [],
+            "near": true,
+            "order": [],
+            "palette": true,
+            "pick": true,
+            "type": "MaterialRequisition",
+            "urls": [
+              "/MaterialRequisition/Details/{id}"
+            ]
+          },
+          "url": "/MaterialRequisition/Details/{id}",
+          "weights": [
+            1,
+            0.7,
+            0.6
+          ]
+        },
         "unique": [
           {
             "fields": [
@@ -22713,6 +23159,7 @@
           "inquiry-date": {},
           "mrq-number": {},
           "notes": {},
+          "package": {},
           "quotation-status": {
             "default": "Not Sent"
           },
@@ -22743,6 +23190,7 @@
               "fa": "MR پیدا نشد."
             },
             "missing": true,
+            "show": {},
             "when": "true"
           }
         ],
@@ -22758,7 +23206,7 @@
       "active": false,
       "kind": "Section",
       "order": 760,
-      "rule": "Perm:Supply.View",
+      "rule": "Always",
       "title": {
         "en": "Procurement and supply",
         "fa": "تأمین و تدارکات"
@@ -22769,7 +23217,7 @@
       "kind": "Link",
       "order": 13,
       "parent": "supply",
-      "rule": "Perm:Supply.View",
+      "rule": "Always",
       "title": {
         "en": "Annual plans",
         "fa": "برنامه‌های سالانه"
@@ -22781,7 +23229,7 @@
       "kind": "Link",
       "order": 12,
       "parent": "supply",
-      "rule": "Perm:Supply.View",
+      "rule": "Always",
       "title": {
         "en": "Audit findings",
         "fa": "یافته‌های ممیزی"
@@ -22793,7 +23241,7 @@
       "kind": "Link",
       "order": 11,
       "parent": "supply",
-      "rule": "Perm:Supply.View",
+      "rule": "Always",
       "title": {
         "en": "Supplier audits",
         "fa": "ممیزی تأمین‌کنندگان"
@@ -22805,7 +23253,7 @@
       "kind": "Link",
       "order": 5,
       "parent": "supply",
-      "rule": "Perm:Supply.View",
+      "rule": "Always",
       "title": {
         "en": "Award decisions",
         "fa": "تصمیم‌های انتخاب برنده"
@@ -22817,7 +23265,7 @@
       "kind": "Link",
       "order": 10,
       "parent": "supply",
-      "rule": "Perm:Supply.View",
+      "rule": "Always",
       "title": {
         "en": "Blocked suppliers",
         "fa": "تأمین‌کنندگان مسدود"
@@ -22829,7 +23277,7 @@
       "kind": "Link",
       "order": 19,
       "parent": "supply",
-      "rule": "Perm:Supply.Admin",
+      "rule": "Always",
       "title": {
         "en": "Procurement codes",
         "fa": "کدهای تأمین"
@@ -22841,7 +23289,7 @@
       "kind": "Link",
       "order": 1,
       "parent": "supply",
-      "rule": "Perm:Supply.View",
+      "rule": "Always",
       "title": {
         "en": "Dashboard",
         "fa": "داشبورد"
@@ -22853,7 +23301,7 @@
       "kind": "Link",
       "order": 16,
       "parent": "supply",
-      "rule": "Perm:Supply.Admin",
+      "rule": "Always",
       "title": {
         "en": "Deal levels",
         "fa": "سطوح معامله"
@@ -22865,7 +23313,7 @@
       "kind": "Link",
       "order": 15,
       "parent": "supply",
-      "rule": "Perm:Supply.View",
+      "rule": "Always",
       "title": {
         "en": "Unit annual demand",
         "fa": "نیاز سالانه‌ی واحدها"
@@ -22877,7 +23325,7 @@
       "kind": "Link",
       "order": 8,
       "parent": "supply",
-      "rule": "Perm:Supply.View",
+      "rule": "Always",
       "title": {
         "en": "Supplier evaluations",
         "fa": "ارزیابی تأمین‌کنندگان"
@@ -22889,7 +23337,7 @@
       "kind": "Link",
       "order": 7,
       "parent": "supply",
-      "rule": "Perm:Supply.View",
+      "rule": "Always",
       "title": {
         "en": "Expediting",
         "fa": "پیگیری سفارش‌ها"
@@ -22901,7 +23349,7 @@
       "kind": "Link",
       "order": 6,
       "parent": "supply",
-      "rule": "Perm:Supply.View",
+      "rule": "Always",
       "title": {
         "en": "Guarantees",
         "fa": "ضمانت‌نامه‌ها"
@@ -22913,7 +23361,7 @@
       "kind": "Link",
       "order": 4,
       "parent": "supply",
-      "rule": "Perm:Supply.View",
+      "rule": "Always",
       "title": {
         "en": "Opened offers",
         "fa": "پیشنهادهای بازگشایی‌شده"
@@ -22925,7 +23373,7 @@
       "kind": "Link",
       "order": 3,
       "parent": "supply",
-      "rule": "Perm:Supply.View",
+      "rule": "Always",
       "title": {
         "en": "Opening minutes",
         "fa": "صورتجلسه‌های بازگشایی"
@@ -22937,7 +23385,7 @@
       "kind": "Link",
       "order": 14,
       "parent": "supply",
-      "rule": "Perm:Supply.View",
+      "rule": "Always",
       "title": {
         "en": "Plan packages",
         "fa": "بسته‌های برنامه"
@@ -22949,7 +23397,7 @@
       "kind": "Link",
       "order": 18,
       "parent": "supply",
-      "rule": "Perm:Supply.Admin",
+      "rule": "Always",
       "title": {
         "en": "Progress steps",
         "fa": "گام‌های پیشرفت"
@@ -22961,7 +23409,7 @@
       "kind": "Link",
       "order": 17,
       "parent": "supply",
-      "rule": "Perm:Supply.Admin",
+      "rule": "Always",
       "title": {
         "en": "Purchase models",
         "fa": "مدل‌های خرید"
@@ -22973,7 +23421,7 @@
       "kind": "Link",
       "order": 2,
       "parent": "supply",
-      "rule": "Perm:Supply.View",
+      "rule": "Always",
       "title": {
         "en": "Purchase routes",
         "fa": "مسیرهای خرید"
@@ -22985,7 +23433,7 @@
       "kind": "Link",
       "order": 9,
       "parent": "supply",
-      "rule": "Perm:Supply.View",
+      "rule": "Always",
       "title": {
         "en": "Supplier levels",
         "fa": "سطح تأمین‌کنندگان"

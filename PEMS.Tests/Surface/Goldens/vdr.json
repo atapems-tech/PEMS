@@ -539,8 +539,8 @@
                 "id": "id"
               },
               "missing": {
-                "en": "This VDR item is on hold - release the hold first.",
-                "fa": "این مدرک VDR در وضعیت توقف (Hold) است - اول توقف را رفع کنید."
+                "en": "This VDR item {number} is on hold - release the hold first.",
+                "fa": "این مدرک VDR {number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید."
               },
               "recordType": "vdr.item",
               "where": {
@@ -548,7 +548,8 @@
               }
             },
             "values": {
-              "id": "field:vdrItemId"
+              "id": "field:vdrItemId",
+              "number": "step:active.document-number"
             }
           },
           {
@@ -607,8 +608,8 @@
                 "id": "id"
               },
               "missing": {
-                "en": "This VDR item is on hold - release the hold first.",
-                "fa": "این مدرک VDR در وضعیت توقف (Hold) است - اول توقف را رفع کنید."
+                "en": "This VDR item {number} is on hold - release the hold first.",
+                "fa": "این مدرک VDR {number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید."
               },
               "recordType": "vdr.item",
               "where": {
@@ -616,7 +617,8 @@
               }
             },
             "values": {
-              "id": "field:vdrItemId"
+              "id": "field:vdrItemId",
+              "number": "step:active.document-number"
             }
           },
           {
@@ -675,8 +677,8 @@
                 "id": "id"
               },
               "missing": {
-                "en": "This VDR item is on hold - release the hold first.",
-                "fa": "این مدرک VDR در وضعیت توقف (Hold) است - اول توقف را رفع کنید."
+                "en": "This VDR item {number} is on hold - release the hold first.",
+                "fa": "این مدرک VDR {number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید."
               },
               "recordType": "vdr.item",
               "where": {
@@ -684,7 +686,8 @@
               }
             },
             "values": {
-              "id": "field:vdrItemId"
+              "id": "field:vdrItemId",
+              "number": "step:active.document-number"
             }
           },
           {
@@ -790,8 +793,7 @@
         "dateSeparator": "_",
         "fileName": "VDR",
         "format": "xlsx",
-        "get": true,
-        "maxRows": 20000
+        "get": true
       }
     },
     "/a/vdr-hold": {
@@ -815,22 +817,22 @@
                 },
                 {
                   "message": {
-                    "en": "The document is frozen: a hold on a frozen document means nothing.",
-                    "fa": "مدرک منجمد (Frozen) است - Hold روی مدرک منجمد بی‌معناست."
+                    "en": "The document {document-number} is frozen: a hold on a frozen document means nothing.",
+                    "fa": "مدرک {document-number} منجمد (Frozen) است - Hold روی مدرک منجمد بی‌معناست."
                   },
                   "when": "row.frozen == true"
                 },
                 {
                   "message": {
-                    "en": "The document is issued: create a new revision to correct it, not a hold.",
-                    "fa": "مدرک صادر شده (Issued) است - برای اصلاح، رویژن جدید بسازید نه Hold."
+                    "en": "The document {document-number} is issued: create a new revision to correct it, not a hold.",
+                    "fa": "مدرک {document-number} صادر شده (Issued) است - برای اصلاح، رویژن جدید بسازید نه Hold."
                   },
                   "when": "row.status == 'Issued'"
                 },
                 {
                   "message": {
-                    "en": "The document is already on hold.",
-                    "fa": "مدرک از قبل در وضعیت Hold است."
+                    "en": "The document {document-number} is already on hold.",
+                    "fa": "مدرک {document-number} از قبل در وضعیت Hold است."
                   },
                   "when": "row['on-hold'] == true"
                 }
@@ -1481,8 +1483,8 @@
                 "id": "id"
               },
               "missing": {
-                "en": "This VDR item is on hold - release the hold first.",
-                "fa": "این مدرک VDR در وضعیت توقف (Hold) است - اول توقف را رفع کنید."
+                "en": "This VDR item {number} is on hold - release the hold first.",
+                "fa": "این مدرک VDR {number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید."
               },
               "recordType": "vdr.item",
               "where": {
@@ -1490,7 +1492,8 @@
               }
             },
             "values": {
-              "id": "field:vdrItemId"
+              "id": "field:vdrItemId",
+              "number": "step:active.document-number"
             }
           },
           {
@@ -1535,8 +1538,8 @@
                 },
                 {
                   "message": {
-                    "en": "The document is not on hold.",
-                    "fa": "مدرک در وضعیت Hold نیست."
+                    "en": "The document {document-number} is not on hold.",
+                    "fa": "مدرک {document-number} در وضعیت Hold نیست."
                   },
                   "when": "row['on-hold'] != true"
                 }
@@ -1702,8 +1705,8 @@
                 "id": "id"
               },
               "missing": {
-                "en": "This VDR item is on hold - release the hold first.",
-                "fa": "این مدرک VDR در وضعیت توقف (Hold) است - اول توقف را رفع کنید."
+                "en": "This VDR item {number} is on hold - release the hold first.",
+                "fa": "این مدرک VDR {number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید."
               },
               "recordType": "vdr.item",
               "where": {
@@ -1711,7 +1714,8 @@
               }
             },
             "values": {
-              "id": "field:vdrItemId"
+              "id": "field:vdrItemId",
+              "number": "step:active.document-number"
             }
           },
           {
@@ -2292,7 +2296,6 @@
           "attachment",
           "reply-attachment"
         ],
-        "limit": 5000,
         "lookups": [
           {
             "field": "submission",
@@ -2451,7 +2454,6 @@
           "comment-sheet-file",
           "reply-sheet-file"
         ],
-        "limit": 5000,
         "lookups": [
           {
             "field": "main-file",
@@ -2763,7 +2765,6 @@
       "key": "vdr-letters",
       "kind": "data-source",
       "parameters": {
-        "allRows": true,
         "fields": [
           "letter-type",
           "letter-number",
@@ -2771,6 +2772,7 @@
           "letter-date",
           "status"
         ],
+        "permission": "VDR.View",
         "recordType": "correspondence.letter",
         "sort": [
           "-letter-date"
@@ -2951,7 +2953,6 @@
             "name": "created-at"
           }
         ],
-        "limit": 5000,
         "recordType": "vdr.comment",
         "sort": [
           "created-at"
@@ -3146,7 +3147,6 @@
           "reply-sheet-file",
           "ftp-uploaded-date"
         ],
-        "limit": 5000,
         "recordType": "vdr.submission",
         "sort": [
           "revision-no"
@@ -3744,6 +3744,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "commentId": {
@@ -3767,6 +3768,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vdrItemId": {
@@ -3790,6 +3792,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -3867,6 +3870,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "commentId": {
@@ -3890,6 +3894,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vdrItemId": {
@@ -3913,6 +3918,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -3965,6 +3971,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -4047,6 +4054,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "commentText": {
@@ -4070,6 +4078,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -4094,6 +4103,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "pageNumber": {
@@ -4117,6 +4127,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "pinX": {
@@ -4140,6 +4151,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "pinY": {
@@ -4163,6 +4175,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "raisedByName": {
@@ -4186,6 +4199,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "reference": {
@@ -4209,6 +4223,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "requiredAction": {
@@ -4232,6 +4247,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "severity": {
@@ -4285,6 +4301,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "sheet": {
@@ -4308,6 +4325,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vdrItemId": {
@@ -4331,6 +4349,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vdrSubmissionId": {
@@ -4358,6 +4377,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "zone": {
@@ -4381,6 +4401,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -4433,6 +4454,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -4515,6 +4537,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "commentText": {
@@ -4538,6 +4561,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -4562,6 +4586,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "pageNumber": {
@@ -4585,6 +4610,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "pinX": {
@@ -4608,6 +4634,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "pinY": {
@@ -4631,6 +4658,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "raisedByName": {
@@ -4654,6 +4682,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "reference": {
@@ -4677,6 +4706,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "requiredAction": {
@@ -4700,6 +4730,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "severity": {
@@ -4753,6 +4784,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "sheet": {
@@ -4776,6 +4808,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vdrItemId": {
@@ -4799,6 +4832,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vdrSubmissionId": {
@@ -4826,6 +4860,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "zone": {
@@ -4849,6 +4884,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -4890,6 +4926,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "replyAttachment": {
@@ -4913,6 +4950,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -4937,6 +4975,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -4961,6 +5000,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -5002,6 +5042,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "replyAttachment": {
@@ -5025,6 +5066,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -5049,6 +5091,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -5073,6 +5116,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -5113,6 +5157,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "submissionId": {
@@ -5136,6 +5181,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vdrItemId": {
@@ -5159,6 +5205,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -5199,6 +5246,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "submissionId": {
@@ -5222,6 +5270,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vdrItemId": {
@@ -5245,6 +5294,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -5300,6 +5350,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "documentClass": {
@@ -5325,6 +5376,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "documentDescription": {
@@ -5348,6 +5400,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -5372,6 +5425,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -5400,6 +5454,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentId": {
@@ -5424,6 +5479,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "materialCode": {
@@ -5455,6 +5511,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "mrNumber": {
@@ -5478,6 +5535,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "plannedFirstIssueDate": {
@@ -5501,6 +5559,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "projectId": {
@@ -5525,6 +5584,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "responsiblePartyCode": {
@@ -5552,6 +5612,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "sequenceNo": {
@@ -5575,6 +5636,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "typologyCode": {
@@ -5606,6 +5668,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vendorId": {
@@ -5630,6 +5693,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         }
       },
@@ -5686,6 +5750,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "documentClass": {
@@ -5711,6 +5776,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "documentDescription": {
@@ -5734,6 +5800,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -5758,6 +5825,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -5786,6 +5854,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentId": {
@@ -5810,6 +5879,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "materialCode": {
@@ -5841,6 +5911,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "mrNumber": {
@@ -5864,6 +5935,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "plannedFirstIssueDate": {
@@ -5887,6 +5959,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "projectId": {
@@ -5911,6 +5984,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "responsiblePartyCode": {
@@ -5938,6 +6012,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "sequenceNo": {
@@ -5961,6 +6036,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "typologyCode": {
@@ -5992,6 +6068,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vendorId": {
@@ -6016,6 +6093,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         }
       },
@@ -6056,6 +6134,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vdrItemId": {
@@ -6079,6 +6158,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -6118,6 +6198,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vdrItemId": {
@@ -6141,6 +6222,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -6179,6 +6261,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -6217,6 +6300,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -6256,6 +6340,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vdrItemId": {
@@ -6279,6 +6364,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -6318,6 +6404,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vdrItemId": {
@@ -6341,6 +6428,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -6380,6 +6468,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vdrItemId": {
@@ -6403,6 +6492,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -6442,6 +6532,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vdrItemId": {
@@ -6465,6 +6556,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -6504,6 +6596,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vdrItemId": {
@@ -6527,6 +6620,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -6566,6 +6660,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vdrItemId": {
@@ -6589,6 +6684,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -6627,6 +6723,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -6665,6 +6762,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -6703,6 +6801,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -6741,6 +6840,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -6781,6 +6881,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "rows": {
@@ -6805,6 +6906,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "status": {
@@ -6829,6 +6931,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -6869,6 +6972,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "rows": {
@@ -6893,6 +6997,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "status": {
@@ -6917,6 +7022,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -6956,6 +7062,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "projectId": {
@@ -6980,6 +7087,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -7019,6 +7127,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "projectId": {
@@ -7043,6 +7152,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -7084,6 +7194,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "clientCommentSheetNo": {
@@ -7107,6 +7218,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "reviewCategory": {
@@ -7167,6 +7279,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vdrItemId": {
@@ -7190,6 +7303,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -7231,6 +7345,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "clientCommentSheetNo": {
@@ -7254,6 +7369,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "reviewCategory": {
@@ -7314,6 +7430,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vdrItemId": {
@@ -7337,6 +7454,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -7376,6 +7494,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vdrItemId": {
@@ -7399,6 +7518,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -7438,6 +7558,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vdrItemId": {
@@ -7461,6 +7582,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -7501,6 +7623,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "submissionId": {
@@ -7524,6 +7647,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vdrItemId": {
@@ -7547,6 +7671,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -7587,6 +7712,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "submissionId": {
@@ -7610,6 +7736,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vdrItemId": {
@@ -7633,6 +7760,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -7673,6 +7801,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "replySheetNo": {
@@ -7696,6 +7825,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vdrItemId": {
@@ -7719,6 +7849,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -7759,6 +7890,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "replySheetNo": {
@@ -7782,6 +7914,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vdrItemId": {
@@ -7805,6 +7938,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -7846,6 +7980,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "kind": {
@@ -7892,6 +8027,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "submissionId": {
@@ -7919,6 +8055,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vdrItemId": {
@@ -7942,6 +8079,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -7983,6 +8121,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "kind": {
@@ -8029,6 +8168,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "submissionId": {
@@ -8056,6 +8196,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vdrItemId": {
@@ -8079,6 +8220,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -8123,6 +8265,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -8191,6 +8334,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "revisionNo": {
@@ -8214,6 +8358,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vdrItemId": {
@@ -8237,6 +8382,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vendorActualIssuedDate": {
@@ -8260,6 +8406,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vendorTransmittalNo": {
@@ -8283,6 +8430,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -8327,6 +8475,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -8395,6 +8544,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "revisionNo": {
@@ -8418,6 +8568,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vdrItemId": {
@@ -8441,6 +8592,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vendorActualIssuedDate": {
@@ -8464,6 +8616,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vendorTransmittalNo": {
@@ -8487,6 +8640,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -8531,6 +8685,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "documentClass": {
@@ -8555,6 +8710,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "documentDescription": {
@@ -8578,6 +8734,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -8602,6 +8759,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "plannedFirstIssueDate": {
@@ -8625,6 +8783,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vdrItemId": {
@@ -8648,6 +8807,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vendorFormatDocumentNumber": {
@@ -8671,6 +8831,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         }
@@ -8716,6 +8877,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "documentClass": {
@@ -8740,6 +8902,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "documentDescription": {
@@ -8763,6 +8926,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -8787,6 +8951,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "plannedFirstIssueDate": {
@@ -8810,6 +8975,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vdrItemId": {
@@ -8833,6 +8999,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vendorFormatDocumentNumber": {
@@ -8856,6 +9023,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         }
@@ -8901,6 +9069,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "submissionId": {
@@ -8924,6 +9093,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vdrItemId": {
@@ -8947,6 +9117,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -8991,6 +9162,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "submissionId": {
@@ -9014,6 +9186,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vdrItemId": {
@@ -9037,6 +9210,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -16081,7 +16255,11 @@
       "order": 70,
       "parent": "sec.eng",
       "rule": "Always",
-      "titleKey": "VDR",
+      "title": {
+        "en": "Vendor Document Register (VDR)",
+        "fa": "رجیستر مدارک فروشنده (VDR)"
+      },
+      "titleKey": "Vendor Document Register (VDR)",
       "url": "/p/vdr"
     },
     "vdr": {
@@ -17467,6 +17645,7 @@
         "/d/vdr-head": true,
         "/d/vdr-import-batches-grid": true,
         "/d/vdr-import-project-options-opts": true,
+        "/d/vdr-letters": true,
         "/d/vdr-list": true,
         "/d/vdr-preview": true,
         "/d/vdr-projects": true,
@@ -17699,6 +17878,7 @@
         "/d/vdr-head": true,
         "/d/vdr-import-batches-grid": true,
         "/d/vdr-import-project-options-opts": true,
+        "/d/vdr-letters": true,
         "/d/vdr-list": true,
         "/d/vdr-preview": true,
         "/d/vdr-projects": true,
@@ -17939,6 +18119,7 @@
         "/d/vdr-head": true,
         "/d/vdr-import-batches-grid": true,
         "/d/vdr-import-project-options-opts": true,
+        "/d/vdr-letters": true,
         "/d/vdr-list": true,
         "/d/vdr-preview": true,
         "/d/vdr-projects": true,
@@ -18170,6 +18351,7 @@
         "/d/vdr-head": true,
         "/d/vdr-import-batches-grid": true,
         "/d/vdr-import-project-options-opts": true,
+        "/d/vdr-letters": true,
         "/d/vdr-list": true,
         "/d/vdr-preview": true,
         "/d/vdr-projects": true,
@@ -25084,6 +25266,7 @@
         "/d/vdr-head": true,
         "/d/vdr-import-batches-grid": true,
         "/d/vdr-import-project-options-opts": true,
+        "/d/vdr-letters": true,
         "/d/vdr-list": true,
         "/d/vdr-preview": true,
         "/d/vdr-projects": true,

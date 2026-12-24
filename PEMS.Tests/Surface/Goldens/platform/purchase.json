@@ -244,7 +244,6 @@
             "name": "warehouse-id"
           }
         ],
-        "limit": 2000,
         "lookups": [
           {
             "field": "commodity-group-id",
@@ -422,7 +421,6 @@
             "name": "inspection-plan"
           }
         ],
-        "limit": 2000,
         "lookups": [
           {
             "field": "material-item",
@@ -529,7 +527,6 @@
             "name": "contract-id"
           }
         ],
-        "limit": 5000,
         "lookups": [
           {
             "field": "project-id",
@@ -2334,7 +2331,11 @@
       "kind": "Link",
       "order": 40,
       "parent": "proc.sub.purchasing",
-      "rule": "Module:ContractManagement&Perm:PurchaseOrder.View",
+      "rule": "Always",
+      "title": {
+        "en": "Purchase Orders",
+        "fa": "سفارش‌های خرید"
+      },
       "titleKey": "Purchase Orders",
       "url": "/p/purchase-orders"
     }
@@ -2393,7 +2394,9 @@
         "/p/purchase-order-details": true,
         "/p/purchase-orders": true
       },
-      "menu": {},
+      "menu": {
+        "proc.po": true
+      },
       "shows": {
         "/p/purchase-order-details": {
           "lines": {
@@ -2435,7 +2438,9 @@
         "/p/purchase-order-details": true,
         "/p/purchase-orders": true
       },
-      "menu": {},
+      "menu": {
+        "proc.po": true
+      },
       "shows": {
         "/p/purchase-order-details": {
           "lines": {
@@ -2521,7 +2526,9 @@
         "/p/purchase-order-details": true,
         "/p/purchase-orders": true
       },
-      "menu": {},
+      "menu": {
+        "proc.po": true
+      },
       "shows": {
         "/p/purchase-order-details": {
           "lines": {

@@ -456,7 +456,11 @@
       "kind": "Link",
       "order": 30,
       "parent": "proc.sub.purchasing",
-      "rule": "Module:EngineeringManagement&Perm:Tender.View",
+      "rule": "Always",
+      "title": {
+        "en": "Tender",
+        "fa": "مناقصه"
+      },
       "titleKey": "Tender",
       "url": "/p/tenders"
     }
@@ -466,7 +470,9 @@
       "may": {
         "/p/tenders": true
       },
-      "menu": {},
+      "menu": {
+        "proc.tender": true
+      },
       "shows": {
         "/p/tenders": {
           "filters": true,
@@ -524,7 +530,9 @@
       "may": {
         "/p/tenders": true
       },
-      "menu": {},
+      "menu": {
+        "proc.tender": true
+      },
       "shows": {
         "/p/tenders": {
           "filters": true,
@@ -542,7 +550,9 @@
       "may": {
         "/p/tenders": true
       },
-      "menu": {},
+      "menu": {
+        "proc.tender": true
+      },
       "shows": {
         "/p/tenders": {
           "filters": true,

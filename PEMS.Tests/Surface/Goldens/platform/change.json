@@ -95,6 +95,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "id": {
@@ -119,6 +120,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "name": {
@@ -149,6 +151,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -191,6 +194,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "id": {
@@ -215,6 +219,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "name": {
@@ -245,6 +250,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1353,7 +1359,7 @@
       "kind": "Link",
       "order": 72,
       "parent": "definition-studio",
-      "rule": "Module:Administration&Perm:Definitions.View",
+      "rule": "Always",
       "title": {
         "en": "Change sets",
         "fa": "بسته‌های تغییر"
@@ -1365,7 +1371,7 @@
       "kind": "Link",
       "order": 74,
       "parent": "definition-studio",
-      "rule": "Module:Administration&Perm:Definitions.Approve",
+      "rule": "Always",
       "title": {
         "en": "Publish queue",
         "fa": "صف انتشار"
@@ -1388,7 +1394,9 @@
         "/p/change-set": true,
         "/p/change-sets": true
       },
-      "menu": {},
+      "menu": {
+        "definition-studio.change-sets": true
+      },
       "shows": {
         "/p/change-set": {
           "check": {

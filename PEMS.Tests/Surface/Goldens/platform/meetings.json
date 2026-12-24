@@ -230,7 +230,11 @@
       "kind": "Link",
       "order": 20,
       "parent": "sec.projctrl",
-      "rule": "Always",
+      "rule": "Role:SystemAdmin|Role:EngineeringManager|Role:ContractManager",
+      "title": {
+        "en": "Meetings",
+        "fa": "جلسات"
+      },
       "titleKey": "Meetings",
       "url": "/p/meetings"
     }

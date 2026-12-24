@@ -1,25 +1,27 @@
 {
   "addresses": {
     "/a/mechanical-equipment-classify-rotating": {
-      "handler": "operation.invoke",
-      "handlerGate": true,
+      "handler": "record.save",
       "key": "mechanical-equipment-classify-rotating",
       "kind": "action",
       "parameters": {
-        "action": "ClassifyRotating",
-        "args": {
-          "bearingType": "field:bearingType",
-          "description": "field:description",
-          "driverType": "field:driverType",
-          "equipmentType": "field:equipmentType",
-          "flowRate": "field:flowRate",
-          "head": "field:head",
-          "lubricationType": "field:lubricationType",
-          "mechanicalEquipmentId": "field:mechanicalEquipmentId",
-          "powerKW": "field:powerKW",
-          "speedRPM": "field:speedRPM"
+        "key": [
+          "mechanical-equipment"
+        ],
+        "map": {
+          "bearingType": "bearing-type",
+          "description": "description",
+          "driverType": "driver-type",
+          "equipmentType": "equipment-type",
+          "flowRate": "flow-rate",
+          "head": "head",
+          "lubricationType": "lubrication-type",
+          "mechanicalEquipmentId": "mechanical-equipment",
+          "powerKW": "power-kw",
+          "speedRPM": "speed-rpm"
         },
-        "model": "MechanicalEquipment"
+        "onExisting": "update",
+        "recordType": "assets.rotating-equipment"
       },
       "redirect": "/p/mechanical-equipment-passport?id={mechanicalEquipmentId}",
       "success": {
@@ -28,24 +30,26 @@
       }
     },
     "/a/mechanical-equipment-classify-static": {
-      "handler": "operation.invoke",
-      "handlerGate": true,
+      "handler": "record.save",
       "key": "mechanical-equipment-classify-static",
       "kind": "action",
       "parameters": {
-        "action": "ClassifyStatic",
-        "args": {
-          "codeStandard": "field:codeStandard",
-          "description": "field:description",
-          "designPressure": "field:designPressure",
-          "designTemperature": "field:designTemperature",
-          "equipmentType": "field:equipmentType",
-          "material": "field:material",
-          "mechanicalEquipmentId": "field:mechanicalEquipmentId",
-          "orientation": "field:orientation",
-          "volume": "field:volume"
+        "key": [
+          "mechanical-equipment"
+        ],
+        "map": {
+          "codeStandard": "code-standard",
+          "description": "description",
+          "designPressure": "design-pressure",
+          "designTemperature": "design-temperature",
+          "equipmentType": "equipment-type",
+          "material": "material",
+          "mechanicalEquipmentId": "mechanical-equipment",
+          "orientation": "orientation",
+          "volume": "volume"
         },
-        "model": "MechanicalEquipment"
+        "onExisting": "update",
+        "recordType": "assets.static-equipment"
       },
       "redirect": "/p/mechanical-equipment-passport?id={mechanicalEquipmentId}",
       "success": {
@@ -54,32 +58,28 @@
       }
     },
     "/a/mechanical-equipment-create": {
-      "handler": "entity.create",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "mechanical-equipment-create",
       "kind": "action",
       "parameters": {
-        "defaults": {
-          "CreatedDate": "$now",
-          "IsActive": true
-        },
-        "entity": "MechanicalEquipment",
         "map": {
-          "description": "Description",
-          "equipmentId": "EquipmentId",
-          "equipmentType": "EquipmentType",
-          "manufacturer": "Manufacturer",
-          "model": "Model",
-          "tagNumber": "TagNumber"
+          "description": "description",
+          "equipmentId": "equipment",
+          "equipmentType": "equipment-type",
+          "manufacturer": "manufacturer",
+          "model": "model",
+          "tagNumber": "tag-number"
         },
+        "recordType": "assets.mechanical-equipment",
         "required": [
-          "TagNumber",
-          "EquipmentType"
+          "tag-number",
+          "equipment-type"
         ],
         "unique": [
           {
             "fields": [
-              "EquipmentId"
+              "equipment"
             ],
             "ignoreEmpty": true,
             "message": {
@@ -96,27 +96,26 @@
       }
     },
     "/a/mechanical-equipment-edit": {
-      "handler": "entity.update",
+      "handler": "record.update",
       "handlerGate": true,
       "key": "mechanical-equipment-edit",
       "kind": "action",
       "parameters": {
-        "entity": "MechanicalEquipment",
         "map": {
-          "description": "Description",
-          "designPressure": "DesignPressure",
-          "designTemperature": "DesignTemperature",
-          "equipmentType": "EquipmentType",
-          "manufacturer": "Manufacturer",
-          "material": "Material",
-          "model": "Model",
-          "operatingPressure": "OperatingPressure",
-          "operatingTemperature": "OperatingTemperature"
+          "description": "description",
+          "designPressure": "design-pressure",
+          "designTemperature": "design-temperature",
+          "equipmentType": "equipment-type",
+          "manufacturer": "manufacturer",
+          "material": "material",
+          "model": "model",
+          "operatingPressure": "operating-pressure",
+          "operatingTemperature": "operating-temperature"
         },
+        "recordType": "assets.mechanical-equipment",
         "required": [
-          "EquipmentType"
-        ],
-        "unique": []
+          "equipment-type"
+        ]
       },
       "redirect": "/p/mechanical-equipment-passport?id={id}",
       "success": {
@@ -125,13 +124,12 @@
       }
     },
     "/a/mechanical-equipment-toggle-active": {
-      "handler": "entity.toggle",
+      "handler": "record.toggle",
       "handlerGate": true,
       "key": "mechanical-equipment-toggle-active",
       "kind": "action",
       "parameters": {
-        "entity": "MechanicalEquipment",
-        "property": "IsActive"
+        "recordType": "assets.mechanical-equipment"
       },
       "redirect": "/p/mechanical-equipments",
       "success": {
@@ -143,10 +141,53 @@
       "key": "mechanical-equipment-counts",
       "kind": "data-source",
       "parameters": {
-        "action": "Counts",
-        "model": "MechanicalEquipment"
+        "measures": [
+          {
+            "fn": "count",
+            "name": "total"
+          },
+          {
+            "fn": "count",
+            "name": "rotating",
+            "where": {
+              "exists": {
+                "match": {
+                  "mechanical-equipment": "id"
+                },
+                "model": "assets.rotating-equipment",
+                "where": {
+                  "is-active": true
+                }
+              }
+            }
+          },
+          {
+            "fn": "count",
+            "name": "static",
+            "where": {
+              "exists": {
+                "match": {
+                  "mechanical-equipment": "id"
+                },
+                "model": "assets.static-equipment",
+                "where": {
+                  "is-active": true
+                }
+              }
+            }
+          },
+          {
+            "expr": "max(0, measures.total - measures.rotating - measures.static)",
+            "fn": "expr",
+            "name": "unclassified"
+          }
+        ],
+        "recordType": "assets.mechanical-equipment",
+        "where": {
+          "is-active": true
+        }
       },
-      "provider": "operation",
+      "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -199,13 +240,68 @@
       "key": "mechanical-equipment-head",
       "kind": "data-source",
       "parameters": {
-        "action": "Head",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "designPressure": "design-pressure",
+          "designTemperature": "design-temperature",
+          "equipmentId": "equipment",
+          "equipmentType": "equipment-type",
+          "isActive": "is-active",
+          "operatingPressure": "operating-pressure",
+          "operatingTemperature": "operating-temperature",
+          "tagNumber": "tag-number"
         },
-        "model": "MechanicalEquipment"
+        "computed": [
+          {
+            "expression": "row.rotatingCount > 0 ? 'Rotating' : (row.staticCount > 0 ? 'Static' : 'Unclassified')",
+            "name": "subType"
+          }
+        ],
+        "counts": [
+          {
+            "name": "rotatingCount",
+            "parent": "mechanical-equipment",
+            "recordType": "assets.rotating-equipment",
+            "where": {
+              "is-active": true
+            }
+          },
+          {
+            "name": "staticCount",
+            "parent": "mechanical-equipment",
+            "recordType": "assets.static-equipment",
+            "where": {
+              "is-active": true
+            }
+          }
+        ],
+        "fields": [
+          "id",
+          "tag-number",
+          "equipment-type",
+          "equipment",
+          "manufacturer",
+          "model",
+          "material",
+          "design-pressure",
+          "design-temperature",
+          "operating-pressure",
+          "operating-temperature",
+          "description",
+          "is-active"
+        ],
+        "lookups": [
+          {
+            "field": "equipment",
+            "label": "TagNumber",
+            "name": "equipmentTag"
+          }
+        ],
+        "recordType": "assets.mechanical-equipment",
+        "where": {
+          "id": "param:id"
+        }
       },
-      "provider": "operation",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -213,13 +309,34 @@
       "key": "mechanical-equipment-rotating",
       "kind": "data-source",
       "parameters": {
-        "action": "Rotating",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "bearingType": "bearing-type",
+          "driverType": "driver-type",
+          "equipmentType": "equipment-type",
+          "flowRate": "flow-rate",
+          "lubricationType": "lubrication-type",
+          "powerKW": "power-kw",
+          "speedRPM": "speed-rpm"
         },
-        "model": "MechanicalEquipment"
+        "fields": [
+          "id",
+          "equipment-type",
+          "flow-rate",
+          "head",
+          "speed-rpm",
+          "power-kw",
+          "driver-type",
+          "bearing-type",
+          "lubrication-type",
+          "description"
+        ],
+        "recordType": "assets.rotating-equipment",
+        "where": {
+          "is-active": true,
+          "mechanical-equipment": "param:id"
+        }
       },
-      "provider": "operation",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -227,13 +344,30 @@
       "key": "mechanical-equipment-static",
       "kind": "data-source",
       "parameters": {
-        "action": "Static",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "codeStandard": "code-standard",
+          "designPressure": "design-pressure",
+          "designTemperature": "design-temperature",
+          "equipmentType": "equipment-type"
         },
-        "model": "MechanicalEquipment"
+        "fields": [
+          "id",
+          "equipment-type",
+          "volume",
+          "design-pressure",
+          "design-temperature",
+          "material",
+          "orientation",
+          "code-standard",
+          "description"
+        ],
+        "recordType": "assets.static-equipment",
+        "where": {
+          "is-active": true,
+          "mechanical-equipment": "param:id"
+        }
       },
-      "provider": "operation",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -269,6 +403,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentId": {
@@ -293,6 +428,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "equipmentType": {
@@ -317,6 +453,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "manufacturer": {
@@ -341,6 +478,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "model": {
@@ -365,6 +503,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "tagNumber": {
@@ -389,6 +528,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -437,6 +577,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -461,6 +602,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "driverType": {
@@ -485,6 +627,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentType": {
@@ -509,6 +652,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "flowRate": {
@@ -532,6 +676,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "head": {
@@ -555,6 +700,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "lubricationType": {
@@ -579,6 +725,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "mechanicalEquipmentId": {
@@ -602,6 +749,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "powerKW": {
@@ -625,6 +773,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "speedRPM": {
@@ -648,6 +797,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -696,6 +846,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -720,6 +871,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "driverType": {
@@ -744,6 +896,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentType": {
@@ -768,6 +921,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "flowRate": {
@@ -791,6 +945,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "head": {
@@ -814,6 +969,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "lubricationType": {
@@ -838,6 +994,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "mechanicalEquipmentId": {
@@ -861,6 +1018,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "powerKW": {
@@ -884,6 +1042,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "speedRPM": {
@@ -907,6 +1066,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -954,6 +1114,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -978,6 +1139,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "designPressure": {
@@ -1001,6 +1163,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "designTemperature": {
@@ -1024,6 +1187,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentType": {
@@ -1048,6 +1212,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "material": {
@@ -1072,6 +1237,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "mechanicalEquipmentId": {
@@ -1095,6 +1261,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "orientation": {
@@ -1119,6 +1286,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "volume": {
@@ -1142,6 +1310,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1189,6 +1358,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -1213,6 +1383,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "designPressure": {
@@ -1236,6 +1407,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "designTemperature": {
@@ -1259,6 +1431,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentType": {
@@ -1283,6 +1456,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "material": {
@@ -1307,6 +1481,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "mechanicalEquipmentId": {
@@ -1330,6 +1505,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "orientation": {
@@ -1354,6 +1530,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "volume": {
@@ -1377,6 +1554,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1424,6 +1602,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "designPressure": {
@@ -1447,6 +1626,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "designTemperature": {
@@ -1470,6 +1650,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentType": {
@@ -1494,6 +1675,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "manufacturer": {
@@ -1518,6 +1700,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "material": {
@@ -1542,6 +1725,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "model": {
@@ -1566,6 +1750,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "operatingPressure": {
@@ -1589,6 +1774,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "operatingTemperature": {
@@ -1612,6 +1798,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },

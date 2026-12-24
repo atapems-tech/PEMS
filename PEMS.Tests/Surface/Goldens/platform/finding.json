@@ -157,18 +157,116 @@
       }
     },
     "/a/finding-raise-work-request": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "finding-raise-work-request",
       "kind": "action",
       "parameters": {
-        "action": "RaiseWorkRequest",
-        "args": {
-          "employeeId": "context:employeeId",
-          "findingId": "field:findingId"
-        },
-        "model": "Finding"
+        "steps": [
+          {
+            "as": "f",
+            "handler": "entity.read",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "This finding is already linked to a work request.",
+                    "fa": "این یافته از قبل به یک Work Request متصل است."
+                  },
+                  "when": "row.WorkRequestId != null"
+                },
+                {
+                  "message": {
+                    "en": "No employee is linked to this user.",
+                    "fa": "کارمند مرتبط با این کاربر پیدا نشد."
+                  },
+                  "when": "isEmpty(values.employeeId)"
+                }
+              ],
+              "entity": "Finding",
+              "permission": "WorkRequest.Create",
+              "texts": {
+                "reported": "یافته ({Condition}) در تاریخ {ObservedAt:yyyy-MM-dd}: {Description}",
+                "source": "Finding#{id}",
+                "title": "Finding - {Condition} - Equipment #{EquipmentId}"
+              }
+            },
+            "values": {
+              "employeeId": "context:employeeId",
+              "id": "field:findingId"
+            }
+          },
+          {
+            "as": "m",
+            "handler": "entity.read",
+            "parameters": {
+              "defaults": {
+                "Priority": "Medium"
+              },
+              "entity": "ConditionPriorityMapping",
+              "match": {
+                "Condition": "condition"
+              },
+              "optional": true,
+              "permission": "WorkRequest.Create",
+              "where": {
+                "IsActive": true
+              }
+            },
+            "values": {
+              "condition": "step:f.Condition"
+            }
+          },
+          {
+            "as": "wr",
+            "handler": "record.create",
+            "parameters": {
+              "map": {
+                "description": "description",
+                "equipmentId": "equipment",
+                "reportedCondition": "reported-condition",
+                "requestedBy": "requested-by",
+                "requestedPriority": "requested-priority",
+                "sourceIdentifier": "source-identifier",
+                "sourceType": "source-type",
+                "title": "title"
+              },
+              "recordType": "work.work-request",
+              "required": [
+                "title"
+              ]
+            },
+            "values": {
+              "description": "step:f.reported",
+              "equipmentId": "step:f.EquipmentId",
+              "reportedCondition": "step:f.reported",
+              "requestedBy": "context:employeeId",
+              "requestedPriority": "step:m.Priority",
+              "sourceIdentifier": "step:f.source",
+              "sourceType": "literal:Finding",
+              "title": "step:f.title"
+            }
+          },
+          {
+            "as": "link",
+            "handler": "entity.update",
+            "parameters": {
+              "entity": "Finding",
+              "map": {
+                "status": "Status",
+                "workRequestId": "WorkRequestId"
+              },
+              "permission": "WorkRequest.Create"
+            },
+            "values": {
+              "id": "field:findingId",
+              "status": "literal:Linked",
+              "workRequestId": "step:wr.id"
+            }
+          }
+        ]
       },
+      "permission": "WorkRequest.Create",
       "redirect": "/p/findings?f.equipmentId={equipmentId}",
       "success": {
         "en": "The work request was created from the finding.",
@@ -285,6 +383,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "id": {
@@ -308,6 +407,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "status": {
@@ -332,6 +432,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -372,6 +473,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "id": {
@@ -395,6 +497,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "status": {
@@ -419,6 +522,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -463,6 +567,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentId": {
@@ -486,6 +591,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "failureCauseId": {
@@ -510,6 +616,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "failureModeId": {
@@ -534,6 +641,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "inspectionRecordId": {
@@ -557,6 +665,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "recommendedAction": {
@@ -581,6 +690,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -625,6 +735,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentId": {
@@ -648,6 +759,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "failureCauseId": {
@@ -672,6 +784,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "failureModeId": {
@@ -696,6 +809,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "inspectionRecordId": {
@@ -719,6 +833,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "recommendedAction": {
@@ -743,6 +858,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -785,6 +901,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -809,6 +926,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "failureCauseId": {
@@ -833,6 +951,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "failureModeId": {
@@ -857,6 +976,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "recommendedAction": {
@@ -881,6 +1001,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -923,6 +1044,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -947,6 +1069,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "failureCauseId": {
@@ -971,6 +1094,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "failureModeId": {
@@ -995,6 +1119,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "recommendedAction": {
@@ -1019,6 +1144,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1058,6 +1184,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "findingId": {
@@ -1081,6 +1208,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1120,6 +1248,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "findingId": {
@@ -1143,6 +1272,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },

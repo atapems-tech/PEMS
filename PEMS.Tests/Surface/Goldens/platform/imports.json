@@ -1,0 +1,17 @@
+{
+  "addresses": {},
+  "appliers": {},
+  "definitions": {
+    "permission-set": [
+      "imports-defaults"
+    ]
+  },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
+  "group": "platform/imports",
+  "menus": {},
+  "roles": {},
+  "workflows": {}
+}

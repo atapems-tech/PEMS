@@ -1,0 +1,1821 @@
+{
+  "addresses": {
+    "/d/class-activity-items": {
+      "key": "class-activity-items",
+      "kind": "data-source",
+      "parameters": {
+        "maxRows": 50000,
+        "source": "rcm-activity-rows",
+        "stages": [
+          {
+            "split": {
+              "as": "classId",
+              "column": "classIds"
+            }
+          },
+          {
+            "compute": {
+              "itemId": "row.id"
+            }
+          },
+          {
+            "select": {
+              "classId": "classId",
+              "itemId": "itemId"
+            }
+          },
+          {
+            "compute": {
+              "kind": "'activity'"
+            }
+          }
+        ]
+      },
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/class-all-rows": {
+      "key": "class-all-rows",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "parentId": "parent"
+        },
+        "asStored": true,
+        "fields": [
+          "code",
+          "name",
+          {
+            "hidden": true,
+            "name": "parent"
+          }
+        ],
+        "recordType": "assets.equipment-class"
+      },
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/class-bad-totals": {
+      "key": "class-bad-totals",
+      "kind": "data-source",
+      "parameters": {
+        "maxRows": 50000,
+        "source": "equipment-failure-totals",
+        "stages": [
+          {
+            "join": {
+              "columns": {
+                "active": "id"
+              },
+              "match": {
+                "equipmentId": "id"
+              },
+              "source": "equipment-figures-base"
+            }
+          },
+          {
+            "where": "not isEmpty(row.active) and not isEmpty(row.equipmentClassId)"
+          },
+          {
+            "group": {
+              "by": [
+                "equipmentClassId"
+              ],
+              "measures": {
+                "bad": {
+                  "calc": "count"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/class-coverage": {
+      "key": "class-coverage",
+      "kind": "data-source",
+      "parameters": {
+        "maxRows": 50000,
+        "source": "class-rows",
+        "stages": [
+          {
+            "join": {
+              "columns": {
+                "parentId": "parentId"
+              },
+              "match": {
+                "id": "id"
+              },
+              "source": "class-all-rows"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "parentClass": "name"
+              },
+              "default": "",
+              "match": {
+                "parentId": "id"
+              },
+              "source": "class-rows"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "equipmentCount": "count"
+              },
+              "default": 0,
+              "match": {
+                "id": "equipmentClassId"
+              },
+              "source": "rcm-class-equipment"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "activities": "activities",
+                "failureModes": "failureModes",
+                "jobPlans": "jobPlans",
+                "pmTemplates": "pmTemplates",
+                "standardReferences": "standardReferences",
+                "strategyTypes": "strategyTypes"
+              },
+              "default": 0,
+              "match": {
+                "id": "forClass"
+              },
+              "source": "class-item-totals"
+            }
+          },
+          {
+            "compute": {
+              "gapList": "if(row.equipmentCount > 0 and row.activities == 0, 'Missing applicability: equipment exists on this class but no Maintenance Activity is mapped (direct or inherited). | ', '') + if(row.equipmentCount > 0 and row.pmTemplates == 0, 'Missing PM template: equipment exists but no PMTemplate covers this class (direct or inherited). | ', '') + if(row.equipmentCount > 0 and row.failureModes == 0, 'Missing failure taxonomy: equipment exists but no FailureMode is defined for this class (direct or inherited). | ', '') + if(row.equipmentCount == 0 and row.activities == 0 and row.pmTemplates == 0 and row.failureModes == 0, 'Intentional: no equipment currently assigned to this class and no master data defined yet. | ', '')",
+              "gaps": "if(len(row.gapList) > 3, left(row.gapList, len(row.gapList) - 3), '')"
+            }
+          },
+          {
+            "sort": [
+              "-equipmentCount",
+              "name"
+            ]
+          }
+        ]
+      },
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/class-failure-mode-items": {
+      "key": "class-failure-mode-items",
+      "kind": "data-source",
+      "parameters": {
+        "maxRows": 50000,
+        "source": "rcm-mode-rows",
+        "stages": [
+          {
+            "select": {
+              "classId": "classId",
+              "itemId": "id"
+            }
+          },
+          {
+            "compute": {
+              "kind": "'failureMode'"
+            }
+          }
+        ]
+      },
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/class-failure-totals": {
+      "key": "class-failure-totals",
+      "kind": "data-source",
+      "parameters": {
+        "maxRows": 50000,
+        "source": "equipment-failure-totals",
+        "stages": [
+          {
+            "where": "not isEmpty(row.equipmentClassId)"
+          },
+          {
+            "group": {
+              "by": [
+                "equipmentClassId"
+              ],
+              "measures": {
+                "averageAvailabilityPercent": {
+                  "calc": "avg",
+                  "of": "availabilityPercent"
+                },
+                "averageMTBFHours": {
+                  "calc": "avg",
+                  "of": "mtbfHours"
+                },
+                "averageMTTRHours": {
+                  "calc": "avg",
+                  "of": "mttrHours"
+                },
+                "equipmentWithFailureHistory": {
+                  "calc": "count"
+                },
+                "failureCount": {
+                  "calc": "sum",
+                  "of": "failureCount"
+                },
+                "mtbfSampleSize": {
+                  "calc": "count",
+                  "when": "not isEmpty(row.mtbfHours)"
+                },
+                "mttrSampleSize": {
+                  "calc": "count",
+                  "when": "not isEmpty(row.mttrHours)"
+                },
+                "totalDowntimeHours": {
+                  "calc": "sum",
+                  "of": "totalDowntimeHours"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/class-item-totals": {
+      "key": "class-item-totals",
+      "kind": "data-source",
+      "parameters": {
+        "maxRows": 50000,
+        "source": "class-activity-items",
+        "stages": [
+          {
+            "union": {
+              "columns": {
+                "classId": "classId",
+                "itemId": "itemId",
+                "kind": "kind"
+              },
+              "source": "class-standard-items"
+            }
+          },
+          {
+            "union": {
+              "columns": {
+                "classId": "classId",
+                "itemId": "itemId",
+                "kind": "kind"
+              },
+              "source": "class-strategy-type-items"
+            }
+          },
+          {
+            "union": {
+              "columns": {
+                "classId": "classId",
+                "itemId": "itemId",
+                "kind": "kind"
+              },
+              "source": "class-pm-template-items"
+            }
+          },
+          {
+            "union": {
+              "columns": {
+                "classId": "classId",
+                "itemId": "itemId",
+                "kind": "kind"
+              },
+              "source": "class-job-plan-items"
+            }
+          },
+          {
+            "union": {
+              "columns": {
+                "classId": "classId",
+                "itemId": "itemId",
+                "kind": "kind"
+              },
+              "source": "class-failure-mode-items"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "forClass": "id"
+              },
+              "many": true,
+              "match": {
+                "classId": "overId"
+              },
+              "source": "class-line"
+            }
+          },
+          {
+            "group": {
+              "by": [
+                "forClass"
+              ],
+              "measures": {
+                "activities": {
+                  "calc": "countDistinct",
+                  "of": "itemId",
+                  "when": "row.kind == 'activity'"
+                },
+                "failureModes": {
+                  "calc": "countDistinct",
+                  "of": "itemId",
+                  "when": "row.kind == 'failureMode'"
+                },
+                "jobPlans": {
+                  "calc": "countDistinct",
+                  "of": "itemId",
+                  "when": "row.kind == 'jobPlan'"
+                },
+                "pmTemplates": {
+                  "calc": "countDistinct",
+                  "of": "itemId",
+                  "when": "row.kind == 'pmTemplate'"
+                },
+                "standardReferences": {
+                  "calc": "countDistinct",
+                  "of": "itemId",
+                  "when": "row.kind == 'standard'"
+                },
+                "strategyTypes": {
+                  "calc": "countDistinct",
+                  "of": "itemId",
+                  "when": "row.kind == 'strategyType'"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/class-job-plan-items": {
+      "key": "class-job-plan-items",
+      "kind": "data-source",
+      "parameters": {
+        "maxRows": 50000,
+        "source": "class-job-plan-rows",
+        "stages": [
+          {
+            "select": {
+              "classId": "equipmentClassId",
+              "itemId": "jobPlanId"
+            }
+          },
+          {
+            "compute": {
+              "kind": "'jobPlan'"
+            }
+          }
+        ]
+      },
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/class-job-plan-rows": {
+      "key": "class-job-plan-rows",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "JobPlan",
+        "fields": [
+          "EquipmentClassId",
+          "JobPlanNumber",
+          "Title"
+        ],
+        "permission": "Reliability.View",
+        "where": {
+          "EquipmentClassId": {
+            "null": false
+          },
+          "IsActive": true
+        }
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/class-line": {
+      "key": "class-line",
+      "kind": "data-source",
+      "parameters": {
+        "maxRows": 50000,
+        "source": "class-all-rows",
+        "stages": [
+          {
+            "ancestors": {
+              "as": "overId",
+              "id": "id",
+              "level": "level",
+              "parent": "parentId"
+            }
+          }
+        ]
+      },
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/class-pm-template-items": {
+      "key": "class-pm-template-items",
+      "kind": "data-source",
+      "parameters": {
+        "maxRows": 50000,
+        "source": "class-pm-template-rows",
+        "stages": [
+          {
+            "select": {
+              "classId": "equipmentClassId",
+              "itemId": "pMTemplateId"
+            }
+          },
+          {
+            "compute": {
+              "kind": "'pmTemplate'"
+            }
+          }
+        ]
+      },
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/class-pm-template-rows": {
+      "key": "class-pm-template-rows",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "PMTemplate",
+        "fields": [
+          "EquipmentClassId",
+          "Code",
+          "Name",
+          "TriggerType",
+          "IntervalDays"
+        ],
+        "permission": "Reliability.View",
+        "where": {
+          "EquipmentClassId": {
+            "null": false
+          },
+          "IsActive": true
+        }
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/class-readiness": {
+      "key": "class-readiness",
+      "kind": "data-source",
+      "parameters": {
+        "maxRows": 50000,
+        "permission": "MaintenanceMasterData.View",
+        "source": "equipment-readiness",
+        "stages": [
+          {
+            "where": "row.classified"
+          },
+          {
+            "group": {
+              "by": [
+                "equipmentClassId"
+              ],
+              "measures": {
+                "criticalityReadyCount": {
+                  "calc": "count",
+                  "when": "row.assessed"
+                },
+                "executionReadyCount": {
+                  "calc": "count",
+                  "when": "row.executionReady"
+                },
+                "pmPlanReadyCount": {
+                  "calc": "count",
+                  "when": "row.plans > 0"
+                },
+                "strategyReadyCount": {
+                  "calc": "count",
+                  "when": "row.planned"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "permission": "MaintenanceMasterData.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/class-repeat-totals": {
+      "key": "class-repeat-totals",
+      "kind": "data-source",
+      "parameters": {
+        "maxRows": 50000,
+        "source": "failure-repeats",
+        "stages": [
+          {
+            "join": {
+              "columns": {
+                "active": "id"
+              },
+              "match": {
+                "equipmentId": "id"
+              },
+              "source": "equipment-figures-base"
+            }
+          },
+          {
+            "where": "not isEmpty(row.active) and not isEmpty(row.equipmentClassId)"
+          },
+          {
+            "group": {
+              "by": [
+                "equipmentClassId"
+              ],
+              "measures": {
+                "repeats": {
+                  "calc": "count"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/class-rows": {
+      "key": "class-rows",
+      "kind": "data-source",
+      "parameters": {
+        "asStored": true,
+        "fields": [
+          "code",
+          "name"
+        ],
+        "recordType": "assets.equipment-class",
+        "sort": [
+          "name"
+        ],
+        "where": {
+          "is-active": true
+        }
+      },
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/class-standard-items": {
+      "key": "class-standard-items",
+      "kind": "data-source",
+      "parameters": {
+        "maxRows": 50000,
+        "source": "rcm-activity-rows",
+        "stages": [
+          {
+            "split": {
+              "as": "classId",
+              "column": "classIds"
+            }
+          },
+          {
+            "split": {
+              "as": "itemId",
+              "column": "standardIds"
+            }
+          },
+          {
+            "select": {
+              "classId": "classId",
+              "itemId": "itemId"
+            }
+          },
+          {
+            "compute": {
+              "kind": "'standard'"
+            }
+          }
+        ]
+      },
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/class-strategy-type-items": {
+      "key": "class-strategy-type-items",
+      "kind": "data-source",
+      "parameters": {
+        "maxRows": 50000,
+        "source": "rcm-activity-rows",
+        "stages": [
+          {
+            "split": {
+              "as": "classId",
+              "column": "classIds"
+            }
+          },
+          {
+            "split": {
+              "as": "itemId",
+              "column": "strategyTypeIds"
+            }
+          },
+          {
+            "select": {
+              "classId": "classId",
+              "itemId": "itemId"
+            }
+          },
+          {
+            "compute": {
+              "kind": "'strategyType'"
+            }
+          }
+        ]
+      },
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "data-source": [
+      "class-activity-items",
+      "class-all-rows",
+      "class-bad-totals",
+      "class-coverage",
+      "class-failure-mode-items",
+      "class-failure-totals",
+      "class-item-totals",
+      "class-job-plan-items",
+      "class-job-plan-rows",
+      "class-line",
+      "class-pm-template-items",
+      "class-pm-template-rows",
+      "class-readiness",
+      "class-repeat-totals",
+      "class-rows",
+      "class-standard-items",
+      "class-strategy-type-items"
+    ]
+  },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
+  "group": "platform/class",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-bad-totals": true,
+        "/d/class-coverage": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-failure-totals": true,
+        "/d/class-item-totals": true,
+        "/d/class-job-plan-items": true,
+        "/d/class-job-plan-rows": true,
+        "/d/class-line": true,
+        "/d/class-pm-template-items": true,
+        "/d/class-pm-template-rows": true,
+        "/d/class-readiness": true,
+        "/d/class-repeat-totals": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-bad-totals": true,
+        "/d/class-coverage": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-failure-totals": true,
+        "/d/class-item-totals": true,
+        "/d/class-job-plan-items": true,
+        "/d/class-job-plan-rows": true,
+        "/d/class-line": true,
+        "/d/class-pm-template-items": true,
+        "/d/class-pm-template-rows": true,
+        "/d/class-readiness": true,
+        "/d/class-repeat-totals": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-bad-totals": true,
+        "/d/class-coverage": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-failure-totals": true,
+        "/d/class-item-totals": true,
+        "/d/class-job-plan-items": true,
+        "/d/class-job-plan-rows": true,
+        "/d/class-line": true,
+        "/d/class-pm-template-items": true,
+        "/d/class-pm-template-rows": true,
+        "/d/class-readiness": true,
+        "/d/class-repeat-totals": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-bad-totals": true,
+        "/d/class-coverage": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-failure-totals": true,
+        "/d/class-item-totals": true,
+        "/d/class-job-plan-items": true,
+        "/d/class-job-plan-rows": true,
+        "/d/class-line": true,
+        "/d/class-pm-template-items": true,
+        "/d/class-pm-template-rows": true,
+        "/d/class-readiness": true,
+        "/d/class-repeat-totals": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Viewer": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-bad-totals": true,
+        "/d/class-coverage": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-failure-totals": true,
+        "/d/class-item-totals": true,
+        "/d/class-job-plan-items": true,
+        "/d/class-job-plan-rows": true,
+        "/d/class-line": true,
+        "/d/class-pm-template-items": true,
+        "/d/class-pm-template-rows": true,
+        "/d/class-readiness": true,
+        "/d/class-repeat-totals": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Manager": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/d/class-activity-items": true,
+        "/d/class-all-rows": true,
+        "/d/class-failure-mode-items": true,
+        "/d/class-line": true,
+        "/d/class-rows": true,
+        "/d/class-standard-items": true,
+        "/d/class-strategy-type-items": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

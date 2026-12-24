@@ -254,6 +254,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -278,6 +279,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -310,6 +312,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -348,6 +351,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -386,6 +390,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -434,6 +439,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -458,6 +464,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -490,6 +497,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -822,7 +830,11 @@
       "kind": "Link",
       "order": 10,
       "parent": "admin.sub.org",
-      "rule": "Module:Administration",
+      "rule": "Always",
+      "title": {
+        "en": "Departments",
+        "fa": "دپارتمان‌ها"
+      },
       "titleKey": "Departments",
       "url": "/p/departments"
     }
@@ -1248,7 +1260,9 @@
         "/p/departments": true,
         "/p/departments-details": true
       },
-      "menu": {},
+      "menu": {
+        "admin.departments": true
+      },
       "shows": {
         "/p/departments": {
           "export": true,

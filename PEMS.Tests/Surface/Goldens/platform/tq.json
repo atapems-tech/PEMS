@@ -1,28 +1,78 @@
 {
   "addresses": {
     "/a/tq-raise": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tq-raise",
       "kind": "action",
       "parameters": {
-        "action": "Raise",
-        "args": {
-          "actorRoles": "context:roles",
-          "description": "field:description",
-          "disciplineId": "field:disciplineId",
-          "ipAddress": "context:ip",
-          "priority": "field:priority",
-          "projectId": "field:projectId",
-          "queryType": "field:queryType",
-          "raisedByEmployeeId": "context:employeeId",
-          "relatedDocumentId": "field:relatedDocumentId",
-          "relatedEquipmentId": "field:relatedEquipmentId",
-          "requiredResponseDate": "field:requiredResponseDate",
-          "subject": "field:subject",
-          "userAgent": "context:userAgent"
-        },
-        "model": "TechnicalQuery"
+        "steps": [
+          {
+            "as": "query",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "The type is TQ, TSR or RFI.",
+                    "fa": "نوع نامعتبر است (باید TQ/TSR/RFI باشد)."
+                  },
+                  "when": "!(upper(trim(coalesce(values.type, ''))) in ['TQ', 'TSR', 'RFI'])"
+                },
+                {
+                  "message": {
+                    "en": "A subject is required.",
+                    "fa": "موضوع الزامی است."
+                  },
+                  "when": "trim(coalesce(values.subject, '')) == ''"
+                }
+              ],
+              "values": {
+                "participants": "'Discipline:' + values.discipline",
+                "type": "upper(trim(values.type))"
+              }
+            },
+            "values": {
+              "discipline": "field:disciplineId",
+              "subject": "field:subject",
+              "type": "field:queryType"
+            }
+          },
+          {
+            "as": "made",
+            "handler": "record.create",
+            "parameters": {
+              "map": {
+                "description": "description",
+                "disciplineId": "discipline",
+                "priority": "priority",
+                "projectId": "project",
+                "relatedDocumentId": "related-document",
+                "relatedEquipmentId": "related-equipment",
+                "requiredResponseDate": "required-response-date",
+                "subject": "subject",
+                "type": "query-type"
+              },
+              "recordType": "documents.technical-query"
+            },
+            "values": {
+              "type": "step:query.type"
+            }
+          },
+          {
+            "handler": "workflow.start",
+            "parameters": {
+              "objectType": "TechnicalQuery",
+              "project": "project",
+              "recordType": "documents.technical-query",
+              "workflow": "documents-technical-query-response"
+            },
+            "values": {
+              "participants": "step:query.participants",
+              "recordId": "step:made.id"
+            }
+          }
+        ]
       },
       "redirect": "/p/technical-queries",
       "success": {
@@ -31,22 +81,15 @@
       }
     },
     "/a/tq-upload-attachment": {
-      "handler": "function.call",
+      "handler": "record.attach",
       "handlerGate": true,
       "key": "tq-upload-attachment",
       "kind": "action",
       "parameters": {
-        "args": {
-          "employeeId": "context:employeeId",
-          "file": "file:file",
-          "fileName": "field:fileName",
-          "technicalQueryId": "field:technicalQueryId"
-        },
-        "function": "documents.technical-query-upload",
-        "upload": {
-          "maxFileMb": 20,
-          "profile": "attachment"
-        }
+        "file": "file",
+        "id": "technicalQueryId",
+        "nameField": "fileName",
+        "recordType": "documents.technical-query"
       },
       "redirect": "/TechnicalQuery/Details/{technicalQueryId}",
       "success": {
@@ -58,13 +101,9 @@
       "key": "tq-attachments",
       "kind": "data-source",
       "parameters": {
-        "args": {
-          "id": "param:id?"
-        },
-        "filterRows": true,
-        "query": "documents.technical-query-attachments"
+        "recordType": "documents.technical-query"
       },
-      "provider": "computed",
+      "provider": "record-attachments",
       "providerGate": true,
       "serves": "grid"
     },
@@ -72,15 +111,49 @@
       "key": "tq-counts",
       "kind": "data-source",
       "parameters": {
-        "args": {
-          "projectId": "param:projectId?",
-          "queryType": "param:queryType?",
+        "measures": [
+          {
+            "fn": "count",
+            "name": "total"
+          },
+          {
+            "fn": "count",
+            "name": "open",
+            "where": {
+              "status": {
+                "in": [
+                  "Open",
+                  "Reopened",
+                  "PendingConfirmation"
+                ]
+              }
+            }
+          },
+          {
+            "fn": "count",
+            "name": "overdue",
+            "where": {
+              "required-response-date": {
+                "lt": "$now"
+              },
+              "status": {
+                "in": [
+                  "Open",
+                  "Reopened"
+                ]
+              }
+            }
+          }
+        ],
+        "recordType": "documents.technical-query",
+        "where": {
+          "is-active": true,
+          "project": "param:projectId?",
+          "query-type": "param:queryType?",
           "status": "param:status?"
-        },
-        "filterRows": true,
-        "query": "documents.technical-query-counts"
+        }
       },
-      "provider": "computed",
+      "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -88,11 +161,14 @@
       "key": "tq-disciplines",
       "kind": "data-source",
       "parameters": {
-        "label": "label",
-        "query": "documents.technical-query-disciplines",
-        "value": "value"
+        "active": "IsActive",
+        "entity": "Discipline",
+        "field": "discipline",
+        "label": "Name",
+        "model": "documents.technical-query",
+        "value": "DisciplineId"
       },
-      "provider": "computed-options",
+      "provider": "entity-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -101,12 +177,33 @@
       "kind": "data-source",
       "parameters": {
         "args": {
-          "id": "param:id?"
+          "id": "param:id"
         },
-        "filterRows": true,
-        "query": "documents.technical-query-head"
+        "source": "tq-record",
+        "stages": [
+          {
+            "join": {
+              "args": {
+                "id": "param:id"
+              },
+              "columns": {
+                "run": "status",
+                "stage": "stage"
+              },
+              "match": {
+                "technicalQueryId": "recordId"
+              },
+              "source": "tq-workflow"
+            }
+          },
+          {
+            "compute": {
+              "workflowStage": "row.run == 'Running' ? row.stage : ''"
+            }
+          }
+        ]
       },
-      "provider": "computed",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -114,15 +211,50 @@
       "key": "tq-list",
       "kind": "data-source",
       "parameters": {
-        "args": {
-          "projectId": "param:projectId?",
-          "queryType": "param:queryType?",
-          "status": "param:status?"
+        "as": {
+          "discipline": "disciplineName",
+          "queryNumber": "query-number",
+          "queryType": "query-type",
+          "requiredResponseDate": "required-response-date",
+          "technicalQueryId": "id"
         },
-        "filterRows": true,
-        "query": "documents.technical-queries"
+        "computed": [
+          {
+            "expression": "(row.status == 'Open' or row.status == 'Reopened') and !isEmpty(row['required-response-date']) and row['required-response-date'] < now()",
+            "name": "isOverdue"
+          }
+        ],
+        "fields": [
+          "id",
+          "query-number",
+          "query-type",
+          "subject",
+          "discipline",
+          "priority",
+          "required-response-date",
+          "status",
+          "raised-date"
+        ],
+        "lookups": [
+          {
+            "field": "discipline",
+            "label": "Name",
+            "name": "disciplineName"
+          }
+        ],
+        "recordType": "documents.technical-query",
+        "sort": [
+          "-raised-date",
+          "-id"
+        ],
+        "where": {
+          "is-active": true,
+          "project": "param:projectId?",
+          "query-type": "param:queryType?",
+          "status": "param:status?"
+        }
       },
-      "provider": "computed",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -139,6 +271,92 @@
         }
       },
       "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/tq-record": {
+      "key": "tq-record",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "discipline": "disciplineName",
+          "project": "projectName",
+          "queryNumber": "query-number",
+          "queryType": "query-type",
+          "raisedDate": "raised-date",
+          "relatedDocument": "documentNo",
+          "relatedDocumentId": "related-document",
+          "relatedEquipment": "equipmentTag",
+          "relatedEquipmentId": "related-equipment",
+          "requiredResponseDate": "required-response-date",
+          "respondedDate": "responded-date",
+          "responseText": "response-text",
+          "technicalQueryId": "id"
+        },
+        "computed": [
+          {
+            "expression": "(row.status == 'Open' or row.status == 'Reopened') and !isEmpty(row['required-response-date']) and row['required-response-date'] < now()",
+            "name": "isOverdue"
+          }
+        ],
+        "fields": [
+          "id",
+          "query-number",
+          "query-type",
+          "status",
+          "subject",
+          "description",
+          "project",
+          "discipline",
+          "related-document",
+          "related-equipment",
+          "priority",
+          "raised-date",
+          "required-response-date",
+          "response-text",
+          "responded-date"
+        ],
+        "lookups": [
+          {
+            "field": "project",
+            "label": "ProjectName",
+            "name": "projectName"
+          },
+          {
+            "field": "discipline",
+            "label": "Name",
+            "name": "disciplineName"
+          },
+          {
+            "field": "related-document",
+            "label": "DocumentNo",
+            "name": "documentNo"
+          },
+          {
+            "field": "related-equipment",
+            "label": "tag-number",
+            "labelAccess": "grid",
+            "name": "equipmentTag"
+          }
+        ],
+        "recordType": "documents.technical-query",
+        "where": {
+          "id": "param:id"
+        }
+      },
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/tq-workflow": {
+      "key": "tq-workflow",
+      "kind": "data-source",
+      "parameters": {
+        "objectType": "TechnicalQuery",
+        "recordType": "documents.technical-query",
+        "rows": "instance"
+      },
+      "provider": "workflow-rows",
       "providerGate": true,
       "serves": "grid"
     },
@@ -177,6 +395,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "disciplineId": {
@@ -201,6 +420,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "priority": {
@@ -254,6 +474,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "projectId": {
@@ -278,6 +499,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "queryType": {
@@ -324,6 +546,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "relatedDocumentId": {
@@ -347,6 +570,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "relatedEquipmentId": {
@@ -370,6 +594,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "requiredResponseDate": {
@@ -393,6 +618,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "subject": {
@@ -417,6 +643,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -464,6 +691,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "disciplineId": {
@@ -488,6 +716,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "priority": {
@@ -541,6 +770,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "projectId": {
@@ -565,6 +795,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "queryType": {
@@ -611,6 +842,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "relatedDocumentId": {
@@ -634,6 +866,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "relatedEquipmentId": {
@@ -657,6 +890,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "requiredResponseDate": {
@@ -680,6 +914,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "subject": {
@@ -704,6 +939,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -744,6 +980,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "fileName": {
@@ -768,6 +1005,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "technicalQueryId": {
@@ -791,6 +1029,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -831,6 +1070,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "fileName": {
@@ -855,6 +1095,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "technicalQueryId": {
@@ -878,6 +1119,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -910,7 +1152,9 @@
       "tq-disciplines",
       "tq-head",
       "tq-list",
-      "tq-projects-filter"
+      "tq-projects-filter",
+      "tq-record",
+      "tq-workflow"
     ],
     "form": [
       "tq-raise",
@@ -934,6 +1178,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -952,6 +1198,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -970,6 +1218,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -988,6 +1238,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1006,6 +1258,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1024,6 +1278,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1042,6 +1298,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1060,6 +1318,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1078,6 +1338,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1096,6 +1358,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1114,6 +1378,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1132,6 +1398,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1150,6 +1418,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1168,6 +1438,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1186,6 +1458,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1204,6 +1478,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1222,6 +1498,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1240,6 +1518,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1258,6 +1538,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1276,6 +1558,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1294,6 +1578,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1312,6 +1598,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1330,6 +1618,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1348,6 +1638,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1366,6 +1658,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1384,6 +1678,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1402,6 +1698,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1420,6 +1718,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1438,6 +1738,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1456,6 +1758,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1474,6 +1778,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1492,6 +1798,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1510,6 +1818,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1528,6 +1838,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1546,6 +1858,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1564,6 +1878,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1582,6 +1898,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1600,6 +1918,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1618,6 +1938,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1636,6 +1958,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1654,6 +1978,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1672,6 +1998,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1690,6 +2018,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1708,6 +2038,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1726,6 +2058,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1744,6 +2078,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1762,6 +2098,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1780,6 +2118,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1798,6 +2138,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1816,6 +2158,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1834,6 +2178,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1852,6 +2198,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1870,6 +2218,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1888,6 +2238,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1906,6 +2258,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1924,6 +2278,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1942,6 +2298,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1960,6 +2318,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1978,6 +2338,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -1996,6 +2358,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -2014,6 +2378,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -2032,6 +2398,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -2050,6 +2418,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -2068,6 +2438,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -2086,6 +2458,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -2104,6 +2478,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -2122,6 +2498,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -2140,6 +2518,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -2158,6 +2538,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -2176,6 +2558,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -2194,6 +2578,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -2212,6 +2598,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -2230,6 +2618,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -2248,6 +2638,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -2266,6 +2658,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -2284,6 +2678,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -2302,6 +2698,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -2320,6 +2718,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -2338,6 +2738,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -2356,6 +2758,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -2374,6 +2778,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -2392,6 +2798,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,
@@ -2410,6 +2818,8 @@
         "/d/tq-head": true,
         "/d/tq-list": true,
         "/d/tq-projects-filter": true,
+        "/d/tq-record": true,
+        "/d/tq-workflow": true,
         "/f/tq-raise": true,
         "/f/tq-raise/{id}": true,
         "/f/tq-upload-attachment": true,

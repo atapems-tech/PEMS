@@ -1,40 +1,139 @@
 {
   "addresses": {
     "/a/classification-accept": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "classification-accept",
       "kind": "action",
       "parameters": {
-        "action": "Accept",
-        "args": {
-          "comment": "field:comment",
-          "id": "field:id"
-        },
-        "model": "EquipmentClassification"
+        "steps": [
+          {
+            "as": "s",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "id"
+              },
+              "missing": {
+                "en": "The suggestion was not found or has already been reviewed.",
+                "fa": "این پیشنهاد یافت نشد یا قبلاً بررسی شده."
+              },
+              "recordType": "assets.classification-suggestion",
+              "where": {
+                "status": "PENDING"
+              }
+            },
+            "values": {
+              "id": "field:id"
+            }
+          },
+          {
+            "as": "equipment",
+            "handler": "record.update-where",
+            "parameters": {
+              "recordType": "assets.equipment",
+              "set": {
+                "classification-confidence": "values.confidence",
+                "classification-source": "values.source == 'AI' ? 'AI' : 'MANUAL'",
+                "equipment-class": "values.class"
+              },
+              "where": {
+                "id": "param:equipment"
+              }
+            },
+            "values": {
+              "class": "step:s.suggested-class",
+              "confidence": "step:s.confidence",
+              "equipment": "step:s.equipment",
+              "source": "step:s.source"
+            }
+          },
+          {
+            "as": "done",
+            "handler": "record.update-where",
+            "parameters": {
+              "recordType": "assets.classification-suggestion",
+              "set": {
+                "review-comment": "values.comment",
+                "reviewed-at": "now()",
+                "reviewed-by": "values.reviewer",
+                "status": "'ACCEPTED'"
+              },
+              "where": {
+                "id": "param:id",
+                "status": "PENDING"
+              }
+            },
+            "values": {
+              "comment": "field:comment",
+              "id": "field:id",
+              "reviewer": "context:userName"
+            }
+          }
+        ]
       },
+      "permission": "MaintenanceMasterData.Edit",
       "redirect": "/p/classification-review-queue",
       "success": {
-        "en": "طبقه‌بندی تایید و اعمال شد.",
+        "en": "The classification was accepted and applied.",
         "fa": "طبقه‌بندی تایید و اعمال شد."
       }
     },
     "/a/classification-reject": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "classification-reject",
       "kind": "action",
       "parameters": {
-        "action": "Reject",
-        "args": {
-          "comment": "field:comment",
-          "id": "field:id"
-        },
-        "model": "EquipmentClassification"
+        "steps": [
+          {
+            "as": "s",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "id"
+              },
+              "missing": {
+                "en": "The suggestion was not found or has already been reviewed.",
+                "fa": "این پیشنهاد یافت نشد یا قبلاً بررسی شده."
+              },
+              "recordType": "assets.classification-suggestion",
+              "where": {
+                "status": "PENDING"
+              }
+            },
+            "values": {
+              "id": "field:id"
+            }
+          },
+          {
+            "as": "done",
+            "handler": "record.update-where",
+            "parameters": {
+              "recordType": "assets.classification-suggestion",
+              "set": {
+                "review-comment": "values.comment",
+                "reviewed-at": "now()",
+                "reviewed-by": "values.reviewer",
+                "status": "'REJECTED'"
+              },
+              "where": {
+                "id": "param:id",
+                "status": "PENDING"
+              }
+            },
+            "values": {
+              "comment": "field:comment",
+              "id": "field:id",
+              "reviewer": "context:userName"
+            }
+          }
+        ]
       },
+      "permission": "MaintenanceMasterData.Edit",
       "redirect": "/p/classification-review-queue",
       "success": {
-        "en": "پیشنهاد رد شد.",
+        "en": "The suggestion was rejected.",
         "fa": "پیشنهاد رد شد."
       }
     },
@@ -42,10 +141,180 @@
       "key": "classification-breakdown",
       "kind": "data-source",
       "parameters": {
-        "action": "Breakdown",
-        "model": "EquipmentClassification"
+        "limit": 500,
+        "sources": [
+          "classification-group-confidence",
+          "classification-group-source",
+          "classification-group-class",
+          "classification-group-pending",
+          "classification-group-discipline",
+          "classification-group-type",
+          "classification-group-name",
+          "classification-group-tag"
+        ]
       },
-      "provider": "operation",
+      "permission": "MaintenanceMasterData.View",
+      "provider": "rows-union",
+      "serves": "grid"
+    },
+    "/d/classification-count-class": {
+      "key": "classification-count-class",
+      "kind": "data-source",
+      "parameters": {
+        "groupBy": [
+          "equipment-class"
+        ],
+        "lookups": [
+          {
+            "field": "equipment-class",
+            "label": "name",
+            "name": "className"
+          }
+        ],
+        "measures": [
+          {
+            "fn": "count",
+            "name": "count"
+          }
+        ],
+        "recordType": "assets.equipment",
+        "where": {
+          "equipment-class": {
+            "null": false
+          },
+          "is-active": true
+        }
+      },
+      "permission": "MaintenanceMasterData.View",
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/classification-count-confidence": {
+      "key": "classification-count-confidence",
+      "kind": "data-source",
+      "parameters": {
+        "groupBy": [
+          "classification-confidence"
+        ],
+        "measures": [
+          {
+            "fn": "count",
+            "name": "count"
+          }
+        ],
+        "recordType": "assets.equipment",
+        "where": {
+          "equipment-class": {
+            "null": false
+          },
+          "is-active": true
+        }
+      },
+      "permission": "MaintenanceMasterData.View",
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/classification-count-discipline": {
+      "key": "classification-count-discipline",
+      "kind": "data-source",
+      "parameters": {
+        "groupBy": [
+          "discipline"
+        ],
+        "lookups": [
+          {
+            "field": "discipline",
+            "label": "Name",
+            "name": "disciplineName"
+          }
+        ],
+        "measures": [
+          {
+            "fn": "count",
+            "name": "count"
+          }
+        ],
+        "recordType": "assets.equipment",
+        "where": {
+          "is-active": true
+        }
+      },
+      "permission": "MaintenanceMasterData.View",
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/classification-count-name": {
+      "key": "classification-count-name",
+      "kind": "data-source",
+      "parameters": {
+        "groupBy": [
+          "name"
+        ],
+        "measures": [
+          {
+            "fn": "count",
+            "name": "count"
+          }
+        ],
+        "recordType": "assets.equipment",
+        "where": {
+          "is-active": true
+        }
+      },
+      "permission": "MaintenanceMasterData.View",
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/classification-count-source": {
+      "key": "classification-count-source",
+      "kind": "data-source",
+      "parameters": {
+        "groupBy": [
+          "classification-source"
+        ],
+        "measures": [
+          {
+            "fn": "count",
+            "name": "count"
+          }
+        ],
+        "recordType": "assets.equipment",
+        "where": {
+          "equipment-class": {
+            "null": false
+          },
+          "is-active": true
+        }
+      },
+      "permission": "MaintenanceMasterData.View",
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/classification-count-type": {
+      "key": "classification-count-type",
+      "kind": "data-source",
+      "parameters": {
+        "groupBy": [
+          "equipment-type"
+        ],
+        "measures": [
+          {
+            "fn": "count",
+            "name": "count"
+          }
+        ],
+        "recordType": "assets.equipment",
+        "where": {
+          "is-active": true
+        }
+      },
+      "permission": "MaintenanceMasterData.View",
+      "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -53,10 +322,19 @@
       "key": "classification-coverage-classes",
       "kind": "data-source",
       "parameters": {
-        "action": "CoverageClasses",
-        "model": "EquipmentClassification"
+        "maxRows": 50000,
+        "source": "class-coverage",
+        "stages": [
+          {
+            "sort": [
+              "-equipmentCount",
+              "name"
+            ]
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "MaintenanceMasterData.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -64,10 +342,401 @@
       "key": "classification-coverage-summary",
       "kind": "data-source",
       "parameters": {
-        "action": "CoverageSummary",
-        "model": "EquipmentClassification"
+        "maxRows": 50000,
+        "source": "class-coverage",
+        "stages": [
+          {
+            "group": {
+              "by": [],
+              "measures": {
+                "cactivities": {
+                  "calc": "count",
+                  "when": "row.equipmentCount > 0 and row.activities > 0"
+                },
+                "cfailureModes": {
+                  "calc": "count",
+                  "when": "row.equipmentCount > 0 and row.failureModes > 0"
+                },
+                "classesWithActivities": {
+                  "calc": "count",
+                  "when": "row.activities > 0"
+                },
+                "classesWithEquipment": {
+                  "calc": "count",
+                  "when": "row.equipmentCount > 0"
+                },
+                "classesWithFailureModes": {
+                  "calc": "count",
+                  "when": "row.failureModes > 0"
+                },
+                "classesWithJobPlans": {
+                  "calc": "count",
+                  "when": "row.jobPlans > 0"
+                },
+                "classesWithPmTemplates": {
+                  "calc": "count",
+                  "when": "row.pmTemplates > 0"
+                },
+                "classesWithStandards": {
+                  "calc": "count",
+                  "when": "row.standardReferences > 0"
+                },
+                "cpmTemplates": {
+                  "calc": "count",
+                  "when": "row.equipmentCount > 0 and row.pmTemplates > 0"
+                },
+                "cstandardReferences": {
+                  "calc": "count",
+                  "when": "row.equipmentCount > 0 and row.standardReferences > 0"
+                }
+              }
+            }
+          },
+          {
+            "compute": {
+              "activityCoveragePercent": "if(row.classesWithEquipment == 0, 0, round(row.cactivities * 100 / row.classesWithEquipment, 1))",
+              "failureModeCoveragePercent": "if(row.classesWithEquipment == 0, 0, round(row.cfailureModes * 100 / row.classesWithEquipment, 1))",
+              "pmTemplateCoveragePercent": "if(row.classesWithEquipment == 0, 0, round(row.cpmTemplates * 100 / row.classesWithEquipment, 1))",
+              "standardsCoveragePercent": "if(row.classesWithEquipment == 0, 0, round(row.cstandardReferences * 100 / row.classesWithEquipment, 1))"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "MaintenanceMasterData.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/classification-group-class": {
+      "key": "classification-group-class",
+      "kind": "data-source",
+      "parameters": {
+        "maxRows": 50000,
+        "source": "classification-count-class",
+        "stages": [
+          {
+            "compute": {
+              "group": "'By equipment class'",
+              "key": "row.className"
+            }
+          },
+          {
+            "sort": [
+              "-count"
+            ]
+          },
+          {
+            "limit": 20
+          },
+          {
+            "select": {
+              "count": "count",
+              "group": "group",
+              "key": "key"
+            }
+          }
+        ]
+      },
+      "permission": "MaintenanceMasterData.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/classification-group-confidence": {
+      "key": "classification-group-confidence",
+      "kind": "data-source",
+      "parameters": {
+        "maxRows": 50000,
+        "source": "classification-count-confidence",
+        "stages": [
+          {
+            "compute": {
+              "group": "'By confidence'",
+              "key": "isEmpty(row['classification-confidence']) ? 'UNKNOWN' : row['classification-confidence']"
+            }
+          },
+          {
+            "sort": [
+              "-count"
+            ]
+          },
+          {
+            "select": {
+              "count": "count",
+              "group": "group",
+              "key": "key"
+            }
+          }
+        ]
+      },
+      "permission": "MaintenanceMasterData.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/classification-group-discipline": {
+      "key": "classification-group-discipline",
+      "kind": "data-source",
+      "parameters": {
+        "maxRows": 50000,
+        "source": "classification-count-discipline",
+        "stages": [
+          {
+            "compute": {
+              "group": "'Unclassified by discipline'",
+              "key": "isEmpty(row.disciplineName) ? 'UNKNOWN' : row.disciplineName"
+            }
+          },
+          {
+            "sort": [
+              "-count"
+            ]
+          },
+          {
+            "limit": 20
+          },
+          {
+            "select": {
+              "count": "count",
+              "group": "group",
+              "key": "key"
+            }
+          }
+        ]
+      },
+      "permission": "MaintenanceMasterData.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/classification-group-name": {
+      "key": "classification-group-name",
+      "kind": "data-source",
+      "parameters": {
+        "maxRows": 50000,
+        "source": "classification-count-name",
+        "stages": [
+          {
+            "compute": {
+              "group": "'Top unclassified equipment names'",
+              "key": "row.name"
+            }
+          },
+          {
+            "sort": [
+              "-count"
+            ]
+          },
+          {
+            "limit": 50
+          },
+          {
+            "select": {
+              "count": "count",
+              "group": "group",
+              "key": "key"
+            }
+          }
+        ]
+      },
+      "permission": "MaintenanceMasterData.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/classification-group-pending": {
+      "key": "classification-group-pending",
+      "kind": "data-source",
+      "parameters": {
+        "maxRows": 50000,
+        "source": "classification-pending-by-confidence",
+        "stages": [
+          {
+            "compute": {
+              "group": "'Pending suggestions by confidence'",
+              "key": "row.confidence"
+            }
+          },
+          {
+            "sort": [
+              "-count"
+            ]
+          },
+          {
+            "select": {
+              "count": "count",
+              "group": "group",
+              "key": "key"
+            }
+          }
+        ]
+      },
+      "permission": "MaintenanceMasterData.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/classification-group-source": {
+      "key": "classification-group-source",
+      "kind": "data-source",
+      "parameters": {
+        "maxRows": 50000,
+        "source": "classification-count-source",
+        "stages": [
+          {
+            "compute": {
+              "group": "'By source'",
+              "key": "isEmpty(row['classification-source']) ? 'UNKNOWN' : row['classification-source']"
+            }
+          },
+          {
+            "sort": [
+              "-count"
+            ]
+          },
+          {
+            "select": {
+              "count": "count",
+              "group": "group",
+              "key": "key"
+            }
+          }
+        ]
+      },
+      "permission": "MaintenanceMasterData.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/classification-group-tag": {
+      "key": "classification-group-tag",
+      "kind": "data-source",
+      "parameters": {
+        "maxRows": 50000,
+        "source": "classification-unclassified-tags",
+        "stages": [
+          {
+            "where": "!isEmpty(trim(row['tag-number']))"
+          },
+          {
+            "compute": {
+              "group": "'Top unclassified tag patterns'",
+              "key": "matches(row.part, '.*[A-Za-z\\\\u00c0-\\\\u065f\\\\u066e-\\\\u06ef\\\\u06fa-\\\\uffff].*') ? upper(row.part) : '(بدون الگوی مشخص)'",
+              "part": "before(startsWith(row.rest, '-') ? after(row.rest, '-') : row.rest, '-')",
+              "rest": "after(row.tag, '-')",
+              "tag": "startsWith(row['tag-number'], '-') ? after(row['tag-number'], '-') : row['tag-number']"
+            }
+          },
+          {
+            "group": {
+              "by": [
+                "group",
+                "key"
+              ],
+              "measures": {
+                "count": {
+                  "calc": "count"
+                }
+              }
+            }
+          },
+          {
+            "sort": [
+              "-count"
+            ]
+          },
+          {
+            "limit": 50
+          },
+          {
+            "select": {
+              "count": "count",
+              "group": "group",
+              "key": "key"
+            }
+          }
+        ]
+      },
+      "permission": "MaintenanceMasterData.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/classification-group-type": {
+      "key": "classification-group-type",
+      "kind": "data-source",
+      "parameters": {
+        "maxRows": 50000,
+        "source": "classification-count-type",
+        "stages": [
+          {
+            "compute": {
+              "group": "'Top unclassified equipment types'",
+              "key": "row['equipment-type']"
+            }
+          },
+          {
+            "sort": [
+              "-count"
+            ]
+          },
+          {
+            "limit": 50
+          },
+          {
+            "select": {
+              "count": "count",
+              "group": "group",
+              "key": "key"
+            }
+          }
+        ]
+      },
+      "permission": "MaintenanceMasterData.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/classification-pending-by-confidence": {
+      "key": "classification-pending-by-confidence",
+      "kind": "data-source",
+      "parameters": {
+        "groupBy": [
+          "confidence"
+        ],
+        "measures": [
+          {
+            "fn": "count",
+            "name": "count"
+          }
+        ],
+        "recordType": "assets.classification-suggestion",
+        "where": {
+          "status": "PENDING"
+        }
+      },
+      "permission": "MaintenanceMasterData.View",
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/classification-pending-count": {
+      "key": "classification-pending-count",
+      "kind": "data-source",
+      "parameters": {
+        "measures": [
+          {
+            "fn": "count",
+            "name": "pending"
+          }
+        ],
+        "recordType": "assets.classification-suggestion",
+        "where": {
+          "status": "PENDING"
+        }
+      },
+      "permission": "MaintenanceMasterData.View",
+      "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -75,13 +744,63 @@
       "key": "classification-review-queue",
       "kind": "data-source",
       "parameters": {
-        "action": "ReviewQueue",
-        "args": {
-          "status": "param:status"
+        "as": {
+          "createdDate": "created-at",
+          "reviewedAt": "reviewed-at",
+          "reviewedBy": "reviewed-by"
         },
-        "model": "EquipmentClassification"
+        "fields": [
+          "id",
+          "equipment",
+          "suggested-class",
+          "confidence",
+          "source",
+          "reason",
+          "status",
+          "reviewed-by",
+          "reviewed-at",
+          "created-at"
+        ],
+        "lookups": [
+          {
+            "field": "equipment",
+            "label": "tag-number",
+            "name": "tagNumber"
+          },
+          {
+            "field": "equipment",
+            "label": "name",
+            "name": "equipmentName"
+          },
+          {
+            "field": "equipment",
+            "label": "equipment-type",
+            "name": "equipmentType"
+          },
+          {
+            "field": "suggested-class",
+            "label": "name",
+            "name": "suggestedClass"
+          }
+        ],
+        "recordType": "assets.classification-suggestion",
+        "sort": [
+          "-created-at"
+        ],
+        "where": {
+          "status": {
+            "byParam": "status",
+            "map": {
+              "ACCEPTED": "ACCEPTED",
+              "PENDING": "PENDING",
+              "REJECTED": "REJECTED"
+            },
+            "missing": "PENDING"
+          }
+        }
       },
-      "provider": "operation",
+      "permission": "MaintenanceMasterData.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -89,10 +808,81 @@
       "key": "classification-summary",
       "kind": "data-source",
       "parameters": {
-        "action": "Summary",
-        "model": "EquipmentClassification"
+        "source": "classification-totals",
+        "stages": [
+          {
+            "join": {
+              "columns": {
+                "pendingReviewCount": "pending"
+              },
+              "default": 0,
+              "source": "classification-pending-count"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "MaintenanceMasterData.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/classification-totals": {
+      "key": "classification-totals",
+      "kind": "data-source",
+      "parameters": {
+        "measures": [
+          {
+            "fn": "count",
+            "name": "totalActiveEquipment"
+          },
+          {
+            "fn": "count",
+            "name": "classifiedCount",
+            "where": {
+              "equipment-class": {
+                "null": false
+              }
+            }
+          },
+          {
+            "expr": "measures.totalActiveEquipment - measures.classifiedCount",
+            "fn": "expr",
+            "name": "unclassifiedCount"
+          },
+          {
+            "expr": "measures.totalActiveEquipment == 0 ? 0 : round(measures.classifiedCount * 100 / measures.totalActiveEquipment, 1)",
+            "fn": "expr",
+            "name": "coveragePercent"
+          }
+        ],
+        "recordType": "assets.equipment",
+        "where": {
+          "is-active": true
+        }
+      },
+      "permission": "MaintenanceMasterData.View",
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/classification-unclassified-tags": {
+      "key": "classification-unclassified-tags",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "id",
+          "tag-number"
+        ],
+        "recordType": "assets.equipment",
+        "sort": [
+          "tag-number"
+        ],
+        "where": {
+          "is-active": true
+        }
+      },
+      "permission": "MaintenanceMasterData.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -1111,10 +1901,28 @@
     ],
     "data-source": [
       "classification-breakdown",
+      "classification-count-class",
+      "classification-count-confidence",
+      "classification-count-discipline",
+      "classification-count-name",
+      "classification-count-source",
+      "classification-count-type",
       "classification-coverage-classes",
       "classification-coverage-summary",
+      "classification-group-class",
+      "classification-group-confidence",
+      "classification-group-discipline",
+      "classification-group-name",
+      "classification-group-pending",
+      "classification-group-source",
+      "classification-group-tag",
+      "classification-group-type",
+      "classification-pending-by-confidence",
+      "classification-pending-count",
       "classification-review-queue",
-      "classification-summary"
+      "classification-summary",
+      "classification-totals",
+      "classification-unclassified-tags"
     ],
     "page": [
       "classification-coverage",
@@ -1132,7 +1940,11 @@
       "kind": "Link",
       "order": 130,
       "parent": "sec.cmms",
-      "rule": "CmmsItem:EquipmentClassification",
+      "rule": "Always",
+      "title": {
+        "en": "Equipment Classification",
+        "fa": "طبقه‌بندی تجهیز"
+      },
       "titleKey": "Equipment Classification",
       "url": "/p/classification-dashboard"
     }
@@ -1143,10 +1955,28 @@
         "/a/classification-accept": true,
         "/a/classification-reject": true,
         "/d/classification-breakdown": true,
+        "/d/classification-count-class": true,
+        "/d/classification-count-confidence": true,
+        "/d/classification-count-discipline": true,
+        "/d/classification-count-name": true,
+        "/d/classification-count-source": true,
+        "/d/classification-count-type": true,
         "/d/classification-coverage-classes": true,
         "/d/classification-coverage-summary": true,
+        "/d/classification-group-class": true,
+        "/d/classification-group-confidence": true,
+        "/d/classification-group-discipline": true,
+        "/d/classification-group-name": true,
+        "/d/classification-group-pending": true,
+        "/d/classification-group-source": true,
+        "/d/classification-group-tag": true,
+        "/d/classification-group-type": true,
+        "/d/classification-pending-by-confidence": true,
+        "/d/classification-pending-count": true,
         "/d/classification-review-queue": true,
         "/d/classification-summary": true,
+        "/d/classification-totals": true,
+        "/d/classification-unclassified-tags": true,
         "/p/classification-coverage": true,
         "/p/classification-dashboard": true,
         "/p/classification-review-queue": true
@@ -1180,10 +2010,28 @@
         "/a/classification-accept": true,
         "/a/classification-reject": true,
         "/d/classification-breakdown": true,
+        "/d/classification-count-class": true,
+        "/d/classification-count-confidence": true,
+        "/d/classification-count-discipline": true,
+        "/d/classification-count-name": true,
+        "/d/classification-count-source": true,
+        "/d/classification-count-type": true,
         "/d/classification-coverage-classes": true,
         "/d/classification-coverage-summary": true,
+        "/d/classification-group-class": true,
+        "/d/classification-group-confidence": true,
+        "/d/classification-group-discipline": true,
+        "/d/classification-group-name": true,
+        "/d/classification-group-pending": true,
+        "/d/classification-group-source": true,
+        "/d/classification-group-tag": true,
+        "/d/classification-group-type": true,
+        "/d/classification-pending-by-confidence": true,
+        "/d/classification-pending-count": true,
         "/d/classification-review-queue": true,
         "/d/classification-summary": true,
+        "/d/classification-totals": true,
+        "/d/classification-unclassified-tags": true,
         "/p/classification-coverage": true,
         "/p/classification-dashboard": true,
         "/p/classification-review-queue": true
@@ -1217,10 +2065,28 @@
         "/a/classification-accept": true,
         "/a/classification-reject": true,
         "/d/classification-breakdown": true,
+        "/d/classification-count-class": true,
+        "/d/classification-count-confidence": true,
+        "/d/classification-count-discipline": true,
+        "/d/classification-count-name": true,
+        "/d/classification-count-source": true,
+        "/d/classification-count-type": true,
         "/d/classification-coverage-classes": true,
         "/d/classification-coverage-summary": true,
+        "/d/classification-group-class": true,
+        "/d/classification-group-confidence": true,
+        "/d/classification-group-discipline": true,
+        "/d/classification-group-name": true,
+        "/d/classification-group-pending": true,
+        "/d/classification-group-source": true,
+        "/d/classification-group-tag": true,
+        "/d/classification-group-type": true,
+        "/d/classification-pending-by-confidence": true,
+        "/d/classification-pending-count": true,
         "/d/classification-review-queue": true,
         "/d/classification-summary": true,
+        "/d/classification-totals": true,
+        "/d/classification-unclassified-tags": true,
         "/p/classification-coverage": true,
         "/p/classification-dashboard": true,
         "/p/classification-review-queue": true
@@ -1254,10 +2120,28 @@
         "/a/classification-accept": true,
         "/a/classification-reject": true,
         "/d/classification-breakdown": true,
+        "/d/classification-count-class": true,
+        "/d/classification-count-confidence": true,
+        "/d/classification-count-discipline": true,
+        "/d/classification-count-name": true,
+        "/d/classification-count-source": true,
+        "/d/classification-count-type": true,
         "/d/classification-coverage-classes": true,
         "/d/classification-coverage-summary": true,
+        "/d/classification-group-class": true,
+        "/d/classification-group-confidence": true,
+        "/d/classification-group-discipline": true,
+        "/d/classification-group-name": true,
+        "/d/classification-group-pending": true,
+        "/d/classification-group-source": true,
+        "/d/classification-group-tag": true,
+        "/d/classification-group-type": true,
+        "/d/classification-pending-by-confidence": true,
+        "/d/classification-pending-count": true,
         "/d/classification-review-queue": true,
         "/d/classification-summary": true,
+        "/d/classification-totals": true,
+        "/d/classification-unclassified-tags": true,
         "/p/classification-coverage": true,
         "/p/classification-dashboard": true,
         "/p/classification-review-queue": true
@@ -1289,15 +2173,35 @@
     "Viewer": {
       "may": {
         "/d/classification-breakdown": true,
+        "/d/classification-count-class": true,
+        "/d/classification-count-confidence": true,
+        "/d/classification-count-discipline": true,
+        "/d/classification-count-name": true,
+        "/d/classification-count-source": true,
+        "/d/classification-count-type": true,
         "/d/classification-coverage-classes": true,
         "/d/classification-coverage-summary": true,
+        "/d/classification-group-class": true,
+        "/d/classification-group-confidence": true,
+        "/d/classification-group-discipline": true,
+        "/d/classification-group-name": true,
+        "/d/classification-group-pending": true,
+        "/d/classification-group-source": true,
+        "/d/classification-group-tag": true,
+        "/d/classification-group-type": true,
+        "/d/classification-pending-by-confidence": true,
+        "/d/classification-pending-count": true,
         "/d/classification-review-queue": true,
         "/d/classification-summary": true,
+        "/d/classification-totals": true,
+        "/d/classification-unclassified-tags": true,
         "/p/classification-coverage": true,
         "/p/classification-dashboard": true,
         "/p/classification-review-queue": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.classification": true
+      },
       "shows": {
         "/p/classification-coverage": {
           "classes": true,

@@ -1,0 +1,153 @@
+{
+  "addresses": {
+    "/d/weibull-fit": {
+      "key": "weibull-fit",
+      "kind": "data-source",
+      "parameters": {
+        "args": {
+          "equipmentId": "param:equipmentId?"
+        },
+        "maxRows": 50000,
+        "source": "failure-steps",
+        "stages": [
+          {
+            "compute": {
+              "valid": "not isEmpty(row.gapHours) and coalesce(row.gapHours, 0) > 0"
+            }
+          },
+          {
+            "window": {
+              "by": [
+                "valid"
+              ],
+              "columns": {
+                "of": {
+                  "calc": "count"
+                },
+                "place": {
+                  "calc": "rank"
+                }
+              },
+              "order": [
+                "gapHours"
+              ]
+            }
+          },
+          {
+            "compute": {
+              "hazard": "0 - row.logSurvival",
+              "logSurvival": {
+                "calc": "ln",
+                "of": "survival"
+              },
+              "survival": "1 - (row.place - 0.3) / (row.of + 0.4)",
+              "x": {
+                "calc": "ln",
+                "of": "gapHours"
+              },
+              "y": {
+                "calc": "ln",
+                "of": "hazard"
+              }
+            }
+          },
+          {
+            "group": {
+              "by": [],
+              "measures": {
+                "back": {
+                  "calc": "slope",
+                  "of": "x",
+                  "over": "y",
+                  "when": "row.valid"
+                },
+                "beta": {
+                  "calc": "slope",
+                  "of": "y",
+                  "over": "x",
+                  "when": "row.valid"
+                },
+                "failures": {
+                  "calc": "count"
+                },
+                "intercept": {
+                  "calc": "intercept",
+                  "of": "y",
+                  "over": "x",
+                  "when": "row.valid"
+                },
+                "intervals": {
+                  "calc": "count",
+                  "when": "row.valid"
+                }
+              }
+            }
+          },
+          {
+            "compute": {
+              "eta": {
+                "calc": "exp",
+                "of": "scaleLog"
+              },
+              "rSquared": "if(isEmpty(row.beta) or isEmpty(row.back), null, row.beta * row.back)",
+              "scaleLog": "if(isEmpty(row.beta), null, if(row.beta == 0, null, (0 - row.intercept) / row.beta))"
+            }
+          }
+        ]
+      },
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "data-source": [
+      "weibull-fit"
+    ]
+  },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
+  "group": "platform/weibull",
+  "menus": {},
+  "roles": {
+    "EngineeringManager": {
+      "may": {
+        "/d/weibull-fit": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/d/weibull-fit": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/d/weibull-fit": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/d/weibull-fit": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Viewer": {
+      "may": {
+        "/d/weibull-fit": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

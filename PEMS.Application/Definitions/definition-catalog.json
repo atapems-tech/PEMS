@@ -155,8 +155,8 @@
             "menuTitle": { "$ref": "#/definitions/texts" }, "servedAs": { "type": "string" },
             "items": { "type": "array", "items": { "type": "object", "properties": {
               "key": { "type": "string" }, "parent": { "type": "string" }, "kind": { "type": "string" }, "order": { "type": "integer" }, "title": { "$ref": "#/definitions/texts" },
-              "icon": { "type": "string" }, "page": { "type": "string" }, "form": { "type": "string" }, "url": { "type": "string" }, "newTab": { "type": "boolean" },
-              "permission": { "type": "string" }, "roles": { "type": "array", "items": { "type": "string" } }
+              "icon": { "type": "string" }, "url": { "type": "string" }, "newTab": { "type": "boolean" },
+              "roles": { "type": "array", "items": { "type": "string" } }
             } } }
           } },
         "permissions": { "$ref": "#/definitions/members", "description": { "en": "The permission sets of the module (permissions, roles, grants: the permissions matrix), by key.", "fa": "مجموعه‌های مجوز ماژول (مجوزها، نقش‌ها، اعطاها: ماتریس دسترسی)، به تفکیک کلید." } },
