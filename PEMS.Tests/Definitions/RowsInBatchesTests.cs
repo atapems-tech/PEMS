@@ -50,9 +50,9 @@ public sealed class RowsInBatchesTests
     [Fact]
     public async Task Every_row_is_taken_once_in_batches_of_ids()
     {
-        var (outcome, read) = await CountAsync(6200, """{ "source": "orders", "all": true, "first": { "top": "id" }, "counts": { "late": "row.late == true" } }""");
+        var (outcome, read) = await CountAsync(6200, """{ "source": "orders", "all": true, "first": { "top": "id" }, "counts": { "late": "row.late == true" }, "texts": { "ends": { "row": "{id}", "separator": ", ", "where": "row.id == 1 or row.id > 6198" } } }""");
         Assert.True(outcome.Ok);
-        Assert.Equal(("6200", "3100", "1"), (outcome.Returned!["count"], outcome.Returned["late"], outcome.Returned["top"]));
+        Assert.Equal(("6200", "3100", "1", "1, 6199, 6200"), (outcome.Returned!["count"], outcome.Returned["late"], outcome.Returned["top"], outcome.Returned["ends"]));
         var batches = read.Asked.Where(g => g.Filters.Count > 0).ToList();
         Assert.Equal(13, batches.Count);
         Assert.All(batches, g => Assert.True(Assert.Single(g.Filters) is { Field: "id", Op: "in" } f && f.Value.Split(',').Length <= GridRequest.MaxPageSize));
@@ -73,7 +73,7 @@ public sealed class RowsInBatchesTests
     [InlineData("""{ "source": "orders", "all": true, "maxRows": 10 }""", "/maxRows")]
     [InlineData("""{ "source": "orders", "all": true, "args": { "id": "param:id" } }""", "/args/id")]
     [InlineData("""{ "lines": { "of": "text" }, "all": true }""", "/all")]
-    [InlineData("""{ "source": "orders", "all": true, "texts": { "names": { "row": "{id}" } } }""", "/texts")]
+    [InlineData("""{ "source": "orders", "all": true, "texts": { "names": { "row": "{id}", "limit": 5 } } }""", "/texts")]
     public void A_wrong_all_is_refused_when_it_is_saved(string parameters, string pointer)
         => Assert.Contains(new RowsReadStep(null!).ValidateParameters(P(parameters)), e => e.Pointer == pointer);
 
