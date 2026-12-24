@@ -2416,6 +2416,7 @@
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
+          "permission": "PartCatalogue.Admin",
           "parameters": {
             "steps": [
               {
@@ -2472,6 +2473,7 @@
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
+          "permission": "PartCatalogue.Admin",
           "parameters": {
             "steps": [
               {
@@ -2527,6 +2529,7 @@
         "payload": {
           "kind": "handler",
           "handler": "record.create",
+          "permission": "PartCatalogue.Admin",
           "parameters": {
             "recordType": "part-catalogue.group-child",
             "map": {
@@ -2566,6 +2569,7 @@
         "payload": {
           "kind": "handler",
           "handler": "record.create",
+          "permission": "PartCatalogue.Admin",
           "parameters": {
             "recordType": "part-catalogue.section-group",
             "map": {
@@ -2605,6 +2609,7 @@
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
+          "permission": "PartCatalogue.Admin",
           "parameters": {
             "steps": [
               {
@@ -2763,6 +2768,7 @@
         "payload": {
           "kind": "handler",
           "handler": "record.delete",
+          "permission": "PartCatalogue.Admin",
           "parameters": {
             "recordType": "part-catalogue.approver",
             "deactivate": true
@@ -2787,6 +2793,7 @@
         "payload": {
           "kind": "handler",
           "handler": "record.delete",
+          "permission": "PartCatalogue.Admin",
           "parameters": {
             "recordType": "part-catalogue.commodity-responsible",
             "deactivate": true
@@ -2811,6 +2818,7 @@
         "payload": {
           "kind": "handler",
           "handler": "record.delete",
+          "permission": "PartCatalogue.Admin",
           "parameters": {
             "recordType": "part-catalogue.group-child"
           },
@@ -2834,6 +2842,7 @@
         "payload": {
           "kind": "handler",
           "handler": "record.delete",
+          "permission": "PartCatalogue.Admin",
           "parameters": {
             "recordType": "part-catalogue.section-group"
           },
@@ -2857,6 +2866,7 @@
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
+          "permission": "PartCatalogue.Admin",
           "parameters": {
             "steps": [
               {
@@ -2967,6 +2977,7 @@
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
+          "permission": "PartCatalogue.Admin",
           "parameters": {
             "steps": [
               {
@@ -3008,6 +3019,7 @@
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
+          "permission": "PartCatalogue.Admin",
           "parameters": {
             "steps": [
               {

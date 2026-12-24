@@ -2212,6 +2212,7 @@
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
+          "permission": "PartCatalogue.Create",
           "parameters": {
             "steps": [
               {
@@ -2304,6 +2305,7 @@
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
+          "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "steps": [
               {
@@ -2387,6 +2389,7 @@
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
+          "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "steps": [
               {
@@ -2473,6 +2476,7 @@
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
+          "permission": "PartCatalogue.Create",
           "parameters": {
             "steps": [
               {
@@ -2544,6 +2548,7 @@
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
+          "permission": "PartCatalogue.Create",
           "parameters": {
             "steps": [
               {
@@ -2831,6 +2836,7 @@
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
+          "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "steps": [
               {
@@ -2866,6 +2872,7 @@
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
+          "permission": "PartCatalogue.Create",
           "parameters": {
             "steps": [
               {
@@ -2981,6 +2988,7 @@
         "payload": {
           "kind": "handler",
           "handler": "file.download",
+          "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "field": "key",
             "prefix": "part-catalogue",

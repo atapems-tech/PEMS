@@ -69,10 +69,19 @@
       }
     ],
     "access": {
-      "permissions": {
-        "read": "PartCatalogue.Admin"
+      "everyone": [
+        "read"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "PartCatalogue.Admin"
+          }
+        ]
       },
       "derivedOff": [
+        "read",
         "create",
         "edit",
         "delete",

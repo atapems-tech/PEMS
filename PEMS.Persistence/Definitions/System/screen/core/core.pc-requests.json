@@ -809,6 +809,7 @@
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
+          "permission": "PartCatalogue.Create",
           "parameters": {
             "steps": [
               {
