@@ -668,7 +668,7 @@
                   "recordType": "reliability.rcm-analysis",
                   "missing": {
                     "en": "RCM analysis not found.",
-                    "fa": "RCM analysis not found."
+                    "fa": "تحلیل RCM یافت نشد."
                   },
                   "permission": "RCMFMEA.Edit"
                 },
@@ -701,7 +701,7 @@
                       "when": "values.state != 'draft'",
                       "message": {
                         "en": "Cannot add decisions to an RCM analysis with status '{status}'. Only DRAFT analyses are editable.",
-                        "fa": "Cannot add decisions to an RCM analysis with status '{status}'. Only DRAFT analyses are editable."
+                        "fa": "به تحلیل RCM با وضعیت «{status}» نمی‌توان تصمیم افزود؛ فقط تحلیل پیش‌نویس قابل ویرایش است."
                       }
                     }
                   ],

@@ -208,12 +208,12 @@
       "equipment-criticality-list": {
         "version": 1,
         "title": {
-          "en": "equipment criticality list",
-          "fa": "equipment criticality list"
+          "en": "Equipment criticalities",
+          "fa": "بحرانیت تجهیزات"
         },
         "description": {
-          "en": "equipment criticality list",
-          "fa": "equipment criticality list"
+          "en": "Equipment criticalities",
+          "fa": "بحرانیت تجهیزات"
         },
         "payload": {
           "kind": "grid",
@@ -265,12 +265,12 @@
       "equipment-criticality-counts": {
         "version": 1,
         "title": {
-          "en": "equipment criticality counts",
-          "fa": "equipment criticality counts"
+          "en": "Equipment criticalities by class",
+          "fa": "تعداد تجهیزات هر رده‌ی بحرانیت"
         },
         "description": {
-          "en": "equipment criticality counts",
-          "fa": "equipment criticality counts"
+          "en": "Equipment criticalities by class",
+          "fa": "تعداد تجهیزات هر رده‌ی بحرانیت"
         },
         "payload": {
           "kind": "grid",
@@ -549,7 +549,7 @@
             ]
           },
           "success": {
-            "en": "تحلیل بحرانی‌بودن ثبت شد.",
+            "en": "The criticality assessment was recorded.",
             "fa": "تحلیل بحرانی‌بودن ثبت شد."
           },
           "redirect": "/p/equipment-criticalities"

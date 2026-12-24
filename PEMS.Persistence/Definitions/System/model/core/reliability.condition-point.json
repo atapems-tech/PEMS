@@ -775,12 +775,12 @@
       "rel-condition-points": {
         "version": 1,
         "title": {
-          "en": "rel condition points",
-          "fa": "rel condition points"
+          "en": "Condition monitoring points",
+          "fa": "نقاط پایش وضعیت"
         },
         "description": {
-          "en": "rel condition points",
-          "fa": "rel condition points"
+          "en": "Condition monitoring points",
+          "fa": "نقاط پایش وضعیت"
         },
         "payload": {
           "kind": "grid",
@@ -807,12 +807,12 @@
       "rel-condition-foundation": {
         "version": 1,
         "title": {
-          "en": "rel condition foundation",
-          "fa": "rel condition foundation"
+          "en": "Monitoring points with their latest reading",
+          "fa": "نقاط پایش با آخرین قرائت"
         },
         "description": {
-          "en": "rel condition foundation",
-          "fa": "rel condition foundation"
+          "en": "Monitoring points with their latest reading",
+          "fa": "نقاط پایش با آخرین قرائت"
         },
         "payload": {
           "kind": "grid",
@@ -1135,12 +1135,12 @@
       "rel-cbm-dashboard": {
         "version": 1,
         "title": {
-          "en": "rel cbm dashboard",
-          "fa": "rel cbm dashboard"
+          "en": "Condition monitoring summary",
+          "fa": "خلاصه‌ی پایش وضعیت"
         },
         "description": {
-          "en": "rel cbm dashboard",
-          "fa": "rel cbm dashboard"
+          "en": "Condition monitoring summary",
+          "fa": "خلاصه‌ی پایش وضعیت"
         },
         "payload": {
           "kind": "grid",
@@ -1215,12 +1215,12 @@
       "rel-cbm-attention": {
         "version": 1,
         "title": {
-          "en": "rel cbm attention",
-          "fa": "rel cbm attention"
+          "en": "Points that need attention",
+          "fa": "نقاط نیازمند توجه"
         },
         "description": {
-          "en": "rel cbm attention",
-          "fa": "rel cbm attention"
+          "en": "Points that need attention",
+          "fa": "نقاط نیازمند توجه"
         },
         "payload": {
           "kind": "grid",
@@ -1255,12 +1255,12 @@
       "rel-cbm-overdue": {
         "version": 1,
         "title": {
-          "en": "rel cbm overdue",
-          "fa": "rel cbm overdue"
+          "en": "Points with an overdue reading",
+          "fa": "نقاط با قرائت عقب‌افتاده"
         },
         "description": {
-          "en": "rel cbm overdue",
-          "fa": "rel cbm overdue"
+          "en": "Points with an overdue reading",
+          "fa": "نقاط با قرائت عقب‌افتاده"
         },
         "payload": {
           "kind": "grid",
@@ -1432,12 +1432,12 @@
       "rel-trend": {
         "version": 1,
         "title": {
-          "en": "rel trend",
-          "fa": "rel trend"
+          "en": "Trend of a monitoring point",
+          "fa": "روند یک نقطه‌ی پایش"
         },
         "description": {
-          "en": "rel trend",
-          "fa": "rel trend"
+          "en": "Trend of a monitoring point",
+          "fa": "روند یک نقطه‌ی پایش"
         },
         "payload": {
           "kind": "grid",
@@ -1479,12 +1479,12 @@
       "rel-trend-points": {
         "version": 1,
         "title": {
-          "en": "rel trend points",
-          "fa": "rel trend points"
+          "en": "Readings of the trend",
+          "fa": "قرائت‌های روند"
         },
         "description": {
-          "en": "rel trend points",
-          "fa": "rel trend points"
+          "en": "Readings of the trend",
+          "fa": "قرائت‌های روند"
         },
         "payload": {
           "kind": "grid",

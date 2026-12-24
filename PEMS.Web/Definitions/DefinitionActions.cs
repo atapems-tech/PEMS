@@ -306,7 +306,7 @@ public sealed class ActionExecutor(IDefinitionStore store, IDefinitionAccess acc
                 return new ActionResult(ActionStatus.Refused, ActionOutcome.Refused(TranslatableText.Of(("en", "The security key confirmation was refused."), ("fa", "تأیید با کلید امنیتی پذیرفته نشد."))), null, null);
         }
 
-        var outcome = await handler.ExecuteAsync(invocation with { Parameters = root["parameters"] as JsonObject }, ct);
+        var outcome = await WriteConflicts.GuardAsync(() => handler.ExecuteAsync(invocation with { Parameters = root["parameters"] as JsonObject }, ct));   // SCRUM-1090: a write that lost to a unique index is a refusal, not an error page
         if (!outcome.Ok)
         {
             // an error brings the user back to the address the action goes to, when every {name} of it is a value that was posted (the page the form came from), not to the home page

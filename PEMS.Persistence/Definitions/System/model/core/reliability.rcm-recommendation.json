@@ -596,12 +596,12 @@
       "rel-recommendations": {
         "version": 1,
         "title": {
-          "en": "rel recommendations",
-          "fa": "rel recommendations"
+          "en": "RCM recommendations",
+          "fa": "پیشنهادهای RCM"
         },
         "description": {
-          "en": "rel recommendations",
-          "fa": "rel recommendations"
+          "en": "RCM recommendations",
+          "fa": "پیشنهادهای RCM"
         },
         "payload": {
           "kind": "grid",

@@ -201,12 +201,12 @@
       "rel-ai-insights": {
         "version": 1,
         "title": {
-          "en": "rel ai insights",
-          "fa": "rel ai insights"
+          "en": "AI reliability insights",
+          "fa": "بینش‌های هوش مصنوعی قابلیت اطمینان"
         },
         "description": {
-          "en": "rel ai insights",
-          "fa": "rel ai insights"
+          "en": "AI reliability insights",
+          "fa": "بینش‌های هوش مصنوعی قابلیت اطمینان"
         },
         "payload": {
           "kind": "grid",

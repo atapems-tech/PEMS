@@ -582,7 +582,7 @@
                   "recordType": "reliability.fmea-analysis",
                   "missing": {
                     "en": "FMEA analysis not found.",
-                    "fa": "FMEA analysis not found."
+                    "fa": "تحلیل FMEA یافت نشد."
                   },
                   "permission": "RCMFMEA.Edit"
                 },
@@ -615,7 +615,7 @@
                       "when": "values.state != 'draft'",
                       "message": {
                         "en": "Cannot add items to an FMEA analysis with status '{status}'. Only DRAFT analyses are editable.",
-                        "fa": "Cannot add items to an FMEA analysis with status '{status}'. Only DRAFT analyses are editable."
+                        "fa": "به تحلیل FMEA با وضعیت «{status}» نمی‌توان مورد افزود؛ فقط تحلیل پیش‌نویس قابل ویرایش است."
                       }
                     }
                   ],
