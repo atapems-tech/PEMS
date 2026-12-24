@@ -84,7 +84,7 @@
                     },
                     {
                       "field": "disciplineId",
-                      "source": "/d/eng-dash-disciplines",
+                      "source": "/d/report-disciplines",
                       "valueField": "value",
                       "labelField": "label"
                     }
@@ -721,7 +721,8 @@
                 }
               }
             ]
-          }
+          },
+          "permission": "EngineeringDocuments.View"
         }
       }
     },
@@ -738,18 +739,144 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
           "parameters": {
-            "model": "EngineeringDashboard",
-            "action": "AttentionQueue",
+            "source": "eng-dash-quality",
             "args": {
-              "userRoles": "context:roles",
-              "userName": "context:userName",
-              "projectId": "param:projectId",
-              "disciplineId": "param:disciplineId",
-              "minRevisionCount": "param:minRevisionCount"
-            }
-          }
+              "projectId": "param:projectId?",
+              "disciplineId": "param:disciplineId?",
+              "minRevisionCount": "param:minRevisionCount?"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "where": "row.rejections > 0 || row.revisions >= 2"
+              },
+              {
+                "sort": [
+                  "-rejections",
+                  "-revisions",
+                  "id"
+                ]
+              },
+              {
+                "limit": 6
+              },
+              {
+                "compute": {
+                  "reason": "if(row.rejections > 0, text(row.rejections) + ' rejection(s)', 'Revision pressure')",
+                  "severity": "if(row.rejections > 2 || row.revisions >= 4, 'Critical', if(row.rejections > 0, 'High', 'Medium'))"
+                }
+              },
+              {
+                "select": {
+                  "documentId": "id",
+                  "documentNo": "documentNo",
+                  "discipline": "discipline",
+                  "reason": "reason",
+                  "severity": "severity",
+                  "revisions": "revisions",
+                  "rejections": "rejections"
+                }
+              }
+            ]
+          },
+          "permission": "EngineeringDocuments.View"
+        }
+      },
+      "eng-dash-counts": {
+        "version": 1,
+        "title": {
+          "en": "Status counts of the engineering documents",
+          "fa": "شمار وضعیت مدارک مهندسی"
+        },
+        "description": {
+          "en": "Status counts of the engineering documents",
+          "fa": "شمار وضعیت مدارک مهندسی"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "documents.item",
+            "permission": "EngineeringDocuments.View",
+            "where": {
+              "is-active": true,
+              "$when": [
+                {
+                  "without": "EngineeringDocuments.ViewAllDisciplines",
+                  "where": {
+                    "$or": [
+                      {
+                        "discipline": "$userDisciplines"
+                      },
+                      {
+                        "discipline": null
+                      },
+                      {
+                        "notExists": {
+                          "entity": "Employee",
+                          "employee": "EmployeeId",
+                          "where": {
+                            "EmployeeId": {
+                              "ne": 0
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "measures": [
+              {
+                "name": "total",
+                "fn": "count"
+              },
+              {
+                "name": "approved",
+                "fn": "count",
+                "where": {
+                  "status": "Approved"
+                }
+              },
+              {
+                "name": "pending",
+                "fn": "count",
+                "where": {
+                  "status": {
+                    "in": [
+                      "Submitted",
+                      "Checked"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "rejected",
+                "fn": "count",
+                "where": {
+                  "status": "Rejected"
+                }
+              },
+              {
+                "name": "frozen",
+                "fn": "count",
+                "where": {
+                  "frozen": true
+                }
+              },
+              {
+                "name": "overdue",
+                "fn": "count",
+                "where": {
+                  "$expr": "row['planned-date'] != null && ((row['actual-date'] != null && row['actual-date'] > row['planned-date']) || (row['actual-date'] == null && row['planned-date'] < now()))"
+                }
+              }
+            ]
+          },
+          "permission": "EngineeringDocuments.View"
         }
       },
       "eng-dash-discipline-risk": {
@@ -764,38 +891,176 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
           "parameters": {
-            "model": "EngineeringDashboard",
-            "action": "DisciplineRisk",
+            "source": "eng-dash-quality",
             "args": {
-              "userRoles": "context:roles",
-              "userName": "context:userName",
-              "projectId": "param:projectId",
-              "disciplineId": "param:disciplineId",
-              "minRevisionCount": "param:minRevisionCount"
-            }
-          }
+              "projectId": "param:projectId?",
+              "disciplineId": "param:disciplineId?",
+              "minRevisionCount": "param:minRevisionCount?"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "where": "row.discipline != '-'"
+              },
+              {
+                "group": {
+                  "by": [
+                    "discipline"
+                  ],
+                  "measures": {
+                    "documents": {
+                      "calc": "count"
+                    },
+                    "rejections": {
+                      "calc": "sum",
+                      "of": "rejections"
+                    },
+                    "revisions": {
+                      "calc": "sum",
+                      "of": "revisions"
+                    },
+                    "rejected": {
+                      "calc": "count",
+                      "when": "row.rejections > 0"
+                    }
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "averageRevisions": "grouped(row.revisions / row.documents, 1)",
+                  "riskScore": "min(100, max(0, round(row.rejected / row.documents * 55 + row.revisions / row.documents * 10)))"
+                }
+              },
+              {
+                "sort": [
+                  "-riskScore",
+                  "-documents",
+                  "discipline"
+                ]
+              },
+              {
+                "limit": 8
+              },
+              {
+                "select": {
+                  "discipline": "discipline",
+                  "documents": "documents",
+                  "rejections": "rejections",
+                  "averageRevisions": "averageRevisions",
+                  "riskScore": "riskScore"
+                }
+              }
+            ]
+          },
+          "permission": "EngineeringDocuments.View"
         }
       },
-      "eng-dash-disciplines": {
+      "eng-dash-documents": {
         "version": 1,
         "title": {
-          "en": "Engineering dashboard disciplines",
-          "fa": "دیسیپلین‌های داشبورد مهندسی"
+          "en": "Documents of the engineering dashboard",
+          "fa": "مدارک داشبورد مهندسی"
         },
         "description": {
-          "en": "Engineering dashboard disciplines",
-          "fa": "دیسیپلین‌های داشبورد مهندسی"
+          "en": "Documents of the engineering dashboard",
+          "fa": "مدارک داشبورد مهندسی"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
           "parameters": {
-            "model": "EngineeringDashboard",
-            "action": "Disciplines",
-            "args": {}
-          }
+            "recordType": "documents.item",
+            "permission": "EngineeringDocuments.View",
+            "fields": [
+              "id",
+              "document-no",
+              "status",
+              {
+                "name": "discipline",
+                "hidden": true
+              },
+              {
+                "name": "vendor",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "is-active": true,
+              "project": "param:projectId?",
+              "$when": [
+                {
+                  "without": "EngineeringDocuments.ViewAllDisciplines",
+                  "where": {
+                    "$or": [
+                      {
+                        "discipline": "$userDisciplines"
+                      },
+                      {
+                        "discipline": null
+                      },
+                      {
+                        "notExists": {
+                          "entity": "Employee",
+                          "employee": "EmployeeId",
+                          "where": {
+                            "EmployeeId": {
+                              "ne": 0
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "param": "disciplineId",
+                  "given": true,
+                  "where": {
+                    "$or": [
+                      {
+                        "discipline": "param:disciplineId"
+                      },
+                      {
+                        "discipline": null
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "sort": [
+              "id"
+            ],
+            "lookups": [
+              {
+                "name": "disciplineName",
+                "field": "discipline",
+                "label": "Name"
+              },
+              {
+                "name": "vendorName",
+                "field": "vendor",
+                "label": "Name"
+              }
+            ],
+            "counts": [
+              {
+                "name": "issues",
+                "recordType": "documents.revision",
+                "parent": "document",
+                "where": {
+                  "is-active": true
+                }
+              }
+            ],
+            "as": {
+              "documentNo": "document-no"
+            }
+          },
+          "permission": "EngineeringDocuments.View"
         }
       },
       "eng-dash-most-rejected": {
@@ -810,18 +1075,143 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
           "parameters": {
-            "model": "EngineeringDashboard",
-            "action": "MostRejected",
+            "source": "eng-dash-quality",
             "args": {
-              "userRoles": "context:roles",
-              "userName": "context:userName",
-              "projectId": "param:projectId",
-              "disciplineId": "param:disciplineId",
-              "minRevisionCount": "param:minRevisionCount"
-            }
-          }
+              "projectId": "param:projectId?",
+              "disciplineId": "param:disciplineId?",
+              "minRevisionCount": "param:minRevisionCount?"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "where": "row.rejections > 0"
+              },
+              {
+                "sort": [
+                  "-rejections",
+                  "id"
+                ]
+              },
+              {
+                "limit": 10
+              },
+              {
+                "select": {
+                  "documentId": "id",
+                  "documentNo": "documentNo",
+                  "discipline": "discipline",
+                  "vendor": "vendor",
+                  "status": "status",
+                  "rejections": "rejections",
+                  "revisions": "revisions",
+                  "firstPass": "firstPass"
+                }
+              }
+            ]
+          },
+          "permission": "EngineeringDocuments.View"
+        }
+      },
+      "eng-dash-quality": {
+        "version": 1,
+        "title": {
+          "en": "Revisions, rejections and first pass of the documents",
+          "fa": "بازنگری، رد و تأیید اول مدارک"
+        },
+        "description": {
+          "en": "Revisions, rejections and first pass of the documents",
+          "fa": "بازنگری، رد و تأیید اول مدارک"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "eng-dash-documents",
+            "args": {
+              "projectId": "param:projectId?",
+              "disciplineId": "param:disciplineId?"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "join": {
+                  "source": "eng-doc-outcomes",
+                  "match": {
+                    "id": "id"
+                  },
+                  "columns": {
+                    "runs": "runs",
+                    "rejections": "rejected",
+                    "first": "firstStatus"
+                  },
+                  "default": 0
+                }
+              },
+              {
+                "compute": {
+                  "revisions": "max(0, row.issues - 1)",
+                  "discipline": "coalesce(row.disciplineName, '-')",
+                  "vendor": "coalesce(row.vendorName, '-')",
+                  "firstPass": "if(row.runs == 0, '-', if(row.first == 'Completed', 'Yes', 'No'))"
+                }
+              },
+              {
+                "where": "isEmpty(param.minRevisionCount) || row.revisions >= coalesce(number(param.minRevisionCount), 0)"
+              }
+            ]
+          },
+          "permission": "EngineeringDocuments.View"
+        }
+      },
+      "eng-dash-quality-totals": {
+        "version": 1,
+        "title": {
+          "en": "Quality totals of the documents",
+          "fa": "جمع کیفیت مدارک"
+        },
+        "description": {
+          "en": "Quality totals of the documents",
+          "fa": "جمع کیفیت مدارک"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "eng-dash-quality",
+            "args": {
+              "projectId": "param:projectId?",
+              "disciplineId": "param:disciplineId?",
+              "minRevisionCount": "param:minRevisionCount?"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "group": {
+                  "by": [],
+                  "measures": {
+                    "documents": {
+                      "calc": "count"
+                    },
+                    "atRisk": {
+                      "calc": "count",
+                      "when": "row.rejections > 0 || row.revisions >= 2"
+                    },
+                    "known": {
+                      "calc": "count",
+                      "when": "row.runs > 0"
+                    },
+                    "passed": {
+                      "calc": "count",
+                      "when": "row.firstPass == 'Yes'"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "permission": "EngineeringDocuments.View"
         }
       },
       "eng-dash-revision-pressure": {
@@ -836,18 +1226,43 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
           "parameters": {
-            "model": "EngineeringDashboard",
-            "action": "RevisionPressure",
+            "source": "eng-dash-quality",
             "args": {
-              "userRoles": "context:roles",
-              "userName": "context:userName",
-              "projectId": "param:projectId",
-              "disciplineId": "param:disciplineId",
-              "minRevisionCount": "param:minRevisionCount"
-            }
-          }
+              "projectId": "param:projectId?",
+              "disciplineId": "param:disciplineId?",
+              "minRevisionCount": "param:minRevisionCount?"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "where": "row.revisions > 0"
+              },
+              {
+                "sort": [
+                  "-revisions",
+                  "id"
+                ]
+              },
+              {
+                "limit": 10
+              },
+              {
+                "select": {
+                  "documentId": "id",
+                  "documentNo": "documentNo",
+                  "discipline": "discipline",
+                  "vendor": "vendor",
+                  "status": "status",
+                  "rejections": "rejections",
+                  "revisions": "revisions",
+                  "firstPass": "firstPass"
+                }
+              }
+            ]
+          },
+          "permission": "EngineeringDocuments.View"
         }
       },
       "eng-dash-summary": {
@@ -862,18 +1277,51 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
           "parameters": {
-            "model": "EngineeringDashboard",
-            "action": "Summary",
-            "args": {
-              "userRoles": "context:roles",
-              "userName": "context:userName",
-              "projectId": "param:projectId",
-              "disciplineId": "param:disciplineId",
-              "minRevisionCount": "param:minRevisionCount"
-            }
-          }
+            "source": "eng-dash-counts",
+            "stages": [
+              {
+                "join": {
+                  "source": "eng-dash-quality-totals",
+                  "args": {
+                    "projectId": "param:projectId?",
+                    "disciplineId": "param:disciplineId?",
+                    "minRevisionCount": "param:minRevisionCount?"
+                  },
+                  "columns": {
+                    "documents": "documents",
+                    "atRisk": "atRisk",
+                    "known": "known",
+                    "passed": "passed"
+                  },
+                  "default": 0
+                }
+              },
+              {
+                "compute": {
+                  "approvedShare": "row.approved / max(row.total, 1)",
+                  "healthScore": "min(100, max(0, round((row.approvedShare * 0.45 + (1 - row.pending / max(row.total, 1)) * 0.2 + (1 - row.overdue / max(row.total, 1)) * 0.2 + (1 - row.atRisk / max(row.documents, 1)) * 0.15) * 100)))",
+                  "firstPassRate": "if(row.known == 0, 'N/A', text(round(row.passed * 100 / max(row.known, 1))) + ' %')",
+                  "approvedRate": "grouped(row.approvedShare * 100, 1) + '%'"
+                }
+              },
+              {
+                "select": {
+                  "total": "total",
+                  "approved": "approved",
+                  "pending": "pending",
+                  "rejected": "rejected",
+                  "frozen": "frozen",
+                  "overdue": "overdue",
+                  "healthScore": "healthScore",
+                  "firstPassRate": "firstPassRate",
+                  "approvedRate": "approvedRate"
+                }
+              }
+            ]
+          },
+          "permission": "EngineeringDocuments.View"
         }
       }
     }

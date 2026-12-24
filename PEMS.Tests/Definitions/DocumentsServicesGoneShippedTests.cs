@@ -23,12 +23,8 @@ public sealed class DocumentsServicesGoneShippedTests
         => Assert.NotEmpty(Type(slug).Fields);
 
     [Fact]
-    public void The_two_services_are_gone_and_the_one_write_left_has_its_own_interface()
-    {
-        var web = typeof(PEMS.Web.Functions.Documents.DocumentPagesFunctions).Assembly;
-        Assert.Null(web.GetType("PEMS.Web.Functions.Documents.ManufacturerDataBookService"));
-        Assert.Equal(new[] { "CreateAsync" }, typeof(PEMS.Application.Interfaces.ITransmittalService).GetMethods().Select(m => m.Name).ToArray());
-    }
+    public void No_code_of_the_documents_module_is_left()
+        => Assert.DoesNotContain(typeof(EngineRegistrations).Assembly.GetTypes(), t => t.Namespace == "PEMS.Web.Functions.Documents");
 
     [Fact]
     public void The_transmittal_flow_sends_with_the_response_due_date_and_reissues_by_cloning_with_its_documents_and_recipients()

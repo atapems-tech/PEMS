@@ -313,20 +313,4 @@ public sealed class TenderInvitationOutboxTests
         Assert.Contains(step.ValidateParameters((JsonObject)JsonNode.Parse("""{ "texts": { "a": { "fa": "الف", "en": "A" } }, "values": { "a": "1" } }""")!), e => e.Pointer == "/texts/a");
         Assert.Contains(step.ValidateParameters(new JsonObject()), e => e.Pointer == "/values");
     }
-
-    [Fact]
-    public async Task The_vendor_of_an_import_is_found_by_its_name_or_made_through_the_creator()
-    {
-        var rows = new FakeRecordRows();
-        rows.Add("core.vendor", 4, ("name", "Pump Co"));
-        Assert.Equal("core.vendor", await rows.RecordTypeOfAsync("vendor"));
-        Assert.Equal("core.vendor", ShippedDefinitions.Load("module", "core")["payload"]!["settings"]!["roles"]!["vendor"]!.GetValue<string>());
-        Assert.Equal("name", ShippedDefinitions.Payload("model", "core.vendor")["titleField"]!.GetValue<string>());
-        Assert.Equal(4, (await rows.FindOrCreateByTitleAsync("core.vendor", " pump co ")).Id);
-        Assert.Equal(5, (await rows.FindOrCreateByTitleAsync("core.vendor", "Valve Ltd")).Id);
-        Assert.Equal(5, await rows.IdByTitleAsync("vendor", "valve ltd"));   // what the import calls: the role, not a module's model
-        Assert.Equal("Unknown", ShippedDefinitions.Payload("model", "core.vendor")["fields"]!.AsArray().Single(f => f!["slug"]!.GetValue<string>() == "risk-level")!["default"]!.GetValue<string>());
-        var web = typeof(EngineRegistrations).Assembly;
-        Assert.Null(web.GetType("PEMS.Web.Functions.Supply.VendorService"));
-    }
 }

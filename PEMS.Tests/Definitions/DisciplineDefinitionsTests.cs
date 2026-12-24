@@ -15,19 +15,8 @@ namespace PEMS.Tests.Definitions;
 /// <summary>SCRUM-682: the Discipline master-data page and the workspace list are definitions over service operations; the permissions of the old controller are kept by the operations and the catalog, and every shipped definition names a registered operation.</summary>
 public sealed class DisciplineDefinitionsTests
 {
-    private static readonly OperationCatalog Operations = OperationCatalog.Scan(typeof(PemsOperationAttribute).Assembly);
-
     private static JsonObject Shipped(string kind, string key)
         => (JsonObject)PEMS.Tests.TestSupport.ShippedDefinitions.Load(kind, key)!["payload"]!;
-
-    /// <summary>SCRUM-1320: the workspace reads moved to named queries of the module documents and keep the permission the controller checked.</summary>
-    [Fact]
-    public void The_named_queries_keep_the_permission_the_controller_checked()
-    {
-        Assert.Equal("DisciplineWorkspace.View", new PEMS.Web.Functions.Documents.DisciplineWorkspacesQuery().Permission(new Dictionary<string, object?>()));
-        Assert.Equal("DisciplineWorkspace.View", new PEMS.Web.Functions.Documents.DisciplineWorkspaceSummaryQuery().Permission(new Dictionary<string, object?>()));
-        Assert.Equal("DisciplineWorkspace.View", new PEMS.Web.Functions.Documents.DisciplineWorkspaceVdrItemsQuery().Permission(new Dictionary<string, object?>()));
-    }
 
     [Fact]
     public void The_catalog_loads_the_edit_form_with_the_same_master_data_permissions()
@@ -134,14 +123,6 @@ public sealed class DisciplineDefinitionsTests
             Assert.Equal(2, await ctx.Disciplines.CountAsync());
         }
         Assert.False((await update.ExecuteAsync(Act("disciplines-activate", ("id", "9999")), CancellationToken.None)).Ok);
-    }
-
-    [Fact]
-    public void The_workspace_grid_reads_through_a_registered_operation()
-    {
-        var parameters = Shipped("data-source", "discipline-workspaces-grid")["parameters"]!.AsObject();
-        Assert.Equal("documents.discipline-workspaces", (string?)parameters["query"]);   // SCRUM-1320: the named query of the module documents
-        Assert.Equal("computed", (string?)Shipped("data-source", "discipline-workspaces-grid")["provider"]);
     }
 
     private sealed class Only(string permission) : IDefinitionAccess

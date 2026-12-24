@@ -1,0 +1,95 @@
+using System.Text.Json.Nodes;
+using Microsoft.Extensions.DependencyInjection;
+using PEMS.Application.Definitions;
+using PEMS.Application.DTOs;
+using PEMS.Application.Grids;
+using PEMS.Application.Interfaces;
+using PEMS.Tests.TestSupport;
+using PEMS.Web.Definitions;
+
+namespace PEMS.Tests.Definitions;
+
+/// <summary>SCRUM-1342: who finds a record in the semantic search, without a database: the input <c>index.parents</c>, the models behind the entries, and the rights of the pages (the rows: RecordFindableSqlTests).</summary>
+public sealed class RecordFindableTests
+{
+    private static RecordType Type(string payload) => ModelRecords.Parse("shop", "note", (JsonObject)JsonNode.Parse(payload)!);
+
+    private static List<RecordType> ShippedModels()
+        => ShippedDefinitions.All("model").Select(m => ModelRecords.Parse(m.Key.Split('.')[0], m.Key.Split('.')[1], ShippedDefinitions.Payload("model", m.Key))).ToList();
+
+    private const string Fields = """ "fields": [ { "slug": "name", "type": "text", "maxLength": 50 }, { "slug": "order", "type": "lookup", "target": "shop.order" }, { "slug": "target-id", "type": "number" }, { "slug": "kind", "type": "text", "maxLength": 20 } ] """;
+
+    [Theory]
+    [InlineData("""[ { "field": "order" } ]""", true)]
+    [InlineData("""[ { "field": "target-id", "model": "shop.offer", "where": { "kind": "Offer" } } ]""", true)]
+    [InlineData("""[]""", false)]
+    [InlineData("""[ { "field": "name", "model": "shop.offer" } ]""", false)]     // not an id
+    [InlineData("""[ { "field": "nothing", "model": "shop.offer" } ]""", false)]
+    [InlineData("""[ { "field": "target-id" } ]""", false)]                       // a number of no model
+    [InlineData("""[ { "field": "order", "colour": "red" } ]""", false)]
+    public void A_parent_is_a_field_with_the_id_of_a_record(string parents, bool valid)
+    {
+        var errors = new List<DefinitionFieldError>();
+        RecordIndex.Validate(JsonNode.Parse($$"""{ "target": "knowledge-base", "type": "Note", "text": ["name"], "parents": {{parents}} }"""), Type("{" + Fields + "}"), errors);
+        Assert.Equal(valid, errors.Count == 0);
+    }
+
+    [Fact]
+    public async Task A_model_without_a_rule_about_its_readers_gives_nothing()
+    {
+        var type = Type("""{ "everyone": ["read"],""" + Fields + "}");
+        Assert.EndsWith("WHERE 1 = 0", await RecordFindable.IdsAsync(new ServiceCollection().BuildServiceProvider(), type, new RecordFinder(["SystemAdmin"], "x"), [], default));
+    }
+
+    [Fact]
+    public void Every_kind_of_entry_has_a_model_that_says_who_reads_it()
+    {
+        var keepers = KnowledgeBaseService.Keepers(ShippedModels());
+        Assert.Superset(new HashSet<string> { "Attachment", "EngineeringDocument", "Letter" }, keepers.Select(k => k.Key).ToHashSet());
+        Assert.All(keepers.SelectMany(k => k), t => Assert.True(t.ReadPermission is not null || t.RowAccess is not null, t.Key));
+    }
+
+    [Fact]
+    public void A_file_follows_the_document_the_letter_and_the_vendor_document_it_belongs_to()
+    {
+        var parents = ModelRecords.Parse("ai", "file", ShippedDefinitions.Payload("model", "ai.file")).Index!.Parents;
+        Assert.Equal([("document", "documents.item"), ("letter", "correspondence.letter"), ("routed-id", "vdr.item")], parents.Select(p => (p.Field, p.Model)));
+        Assert.Equal("VDR", (string?)parents[2].Where!["routed-module"]);
+    }
+
+    private sealed class Asked : IKnowledgeBaseService
+    {
+        public KnowledgeBaseQuestion? Question;
+        public Task IndexAsync(string sourceType, int sourceId, string content) => Task.CompletedTask;
+        public Task<List<KnowledgeBaseSearchResultDto>> SearchAsync(KnowledgeBaseQuestion question, CancellationToken ct = default)
+        {
+            Question = question;
+            return Task.FromResult<List<KnowledgeBaseSearchResultDto>>([new() { SourceType = "Letter", SourceId = 4, Content = "c", SimilarityScore = 0.9 }]);
+        }
+    }
+
+    [Fact]
+    public async Task The_sources_of_the_assistant_are_asked_for_the_user_who_asks()
+    {
+        var asked = new Asked();
+        var source = new SemanticSearchProvider(new ServiceCollection().AddSingleton<IKnowledgeBaseService>(asked).BuildServiceProvider().GetRequiredService<IServiceScopeFactory>());
+        var shipped = (JsonObject)ShippedDefinitions.Payload("data-source", "chat-alike")["parameters"]!;
+        var parameters = shipped.ToDictionary(p => p.Key, p => (string?)(p.Value is JsonValue v && v.TryGetValue<string>(out var text) ? text : p.Value?.ToJsonString()));
+        var (items, total) = await source.QueryAsync(new GridDataRequest(new GridRequest(1, 10, [], [new GridFilter("q", "eq", "pump")], null), "en", ["Viewer"], "sara", parameters), default);
+        Assert.Equal((1, 1), (items.Count, total));
+        Assert.Equal(("pump", 3, "Viewer", "sara"), (asked.Question!.Text, asked.Question.Top, Assert.Single(asked.Question.Roles), asked.Question.UserName));
+    }
+
+    [Theory]
+    [InlineData("core.knowledge-base", "EngineeringDocuments.View|Correspondence.View")]
+    [InlineData("core.ai-search", "EngineeringDocuments.View")]
+    [InlineData("core.ai-insights", "EngineeringDocuments.View|VDR.View|Inspection.View")]
+    public void The_pages_of_the_search_and_their_sources_name_their_right(string screen, string right)
+    {
+        var payload = ShippedDefinitions.ContainerPayload("screen", screen);
+        var parts = ((JsonObject)payload["pages"]!).Concat((JsonObject)payload["sources"]!).ToList();
+        Assert.All(parts, p => Assert.Equal((p.Key, right), (p.Key, (string?)p.Value!["payload"]!["permission"])));
+        var rule = string.Join("|", right.Split('|').Select(r => "Perm:" + r));
+        Assert.Contains(ShippedDefinitions.Payload("menu", "ai-menu")["items"]!.AsArray(), i => (string?)i!["rule"] == rule && "core." + (string?)i["page"] == screen);
+    }
+}

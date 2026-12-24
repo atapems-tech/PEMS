@@ -115,7 +115,93 @@
                         "fa": "وضعیت"
                       },
                       "kind": "select",
-                      "value": "{{params.status}}"
+                      "value": "{{params.status}}",
+                      "options": [
+                        {
+                          "value": "",
+                          "label": {
+                            "en": "All",
+                            "fa": "همه"
+                          }
+                        },
+                        {
+                          "value": "Draft",
+                          "label": {
+                            "en": "Draft",
+                            "fa": "پیش‌نویس"
+                          }
+                        },
+                        {
+                          "value": "Submitted",
+                          "label": {
+                            "en": "Submitted",
+                            "fa": "ارسال‌شده"
+                          }
+                        },
+                        {
+                          "value": "IDC Review",
+                          "label": {
+                            "en": "IDC Review",
+                            "fa": "بازبینی IDC"
+                          }
+                        },
+                        {
+                          "value": "Checked",
+                          "label": {
+                            "en": "Checked",
+                            "fa": "بررسی‌شده"
+                          }
+                        },
+                        {
+                          "value": "Approved",
+                          "label": {
+                            "en": "Approved",
+                            "fa": "تاییدشده"
+                          }
+                        },
+                        {
+                          "value": "Issued",
+                          "label": {
+                            "en": "Issued",
+                            "fa": "صادرشده"
+                          }
+                        },
+                        {
+                          "value": "Rejected",
+                          "label": {
+                            "en": "Rejected",
+                            "fa": "ردشده"
+                          }
+                        },
+                        {
+                          "value": "Revise & Resubmit",
+                          "label": {
+                            "en": "Revise & Resubmit",
+                            "fa": "اصلاح و ارسال مجدد"
+                          }
+                        },
+                        {
+                          "value": "Client Approved",
+                          "label": {
+                            "en": "Client Approved",
+                            "fa": "تایید کارفرما"
+                          }
+                        },
+                        {
+                          "value": "Frozen",
+                          "label": {
+                            "en": "Frozen",
+                            "fa": "منجمد"
+                          }
+                        },
+                        {
+                          "value": "Overdue",
+                          "label": {
+                            "en": "Overdue",
+                            "fa": "دیرکرد"
+                          }
+                        }
+                      ]
                     },
                     {
                       "name": "area",
@@ -135,11 +221,6 @@
                       "source": "/d/eng-docs-disciplines",
                       "valueField": "disciplineId",
                       "labelField": "name"
-                    },
-                    {
-                      "field": "status",
-                      "source": "/d/eng-docs-statuses",
-                      "valueField": "value"
                     }
                   ]
                 }
@@ -225,10 +306,10 @@
                 "component": "def:entity-list",
                 "inputs": {
                   "id": "eng-docs",
-                  "url": "/d/eng-docs-list?f.search={{params.search|url}}&f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.status={{params.status|url}}&f.area={{params.area|url}}&f.minRevisionCount={{params.minRevisionCount|url}}",
+                  "url": "/d/eng-docs-list?f.search={{params.search|url}}&f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.status={{params.status|url}}&f.area=opt-contains:{{params.area|url}}&f.revisions=opt-gt:{{params.minRevisionCount|url}}",
                   "idField": "id",
                   "viewsKey": "eng-docs",
-                  "exportUrl": "/x/eng-docs-export?search={{params.search|url}}&projectId={{params.projectId|url}}&disciplineId={{params.disciplineId|url}}&status={{params.status|url}}&area={{params.area|url}}&minRevisionCount={{params.minRevisionCount|url}}",
+                  "exportUrl": "/a/eng-docs-export?f.search={{params.search|url}}&f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.status={{params.status|url}}&f.area=opt-contains:{{params.area|url}}&f.revisions=opt-gt:{{params.minRevisionCount|url}}",
                   "density": "compact",
                   "pageSize": 50,
                   "rowHeight": 44,
@@ -250,13 +331,17 @@
                     },
                     {
                       "key": "title",
-                      "subtitleKey": "project",
+                      "subtitleKey": "projectName",
                       "width": 340
                     },
                     {
-                      "key": "project",
+                      "key": "projectName",
                       "hidden": true,
-                      "width": 150
+                      "width": 150,
+                      "header": {
+                        "en": "Project",
+                        "fa": "پروژه"
+                      }
                     },
                     {
                       "key": "area",
@@ -268,12 +353,20 @@
                       }
                     },
                     {
-                      "key": "type",
-                      "width": 110
+                      "key": "documentType",
+                      "width": 110,
+                      "header": {
+                        "en": "Type",
+                        "fa": "نوع"
+                      }
                     },
                     {
-                      "key": "discipline",
-                      "width": 150
+                      "key": "disciplineName",
+                      "width": 150,
+                      "header": {
+                        "en": "Discipline",
+                        "fa": "دیسیپلین"
+                      }
                     },
                     {
                       "key": "revision",
@@ -284,9 +377,13 @@
                       }
                     },
                     {
-                      "key": "status",
+                      "key": "statusText",
                       "width": 160,
-                      "type": "badge"
+                      "type": "badge",
+                      "header": {
+                        "en": "Status",
+                        "fa": "وضعیت"
+                      }
                     },
                     {
                       "key": "frozen",
@@ -599,12 +696,14 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "record-options",
+          "permission": "EngineeringDocuments.View",
           "parameters": {
-            "model": "EngDocForm",
-            "action": "Contracts",
-            "value": "value",
-            "label": "label"
+            "recordType": "supply.contract",
+            "permission": "EngineeringDocuments.View",
+            "label": "contract-no",
+            "activeOnly": false,
+            "maxRows": 20000
           }
         }
       },
@@ -650,25 +749,6 @@
           "permission": "EngineeringDocuments.View"
         }
       },
-      "eng-docs-counts": {
-        "version": 1,
-        "title": {
-          "en": "Engineering documents figures",
-          "fa": "شاخص‌های مدارک مهندسی"
-        },
-        "description": {
-          "en": "Engineering documents figures",
-          "fa": "شاخص‌های مدارک مهندسی"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "DocumentPage",
-            "action": "EngDocsCounts"
-          }
-        }
-      },
       "eng-docs-disciplines": {
         "version": 1,
         "title": {
@@ -697,115 +777,27 @@
           "permission": "EngineeringDocuments.View"
         }
       },
-      "eng-docs-list": {
+      "eng-doc-form-requisitions-opts": {
         "version": 1,
         "title": {
-          "en": "Engineering documents",
-          "fa": "مدارک مهندسی"
+          "en": "Material requisitions to choose",
+          "fa": "درخواست‌های خرید برای انتخاب"
         },
         "description": {
-          "en": "Engineering documents",
-          "fa": "مدارک مهندسی"
+          "en": "Material requisitions to choose",
+          "fa": "درخواست‌های خرید برای انتخاب"
         },
         "payload": {
-          "kind": "grid",
-          "provider": "operation",
+          "kind": "provider",
+          "provider": "record-options",
+          "permission": "EngineeringDocuments.View",
           "parameters": {
-            "model": "DocumentPage",
-            "action": "EngDocsList",
-            "args": {
-              "search": "param:search",
-              "projectId": "param:projectId",
-              "disciplineId": "param:disciplineId",
-              "status": "param:status",
-              "area": "param:area",
-              "minRevisionCount": "param:minRevisionCount"
-            }
+            "recordType": "supply.material-requisition",
+            "permission": "EngineeringDocuments.View",
+            "label": "mr-number",
+            "activeOnly": false,
+            "maxRows": 20000
           }
-        }
-      },
-      "eng-docs-statuses": {
-        "version": 1,
-        "title": {
-          "en": "Statuses",
-          "fa": "وضعیت‌ها"
-        },
-        "description": {
-          "en": "Statuses",
-          "fa": "وضعیت‌ها"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "DocumentPage",
-            "action": "EngDocsStatuses"
-          }
-        }
-      }
-    },
-    "actions": {
-      "eng-doc-create": {
-        "version": 1,
-        "title": {
-          "en": "New engineering document",
-          "fa": "مدرک مهندسی جدید"
-        },
-        "description": {
-          "en": "New engineering document",
-          "fa": "مدرک مهندسی جدید"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "EngDocForm",
-            "action": "Create",
-            "args": {
-              "documentNo": "field:documentNo",
-              "useManualNumber": "field:useManualNumber",
-              "title": "field:title",
-              "description": "field:description",
-              "documentType": "field:documentType",
-              "projectId": "field:projectId",
-              "disciplineId": "field:disciplineId",
-              "area": "field:area",
-              "equipmentId": "field:equipmentId",
-              "contractId": "field:contractId"
-            }
-          },
-          "success": {
-            "en": "Document created.",
-            "fa": "مدرک ایجاد شد."
-          },
-          "redirect": "/p/eng-docs"
-        }
-      },
-      "eng-doc-delete": {
-        "version": 1,
-        "title": {
-          "en": "Delete the document",
-          "fa": "حذف مدرک"
-        },
-        "description": {
-          "en": "Delete the document",
-          "fa": "حذف مدرک"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "EngineeringDocument",
-            "action": "Delete",
-            "args": {
-              "id": "field:id"
-            }
-          },
-          "success": {
-            "en": "The document was deleted.",
-            "fa": "مدرک حذف شد."
-          },
-          "redirect": "/p/eng-docs"
         }
       }
     }

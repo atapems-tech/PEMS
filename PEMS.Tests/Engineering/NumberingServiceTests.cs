@@ -16,34 +16,32 @@ public class NumberingServiceTests
     private static string FreshScope() => $"test-{Guid.NewGuid():N}";
 
     [Fact]
-    public async Task GetNextNumberAsync_FirstCall_ReturnsSequenceOne()
+    public async Task GetNextValueAsync_FirstCall_ReturnsSequenceOne()
     {
         await using var ctx = PemsDbContextFactory.CreateSqlServerOrThrow();
         var service = new NumberingService(ctx);
 
-        var number = await service.GetNextNumberAsync("EngineeringDocument", FreshScope());
+        var number = await service.GetNextValueAsync("TestCounter", FreshScope());
 
-        Assert.EndsWith("0001", number);
+        Assert.Equal(1, number);
     }
 
     [Fact]
-    public async Task GetNextNumberAsync_SequentialCalls_IncrementWithoutGaps()
+    public async Task GetNextValueAsync_SequentialCalls_IncrementWithoutGaps()
     {
         await using var ctx = PemsDbContextFactory.CreateSqlServerOrThrow();
         var service = new NumberingService(ctx);
         var scope = FreshScope();
 
-        var first = await service.GetNextNumberAsync("EngineeringDocument", scope);
-        var second = await service.GetNextNumberAsync("EngineeringDocument", scope);
-        var third = await service.GetNextNumberAsync("EngineeringDocument", scope);
+        var first = await service.GetNextValueAsync("TestCounter", scope);
+        var second = await service.GetNextValueAsync("TestCounter", scope);
+        var third = await service.GetNextValueAsync("TestCounter", scope);
 
-        Assert.EndsWith("0001", first);
-        Assert.EndsWith("0002", second);
-        Assert.EndsWith("0003", third);
+        Assert.Equal([1, 2, 3], new[] { first, second, third });
     }
 
     [Fact]
-    public async Task GetNextNumberAsync_ConcurrentCalls_NeverProduceDuplicates()
+    public async Task GetNextValueAsync_ConcurrentCalls_NeverProduceDuplicates()
     {
         // طبق درخواست ممیزی: این دقیقاً همان سناریوی باگ اصلی است - دو (اینجا ۱۰) کاربر هم‌زمان
         // برای همون Project+Discipline+DocumentType شماره می‌گیرند.
@@ -56,7 +54,7 @@ public class NumberingServiceTests
         {
             await using var ctx = PemsDbContextFactory.CreateSqlServerOrThrow();
             var service = new NumberingService(ctx);
-            return await service.GetNextNumberAsync("EngineeringDocument", scope);
+            return await service.GetNextValueAsync("TestCounter", scope);
         });
 
         var results = await Task.WhenAll(tasks);

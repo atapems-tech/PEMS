@@ -8,10 +8,8 @@ using PEMS.Persistence.Identity;
 using PEMS.Persistence.Services;
 using PEMS.Persistence.Workflow;
 
-using PEMS.Application.AI.Interfaces;
 using PEMS.Application.AI.OCR;
 using PEMS.Application.AI.Parser;
-using PEMS.Application.AI.Services;
 
 using PEMS.AI.Interfaces;
 using PEMS.AI.Services;
@@ -479,7 +477,6 @@ builder.Services.AddScoped<IWorkflowDefinitionService, WorkflowDefinitionService
 builder.Services.AddScoped<PEMS.Application.Interfaces.IWorkflowAdministrationService, PEMS.Persistence.Services.WorkflowAdministrationService>();
 builder.Services.AddScoped<IWorkflowReadModelService, WorkflowReadModelService>();
 
-builder.Services.AddScoped<ITechnicalQueryService, TechnicalQueryService>();
 
 
 // طبق «PEMS Dynamic Maintenance Organization»
@@ -522,11 +519,6 @@ builder.Services.AddScoped<PEMS.Application.Interfaces.ICurrentUserContext, PEMS
 
 builder.Services.AddScoped<IProjectService, ProjectService>();
 
-
-
-builder.Services.AddScoped<IExcelExportService, ExcelExportService>();
-
-
 PEMS.Web.Definitions.EngineRegistrations.AddModelEngineSearch(builder.Services);   // SCRUM-1286: the engines' search providers (record types that declare search), after the module providers
 
 
@@ -542,11 +534,6 @@ PEMS.Web.Definitions.EngineRegistrations.AddModelEngineSearch(builder.Services);
 
 builder.Services.AddScoped<ISavedFilterService, SavedFilterService>();
 
-
-// طبق «VENDOR DOCUMENTATION MANAGEMENT PROCEDURE» بخش ۳: شماره‌گذاری خودکار ترانسمیتال (TV-X-UU-AAAA-NNNN)
-builder.Services.AddScoped<ITransmittalNumberingService, TransmittalNumberingService>();
-
-// طبق بخش ۴.۳.۱ همان سند: شماره‌گذاری رسمی مدرک فروشنده به فرمت CONTRACTOR
 
 // طبق بخش ۵.۲ همان سند: آپلود واقعی مدارک فروشنده روی FTP Server (بدون بخش ایمیل - طبق تصمیم کاربر، اپلیکیشن آفلاین است)
 builder.Services.AddScoped<IFtpUploadService, FtpUploadService>();
@@ -725,10 +712,6 @@ builder.Services.AddScoped<ITextExtractor, ImageTextExtractor>();
 
 builder.Services.AddScoped<IDocumentTextExtractorFactory, DocumentTextExtractorFactory>();
 
-builder.Services.AddScoped<IDocumentAIService, DocumentAIService>();
-
-
-
 var ollamaUrl = PEMS.Web.Configuration.PemsConfigurationExtensions.Required(builder.Configuration, "Ollama:Url");
 if (!ollamaUrl.EndsWith('/')) ollamaUrl += "/";
 
@@ -816,10 +799,6 @@ using (var scope = app.Services.CreateScope())
     // RoleModuleAction/AspNetUserRoles بالا را به مدل عمومی جدید (Permission/RolePermissionGrant/
     // RoleAssignment) کپی می‌کند - باید بعد از دو Seed بالا اجرا شود
     await PEMS.Persistence.Seed.AccessControlSeeder.SeedFromLegacyAsync(scope.ServiceProvider);
-
-    // Phase C: documents already in progress that have no workflow instance get one. SCRUM-1250 (U2): the workflow is the flow
-    // documents.engineering-document-approval, installed before this by ModuleDataAppliers (the C# seeder is deleted).
-    await PEMS.Web.Functions.Documents.EngineeringDocumentWorkflowBackfillService.BackfillAsync(scope.ServiceProvider);
 
     // بازنگری CMMS: نقش‌های پیش‌فرض تعمیرونگهداری
     await PEMS.Persistence.Seed.MaintenanceRoleSeeder.SeedAsync(scope.ServiceProvider);

@@ -187,7 +187,6 @@
         "core.material-item-details",
         "core.material-items",
         "core.material-requisitions",
-        "core.mdb",
         "core.mdr-import",
         "core.mechanical-equipment-passport",
         "core.mechanical-equipments",
@@ -319,12 +318,8 @@
         "core.team-details",
         "core.team-org-chart",
         "core.teams",
-        "core.technical-queries",
-        "core.technical-query-details",
         "core.tender-details",
         "core.tenders",
-        "core.transmittal-details",
-        "core.transmittals",
         "core.uoms",
         "core.users",
         "core.vdr",
@@ -1193,7 +1188,7 @@
             },
             {
               "pattern": "DocumentRegister/ExportExcel",
-              "target": "/x/document-register-export"
+              "target": "/a/document-register-export"
             },
             {
               "pattern": "DocumentRegister/Open/{id}",
@@ -1260,7 +1255,7 @@
             },
             {
               "pattern": "EngineeringDocuments/Export",
-              "target": "/x/eng-docs-export"
+              "target": "/a/eng-docs-export"
             },
             {
               "pattern": "EngineeringDocuments/Index",
@@ -4565,9 +4560,6 @@
       }
     },
     "settings": {
-      "roles": {
-        "vendor": "core.vendor"
-      },
       "linkTargets": {
         "Permit": "/Permit/Details/{id}",
         "TechnicalQuery": "/p/technical-query-details?id={id}",

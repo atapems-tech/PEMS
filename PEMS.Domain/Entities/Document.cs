@@ -49,7 +49,7 @@ public class Document : BaseEntity
     public string? CommentStatus { get; set; }
 
     // Freeze Status طبق MDR واقعی: مدرک منجمد شده و دیگر تغییر نمی‌کند. اجرای واقعی این محدودیت
-    // (نه فقط نمایش Badge) در EngineeringDocumentRepository.UpdateAsync/FreezeAsync است - طبق
+    // (نه فقط نمایش Badge) در مدل documents.item است - طبق
     // Phase E-01 رفع باگ ممیزی: قبلاً این پرچم صرفاً نمایشی بود و هیچ‌جا چک نمی‌شد.
     public bool IsFrozen { get; set; }
     public DateTime? FrozenDate { get; set; }

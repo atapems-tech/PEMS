@@ -15,8 +15,7 @@ Owners:
 | `ContractWorkflowSeeder` | Contract finalization workflow, 2 stages | platform | Shipped workflow document (SCRUM-517) | moved: flow/core/supply.contract-finalization.json (SCRUM-1250 U2; an installed copy is left as it is) | confirmed 2026-11-25 |
 | `DepartmentSeeder` | Departments | application | The organization belongs to the customer | not moved | confirmed 2026-11-25 |
 | `DisciplineSeeder` | Engineering disciplines | extensible | Standard codes ship, customers add their own | not moved | confirmed 2026-11-25 |
-| `EngineeringDocumentWorkflowBackfillService` | Backfill of workflow instances (not a list) | platform | One-time data repair, stays code | moved: PEMS.Web/Functions/Documents/EngineeringDocumentWorkflowBackfillService.cs, still code and not a list (1330) | confirmed 2026-11-25 |
-| `EngineeringDocumentWorkflowSeeder` | Engineering document workflow, 8 stages, versions 1 and 2 | platform | Shipped workflow document (SCRUM-517) | moved: flow/core/documents.engineering-document-approval.json (SCRUM-1250 U2; an installed copy is left as it is) | confirmed 2026-11-25 |
+| `EngineeringDocumentWorkflowSeeder` | Engineering document workflow, 8 stages, versions 1 and 2 | platform | Shipped workflow document (SCRUM-517) | replaced by flow/core/documents.item.json (SCRUM-1133; an installed copy is left as it is) | confirmed 2026-11-25 |
 | `EquipmentClassSeeder` | Equipment classes | extensible | Standard classes ship, customers add classes | not moved | confirmed 2026-11-25 |
 | `ExecutionGateSeeder` | Permit execution requirements per permit type | application | Safety policy the customer tunes; common industry defaults only | not moved | confirmed 2026-11-25 |
 | `FailureCauseMechanismSeeder` | Failure cause to mechanism links | extensible | Links of the ISO 14224 taxonomy; customers add links | not moved | confirmed 2026-11-25 |

@@ -652,7 +652,7 @@ No module, table or model name is in the engine or the frontend. Each input is u
 - **Action input `takes`**: `"takes": { "letterNumber": { "when": "values.useManualNumber == 'true'", "permission": "Correspondence.ManualNumber" } }`. A posted value is dropped (as if it was not posted) unless the user holds the permission and the `when` expression holds; the field is then filled by its default or its number pattern. At least one of `when` and `permission` is needed. Used by: action `letter-register-incoming` (a typed letter number only for a holder of the manual number permission; the response due date only when a response is required).
 - **`IRecordCreator.CreateAsync(recordType, values, userName, roles)`**: the record write pipeline for server code that has to make a record of a model (the Documents workflow makes its delivery and rejection letters so). It runs in the caller's scope and database context, with no gate, and answers `RecordCreateResult(Id, Refusal)`. It is not an HTTP address.
 - **Shared counter**: the department number of a letter comes from the platform counter `Letter` (scope `DEPT-year`) whether `LetterNumberingService` (compose and reply) or the model (register incoming) makes it, so the two never repeat a number. The migration `Scrum1250LetterCounters` copies the old `LetterNumberSequences` once. The `-IN` incoming register keeps its own table.
-- **Not done (listed)**: `LetterNumberingService`, `LetterComposeService` and the reply path still make letters in C#; `LetterService.IndexLetterForSemanticSearchAsync` stays for the reply path; `DocumentWorkflowService` still names the model `correspondence.letter` by slug.
+- **Not done (listed)**: `LetterNumberingService`, `LetterComposeService` and the reply path still make letters in C#; `LetterService.IndexLetterForSemanticSearchAsync` stays for the reply path.
 
 ### Wave 2f, Help seed and module settings (SCRUM-1250, hamid; spec tests `PEMS.Tests/Definitions/HelpSeedTests.cs`; used by: modules `help`, `corp-strategy`, `erm`, `km`, `productivity`, `services`, `supply`, models `help.article`, `help.category`, `help.visual`)
 - **Seed list inputs** (a `reference-data` list whose `recordType` is a model): `retire` `{ field, value }` (a row that left the shipped list gets that field set instead of the model's active flag), `defaults` (values of a new row only, never of an update), `ensure` `[{ recordType, key, values }]` (rows of another model made before the list, found by `key`; an existing row is left as it is), `legacy` `{ list, names, keys }` (rows owned under an old list key and an old value shape move to this list; an unedited row keeps the product's ownership, an edited one stays edited; `names` maps new value names to old ones, `keys` the fields that were keys), `addMissing` `[field...]` (rows with no key: a row is added when no row of the model has the same values for these fields; never updated or retired).
@@ -996,7 +996,6 @@ A model keeps one row per message (address, name, subject, body, a state, the at
 - **Step `record.note`** (`RecordNoteStep.cs`) - one audit row on a record that says what a many-step action did: `{ "handler": "record.note", "values": { "id": "field:orderId", "queued": "step:c.queued" }, "parameters": { "recordType": "shop.order", "action": "SendNotices", "text": "Queued: {queued}", "max": 1000 } }`. `action` 1 to 50 characters, `text` 1 to 500 with `{name}` = a value of the step (filled as the deactivation note is, `RecordAuditNote`), `max` 1 to 4000. Needs the edit right of the record type and row access; changes nothing on the record.
 - **`values.compute`: `texts` and the root `site`** (`ValuesComputeStep.cs`) - `"texts": { "subject": { "fa": "...", "en": "..." } }` returns each text in the language of the user (a message template, a reason stored in a row); with `texts` the `values` may be left out; a name is a text or a value, not both. Expressions also read `site.name`, `site.address`, `site.phone`, `site.website` (the organisation's letterhead settings; an empty text when unset). The values of one step cannot read each other: chain two steps.
 - **Expression function `replace(text, find, with)`** (`Expression.cs`, twin in `PEMS.UI/wwwroot/pems-expr.js`, cases in `tools/js-tests/expression-cases.json`) - every occurrence, ordinal; null text gives null, an empty `find` changes nothing, a null `with` is an empty text. Not translated to SQL.
-- **`IRecordCreator.FindOrCreateByTitleAsync(recordType, title)`** (`RecordCreator.cs`) - for server code that names a party by its name (an import): the record whose title field (a text field) holds the trimmed title without case, switched-off rows too, else a new record through the create pipeline. Server code calls `IRecordRows.IdByTitleAsync(role, title)` (`RecordRows.cs`), which names the model by a role of a module (`settings.roles`, here `vendor` of module `core`) and throws when the record cannot be made; it replaced `VendorService`.
 - Used from another job, unchanged: `record.createFrom` with `values` / `source.where` prepared (`RecordCreateFromValues.cs`, e01-purchase; see its section). Here it makes one outbox row per source row (`source.id`, the address, the filled subject and body, `Queued` or `Skipped` by `matches(...)`).
 - Pattern of the action: `mail.check` -> `record.read` (parent, with `missing`) -> `values.compute` (texts) -> `values.compute` (refusals, dates, a stamp `now()`) -> `values.compute` (tokens filled with `replace`) -> `record.createFrom` (rows stamped with the stamp) -> `values.compute` (refuse when `count` is 0) -> `record.measure` (counts by state of the stamped rows) -> `record.mail` (the stamped rows) -> `record.note`.
 
@@ -1290,7 +1289,7 @@ Use these instead of a new C# calculation over several models.
 - **List count `text`: dates, long texts and field rights** (`RecordListTexts.cs`) - a date or date-time field of the child is shown as yyyy-MM-dd; a multiline field, or one longer than 400 characters, is shown whole (it was cut at 400); a reader who may not read a field the text names gets no texts, as with `field`. `{ "measure": "list", "text": "{response-date} {responded-by-name}: {response-text}", "order": "response-date", "separator": "\n" }`. Used by source `tender-clarifications`.
 - **Root `site` in `computed`** (`RecordReadColumns.cs`) - the root `values.compute` has; new in both: `site.mail`, true while the mail sender of the server is on. A page can hide a send button and show a notice: `hasPermission('Tender.Edit') and site.mail`. Used by sources `tender-head` and `tender-invitation-log`.
 - **Expression function `grouped(number, decimals)`** (`Expression.cs`, twin in `PEMS.UI/wwwroot/pems-expr.js`, cases in `tools/js-tests/expression-cases.json`) - `1234567.5` gives `1,234,568`; null gives null.
-- **Text functions in `$expr`** (`ExpressionSql.cs`) - `contains`, `startsWith`, `before`, `after` with a fixed second text, and `trim`, run in the database, so a where can ask whether a text looks like an address. Used by action `tender-send-invitations`.
+- **Text functions in `$expr`** (`ExpressionSql.cs`) - `contains`, `startsWith`, `before`, `after` with a fixed second text, and `trim`, and `number` (empty for a text that is no number), run in the database, so a where can ask whether a text looks like an address. Used by action `tender-send-invitations`.
 
 ## ERP round 1, B5: a page over many models as sources (SCRUM-1349, hamid; spec tests `PEMS.Tests/Definitions/RowsPipelineTests.cs` and `RelationshipExplorerShippedTests.cs`; converted, not compiled, not checked in a running main)
 
@@ -1569,22 +1568,64 @@ Used by the model `barcode.identity`; spec tests `BarcodeShippedTests.cs`.
 
 Used by the intake, the files of the documents and the table extraction (module `ai`); spec tests `FileAnalysisTests.cs`.
 
-- **Source `file-analysis`** (`FileAnalysisSource.cs`): the AI reads the stored file a row of another source names: `{ "source": "scan-file", "args": { "id": "param:id" }, "file": "file-path", "name": "file-name", "read": "document", "part": "head" }`.
-  - `read`: `document`, `table` or `table-text`; `readWhen` chooses another way by an expression over `param`; `hint` names a column with a word for the reader.
-  - `part`: `head` (one row: what the file is, `success`, `error`, `confidence`), `tags`, `specifications`, `rows`, `warnings`. The parts of one file share one reading (kept for ten minutes).
+- **Source `file-analysis`** (`FileAnalysisSource.cs`): reads the stored file a row of another source names, by the words of the definition. Its inputs are in the last section of this guideline.
   - Who may read the file is the right of the named source: give it a `gate`, `roles` or a `permission`.
 - **Step `action.queue`** (`ActionQueueStep.cs`): `{ "action": "scan-read", "pass": ["id"], "failed": "scan-failed" }` runs another action after the commit, in the background, as the same user. A refusal or an error runs `failed` with the same values and `reason`. It is not tried again. Set the state in the action that queues and check it in the action that runs, so no lock is held during a long reading.
 - **Step `file.upload-each`** (`FileUploadEach.cs`): stores every file of a field and runs `steps` once per file; a step reads `field:key`, `fileName`, `size`, `contentType`, `extension`, `hash`. A `key` that was posted is never used.
 - **`action.run` with `askWhenRun: true`**: the right of the other action is asked when the step runs, not beforehand: for a step with a `when` whose right most users do not need.
-- **Model `index.when`**: an expression over `row`; only a record it holds for is found by the semantic search. Use it when a table also holds confidential rows.
+- **Model `index.when`**: an expression over `row`; only a record it holds for is found by the semantic search. It says which rows are worth finding; who may find them is the read right and the row access of the model.
 - `rows.read` returns up to 30 values per section (was 10); `record.create-rows` makes up to 5000 rows (was 2000).
 
 ## Records near in meaning, and an AI text that may be missing (SCRUM-1374)
 
 Used by the assistant, the insights, the semantic search page and the links proposed for a document; spec tests `AiAssistantShippedTests.cs`.
 
-- **Source `semantic-search`** (`SemanticSearchSource.cs`): the entries of the model input `index` that are near in meaning to a text: `{ "text": "q", "top": 8, "types": ["Item"], "least": 0.6 }`. `text` names the filter with the text; without it the search box of the grid is the text. Columns: `sourceType`, `sourceId`, `content`, `similarityScore`, `percent`. An entry does not know the row access of its reader: give a source over confidential types a permission.
+- **Source `semantic-search`** (`SemanticSearchSource.cs`): the entries of the model input `index` that are near in meaning to a text: `{ "text": "q", "top": 8, "types": ["Item"], "least": 0.6 }`. `text` names the filter with the text; without it the search box of the grid is the text. Columns: `sourceType`, `sourceId`, `content`, `similarityScore`, `percent`. Only records the user may open are found and counted.
 - **`text.generate` with `optional: true`**: a missing answer does not refuse; `text` is the text of `noAnswer` or `failure`, and `answered` is `false`.
 - **`rows.read` with `optional: true`**: a source the user may not read, or that cannot be read, gives no rows.
 - **`steps-row` may use `rows.read` and `text.generate`**: a row of figures with a written summary. Read the figures of a page from a pipeline of their own, so only the summary waits for the model.
 - **Row rules, gates and conditions of a model: `{ "null": false }`**: the field is not empty (`true`: it is empty), also behind a path: `"file.intake-stage": { "null": false }`. It is the word of a source's `where`; before, a row rule refused it.
+
+## Documents: a number with fallbacks (SCRUM-1118, SCRUM-1119, batch B8b, hamid; spec tests `PEMS.Tests/Definitions/RecordNumbersTests.cs`; written, waits for the train)
+- `{field:path:else:GEN}`: the text of the path as it is stored; `GEN` (1 to 10 letters or digits) when it is empty. Also in the scope of a counter: `{counter:Doc:{field:project}:{field:discipline:else:none}:4}`. Unlike `:code:` it drops no character.
+- `{code:document-type:document-type:letters:3:DOC}`: the code of the list that fits; when none fits the first 3 letters of the text, upper-cased, and `DOC` when it has no letter. Without `letters` a text no code fits still refuses the number.
+
+## Technical queries: who takes part in the next stage (SCRUM-1118, batch B8b, hamid; spec tests `GridAndWorkflowActionTests.cs`, `TechnicalQueryShippedTests.cs`; written, waits for the train)
+- **Value `participants` of `workflow.execute`** (`WorkflowAndGridHandlers.cs`): role names separated by commas, the participants of the next stage when the flow leaves them to the run, as `participants` of `workflow.start` does for the first stage. None: the stage's own setting. `"participants": "step:answer.participants"` with `'Discipline:' + values.discipline` worked out before it.
+- Pattern "the answer goes back to the person who asked": `record.read` of the record, `person.read` of its `raised-by`, `values.compute` of the participant name, `workflow.execute` with `actAs` for the person who answers, `record.update` of the answer.
+- The files of a query are `storage.attachments` of its model, the running stage of its head is a `join` of a `workflow-rows` source. No other input.
+
+## Transmittals: typed lines as rows, and a snapshot of what was chosen (SCRUM-1119, batch B8b, hamid; spec tests `RowStepsTests.cs`, `TransmittalShippedTests.cs`; written, waits for the train)
+- **`lines` of `rows.read`, with `separator` and `cells`** (`RowsOfLines.cs`, shared with `record.create-rows`): the lines of a step value are the rows, in place of `source`. `"lines": { "of": "recipients", "limit": 1000, "separator": "|", "cells": ["name", "type", "organization", "answer"] }` gives a row of trimmed cells and `index`; a line with only empty cells is left out. Without `cells` a row is `text` and `index`, as before. Used by: action `transmittal-create`, which joins the names before the record is written (`texts` with `where`) and writes the same lines as child records after it.
+- Pattern "keep what was chosen as it is now": a `rows-pipeline` over `"id": { "in": "param:ids" }` joins the newest matching row of two more sources (the join takes the first row, so the `sort` of the joined source decides which one), and `record.create-rows` writes one child per row. Every source names the permission of the action. No other input.
+
+## Page filters that may be blank, and the texts of all fitting records (SCRUM-1133)
+
+Used by the pages of the engineering documents (`documents.item`); spec tests `EngineeringDocumentAccessShippedTests.cs`, `EngineeringDocumentFlowShippedTests.cs`, `GridQueryTests.cs`, `RecordNearestTests.cs`, `RecordWhereTests.cs`, `ExpressionEngineTests.cs`.
+
+- **Filter `opt-<operator>:`** (`GridQuery.cs`): `f.revisions=opt-gt:{{params.least|url}}` filters with the operator when the parameter has a value and not at all when it is blank. `opt:` stays the short form of `opt-eq:`.
+- **`nearest` with `list`** (`RecordNearest.cs`): `{ "name": "pidOf", "field": "document-no", "recordType": "assets.equipment", "code": "pid-number", "list": "tag", "match": { "project": "project" } }` gives the texts of a field of every record whose number fits, joined with ", ", in place of the id of the nearest one. It lists only records the reader may see, so it does not go with `everyRow`.
+- **A word for the reader in the `where` of `exists` / `notExists`** (`RecordWhere.cs`): `"exists": { "model": "documents.item", "match": { "id": "record" }, "where": { "discipline": "$userDisciplines" } }`. Use it for rows that follow a record they only name by number (the history of a flow): they are shown when the reader may see that record. Without a user nothing fits.
+- **Expression function `localTime(x)`** (`Expression.cs`, `pems-expr.js`): a universal date-time in the time of the server, as `yyyy-MM-ddTHH:mm:ss`; empty for a day or another text. The history of a flow keeps universal time.
+- Pattern "one approval, two callers": the actions of two pages use the same transition of the flow; the page only decides the address it goes back to. The refusal per status is a `deny` of the step, the roles and the gate stand on the transition.
+
+## Who may find a record, and the words of a file reading (SCRUM-1342, SCRUM-1376)
+
+Used by the global search, the semantic search, the assistant (`ai.file`) and the reading of files (`ai.json`, `core.table-extraction-result.json`); spec tests `RecordFindableTests.cs`, `RecordFindableSqlTests.cs` and `FileAnalysisTests.cs`.
+
+- **Every search asks one rule** (`RecordFindable.cs`): the read right of the model, its row access, active, and the fixed filter `search.where`. Nothing is to be set for it. A model that names no read right, no read roles and no row access gives nothing in the semantic search. Never read the table of the entries another way: `IKnowledgeBaseService.SearchAsync` asks who asks.
+- **Model `index.parents`**: a row that belongs to another record is found when that record is: `"parents": [ { "field": "order" }, { "field": "target-id", "model": "shop.offer", "where": { "target-kind": "Offer" } } ]`. All parents that are set must be found. A row without a parent follows its own rule. A lookup to a model needs no `model`.
+- **Source `file-analysis`**:
+
+```json
+{ "source": "scan-file", "args": { "id": "param:id" }, "file": "path", "name": "file-name", "read": "ask", "part": "head",
+  "ask": { "prompt": "Read this order.\n{shape}\nIt is about: {hint}\n{text}", "chars": 6000, "pieces": true },
+  "answer": { "about": { "name": "order", "fields": { "number": "string or null" } },
+              "lists": { "items": { "fields": { "code": "string", "note": "string or null" }, "needs": ["code"], "key": "code" } } },
+  "head": { "summary": { "en": "text(row.itemsCount) + ' items'", "fa": "text(row.itemsCount) + ' قلم'" } } }
+```
+
+  - `answer` names the fields once: `{shape}` in the prompt is made from it, and so are the columns of the rows.
+  - `read`: `ask` (the AI) or `table` (a table of a PDF without AI, input `table`: `heading`, `columns`, `anchor`, `flags`, `moves`, `overlap`, `about`); `readWhen` chooses by a condition over `param`.
+  - `part`: `head`, `warnings` or a list. The head has `success`, `error`, `described`, `read`, `usedOcr`, `pieces`, `understood`, `warningCount`, the fields of `about`, for each list `<list>Count`, `<list>Keys`, `<list>First`, and the columns of the input `head`.
+  - `"setup": "scan-head"` takes the parameters of another such source, except its permission, so the parts of a file are written once: `{ "setup": "scan-head", "part": "items" }`.

@@ -238,3 +238,47 @@ Checked against the code of main on 2026-12-24. R3 is gone: the refusals of the 
 | AI13 | Improvement | The suggestion of an NCR pattern and the errors of the assistant were in Persian only | They follow the language | - |
 | AI14 | Limitation | The suggestion of an NCR pattern repeated the number of NCRs | The number stands in its own column only | accept? |
 | AI15 | Limitation (closes a gap) | The type and status filters of the AI search listed the values of all documents | They list the values of the documents the user may see | accept? |
+| AI16 | Limitation (closes a gap) | The knowledge base, the similar documents and the assistant found the text of every indexed record for any signed-in user, also of a confidential letter | They find only records the user may open: letters by their confidentiality, documents by the view right and the discipline. Hidden records are not counted and take no place in the list | SCRUM-1342 |
+| AI17 | Limitation (closes a gap) | Every signed-in user could open the pages Knowledge base, AI search and Engineering copilot and saw their menu links | Knowledge base needs EngineeringDocuments.View or Correspondence.View (by default no longer: Finance, HSE, Legal, MaintenanceEngineer, QAManager). AI search needs EngineeringDocuments.View (no longer: the same five and ContractManager). Engineering copilot needs EngineeringDocuments.View, VDR.View or Inspection.View (no longer: ContractManager, Finance, HSE, Legal). The assistant stays open to everyone | An administrator can give a role the right |
+| AI18 | Limitation (closes a gap) | An indexed file was found whatever record it belonged to | It is found when the user may find its document, its letter and the vendor document it was routed to; a file of no record follows its own rule | SCRUM-1342 |
+| AI19 | Improvement | In the global search, records the user may not open used up places of the search by meaning, so fewer results were shown | Only findable records are ranked | - |
+| AI20 | Improvement | The errors of a file reading were in Persian only, and a table reading said nothing about the reason when the AI was down | They follow the language and name the reason; a tag found twice in a document is listed once in the tags of the file | SCRUM-1376 |
+
+## Technical queries, transmittals, data books, discipline workspace (B8b: SCRUM-1105, 1118, 1119, 1121)
+
+| Id | Type | Before | Now | Next |
+|---|---|---|---|---|
+| TQ1 | Improvement | The number of a TQ, TSR or RFI was the count of the rows plus one: after a removed row the next one was refused as a duplicate | A kept counter per type and project gives the number | - |
+| TQ2 | Improvement | The list held the newest 500 queries only | It holds all of them, page by page | - |
+| TQ3 | Improvement | A query stayed saved without its workflow when the workflow could not start | Both or neither | - |
+| TQ4 | Improvement | A file added without a typed name was stored as "attachment.bin" | It keeps its own name | - |
+| TR1 | Improvement | Two refusals of a new transmittal (no document, no recipient) were shown in English to a Persian user | They are shown in the language of the user | - |
+| TR2 | Limitation | A new transmittal took any number of documents and recipients | Up to 1,000 of each; the To text shows the first 1,000 letters of the names | accept? |
+| MDB1 | Limitation | The vendor, equipment and purchase order lists of a new data book held every row | They hold the first 5,000 in the order of the name or number | accept? |
+| DW1 | Improvement | The workspace of a switched-off discipline showed 0 in every total | It shows its real totals | - |
+| OCR1 | Improvement | The OCR queue showed the newest 2,000 files | It shows all of them, page by page | - |
+| ENG1 | Limitation (closes a gap) | The engineering dashboard showed its figures and document numbers to any signed-in user | It asks the right to view engineering documents. With that right it shows the same figures as before | accept? |
+| ENG2 | Limitation | A user held to one discipline who chose another one still saw the own one | The lists then hold only the documents without a discipline | accept? |
+| ENG3 | Limitation | The health and risk scores rounded an exact half to the even number (52.5 to 52) | They round it up (53) | accept? |
+
+## Engineering documents (B8a: SCRUM-1132, 1133, 1135)
+
+| Id | Type | Before | Now | Next |
+|---|---|---|---|---|
+| ED1 | Improvement | The status links and filters Frozen and Overdue found nothing in the document list | They find the frozen and the late documents | - |
+| ED2 | Limitation (closes a gap) | The revisions page showed the revisions of every document to any signed-in user | It asks the right to view engineering documents. With that right it shows the same rows as before | accept? |
+| ED3 | Limitation (closes a gap) | A file of any document could be deleted by naming its number, with the edit right | The file must belong to the named document | accept? |
+| ED4 | Limitation | The refusals of a frozen document named its number | They say that the document is frozen, without the number | accept? |
+| ED5 | Limitation | The list and register could be sorted and filtered on status, delay and discipline for any number of rows | On these worked-out columns up to 5,000 rows | accept? |
+| ED6 | Limitation | Saved column views of the list and the register | They must be saved again: some columns have new names | accept? |
+| ED7 | Improvement | The exports held the stored English status | They hold the status text in the language of the user | - |
+| ED8 | Limitation | The name of an export file held the date and the time | It holds the date | accept? |
+| ED9 | Limitation | A blank revision number was shown as 00 | It is shown blank | accept? |
+| ED10 | Limitation (closes a gap) | The approval page showed the waiting documents and the last steps to any signed-in user | It asks the right to view engineering documents | accept? |
+| ED11 | Limitation (closes a gap) | The approval page let an engineering manager approve a document of another discipline | It asks the own discipline, as the page of the document does, unless the user may approve all disciplines | accept? |
+| ED12 | Improvement | A document that was returned with Revise & Resubmit could not be sent again | It can be sent again. Sending a document asks the right to view engineering documents | - |
+| ED13 | Limitation | The refusals of a document on hold named its number | They say that the document is on hold, without the number | accept? |
+| ED14 | Improvement | The letters of a rejection and of an issue kept the employee number as the writer, which could point to another user | They keep the user who took the step | - |
+| ED15 | Limitation | The history had a line for each answer of a discipline and a column for the decision | The answers stand in the IDC table; the history shows the steps of the document | accept? |
+| ED16 | Improvement | The review pages: approving a proposal that no longer exists did nothing without a word | It is refused with a message | - |
+| ED17 | Improvement | The pages of the document intelligence showed the English stage name only | They show the stage in the language of the user | - |

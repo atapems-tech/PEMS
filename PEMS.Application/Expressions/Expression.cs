@@ -393,6 +393,7 @@ public static partial class ExpressionCompiler
             ["before"] = (2, 2), ["after"] = (2, 2), ["matches"] = (2, 2), ["isUrl"] = (1, 1), ["hasRole"] = (1, 1), ["hasPermission"] = (1, 1),
             ["diffHours"] = (2, 2),   // SCRUM-1373: the hours from the second date-time to the first
             ["addHours"] = (2, 2),   // SCRUM-1250 (wave 3): a date-time plus hours
+            ["localTime"] = (1, 1),   // SCRUM-1133: a universal date-time in the time of the server
             ["replace"] = (3, 3),   // SCRUM-1350: every occurrence of a text in a text
             ["firstMatch"] = (2, 2),   // SCRUM-1349: the first part of a text that fits a pattern
             ["grouped"] = (1, 2)   // SCRUM-1364: a number as a text with thousands commas
@@ -663,6 +664,9 @@ public static partial class ExpressionCompiler
                 case "addHours":   // SCRUM-1250 (wave 3): the date-time (yyyy-MM-ddTHH:mm:ss, or a date = midnight) plus a number of hours (fractions allowed), as date-time text; empty when either is empty
                     return args[0] is string hs && hs.Length >= 10 && DateTime.TryParse(hs, CultureInfo.InvariantCulture, DateTimeStyles.None, out var hd) && args[1] is double hn
                         ? hd.AddHours(hn).ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture) : null;
+                case "localTime":   // SCRUM-1133: the date-time read as universal time, in the time of the server (the engine keeps the times of the flow history universal); empty when it is not a date-time
+                    return args[0] is string us && us.Length > 10 && DateTime.TryParse(us, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var local)
+                        ? local.ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture) : null;
                 case "now": return r.Ctx.Now.ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture);
                 case "replace":   // SCRUM-1350: every occurrence of the second text in the first becomes the third (ordinal, case counts); nothing in gives nothing out; an empty search text changes nothing
                 {

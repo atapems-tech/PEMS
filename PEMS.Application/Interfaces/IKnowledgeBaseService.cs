@@ -10,5 +10,6 @@ public interface IKnowledgeBaseService
 {
     Task IndexAsync(string sourceType, int sourceId, string content);
 
-    Task<List<KnowledgeBaseSearchResultDto>> SearchAsync(string query, int topK = 5);
+    /// <summary>The entries nearest in meaning to the text, of the records the asking user may find and of no others.</summary>
+    Task<List<KnowledgeBaseSearchResultDto>> SearchAsync(KnowledgeBaseQuestion question, CancellationToken ct = default);
 }

@@ -1,0 +1,401 @@
+{
+  "kind": "model",
+  "key": "documents.import-step",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گام گردش‌کار واردشده‌ی مدرک",
+    "en": "Imported workflow step of a document"
+  },
+  "description": {
+    "fa": "گام وضعیتی که ایمپورت MDR برای مدرک ثبت کرده، روی جدول DocumentWorkflows (فقط خواندن).",
+    "en": "A status step the MDR import registered for a document, on the table DocumentWorkflows (read only)."
+  },
+  "payload": {
+    "model": {
+      "module": "documents",
+      "slug": "import-step",
+      "titleField": "action"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "DocumentWorkflow",
+        "table": {
+          "name": "DocumentWorkflows",
+          "key": "WorkflowId"
+        },
+        "columns": {
+          "document": "DocumentId",
+          "from-status": "FromStatus",
+          "to-status": "ToStatus",
+          "action": "ActionType",
+          "comment": "Comment",
+          "by": "ActionById"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": "ActionDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "document",
+        "type": "lookup",
+        "title": {
+          "fa": "مدرک",
+          "en": "Document"
+        },
+        "target": "documents.item"
+      },
+      {
+        "slug": "from-status",
+        "type": "text",
+        "title": {
+          "fa": "از",
+          "en": "From"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "to-status",
+        "type": "text",
+        "title": {
+          "fa": "به",
+          "en": "To"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "action",
+        "type": "text",
+        "title": {
+          "fa": "اقدام",
+          "en": "Action"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "comment",
+        "type": "text",
+        "title": {
+          "fa": "توضیح",
+          "en": "Comment"
+        },
+        "maxLength": 2000
+      },
+      {
+        "slug": "by",
+        "type": "lookup",
+        "title": {
+          "fa": "توسط",
+          "en": "By"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model"
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "read",
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "EngineeringDocuments.View"
+          }
+        ]
+      }
+    },
+    "sources": {
+      "document-history-old": {
+        "version": 1,
+        "title": {
+          "fa": "گام‌هایی که ایمپورت MDR ثبت کرده است",
+          "en": "The steps the MDR import registered"
+        },
+        "description": {
+          "fa": "گام‌هایی که ایمپورت MDR ثبت کرده است",
+          "en": "The steps the MDR import registered"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "EngineeringDocuments.View",
+          "parameters": {
+            "recordType": "documents.import-step",
+            "permission": "EngineeringDocuments.View",
+            "fields": [
+              "id",
+              "comment",
+              {
+                "name": "document",
+                "hidden": true
+              },
+              {
+                "name": "from-status",
+                "hidden": true
+              },
+              {
+                "name": "to-status",
+                "hidden": true
+              },
+              {
+                "name": "action",
+                "hidden": true
+              },
+              {
+                "name": "by",
+                "hidden": true
+              },
+              {
+                "name": "created-at",
+                "hidden": true
+              }
+            ],
+            "sort": [
+              "-created-at",
+              "-id"
+            ],
+            "limit": 30,
+            "lookups": [
+              {
+                "name": "documentNo",
+                "field": "document",
+                "label": "document-no"
+              },
+              {
+                "name": "byName",
+                "field": "by",
+                "label": "{FirstName} {LastName}",
+                "labelAccess": "grid"
+              }
+            ],
+            "computed": [
+              {
+                "name": "key",
+                "expression": "'import-' + text(row.id)"
+              },
+              {
+                "name": "from",
+                "expression": "row['from-status']",
+                "texts": {
+                  "Draft": {
+                    "fa": "پیش‌نویس",
+                    "en": "Draft"
+                  },
+                  "Submitted": {
+                    "fa": "ارسال‌شده",
+                    "en": "Submitted"
+                  },
+                  "IDC Review": {
+                    "fa": "بازبینی IDC",
+                    "en": "IDC Review"
+                  },
+                  "Checked": {
+                    "fa": "بررسی‌شده",
+                    "en": "Checked"
+                  },
+                  "Approved": {
+                    "fa": "تاییدشده",
+                    "en": "Approved"
+                  },
+                  "Issued": {
+                    "fa": "صادرشده",
+                    "en": "Issued"
+                  },
+                  "Rejected": {
+                    "fa": "ردشده",
+                    "en": "Rejected"
+                  },
+                  "Revise & Resubmit": {
+                    "fa": "اصلاح و ارسال مجدد",
+                    "en": "Revise & Resubmit"
+                  },
+                  "Client Approved": {
+                    "fa": "تایید کارفرما",
+                    "en": "Client Approved"
+                  },
+                  "Archived": {
+                    "fa": "بایگانی‌شده",
+                    "en": "Archived"
+                  },
+                  "Superseded": {
+                    "fa": "منسوخ‌شده",
+                    "en": "Superseded"
+                  }
+                }
+              },
+              {
+                "name": "to",
+                "expression": "row['to-status']",
+                "texts": {
+                  "Draft": {
+                    "fa": "پیش‌نویس",
+                    "en": "Draft"
+                  },
+                  "Submitted": {
+                    "fa": "ارسال‌شده",
+                    "en": "Submitted"
+                  },
+                  "IDC Review": {
+                    "fa": "بازبینی IDC",
+                    "en": "IDC Review"
+                  },
+                  "Checked": {
+                    "fa": "بررسی‌شده",
+                    "en": "Checked"
+                  },
+                  "Approved": {
+                    "fa": "تاییدشده",
+                    "en": "Approved"
+                  },
+                  "Issued": {
+                    "fa": "صادرشده",
+                    "en": "Issued"
+                  },
+                  "Rejected": {
+                    "fa": "ردشده",
+                    "en": "Rejected"
+                  },
+                  "Revise & Resubmit": {
+                    "fa": "اصلاح و ارسال مجدد",
+                    "en": "Revise & Resubmit"
+                  },
+                  "Client Approved": {
+                    "fa": "تایید کارفرما",
+                    "en": "Client Approved"
+                  },
+                  "Archived": {
+                    "fa": "بایگانی‌شده",
+                    "en": "Archived"
+                  },
+                  "Superseded": {
+                    "fa": "منسوخ‌شده",
+                    "en": "Superseded"
+                  }
+                }
+              },
+              {
+                "name": "title",
+                "expression": "row.action",
+                "texts": {
+                  "submit": {
+                    "fa": "ارسال برای بازبینی",
+                    "en": "Submit for review"
+                  },
+                  "check": {
+                    "fa": "بررسی",
+                    "en": "Check"
+                  },
+                  "idc-approve": {
+                    "fa": "پاسخ IDC",
+                    "en": "IDC answer"
+                  },
+                  "idc-reject": {
+                    "fa": "مخالفت IDC",
+                    "en": "IDC objection"
+                  },
+                  "approve": {
+                    "fa": "تأیید",
+                    "en": "Approve"
+                  },
+                  "reject-check": {
+                    "fa": "رد",
+                    "en": "Reject"
+                  },
+                  "reject-final": {
+                    "fa": "رد",
+                    "en": "Reject"
+                  },
+                  "revise-check": {
+                    "fa": "بازگرداندن برای اصلاح",
+                    "en": "Return for revision"
+                  },
+                  "revise-final": {
+                    "fa": "بازگرداندن برای اصلاح",
+                    "en": "Return for revision"
+                  },
+                  "issue": {
+                    "fa": "صدور",
+                    "en": "Issue"
+                  },
+                  "client-approve": {
+                    "fa": "تأیید کارفرما",
+                    "en": "Client approval"
+                  },
+                  "client-return": {
+                    "fa": "نظر کارفرما",
+                    "en": "Client comments"
+                  },
+                  "Start": {
+                    "fa": "ارسال برای بازبینی",
+                    "en": "Submit for review"
+                  },
+                  "Approve": {
+                    "fa": "تأیید",
+                    "en": "Approve"
+                  },
+                  "Reject": {
+                    "fa": "رد",
+                    "en": "Reject"
+                  },
+                  "Issue": {
+                    "fa": "صدور",
+                    "en": "Issue"
+                  },
+                  "Comment": {
+                    "fa": "نظر",
+                    "en": "Comment"
+                  },
+                  "Complete": {
+                    "fa": "تکمیل",
+                    "en": "Complete"
+                  },
+                  "AutoSkip": {
+                    "fa": "رد شدن خودکار",
+                    "en": "Skipped"
+                  },
+                  "Return": {
+                    "fa": "بازگشت",
+                    "en": "Return"
+                  },
+                  "Cancel": {
+                    "fa": "لغو",
+                    "en": "Cancel"
+                  },
+                  "created": {
+                    "fa": "ایجاد",
+                    "en": "Created"
+                  }
+                }
+              },
+              {
+                "name": "person",
+                "expression": "isEmpty(trim(row.byName)) ? null : row.byName"
+              },
+              {
+                "name": "when",
+                "expression": "row['created-at']"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

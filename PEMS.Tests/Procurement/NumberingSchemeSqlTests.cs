@@ -36,7 +36,7 @@ public class NumberingSchemeSqlTests
         var numbers = await Task.WhenAll(Enumerable.Range(0, 50).Select(async _ =>
         {
             await using var ctx = PemsDbContextFactory.CreateIsolatedSqlServerOrThrow(Db);
-            return await new NumberingService(ctx).GetNextNumberAsync(type, NumberingContext.Empty);
+            return await new NumberingService(ctx).ResolveNumberAsync(type, null);
         }));
 
         Assert.Equal(50, numbers.Distinct().Count());

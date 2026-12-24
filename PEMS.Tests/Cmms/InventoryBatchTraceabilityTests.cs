@@ -12,13 +12,6 @@ namespace PEMS.Tests.Cmms;
 /// </summary>
 public class InventoryBatchTraceabilityTests
 {
-    private class FakeNumberingService : INumberingService
-    {
-        private int _counter;
-        public Task<string> GetNextNumberAsync(string documentType, string? scopeKey = null) =>
-            Task.FromResult($"{documentType}-{++_counter:0000}");
-    }
-
     private static PEMS.Persistence.Context.PEMSDbContext CreateContext(string dbName) =>
         PemsDbContextFactory.CreateInMemory($"InventoryBatchTraceability_{dbName}");
 

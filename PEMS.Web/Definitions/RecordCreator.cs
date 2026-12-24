@@ -21,18 +21,6 @@ public sealed class RecordCreator(IServiceProvider services) : IRecordCreator
         return RecordLookups.Id(row.GetValueOrDefault("id")) is { } id ? new(id, null) : new(null, "The record was not written.");
     }
 
-    public async Task<RecordCreateResult> FindOrCreateByTitleAsync(string recordType, string title, string? userName = null, CancellationToken ct = default)
-    {
-        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(recordType, ct) is not { } type) return new(null, $"The record type '{recordType}' is not defined.");
-        if (type.TitleField is not { } name || type.Field(name) is not { Type: "text" }) return new(null, $"The record type '{recordType}' has no text title field.");
-        var text = title.Trim();
-        if (text.Length == 0) return new(null, "The title is empty.");
-        var id = RecordSql.Sys(type, "id");
-        var found = RecordLookups.Id(await RecordDb.ScalarAsync(services.GetRequiredService<PEMSDbContext>(),
-            $"SELECT TOP (1) {id} FROM {RecordSql.Quoted(type.Key)} WHERE LOWER({RecordSql.Column(type, name)}) = LOWER(@p0) ORDER BY {id};", [text], ct));
-        return found is { } existing ? new(existing, null) : await CreateAsync(recordType, new Dictionary<string, object?>(StringComparer.Ordinal) { [name] = text }, userName, null, ct);
-    }
-
     private static string Text(ActionOutcome refused)
     {
         var text = refused.FormError ?? refused.FieldErrors?.Values.FirstOrDefault() ?? refused.Message;

@@ -3,19 +3,7 @@ namespace PEMS.Persistence.Workflow;
 // SCRUM-1250 (U2): the keys the module code starts and finds these platform workflows by. The workflows themselves are flow definitions
 // (PEMS.Persistence/Definitions/System/flow/core), shipped at start by WorkflowDefinitionApplier; the C# seeders that built them are deleted.
 
-/// <summary>flow documents.engineering-document-approval.</summary>
-public static class EngineeringDocumentFlow
-{
-    public const string Module = "EngineeringDocument";
-    public const string Category = "Approval";
-
-    /// <summary>The IDC participants are disciplines passed at run time as the "role" Discipline:{DisciplineId} (the engine only sees a string).</summary>
-    public const string DisciplineRolePrefix = "Discipline:";
-
-    public static string DisciplineRole(int disciplineId) => $"{DisciplineRolePrefix}{disciplineId}";
-}
-
-/// <summary>flow documents.technical-query-response.</summary>
+/// <summary>flow documents.technical-query-response, run by the actions of the model documents.technical-query.</summary>
 public static class TechnicalQueryFlow
 {
     public const string Module = "TechnicalQuery";

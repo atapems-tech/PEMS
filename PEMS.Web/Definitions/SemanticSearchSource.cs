@@ -10,7 +10,7 @@ namespace PEMS.Web.Definitions;
 //   { "kind": "grid", "provider": "semantic-search", "parameters": { "text": "q", "top": 8, "types": ["Item"], "least": 0.6 } }
 // text names the filter of the request with the text (f.q); without that filter the search box of a grid (q) is the text. top is the number of nearest entries asked for (10), of which types (the
 // entry types of the model input "index") and least (the least similarity, 0 to 1) keep some. The columns: id (1, 2, ...), sourceType, sourceId, content, similarityScore and percent.
-// No text, or no model to compare with: no rows. An entry holds the text of a record as it was written, without the row access of its reader: give a source with confidential types a permission.
+// No text, or no model to compare with: no rows. Only records the reader may find are searched and counted (RecordFindable, SCRUM-1342).
 public sealed class SemanticSearchProvider(IServiceScopeFactory scopes) : IGridDataProvider
 {
     public const string ProviderKey = "semantic-search";
@@ -41,13 +41,14 @@ public sealed class SemanticSearchProvider(IServiceScopeFactory scopes) : IGridD
         using var scope = ActionScope.Open(scopes);
         var top = int.TryParse(p.GetValueOrDefault("top"), NumberStyles.None, CultureInfo.InvariantCulture, out var most) ? Math.Clamp(most, 1, MaxTop) : DefaultTop;
         var least = double.TryParse(p.GetValueOrDefault("least"), NumberStyles.Float, CultureInfo.InvariantCulture, out var share) ? share : -1;
-        var found = await scope.ServiceProvider.GetRequiredService<IKnowledgeBaseService>().SearchAsync(text, top);
-        return GridRows.Page(Rows(found, EntityJson.Names(JsonNode.Parse(p.GetValueOrDefault("types") ?? "[]")), least), request.Grid, new HashSet<string>(StringComparer.OrdinalIgnoreCase) { named }, search: false);
+        var question = new KnowledgeBaseQuestion(text, top, request.Roles, request.UserName) { Types = EntityJson.Names(JsonNode.Parse(p.GetValueOrDefault("types") ?? "[]")), Least = least };
+        var found = await scope.ServiceProvider.GetRequiredService<IKnowledgeBaseService>().SearchAsync(question, ct);
+        return GridRows.Page(Rows(found), request.Grid, new HashSet<string>(StringComparer.OrdinalIgnoreCase) { named }, search: false);
     }
 
-    /// <summary>The found entries as rows, the nearest first: of the named types (all when none is named) and at least this near. Pure.</summary>
-    public static List<Dictionary<string, object?>> Rows(IEnumerable<KnowledgeBaseSearchResultDto> found, IReadOnlyCollection<string> types, double least)
-        => found.Where(f => (types.Count == 0 || types.Contains(f.SourceType)) && f.SimilarityScore >= least).Select((f, i) => new Dictionary<string, object?>(StringComparer.Ordinal)
+    /// <summary>The found entries as rows, the nearest first. Pure.</summary>
+    public static List<Dictionary<string, object?>> Rows(IEnumerable<KnowledgeBaseSearchResultDto> found)
+        => found.Select((f, i) => new Dictionary<string, object?>(StringComparer.Ordinal)
         {
             ["id"] = i + 1, ["sourceType"] = f.SourceType, ["sourceId"] = f.SourceId, ["content"] = f.Content, ["similarityScore"] = f.SimilarityScore, ["percent"] = Math.Round(f.SimilarityScore * 100),
         }).ToList();

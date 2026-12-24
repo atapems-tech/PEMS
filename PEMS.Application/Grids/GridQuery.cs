@@ -42,13 +42,19 @@ public sealed record GridRequest(int Page, int PageSize, IReadOnlyList<GridSort>
             {
                 if (!string.IsNullOrWhiteSpace(value[(colon + 1)..])) filters.Add(new GridFilter(field, "eq", value[(colon + 1)..].Trim()));
             }
-            else if (colon > 0 && value[..colon] is "eq" or "ne" or "contains" or "startsWith" or "endsWith" or "gt" or "gte" or "lt" or "lte" or "in" or "range")
+            else if (colon > 4 && value.StartsWith("opt-", StringComparison.Ordinal) && IsOperator(value[4..colon]))   // SCRUM-1133: any operator when given, nothing when blank ("f.count=opt-gt:{{params.least}}")
+            {
+                if (!string.IsNullOrWhiteSpace(value[(colon + 1)..])) filters.Add(new GridFilter(field, value[4..colon], value[(colon + 1)..].Trim()));
+            }
+            else if (colon > 0 && IsOperator(value[..colon]))
                 filters.Add(new GridFilter(field, value[..colon], value[(colon + 1)..]));
             else filters.Add(new GridFilter(field, "", value));
             if (filters.Count >= 20) break;
         }
         return new GridRequest(page, size, sort, filters, map.TryGetValue("q", out var q) && !string.IsNullOrWhiteSpace(q) ? q.Trim() : null);
     }
+
+    private static bool IsOperator(string word) => word is "eq" or "ne" or "contains" or "startsWith" or "endsWith" or "gt" or "gte" or "lt" or "lte" or "in" or "range";
 }
 
 public sealed record GridPage<T>(IReadOnlyList<T> Items, int Total, int Page, int PageSize);

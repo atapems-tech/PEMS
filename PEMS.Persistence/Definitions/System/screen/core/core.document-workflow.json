@@ -136,12 +136,20 @@
                       "width": 260
                     },
                     {
-                      "key": "project",
-                      "width": 160
+                      "key": "projectName",
+                      "width": 160,
+                      "header": {
+                        "fa": "پروژه",
+                        "en": "Project"
+                      }
                     },
                     {
-                      "key": "discipline",
-                      "width": 140
+                      "key": "disciplineName",
+                      "width": 140,
+                      "header": {
+                        "fa": "دیسیپلین",
+                        "en": "Discipline"
+                      }
                     },
                     {
                       "key": "revisionNo",
@@ -294,153 +302,6 @@
               }
             ]
           }
-        }
-      }
-    },
-    "sources": {
-      "document-history": {
-        "version": 1,
-        "title": {
-          "en": "Recent workflow history",
-          "fa": "تاریخچه‌ی اخیر گردش‌کار"
-        },
-        "description": {
-          "en": "Recent workflow history",
-          "fa": "تاریخچه‌ی اخیر گردش‌کار"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "computed",
-          "parameters": {
-            "query": "documents.workflow-history",
-            "filterRows": true
-          }
-        }
-      },
-      "document-pending": {
-        "version": 1,
-        "title": {
-          "en": "Documents waiting for the check or the approval",
-          "fa": "مدارک در انتظار بررسی یا تأیید"
-        },
-        "description": {
-          "en": "Documents waiting for the check or the approval",
-          "fa": "مدارک در انتظار بررسی یا تأیید"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "computed",
-          "parameters": {
-            "query": "documents.pending",
-            "args": {
-              "status": "param:status?"
-            },
-            "filterRows": true
-          }
-        }
-      }
-    },
-    "actions": {
-      "document-approve": {
-        "version": 1,
-        "title": {
-          "en": "Approve the document",
-          "fa": "تأیید مدرک"
-        },
-        "description": {
-          "en": "Approve the document",
-          "fa": "تأیید مدرک"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "DocumentWorkflow",
-            "action": "Approve",
-            "args": {
-              "actionByEmployeeId": "context:employeeId",
-              "actorRoles": "context:roles",
-              "ipAddress": "context:ip",
-              "userAgent": "context:userAgent",
-              "documentId": "field:id",
-              "comment": "field:comment"
-            },
-            "guard": {
-              "resource": "EngineeringDocuments",
-              "action": "Approve",
-              "resourceId": "field:id",
-              "mode": "sod"
-            }
-          },
-          "success": {
-            "en": "Document approved.",
-            "fa": "مدرک تأیید شد."
-          },
-          "redirect": "/p/document-workflow"
-        }
-      },
-      "document-check": {
-        "version": 1,
-        "title": {
-          "en": "Check the document",
-          "fa": "بررسی مدرک"
-        },
-        "description": {
-          "en": "Check the document",
-          "fa": "بررسی مدرک"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "DocumentWorkflow",
-            "action": "Check",
-            "args": {
-              "actionByEmployeeId": "context:employeeId",
-              "actorRoles": "context:roles",
-              "ipAddress": "context:ip",
-              "userAgent": "context:userAgent",
-              "documentId": "field:id",
-              "comment": "field:comment"
-            }
-          },
-          "success": {
-            "en": "Document checked - ready for approval.",
-            "fa": "مدرک بررسی شد؛ آماده‌ی تأیید."
-          },
-          "redirect": "/p/document-workflow"
-        }
-      },
-      "document-reject": {
-        "version": 1,
-        "title": {
-          "en": "Reject the document",
-          "fa": "رد مدرک"
-        },
-        "description": {
-          "en": "Reject the document",
-          "fa": "رد مدرک"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "DocumentWorkflow",
-            "action": "Reject",
-            "args": {
-              "actionByEmployeeId": "context:employeeId",
-              "actorRoles": "context:roles",
-              "ipAddress": "context:ip",
-              "userAgent": "context:userAgent",
-              "documentId": "field:id",
-              "comment": "field:comment"
-            }
-          },
-          "success": {
-            "en": "Document rejected.",
-            "fa": "مدرک رد شد."
-          },
-          "redirect": "/p/document-workflow"
         }
       }
     }

@@ -106,13 +106,13 @@
                       "value": "{{params.project}}"
                     },
                     {
-                      "name": "disciplines",
+                      "name": "discipline",
                       "label": {
                         "en": "Discipline",
                         "fa": "دیسیپلین"
                       },
                       "kind": "select",
-                      "value": "{{params.disciplines}}"
+                      "value": "{{params.discipline}}"
                     },
                     {
                       "name": "status",
@@ -130,17 +130,20 @@
                     {
                       "field": "project",
                       "source": "/d/document-register-projects",
-                      "valueField": "value"
+                      "valueField": "project",
+                      "labelField": "projectName"
                     },
                     {
-                      "field": "disciplines",
+                      "field": "discipline",
                       "source": "/d/document-register-disciplines",
-                      "valueField": "value"
+                      "valueField": "value",
+                      "labelField": "label"
                     },
                     {
                       "field": "status",
                       "source": "/d/document-register-statuses",
-                      "valueField": "value"
+                      "valueField": "value",
+                      "labelField": "label"
                     }
                   ]
                 },
@@ -153,7 +156,7 @@
                 "component": "def:entity-list",
                 "inputs": {
                   "id": "document-register",
-                  "url": "/d/document-register-list?f.project={{params.project|url}}&f.disciplines={{params.disciplines|url}}&f.status={{params.status|url}}&f.q={{params.q|url}}",
+                  "url": "/d/document-register-list?f.project={{params.project|url}}&f.discipline={{params.discipline|url}}&f.status={{params.status|url}}&f.search={{params.q|url}}",
                   "idField": "id",
                   "viewsKey": "document-register",
                   "selectable": true,
@@ -188,12 +191,20 @@
                       }
                     },
                     {
-                      "key": "discipline",
-                      "width": 150
+                      "key": "disciplineText",
+                      "width": 150,
+                      "header": {
+                        "en": "Discipline",
+                        "fa": "دیسیپلین"
+                      }
                     },
                     {
-                      "key": "project",
-                      "width": 160
+                      "key": "projectName",
+                      "width": 160,
+                      "header": {
+                        "en": "Project",
+                        "fa": "پروژه"
+                      }
                     },
                     {
                       "key": "revision",
@@ -204,8 +215,12 @@
                       }
                     },
                     {
-                      "key": "status",
-                      "width": 150
+                      "key": "statusText",
+                      "width": 150,
+                      "header": {
+                        "en": "Status",
+                        "fa": "وضعیت"
+                      }
                     },
                     {
                       "key": "frozen",
@@ -265,103 +280,19 @@
                         "en": "Export selected",
                         "fa": "خروجی انتخاب‌شده‌ها"
                       },
-                      "formUrl": "/x/document-register-export-selected"
+                      "formUrl": "/a/document-register-export-selected"
                     }
                   ],
                   "variant": "minimal",
                   "fit": "viewport",
                   "density": "compact",
                   "bulkPosition": "bottom",
-                  "exportUrl": "/x/document-register-export?project={{params.project|url}}&disciplines={{params.disciplines|url}}&status={{params.status|url}}&q={{params.q|url}}"
+                  "exportUrl": "/a/document-register-export?f.project={{params.project|url}}&f.discipline={{params.discipline|url}}&f.status={{params.status|url}}&f.search={{params.q|url}}"
                 }
               }
             ]
           },
           "permission": "DocumentRegister.View"
-        }
-      }
-    },
-    "sources": {
-      "document-register-disciplines": {
-        "version": 1,
-        "title": {
-          "en": "Disciplines",
-          "fa": "دیسیپلین‌ها"
-        },
-        "description": {
-          "en": "Disciplines",
-          "fa": "دیسیپلین‌ها"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "DocumentPage",
-            "action": "RegisterDisciplines"
-          }
-        }
-      },
-      "document-register-list": {
-        "version": 1,
-        "title": {
-          "en": "Document register",
-          "fa": "ثبت مدارک"
-        },
-        "description": {
-          "en": "Document register",
-          "fa": "ثبت مدارک"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "DocumentPage",
-            "action": "RegisterList",
-            "args": {
-              "project": "param:project",
-              "disciplines": "param:disciplines",
-              "status": "param:status",
-              "q": "param:q"
-            }
-          }
-        }
-      },
-      "document-register-projects": {
-        "version": 1,
-        "title": {
-          "en": "Projects",
-          "fa": "پروژه‌ها"
-        },
-        "description": {
-          "en": "Projects",
-          "fa": "پروژه‌ها"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "DocumentPage",
-            "action": "RegisterProjects"
-          }
-        }
-      },
-      "document-register-statuses": {
-        "version": 1,
-        "title": {
-          "en": "Statuses",
-          "fa": "وضعیت‌ها"
-        },
-        "description": {
-          "en": "Statuses",
-          "fa": "وضعیت‌ها"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "DocumentPage",
-            "action": "RegisterStatuses"
-          }
         }
       }
     }

@@ -31,7 +31,22 @@
           "issue-purpose": "IssuePurpose",
           "revision-date": "RevisionDate",
           "issued-date": "IssuedDate",
-          "comment": "Comment"
+          "comment": "Comment",
+          "previous-revision-no": "PreviousRevisionNo",
+          "prepared-by": "PreparedById",
+          "checked-by": "CheckedById",
+          "approved-by": "ApprovedById",
+          "reason": "Reason",
+          "change-description": "ChangeDescription",
+          "vendor-comment": "VendorComment",
+          "reviewer": "ReviewerId",
+          "created-by-employee": "CreatedById",
+          "effective-date": "EffectiveDate",
+          "superseded-revision": "SupersededRevisionId",
+          "client-review-status": "ClientReviewStatus",
+          "client-review-comment": "ClientReviewComment",
+          "client-review-date": "ClientReviewDate",
+          "client-review-letter": "ClientReviewLetterId"
         },
         "system": {
           "is-active": "IsActive",
@@ -39,7 +54,8 @@
           "created-by": null,
           "updated-at": null,
           "updated-by": null
-        }
+        },
+        "write": true
       }
     },
     "fields": [
@@ -100,13 +116,153 @@
           "en": "Comment",
           "fa": "توضیح"
         }
+      },
+      {
+        "slug": "previous-revision-no",
+        "type": "text",
+        "title": {
+          "en": "Previous revision",
+          "fa": "رویژن قبلی"
+        }
+      },
+      {
+        "slug": "prepared-by",
+        "type": "lookup",
+        "title": {
+          "en": "Prepared by",
+          "fa": "تهیه‌کننده"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model"
+      },
+      {
+        "slug": "checked-by",
+        "type": "lookup",
+        "title": {
+          "en": "Checked by",
+          "fa": "بررسی‌کننده"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model"
+      },
+      {
+        "slug": "approved-by",
+        "type": "lookup",
+        "title": {
+          "en": "Approved by",
+          "fa": "تأییدکننده"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model"
+      },
+      {
+        "slug": "reason",
+        "type": "text",
+        "title": {
+          "en": "Reason",
+          "fa": "دلیل"
+        }
+      },
+      {
+        "slug": "change-description",
+        "type": "text",
+        "title": {
+          "en": "What changed",
+          "fa": "شرح تغییر"
+        }
+      },
+      {
+        "slug": "vendor-comment",
+        "type": "text",
+        "title": {
+          "en": "Vendor comment",
+          "fa": "نظر فروشنده"
+        }
+      },
+      {
+        "slug": "reviewer",
+        "type": "lookup",
+        "title": {
+          "en": "Reviewer",
+          "fa": "بازبین"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model"
+      },
+      {
+        "slug": "created-by-employee",
+        "type": "lookup",
+        "title": {
+          "en": "Created by",
+          "fa": "ایجادکننده"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model"
+      },
+      {
+        "slug": "effective-date",
+        "type": "datetime",
+        "title": {
+          "en": "Effective",
+          "fa": "تاریخ اجرا"
+        }
+      },
+      {
+        "slug": "superseded-revision",
+        "type": "lookup",
+        "title": {
+          "en": "Supersedes",
+          "fa": "جایگزین"
+        },
+        "target": "documents.revision"
+      },
+      {
+        "slug": "client-review-status",
+        "type": "text",
+        "title": {
+          "en": "Client review",
+          "fa": "بازبینی کارفرما"
+        }
+      },
+      {
+        "slug": "client-review-comment",
+        "type": "text",
+        "title": {
+          "en": "Client review comment",
+          "fa": "نظر کارفرما"
+        }
+      },
+      {
+        "slug": "client-review-date",
+        "type": "datetime",
+        "title": {
+          "en": "Client review on",
+          "fa": "تاریخ بازبینی کارفرما"
+        }
+      },
+      {
+        "slug": "client-review-letter",
+        "type": "lookup",
+        "title": {
+          "en": "Letter of the client review",
+          "fa": "نامه‌ی بازبینی کارفرما"
+        },
+        "target": "correspondence.letter"
       }
     ],
     "access": {
       "everyone": [
-        "read"
+        "read",
+        "create",
+        "edit"
       ],
       "derivedOff": [
+        "read",
         "create",
         "edit",
         "delete",
@@ -121,6 +277,11 @@
             "permission": "EngineeringDocuments.View"
           }
         ]
+      },
+      "gates": {
+        "create": {
+          "permission": "EngineeringDocuments.Create"
+        }
       }
     },
     "search": {
@@ -165,6 +326,491 @@
             }
           }
         ]
+      }
+    },
+    "sources": {
+      "eng-doc-revisions": {
+        "version": 1,
+        "title": {
+          "en": "Revisions of a document",
+          "fa": "رویژن‌های مدرک"
+        },
+        "description": {
+          "en": "Revisions of a document",
+          "fa": "رویژن‌های مدرک"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "EngineeringDocuments.View",
+          "parameters": {
+            "recordType": "documents.revision",
+            "permission": "EngineeringDocuments.View",
+            "where": {
+              "document": "param:id",
+              "is-active": true,
+              "document.is-active": true,
+              "$when": [
+                {
+                  "without": "EngineeringDocuments.ViewAllDisciplines",
+                  "where": {
+                    "$or": [
+                      {
+                        "document.discipline": "$userDisciplines"
+                      },
+                      {
+                        "document.discipline": null
+                      },
+                      {
+                        "notExists": {
+                          "entity": "Employee",
+                          "employee": "EmployeeId",
+                          "where": {
+                            "EmployeeId": {
+                              "ne": 0
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "sort": [
+              "-id"
+            ],
+            "limit": 5000,
+            "fields": [
+              "id",
+              "revision-no",
+              "reason",
+              "created-at",
+              "issued-date",
+              "effective-date",
+              "change-description",
+              "vendor-comment",
+              {
+                "name": "status",
+                "hidden": true
+              },
+              {
+                "name": "created-by-employee",
+                "hidden": true
+              },
+              {
+                "name": "reviewer",
+                "hidden": true
+              },
+              {
+                "name": "approved-by",
+                "hidden": true
+              },
+              {
+                "name": "superseded-revision",
+                "hidden": true
+              },
+              {
+                "name": "client-review-status",
+                "hidden": true
+              },
+              {
+                "name": "client-review-comment",
+                "hidden": true
+              }
+            ],
+            "lookups": [
+              {
+                "name": "createdBy",
+                "field": "created-by-employee",
+                "label": "{FirstName} {LastName}"
+              },
+              {
+                "name": "reviewerName",
+                "field": "reviewer",
+                "label": "{FirstName} {LastName}"
+              },
+              {
+                "name": "approvedBy",
+                "field": "approved-by",
+                "label": "{FirstName} {LastName}"
+              },
+              {
+                "name": "supersedes",
+                "field": "superseded-revision",
+                "label": "revision-no"
+              }
+            ],
+            "computed": [
+              {
+                "name": "statusText",
+                "expression": "coalesce(row['status'], 'Draft')",
+                "texts": {
+                  "Draft": {
+                    "en": "Draft",
+                    "fa": "پیش‌نویس"
+                  },
+                  "Submitted": {
+                    "en": "Submitted",
+                    "fa": "ارسال‌شده"
+                  },
+                  "IDC Review": {
+                    "en": "IDC Review",
+                    "fa": "بازبینی IDC"
+                  },
+                  "Checked": {
+                    "en": "Checked",
+                    "fa": "بررسی‌شده"
+                  },
+                  "Approved": {
+                    "en": "Approved",
+                    "fa": "تاییدشده"
+                  },
+                  "Issued": {
+                    "en": "Issued",
+                    "fa": "صادرشده"
+                  },
+                  "Rejected": {
+                    "en": "Rejected",
+                    "fa": "ردشده"
+                  },
+                  "Revise & Resubmit": {
+                    "en": "Revise & Resubmit",
+                    "fa": "اصلاح و ارسال مجدد"
+                  },
+                  "Client Approved": {
+                    "en": "Client Approved",
+                    "fa": "تایید کارفرما"
+                  },
+                  "Archived": {
+                    "en": "Archived",
+                    "fa": "بایگانی‌شده"
+                  },
+                  "Superseded": {
+                    "en": "Superseded",
+                    "fa": "منسوخ‌شده"
+                  }
+                }
+              },
+              {
+                "name": "clientReview",
+                "expression": "isEmpty(row['client-review-status']) ? null : trim(row['client-review-status'] + ' ' + coalesce(row['client-review-comment'], ''))"
+              }
+            ],
+            "as": {
+              "revision": "revision-no",
+              "created": "created-at",
+              "issued": "issued-date",
+              "effective": "effective-date",
+              "change": "change-description",
+              "vendorComment": "vendor-comment"
+            }
+          }
+        }
+      },
+      "eng-doc-form-revisions-opts": {
+        "version": 1,
+        "title": {
+          "en": "Revisions of a document to choose",
+          "fa": "رویژن‌های مدرک برای انتخاب"
+        },
+        "description": {
+          "en": "Revisions of a document to choose",
+          "fa": "رویژن‌های مدرک برای انتخاب"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "record-options",
+          "permission": "EngineeringDocuments.Edit",
+          "parameters": {
+            "recordType": "documents.revision",
+            "permission": "EngineeringDocuments.Edit",
+            "label": "Rev {revision-no} ({status})",
+            "where": {
+              "document": "param:documentId"
+            },
+            "order": "-id"
+          }
+        }
+      },
+      "document-revisions": {
+        "version": 1,
+        "title": {
+          "en": "Document revisions",
+          "fa": "Revision های مدارک"
+        },
+        "description": {
+          "en": "Document revisions",
+          "fa": "Revision های مدارک"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "EngineeringDocuments.View",
+          "parameters": {
+            "recordType": "documents.revision",
+            "permission": "EngineeringDocuments.View",
+            "fields": [
+              "id",
+              "document",
+              "revision-no",
+              "previous-revision-no",
+              "status",
+              "issue-purpose",
+              "revision-date",
+              {
+                "name": "prepared-by",
+                "hidden": true
+              },
+              {
+                "name": "checked-by",
+                "hidden": true
+              },
+              {
+                "name": "approved-by",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "document": "param:documentId?",
+              "is-active": true
+            },
+            "sort": [
+              "-revision-date",
+              "-id"
+            ],
+            "limit": 5000,
+            "lookups": [
+              {
+                "name": "documentNo",
+                "field": "document",
+                "label": "document-no"
+              },
+              {
+                "name": "preparedBy",
+                "field": "prepared-by",
+                "label": "{FirstName} {LastName}"
+              },
+              {
+                "name": "checkedBy",
+                "field": "checked-by",
+                "label": "{FirstName} {LastName}"
+              },
+              {
+                "name": "approvedBy",
+                "field": "approved-by",
+                "label": "{FirstName} {LastName}"
+              }
+            ],
+            "as": {
+              "documentId": "document",
+              "revisionNo": "revision-no",
+              "previousRevisionNo": "previous-revision-no",
+              "issuePurpose": "issue-purpose",
+              "revisionDate": "revision-date"
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "eng-doc-create-revision": {
+        "version": 1,
+        "title": {
+          "en": "Create a new revision",
+          "fa": "ایجاد رویژن جدید"
+        },
+        "description": {
+          "en": "Create a new revision",
+          "fa": "ایجاد رویژن جدید"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "d",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "documents.item",
+                  "gate": "create",
+                  "match": {
+                    "id": "id"
+                  },
+                  "missing": {
+                    "en": "Document not found.",
+                    "fa": "مدرک یافت نشد."
+                  }
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "as": "last",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "documents.revision",
+                  "match": {
+                    "document": "document"
+                  },
+                  "order": "id",
+                  "desc": true,
+                  "optional": true
+                },
+                "values": {
+                  "document": "field:id"
+                }
+              },
+              {
+                "as": "high",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "documents.revision",
+                  "match": {
+                    "document": "document"
+                  },
+                  "desc": true,
+                  "optional": true,
+                  "orderExpr": "contains(coalesce(row['revision-no'], ''), '.') ? -1 : coalesce(number(row['revision-no']), -1)"
+                },
+                "values": {
+                  "document": "field:id"
+                }
+              },
+              {
+                "as": "n",
+                "handler": "values.compute",
+                "parameters": {
+                  "values": {
+                    "next": "padLeft(text((matches(coalesce(values.high, ''), '[0-9]+') ? number(values.high) : -1) + 1), 2, '0')",
+                    "comment": "isEmpty(trim(values.vendorComment)) ? 'New Revision Created' : values.vendorComment"
+                  },
+                  "refuse": [
+                    {
+                      "when": "values.frozen == 'true'",
+                      "message": {
+                        "en": "The document is frozen and cannot get a new revision.",
+                        "fa": "مدرک منجمد (Frozen) است و رویژن جدید نمی‌تواند بگیرد."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "high": "step:high.revision-no",
+                  "frozen": "step:d.frozen",
+                  "vendorComment": "field:vendorComment"
+                }
+              },
+              {
+                "as": "r",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "documents.revision",
+                  "gate": "create",
+                  "map": {
+                    "document": "document",
+                    "revisionNo": "revision-no",
+                    "comment": "comment",
+                    "reason": "reason",
+                    "changeDescription": "change-description",
+                    "vendorComment": "vendor-comment",
+                    "last": "superseded-revision",
+                    "by": "created-by-employee"
+                  },
+                  "defaults": {
+                    "status": "Draft",
+                    "revision-date": "$now"
+                  },
+                  "unique": [
+                    {
+                      "fields": [
+                        "document",
+                        "revision-no"
+                      ],
+                      "message": {
+                        "en": "This revision number was just created by someone else. Please try again.",
+                        "fa": "این شماره رویژن همین حالا توسط شخص دیگری ساخته شد. دوباره تلاش کنید."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "id": "literal:",
+                  "document": "field:id",
+                  "revisionNo": "step:n.next",
+                  "comment": "step:n.comment",
+                  "reason": "field:reason",
+                  "changeDescription": "field:changeDescription",
+                  "vendorComment": "field:vendorComment",
+                  "last": "step:last.id",
+                  "by": "context:employeeId"
+                }
+              },
+              {
+                "handler": "record.update",
+                "when": "!isEmpty(steps.last.id)",
+                "parameters": {
+                  "recordType": "documents.revision",
+                  "map": {
+                    "status": "status"
+                  }
+                },
+                "values": {
+                  "id": "step:last.id",
+                  "status": "literal:Superseded"
+                }
+              },
+              {
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "documents.item",
+                  "gate": "create",
+                  "map": {
+                    "revisionNo": "revision-no",
+                    "status": "status",
+                    "clientStatus": "client-status",
+                    "clientComment": "client-comment",
+                    "clientDate": "client-response-date"
+                  }
+                },
+                "values": {
+                  "id": "field:id",
+                  "revisionNo": "step:n.next",
+                  "status": "literal:Draft",
+                  "clientStatus": "literal:",
+                  "clientComment": "literal:",
+                  "clientDate": "literal:"
+                }
+              },
+              {
+                "handler": "record.update-where",
+                "when": "!isEmpty(values.commentId)",
+                "parameters": {
+                  "recordType": "vdr.comment",
+                  "where": {
+                    "id": "param:commentId",
+                    "vdr-item": "param:document"
+                  },
+                  "set": {
+                    "triggered-revision": "values.revision"
+                  }
+                },
+                "values": {
+                  "commentId": "field:triggeringCommentId",
+                  "document": "field:id",
+                  "revision": "step:r.id"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The new revision was created.",
+            "fa": "رویژن جدید ایجاد شد."
+          },
+          "redirect": "/p/eng-doc-details?id={id}"
+        }
       }
     }
   }

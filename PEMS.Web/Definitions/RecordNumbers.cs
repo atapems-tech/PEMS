@@ -111,7 +111,10 @@ public static class RecordNumbers
             if (matcher is null || !await matcher.IsDefinedAsync(part.Text, ct)) return (null, NotSetUp);
             var raw = part.Mode!.Split('|').Select(path => values.GetValueOrDefault(path)).FirstOrDefault(v => !string.IsNullOrEmpty(v));   // the first path that has a value
             if (await matcher.MatchAsync(part.Text, raw, ct) is not { Code.Length: > 0 } match)
+            {
+                if (part.Else is { } fallback) { resolved[part] = NumberTokens.Letters(raw, part.Width, fallback); continue; }   // SCRUM-1118: the first letters of the text itself
                 return (null, TranslatableText.Of(("en", $"No code of the list '{part.Text}' fits '{raw}'."), ("fa", $"هیچ کدی از فهرست «{part.Text}» با «{raw}» جور نیست.")));
+            }
             resolved[part] = match.Code;
         }
         foreach (var part in NumberTokens.UserParts(parts))   // SCRUM-1250 (wave 2f): the code of the user's department, whole pattern and counter scopes
@@ -120,7 +123,7 @@ public static class RecordNumbers
         foreach (var part in parts.Where(p => p.Kind == "random"))   // SCRUM-1374: from the generator of the system for keys, so a printed code cannot be guessed from another one
             resolved[part] = System.Security.Cryptography.RandomNumberGenerator.GetString(NumberTokens.RandomAlphabet, part.Width);
         var id = row.GetValueOrDefault("id") is { } rowId ? EntityJson.Show(rowId) : null;
-        foreach (var part in parts.Where(p => p.Kind == "field" && p.Mode is null))   // a plain field part is never empty in a number (as the lookup tokens of an insert)
+        foreach (var part in parts.Where(p => p.Kind == "field" && p.Mode is null && p.Else is null))   // a plain field part is never empty in a number (as the lookup tokens of an insert)
             if (values.GetValueOrDefault(part.Text) is null or "") return (null, Empty(part.Text));
         var counterParts = parts.Where(p => p.Kind == "counter").ToList();
         var scopes = new Dictionary<NumberPart, string>();

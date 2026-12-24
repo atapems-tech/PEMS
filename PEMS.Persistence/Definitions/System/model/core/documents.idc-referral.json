@@ -1,0 +1,219 @@
+{
+  "kind": "model",
+  "key": "documents.idc-referral",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ارجاع IDC مدرک",
+    "en": "IDC referral of a document"
+  },
+  "description": {
+    "fa": "یک دیسیپلین که بازبینی مدرک از آن خواسته شده و پاسخ آن، روی جدول DocumentIdcReferrals.",
+    "en": "One discipline asked to review a document, and its answer, on the table DocumentIdcReferrals."
+  },
+  "payload": {
+    "model": {
+      "module": "documents",
+      "slug": "idc-referral",
+      "titleField": "status"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "DocumentIdcReferral",
+        "table": {
+          "name": "DocumentIdcReferrals",
+          "key": "DocumentIdcReferralId"
+        },
+        "write": true,
+        "columns": {
+          "document": "DocumentId",
+          "discipline": "DisciplineId",
+          "status": "Status",
+          "comment": "Comment",
+          "responded-by": "RespondedById",
+          "responded-date": "RespondedDate"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "document",
+        "type": "lookup",
+        "title": {
+          "fa": "مدرک",
+          "en": "Document"
+        },
+        "target": "documents.item",
+        "required": true
+      },
+      {
+        "slug": "discipline",
+        "type": "lookup",
+        "title": {
+          "fa": "دیسیپلین",
+          "en": "Discipline"
+        },
+        "target": "entity:Discipline",
+        "targetLabel": "Name",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": {
+          "fa": "پاسخ",
+          "en": "Answer"
+        },
+        "maxLength": 20
+      },
+      {
+        "slug": "comment",
+        "type": "text",
+        "title": {
+          "fa": "نظر",
+          "en": "Comment"
+        },
+        "maxLength": 2000
+      },
+      {
+        "slug": "responded-by",
+        "type": "lookup",
+        "title": {
+          "fa": "پاسخ‌دهنده",
+          "en": "Responded by"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model"
+      },
+      {
+        "slug": "responded-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ پاسخ",
+          "en": "Responded"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit"
+      ],
+      "derivedOff": [
+        "read",
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "EngineeringDocuments.View"
+          }
+        ]
+      }
+    },
+    "sources": {
+      "eng-doc-idc": {
+        "version": 1,
+        "title": {
+          "fa": "پاسخ دیسیپلین‌ها (IDC)",
+          "en": "The answers of the disciplines (IDC)"
+        },
+        "description": {
+          "fa": "پاسخ دیسیپلین‌ها (IDC)",
+          "en": "The answers of the disciplines (IDC)"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "EngineeringDocuments.View",
+          "parameters": {
+            "recordType": "documents.idc-referral",
+            "permission": "EngineeringDocuments.View",
+            "fields": [
+              "id",
+              "status",
+              "comment",
+              {
+                "name": "discipline",
+                "hidden": true
+              },
+              {
+                "name": "responded-by",
+                "hidden": true
+              },
+              {
+                "name": "responded-date",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "document": "param:id",
+              "document.is-active": true,
+              "$when": [
+                {
+                  "without": "EngineeringDocuments.ViewAllDisciplines",
+                  "where": {
+                    "$or": [
+                      {
+                        "document.discipline": "$userDisciplines"
+                      },
+                      {
+                        "document.discipline": null
+                      },
+                      {
+                        "notExists": {
+                          "entity": "Employee",
+                          "employee": "EmployeeId",
+                          "where": {
+                            "EmployeeId": {
+                              "ne": 0
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "sort": [
+              "id"
+            ],
+            "lookups": [
+              {
+                "name": "disciplineName",
+                "field": "discipline",
+                "label": "Name"
+              },
+              {
+                "name": "respondedBy",
+                "field": "responded-by",
+                "label": "{FirstName} {LastName}",
+                "labelAccess": "grid"
+              }
+            ],
+            "as": {
+              "responded": "responded-date"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -90,6 +90,18 @@ public sealed class RecordWhereTests
         Assert.Equal(" WHERE 1 = 0", Read("""{ "exists": { "model": "wq.member", "match": { "work-space": "nope" } } }""").Sql);
     }
 
+    /// <summary>SCRUM-1133: the row that must exist may be asked for the reader too.</summary>
+    [Fact]
+    public void The_where_of_an_exists_takes_the_user_words()
+    {
+        const string Where = """{ "exists": { "model": "wq.member", "match": { "work-space": "work-space" }, "where": { "discipline": "$userDisciplines" } } }""";
+        var (sql, parameters) = Read(Where);
+        Assert.Equal(" WHERE EXISTS (SELECT 1 FROM [wq].[member] w_m WHERE w_m.[work-space] = [wq].[item].[work-space] AND w_m.[discipline] IN "
+            + "(SELECT e.[DisciplineId] FROM [Employees] e INNER JOIN [AspNetUsers] u ON u.[EmployeeId] = e.[EmployeeId] WHERE u.[UserName] = @p0))", sql);
+        Assert.Equal(new object?[] { "sara" }, parameters);
+        Assert.Contains("AND 1 = 0", Read(Where, user: null).Sql);   // without a user nothing fits
+    }
+
     [Fact]
     public void A_path_filters_by_a_field_of_the_row_a_lookup_points_to()
     {

@@ -29,7 +29,6 @@ public sealed class ModelNumberingTokenTests
 
     private sealed class Scheme(string number) : INumberingService
     {
-        public Task<string> GetNextNumberAsync(string documentType, string? scopeKey = null) => System.Threading.Tasks.Task.FromResult(number);
         public Task<string> ResolveNumberAsync(string documentType, string? enteredNumber, int? projectId = null, int? disciplineId = null)
             => System.Threading.Tasks.Task.FromResult(documentType == "desk.task" ? number : "");
     }

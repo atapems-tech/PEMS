@@ -27,6 +27,8 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
     public string DisplayName => Language == "fa" ? "رکوردهای ماژول‌ها" : "Module records";
     public SearchAccessRule Access => SearchAccessRule.AnyUser(rowScope: "read permission, rowAccess, active rows and the search.where of each record type");
 
+    private RecordFinder Finder => new(currentUser.Roles, http?.HttpContext?.User.Identity?.Name);
+
     private CancellationToken Aborted => http?.HttpContext?.RequestAborted ?? CancellationToken.None;
 
     public async Task<(List<GlobalSearchResultItemDto> Items, int TotalCount)> SearchAsync(string query, int page, int pageSize, int? projectId)
@@ -154,12 +156,9 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
     /// <summary>The rows the reader may find (every active row under the fixed filter for an open picker), narrowed by <paramref name="narrow"/>.</summary>
     private async Task<List<Dictionary<string, object?>>> ReadAsync(RecordType type, RecordSearchSpec spec, Columns columns, bool open, int? projectId, Action<RecordFilter>? narrow, CancellationToken ct)
     {
-        var userName = http?.HttpContext?.User.Identity?.Name;
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
-        if (!open) RecordRowAccess.Apply(filter, await RecordRowAccess.BindAsync(services, type, currentUser.Roles, ct), currentUser.Roles, userName);   // SCRUM-1005; SCRUM-1324 (G-RA): bound to the reader
-        filter.Add(RecordSql.Sys(type, "isActive") + " = 1");
-        filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, spec.Where, null, ct), userName);
+        await RecordFindable.NarrowAsync(services, filter, type, Finder, open, ct);
         narrow?.Invoke(filter);
         // SCRUM-1250 (E11): the project of the search narrows the rows by the field the search names; without one the project is not used
         if (projectId.HasValue && spec.Project is { } project && RecordFields.Of(type, project) is not null) filter.Add($"{RecordSql.Column(type, project)} = {filter.Param(projectId.Value)}");
@@ -227,8 +226,8 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
         if (services.GetService<IKnowledgeBaseService>() is not { } knowledge) return [];
         try
         {
-            if (_meant is not { } asked || asked.Term != term) _meant = asked = (term, knowledge.SearchAsync(term, MaxMeant));
-            return (await asked.Found).Where(r => r.SourceType == source && r.SimilarityScore >= Alike).Select(r => r.SourceId).ToHashSet();
+            if (_meant is not { } asked || asked.Term != term) _meant = asked = (term, knowledge.SearchAsync(new KnowledgeBaseQuestion(term, MaxMeant, Finder.Roles, Finder.UserName) { Least = Alike }, Aborted));
+            return (await asked.Found).Where(r => r.SourceType == source).Select(r => r.SourceId).ToHashSet();
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

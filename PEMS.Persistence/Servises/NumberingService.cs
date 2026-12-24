@@ -18,62 +18,17 @@ public class NumberingService : INumberingService
 
     private readonly PEMSDbContext _context;
 
-    private sealed record Config(string Prefix, int PadWidth, bool IncludeScope, Func<string> DefaultScope);
-
-    // پیش‌فرض‌ها عمداً با فرمت‌های زنده‌ی فعلی هم‌خوان هستند تا شماره‌های قدیمی و جدید ناهماهنگ
-    // به‌نظر نرسند. تنها استثنا StoreRequisition است (قبلاً پسوند GUID، حالا ترتیبی سالانه) -
-    // چون این فقط روی رکوردهای جدید اثر می‌گذارد و سابقه‌ی موجود دست‌نخورده می‌ماند، بی‌خطر است.
-    // PlanNumber عمداً "PM" مانده، نه "MP" پیشنهادی سند Baseline - چون داده‌ی زنده هم‌اکنون با
-    // "PM" تولید شده و تغییر آن فقط ناهماهنگی ظاهری بین شماره‌های قدیم و جدید ایجاد می‌کرد.
-    private static readonly Dictionary<string, Config> Defaults = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ["WorkOrder"] = new("WO", 4, true, () => DateTime.Now.Year.ToString()),
-        ["MaintenancePlan"] = new("PM", 3, true, () => "GEN"),
-        ["StoreRequisition"] = new("SR", 4, true, () => DateTime.Now.Year.ToString()),
-        // طبق CMMS-02: Job Plan یک الگوی قابل استفاده‌ی مجدد است، نه یک سند سالانه - بدون
-        // بخش Scope در فرمت شماره (IncludeScope=false)، مثل JP-0001.
-        ["JobPlan"] = new("JP", 4, false, () => "GLOBAL"),
-        // طبق CMMS-03 بند P0-05: Work Request سالانه، هم‌الگو با WorkOrder.
-        ["WorkRequest"] = new("WR", 4, true, () => DateTime.Now.Year.ToString()),
-        // طبق CMMS-10a: Permit to Work سالانه، هم‌الگو با WorkOrder/WorkRequest.
-        ["Permit"] = new("PTW", 4, true, () => DateTime.Now.Year.ToString()),
-        // طبق Phase E-01 (رفع P0 ممیزی شماره‌گذاری مدارک مهندسی): این‌جا فقط برای گرفتن توالی
-        // اتمیک به‌ازای هر Scope (Project+Discipline+DocumentType) استفاده می‌شود - DocumentNumberingService
-        // خودِ رشته‌ی نمایشی نهایی را از روی کدهای پروژه/دیسیپلین/نوع می‌سازد، نه از این Prefix.
-        // IncludeScope=false چون Scope واقعی از قبل داخل ScopeKey کدگذاری شده، نه در متن شماره.
-        ["EngineeringDocument"] = new("ENG", 4, false, () => ""),
-        // طبق «VENDOR DOCUMENTATION MANAGEMENT PROCEDURE» بخش ۳: فقط بخش سریال (NNNN) از این‌جا
-        // گرفته می‌شود - رشته‌ی نمایشی کامل (TV-X-UU-AAAA-NNNN) را TransmittalNumberingService
-        // می‌سازد، دقیقاً مثل الگوی EngineeringDocument/DocumentNumberingService.
-        ["Transmittal"] = new("TV", 4, false, () => ""),
-        // طبق «PEMS Operations & Production Architecture Spec v1» فاز ۱ (بند ۲۶ - Numbering):
-        // سه نوع سند جدید، هم‌الگو با WorkOrder (سالانه) برای Order، Scope به‌ازای هر سفارش برای
-        // Run (شماره‌ی اجرا زیرمجموعه‌ی همان سفارش معنی دارد)، و سالانه با پدینگ بزرگ‌تر برای
-        // Batch (حجم بالاتر انتظار می‌رود).
-        ["ProductionOrder"] = new("PRO", 4, true, () => DateTime.Now.Year.ToString()),
-        ["ProductionRun"] = new("PRN", 3, true, () => "GEN"),
-        ["ProductionBatch"] = new("PB", 5, true, () => DateTime.Now.Year.ToString()),
-        // طبق ممیزی Material Management (Gap A) + Step 2: هم‌الگو با WorkOrder/StoreRequisition
-        // (سالانه) - نه یک الگوی جدید اختراعی.
-        ["IRN"] = new("IRN", 4, true, () => DateTime.Now.Year.ToString()),
-        // طبق ممیزی Package Procurement Contract Finalization (§C) - هم‌الگو با بالا (سالانه)
-        ["Tender"] = new("TND", 4, true, () => DateTime.Now.Year.ToString()),
-        ["Bid"] = new("BID", 4, true, () => DateTime.Now.Year.ToString()),
-        // عمداً «NTP» نه «IRN» - طبق §K ریسک ۹ ممیزی: پرهیز از برخورد نام با
-        // IrnReceipt (Incoming Receipt Note) موجود در ماژول Material Management
-        ["NTP"] = new("NTP", 4, true, () => DateTime.Now.Year.ToString()),
-    };
+    private sealed record Config(string Prefix, int PadWidth, bool IncludeScope);
 
     /// <summary>
-    /// The next value of the counter <paramref name="documentType"/> inside <paramref name="scopeKey"/>. A counter that is not registered above is made on first use
+    /// The next value of the counter <paramref name="documentType"/> inside <paramref name="scopeKey"/>. A counter is made on first use
     /// (its row appears in the counters table), so a definition's <c>{counter:type:scope}</c> token needs no entry in this file; the caller builds the text around the value.
     /// </summary>
     public async Task<int> GetNextValueAsync(string documentType, string scopeKey)
     {
         if (string.IsNullOrWhiteSpace(scopeKey)) throw new ArgumentException("A scope key is required.", nameof(scopeKey));
         if (string.IsNullOrWhiteSpace(documentType)) throw new ArgumentException("A counter type is required.", nameof(documentType));
-        var config = Defaults.TryGetValue(documentType, out var known) ? known : new Config(documentType.Length > 20 ? documentType[..20] : documentType, 1, true, () => throw new InvalidOperationException("A counter that is not registered needs a scope."));
-        return await NextValueAsync(documentType, scopeKey, config);
+        return await NextValueAsync(documentType, scopeKey, new Config(Prefix(documentType), 1, true));
     }
 
     public async Task RaiseValueAsync(string documentType, string scopeKey, int floor)
@@ -86,32 +41,8 @@ public class NumberingService : INumberingService
         _context = context;
     }
 
-    public async Task<string> GetNextNumberAsync(string documentType, string? scopeKey = null)
-    {
-        // SCRUM-40: الگوی فعال مدیر بر قالب داخلی مقدم است (فقط وقتی فراخوان دامنه‌ی خودش را نداده؛ GetNextValueAsync/Production Run
-        // دامنه‌ی صریح دارند و قالبشان را خود ماژول می‌سازد)
-        if (string.IsNullOrWhiteSpace(scopeKey) && await ActiveSchemeAsync(documentType) is { } scheme)
-            return await NextFromSchemeAsync(scheme, NumberingContext.Empty);
-
-        if (!Defaults.TryGetValue(documentType, out var config))
-            throw new InvalidOperationException(T($"نوع سند '{documentType}' برای NumberingService تعریف نشده است.", $"The document type '{documentType}' is not defined for the numbering service."));
-
-        var scope = string.IsNullOrWhiteSpace(scopeKey) ? config.DefaultScope() : scopeKey;
-
-        var value = await NextValueAsync(documentType, scope, config);
-        var padded = value.ToString().PadLeft(config.PadWidth, '0');
-
-        return config.IncludeScope
-            ? $"{config.Prefix}-{scope}-{padded}"
-            : $"{config.Prefix}-{padded}";
-    }
-
-    public async Task<string> GetNextNumberAsync(string documentType, NumberingContext context)
-    {
-        if (await ActiveSchemeAsync(documentType) is { } scheme)
-            return await NextFromSchemeAsync(scheme, context);
-        return await GetNextNumberAsync(documentType);
-    }
+    /// <summary>The column holds 20 letters.</summary>
+    private static string Prefix(string documentType) => documentType.Length <= 20 ? documentType : documentType[..20];
 
     public async Task<string> ResolveNumberAsync(string documentType, string? enteredNumber, int? projectId = null, int? disciplineId = null)
     {
@@ -145,7 +76,7 @@ public class NumberingService : INumberingService
     {
         var now = DateTime.Now;
         var scope = NumberingPattern.ScopeKey(scheme, now, context);
-        var config = new Config(scheme.DocumentType.Length <= 20 ? scheme.DocumentType : scheme.DocumentType[..20], scheme.PadWidth, false, () => scope);
+        var config = new Config(Prefix(scheme.DocumentType), scheme.PadWidth, false);
         for (var attempt = 0; attempt < MaxSkips; attempt++)
         {
             var number = NumberingPattern.Format(scheme, now, context, await NextValueAsync(scheme.DocumentType, scope, config));

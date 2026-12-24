@@ -16,7 +16,6 @@ public sealed class WorkOrderNumberSchemeTests
     private sealed class Numbers(string answer) : INumberingService
     {
         public List<string> Asked { get; } = [];
-        public Task<string> GetNextNumberAsync(string documentType, string? scopeKey = null) => Task.FromResult("");
         public Task<string> ResolveNumberAsync(string documentType, string? enteredNumber, int? projectId = null, int? disciplineId = null)
         {
             Asked.Add(documentType);

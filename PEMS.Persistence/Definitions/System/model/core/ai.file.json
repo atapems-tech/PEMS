@@ -25,6 +25,7 @@
         },
         "columns": {
           "document": "DocumentId",
+          "letter": "LetterId",
           "project": "IntakeProjectId",
           "file-name": "FileName",
           "file-extension": "FileExtension",
@@ -66,6 +67,15 @@
           "fa": "مدرک"
         },
         "target": "documents.item"
+      },
+      {
+        "slug": "letter",
+        "type": "lookup",
+        "title": {
+          "en": "Letter",
+          "fa": "نامه"
+        },
+        "target": "correspondence.letter"
       },
       {
         "slug": "project",
@@ -319,7 +329,279 @@
         "ai-keywords",
         "ai-tags"
       ],
-      "when": "not isEmpty(row['intake-stage'])"
+      "when": "not isEmpty(row['intake-stage'])",
+      "parents": [
+        {
+          "field": "document"
+        },
+        {
+          "field": "letter"
+        },
+        {
+          "field": "routed-id",
+          "model": "vdr.item",
+          "where": {
+            "routed-module": "VDR"
+          }
+        }
+      ]
+    },
+    "sources": {
+      "eng-doc-files": {
+        "version": 1,
+        "title": {
+          "en": "Files of a document",
+          "fa": "فایل‌های مدرک"
+        },
+        "description": {
+          "en": "Files of a document",
+          "fa": "فایل‌های مدرک"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "EngineeringDocuments.View",
+          "parameters": {
+            "recordType": "ai.file",
+            "permission": "EngineeringDocuments.View",
+            "where": {
+              "document": "param:id",
+              "is-active": true,
+              "document.is-active": true,
+              "$when": [
+                {
+                  "without": "EngineeringDocuments.ViewAllDisciplines",
+                  "where": {
+                    "$or": [
+                      {
+                        "document.discipline": "$userDisciplines"
+                      },
+                      {
+                        "document.discipline": null
+                      },
+                      {
+                        "notExists": {
+                          "entity": "Employee",
+                          "employee": "EmployeeId",
+                          "where": {
+                            "EmployeeId": {
+                              "ne": 0
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "sort": [
+              "id"
+            ],
+            "limit": 5000,
+            "fields": [
+              "id",
+              "file-name",
+              "file-role",
+              "ai-status",
+              "created-at",
+              {
+                "name": "revision",
+                "hidden": true
+              },
+              {
+                "name": "official",
+                "hidden": true
+              },
+              {
+                "name": "file-size",
+                "hidden": true
+              },
+              {
+                "name": "file-hash",
+                "hidden": true
+              }
+            ],
+            "lookups": [
+              {
+                "name": "revisionNo",
+                "field": "revision",
+                "label": "revision-no"
+              }
+            ],
+            "computed": [
+              {
+                "name": "officialText",
+                "expression": "row.official ? 'Official' : ''",
+                "texts": {
+                  "Official": {
+                    "en": "Official",
+                    "fa": "رسمی"
+                  }
+                }
+              },
+              {
+                "name": "size",
+                "expression": "before(text(coalesce(row['file-size'], 0) / 1024), '.') + ' KB'"
+              },
+              {
+                "name": "aiDone",
+                "expression": "row['ai-status'] == 'Completed'"
+              },
+              {
+                "name": "verified",
+                "expression": "isEmpty(row['file-hash']) ? '' : 'SHA-256 ' + left(row['file-hash'], 8)"
+              }
+            ],
+            "as": {
+              "fileName": "file-name",
+              "role": "file-role",
+              "aiStatus": "ai-status",
+              "uploaded": "created-at"
+            }
+          }
+        }
+      },
+      "eng-doc-preview": {
+        "version": 1,
+        "title": {
+          "en": "The newest PDF of a document",
+          "fa": "تازه‌ترین PDF مدرک"
+        },
+        "description": {
+          "en": "The newest PDF of a document",
+          "fa": "تازه‌ترین PDF مدرک"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "EngineeringDocuments.View",
+          "parameters": {
+            "recordType": "ai.file",
+            "permission": "EngineeringDocuments.View",
+            "where": {
+              "document": "param:id",
+              "is-active": true,
+              "document.is-active": true,
+              "file-extension": ".pdf",
+              "$when": [
+                {
+                  "without": "EngineeringDocuments.ViewAllDisciplines",
+                  "where": {
+                    "$or": [
+                      {
+                        "document.discipline": "$userDisciplines"
+                      },
+                      {
+                        "document.discipline": null
+                      },
+                      {
+                        "notExists": {
+                          "entity": "Employee",
+                          "employee": "EmployeeId",
+                          "where": {
+                            "EmployeeId": {
+                              "ne": 0
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "sort": [
+              "-created-at",
+              "-id"
+            ],
+            "limit": 1,
+            "fields": [
+              "id",
+              "file-name",
+              {
+                "name": "created-at",
+                "hidden": true
+              }
+            ],
+            "computed": [
+              {
+                "name": "src",
+                "expression": "'/Files/Preview/' + text(row.id)"
+              }
+            ],
+            "as": {
+              "title": "file-name"
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "eng-doc-delete-attachment": {
+        "version": 1,
+        "title": {
+          "en": "Delete an attachment",
+          "fa": "حذف پیوست"
+        },
+        "description": {
+          "en": "Delete an attachment",
+          "fa": "حذف پیوست"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "EngineeringDocuments.Edit",
+          "parameters": {
+            "steps": [
+              {
+                "as": "f",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "ai.file",
+                  "permission": "EngineeringDocuments.Edit",
+                  "match": {
+                    "id": "id",
+                    "document": "document"
+                  },
+                  "where": {
+                    "is-active": true
+                  },
+                  "missing": {
+                    "en": "The file was not found.",
+                    "fa": "فایل یافت نشد."
+                  }
+                },
+                "values": {
+                  "id": "field:attachmentId",
+                  "document": "field:documentId"
+                }
+              },
+              {
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "ai.file",
+                  "permission": "EngineeringDocuments.Edit",
+                  "where": {
+                    "id": "param:id"
+                  },
+                  "set": {
+                    "is-active": "false"
+                  }
+                },
+                "values": {
+                  "id": "step:f.id"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The file was deleted.",
+            "fa": "فایل حذف شد."
+          },
+          "redirect": "/p/eng-doc-details?id={documentId}"
+        }
+      }
     }
   }
 }

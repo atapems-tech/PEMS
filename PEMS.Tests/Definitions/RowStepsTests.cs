@@ -18,6 +18,26 @@ public sealed class RowStepsTests
     private static List<Dictionary<string, object?>> Run(string stages, List<Dictionary<string, object?>> rows, params (int At, List<Dictionary<string, object?>> Rows)[] joined)
         => RowsPipelineStages.Run((JsonArray)JsonNode.Parse(stages)!, rows, joined.ToDictionary(j => j.At, j => j.Rows), new Dictionary<string, object?>(), Now);
 
+    private static List<Dictionary<string, object?>> Lines(string? text, int limit, string more = "")
+        => RowsOfLines.Read(Obj($$"""{ "of": "t", "limit": {{limit}} {{more}} }"""), new Dictionary<string, string?> { ["t"] = text }, 100);
+
+    [Fact]
+    public void The_cells_of_a_line_are_the_columns_of_its_row()
+    {
+        var rows = Lines("Ann | Vendor\r\n | \nBob|Client|yes|more", 5, """, "separator": "|", "cells": ["name", "kind", "answer"]""");
+
+        Assert.Equal([("Ann", "Vendor", "", 1), ("Bob", "Client", "yes", 2)], rows.Select(r => ((string)r["name"]!, (string)r["kind"]!, (string)r["answer"]!, (int)r["index"]!)));   // the empty line is left out
+    }
+
+    [Theory]
+    [InlineData("""{ "lines": { "of": "t", "separator": "|", "cells": ["name"] } }""", true)]
+    [InlineData("""{ "lines": { "of": "t", "cells": ["name"] } }""", false)]                        // cells need their separator
+    [InlineData("""{ "lines": { "of": "t", "separator": "|", "cells": ["name", "name"] } }""", false)]
+    [InlineData("""{ "lines": { "of": "t", "separator": "|", "cells": ["index"] } }""", false)]
+    [InlineData("""{ "lines": { "of": "t" }, "source": "top-items" }""", false)]                    // one of the two
+    public void Reading_rows_takes_lines_in_place_of_a_source(string parameters, bool fits)
+        => Assert.Equal(fits, new RowsReadStep(null!).ValidateParameters(Obj(parameters)).Count == 0);
+
     [Fact]
     public void Reading_rows_gives_their_number_a_value_of_the_first_and_one_text()
     {
@@ -47,11 +67,11 @@ public sealed class RowStepsTests
     [Fact]
     public void A_text_gives_a_row_for_each_line_that_is_not_blank()
     {
-        var lines = RecordCreateRowsAction.Lines("one\n\n  two \r\nthree\nfour", 3);
+        var lines = Lines("one\n\n  two \r\nthree\nfour", 3);
 
         Assert.Equal(["one", "two", "three"], lines.Select(l => l["text"]));
         Assert.Equal([1, 2, 3], lines.Select(l => l["index"]));
-        Assert.Empty(RecordCreateRowsAction.Lines(null, 3));
+        Assert.Empty(Lines(null, 3));
     }
 
     [Fact]
@@ -60,12 +80,12 @@ public sealed class RowStepsTests
         var type = ModelRecords.Parse("reliability", "ai-insight", ShippedDefinitions.Payload("model", "reliability.ai-insight"));
         var parameters = Obj("""{ "where": "row.index < 3", "values": { "suggestion": "row.text", "facts": "values.facts", "status": "'Draft'" } }""");
 
-        var (records, problem) = RecordCreateRowsAction.Records(type, parameters, RecordCreateRowsAction.Lines("one\ntwo\nthree", 5), new Dictionary<string, string?> { ["facts"] = "f" }, "sara", Now);
+        var (records, problem) = RecordCreateRowsAction.Records(type, parameters, Lines("one\ntwo\nthree", 5), new Dictionary<string, string?> { ["facts"] = "f" }, "sara", Now);
 
         Assert.Null(problem);
         Assert.Equal(["one", "two"], records!.Select(r => r["suggestion"]));
         Assert.All(records!, r => Assert.Equal("f", r["facts"]));
-        Assert.NotNull(RecordCreateRowsAction.Records(type, Obj("""{ "values": { "no-such-field": "row.text" } }"""), RecordCreateRowsAction.Lines("one", 5), new Dictionary<string, string?>(), "sara", Now).Problem);
+        Assert.NotNull(RecordCreateRowsAction.Records(type, Obj("""{ "values": { "no-such-field": "row.text" } }"""), Lines("one", 5), new Dictionary<string, string?>(), "sara", Now).Problem);
     }
 
     [Fact]

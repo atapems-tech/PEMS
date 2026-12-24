@@ -3,7 +3,7 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
-/// <summary>SCRUM-1120: workflow-rows, the running workflow of a record as rows: its parameters and whose turn it is. No database.</summary>
+/// <summary>SCRUM-1120: workflow-rows, the running workflow of a record as rows: its parameters and whose turn it is.</summary>
 public sealed class WorkflowRowsTests
 {
     [Theory]

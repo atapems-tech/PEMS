@@ -80,8 +80,8 @@
         "pdf": { "description": { "en": "Reserved: the print template of a record.", "fa": "رزرو: قالب چاپ رکورد." } },
         "reminders": { "type": "array", "description": { "en": "Reminders sent for a record by a date field.", "fa": "یادآورهایی که بر پایه یک فیلد تاریخ برای رکورد فرستاده می‌شوند." } },
         "search": { "$ref": "#/inputs/search", "description": { "en": "How a record appears in the global search: fields, title, label, url, weights.", "fa": "نمایش رکورد در جست‌وجوی سراسری: fields، title، label، url، weights." } },
-        "index": { "type": "object", "description": { "en": "The entry a written record leaves in the knowledge base: target, type, text, plain.", "fa": "مدخلی که رکورد نوشته‌شده در پایگاه دانش می‌گذارد: target، type، text، plain." },
-          "properties": { "target": { "type": "string" }, "type": { "type": "string" }, "text": { "type": "array" }, "plain": { "type": "array" } } },
+        "index": { "type": "object", "description": { "en": "The entry a written record leaves in the knowledge base: target, type, text, plain, when, parents.", "fa": "مدخلی که رکورد نوشته‌شده در پایگاه دانش می‌گذارد: target، type، text، plain، when، parents." },
+          "properties": { "target": { "type": "string" }, "type": { "type": "string" }, "text": { "type": "array" }, "plain": { "type": "array" }, "when": { "type": "string" }, "parents": { "type": "array" } } },
         "defaults": { "type": "object", "description": { "en": "Default values of a converted record type, by field.", "fa": "مقدارهای پیش‌فرض نوع رکورد تبدیل‌شده، به تفکیک فیلد." }, "additionalProperties": { } },
         "seed": { "$ref": "#/definitions/members", "description": { "en": "Shipped rows of this model (reference data), by key.", "fa": "ردیف‌های عرضه‌شده این مدل (داده مرجع)، به تفکیک کلید." } },
         "import": {
@@ -221,9 +221,12 @@
     } },
     "action:record.create-rows.lines": { "type": "object", "description": { "en": "The inputs of action:record.create-rows.lines.", "fa": "ورودی‌های action:record.create-rows.lines." }, "properties": {
       "of": { "type": "string", "description": { "en": "The step value whose lines are the rows.", "fa": "مقدار گامی که خط‌هایش ردیف‌ها هستند." } },
-      "limit": { "type": "integer", "description": { "en": "The most lines taken.", "fa": "بیشترین خطی که برداشته می‌شود." } }
+      "limit": { "type": "integer", "description": { "en": "The most lines taken.", "fa": "بیشترین خطی که برداشته می‌شود." } },
+      "separator": { "type": "string", "description": { "en": "The text between two cells of a line.", "fa": "متن میان دو خانه‌ی یک خط." } },
+      "cells": { "type": "array", "description": { "en": "The names of the cells of a line, in order; each is a column of the row.", "fa": "نام خانه‌های یک خط به ترتیب؛ هرکدام ستونی از ردیف است." } }
     } },
     "action:rows.read": { "type": "object", "description": { "en": "The parameters of the action handler rows.read.", "fa": "پارامترهای هندلر کنش rows.read." }, "properties": {
+      "lines": { "$ref": "#/inputs/action:record.create-rows.lines", "description": { "en": "The lines of a step value as rows, in place of source.", "fa": "خط‌های یک مقدار گام به‌جای ردیف‌های منبع." } },
       "optional": { "type": "boolean", "description": { "en": "A source the reader may not read, or that cannot be read, gives no rows instead of a refusal.", "fa": "منبعی که خواننده حق خواندنش را ندارد یا خوانده نمی‌شود، به‌جای رد، هیچ ردیفی نمی‌دهد." } },
       "source": { "type": "string", "description": { "en": "The key of the grid data source whose rows are read.", "fa": "کلید منبع داده‌ی جدولی که ردیف‌هایش خوانده می‌شود." } },
       "args": { "type": "object", "description": { "en": "A filter of the source to param:value (a value of the step), param:value? or literal:text.", "fa": "فیلتر منبع به param:value (مقدار گام)، param:value? یا literal:text." } },
@@ -768,6 +771,50 @@
     "model.field.choice": { "type": "object", "description": { "en": "The inputs of model.field.choice.", "fa": "ورودی‌های model.field.choice." }, "properties": {
       "slug": { "description": { "en": "The slug: the short name of the part inside its owner.", "fa": "نامک: نام کوتاه این بخش در مالک خود." } },
       "title": { "description": { "en": "The title, in fa and en.", "fa": "عنوان، به فارسی و انگلیسی." } }
+    } },
+    "file-analysis.ask": { "type": "object", "description": { "en": "What the AI is asked about the text of a file.", "fa": "آنچه درباره متن یک فایل از هوش مصنوعی پرسیده می‌شود." }, "properties": {
+      "prompt": { "type": "string", "description": { "en": "The question, with the places {text}, {shape} and {hint}; a line with {hint} is left out without a hint.", "fa": "پرسش، با جاهای {text}، {shape} و {hint}؛ سطر دارای {hint} بدون راهنما حذف می‌شود." } },
+      "chars": { "type": "number", "description": { "en": "How many characters of the text one question holds.", "fa": "تعداد نویسه‌های متن در هر پرسش." } },
+      "pieces": { "type": "boolean", "description": { "en": "A longer text is asked piece by piece; without it only the first piece is read.", "fa": "متن بلندتر تکه‌تکه پرسیده می‌شود؛ بدون آن فقط تکه نخست خوانده می‌شود." } }
+    } },
+    "file-analysis.answer": { "type": "object", "description": { "en": "What is read in a file.", "fa": "آنچه در یک فایل خوانده می‌شود." }, "properties": {
+      "about": { "$ref": "#/inputs/file-analysis.about", "description": { "en": "What the file says about itself.", "fa": "آنچه فایل درباره خودش می‌گوید." } },
+      "lists": { "type": "object", "additionalProperties": { "$ref": "#/inputs/file-analysis.list" }, "description": { "en": "The lists of rows, by name.", "fa": "فهرست‌های ردیف، به تفکیک نام." } }
+    } },
+    "file-analysis.about": { "type": "object", "description": { "en": "The part of the answer about the file itself.", "fa": "بخشی از پاسخ درباره خود فایل." }, "properties": {
+      "name": { "type": "string", "description": { "en": "The name of the part in the answer.", "fa": "نام این بخش در پاسخ." } },
+      "fields": { "type": "object", "description": { "en": "Each field with the words that ask for it.", "fa": "هر فیلد با واژه‌هایی که آن را می‌پرسند." } }
+    } },
+    "file-analysis.list": { "type": "object", "description": { "en": "One list of rows of the answer.", "fa": "یک فهرست ردیف از پاسخ." }, "properties": {
+      "fields": { "type": "object", "description": { "en": "Each field with the words that ask for it.", "fa": "هر فیلد با واژه‌هایی که آن را می‌پرسند." } },
+      "needs": { "type": "array", "description": { "en": "A row is kept when one of these fields has a value.", "fa": "ردیف وقتی می‌ماند که یکی از این فیلدها مقدار داشته باشد." } },
+      "key": { "type": "string", "description": { "en": "The field the head tells the rows by.", "fa": "فیلدی که ردیف سر با آن از ردیف‌ها نام می‌برد." } },
+      "rest": { "type": "string", "description": { "en": "The field with the pairs that fit no other field.", "fa": "فیلد جفت‌هایی که در هیچ فیلد دیگری جا نمی‌گیرند." } }
+    } },
+    "file-analysis.table": { "type": "object", "description": { "en": "A table of a PDF read without AI.", "fa": "جدول یک PDF که بدون هوش مصنوعی خوانده می‌شود." }, "properties": {
+      "list": { "type": "string", "description": { "en": "The list of answer the lines are rows of.", "fa": "فهرستی از answer که سطرها ردیف آن‌اند." } },
+      "heading": { "$ref": "#/inputs/file-analysis.heading", "description": { "en": "How the heading of the table is known.", "fa": "سرستون جدول چگونه شناخته می‌شود." } },
+      "columns": { "type": "object", "description": { "en": "Each field with the pattern of the heading of its column; the first that fits is used.", "fa": "هر فیلد با الگوی سرستون آن؛ نخستین الگوی سازگار به کار می‌رود." } },
+      "anchor": { "type": "string", "description": { "en": "A line without this field belongs to the nearest line that has it.", "fa": "سطر بدون این فیلد از آنِ نزدیک‌ترین سطر دارای آن است." } },
+      "flags": { "type": "object", "description": { "en": "Fields that are true when a cell of the line holds the word.", "fa": "فیلدهایی که با بودن آن واژه در یکی از خانه‌های سطر درست‌اند." } },
+      "moves": { "type": "array", "items": { "$ref": "#/inputs/file-analysis.move" }, "description": { "en": "Parts of a text that belong in another column.", "fa": "بخش‌هایی از متن که از آنِ ستون دیگری‌اند." } },
+      "overlap": { "type": "object", "description": { "en": "A field whose last words are taken off when the other field begins with them.", "fa": "فیلدی که واژه‌های پایانی‌اش، اگر فیلد دیگر با آن‌ها آغاز شود، برداشته می‌شود." } },
+      "about": { "type": "object", "description": { "en": "Fields about the file with the marks they stand after.", "fa": "فیلدهای مربوط به خود فایل با نشانه‌هایی که پیش از آن‌ها می‌آید." } }
+    } },
+    "file-analysis.heading": { "type": "object", "description": { "en": "How the heading of a table is known.", "fa": "سرستون جدول چگونه شناخته می‌شود." }, "properties": {
+      "words": { "type": "array", "description": { "en": "Words a heading has.", "fa": "واژه‌های یک سرستون." } },
+      "least": { "type": "number", "description": { "en": "How many of the words a line of the heading holds.", "fa": "کمترین تعداد واژه‌ها در یک سطر سرستون." } },
+      "counting": { "type": "array", "description": { "en": "Headings of a column that only counts the lines.", "fa": "سرستون‌های ستونی که فقط سطرها را می‌شمارد." } }
+    } },
+    "file-analysis.move": { "type": "object", "description": { "en": "Parts of a text that are moved to another field.", "fa": "بخش‌هایی از متن که به فیلد دیگری می‌روند." }, "properties": {
+      "from": { "type": "array", "description": { "en": "The fields the parts are taken from.", "fa": "فیلدهایی که بخش‌ها از آن‌ها برداشته می‌شود." } },
+      "pattern": { "type": "string", "description": { "en": "The pattern of a part.", "fa": "الگوی یک بخش." } },
+      "to": { "type": "string", "description": { "en": "The field that gets the parts.", "fa": "فیلدی که بخش‌ها را می‌گیرد." } }
+    } },
+    "index.parent": { "type": "object", "description": { "en": "A record the row belongs to: the search finds the row when it finds the record.", "fa": "رکوردی که ردیف به آن تعلق دارد: جست‌وجو ردیف را وقتی پیدا می‌کند که آن رکورد را پیدا کند." }, "properties": {
+      "field": { "type": "string", "description": { "en": "The field with the id of the record: a lookup or a number.", "fa": "فیلدی که شناسه رکورد را دارد: ارجاع یا عدد." } },
+      "model": { "type": "string", "description": { "en": "The model of the record; a lookup to a model needs none.", "fa": "مدل رکورد؛ ارجاع به یک مدل به آن نیاز ندارد." } },
+      "where": { "type": "object", "description": { "en": "The rows this record is the parent of; left out: every row with a value.", "fa": "ردیف‌هایی که این رکورد والد آن‌هاست؛ بدون آن: هر ردیف دارای مقدار." } }
     } },
     "model.index": { "type": "object", "description": { "en": "The inputs of model.index.", "fa": "ورودی‌های model.index." }, "properties": {
       "fields": { "description": { "en": "The fields: of the model, the list, the index or the search.", "fa": "فیلدها: فیلدهای مدل، فهرست، نمایه یا جست‌وجو." } },
@@ -1341,7 +1388,7 @@
       "user": { "description": { "en": "The field or kind that names the user.", "fa": "فیلد یا گونه‌ای که کاربر را مشخص می‌کند." } },
       "userId": { "description": { "en": "The field that holds the user's id.", "fa": "فیلدی که شناسه کاربر را دارد." } },
       "employee": { "description": { "en": "The field that holds the employee.", "fa": "فیلدی که کارمند را دارد." } },
-      "where": { "description": { "en": "A condition on the rows: field to value or operator.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر." } },
+      "where": { "description": { "en": "A condition on the rows: field to value, operator or a word for the reader ($userDisciplines, $userDepartment, $userEmployee, $userId).", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار، عملگر یا واژه‌ای برای خواننده ($userDisciplines، $userDepartment، $userEmployee، $userId)." } },
       "activeEmployee": { "description": { "en": "The user's employee must be active.", "fa": "کارمند کاربر باید فعال باشد." } }
     } },
     "changes": { "type": "object", "description": { "en": "The inputs of changes: the changed fields of a write as text lines.", "fa": "ورودی‌های changes: فیلدهای تغییرکرده یک نوشتن به‌صورت خط‌های متن." }, "properties": {
@@ -2214,10 +2261,15 @@
       "args": { "type": "object", "description": { "en": "The filters handed to the source.", "fa": "فیلترهایی که به منبع داده می‌شود." } },
       "file": { "type": "string", "description": { "en": "The column with the storage key of the file.", "fa": "ستون کلید ذخیره‌سازی فایل." } },
       "name": { "type": "string", "description": { "en": "The column with the name of the file.", "fa": "ستون نام فایل." } },
-      "read": { "type": "string", "enum": [ "document", "table", "table-text" ], "description": { "en": "How the file is read: a document or a table by the AI, or a table from the text of a PDF.", "fa": "شیوه خواندن فایل: سند یا جدول با هوش مصنوعی، یا جدول از متن PDF." } },
+      "setup": { "type": "string", "description": { "en": "Another file-analysis source whose parameters are used where this one gives none (its permission is not).", "fa": "منبع file-analysis دیگری که پارامترهایش در نبود پارامتر این منبع به کار می‌رود (جز مجوز آن)." } },
+      "read": { "type": "string", "enum": [ "ask", "table" ], "description": { "en": "How the file is read: by the AI, or a table of a PDF without AI.", "fa": "شیوه خواندن فایل: با هوش مصنوعی، یا جدول یک PDF بدون آن." } },
       "readWhen": { "type": "object", "description": { "en": "Another way to read, each with a condition over param; the first that holds is used.", "fa": "شیوه‌های دیگر خواندن، هر یک با شرطی روی param؛ نخستین شرط برقرار به کار می‌رود." } },
       "hint": { "type": "string", "description": { "en": "The request parameter whose text helps the AI.", "fa": "پارامتر درخواستی که متن آن به هوش مصنوعی کمک می‌کند." } },
-      "part": { "type": "string", "enum": [ "head", "tags", "specifications", "rows", "warnings" ], "description": { "en": "Which part of the analysis the rows are.", "fa": "ردیف‌ها کدام بخش تحلیل‌اند." } },
+      "ask": { "$ref": "#/inputs/file-analysis.ask", "description": { "en": "What the AI is asked.", "fa": "آنچه از هوش مصنوعی پرسیده می‌شود." } },
+      "table": { "$ref": "#/inputs/file-analysis.table", "description": { "en": "How a table of a PDF is read without AI.", "fa": "شیوه خواندن جدول PDF بدون هوش مصنوعی." } },
+      "answer": { "$ref": "#/inputs/file-analysis.answer", "description": { "en": "What is read in the file.", "fa": "آنچه در فایل خوانده می‌شود." } },
+      "head": { "type": "object", "description": { "en": "Columns of the head, each an expression over row, or one for each language.", "fa": "ستون‌های ردیف سر، هر یک عبارتی روی row، یا یکی برای هر زبان." } },
+      "part": { "type": "string", "description": { "en": "Which part of the reading the rows are: head, warnings or a list of answer.", "fa": "ردیف‌ها کدام بخش خوانده‌ها هستند: head، warnings یا یکی از فهرست‌های answer." } },
       "permission": { "type": "string", "description": { "en": "The right the source is read under.", "fa": "مجوزی که منبع با آن خوانده می‌شود." } }
     } },
     "action:action.queue": { "type": "object", "description": { "en": "The parameters of the action handler action.queue: another action, run in the background after the commit.", "fa": "پارامترهای هندلر کنش action.queue: کنشی دیگر که پس از ثبت، در پس‌زمینه اجرا می‌شود." }, "properties": {
@@ -2821,7 +2873,8 @@
       "code": {"type": "string", "description": {"en": "The field of that record that holds its number.", "fa": "فیلدی از آن رکورد که شماره‌اش را دارد."}},
       "match": {"type": "object", "description": {"en": "Fields of that record that must equal a field of the row.", "fa": "فیلدهایی از آن رکورد که باید با فیلدی از ردیف برابر باشند."}},
       "where": {"type": "object", "description": {"en": "A condition on the records that are looked at: field to value or operator.", "fa": "شرطی روی رکوردهای بررسی‌شده: فیلد به مقدار یا عملگر."}},
-      "everyRow": {"type": "boolean", "description": {"en": "Also a record the reader may not see; only its id is given.", "fa": "رکوردی که خواننده نمی‌بیند هم؛ فقط شناسه‌اش داده می‌شود."}}
+      "everyRow": {"type": "boolean", "description": {"en": "Also a record the reader may not see; only its id is given.", "fa": "رکوردی که خواننده نمی‌بیند هم؛ فقط شناسه‌اش داده می‌شود."}},
+      "list": {"type": "string", "description": {"en": "The field of the other records whose texts are shown for every record whose number fits, in place of the id of the nearest one.", "fa": "فیلدی از رکوردهای دیگر که متنش برای همه‌ی رکوردهای هم‌شماره نشان داده می‌شود، به جای شناسه‌ی نزدیک‌ترین رکورد."}}
     } },
     "model.follows": { "type": "object", "description": {"en": "The inputs of model.follows.", "fa": "ورودی‌های model.follows."}, "properties": {
       "entity": {"type": "string", "description": {"en": "The platform table whose rows are followed.", "fa": "جدول سکو که ردیف‌هایش دنبال می‌شود."}},

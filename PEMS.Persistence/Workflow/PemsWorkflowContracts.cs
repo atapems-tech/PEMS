@@ -5,7 +5,7 @@ using PEMS.WorkflowPlatform.Services;
 namespace PEMS.Persistence.Workflow;
 
 /// <summary>
-/// SCRUM-103: the module contracts of every workflow PEMS code drives (13 definitions). Each lists only what the module
+/// SCRUM-103: the module contracts of every workflow PEMS code drives (10 definitions). Each lists only what the module
 /// code really relies on - the actions it executes, the stages it reads by name, the hand-overs that carry dynamic
 /// participants, or BusinessStatus when the record status comes from the stage. With these in the validator, every one
 /// of the definitions is editable in Admin > Workflow Management without being able to break its module.
@@ -21,19 +21,13 @@ public static class PemsWorkflowContracts
 
     public static readonly IReadOnlyList<WorkflowModuleContract> All = new[]
     {
-        // DocumentWorkflowService: Approve at Check passes the IDC disciplines; status is mapped from Check/IDC/Approval/Issue.
-        new WorkflowModuleContract(EngineeringDocumentFlow.Module, EngineeringDocumentFlow.Category, "Document",
-            new[] { "Approve", "Reject", "Issue" },
-            new[] { S("Check"), S("IDC", Parallel), S("Approval"), S("Issue") },
-            new[] { T(null, "Start", "Check"), T("Check", "Approve", "IDC") }),
-
         // the contract flow definition: reviewing disciplines are passed at start.
         new WorkflowModuleContract(ContractFlow.Module, ContractFlow.Category, ContractFlow.BusinessObjectType,
             new[] { "Approve", "Reject" },
             new[] { S("DisciplineReview", Parallel) },
             new[] { T(null, "Start", "DisciplineReview") }),
 
-        // TechnicalQueryService: Respond passes the confirmers; Confirm closes; Reopen goes back for a new response.
+        // the actions of the model documents.technical-query: Respond passes the confirmers; Confirm closes; Reopen goes back for a new response.
         new WorkflowModuleContract(TechnicalQueryFlow.Module, TechnicalQueryFlow.Category, "TechnicalQuery",
             new[] { "Respond", "Confirm", "Reopen" },
             new[] { S("PendingResponse"), S("PendingConfirmation") },
@@ -97,7 +91,6 @@ public static class PemsWorkflowContracts
         var registry = new WorkflowActionRegistry();
         var legacy = new (string Module, string[] Actions)[]
         {
-            (EngineeringDocumentFlow.Module, new[] { "Issue" }),
             (TechnicalQueryFlow.Module, new[] { "Confirm", "Reopen", "Respond" }),
             (WorkOrderReviewFlow.Module, new[] { "Hold", "Comment" }),
         };

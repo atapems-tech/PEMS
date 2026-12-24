@@ -143,7 +143,7 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
         if (handler is "workflow.start" or "workflow.execute" && scope.ServiceProvider.GetService<IWorkflowRuntime>() is { } runtime) return await OnRuntimeAsync(runtime, db, p, invocation, handler == "workflow.start");
         if (handler == "workflow.start") return await StartAsync(db, p, invocation);
         if (handler == "rows.read")
-            return ActionOutcome.Done(null, null, RowsReadStep.Returned(p, RowsPipelineProvider.Filters(p["args"] as JsonObject, invocation.Values) is { } filters
+            return ActionOutcome.Done(null, null, RowsReadStep.Returned(p, p["lines"] is JsonObject lines ? RowsOfLines.Read(lines, invocation.Values, RowsReadStep.DefaultRows) : RowsPipelineProvider.Filters(p["args"] as JsonObject, invocation.Values) is { } filters
                 ? Rows(db, (string)p["source"]!, filters.ToDictionary(f => f.Key[2..], f => f.Value, StringComparer.OrdinalIgnoreCase)) : [], invocation.Values));
         if (handler == "record.create-rows") return await CreateRowsAsync(db, p, invocation, ct);
         if (handler == "workflow.transition") return await MoveAsync(scope.ServiceProvider, db, p, invocation, ct);
@@ -319,7 +319,8 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
             else if (field.Type == "status" && Flow(key).Initial is { } first) model.Set(entity, field.Name, first.Slug);
             else if (field.Default is not null) model.Set(entity, field.Name, RecordValues.Default(field, field.Default, invocation.UserName, employee));
         foreach (var (slug, fixedValue) in p["defaults"] as JsonObject ?? []) model.Set(entity, slug, (string?)fixedValue == "$employee" ? employee : (string?)fixedValue);
-        foreach (var (value, slug) in (JsonObject)p["map"]!) model.Set(entity, (string)slug!, invocation.Values.GetValueOrDefault(value));
+        foreach (var (value, slug) in (JsonObject)p["map"]!)   // as the engine: an empty value leaves the default of its field
+            if (invocation.Values.GetValueOrDefault(value) is not (null or "") || model.Kind.Fields.All(f => f.Name != (string?)slug || f.Default is null)) model.Set(entity, (string)slug!, invocation.Values.GetValueOrDefault(value));
         if (Checked(db, model, p, model.Row(entity), null) is { } refused) return refused;
         db.Add(entity);
         await db.SaveChangesAsync(ct);

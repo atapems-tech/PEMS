@@ -202,10 +202,7 @@ public sealed class ProductionCreateDefinitionsTests
 
     private static string Id(int id) => id.ToString(CultureInfo.InvariantCulture);
 
-    private sealed class FixedNumbering : INumberingService
-    {
-        public Task<string> GetNextNumberAsync(string documentType, string? scopeKey = null) => Task.FromResult("ORD-1");
-    }
+    private sealed class FixedNumbering : INumberingService;
 
     private sealed class AllowDefinitions : IDefinitionAccess
     {

@@ -23,7 +23,6 @@ public class WorkflowLegacyCompatibilityTests : IDisposable
         var services = new ServiceCollection();
         services.AddSingleton(_ctx);
         var provider = services.BuildServiceProvider();
-        await ShippedFlows.ShipAsync(provider, ShippedFlows.EngineeringDocument);
         await ShippedFlows.ShipAsync(provider, ShippedFlows.Permit);
         await ShippedFlows.ShipAsync(provider, ShippedFlows.TechnicalQuery);
         await ShippedFlows.ShipAsync(provider, ShippedFlows.WorkOrderReview);
@@ -34,7 +33,6 @@ public class WorkflowLegacyCompatibilityTests : IDisposable
         var r = new WorkflowActionRegistry();
         foreach (var (m, actions) in new (string, string[])[]
         {
-            ("EngineeringDocument", new[] { "Issue" }),
             ("TechnicalQuery", new[] { "Confirm", "Reopen", "Respond" })
         })
             foreach (var a in actions) r.RegisterModuleAction(m, a, WorkflowActionKind.Outcome, "legacy");

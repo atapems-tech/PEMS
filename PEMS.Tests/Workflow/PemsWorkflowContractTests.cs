@@ -1,4 +1,3 @@
-using System.Reflection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.DTOs;
@@ -12,7 +11,6 @@ using PEMS.Tests.TestSupport;
 using PEMS.WorkflowPlatform.Entities;
 using PEMS.WorkflowPlatform.Interfaces;
 using PEMS.WorkflowPlatform.Services;
-using PEMS.Web.Functions.Documents;
 
 namespace PEMS.Tests.Workflow;
 
@@ -47,7 +45,6 @@ public class PemsWorkflowContractTests : IDisposable
     /// <summary>Same workflow seeders, same order as Program.cs, then the SCRUM-103 binding backfill.</summary>
     private static async Task SeedAllAsync(IServiceProvider sp)
     {
-        await ShippedFlows.ShipAsync(sp, ShippedFlows.EngineeringDocument);
         await ShippedFlows.ShipAsync(sp, ShippedFlows.TechnicalQuery);
         await ShippedFlows.ShipAsync(sp, ShippedFlows.WorkOrderReview);
         await ShippedPermissionSets.ApplyAsync(sp.GetRequiredService<PEMSDbContext>());
@@ -80,11 +77,11 @@ public class PemsWorkflowContractTests : IDisposable
     }
 
     [Fact]
-    public void There_is_one_contract_per_module_workflow_and_twelve_in_all()
+    public void There_is_one_contract_per_module_workflow_and_ten_in_all()
     {
-        Assert.Equal(11, PemsWorkflowContracts.All.Count);   // SCRUM-472 warehouse intake, SCRUM-471 pre-procurement, SCRUM-470 PO approval, SCRUM-473 IRN hold   // SCRUM-1250: MOC, SCRUM-1069: the part catalogue, SCRUM-1350: work orders and requests left for their model flows; SCRUM-1069: the part catalogue too; SCRUM-1350: the lifecycle of a work order is its model flow
-        Assert.Equal(11, PemsWorkflowContracts.All.Select(c => (c.Module, c.Category)).Distinct().Count());
-        Assert.Equal(11, PemsWorkflowContracts.CreateRegistry().All().Count);
+        Assert.Equal(10, PemsWorkflowContracts.All.Count);   // the approval of an engineering document is the flow of its model (SCRUM-1133)
+        Assert.Equal(10, PemsWorkflowContracts.All.Select(c => (c.Module, c.Category)).Distinct().Count());
+        Assert.Equal(10, PemsWorkflowContracts.CreateRegistry().All().Count);
     }
 
     [Theory]
@@ -134,22 +131,19 @@ public class PemsWorkflowContractTests : IDisposable
         var rows = await _admin.ListAsync(_actor);
         var moduleRows = rows.Where(r => PemsWorkflowContracts.All.Any(c => c.Module == r.Module && c.Category == r.Category) && r.IsActive).ToList();
 
-        Assert.Equal(11, moduleRows.Count);   // SCRUM-1250, SCRUM-1069: the workflows of MOC, VDR, the critical NCR and the part catalogue are the model flows moc.change, vdr.item, quality.ncr, part-catalogue.request and work.work-order
+        Assert.Equal(10, moduleRows.Count);   // SCRUM-1250, SCRUM-1069: the workflows of MOC, VDR, the critical NCR and the part catalogue are the model flows moc.change, vdr.item, quality.ncr, part-catalogue.request and work.work-order
         Assert.All(moduleRows, r => Assert.True(r.Editable, $"{r.Module}/{r.Category}: {r.EditableReason}"));
-        var doc = moduleRows.Single(r => r.Module == EngineeringDocumentFlow.Module);
-        Assert.Contains("IDC (Parallel)", doc.EditableReason);
+        var contract = moduleRows.Single(r => r.Module == ContractFlow.Module);
+        Assert.Contains("DisciplineReview (Parallel)", contract.EditableReason);
     }
 
     [Fact]
     public async Task Entity_types_match_what_the_module_code_passes_to_the_engine()
     {
-        static string Const(Type t, string name) => (string)t.GetField(name, BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static)!.GetRawConstantValue()!;
-
-        Assert.Equal(Const(typeof(DocumentWorkflowService), "BusinessObjectType"), Contract("EngineeringDocument", "Approval").EntityType);
-        Assert.Equal(Const(typeof(TechnicalQueryService), "BusinessObjectType"), Contract("TechnicalQuery", "Response").EntityType);
-        // SCRUM-1350: the discipline review is started by the steps of the shipped action, under the object type they name
-        var start = ShippedDefinitions.Payload("action", "work-order-request-review")["parameters"]!["steps"]!.AsArray().Single(s => (string?)s!["handler"] == "workflow.start")!;
-        Assert.Equal((string?)start["parameters"]!["objectType"], Contract("WorkOrder", "MultiDisciplineReview").EntityType);
+        // SCRUM-1350, SCRUM-1118: these are started by the steps of the shipped actions, under the object type they name
+        static string? Started(string action) => (string?)ShippedDefinitions.Payload("action", action)["parameters"]!["steps"]!.AsArray().Single(s => (string?)s!["handler"] == "workflow.start")!["parameters"]!["objectType"];
+        Assert.Equal(Started("tq-raise"), Contract("TechnicalQuery", "Response").EntityType);
+        Assert.Equal(Started("work-order-request-review"), Contract("WorkOrder", "MultiDisciplineReview").EntityType);
         await Task.CompletedTask;
     }
 
@@ -188,10 +182,10 @@ public class PemsWorkflowContractTests : IDisposable
     [Fact]
     public async Task Renaming_a_stage_the_module_reads_is_refused()
     {
-        var v = await CloneAsync("EngineeringDocument", "Approval");
-        var idc = Edit(await StageAsync(v, "IDC"));
-        idc.Name = "Interdisciplinary";
-        Assert.True((await _admin.UpdateStageAsync(_actor, v, null, idc)).Success);
+        var v = await CloneAsync("TechnicalQuery", "Response");
+        var confirm = Edit(await StageAsync(v, "PendingConfirmation"));
+        confirm.Name = "Confirming";
+        Assert.True((await _admin.UpdateStageAsync(_actor, v, null, confirm)).Success);
 
         Assert.Contains("CONTRACT_STAGE_MISSING", await ContractErrorsAsync(v));
         Assert.False((await _admin.ValidateAsync(_actor, v, null)).Success);
@@ -212,22 +206,13 @@ public class PemsWorkflowContractTests : IDisposable
     [Fact]
     public async Task Removing_an_action_or_a_hand_over_the_module_executes_is_refused()
     {
-        var doc = await CloneAsync("EngineeringDocument", "Approval");
-        var issue = await _ctx.WorkflowTransitions.AsNoTracking().SingleAsync(t => t.WorkflowVersionId == doc && t.ActionType == "Issue");
-        Assert.True((await _admin.RemoveTransitionAsync(_actor, doc, null, issue.WorkflowTransitionId)).Success);
-        Assert.Contains("CONTRACT_ACTION_MISSING", await ContractErrorsAsync(doc));
+        var query = await CloneAsync("TechnicalQuery", "Response");
+        var respond = await _ctx.WorkflowTransitions.AsNoTracking().SingleAsync(t => t.WorkflowVersionId == query && t.ActionType == "Respond");
+        Assert.True((await _admin.RemoveTransitionAsync(_actor, query, null, respond.WorkflowTransitionId)).Success);
 
-        // SCRUM-1250: the hand-over Check -> IDC of the same clone (MOC's old workflow, used here before, is gone)
-        var check = await StageAsync(doc, "Check");
-        var idc = await StageAsync(doc, "IDC");
-        var handOver = await _ctx.WorkflowTransitions.AsNoTracking()
-            .SingleAsync(t => t.WorkflowVersionId == doc && t.FromStageId == check.WorkflowStageId && t.ToStageId == idc.WorkflowStageId);
-        Assert.True((await _admin.UpdateTransitionAsync(_actor, doc, null, new WorkflowTransitionEditModel
-        {
-            TransitionId = handOver.WorkflowTransitionId, FromStageId = check.WorkflowStageId, ToStageId = (await StageAsync(doc, "Approval")).WorkflowStageId,
-            ActionType = "Approve", Priority = handOver.Priority
-        })).Success);
-        Assert.Contains("CONTRACT_TRANSITION_MISSING", await ContractErrorsAsync(doc));
+        var errors = await ContractErrorsAsync(query);
+        Assert.Contains("CONTRACT_ACTION_MISSING", errors);
+        Assert.Contains("CONTRACT_TRANSITION_MISSING", errors);
     }
 
     [Fact]
