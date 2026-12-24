@@ -7,7 +7,6 @@ PEMS.Application/Interfaces/DocumentPagesRows.cs | fix | 2632c4250a | module-nam
 PEMS.Application/Interfaces/EngDocDetailsRows.cs | clean | e31c02af3c |  | 
 PEMS.Application/Interfaces/EngineeringDashboardRows.cs | clean | 4b20998723 |  | 
 PEMS.Application/Interfaces/EngineeringDocumentFormRows.cs | clean | 534296b4df |  | 
-PEMS.Application/Interfaces/IAIReliabilityInsightService.cs | fix | a6633f2616 | module-code 8 | 
 PEMS.Application/Interfaces/IAccessControlService.cs | clean | 68e2238d5e |  | 
 PEMS.Application/Interfaces/IAdminAccountService.cs | clean | 3f25aebe5a |  | 
 PEMS.Application/Interfaces/IAdminRecoveryCodeService.cs | clean | 992271fefa |  | 
@@ -18,41 +17,30 @@ PEMS.Application/Interfaces/IBreakGlassService.cs | clean | f1b80236fd |  |
 PEMS.Application/Interfaces/IBuildEntitlementService.cs | clean | d668405033 |  | 
 PEMS.Application/Interfaces/ICacheService.cs | clean | ecea5d5c53 |  | 
 PEMS.Application/Interfaces/IChatAssistantService.cs | clean | 7b91482f45 |  | 
-PEMS.Application/Interfaces/IClassIntelligenceService.cs | clean | e1ae6b2d24 |  | 
-PEMS.Application/Interfaces/ICmmsCalendarService.cs | fix | 4f86579d58 | module-code 10 | 
-PEMS.Application/Interfaces/ICmmsOperationsService.cs | fix | 28055b28f2 | module-code 9 | 
 PEMS.Application/Interfaces/ICmmsReportService.cs | fix | e92eb12f7e | module-code 7 | 
 PEMS.Application/Interfaces/ICodePermission.cs | clean | 6fe5626d81 |  | 
-PEMS.Application/Interfaces/IConditionMonitoringService.cs | clean | e77aa8171f |  | 
-PEMS.Application/Interfaces/IConditionReadingImportService.cs | clean | 4d6240a8a7 |  | 
 PEMS.Application/Interfaces/ICorrespondenceReportService.cs | fix | bd50410bde | module-code 7 | 
 PEMS.Application/Interfaces/ICredentialProtector.cs | clean | da51df7cfb |  | 
-PEMS.Application/Interfaces/ICriticalityAssessmentService.cs | clean | 05aaf869a2 |  | 
 PEMS.Application/Interfaces/ICurrentUserContext.cs | clean | 3946effbf2 |  | 
 PEMS.Application/Interfaces/IDatabaseUpdateService.cs | clean | 4930115a0f |  | 
 PEMS.Application/Interfaces/IDefinedCounts.cs | clean | 37efcfd17e |  | 
-PEMS.Application/Interfaces/IDefinitionDesigner.cs | clean | 83e18730c7 |  | 
+PEMS.Application/Interfaces/IDefinitionDesigner.cs | clean | 6268f000de |  | 
 PEMS.Application/Interfaces/IDefinitionWorkbench.cs | clean | 42827cad93 |  | 
 PEMS.Application/Interfaces/IDisciplineMasterService.cs | clean | c188e23446 |  | 
 PEMS.Application/Interfaces/IDocumentAIIngestionService.cs | fix | 6bfdfcc0b8 | module-names 1 | 
 PEMS.Application/Interfaces/IDocumentNumberingService.cs | fix | c96b3c2688 | module-names 1 | 
 PEMS.Application/Interfaces/IDocumentWorkflowService.cs | fix | f1d1b9d9d2 | module-code 96 | 
 PEMS.Application/Interfaces/IEmailSender.cs | clean | 0de3899958 |  | 
-PEMS.Application/Interfaces/IEngineeringCopilotService.cs | clean | 700530ed4e |  | 
+PEMS.Application/Interfaces/IEngineeringCopilotService.cs | clean | 7dce500314 |  | 
 PEMS.Application/Interfaces/IEngineeringDocumentIntelligenceService.cs | fix | e6b3d22669 | module-code 19 | 
 PEMS.Application/Interfaces/IEngineeringDocumentRepository.cs | clean | 960755f947 |  | 
 PEMS.Application/Interfaces/IEngineeringDocumentService.cs | clean | c4c665e180 |  | 
 PEMS.Application/Interfaces/IEngineeringReportService.cs | clean | 07eedf82f0 |  | 
 PEMS.Application/Interfaces/IEnterpriseFileStorageService.cs | clean | 448039bfcf |  | 
-PEMS.Application/Interfaces/IEquipmentClassCoverageService.cs | clean | 104a92f037 |  | 
-PEMS.Application/Interfaces/IEquipmentIntelligenceService.cs | clean | 3f5f4fe116 |  | 
-PEMS.Application/Interfaces/IEquipmentReadinessService.cs | clean | b1bae4c766 |  | 
-PEMS.Application/Interfaces/IEquipmentService.cs | clean | 5f624c380c |  | 
 PEMS.Application/Interfaces/IExcelExportService.cs | clean | c1ebec79ec |  | 
 PEMS.Application/Interfaces/IExecutionGateService.cs | clean | 4df3a9c727 |  | 
 PEMS.Application/Interfaces/IExecutiveDashboardService.cs | clean | 382cb19ba1 |  | 
 PEMS.Application/Interfaces/IExecutiveKpiService.cs | clean | c1885d9f11 |  | 
-PEMS.Application/Interfaces/IFMEAService.cs | fix | 7cbe1ecbfb | module-code 16 | 
 PEMS.Application/Interfaces/IFileStorageService.cs | clean | 460e1aa5ae |  | 
 PEMS.Application/Interfaces/IFtpUploadService.cs | clean | 9dffeaa06d |  | 
 PEMS.Application/Interfaces/IFunctionalLocationService.cs | clean | 81224bcf27 |  | 
@@ -61,16 +49,10 @@ PEMS.Application/Interfaces/IGlobalSearchService.cs | clean | 5cc369c140 |  |
 PEMS.Application/Interfaces/IIntakeService.cs | clean | d7014bf00f |  | 
 PEMS.Application/Interfaces/IInventoryTransactionService.cs | fix | 01f97743c3 | module-code 9 | 
 PEMS.Application/Interfaces/IIsolationService.cs | fix | da6b62a0e2 | module-code 14 | 
-PEMS.Application/Interfaces/IJobPlanService.cs | fix | c7055a8ce5 | module-code 18 | 
 PEMS.Application/Interfaces/IKindDesigner.cs | clean | 841b4aee02 |  | 
 PEMS.Application/Interfaces/IKnowledgeBaseService.cs | fix | 557e241577 | module-code 9 | 
 PEMS.Application/Interfaces/IKpiService.cs | clean | c2fc473407 |  | 
 PEMS.Application/Interfaces/ILicencePageService.cs | clean | 5ad46ebbd5 |  | 
-PEMS.Application/Interfaces/IMaintenanceHistoryImportService.cs | fix | 35b5b0e3dd | module-code 12 | 
-PEMS.Application/Interfaces/IMaintenanceIntelligenceService.cs | fix | 8f058ba803 | module-code 6 | 
-PEMS.Application/Interfaces/IMaintenancePlanCommandService.cs | fix | 6ab8d1d768 | module-code 20 | 
-PEMS.Application/Interfaces/IMaintenancePlanService.cs | fix | b367a6eff7 | module-code 6 | 
-PEMS.Application/Interfaces/IMaintenanceStrategyService.cs | fix | 3bb589d2b9 | module-code 19 | 
 PEMS.Application/Interfaces/IMaterialStockService.cs | fix | 154eb7833b | module-code 29 | 
 PEMS.Application/Interfaces/IMigratorCenter.cs | clean | fc9e93da29 |  | 
 PEMS.Application/Interfaces/IMyWorkService.cs | clean | 95e100c11a |  | 
@@ -88,35 +70,22 @@ PEMS.Application/Interfaces/INumberingSchemeService.cs | fix | e6e64c8401 | modu
 PEMS.Application/Interfaces/INumberingService.cs | clean | 99823fb536 |  | 
 PEMS.Application/Interfaces/IOperationsReportService.cs | clean | 2554fe6e7e |  | 
 PEMS.Application/Interfaces/IOrganizationStructureService.cs | fix | cf403a5c65 | module-code 6 | 
-PEMS.Application/Interfaces/IPMGenerationService.cs | clean | f8c06c232a |  | 
 PEMS.Application/Interfaces/IPackageBuilder.cs | clean | 537227a3af |  | 
 PEMS.Application/Interfaces/IPermissionMatrixEditor.cs | clean | 94ae64bae9 |  | 
 PEMS.Application/Interfaces/IPermissionMatrixPageService.cs | clean | b50f923caf |  | 
 PEMS.Application/Interfaces/IPermissionService.cs | clean | 18d77c0b0c |  | 
 PEMS.Application/Interfaces/IPermitAuthorityService.cs | fix | b524266a68 | module-code 11 | 
 PEMS.Application/Interfaces/IPermitService.cs | fix | 919cd93c42 | module-code 27 | 
-PEMS.Application/Interfaces/IPreProcurementService.cs | fix | 8f775f078f | module-code 13 | 
-PEMS.Application/Interfaces/IPredictiveMaintenanceService.cs | clean | e7cbb452ba |  | 
+PEMS.Application/Interfaces/IPreProcurementService.cs | fix | dce9928974 | module-code 11 | 
 PEMS.Application/Interfaces/IProcurementReportService.cs | fix | 9fefff5ddf | module-code 10 | 
 PEMS.Application/Interfaces/IProductionDowntimeService.cs | fix | 582a8eeeb7 | module-code 11 | 
 PEMS.Application/Interfaces/IProductionPlanningService.cs | fix | b5ae610c4d | module-code 62 | 
 PEMS.Application/Interfaces/IProductionRecipeService.cs | fix | c1dcde266e | module-code 29 | 
 PEMS.Application/Interfaces/IProductionTargetService.cs | fix | ced43cb439 | module-code 10 | 
 PEMS.Application/Interfaces/IProjectService.cs | clean | e30d5888d4 |  | 
-PEMS.Application/Interfaces/IRCMService.cs | fix | d178b34b90 | module-code 15 | 
-PEMS.Application/Interfaces/IRamWeibullService.cs | clean | bd11f2fbcb |  | 
-PEMS.Application/Interfaces/IRcmFeedbackService.cs | fix | fc6ef7c65c | module-code 8 | 
-PEMS.Application/Interfaces/IRcmFmeaReadinessService.cs | fix | 53fe80e2ff | module-code 7 | 
-PEMS.Application/Interfaces/IRcmOperationalBridgeService.cs | fix | ae79d07ff8 | module-code 6 | 
 PEMS.Application/Interfaces/IRecordCreator.cs | clean | 40b4c3d284 |  | 
 PEMS.Application/Interfaces/IRecordRows.cs | clean | 07610a4f92 |  | 
 PEMS.Application/Interfaces/IRecoveryEventService.cs | clean | 48206ed77c |  | 
-PEMS.Application/Interfaces/IRelationshipService.cs | clean | b079ccd8a6 |  | 
-PEMS.Application/Interfaces/IReliabilityAnalyticsService.cs | fix | 1a9ba115d7 | module-code 11 | 
-PEMS.Application/Interfaces/IReliabilityDataQualityService.cs | fix | 06b1893d99 | module-code 6 | 
-PEMS.Application/Interfaces/IReliabilityIntelligenceService.cs | fix | 4f5ae2250f | module-code 11 | 
-PEMS.Application/Interfaces/IReliabilityService.cs | fix | f8b7f1079b | module-code 7 | 
-PEMS.Application/Interfaces/IReliabilitySimulationService.cs | fix | a32b81170b | module-code 6 | 
 PEMS.Application/Interfaces/IRichTextSanitizerService.cs | clean | c7277c615a |  | 
 PEMS.Application/Interfaces/IRoleModuleActionService.cs | clean | e9e08245ff |  | 
 PEMS.Application/Interfaces/IRolePermissionAdminService.cs | clean | fc23012fb0 |  | 
@@ -124,15 +93,12 @@ PEMS.Application/Interfaces/IRoutingRuleService.cs | fix | 24c8646de4 | module-c
 PEMS.Application/Interfaces/ISavedFilterService.cs | clean | cd0bdf23a4 |  | 
 PEMS.Application/Interfaces/ISearchableEntityProvider.cs | clean | 663c8c51f4 |  | 
 PEMS.Application/Interfaces/ISetupService.cs | clean | 18eb5f7a2f |  | 
-PEMS.Application/Interfaces/IShiftHandoverService.cs | fix | ae2ac08251 | module-code 16 | 
 PEMS.Application/Interfaces/ISimopsService.cs | fix | 7fa0723764 | module-code 13 | 
 PEMS.Application/Interfaces/ISparePartService.cs | fix | 1e0b95d21f | module-code 7 | 
 PEMS.Application/Interfaces/IStorageProviderClient.cs | clean | 932e817bae |  | 
 PEMS.Application/Interfaces/IStorageProviderService.cs | clean | c7da37b889 |  | 
 PEMS.Application/Interfaces/IStorageRouteResolver.cs | clean | 295b097b8b |  | 
-PEMS.Application/Interfaces/IStrategyAssignmentService.cs | clean | 588204affe |  | 
-PEMS.Application/Interfaces/IStrategyImportService.cs | clean | 96f85373ea |  | 
-PEMS.Application/Interfaces/ITableExtractionImportService.cs | clean | 1d86426c0e |  | 
+PEMS.Application/Interfaces/ITableExtractionImportService.cs | clean | a2ae692d4a |  | 
 PEMS.Application/Interfaces/ITechnicalQueryService.cs | fix | 2d1f82b353 | module-code 23 | 
 PEMS.Application/Interfaces/ITransmittalNumberingService.cs | fix | b42dd3b7de | module-code 5 | 
 PEMS.Application/Interfaces/ITransmittalService.cs | fix | 2c9f944d1c | module-code 8 | 
@@ -141,13 +107,6 @@ PEMS.Application/Interfaces/IUserAuthorizationSummaryService.cs | clean | 56bb09
 PEMS.Application/Interfaces/IUserDashboardService.cs | clean | 80ca884998 |  | 
 PEMS.Application/Interfaces/IUserRoleAssignmentSynchronizer.cs | clean | 8e0403bc1e |  | 
 PEMS.Application/Interfaces/IWebAuthnService.cs | clean | a7b5d740fd |  | 
-PEMS.Application/Interfaces/IWorkOrderChildService.cs | fix | ca7afc7a25 | module-code 16 | 
-PEMS.Application/Interfaces/IWorkOrderLaborService.cs | fix | aa888da10a | module-code 10 | 
-PEMS.Application/Interfaces/IWorkOrderLifecycleService.cs | fix | 40abc3d0db | module-code 26 | 
-PEMS.Application/Interfaces/IWorkOrderReleaseGateService.cs | fix | 4d149b5600 | module-code 6 | 
-PEMS.Application/Interfaces/IWorkOrderReviewService.cs | fix | 1d8644807e | module-code 15 | 
-PEMS.Application/Interfaces/IWorkOrderSectionGuard.cs | fix | 25909d169b | module-code 19 | 
-PEMS.Application/Interfaces/IWorkRequestService.cs | fix | c2c067d668 | module-code 17 | 
 PEMS.Application/Interfaces/IWorkflowAdministrationService.cs | clean | be4b12f67f |  | 
 PEMS.Application/Interfaces/IWorkflowManagementPageService.cs | clean | e62d001d08 |  | 
 PEMS.Application/Interfaces/ImportCenterRows.cs | clean | 9dbd64f8ee |  | 

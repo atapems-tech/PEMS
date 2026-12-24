@@ -9,7 +9,6 @@ PEMS.Persistence/Configurations/CalibrationHistoryConfiguration.cs | clean | 16c
 PEMS.Persistence/Configurations/CartableConfigurations.cs | clean | 7e8d59b1b4 |  | 
 PEMS.Persistence/Configurations/ConditionMonitoringConfiguration.cs | clean | 1a37f733ed |  | 
 PEMS.Persistence/Configurations/ConditionPriorityMappingConfiguration.cs | clean | e417b41b8b |  | 
-PEMS.Persistence/Configurations/ConditionReadingImportConfiguration.cs | clean | a8dc5039cf |  | 
 PEMS.Persistence/Configurations/ContractConfiguration.cs | clean | 6dbeec0745 |  | 
 PEMS.Persistence/Configurations/CorrespondentConfigurations.cs | clean | 3ceb64a8c0 |  | 
 PEMS.Persistence/Configurations/CrewConfigurations.cs | clean | 5fa5e65824 |  | 
