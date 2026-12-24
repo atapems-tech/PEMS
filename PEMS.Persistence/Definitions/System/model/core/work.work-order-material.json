@@ -141,7 +141,8 @@
         "read",
         "create",
         "edit",
-        "steps"
+        "steps",
+        "delete"
       ],
       "derivedOff": [
         "create",
@@ -158,6 +159,11 @@
             "permission": "WorkOrder.View"
           }
         ]
+      },
+      "gates": {
+        "add": {
+          "permission": "WorkOrder.Edit"
+        }
       }
     },
     "sources": {

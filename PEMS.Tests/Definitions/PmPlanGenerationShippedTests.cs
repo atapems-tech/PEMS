@@ -21,6 +21,7 @@ public sealed class PmPlanGenerationShippedTests
     private static JsonObject Parameters(string action) => (JsonObject)ShippedDefinitions.Payload("action", action)["parameters"]!;
     private static JsonObject Step(string action, string name) => Parameters(action)["steps"]!.AsArray().OfType<JsonObject>().Single(s => (string?)s["as"] == name);
     private static JsonObject Grid(string source) => (JsonObject)ShippedDefinitions.Payload("data-source", source)["parameters"]!;
+    private static RecordType Type(string model) => ModelRecords.Parse(model.Split('.')[0], model.Split('.')[1], ShippedDefinitions.Payload("model", model));
     private static string S(DateTime d) => d.ToString("s", CultureInfo.InvariantCulture);
 
     /// <summary>Runs one values.compute step of a shipped action: each value comes from the outputs given so far ("step:base.now"), else from <paramref name="given"/> by the name of the value.</summary>
@@ -248,20 +249,29 @@ public sealed class PmPlanGenerationShippedTests
     }
 
     [Theory]
-    [InlineData("tasks", "WorkOrderTask", "MaintenanceTask", "TaskNumber,Title,Description")]
-    [InlineData("skills", "RequiredSkill", "JobPlanRequiredSkill", "SkillId,MinimumProficiencyLevel,PlannedHours")]
-    [InlineData("materials", "WorkOrderMaterial", "JobPlanRequiredMaterial", "MaterialItemId,RequiredQuantity,UomId")]
+    [InlineData("tasks", "work.order-task", "work.job-plan-task", "task-number,title,description")]
+    [InlineData("skills", "work.order-skill", "work.job-plan-skill", "skill,minimum-level,planned-hours")]
+    [InlineData("materials", "work.work-order-material", "work.job-plan-material", "material-item,required-quantity,uom")]
     public void The_job_plan_is_copied_to_the_order(string name, string target, string from, string columns)
     {
         var step = Step(Generate, name);
-        Assert.Equal("entity.createMany", (string?)step["handler"]);
+        Assert.Equal("record.createFrom", (string?)step["handler"]);
         Assert.Equal("not isEmpty(steps.plan['job-plan'])", (string?)step["when"]);
-        Assert.Equal(target, (string?)step["parameters"]!["entity"]);
-        var source = (JsonObject)step["parameters"]!["sources"]![0]!;
-        Assert.Equal((from, "param:jobPlan"), ((string?)source["entity"], (string?)source["where"]!["JobPlanId"]));
-        Assert.Equal(name == "tasks", source["where"]!["IsActive"] is not null);   // only the active tasks
-        Assert.Equal(columns.Split(',').Prepend("WorkOrderId"), ((JsonObject)source["map"]!).Select(m => m.Key));
-        Assert.Equal("step:order.id", (string?)step["values"]!["order"]);
+        var parameters = (JsonObject)step["parameters"]!;
+        Assert.Empty(new RecordCreateFromAction(null!).ValidateParameters(parameters));
+        Assert.Equal((target, "work-order", 5000), ((string?)parameters["recordType"], (string?)parameters["parent"], (int)parameters["limit"]!));
+        var source = (JsonObject)parameters["source"]!;
+        // the rows of the job plan of this plan, read under the right of the action and not under JobPlan.View; a user without it is refused by the step
+        Assert.Equal((from, Edit, "jobPlan"), ((string?)source["recordType"], (string?)source["permission"], (string?)source["match"]!["job-plan"]));
+        Assert.Equal(columns.Split(','), ((JsonObject)parameters["map"]!).Select(m => m.Key));
+        Assert.Equal(("step:plan.job-plan", "step:order.id"), ((string?)step["values"]!["jobPlan"], (string?)step["values"]!["parentId"]));
+
+        // record.createFrom copies the active rows only: a task has the flag, a skill and a material have none (every row counts as active)
+        var adopt = ShippedDefinitions.Payload("model", from)["storage"]!["adopt"]!;
+        Assert.Equal(name == "tasks" ? "IsActive" : null, (string?)adopt["system"]!["is-active"]);
+        Assert.False((bool)adopt["write"]!);
+        var (own, copied) = (Type(target), Type(from));
+        Assert.All(((JsonObject)parameters["map"]!), m => { Assert.NotNull(copied.Field(m.Key)); Assert.NotNull(own.Field((string)m.Value!)); });
     }
 
     [Theory]

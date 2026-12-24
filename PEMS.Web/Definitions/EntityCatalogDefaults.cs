@@ -332,11 +332,6 @@ internal static class EntityCatalogDefaults
             .Writable("OutgoingEmployeeId", "IncomingEmployeeId", "ShiftLabel", "HandoverDate", "Notes", "Status", "PreparedDate", "AcknowledgedDate", "CompletedDate"))
         .Add<ShiftHandoverStatusHistory>("ShiftHandoverStatusHistoryId", e => e.Read("ShiftHandover.View").Create("ShiftHandover.Create")
             .Readable("ShiftHandoverId", "FromStatus", "ToStatus", "ChangedById", "ChangedDate", "Reason").Writable("ShiftHandoverId", "FromStatus", "ToStatus", "ChangedById", "Reason"))
-        // SCRUM-1250 (ERP round 1): what a shift handover carries at prepare, read with Permit.View (or under the permission a step names): permits, isolation points, gas tests and SIMOPS conflicts
-        .Add<Permit>("PermitId", e => e.Read("Permit.View").Readable("PermitNumber", "PermitType", "Title", "Status", "IsActive"))
-        .Add<IsolationPoint>("IsolationPointId", e => e.Read("Permit.View").Readable("PermitId", "EnergyType", "Location", "Status", "IsActive"))
-        .Add<GasTest>("GasTestId", e => e.Read("Permit.View").Readable("PermitId", "Location", "Status", "ValidUntil", "IsActive"))
-        .Add<SimopsConflict>("SimopsConflictId", e => e.Read("Permit.View").Readable("PermitAId", "PermitBId", "Severity", "Status", "IsActive"))
         // SCRUM-1125 (B7): the status history of a permit, read with Permit.View as PermitDetails.StatusHistory checked (the permit details page filters it by PermitId)
         .Add<PermitStatusHistory>("PermitStatusHistoryId", e => e.Read("Permit.View")
             .Readable("PermitId", "FromStatus", "ToStatus", "ChangedById", "ChangedDate", "Reason"))
@@ -407,16 +402,7 @@ internal static class EntityCatalogDefaults
             .ReadFields("Crew.View", "WorkOrderNumber", "Status", "IsActive", "CreatedDate")
             .ReadFields("Relationship.View", "EquipmentId")
             .ReadFields("Reliability.View", "EquipmentId", "MaintenancePlanId", "WorkOrderNumber", "WorkOrderType", "Status", "IsActive", "CreatedDate", "DueDate", "StartDate", "CompletionDate", "DowntimeHours"))
-        // SCRUM-1250 (ERP round 1): the task check-off, the required skills and the required materials of a work order are steps of the details page (read with WorkOrder.View, written with
-        // WorkOrder.Edit, the permission the WorkOrderTask, WorkOrderSkill and WorkOrderMaterial operations checked); the store requisition rows only answer "does a live requisition supply this line"
-        .Add<WorkOrderTask>("WorkOrderTaskId", e => e.Read("WorkOrder.View").Create("WorkOrder.Edit").Edit("WorkOrder.Edit")
-            .Readable("WorkOrderId", "TaskNumber", "Title", "Description", "IsCompleted", "CompletedBy", "CompletedDate", "CreatedDate")
-            // SCRUM-1350: the parent and the texts are written when the tasks of a job plan are copied to a generated work order (entity.createMany); no action changes them afterwards
-            .Writable("WorkOrderId", "TaskNumber", "Title", "Description", "IsCompleted", "CompletedBy", "CompletedDate"))
-        .Add<RequiredSkill>("RequiredSkillId", e => e.Read("WorkOrder.View").Create("WorkOrder.Edit").Delete("WorkOrder.Edit")
-            .Readable("WorkOrderId", "SkillId", "MinimumProficiencyLevel", "PlannedHours", "CreatedDate").Writable("WorkOrderId", "SkillId", "MinimumProficiencyLevel", "PlannedHours", "CreatedDate"))
-        .Add<WorkOrderMaterial>("WorkOrderMaterialId", e => e.Read("WorkOrder.View").Create("WorkOrder.Edit").Delete("WorkOrder.Edit")
-            .Readable("WorkOrderId", "MaterialItemId", "RequiredQuantity", "UomId", "SupplyCode", "CreatedDate").Writable("WorkOrderId", "MaterialItemId", "RequiredQuantity", "UomId", "CreatedDate"))
+        // SCRUM-1250 (ERP round 1): the store requisition rows only answer "does a live requisition supply this line" for the details page of a work order
         .Add<StoreRequisition>("StoreRequisitionId", e => e.Read("StoreRequisition.View").Readable("Status", "IsActive"))
         .Add<StoreRequisitionLine>("StoreRequisitionLineId", e => e.Read("StoreRequisition.View").Readable("StoreRequisitionId", "WorkOrderMaterialId", "IsActive"))
         .Add<MaintenanceSpareUsage>("MaintenanceSpareUsageId", e => e.Read("WorkOrder.View")

@@ -398,6 +398,13 @@
       "lines": { "type": "string", "description": { "en": "The value whose text lines become rows.", "fa": "مقداری که خط‌های متنش ردیف می‌شوند." } },
       "map": { "type": "object", "description": { "en": "Property of the new row to its value.", "fa": "ویژگی ردیف جدید به مقدار آن." } }
     } },
+    "action:entity.createMany.model": { "type": "object", "description": { "en": "A source of action:entity.createMany that reads the rows of a model.", "fa": "منبعی از action:entity.createMany که ردیف‌های یک مدل را می‌خواند." }, "properties": {
+      "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) whose rows are read.", "fa": "مدل یا نوع رکوردی (module.slug) که ردیف‌هایش خوانده می‌شود." } },
+      "where": { "type": "object", "description": { "en": "A condition on the rows: field to value or operator; param:name is a value of the step.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر؛ param:name یک مقدار گام است." } },
+      "sort": { "type": "string", "description": { "en": "The field the rows are ordered by, with - for descending.", "fa": "فیلدی که ردیف‌ها با آن مرتب می‌شوند، با - برای نزولی." } },
+      "limit": { "type": "integer", "description": { "en": "The largest number of rows.", "fa": "بیشترین تعداد ردیف." } },
+      "map": { "type": "object", "description": { "en": "Property of the new row to its value: from, value, input or text.", "fa": "ویژگی ردیف جدید به مقدار آن: from، value، input یا text." } }
+    } },
     "action:entity.createMany.source": { "type": "object", "description": { "en": "The inputs of action:entity.createMany.source.", "fa": "ورودی‌های action:entity.createMany.source." }, "properties": {
       "entity": { "description": { "en": "The registered platform entity this part reads or writes.", "fa": "موجودیت ثبت‌شده سکو که این بخش می‌خواند یا می‌نویسد." } },
       "where": { "description": { "en": "A condition on the rows: field to value or operator; param:name is a value of the step.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر؛ param:name یک مقدار گام است." } },
@@ -1874,13 +1881,14 @@
       "source": { "type": "object", "description": { "en": "Where the value or the rows come from.", "fa": "جایی که مقدار یا ردیف‌ها از آن می‌آید." } },
       "map": { "type": "object", "description": { "en": "A mapping from one name to another: posted value, column or option to field.", "fa": "نگاشت یک نام به نام دیگر: مقدار ارسالی، ستون یا گزینه به فیلد." } },
       "parent": { "type": "string", "description": { "en": "The lookup field to the parent record.", "fa": "فیلد جست‌وجو به رکورد والد." } },
-      "limit": { "type": "number", "description": { "en": "The largest number of rows.", "fa": "بیشترین تعداد ردیف." } },
+      "limit": { "type": "number", "description": { "en": "The most rows copied; more refuses the step (500 when left out, at most 5000).", "fa": "بیشترین ردیفی که کپی می‌شود؛ بیشتر گام را رد می‌کند (بدون آن ۵۰۰، حداکثر ۵۰۰۰)." } },
       "defaults": { "type": "object", "description": { "en": "Values a new row gets when none is posted: field to value.", "fa": "مقدارهایی که ردیف جدید بدون مقدار ارسالی می‌گیرد: فیلد به مقدار." } },
       "values": { "type": "object", "description": { "en": "A child field to an expression over source and values; applied after map.", "fa": "فیلد فرزند به عبارتی روی source و values؛ پس از map اعمال می‌شود." } },
       "empty": { "type": "object", "description": { "en": "The refusal when no source row is left, in fa and en.", "fa": "متن رد وقتی هیچ ردیف مبدأیی نمی‌ماند، به فارسی و انگلیسی." } }
     } },
     "action:record.delete": { "type": "object", "description": { "en": "The parameters of the action handler record.delete.", "fa": "پارامترهای هندلر کنش record.delete." }, "properties": {
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
+      "permission": { "type": "string", "description": { "en": "The permission (Module.Action) the row is found under in place of the read right and row access of the model.", "fa": "مجوزی (Module.Action) که ردیف به‌جای حق خواندن و دسترسی ردیفی مدل با آن پیدا می‌شود." } },
       "deactivate": { "type": "boolean", "description": { "en": "Turns the row off instead of deleting it.", "fa": "ردیف را به‌جای حذف غیرفعال می‌کند." } },
       "missing": { "type": "string", "description": { "en": "What happens, or what is said, when the row or value is missing.", "fa": "آنچه هنگام نبودن ردیف یا مقدار رخ می‌دهد یا گفته می‌شود." } },
       "cascade": { "type": "array", "description": { "en": "Child rows deleted with the record.", "fa": "ردیف‌های فرزندی که با رکورد حذف می‌شوند." } },

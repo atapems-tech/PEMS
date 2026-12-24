@@ -34,7 +34,14 @@
         "work.order-permit-rule",
         "work.order-workflow-start",
         "work.order-failure",
-        "work.plan-strategy"
+        "work.plan-strategy",
+        "work.order-task",
+        "work.order-skill",
+        "work.work-order-material",
+        "work.job-plan-task",
+        "work.job-plan-skill",
+        "work.job-plan-material",
+        "work.simops-conflict"
       ],
       "flows": [
         "work.work-request",
@@ -1712,6 +1719,7 @@
                 "handler": "record.read",
                 "parameters": {
                   "recordType": "work.order-permit",
+                  "permission": "WorkOrder.View",
                   "match": {
                     "work-order": "order"
                   },

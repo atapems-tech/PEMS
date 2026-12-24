@@ -2703,6 +2703,7 @@ public sealed class EntityCreateManyAction(IServiceScopeFactory scopes, EntityCa
             var at = $"/sources/{i}";
             if (sources[i] is not JsonObject source) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A source is an object { entity, where, sort, limit, map }.")); continue; }
             if (EntityCreateManyInputs.IsLines(source)) { errors.AddRange(EntityCreateManyInputs.CheckLines(source, child, at)); continue; }   // SCRUM-1250 (ERP round 1): the lines of a text as a source
+            if (EntityCreateManyModels.Is(source)) { errors.AddRange(EntityCreateManyModels.Check(source, child, at, MaxRows)); continue; }   // SCRUM-1350: the rows of a model as a source
             var from = Catalog.Get(EntityJson.Str(source["entity"]));
             if (from is null) { errors.Add(new($"{at}/entity", "unknown-entity", "Def_Err_UnknownEntity", "The source entity is not registered.")); continue; }
             foreach (var p in source) if (!CatalogInputs.Of("action:entity.createMany.source").Contains(p.Key)) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a source."));
@@ -2756,6 +2757,12 @@ public sealed class EntityCreateManyAction(IServiceScopeFactory scopes, EntityCa
         foreach (var source in (p["sources"] as JsonArray ?? new JsonArray()).OfType<JsonObject>())
         {
             if (EntityCreateManyInputs.IsLines(source)) continue;
+            if (EntityCreateManyModels.Is(source))   // SCRUM-1350
+            {
+                var gate = await EntityCreateManyModels.GateAsync(services, source, EntityJson.Str(p["permission"]), invocation.Roles, ct);
+                if (gate.Refusal is not null) return gate;
+                continue;
+            }
             var from = Catalog.Get(EntityJson.Str(source["entity"]));
             if (from is null || source["map"] is not JsonObject sourceMap) return GateResult.Stop(ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است.")));
             if (!await MayReadSourceAsync(services, from, sourceMap, p, invocation, ct)) return GateResult.Deny(ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید.")));
@@ -2782,6 +2789,27 @@ public sealed class EntityCreateManyAction(IServiceScopeFactory scopes, EntityCa
         var user = SignedInUser.From(services, invocation.UserName);
         var cap = EntityCreateManyBatches.Cap(p, MaxRows);
         var created = new List<object>();
+        // one new row: its map, the defaults and the stamps; the refusal when it does not fit or is one too many
+        async Task<ActionOutcome?> AddAsync(JsonObject rowMap, Func<JsonObject, string?> valueOf)
+        {
+            if (created.Count == cap) return ActionOutcome.Refused(Msg($"More than {cap} rows would be created.", $"بیش از {cap} ردیف ساخته می‌شود."));
+            var row = Activator.CreateInstance(entity.ClrType)!;
+            foreach (var (prop, spec) in rowMap)
+            {
+                var pi = entity.ClrType.GetProperty(prop)!;
+                var value = EntityJson.Convert(pi.PropertyType, valueOf((JsonObject)spec!));
+                if (value is EntityJson.NotConvertible) return ActionOutcome.Refused(Msg("The value is not valid.", "مقدار معتبر نیست."));
+                EntityJson.SetValue(pi, row, value);
+            }
+            if (p["defaults"] is JsonObject defaults)
+                foreach (var (name, v) in defaults) SetDefault(entity.ClrType.GetProperty(name)!, row, v, user);
+            if (await StampAsync(db, entity, row, invocation, ct) is { } unowned) return unowned;
+            entity.BeforeCreate?.Invoke(row);
+            created.Add(row);
+            return null;
+        }
+        // one more than the room left tells "too many"
+        int Take(JsonObject source) => Math.Min(source["limit"] is JsonValue slv && slv.TryGetValue<int>(out var sl) ? sl : int.MaxValue, cap == int.MaxValue ? cap : cap - created.Count + 1);
         foreach (var source in (p["sources"] as JsonArray ?? new JsonArray()).OfType<JsonObject>())
         {
             if (EntityCreateManyInputs.IsLines(source))
@@ -2789,23 +2817,22 @@ public sealed class EntityCreateManyAction(IServiceScopeFactory scopes, EntityCa
                 // SCRUM-1250 (ERP round 1): one row per non-empty line of the named value
                 if (source["map"] is not JsonObject lineMap) return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
                 foreach (var line in EntityCreateManyInputs.Lines(invocation.Values.GetValueOrDefault(EntityJson.Str(source["lines"]) ?? "")))
+                    if (await AddAsync(lineMap, spec => spec.ContainsKey("from") ? line : Value(spec, entity, line, invocation, null)) is { } lineRefused) return lineRefused;
+                continue;
+            }
+            if (EntityCreateManyModels.Is(source))
+            {
+                // SCRUM-1350: one row per row of a model
+                if (source["map"] is not JsonObject modelMap) return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
+                EntityCreateManyModels.Read? read;
+                try
                 {
-                    if (created.Count == cap) return ActionOutcome.Refused(Msg($"More than {cap} rows would be created.", $"بیش از {cap} ردیف ساخته می‌شود."));
-                    var lineRow = Activator.CreateInstance(entity.ClrType)!;
-                    foreach (var (prop, spec) in lineMap)
-                    {
-                        var pi = entity.ClrType.GetProperty(prop)!;
-                        var (kind, node) = ((JsonObject)spec!).First();
-                        var value = EntityJson.Convert(pi.PropertyType, kind == "from" ? line : Value((JsonObject)spec!, entity, lineRow, invocation, null));
-                        if (value is EntityJson.NotConvertible) return ActionOutcome.Refused(Msg("The value is not valid.", "مقدار معتبر نیست."));
-                        EntityJson.SetValue(pi, lineRow, value);
-                    }
-                    if (p["defaults"] is JsonObject lineDefaults)
-                        foreach (var (name, v) in lineDefaults) SetDefault(entity.ClrType.GetProperty(name)!, lineRow, v, user);
-                    if (await StampAsync(db, entity, lineRow, invocation, ct) is { } lineUnowned) return lineUnowned;
-                    entity.BeforeCreate?.Invoke(lineRow);
-                    created.Add(lineRow);
+                    (read, var refused) = await EntityCreateManyModels.ReadAsync(services, db, source, EntityJson.Str(p["permission"]), invocation, Take(source), ct);
+                    if (refused is not null) return refused;
                 }
+                catch (GridQueryException) { return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است.")); }
+                foreach (var modelRow in read!.Rows)
+                    if (await AddAsync(modelMap, spec => EntityCreateManyModels.Value(spec, modelRow, read, invocation.Values)) is { } modelRefused) return modelRefused;
                 continue;
             }
             var from = Catalog.Get(EntityJson.Str(source["entity"]));
@@ -2815,31 +2842,17 @@ public sealed class EntityCreateManyAction(IServiceScopeFactory scopes, EntityCa
             if (sourceWhere is null && source["where"] is JsonObject) continue;   // SCRUM-1350: a required param:name without a value copies nothing (never every row)
             var references = EntityCreateManyInputs.References(map);
             var visible = await EntityRows.VisibleAsync(services, db, from, invocation.Roles, invocation.UserName, ct, catalog: Catalog);
-            var take = Math.Min(source["limit"] is JsonValue slv && slv.TryGetValue<int>(out var sl) ? sl : int.MaxValue, cap == int.MaxValue ? cap : cap - created.Count + 1);   // one more than room left tells "too many"
             List<object> rows;
             try
             {
                 rows = await (Task<List<object>>)typeof(EntityCreateManyAction).GetMethod(nameof(ReadAsync), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(from.ClrType)
-                    .Invoke(null, [db, from, visible, SourceFilters(sourceWhere, user), EntityJson.Str(source["sort"]), take, Catalog, ct])!;
+                    .Invoke(null, [db, from, visible, SourceFilters(sourceWhere, user), EntityJson.Str(source["sort"]), Take(source), Catalog, ct])!;
             }
             catch (GridQueryException) { return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است.")); }
             foreach (var sourceRow in rows)
             {
-                if (created.Count == cap) return ActionOutcome.Refused(Msg($"More than {cap} rows would be created.", $"بیش از {cap} ردیف ساخته می‌شود."));
-                var row = Activator.CreateInstance(entity.ClrType)!;
                 var pointed = references.Count == 0 ? null : await EntityCreateManyInputs.PointedAsync(db, from, sourceRow, references, ct);
-                foreach (var (prop, spec) in map)
-                {
-                    var pi = entity.ClrType.GetProperty(prop)!;
-                    var value = EntityJson.Convert(pi.PropertyType, Value((JsonObject)spec!, from, sourceRow, invocation, pointed));
-                    if (value is EntityJson.NotConvertible) return ActionOutcome.Refused(Msg("The value is not valid.", "مقدار معتبر نیست."));
-                    EntityJson.SetValue(pi, row, value);
-                }
-                if (p["defaults"] is JsonObject defaults)
-                    foreach (var (name, v) in defaults) SetDefault(entity.ClrType.GetProperty(name)!, row, v, user);
-                if (await StampAsync(db, entity, row, invocation, ct) is { } unowned) return unowned;
-                entity.BeforeCreate?.Invoke(row);
-                created.Add(row);
+                if (await AddAsync(map, spec => Value(spec, from, sourceRow, invocation, pointed)) is { } rowRefused) return rowRefused;
             }
         }
         await EntityCreateManyBatches.SaveAsync(db, created, EntityCreateManyBatches.Size(p), ct);

@@ -8,8 +8,8 @@
     "fa": "تست گاز پرمیت"
   },
   "description": {
-    "en": "The gas tests of a permit, read by the release check.",
-    "fa": "تست‌های گاز یک پرمیت که کنترل آزادسازی می‌خواند."
+    "en": "The gas tests of a permit, read by the release check of a work order and by the preparation of a shift handover.",
+    "fa": "تست‌های گاز یک پرمیت؛ کنترل آزادسازی دستور کار و آماده‌سازی تحویل شیفت آن‌ها را می‌خوانند."
   },
   "payload": {
     "model": {
@@ -26,7 +26,8 @@
         "columns": {
           "permit": "PermitId",
           "status": "Status",
-          "valid-until": "ValidUntil"
+          "valid-until": "ValidUntil",
+          "location": "Location"
         },
         "system": {
           "is-active": "IsActive",
@@ -63,6 +64,14 @@
           "en": "Valid until",
           "fa": "معتبر تا"
         }
+      },
+      {
+        "slug": "location",
+        "type": "text",
+        "title": {
+          "en": "Location",
+          "fa": "محل"
+        }
       }
     ],
     "access": {
@@ -86,7 +95,7 @@
             ]
           },
           {
-            "permission": "WorkOrder.View"
+            "permission": "Permit.View"
           }
         ]
       }

@@ -1373,3 +1373,15 @@ Use these instead of a new C# calculation over several models.
 - **`legacy.unstarted`** of an entity flow (`{ initiator, otherwise, set }`): a row on a status with a responsible that has no running instance enters that status at the cut-over as a move does; when nobody can take the step it gets the status `otherwise` and the values of `set`. Used by the flow `part-catalogue.request`.
 - **Workbook `fileName`** may read `{{file.sheet}}` (the key of the one sheet asked for, else `all`) and `{{file.date}}` (yyyyMMdd). Used by `pc-report-export`.
 - **Default grants to a role made later in the same start** (`PermissionSetRoles.cs`): the permission sets are applied once more after the seeders, only when a role they grant to was missing.
+
+## ERP round 1, e08 maintenance: the tables of the work order without catalog rows (SCRUM-1350)
+
+A table that a model uses has no row in `EntityCatalogDefaults.cs`: the model adopts it with `storage.adopt.table`, and `storage.adopt.entity` is then only the name in the log of changes.
+
+- **`permission` of `record.delete`** (`RecordActions.cs`, `FindsRow`; test `RecordReadPermissionTests.cs`): `"permission": "Shop.Edit"` is the right the row is found under, as `record.read` and `record.update` have
+  it. The step refuses a user without the right; the delete right of the model, its `gate`, `deny` and rules still decide. Used by `work-order-remove-required-skill` and `work-order-remove-required-material`.
+- **`limit` of `record.createFrom`** is 1 to 5000 (it was at most 500); without `limit` the step still copies at most 500 rows. Used by `maintenance-plan-generate-wo`.
+- **A model as a source of `entity.createMany`** (`EntityCreateManyModels.cs`; test `ShiftHandoverStepsTests.cs`): `{ "recordType": "shop.test", "where": { "is-active": true, "valid-until": { "gte": "$now" } },
+  "sort": "-valid-until", "limit": 50, "map": { "ReferenceId": { "from": "id" }, "Text": { "text": "{order.number} - {place} - until {valid-until:yyyy-MM-dd HH:mm}" } } }` in the list `sources`. `where` is the record
+  where (`param:name` is a value of the step; a missing one copies nothing). `text` reads fields of the row, `{lookup.field}` of the row a lookup to a model points to, and a format after `:`. The `permission` of the step
+  stands for every read of the source; without it each model asks its own read right and row access. Used by `shift-handover-prepare`.

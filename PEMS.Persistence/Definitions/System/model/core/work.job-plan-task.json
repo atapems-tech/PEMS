@@ -1,0 +1,109 @@
+{
+  "kind": "model",
+  "key": "work.job-plan-task",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Job plan task",
+    "fa": "وظیفه‌ی طرح کار"
+  },
+  "description": {
+    "en": "The tasks of a job plan, read when a work order is generated from it.",
+    "fa": "وظایف طرح کار که هنگام ساخت دستور کار از آن خوانده می‌شوند."
+  },
+  "payload": {
+    "model": {
+      "module": "work",
+      "slug": "job-plan-task",
+      "titleField": "title"
+    },
+    "storage": {
+      "adopt": {
+        "table": {
+          "name": "MaintenanceTasks",
+          "key": "MaintenanceTaskId"
+        },
+        "columns": {
+          "job-plan": "JobPlanId",
+          "task-number": "TaskNumber",
+          "title": "Title",
+          "description": "Description"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": null,
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": false
+      }
+    },
+    "fields": [
+      {
+        "slug": "job-plan",
+        "type": "lookup",
+        "title": {
+          "en": "Job plan",
+          "fa": "طرح کار"
+        },
+        "target": "work.job-plan",
+        "required": true
+      },
+      {
+        "slug": "task-number",
+        "type": "number",
+        "title": {
+          "en": "Number",
+          "fa": "شماره"
+        },
+        "required": true
+      },
+      {
+        "slug": "title",
+        "type": "text",
+        "title": {
+          "en": "Title",
+          "fa": "عنوان"
+        },
+        "multiline": true,
+        "required": true
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "en": "Description",
+          "fa": "شرح"
+        },
+        "multiline": true
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ]
+          },
+          {
+            "permission": "JobPlan.View"
+          }
+        ]
+      }
+    }
+  }
+}
