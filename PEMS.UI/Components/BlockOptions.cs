@@ -134,8 +134,6 @@ public enum ScriptTemplateSet
     GlobalSearch,
     OrgChart,
     OrgPositionChart,
-    AccountLogin,
-    ManagePasskeys,
     ProjectIntelligence,
     ContextDrawer,
     Layout,

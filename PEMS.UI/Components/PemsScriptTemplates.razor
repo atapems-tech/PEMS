@@ -38,12 +38,6 @@
         <template data-pems-template="opc-reports"><ul></ul></template>
         <template data-pems-template="opc-report-item"><li data-slot="text"></li></template>
         break;
-    case ScriptTemplateSet.AccountLogin:
-        <template data-pems-template="login-busy"><span class="pems-inline-progress" style="color:#fff"><span class="pems-dot"></span><span class="pems-dot"></span><span class="pems-dot"></span></span></template>
-        break;
-    case ScriptTemplateSet.ManagePasskeys:
-        <template data-pems-template="passkey-error"><div class="alert alert-danger py-2 px-3 small" role="alert" data-slot="text"></div></template>
-        break;
     case ScriptTemplateSet.ProjectIntelligence:
         <template data-pems-template="scan-busy"><PemsSpinner Options="@(new SpinnerOptions { Size = Size.Small })" /> <span data-slot="text"></span></template>
         break;

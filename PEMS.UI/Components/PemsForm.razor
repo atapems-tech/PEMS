@@ -8,7 +8,10 @@
     {
         <input type="hidden" name="@RequestTokenName" value="@RequestToken" />
     }
-    <h2 class="pems-form__title">@Locale.Text(Definition.Title)</h2>
+    @if (!Definition.TitleHidden)
+    {
+        <h2 class="pems-form__title">@Locale.Text(Definition.Title)</h2>
+    }
     @if (State.FormErrors.Count > 0)
     {
         <div class="pems-form__errors" role="alert">
@@ -61,7 +64,7 @@
         {
             <PemsButton Options="@(new ButtonOptions { Label = other.Label, Type = "submit", Name = "__submit", Value = other.Key, Outline = true })" />
         }
-        <PemsButton Options="@(new ButtonOptions { Label = Definition.SubmitLabel, Type = "submit", Confirm = Definition.SubmitConfirm })" />
+        <PemsButton Options="@MainSubmit" />
         @if (Definition.AutoSave is not null)
         {
             <span class="pems-form__autosave" role="status" aria-live="polite" data-pems-autosave-status></span>
@@ -70,7 +73,7 @@
     }
     else
     {
-        <PemsButton Options="@(new ButtonOptions { Label = Definition.SubmitLabel, Type = "submit", Confirm = Definition.SubmitConfirm })" />
+        <PemsButton Options="@MainSubmit" />
         @foreach (var other in Definition.SubmitActions ?? [])
         {
             <PemsButton Options="@(new ButtonOptions { Label = other.Label, Type = "submit", Name = "__submit", Value = other.Key, Outline = true, Css = "ms-2" })" />
@@ -82,6 +85,11 @@
     }
 </form>
 @code {
+    private ButtonOptions MainSubmit => new()
+    {
+        Label = Definition.SubmitLabel, Type = "submit", Confirm = Definition.SubmitConfirm, Icon = Definition.Submit?.Icon, Busy = Definition.Submit?.Busy,
+        Css = Definition.Submit?.Css, Tone = string.IsNullOrWhiteSpace(Definition.Submit?.Css) ? Tone.Primary : null
+    };
     private bool HasSections => Definition.Sections is { Count: > 0 };
     private HashSet<string> Sectioned => (Definition.Sections ?? []).SelectMany(x => x.Fields).ToHashSet(StringComparer.Ordinal);
     private IReadOnlyList<FieldDescriptor> SectionFields(FormSectionDefinition section)
