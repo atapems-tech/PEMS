@@ -186,6 +186,12 @@
         "rules": [
           {
             "permission": "AIExtraction.View"
+          },
+          {
+            "permission": "OCRProcessing.Create"
+          },
+          {
+            "permission": "EngineeringDocuments.Edit"
           }
         ]
       }

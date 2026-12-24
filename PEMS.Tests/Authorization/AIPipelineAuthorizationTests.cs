@@ -42,32 +42,6 @@ public class AIPipelineAuthorizationTests
         return (ctx, permissionService, currentUser);
     }
 
-    private class FakeDocumentAIIngestionService : IDocumentAIIngestionService
-    {
-        public Task ProcessAttachmentAsync(int attachmentId) => Task.CompletedTask;
-    }
-
-    private class FakeTableExtractionImportService : ITableExtractionImportService
-    {
-        public Task<int> StageAsync(int attachmentId, string extractionMethod, List<TableExtractionRowInput> rows, int? createdById) => Task.FromResult(1);
-    }
-
-    private class FakeEngineeringDocumentIntelligenceService : IEngineeringDocumentIntelligenceService
-    {
-        public bool ApproveClassificationCalled;
-        public bool ApproveTagLinkCalled;
-        public bool AdvanceStageCalled;
-        public Task<DocumentIntelligenceDashboardDto> GetDashboardAsync() => Task.FromResult(new DocumentIntelligenceDashboardDto());
-        public Task<List<DocumentIntelligenceDetailDto>> GetPendingReviewAsync() => Task.FromResult(new List<DocumentIntelligenceDetailDto>());
-        public Task<DocumentIntelligenceDetailDto?> GetDetailAsync(int documentId) => Task.FromResult<DocumentIntelligenceDetailDto?>(null);
-        public Task ApproveClassificationAsync(int classificationId, bool applyDiscipline, bool applyVendor, bool applyMR, bool applyRevision, bool applyIssuePurpose, int? reviewedById = null)
-        { ApproveClassificationCalled = true; return Task.CompletedTask; }
-        public Task RejectClassificationAsync(int classificationId, int? reviewedById = null) => Task.CompletedTask;
-        public Task ApproveTagLinkAsync(int tagLinkId, int? reviewedById = null) { ApproveTagLinkCalled = true; return Task.CompletedTask; }
-        public Task RejectTagLinkAsync(int tagLinkId, int? reviewedById = null) => Task.CompletedTask;
-        public Task AdvanceStageAsync(int documentId, string newStage) { AdvanceStageCalled = true; return Task.CompletedTask; }
-    }
-
     // ================= OCRProcessing =================
     // طبق ممیزی: OCRProcessingController.Retry مستقیم Hangfire.BackgroundJob.Enqueue (استاتیک، به
     // JobStorage.Current وابسته) را صدا می‌زند - در تست واحد بدون Storage واقعی قابل‌فراخوانی

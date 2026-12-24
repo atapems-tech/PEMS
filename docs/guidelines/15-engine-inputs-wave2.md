@@ -1541,3 +1541,17 @@ Used by the model `barcode.identity`; spec tests `BarcodeShippedTests.cs`.
 - **PDF block `code`**: `{ "type": "code", "field": "code", "symbology": "{{symbology}}", "height": 55 }` draws the same in a layout.
 - **A list of the request in a record `where`** (`RecordWhereLists.cs`): `"id": { "in": "param:ids" }` takes the ticked rows of a grid (`1,2,3`). A missing required list keeps no row; more than 1000 values are refused. An `in` list was cut to 50 values without a word before.
 - **A lookup `from` a plain id field**: `{ "name": "toolName", "from": "target-id", "target": "entity:Tool", "label": "{Code} - {Name}" }` labels a row whose id field points to a record of any kind (the kind stands in another field). Give one lookup per kind and choose by the kind in a `compute` stage.
+
+## What the AI reads in a file, and work in the background (SCRUM-1374)
+
+Used by the intake, the files of the documents and the table extraction (module `ai`); spec tests `FileAnalysisTests.cs`.
+
+- **Source `file-analysis`** (`FileAnalysisSource.cs`): the AI reads the stored file a row of another source names: `{ "source": "scan-file", "args": { "id": "param:id" }, "file": "file-path", "name": "file-name", "read": "document", "part": "head" }`.
+  - `read`: `document`, `table` or `table-text`; `readWhen` chooses another way by an expression over `param`; `hint` names a column with a word for the reader.
+  - `part`: `head` (one row: what the file is, `success`, `error`, `confidence`), `tags`, `specifications`, `rows`, `warnings`. The parts of one file share one reading (kept for ten minutes).
+  - Who may read the file is the right of the named source: give it a `gate`, `roles` or a `permission`.
+- **Step `action.queue`** (`ActionQueueStep.cs`): `{ "action": "scan-read", "pass": ["id"], "failed": "scan-failed" }` runs another action after the commit, in the background, as the same user. A refusal or an error runs `failed` with the same values and `reason`. It is not tried again. Set the state in the action that queues and check it in the action that runs, so no lock is held during a long reading.
+- **Step `file.upload-each`** (`FileUploadEach.cs`): stores every file of a field and runs `steps` once per file; a step reads `field:key`, `fileName`, `size`, `contentType`, `extension`, `hash`. A `key` that was posted is never used.
+- **`action.run` with `askWhenRun: true`**: the right of the other action is asked when the step runs, not beforehand: for a step with a `when` whose right most users do not need.
+- **Model `index.when`**: an expression over `row`; only a record it holds for is found by the semantic search. Use it when a table also holds confidential rows.
+- `rows.read` returns up to 30 values per section (was 10); `record.create-rows` makes up to 5000 rows (was 2000).

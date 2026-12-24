@@ -23,10 +23,6 @@ public class ImportsAiHelpHomeTests
         { "AiSearch", "Disciplines", null, "Ai" },
         { "AiSearch", "DocumentTypes", null, "Ai" },
         { "AiSearch", "Statuses", null, "Ai" },
-        { "TableExtraction", "StageForReview", "TableExtraction.Create", "Ai" },
-        { "TablePage", "Analysis", "TableExtraction.View", "Ai" },
-        { "TablePage", "AnalysisWarnings", "TableExtraction.View", "Ai" },
-        { "TablePage", "AnalysisRows", "TableExtraction.View", "Ai" },
     };
 
     [Theory]
@@ -45,7 +41,6 @@ public class ImportsAiHelpHomeTests
     public static TheoryData<Type, string> Services => new()
     {
         { typeof(IEngineeringCopilotService), "Ai" },
-        { typeof(ITableExtractionImportService), "Ai" },
         { typeof(IKnowledgeBaseService), "Ai" },
         { typeof(IChatAssistantService), "Ai" },
     };

@@ -16,7 +16,6 @@ public sealed class ModuleRolesAndIntakeTests
     [Theory]
     [InlineData("vendor-document", "vdr.item")]
     [InlineData("vendor-submission", "vdr.submission")]
-    [InlineData("intake-create-vdr", "vdr-intake-create")]
     [InlineData("overdue-work-count", "task-overdue-count")]
     public async Task A_role_is_answered_by_the_module_that_ships_it(string role, string key)
         => Assert.Equal(key, await ModuleSettings.RoleAsync(Store("vdr", "tasks"), role));
@@ -25,8 +24,8 @@ public sealed class ModuleRolesAndIntakeTests
     public async Task A_role_no_module_ships_is_refused_and_a_switched_off_module_ships_none()
     {
         await Assert.ThrowsAsync<InvalidOperationException>(() => ModuleSettings.RoleAsync(Store("vdr"), "overdue-work-count"));
-        Assert.False(await ModuleSettings.HasRoleAsync(Store("tasks"), "intake-create-mdr"));
-        Assert.True(await ModuleSettings.HasRoleAsync(Store("vdr"), "intake-create-vdr"));
+        Assert.False(await ModuleSettings.HasRoleAsync(Store("tasks"), "vendor-document"));
+        Assert.True(await ModuleSettings.HasRoleAsync(Store("vdr"), "vendor-document"));
     }
 
     [Theory]

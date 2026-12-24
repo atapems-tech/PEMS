@@ -80,6 +80,9 @@
       }
     ],
     "access": {
+      "everyone": [
+        "read"
+      ],
       "derivedOff": [
         "read",
         "create",

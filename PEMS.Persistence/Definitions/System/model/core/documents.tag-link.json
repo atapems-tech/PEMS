@@ -23,12 +23,13 @@
           "name": "DocumentTagLinks",
           "key": "DocumentTagLinkId"
         },
-        "write": false,
+        "write": true,
         "columns": {
           "document": "DocumentId",
           "tag": "EquipmentTagId",
           "ai-proposed": "IsAIProposed",
-          "review-status": "ReviewStatus"
+          "review-status": "ReviewStatus",
+          "confidence": "Confidence"
         },
         "system": {
           "is-active": null,
@@ -73,11 +74,21 @@
           "fa": "وضعیت بازبینی"
         },
         "maxLength": 30
+      },
+      {
+        "slug": "confidence",
+        "type": "decimal",
+        "title": {
+          "en": "Confidence",
+          "fa": "اطمینان"
+        }
       }
     ],
     "access": {
       "everyone": [
-        "read"
+        "read",
+        "create",
+        "edit"
       ],
       "derivedOff": [
         "read",

@@ -150,4 +150,9 @@ public sealed class AiReviewShippedTests
         Assert.Equal("$userId", (string?)Assert.Single(model["access"]!["rowAccess"]!["rules"]!.AsArray())!["where"]!["owner"]);
         Assert.Equal("$userId", (string?)ShippedDefinitions.Payload("action", "chat-clear")["parameters"]!["where"]!["owner"]);
     }
+
+    [Theory]
+    [InlineData("Admin/RoutingRules")]
+    [InlineData("Admin/RoutingRules/SetRule")]
+    public void The_old_addresses_of_the_routing_rules_lead_to_the_page(string oldAddress) => Assert.Equal("/p/routing-rules", ShippedRouteTable.Resolve(oldAddress));
 }

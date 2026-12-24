@@ -41,7 +41,7 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : IActionHandler, 
         foreach (var section in new[] { "first", "counts", "texts" })
         {
             if (parameters[section] is not { } node) continue;
-            if (node is not JsonObject { Count: > 0 and <= 10 } values) { errors.Add(new("/" + section, "wrong-type", "Def_Err_Type", section + " is an object of 1 to 10 values.")); continue; }
+            if (node is not JsonObject { Count: > 0 and <= 30 } values) { errors.Add(new("/" + section, "wrong-type", "Def_Err_Type", section + " is an object of 1 to 30 values.")); continue; }
             foreach (var (name, value) in values)
             {
                 var at = $"/{section}/{name}";

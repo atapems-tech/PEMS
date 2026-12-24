@@ -661,6 +661,268 @@
             "limit": 1
           }
         }
+      },
+      "intake-summary": {
+        "version": 1,
+        "title": {
+          "en": "Summary of an intake file",
+          "fa": "خلاصه فایل دریافتی"
+        },
+        "description": {
+          "en": "Summary of an intake file",
+          "fa": "خلاصه فایل دریافتی"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "ai.file",
+            "fields": [
+              "id",
+              "ai-summary"
+            ],
+            "where": {
+              "id": "param:id",
+              "intake-stage": {
+                "null": false
+              }
+            }
+          }
+        }
+      },
+      "intake-project-documents": {
+        "version": 1,
+        "title": {
+          "en": "Documents of a project",
+          "fa": "مدارک پروژه"
+        },
+        "description": {
+          "en": "Documents of a project",
+          "fa": "مدارک پروژه"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "documents.item",
+            "fields": [
+              "id",
+              "document-no"
+            ],
+            "where": {
+              "project": "param:project",
+              "is-active": true
+            },
+            "sort": [
+              "id"
+            ]
+          }
+        }
+      },
+      "intake-project-vendor-documents": {
+        "version": 1,
+        "title": {
+          "en": "Vendor documents of a project",
+          "fa": "مدارک فروشنده پروژه"
+        },
+        "description": {
+          "en": "Vendor documents of a project",
+          "fa": "مدارک فروشنده پروژه"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "vdr.item",
+            "fields": [
+              "id",
+              "document-number"
+            ],
+            "where": {
+              "project": "param:project",
+              "is-active": true
+            },
+            "sort": [
+              "id"
+            ]
+          }
+        }
+      },
+      "intake-project-equipment": {
+        "version": 1,
+        "title": {
+          "en": "Equipment of a project",
+          "fa": "تجهیزات پروژه"
+        },
+        "description": {
+          "en": "Equipment of a project",
+          "fa": "تجهیزات پروژه"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "assets.equipment",
+            "fields": [
+              "id",
+              "tag-number"
+            ],
+            "where": {
+              "project": "param:project",
+              "is-active": true
+            },
+            "sort": [
+              "id"
+            ]
+          }
+        }
+      },
+      "intake-named-documents": {
+        "version": 1,
+        "title": {
+          "en": "Documents the summary names",
+          "fa": "مدارکی که خلاصه نام می‌برد"
+        },
+        "description": {
+          "en": "Documents the summary names",
+          "fa": "مدارکی که خلاصه نام می‌برد"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "intake-summary",
+            "args": {
+              "id": "param:id"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "where": "not isEmpty(row['ai-summary'])"
+              },
+              {
+                "join": {
+                  "source": "intake-project-documents",
+                  "args": {
+                    "project": "param:project"
+                  },
+                  "many": true,
+                  "columns": {
+                    "target": "id",
+                    "number": "document-no"
+                  }
+                }
+              },
+              {
+                "where": "not isEmpty(row.number) and contains(lower(row['ai-summary']), lower(row.number))"
+              },
+              {
+                "compute": {
+                  "type": "'Document'",
+                  "confidence": "0.6"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "intake-named-vendor-documents": {
+        "version": 1,
+        "title": {
+          "en": "Vendor documents the summary names",
+          "fa": "مدارک فروشنده‌ای که خلاصه نام می‌برد"
+        },
+        "description": {
+          "en": "Vendor documents the summary names",
+          "fa": "مدارک فروشنده‌ای که خلاصه نام می‌برد"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "intake-summary",
+            "args": {
+              "id": "param:id"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "where": "not isEmpty(row['ai-summary'])"
+              },
+              {
+                "join": {
+                  "source": "intake-project-vendor-documents",
+                  "args": {
+                    "project": "param:project"
+                  },
+                  "many": true,
+                  "columns": {
+                    "target": "id",
+                    "number": "document-number"
+                  }
+                }
+              },
+              {
+                "where": "not isEmpty(row.number) and contains(lower(row['ai-summary']), lower(row.number))"
+              },
+              {
+                "compute": {
+                  "type": "'Document'",
+                  "confidence": "0.6"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "intake-named-equipment": {
+        "version": 1,
+        "title": {
+          "en": "Equipment the summary names",
+          "fa": "تجهیزاتی که خلاصه نام می‌برد"
+        },
+        "description": {
+          "en": "Equipment the summary names",
+          "fa": "تجهیزاتی که خلاصه نام می‌برد"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "intake-summary",
+            "args": {
+              "id": "param:id"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "where": "not isEmpty(row['ai-summary'])"
+              },
+              {
+                "join": {
+                  "source": "intake-project-equipment",
+                  "args": {
+                    "project": "param:project"
+                  },
+                  "many": true,
+                  "columns": {
+                    "target": "id",
+                    "number": "tag-number"
+                  }
+                }
+              },
+              {
+                "where": "not isEmpty(row.number) and contains(lower(row['ai-summary']), lower(row.number))"
+              },
+              {
+                "compute": {
+                  "type": "'Equipment'",
+                  "confidence": "0.7"
+                }
+              }
+            ]
+          }
+        }
       }
     },
     "actions": {
@@ -760,24 +1022,316 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
           "parameters": {
-            "model": "Intake",
-            "action": "Route",
-            "args": {
-              "attachmentId": "field:attachmentId",
-              "targetModule": "field:targetModule",
-              "category": "field:category",
-              "documentType": "field:documentType",
-              "disciplineCode": "field:disciplineCode",
-              "projectId": "field:projectId",
-              "area": "field:area",
-              "revisionNo": "field:revisionNo",
-              "issuePurpose": "field:issuePurpose",
-              "vendorName": "field:vendorName",
-              "mrNumber": "field:mrNumber",
-              "userId": "context:userId"
-            }
+            "steps": [
+              {
+                "as": "f",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "ai.file",
+                  "match": {
+                    "id": "id"
+                  },
+                  "missing": {
+                    "en": "The file is not in the intake queue.",
+                    "fa": "فایل در صف دریافت نیست."
+                  },
+                  "where": {
+                    "intake-stage": {
+                      "null": false
+                    }
+                  }
+                },
+                "values": {
+                  "id": "field:attachmentId"
+                }
+              },
+              {
+                "as": "c",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "isEmpty(values.targetModule)",
+                      "message": {
+                        "en": "Choose the target module.",
+                        "fa": "ماژول مقصد را انتخاب کنید."
+                      }
+                    },
+                    {
+                      "when": "not isEmpty(values.routed)",
+                      "message": {
+                        "en": "The file already has a record in its module.",
+                        "fa": "این فایل از قبل در ماژول خود رکورد دارد."
+                      }
+                    },
+                    {
+                      "when": "isEmpty(values.projectId) and isEmpty(values.own)",
+                      "message": {
+                        "en": "The project is not known.",
+                        "fa": "پروژه مشخص نیست."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "project": "isEmpty(values.projectId) ? values.own : values.projectId",
+                    "number": "not isEmpty(values.ending) and endsWith(lower(values.file), lower(values.ending)) ? left(values.file, len(values.file) - len(values.ending)) : values.file",
+                    "docType": "isEmpty(values.type) ? 'Other' : values.type",
+                    "rev": "isEmpty(values.revision) ? '00' : values.revision",
+                    "by": "isEmpty(values.vendor) ? 'Unknown Vendor' : values.vendor"
+                  }
+                },
+                "values": {
+                  "targetModule": "field:targetModule",
+                  "projectId": "field:projectId",
+                  "own": "step:f.project",
+                  "routed": "step:f.routed-id",
+                  "file": "step:f.file-name",
+                  "ending": "step:f.file-extension",
+                  "type": "field:documentType",
+                  "revision": "field:revisionNo",
+                  "vendor": "field:vendorName"
+                }
+              },
+              {
+                "as": "d",
+                "handler": "record.read",
+                "when": "not isEmpty(values.disciplineCode)",
+                "parameters": {
+                  "recordType": "organization.discipline",
+                  "match": {
+                    "code": "code"
+                  },
+                  "where": {
+                    "code": {
+                      "null": false
+                    }
+                  },
+                  "allRows": true,
+                  "optional": true
+                },
+                "values": {
+                  "code": "field:disciplineCode"
+                }
+              },
+              {
+                "as": "doc",
+                "handler": "record.create",
+                "when": "values.targetModule == 'MDR'",
+                "parameters": {
+                  "recordType": "documents.item",
+                  "map": {
+                    "project": "project",
+                    "discipline": "discipline",
+                    "number": "document-no",
+                    "title": "title",
+                    "docType": "document-type",
+                    "area": "area",
+                    "rev": "revision-no",
+                    "purpose": "issue-purpose"
+                  },
+                  "defaults": {
+                    "document-kind": "Engineering",
+                    "status": "Draft",
+                    "ai-stage": "Classified",
+                    "frozen": false,
+                    "on-hold": false
+                  }
+                },
+                "values": {
+                  "project": "step:c.project",
+                  "discipline": "step:d.id",
+                  "number": "step:c.number",
+                  "title": "step:c.number",
+                  "docType": "step:c.docType",
+                  "area": "field:area",
+                  "rev": "step:c.rev",
+                  "purpose": "field:issuePurpose"
+                }
+              },
+              {
+                "as": "vdr",
+                "handler": "action.run",
+                "when": "values.targetModule == 'VDR'",
+                "parameters": {
+                  "action": "vdr-intake-create",
+                  "askWhenRun": true
+                },
+                "values": {
+                  "projectId": "step:c.project",
+                  "vendorName": "step:c.by",
+                  "disciplineId": "step:d.id",
+                  "documentTypeCode": "step:c.docType",
+                  "documentNumber": "step:c.number",
+                  "area": "field:area",
+                  "attachmentId": "field:attachmentId"
+                }
+              },
+              {
+                "as": "m",
+                "handler": "values.compute",
+                "parameters": {
+                  "values": {
+                    "made": "isEmpty(values.doc) ? coalesce(values.vdr, '') : values.doc"
+                  }
+                },
+                "values": {
+                  "doc": "step:doc.id",
+                  "vdr": "step:vdr.item.id"
+                }
+              },
+              {
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "ai.file",
+                  "where": {
+                    "id": "param:id"
+                  },
+                  "set": {
+                    "routed-module": "values.targetModule",
+                    "routed-id": "values.made",
+                    "intake-stage": "'Routed'"
+                  }
+                },
+                "values": {
+                  "id": "field:attachmentId",
+                  "targetModule": "field:targetModule",
+                  "made": "step:m.made"
+                }
+              },
+              {
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "ai.file",
+                  "where": {
+                    "id": "param:id"
+                  },
+                  "set": {
+                    "document": "values.doc"
+                  }
+                },
+                "values": {
+                  "id": "field:attachmentId",
+                  "doc": "step:doc.id"
+                },
+                "when": "not isEmpty(steps.doc.id)"
+              },
+              {
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "ai.classification",
+                  "where": {
+                    "file": "param:id",
+                    "review-status": "Draft"
+                  },
+                  "set": {
+                    "review-status": "'Approved'",
+                    "target-module": "values.targetModule",
+                    "document": "values.doc",
+                    "reviewed-by": "values.user",
+                    "reviewed-at": "now()"
+                  },
+                  "first": {
+                    "order": "id",
+                    "desc": true
+                  }
+                },
+                "values": {
+                  "id": "field:attachmentId",
+                  "targetModule": "field:targetModule",
+                  "doc": "step:doc.id",
+                  "user": "context:userId"
+                }
+              },
+              {
+                "handler": "record.create-rows",
+                "when": "not isEmpty(steps.m.made)",
+                "parameters": {
+                  "recordType": "reliability.engineering-relationship",
+                  "source": "intake-named-documents",
+                  "args": {
+                    "id": "param:id",
+                    "project": "param:project"
+                  },
+                  "maxRows": 2000,
+                  "values": {
+                    "source-type": "'Document'",
+                    "source-id": "number(values.made)",
+                    "target-type": "row.type",
+                    "target-id": "row.target",
+                    "relationship-type": "'References'",
+                    "confidence": "row.confidence",
+                    "ai-proposed": "true",
+                    "review-status": "'Draft'"
+                  },
+                  "where": "not (row.type == 'Document' and text(row.target) == text(values.made))"
+                },
+                "values": {
+                  "id": "field:attachmentId",
+                  "project": "step:c.project",
+                  "made": "step:m.made"
+                }
+              },
+              {
+                "handler": "record.create-rows",
+                "when": "not isEmpty(steps.m.made)",
+                "parameters": {
+                  "recordType": "reliability.engineering-relationship",
+                  "source": "intake-named-vendor-documents",
+                  "args": {
+                    "id": "param:id",
+                    "project": "param:project"
+                  },
+                  "maxRows": 2000,
+                  "values": {
+                    "source-type": "'Document'",
+                    "source-id": "number(values.made)",
+                    "target-type": "row.type",
+                    "target-id": "row.target",
+                    "relationship-type": "'References'",
+                    "confidence": "row.confidence",
+                    "ai-proposed": "true",
+                    "review-status": "'Draft'"
+                  },
+                  "where": "not (row.type == 'Document' and text(row.target) == text(values.made))"
+                },
+                "values": {
+                  "id": "field:attachmentId",
+                  "project": "step:c.project",
+                  "made": "step:m.made"
+                }
+              },
+              {
+                "handler": "record.create-rows",
+                "when": "not isEmpty(steps.m.made)",
+                "parameters": {
+                  "recordType": "reliability.engineering-relationship",
+                  "source": "intake-named-equipment",
+                  "args": {
+                    "id": "param:id",
+                    "project": "param:project"
+                  },
+                  "maxRows": 2000,
+                  "values": {
+                    "source-type": "'Document'",
+                    "source-id": "number(values.made)",
+                    "target-type": "row.type",
+                    "target-id": "row.target",
+                    "relationship-type": "'References'",
+                    "confidence": "row.confidence",
+                    "ai-proposed": "true",
+                    "review-status": "'Draft'"
+                  },
+                  "where": "not (row.type == 'Document' and text(row.target) == text(values.made))"
+                },
+                "values": {
+                  "id": "field:attachmentId",
+                  "project": "step:c.project",
+                  "made": "step:m.made"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The file was routed.",

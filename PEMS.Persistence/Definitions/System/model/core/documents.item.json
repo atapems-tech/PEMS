@@ -307,6 +307,7 @@
     "access": {
       "everyone": [
         "read",
+        "create",
         "edit",
         "steps"
       ],

@@ -4640,20 +4640,137 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "EngineeringDocuments.Edit",
           "parameters": {
-            "model": "EngDocForm",
-            "action": "UploadAttachment",
-            "args": {
-              "documentId": "field:documentId",
-              "file": "file:file",
-              "revisionId": "field:revisionId",
-              "fileRole": "field:fileRole"
-            },
-            "upload": {
-              "profile": "attachment",
-              "maxFileMb": 50
-            }
+            "steps": [
+              {
+                "as": "d",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "documents.item",
+                  "permission": "EngineeringDocuments.Edit",
+                  "match": {
+                    "id": "id"
+                  },
+                  "missing": {
+                    "en": "The document was not found.",
+                    "fa": "مدرک پیدا نشد."
+                  }
+                },
+                "values": {
+                  "id": "field:documentId"
+                }
+              },
+              {
+                "as": "r",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "documents.revision",
+                  "permission": "EngineeringDocuments.Edit",
+                  "match": {
+                    "id": "id",
+                    "document": "document"
+                  },
+                  "missing": {
+                    "en": "The chosen revision does not belong to this document.",
+                    "fa": "رویژن انتخاب‌شده متعلق به این مدرک نیست."
+                  }
+                },
+                "values": {
+                  "id": "field:revisionId",
+                  "document": "field:documentId"
+                },
+                "when": "not isEmpty(values.revisionId)"
+              },
+              {
+                "as": "o",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "ai.file",
+                  "permission": "EngineeringDocuments.Edit",
+                  "match": {
+                    "revision": "revision"
+                  },
+                  "where": {
+                    "official": true,
+                    "is-active": true
+                  },
+                  "optional": true
+                },
+                "values": {
+                  "revision": "field:revisionId"
+                },
+                "when": "not isEmpty(values.revisionId)"
+              },
+              {
+                "as": "v",
+                "handler": "values.compute",
+                "parameters": {
+                  "values": {
+                    "official": "not isEmpty(values.revisionId) and values.held != 'true' ? 'true' : 'false'"
+                  }
+                },
+                "values": {
+                  "revisionId": "field:revisionId",
+                  "held": "step:o.found"
+                }
+              },
+              {
+                "as": "up",
+                "handler": "file.upload",
+                "parameters": {
+                  "field": "file",
+                  "profile": "attachment",
+                  "folder": "documents",
+                  "maxFileMb": 50,
+                  "required": true
+                }
+              },
+              {
+                "as": "row",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "ai.file",
+                  "map": {
+                    "document": "document",
+                    "revision": "revision",
+                    "role": "file-role",
+                    "official": "official",
+                    "key": "file-path",
+                    "fileName": "file-name",
+                    "extension": "file-extension",
+                    "size": "file-size",
+                    "contentType": "mime-type",
+                    "hash": "file-hash"
+                  },
+                  "defaults": {
+                    "ai-status": "Pending"
+                  }
+                },
+                "values": {
+                  "document": "field:documentId",
+                  "revision": "field:revisionId",
+                  "role": "field:fileRole",
+                  "official": "step:v.official",
+                  "key": "step:up.key",
+                  "fileName": "step:up.fileName",
+                  "extension": "step:up.extension",
+                  "size": "step:up.size",
+                  "contentType": "step:up.contentType",
+                  "hash": "step:up.hash"
+                }
+              },
+              {
+                "handler": "action.run",
+                "parameters": {
+                  "action": "ai-file-analyse"
+                },
+                "values": {
+                  "id": "step:row.id"
+                }
+              }
+            ]
           },
           "success": {
             "en": "Uploaded.",

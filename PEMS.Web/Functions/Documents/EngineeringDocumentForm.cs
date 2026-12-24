@@ -11,11 +11,11 @@ namespace PEMS.Web.Functions.Documents;
 
 /// <summary>
 /// SCRUM-1330 (W3-D): in the named-function home of the module documents: the operations of the area EngineeringDocumentForm, moved without change (same model, action, permission, parameters and texts).
-/// Was: SCRUM-830: create, edit and file upload of an engineering document as operations.
-/// Contract: SCRUM-830: create, edit and the file upload of an engineering document (what EngineeringDocumentsController did): the same rights, numbering, first revision and workflow row, access-control record, duplicate-number and frozen messages, and for a file the same storage, hash, first-official rule and background processing.
+/// Was: SCRUM-830: create and edit of an engineering document as operations.
+/// Contract: SCRUM-830: create and edit of an engineering document (what EngineeringDocumentsController did): the same rights, numbering, first revision and workflow row, access-control record, duplicate-number and frozen messages, and for a file the same storage, hash, first-official rule and background processing.
 /// </summary>
 public sealed class EngineeringDocumentFormFunctions(IEngineeringDocumentService service, IDocumentNumberingService numbering, PEMSDbContext context, IPermissionService permissions, ICurrentUserService currentUser,
-    IAccessControlService access, IFileStorageService storage, IHttpContextAccessor http)
+    IAccessControlService access, IHttpContextAccessor http)
 {
     private string? ClientIp => http.HttpContext?.Connection.RemoteIpAddress?.ToString();
 
@@ -69,31 +69,6 @@ public sealed class EngineeringDocumentFormFunctions(IEngineeringDocumentService
         catch (PEMS.Application.Exceptions.DocumentFrozenException ex) { return new(false, ex.Message, 0); }
         await RecordAsync("Edit", id);
         return new(true, null, id);
-    }
-
-    [PEMS.Application.Common.PemsOperation("EngDocForm", "UploadAttachment", "EngineeringDocuments.Edit")]
-    public async Task<EngDocSaveAnswer> UploadAttachmentAsync(int documentId, OperationFile? file, int? revisionId, string? fileRole)
-    {
-        if (file == null || file.Bytes.Length == 0) return new(false, "Please select a file", 0);
-        if (revisionId.HasValue && !await context.DocumentRevisions.AnyAsync(x => x.RevisionId == revisionId.Value && x.DocumentId == documentId)) return new(false, "رویژن انتخاب‌شده متعلق به این مدرک نیست.", 0);
-        string storageKey, fileHash;
-        await using (var upload = new MemoryStream(file.Bytes))
-        {
-            var hashing = new PEMS.Persistence.Services.HashingStream(upload);
-            storageKey = await storage.SaveAsync("documents", file.FileName, hashing);
-            fileHash = hashing.GetHexHash();
-        }
-        var firstOfficial = revisionId.HasValue && !await context.DocumentAttachments.AnyAsync(x => x.DocumentRevisionId == revisionId.Value && x.IsActive && x.IsOfficial);
-        var attachment = new DocumentAttachment
-        {
-            DocumentId = documentId, DocumentRevisionId = revisionId, FileRole = string.IsNullOrWhiteSpace(fileRole) ? null : fileRole, IsOfficial = firstOfficial, FileHash = fileHash, FileName = file.FileName,
-            FileExtension = Path.GetExtension(file.FileName), FilePath = storageKey, FileSize = file.Bytes.Length, MimeType = file.ContentType, AIStatus = "Pending", UploadDate = DateTime.Now, IsActive = true
-        };
-        await context.DocumentAttachments.AddAsync(attachment);
-        await context.SaveChangesAsync();
-        var attachmentId = attachment.AttachmentId;
-        Hangfire.BackgroundJob.Enqueue<IDocumentAIIngestionService>(x => x.ProcessAttachmentAsync(attachmentId));
-        return new(true, null, documentId);
     }
 
     private static List<EngDocChoice> Pick<T>(IEnumerable<T> rows, Func<T, string> value, Func<T, string> label) => rows.Select(r => new EngDocChoice(value(r), label(r))).ToList();

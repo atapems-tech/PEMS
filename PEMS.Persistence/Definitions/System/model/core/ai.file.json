@@ -41,7 +41,11 @@
           "ai-tags": "AITags",
           "ai-confidence": "AIConfidence",
           "ai-error": "AIError",
-          "ai-processed-at": "AIProcessedDate"
+          "ai-processed-at": "AIProcessedDate",
+          "revision": "DocumentRevisionId",
+          "file-role": "FileRole",
+          "official": "IsOfficial",
+          "file-hash": "FileHash"
         },
         "system": {
           "is-active": "IsActive",
@@ -213,6 +217,42 @@
           "en": "Analysed at",
           "fa": "زمان تحلیل"
         }
+      },
+      {
+        "slug": "revision",
+        "type": "lookup",
+        "title": {
+          "en": "Revision",
+          "fa": "ویرایش"
+        },
+        "target": "documents.revision"
+      },
+      {
+        "slug": "file-role",
+        "type": "text",
+        "title": {
+          "en": "File role",
+          "fa": "نقش فایل"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "official",
+        "type": "bool",
+        "title": {
+          "en": "Official file",
+          "fa": "فایل رسمی"
+        },
+        "default": false
+      },
+      {
+        "slug": "file-hash",
+        "type": "text",
+        "title": {
+          "en": "Content hash",
+          "fa": "درهم‌ساز محتوا"
+        },
+        "maxLength": 128
       }
     ],
     "access": {
@@ -246,9 +286,54 @@
                 "null": false
               }
             }
+          },
+          {
+            "permission": "OCRProcessing.Create"
+          },
+          {
+            "permission": "EngineeringDocuments.Edit",
+            "where": {
+              "document": {
+                "null": false
+              }
+            }
           }
         ]
+      },
+      "gates": {
+        "retry": {
+          "permission": "OCRProcessing.Create"
+        },
+        "attach": {
+          "permission": "EngineeringDocuments.Edit",
+          "where": {
+            "document": {
+              "null": false
+            }
+          }
+        },
+        "analyse": {
+          "anyOf": [
+            "retry",
+            "attach"
+          ],
+          "message": {
+            "en": "You may not have this file analysed.",
+            "fa": "اجازه‌ی تحلیل این فایل را ندارید."
+          }
+        }
       }
+    },
+    "index": {
+      "target": "knowledge-base",
+      "type": "Attachment",
+      "text": [
+        "file-name",
+        "ai-summary",
+        "ai-keywords",
+        "ai-tags"
+      ],
+      "when": "not isEmpty(row['intake-stage'])"
     }
   }
 }

@@ -28,7 +28,6 @@ public class DocumentsHomeTests
         { "EngDocForm", "Create", "EngineeringDocuments.Create" },
         { "EngDocForm", "One", "EngineeringDocuments.Edit" },
         { "EngDocForm", "Edit", "EngineeringDocuments.Edit" },
-        { "EngDocForm", "UploadAttachment", "EngineeringDocuments.Edit" },
         { "EngDocForm", "Contracts", "EngineeringDocuments.View" },
         { "EngDocForm", "MaterialRequisitions", "EngineeringDocuments.View" },
         { "EngDocForm", "Revisions", "EngineeringDocuments.Edit" },
