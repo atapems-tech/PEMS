@@ -1,0 +1,131 @@
+{
+  "kind": "model",
+  "key": "work.order-material",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Required material of a work order",
+    "fa": "متریال موردنیاز دستور کار"
+  },
+  "description": {
+    "en": "The materials a work order needs, on the WorkOrderMaterials table; a material is listed once in an order and is supplied from stock unless its supply code says otherwise.",
+    "fa": "متریال‌هایی که دستور کار لازم دارد، روی جدول WorkOrderMaterials؛ هر متریال در یک دستور کار یک بار می‌آید و از انبار تأمین می‌شود، مگر کد تأمین چیز دیگری بگوید."
+  },
+  "payload": {
+    "model": {
+      "module": "work",
+      "slug": "order-material",
+      "titleField": "material-item"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "WorkOrderMaterial",
+        "table": {
+          "name": "WorkOrderMaterials",
+          "key": "WorkOrderMaterialId"
+        },
+        "columns": {
+          "work-order": "WorkOrderId",
+          "material-item": "MaterialItemId",
+          "required-quantity": "RequiredQuantity",
+          "uom": "UomId",
+          "supply-code": "SupplyCode"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "work-order",
+        "type": "lookup",
+        "title": {
+          "en": "Work order",
+          "fa": "دستور کار"
+        },
+        "target": "work.work-order",
+        "required": true
+      },
+      {
+        "slug": "material-item",
+        "type": "lookup",
+        "title": {
+          "en": "Material",
+          "fa": "قلم کالا"
+        },
+        "target": "entity:MaterialItem",
+        "targetLabel": "MaterialCode",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "required-quantity",
+        "type": "decimal",
+        "title": {
+          "en": "Required quantity",
+          "fa": "مقدار موردنیاز"
+        },
+        "precision": 18,
+        "scale": 3,
+        "required": true
+      },
+      {
+        "slug": "uom",
+        "type": "number",
+        "title": {
+          "en": "Unit of measure",
+          "fa": "واحد"
+        }
+      },
+      {
+        "slug": "supply-code",
+        "type": "text",
+        "title": {
+          "en": "Supply code",
+          "fa": "کد تأمین"
+        },
+        "maxLength": 20,
+        "default": "Stock"
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "delete"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ]
+          },
+          {
+            "permission": "WorkOrder.View"
+          }
+        ]
+      },
+      "gates": {
+        "add": {
+          "permission": "WorkOrder.Edit"
+        }
+      }
+    }
+  }
+}

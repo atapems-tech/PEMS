@@ -1230,3 +1230,11 @@ A page of one module may need a few values of a model its user may not open. The
 - **`actAs` of `workflow.execute`**: `"actAs": "Discipline:{discipline}"` is a participant name that stands for the {discipline} or {employee} of the signed-in user, never for a posted value. `objectTypes` also finds a
   running instance kept under an older name; `Comment` may be given wherever `Approve` is offered.
 - **My Work asks the gate**: a step with a named `gate` makes a row only for a user who holds the permission of the gate.
+
+## ERP round 1, e08 maintenance: the tables of the work order without catalog rows (SCRUM-1350)
+
+A table that a model uses has no row in `EntityCatalogDefaults.cs`: the model adopts it with `storage.adopt.table`, and `storage.adopt.entity` is then only the name in the log of changes.
+
+- **`permission` of `record.delete`** (`RecordActions.cs`, `FindsRow`; test `RecordReadPermissionTests.cs`): `"permission": "Shop.Edit"` is the right the row is found under, as `record.read` and `record.update` have
+  it. The step refuses a user without the right; the delete right of the model, its `gate`, `deny` and rules still decide. Used by `work-order-remove-required-skill` and `work-order-remove-required-material`.
+- **`limit` of `record.createFrom`** is 1 to 5000 (it was at most 500); without `limit` the step still copies at most 500 rows. Used by `maintenance-plan-generate-wo`.

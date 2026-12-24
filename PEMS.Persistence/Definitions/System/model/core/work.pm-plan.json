@@ -1561,109 +1561,81 @@
               },
               {
                 "as": "tasks",
-                "handler": "entity.createMany",
+                "handler": "record.createFrom",
                 "when": "not isEmpty(steps.plan['job-plan'])",
                 "parameters": {
-                  "entity": "WorkOrderTask",
-                  "permission": "MaintenancePlan.Edit",
-                  "sources": [
-                    {
-                      "entity": "MaintenanceTask",
-                      "where": {
-                        "JobPlanId": "param:jobPlan",
-                        "IsActive": true
-                      },
-                      "sort": "TaskNumber",
-                      "map": {
-                        "WorkOrderId": {
-                          "input": "order"
-                        },
-                        "TaskNumber": {
-                          "from": "TaskNumber"
-                        },
-                        "Title": {
-                          "from": "Title"
-                        },
-                        "Description": {
-                          "from": "Description"
-                        }
-                      }
-                    }
-                  ]
+                  "recordType": "work.order-task",
+                  "source": {
+                    "recordType": "work.job-plan-task",
+                    "permission": "MaintenancePlan.Edit",
+                    "match": {
+                      "job-plan": "jobPlan"
+                    },
+                    "order": "task-number"
+                  },
+                  "map": {
+                    "task-number": "task-number",
+                    "title": "title",
+                    "description": "description"
+                  },
+                  "parent": "work-order",
+                  "limit": 5000
                 },
                 "values": {
                   "jobPlan": "step:plan.job-plan",
-                  "order": "step:order.id"
+                  "parentId": "step:order.id"
                 }
               },
               {
                 "as": "skills",
-                "handler": "entity.createMany",
+                "handler": "record.createFrom",
                 "when": "not isEmpty(steps.plan['job-plan'])",
                 "parameters": {
-                  "entity": "RequiredSkill",
-                  "permission": "MaintenancePlan.Edit",
-                  "sources": [
-                    {
-                      "entity": "JobPlanRequiredSkill",
-                      "where": {
-                        "JobPlanId": "param:jobPlan"
-                      },
-                      "map": {
-                        "WorkOrderId": {
-                          "input": "order"
-                        },
-                        "SkillId": {
-                          "from": "SkillId"
-                        },
-                        "MinimumProficiencyLevel": {
-                          "from": "MinimumProficiencyLevel"
-                        },
-                        "PlannedHours": {
-                          "from": "PlannedHours"
-                        }
-                      }
+                  "recordType": "work.order-skill",
+                  "source": {
+                    "recordType": "work.job-plan-skill",
+                    "permission": "MaintenancePlan.Edit",
+                    "match": {
+                      "job-plan": "jobPlan"
                     }
-                  ]
+                  },
+                  "map": {
+                    "skill": "skill",
+                    "minimum-level": "minimum-level",
+                    "planned-hours": "planned-hours"
+                  },
+                  "parent": "work-order",
+                  "limit": 5000
                 },
                 "values": {
                   "jobPlan": "step:plan.job-plan",
-                  "order": "step:order.id"
+                  "parentId": "step:order.id"
                 }
               },
               {
                 "as": "materials",
-                "handler": "entity.createMany",
+                "handler": "record.createFrom",
                 "when": "not isEmpty(steps.plan['job-plan'])",
                 "parameters": {
-                  "entity": "WorkOrderMaterial",
-                  "permission": "MaintenancePlan.Edit",
-                  "sources": [
-                    {
-                      "entity": "JobPlanRequiredMaterial",
-                      "where": {
-                        "JobPlanId": "param:jobPlan"
-                      },
-                      "map": {
-                        "WorkOrderId": {
-                          "input": "order"
-                        },
-                        "MaterialItemId": {
-                          "from": "MaterialItemId"
-                        },
-                        "RequiredQuantity": {
-                          "from": "RequiredQuantity"
-                        },
-                        "UomId": {
-                          "from": "UomId"
-                        }
-                      }
+                  "recordType": "work.order-material",
+                  "source": {
+                    "recordType": "work.job-plan-material",
+                    "permission": "MaintenancePlan.Edit",
+                    "match": {
+                      "job-plan": "jobPlan"
                     }
-                  ]
+                  },
+                  "map": {
+                    "material-item": "material-item",
+                    "required-quantity": "required-quantity",
+                    "uom": "uom"
+                  },
+                  "parent": "work-order",
+                  "limit": 5000
                 },
                 "values": {
                   "jobPlan": "step:plan.job-plan",
-                  "order": "step:order.id"
+                  "parentId": "step:order.id"
                 }
               },
               {

@@ -34,7 +34,13 @@
         "work.order-permit-rule",
         "work.order-workflow-start",
         "work.order-failure",
-        "work.plan-strategy"
+        "work.plan-strategy",
+        "work.order-task",
+        "work.order-skill",
+        "work.order-material",
+        "work.job-plan-task",
+        "work.job-plan-skill",
+        "work.job-plan-material"
       ],
       "flows": [
         "work.work-request",

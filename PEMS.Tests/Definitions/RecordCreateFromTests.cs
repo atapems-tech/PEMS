@@ -48,9 +48,9 @@ public sealed class RecordCreateFromTests
 
     [Theory]
     [InlineData("0")]
-    [InlineData("501")]
+    [InlineData("5001")]
     [InlineData("\"10\"")]
-    public void The_limit_is_a_whole_number_up_to_500(string limit)
+    public void The_limit_is_a_whole_number_up_to_5000(string limit)
         => Assert.Contains(Validate($$"""{ "recordType": "audit-item", "source": { "recordType": "audit-template-item" }, "map": { "title": "title" }, "limit": {{limit}} }"""), e => e.Pointer == "/limit");
 
     [Fact]
@@ -59,6 +59,7 @@ public sealed class RecordCreateFromTests
         Assert.Equal(RecordCreateFromAction.MaxRows, RecordCreateFromAction.Limit(Json("""{ }""")));
         Assert.Equal(500, RecordCreateFromAction.MaxRows);
         Assert.Equal(100, RecordCreateFromAction.Limit(Json(Valid)));
+        Assert.Equal(5000, RecordCreateFromAction.Limit(Json("""{ "limit": 5000 }""")));   // SCRUM-1350: a definition may ask for more than the usual 500
     }
 
     [Fact]

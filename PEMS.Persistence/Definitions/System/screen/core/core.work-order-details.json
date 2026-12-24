@@ -3248,32 +3248,42 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
+          "permission": "WorkOrder.View",
           "parameters": {
-            "entity": "RequiredSkill",
+            "recordType": "work.order-skill",
+            "permission": "WorkOrder.View",
             "fields": [
-              "WorkOrderId",
-              "SkillId",
-              "MinimumProficiencyLevel",
-              "PlannedHours"
+              "work-order",
+              "skill",
+              "minimum-level",
+              "planned-hours"
             ],
             "where": {
-              "WorkOrderId": "param:workOrderId"
+              "work-order": "param:workOrderId"
             },
             "lookups": [
               {
-                "name": "skill",
-                "entity": "Skill",
-                "foreignKey": "SkillId",
-                "label": "Name"
+                "name": "skillName",
+                "field": "skill",
+                "label": "Name",
+                "labelAccess": "grid"
               }
             ],
             "phase": {
               "recordType": "work.work-order",
-              "record": "WorkOrderId",
+              "record": "work-order",
               "columns": {
                 "canRemove": "controls:RequiredSkills"
               }
+            },
+            "as": {
+              "requiredSkillId": "id",
+              "workOrderId": "work-order",
+              "skillId": "skill",
+              "skill": "skillName",
+              "minimumProficiencyLevel": "minimum-level",
+              "plannedHours": "planned-hours"
             }
           }
         }
@@ -3485,46 +3495,52 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
+          "permission": "WorkOrder.View",
           "parameters": {
-            "entity": "WorkOrderTask",
+            "recordType": "work.order-task",
+            "permission": "WorkOrder.View",
             "fields": [
-              "WorkOrderId",
-              "TaskNumber",
-              "Title",
-              "Description",
-              "IsCompleted",
-              "CompletedBy",
-              "CompletedDate"
+              "work-order",
+              "task-number",
+              "title",
+              "description",
+              "is-completed",
+              "completed-by",
+              "completed-at"
             ],
             "where": {
-              "WorkOrderId": "param:workOrderId"
+              "work-order": "param:workOrderId"
             },
             "sort": [
-              "TaskNumber"
+              "task-number"
             ],
             "phase": {
               "recordType": "work.work-order",
-              "record": "WorkOrderId",
+              "record": "work-order",
               "columns": {
                 "canCheck": "controls:JobPlanTasks"
               }
             },
             "computed": [
               {
-                "name": "number",
-                "expression": "TaskNumber",
-                "sortable": true
-              },
-              {
                 "name": "canComplete",
-                "expression": "canCheck && !IsCompleted"
+                "expression": "row.canCheck and not row['is-completed']"
               },
               {
                 "name": "canReopen",
-                "expression": "canCheck && IsCompleted"
+                "expression": "row.canCheck and row['is-completed']"
               }
-            ]
+            ],
+            "as": {
+              "workOrderTaskId": "id",
+              "workOrderId": "work-order",
+              "taskNumber": "task-number",
+              "number": "task-number",
+              "isCompleted": "is-completed",
+              "completedBy": "completed-by",
+              "completedDate": "completed-at"
+            }
           }
         }
       },
@@ -3649,27 +3665,20 @@
               },
               {
                 "as": "material",
-                "handler": "entity.create",
+                "handler": "record.create",
                 "parameters": {
-                  "entity": "WorkOrderMaterial",
-                  "permission": "WorkOrder.Edit",
+                  "recordType": "work.order-material",
+                  "gate": "add",
                   "map": {
-                    "workOrderId": "WorkOrderId",
-                    "materialItemId": "MaterialItemId",
-                    "requiredQuantity": "RequiredQuantity"
-                  },
-                  "required": [
-                    "WorkOrderId",
-                    "MaterialItemId"
-                  ],
-                  "defaults": {
-                    "CreatedDate": "$now"
+                    "workOrderId": "work-order",
+                    "materialItemId": "material-item",
+                    "requiredQuantity": "required-quantity"
                   },
                   "unique": [
                     {
                       "fields": [
-                        "WorkOrderId",
-                        "MaterialItemId"
+                        "work-order",
+                        "material-item"
                       ],
                       "message": {
                         "fa": "این متریال از قبل به‌عنوان نیاز این WorkOrder ثبت شده.",
@@ -3739,28 +3748,21 @@
               },
               {
                 "as": "skill",
-                "handler": "entity.create",
+                "handler": "record.create",
                 "parameters": {
-                  "entity": "RequiredSkill",
-                  "permission": "WorkOrder.Edit",
+                  "recordType": "work.order-skill",
+                  "gate": "add",
                   "map": {
-                    "workOrderId": "WorkOrderId",
-                    "skillId": "SkillId",
-                    "minimumProficiencyLevel": "MinimumProficiencyLevel",
-                    "plannedHours": "PlannedHours"
-                  },
-                  "required": [
-                    "WorkOrderId",
-                    "SkillId"
-                  ],
-                  "defaults": {
-                    "CreatedDate": "$now"
+                    "workOrderId": "work-order",
+                    "skillId": "skill",
+                    "minimumProficiencyLevel": "minimum-level",
+                    "plannedHours": "planned-hours"
                   },
                   "unique": [
                     {
                       "fields": [
-                        "WorkOrderId",
-                        "SkillId"
+                        "work-order",
+                        "skill"
                       ],
                       "message": {
                         "fa": "این مهارت از قبل به‌عنوان پیش‌نیاز این WorkOrder ثبت شده.",
@@ -4202,43 +4204,31 @@
               },
               {
                 "as": "task",
-                "handler": "entity.update",
+                "handler": "record.update",
                 "parameters": {
-                  "entity": "WorkOrderTask",
+                  "recordType": "work.order-task",
                   "permission": "WorkOrder.Edit",
                   "map": {
-                    "done": "IsCompleted",
-                    "by": "CompletedBy",
-                    "at": "CompletedDate"
+                    "done": "is-completed",
+                    "by": "completed-by",
+                    "at": "completed-at"
                   },
                   "deny": [
                     {
-                      "when": "row.WorkOrderId != number(values.workOrderId)",
+                      "when": "row['work-order'] != number(values.workOrderId)",
                       "message": {
                         "fa": "این ردیف به این Work Order تعلق ندارد.",
                         "en": "This row does not belong to this work order."
                       }
                     }
-                  ],
-                  "transform": {
-                    "CompletedBy": [
-                      {
-                        "kind": "default",
-                        "value": "$user.name"
-                      }
-                    ],
-                    "CompletedDate": [
-                      {
-                        "kind": "default",
-                        "value": "$now"
-                      }
-                    ]
-                  }
+                  ]
                 },
                 "values": {
                   "id": "field:workOrderTaskId",
                   "workOrderId": "field:workOrderId",
-                  "done": "literal:true"
+                  "done": "literal:true",
+                  "by": "literal:$user",
+                  "at": "literal:$now"
                 }
               },
               {
@@ -4367,16 +4357,23 @@
               },
               {
                 "as": "was",
-                "handler": "entity.read",
+                "handler": "record.read",
                 "parameters": {
-                  "entity": "WorkOrderMaterial",
+                  "recordType": "work.order-material",
+                  "permission": "WorkOrder.Edit"
+                },
+                "values": {
+                  "id": "field:workOrderMaterialId"
+                }
+              },
+              {
+                "handler": "record.delete",
+                "parameters": {
+                  "recordType": "work.order-material",
                   "permission": "WorkOrder.Edit",
-                  "texts": {
-                    "before": "MaterialItemId={MaterialItemId}; RequiredQuantity={RequiredQuantity}"
-                  },
                   "deny": [
                     {
-                      "when": "row.WorkOrderId != number(values.workOrderId)",
+                      "when": "row['work-order'] != number(values.workOrderId)",
                       "message": {
                         "fa": "این ردیف به این Work Order تعلق ندارد.",
                         "en": "This row does not belong to this work order."
@@ -4390,27 +4387,18 @@
                 }
               },
               {
-                "handler": "entity.delete",
-                "parameters": {
-                  "entity": "WorkOrderMaterial",
-                  "permission": "WorkOrder.Edit"
-                },
-                "values": {
-                  "id": "field:workOrderMaterialId"
-                }
-              },
-              {
                 "handler": "phase.record",
                 "parameters": {
                   "recordType": "work.work-order",
                   "part": "RequiredMaterials",
                   "action": "Remove",
-                  "before": "{was}"
+                  "before": "MaterialItemId={material}; RequiredQuantity={quantity}"
                 },
                 "values": {
                   "recordId": "field:workOrderId",
                   "recordRef": "field:workOrderMaterialId",
-                  "was": "step:was.before"
+                  "material": "step:was.material-item",
+                  "quantity": "step:was.required-quantity"
                 }
               }
             ]
@@ -4453,16 +4441,23 @@
               },
               {
                 "as": "was",
-                "handler": "entity.read",
+                "handler": "record.read",
                 "parameters": {
-                  "entity": "RequiredSkill",
+                  "recordType": "work.order-skill",
+                  "permission": "WorkOrder.Edit"
+                },
+                "values": {
+                  "id": "field:requiredSkillId"
+                }
+              },
+              {
+                "handler": "record.delete",
+                "parameters": {
+                  "recordType": "work.order-skill",
                   "permission": "WorkOrder.Edit",
-                  "texts": {
-                    "before": "SkillId={SkillId}; Level={MinimumProficiencyLevel}; PlannedHours={PlannedHours}"
-                  },
                   "deny": [
                     {
-                      "when": "row.WorkOrderId != number(values.workOrderId)",
+                      "when": "row['work-order'] != number(values.workOrderId)",
                       "message": {
                         "fa": "این ردیف به این Work Order تعلق ندارد.",
                         "en": "This row does not belong to this work order."
@@ -4476,27 +4471,19 @@
                 }
               },
               {
-                "handler": "entity.delete",
-                "parameters": {
-                  "entity": "RequiredSkill",
-                  "permission": "WorkOrder.Edit"
-                },
-                "values": {
-                  "id": "field:requiredSkillId"
-                }
-              },
-              {
                 "handler": "phase.record",
                 "parameters": {
                   "recordType": "work.work-order",
                   "part": "RequiredSkills",
                   "action": "Remove",
-                  "before": "{was}"
+                  "before": "SkillId={skill}; Level={level}; PlannedHours={hours}"
                 },
                 "values": {
                   "recordId": "field:workOrderId",
                   "recordRef": "field:requiredSkillId",
-                  "was": "step:was.before"
+                  "skill": "step:was.skill",
+                  "level": "step:was.minimum-level",
+                  "hours": "step:was.planned-hours"
                 }
               }
             ]
@@ -4539,18 +4526,18 @@
               },
               {
                 "as": "task",
-                "handler": "entity.update",
+                "handler": "record.update",
                 "parameters": {
-                  "entity": "WorkOrderTask",
+                  "recordType": "work.order-task",
                   "permission": "WorkOrder.Edit",
                   "map": {
-                    "done": "IsCompleted",
-                    "by": "CompletedBy",
-                    "at": "CompletedDate"
+                    "done": "is-completed",
+                    "by": "completed-by",
+                    "at": "completed-at"
                   },
                   "deny": [
                     {
-                      "when": "row.WorkOrderId != number(values.workOrderId)",
+                      "when": "row['work-order'] != number(values.workOrderId)",
                       "message": {
                         "fa": "این ردیف به این Work Order تعلق ندارد.",
                         "en": "This row does not belong to this work order."
@@ -4561,7 +4548,9 @@
                 "values": {
                   "id": "field:workOrderTaskId",
                   "workOrderId": "field:workOrderId",
-                  "done": "literal:false"
+                  "done": "literal:false",
+                  "by": "literal:",
+                  "at": "literal:"
                 }
               },
               {
