@@ -1,0 +1,294 @@
+{
+  "kind": "model",
+  "key": "permits.permit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مجوز کار",
+    "en": "Permit"
+  },
+  "description": {
+    "fa": "مجوز کار با نوع، محل، دوره‌ی اعتبار و چرخه‌ی وضعیت خود.",
+    "en": "A permit to work with its type, place, validity period and status cycle."
+  },
+  "payload": {
+    "model": {
+      "module": "permits",
+      "slug": "permit",
+      "titleField": "permit-number",
+      "workflow": "permit"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "Permit",
+        "table": {
+          "name": "Permits",
+          "key": "PermitId"
+        },
+        "write": true,
+        "columns": {
+          "permit-number": "PermitNumber",
+          "permit-type": "PermitType",
+          "title": "Title",
+          "description": "Description",
+          "equipment": "EquipmentId",
+          "functional-location": "FunctionalLocationId",
+          "work-order": "WorkOrderId",
+          "requested-by": "RequestedByEmployeeId",
+          "issuer": "PermitIssuerEmployeeId",
+          "receiver": "PermitReceiverEmployeeId",
+          "state": {
+            "column": "Status",
+            "values": {
+              "draft": "Draft",
+              "submitted": "Submitted",
+              "under-review": "UnderReview",
+              "approved": "Approved",
+              "issued": "Issued",
+              "active": "Active",
+              "suspended": "Suspended",
+              "closed": "Closed",
+              "cancelled": "Cancelled",
+              "rejected": "Rejected",
+              "revoked": "Revoked"
+            }
+          },
+          "priority": "Priority",
+          "valid-from": "ValidFrom",
+          "valid-to": "ValidTo",
+          "closed-date": "ClosedDate",
+          "cancellation-reason": "CancellationReason",
+          "revocation-reason": "RevocationReason"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "permit-number",
+        "type": "text",
+        "title": {
+          "fa": "شماره مجوز",
+          "en": "Permit number"
+        },
+        "numbering": "PTW-{yyyy}-{counter:Permit:{yyyy}:4}"
+      },
+      {
+        "slug": "permit-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع مجوز",
+          "en": "Permit type"
+        },
+        "required": true
+      },
+      {
+        "slug": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "required": true
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "fa": "توضیحات",
+          "en": "Description"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "equipment",
+        "type": "lookup",
+        "title": {
+          "fa": "تجهیز",
+          "en": "Equipment"
+        },
+        "target": "entity:Equipment",
+        "targetLabel": "TagNumber",
+        "labelWith": "model"
+      },
+      {
+        "slug": "functional-location",
+        "type": "lookup",
+        "title": {
+          "fa": "محل عملیاتی",
+          "en": "Functional location"
+        },
+        "target": "assets.functional-location",
+        "targetLabel": "code",
+        "labelWith": "model"
+      },
+      {
+        "slug": "work-order",
+        "type": "lookup",
+        "title": {
+          "fa": "دستور کار",
+          "en": "Work order"
+        },
+        "target": "work.work-order",
+        "targetLabel": "work-order-number",
+        "labelWith": "model"
+      },
+      {
+        "slug": "requested-by",
+        "type": "lookup",
+        "title": {
+          "fa": "درخواست‌دهنده",
+          "en": "Requested by"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model",
+        "required": true,
+        "default": "$employee"
+      },
+      {
+        "slug": "issuer",
+        "type": "lookup",
+        "title": {
+          "fa": "صادرکننده",
+          "en": "Issuer"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model"
+      },
+      {
+        "slug": "receiver",
+        "type": "lookup",
+        "title": {
+          "fa": "گیرنده",
+          "en": "Receiver"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model"
+      },
+      {
+        "slug": "state",
+        "type": "status",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        }
+      },
+      {
+        "slug": "priority",
+        "type": "text",
+        "title": {
+          "fa": "اولویت",
+          "en": "Priority"
+        },
+        "default": "Medium"
+      },
+      {
+        "slug": "valid-from",
+        "type": "datetime",
+        "title": {
+          "fa": "اعتبار از",
+          "en": "Valid from"
+        }
+      },
+      {
+        "slug": "valid-to",
+        "type": "datetime",
+        "title": {
+          "fa": "اعتبار تا",
+          "en": "Valid to"
+        }
+      },
+      {
+        "slug": "closed-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ بستن",
+          "en": "Closed on"
+        }
+      },
+      {
+        "slug": "cancellation-reason",
+        "type": "text",
+        "title": {
+          "fa": "دلیل لغو",
+          "en": "Cancellation reason"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "revocation-reason",
+        "type": "text",
+        "title": {
+          "fa": "دلیل ابطال",
+          "en": "Revocation reason"
+        },
+        "multiline": true
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit",
+        "steps"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "Permit.View"
+          }
+        ]
+      },
+      "gates": {
+        "create": {
+          "permission": "Permit.Create"
+        },
+        "submit": {
+          "permission": "Permit.Submit"
+        },
+        "issue": {
+          "permission": "Permit.Issue"
+        },
+        "rework": {
+          "permission": "Permit.Reject"
+        },
+        "close": {
+          "permission": "Permit.Close"
+        },
+        "suspend": {
+          "permission": "Permit.Suspend"
+        },
+        "cancel": {
+          "permission": "Permit.Cancel"
+        },
+        "revoke": {
+          "permission": "Permit.Revoke"
+        },
+        "start-work": {
+          "permission": "ExecutionGate.StartWork"
+        },
+        "emergency-override": {
+          "permission": "ExecutionGate.EmergencyOverride"
+        }
+      }
+    }
+  }
+}

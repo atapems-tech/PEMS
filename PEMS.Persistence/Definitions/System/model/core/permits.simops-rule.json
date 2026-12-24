@@ -1,0 +1,93 @@
+{
+  "kind": "model",
+  "key": "permits.simops-rule",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "قاعده‌ی تعارض مجوزها",
+    "en": "SIMOPS rule"
+  },
+  "description": {
+    "fa": "شدت تعارض دو نوع مجوز هم‌زمان.",
+    "en": "How severe two simultaneous permit types are."
+  },
+  "payload": {
+    "model": {
+      "module": "permits",
+      "slug": "simops-rule",
+      "titleField": "permit-type-a"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "SimopsInteractionRule",
+        "table": {
+          "name": "SimopsInteractionRules",
+          "key": "SimopsInteractionRuleId"
+        },
+        "write": true,
+        "columns": {
+          "permit-type-a": "PermitTypeA",
+          "permit-type-b": "PermitTypeB",
+          "severity": "Severity"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "permit-type-a",
+        "type": "text",
+        "title": {
+          "fa": "نوع نخست",
+          "en": "First type"
+        },
+        "required": true
+      },
+      {
+        "slug": "permit-type-b",
+        "type": "text",
+        "title": {
+          "fa": "نوع دوم",
+          "en": "Second type"
+        },
+        "required": true
+      },
+      {
+        "slug": "severity",
+        "type": "text",
+        "title": {
+          "fa": "شدت",
+          "en": "Severity"
+        },
+        "required": true
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "Permit.View"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "kind": "model",
+  "key": "permits.gas-test-history",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تاریخچه‌ی وضعیت تست گاز",
+    "en": "Status history of the gas test"
+  },
+  "description": {
+    "fa": "هر تغییر وضعیت تست گاز با اقدام‌کننده و دلیل.",
+    "en": "Every status change of the gas test with who and why."
+  },
+  "payload": {
+    "model": {
+      "module": "permits",
+      "slug": "gas-test-history",
+      "titleField": "to-status"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "GasTestStatusHistory",
+        "table": {
+          "name": "GasTestStatusHistories",
+          "key": "GasTestStatusHistoryId"
+        },
+        "write": true,
+        "columns": {
+          "gas-test": "GasTestId",
+          "from-status": "FromStatus",
+          "to-status": "ToStatus",
+          "changed-by": "ChangedById",
+          "changed-date": "ChangedDate",
+          "reason": "Reason"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": null,
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "gas-test",
+        "type": "lookup",
+        "title": {
+          "fa": "تست گاز",
+          "en": "Gas test"
+        },
+        "target": "permits.gas-test",
+        "required": true
+      },
+      {
+        "slug": "from-status",
+        "type": "text",
+        "title": {
+          "fa": "از وضعیت",
+          "en": "From status"
+        }
+      },
+      {
+        "slug": "to-status",
+        "type": "text",
+        "title": {
+          "fa": "به وضعیت",
+          "en": "To status"
+        },
+        "required": true
+      },
+      {
+        "slug": "changed-by",
+        "type": "lookup",
+        "title": {
+          "fa": "اقدام‌کننده",
+          "en": "Changed by"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model"
+      },
+      {
+        "slug": "changed-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ",
+          "en": "Date"
+        }
+      },
+      {
+        "slug": "reason",
+        "type": "text",
+        "title": {
+          "fa": "دلیل",
+          "en": "Reason"
+        },
+        "multiline": true
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "Permit.View"
+          }
+        ]
+      }
+    }
+  }
+}

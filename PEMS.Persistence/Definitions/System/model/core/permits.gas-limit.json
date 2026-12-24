@@ -1,0 +1,114 @@
+{
+  "kind": "model",
+  "key": "permits.gas-limit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "حد مجاز گاز",
+    "en": "Gas limit"
+  },
+  "description": {
+    "fa": "کمینه و بیشینه‌ی مجاز یک پارامتر گاز؛ بدون نوع مجوز برای همه است.",
+    "en": "The lowest and highest allowed value of a gas parameter; without a permit type it holds for all."
+  },
+  "payload": {
+    "model": {
+      "module": "permits",
+      "slug": "gas-limit",
+      "titleField": "parameter"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "GasParameterLimit",
+        "table": {
+          "name": "GasParameterLimits",
+          "key": "GasParameterLimitId"
+        },
+        "write": true,
+        "columns": {
+          "parameter": "Parameter",
+          "unit": "Unit",
+          "min-value": "MinValue",
+          "max-value": "MaxValue",
+          "permit-type": "PermitType"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "parameter",
+        "type": "text",
+        "title": {
+          "fa": "پارامتر",
+          "en": "Parameter"
+        },
+        "required": true
+      },
+      {
+        "slug": "unit",
+        "type": "text",
+        "title": {
+          "fa": "واحد",
+          "en": "Unit"
+        },
+        "required": true
+      },
+      {
+        "slug": "min-value",
+        "type": "decimal",
+        "title": {
+          "fa": "کمینه",
+          "en": "Lowest value"
+        },
+        "precision": 18,
+        "scale": 2
+      },
+      {
+        "slug": "max-value",
+        "type": "decimal",
+        "title": {
+          "fa": "بیشینه",
+          "en": "Highest value"
+        },
+        "precision": 18,
+        "scale": 2
+      },
+      {
+        "slug": "permit-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع مجوز",
+          "en": "Permit type"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "Permit.View"
+          }
+        ]
+      }
+    }
+  }
+}

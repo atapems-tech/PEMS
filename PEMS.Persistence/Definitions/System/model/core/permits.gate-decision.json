@@ -1,0 +1,163 @@
+{
+  "kind": "model",
+  "key": "permits.gate-decision",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تصمیم شروع کار",
+    "en": "Execution gate decision"
+  },
+  "description": {
+    "fa": "هر بار که شروع کار پذیرفته یا رد شد، با دلیل آن.",
+    "en": "Every time the start of the work was allowed or blocked, with the reason."
+  },
+  "payload": {
+    "model": {
+      "module": "permits",
+      "slug": "gate-decision",
+      "titleField": "result"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "ExecutionGateDecision",
+        "table": {
+          "name": "ExecutionGateDecisions",
+          "key": "ExecutionGateDecisionId"
+        },
+        "write": true,
+        "columns": {
+          "permit": "PermitId",
+          "actor": "ActorEmployeeId",
+          "from-status": "FromStatus",
+          "to-status": "ToStatus",
+          "result": "Result",
+          "reasons": "BlockingReasonsSummary",
+          "is-override": "IsEmergencyOverride",
+          "override-reason": "EmergencyReason",
+          "decision-date": "DecisionDate"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": null,
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "permit",
+        "type": "lookup",
+        "title": {
+          "fa": "مجوز کار",
+          "en": "Permit"
+        },
+        "target": "permits.permit",
+        "targetLabel": "permit-number",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "actor",
+        "type": "lookup",
+        "title": {
+          "fa": "اقدام‌کننده",
+          "en": "Actor"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model",
+        "default": "$employee"
+      },
+      {
+        "slug": "from-status",
+        "type": "text",
+        "title": {
+          "fa": "از وضعیت",
+          "en": "From status"
+        }
+      },
+      {
+        "slug": "to-status",
+        "type": "text",
+        "title": {
+          "fa": "به وضعیت",
+          "en": "To status"
+        }
+      },
+      {
+        "slug": "result",
+        "type": "text",
+        "title": {
+          "fa": "نتیجه",
+          "en": "Result"
+        },
+        "required": true
+      },
+      {
+        "slug": "reasons",
+        "type": "text",
+        "title": {
+          "fa": "دلیل‌ها",
+          "en": "Reasons"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "is-override",
+        "type": "bool",
+        "title": {
+          "fa": "عبور اضطراری",
+          "en": "Emergency override"
+        }
+      },
+      {
+        "slug": "override-reason",
+        "type": "text",
+        "title": {
+          "fa": "دلیل عبور اضطراری",
+          "en": "Override reason"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "decision-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ",
+          "en": "Date"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit",
+        "steps"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "Permit.View"
+          }
+        ]
+      },
+      "gates": {
+        "create": {
+          "permission": "ExecutionGate.StartWork"
+        }
+      }
+    }
+  }
+}

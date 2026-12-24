@@ -1,0 +1,203 @@
+{
+  "kind": "model",
+  "key": "permits.gas-test",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تست گاز",
+    "en": "Gas test"
+  },
+  "description": {
+    "fa": "تست گاز یک مجوز با قرائت‌ها، نتیجه و مدت اعتبار.",
+    "en": "A gas test of a permit with its readings, result and validity."
+  },
+  "payload": {
+    "model": {
+      "module": "permits",
+      "slug": "gas-test",
+      "titleField": "location",
+      "workflow": "gas-test"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "GasTest",
+        "table": {
+          "name": "GasTests",
+          "key": "GasTestId"
+        },
+        "write": true,
+        "columns": {
+          "permit": "PermitId",
+          "equipment": "EquipmentId",
+          "functional-location": "FunctionalLocationId",
+          "location": "Location",
+          "tested-at": "TestedAt",
+          "tester": "TesterEmployeeId",
+          "instrument-tag": "InstrumentTag",
+          "instrument-calibration-due": "InstrumentCalibrationDueDate",
+          "state": {
+            "column": "Status",
+            "values": {
+              "recorded": "Recorded",
+              "passed": "Passed",
+              "failed": "Failed",
+              "invalidated": "Invalidated"
+            }
+          },
+          "valid-until": "ValidUntil",
+          "invalidation-reason": "InvalidationReason"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "permit",
+        "type": "lookup",
+        "title": {
+          "fa": "مجوز کار",
+          "en": "Permit"
+        },
+        "target": "permits.permit",
+        "targetLabel": "permit-number",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "equipment",
+        "type": "lookup",
+        "title": {
+          "fa": "تجهیز",
+          "en": "Equipment"
+        },
+        "target": "entity:Equipment",
+        "targetLabel": "TagNumber",
+        "labelWith": "model"
+      },
+      {
+        "slug": "functional-location",
+        "type": "lookup",
+        "title": {
+          "fa": "محل عملیاتی",
+          "en": "Functional location"
+        },
+        "target": "assets.functional-location",
+        "targetLabel": "code",
+        "labelWith": "model"
+      },
+      {
+        "slug": "location",
+        "type": "text",
+        "title": {
+          "fa": "محل تست",
+          "en": "Location"
+        },
+        "required": true
+      },
+      {
+        "slug": "tested-at",
+        "type": "datetime",
+        "title": {
+          "fa": "زمان تست",
+          "en": "Tested at"
+        },
+        "required": true
+      },
+      {
+        "slug": "tester",
+        "type": "lookup",
+        "title": {
+          "fa": "تست‌کننده",
+          "en": "Tester"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model",
+        "required": true,
+        "default": "$employee"
+      },
+      {
+        "slug": "instrument-tag",
+        "type": "text",
+        "title": {
+          "fa": "شماره دستگاه",
+          "en": "Instrument tag"
+        }
+      },
+      {
+        "slug": "instrument-calibration-due",
+        "type": "datetime",
+        "title": {
+          "fa": "سررسید کالیبراسیون دستگاه",
+          "en": "Instrument calibration due"
+        }
+      },
+      {
+        "slug": "state",
+        "type": "status",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        }
+      },
+      {
+        "slug": "valid-until",
+        "type": "datetime",
+        "title": {
+          "fa": "معتبر تا",
+          "en": "Valid until"
+        }
+      },
+      {
+        "slug": "invalidation-reason",
+        "type": "text",
+        "title": {
+          "fa": "دلیل ابطال",
+          "en": "Invalidation reason"
+        },
+        "multiline": true
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit",
+        "steps"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "Permit.View"
+          }
+        ]
+      },
+      "gates": {
+        "create": {
+          "permission": "GasTest.Create"
+        },
+        "evaluate": {
+          "permission": "GasTest.Create"
+        },
+        "invalidate": {
+          "permission": "GasTest.Invalidate"
+        }
+      }
+    }
+  }
+}

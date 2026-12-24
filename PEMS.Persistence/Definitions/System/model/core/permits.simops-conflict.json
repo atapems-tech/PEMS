@@ -1,0 +1,241 @@
+{
+  "kind": "model",
+  "key": "permits.simops-conflict",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تعارض SIMOPS",
+    "en": "SIMOPS conflict"
+  },
+  "description": {
+    "fa": "تعارض دو مجوز هم‌زمان با شدت، ارزیابی و رفع آن.",
+    "en": "A conflict of two simultaneous permits with its severity, assessment and resolution."
+  },
+  "payload": {
+    "model": {
+      "module": "permits",
+      "slug": "simops-conflict",
+      "titleField": "basis",
+      "workflow": "simops-conflict"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "SimopsConflict",
+        "table": {
+          "name": "SimopsConflicts",
+          "key": "SimopsConflictId"
+        },
+        "write": true,
+        "columns": {
+          "permit-a": "PermitAId",
+          "permit-b": "PermitBId",
+          "basis": "ConflictBasis",
+          "severity": "Severity",
+          "state": {
+            "column": "Status",
+            "values": {
+              "potential": "Potential",
+              "confirmed": "Confirmed",
+              "resolved": "Resolved",
+              "accepted-risk": "AcceptedRisk"
+            }
+          },
+          "raised-by": "RaisedByEmployeeId",
+          "assessed-by": "AssessedByEmployeeId",
+          "assessed-date": "AssessedDate",
+          "resolved-by": "ResolvedByEmployeeId",
+          "resolved-date": "ResolvedDate",
+          "resolution-notes": "ResolutionNotes",
+          "accepted-by": "AcceptedByEmployeeId",
+          "accepted-date": "AcceptedDate",
+          "acceptance-justification": "AcceptanceJustification"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "permit-a",
+        "type": "lookup",
+        "title": {
+          "fa": "مجوز نخست",
+          "en": "First permit"
+        },
+        "target": "permits.permit",
+        "targetLabel": "permit-number",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "permit-b",
+        "type": "lookup",
+        "title": {
+          "fa": "مجوز دوم",
+          "en": "Second permit"
+        },
+        "target": "permits.permit",
+        "targetLabel": "permit-number",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "basis",
+        "type": "text",
+        "title": {
+          "fa": "مبنای تعارض",
+          "en": "Conflict basis"
+        },
+        "required": true
+      },
+      {
+        "slug": "severity",
+        "type": "text",
+        "title": {
+          "fa": "شدت",
+          "en": "Severity"
+        },
+        "required": true
+      },
+      {
+        "slug": "state",
+        "type": "status",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        }
+      },
+      {
+        "slug": "raised-by",
+        "type": "lookup",
+        "title": {
+          "fa": "ثبت‌کننده",
+          "en": "Raised by"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model",
+        "required": true,
+        "default": "$employee"
+      },
+      {
+        "slug": "assessed-by",
+        "type": "lookup",
+        "title": {
+          "fa": "ارزیاب",
+          "en": "Assessed by"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model"
+      },
+      {
+        "slug": "assessed-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ ارزیابی",
+          "en": "Assessed on"
+        }
+      },
+      {
+        "slug": "resolved-by",
+        "type": "lookup",
+        "title": {
+          "fa": "رفع‌کننده",
+          "en": "Resolved by"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model"
+      },
+      {
+        "slug": "resolved-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ رفع",
+          "en": "Resolved on"
+        }
+      },
+      {
+        "slug": "resolution-notes",
+        "type": "text",
+        "title": {
+          "fa": "توضیح رفع",
+          "en": "Resolution notes"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "accepted-by",
+        "type": "lookup",
+        "title": {
+          "fa": "پذیرنده‌ی ریسک",
+          "en": "Accepted by"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model"
+      },
+      {
+        "slug": "accepted-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ پذیرش",
+          "en": "Accepted on"
+        }
+      },
+      {
+        "slug": "acceptance-justification",
+        "type": "text",
+        "title": {
+          "fa": "دلیل پذیرش ریسک",
+          "en": "Acceptance justification"
+        },
+        "multiline": true
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit",
+        "steps"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "Permit.View"
+          }
+        ]
+      },
+      "gates": {
+        "create": {
+          "permission": "Simops.Create"
+        },
+        "confirm": {
+          "permission": "Simops.Confirm"
+        },
+        "resolve": {
+          "permission": "Simops.Resolve"
+        },
+        "accept-risk": {
+          "permission": "Simops.AcceptRisk"
+        }
+      }
+    }
+  }
+}

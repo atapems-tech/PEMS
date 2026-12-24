@@ -1,0 +1,107 @@
+{
+  "kind": "model",
+  "key": "permits.competency-requirement",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "صلاحیت لازم برای اقدام",
+    "en": "Competency requirement"
+  },
+  "description": {
+    "fa": "گواهینامه یا صلاحیتی که اقدام روی یک نوع مجوز لازم دارد.",
+    "en": "The certification or qualification an action on a permit type needs."
+  },
+  "payload": {
+    "model": {
+      "module": "permits",
+      "slug": "competency-requirement",
+      "titleField": "permit-type"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "PermitApprovalCompetencyRequirement",
+        "table": {
+          "name": "PermitApprovalCompetencyRequirements",
+          "key": "PermitApprovalCompetencyRequirementId"
+        },
+        "write": true,
+        "columns": {
+          "permit-type": "PermitType",
+          "action": "Action",
+          "certification": "RequiredCertificationId",
+          "qualification": "RequiredQualificationId"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "permit-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع مجوز",
+          "en": "Permit type"
+        },
+        "required": true
+      },
+      {
+        "slug": "action",
+        "type": "text",
+        "title": {
+          "fa": "اقدام",
+          "en": "Action"
+        },
+        "required": true
+      },
+      {
+        "slug": "certification",
+        "type": "lookup",
+        "title": {
+          "fa": "گواهینامه",
+          "en": "Certification"
+        },
+        "target": "entity:Certification",
+        "targetLabel": "Name",
+        "labelWith": "model"
+      },
+      {
+        "slug": "qualification",
+        "type": "lookup",
+        "title": {
+          "fa": "صلاحیت",
+          "en": "Qualification"
+        },
+        "target": "entity:Qualification",
+        "targetLabel": "Name",
+        "labelWith": "model"
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "Permit.View"
+          }
+        ]
+      }
+    }
+  }
+}
