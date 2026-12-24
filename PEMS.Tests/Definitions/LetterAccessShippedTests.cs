@@ -20,8 +20,9 @@ public sealed class LetterAccessShippedTests
     /// <summary>The rows a user with the permissions finds, as SQL; null = every row.</summary>
     private static (string? Rows, RecordType Type) Letters(params string[] permissions)
     {
+        using var db = PemsDbContextFactory.CreateInMemory("letter-access-" + Guid.NewGuid());
         var plain = ModelRecords.Parse("correspondence", "letter", ShippedDefinitions.Payload("model", "correspondence.letter"));
-        Assert.Empty(ModelAdoptions.Register(plain, new EntityCatalog(), new Microsoft.EntityFrameworkCore.ModelBuilder().FinalizeModel()));   // the columns of the adopted table, as at start
+        Assert.Empty(ModelAdoptions.Register(plain, EntityCatalog.Default(), db.Model));   // the columns of the adopted table, as at start
         var type = plain with { RowBound = new RowAccessBound(new HashSet<string>(permissions, StringComparer.Ordinal), new Dictionary<string, AdoptedTable?>()) };
         return (RecordRowAccess.Condition(type, ["Engineer"], "sara", _ => "@p"), type);
     }

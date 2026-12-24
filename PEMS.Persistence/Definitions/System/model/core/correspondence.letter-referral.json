@@ -201,7 +201,9 @@
               "is-read",
               "referred-by",
               "response-note",
-              "created-at"
+              "created-at",
+              { "name": "employee", "hidden": true },
+              { "name": "department", "hidden": true }
             ],
             "where": {
               "letter": "param:id"

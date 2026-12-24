@@ -15,11 +15,19 @@ public sealed class RecordSetsTests
         {
             Given = name => tables.GetValueOrDefault(name, []).Select(r => new Dictionary<string, object?>(r, StringComparer.Ordinal)).ToList(),
         };
-        await run.RunAsync(sets, CancellationToken.None);
+        await run.RunAsync((JsonObject)Keyed(sets)!, CancellationToken.None);   // every shipped calculation is tested as the store keeps it
         return run;
     }
 
     internal static string Column(IEnumerable<Dictionary<string, object?>> rows, string name) => string.Join("|", rows.Select(r => RecordSets.TextOf(r[name])));
+
+    /// <summary>The same JSON with the keys of every object sorted, as the definition store keeps a payload, or sorted backwards. Lists keep their order.</summary>
+    internal static JsonNode? Keyed(JsonNode? node, bool backwards = false) => node switch
+    {
+        JsonObject o => new JsonObject((backwards ? o.OrderByDescending(p => p.Key, StringComparer.Ordinal) : o.OrderBy(p => p.Key, StringComparer.Ordinal)).Select(p => KeyValuePair.Create(p.Key, Keyed(p.Value, backwards)))),
+        JsonArray a => new JsonArray(a.Select(x => Keyed(x, backwards)).ToArray()),
+        _ => node?.DeepClone(),
+    };
 
     private static JsonObject Json(string text) => (JsonObject)JsonNode.Parse(text)!;
 
@@ -64,7 +72,14 @@ public sealed class RecordSetsTests
     }
 
     [Theory]
-    [InlineData("""{ "a": { "from": "b" } }""")]                                                                             // a set that is not read yet
+    [InlineData("""{ "a": { "from": "b" } }""")]                                                                             // a set that is not declared
+    [InlineData("""{ "a": { "from": "a" } }""")]                                                                             // itself
+    [InlineData("""{ "a": { "from": "b" }, "b": { "from": "a" } }""")]                                                       // a circle
+    [InlineData("""{ "a": { "model": "shop.order", "fields": { "id": "id" }, "when": "sets.b.size > 0" }, "b": { "from": "a" } }""")]                                       // a circle through an expression
+    [InlineData("""{ "a": { "model": "shop.order", "fields": { "id": "id" }, "when": "sets.c.size > 0" } }""")]                                                             // an expression names an unknown set
+    [InlineData("""{ "a": { "model": "shop.order", "fields": { "id": "id" }, "add": { "x": "row.y", "y": "row.x" } } }""")]                                                 // columns in a circle
+    [InlineData("""{ "a": { "model": "shop.order", "fields": { "id": "id" }, "add": { "x": "row[posted.name]" } } }""")]                                                    // which column it reads is not said
+    [InlineData("""{ "a": { "model": "shop.order", "fields": { "id": "id" } }, "b": { "from": "a", "join": { "p": { "set": "a", "on": "q.id" }, "q": { "set": "a", "on": "p.id" } } } }""")]   // joins in a circle
     [InlineData("""{ "a": { "model": "shop.order" } }""")]                                                                   // no fields
     [InlineData("""{ "a": { "model": "shop.order", "fields": { "id": "id" }, "wrong": 1 } }""")]
     [InlineData("""{ "a": { "model": "shop.order", "fields": { "id": "id" }, "add": { "x": "other.id" } } }""")]             // an unknown root
@@ -74,6 +89,58 @@ public sealed class RecordSetsTests
         var errors = new List<DefinitionFieldError>();
         RecordSets.Check(JsonNode.Parse(sets), "/sets", errors);
         Assert.NotEmpty(errors);
+    }
+
+    /// <summary>Every name here comes, by the alphabet, before what it reads: a set, a join, a column, a list of codes, a digest.</summary>
+    private const string Chain = """
+        { "z": { "model": "shop.order", "fields": { "id": "id", "next": "next", "quantity": "quantity" } },
+          "m": { "from": "z", "add": { "quantity": "row.quantity * 10" } },
+          "a": { "from": "m", "when": "sets.z.size == 2",
+            "join": { "second": { "set": "z", "on": "row.next" }, "first": { "set": "z", "on": "second.next" } },
+            "add": { "c": "second.quantity", "b": "row.c + 1", "a": "row.b + first.quantity" },
+            "codes": { "y": [ { "code": "Y", "when": "row.a > 0" } ], "x": [ { "list": "row.y" }, { "code": "X", "when": "true" } ] },
+            "digest": { "q": [ "a" ], "p": [ "q" ] } } }
+        """;
+
+    [Fact]
+    public async Task The_order_of_the_keys_never_counts()
+    {
+        Dictionary<string, Dictionary<string, object?>[]> tables = new() { ["z"] = [Row(("id", 1), ("next", 2), ("quantity", 3)), Row(("id", 2), ("next", 1), ("quantity", 5))] };
+        foreach (var chain in new[] { Json(Chain), (JsonObject)Keyed(Json(Chain))!, (JsonObject)Keyed(Json(Chain), backwards: true)! })
+        {
+            var errors = new List<DefinitionFieldError>();
+            RecordSets.Check(chain, "/sets", errors);
+            Assert.Empty(errors);
+            var run = new RecordSets(null!, null!, new Dictionary<string, object?>(), new Dictionary<string, object?>(), new DateTime(2026, 12, 24)) { Given = name => tables[name].Select(r => new Dictionary<string, object?>(r, StringComparer.Ordinal)).ToList() };
+            await run.RunAsync(chain, CancellationToken.None);
+            var rows = run["a"];
+            Assert.Equal("30|50", Column(rows, "quantity"));   // a column that reads its own name reads the value the row came with
+            Assert.Equal(("5|3", "6|4", "9|9"), (Column(rows, "c"), Column(rows, "b"), Column(rows, "a")));
+            Assert.Equal("X,Y|X,Y", Column(rows, "x"));
+            Assert.Equal(RecordSets.Digest([RecordSets.Digest([9m])]), (string)rows[0]["p"]!);
+        }
+    }
+
+    [Fact]
+    public void Every_shipped_set_is_valid_whatever_the_order_of_its_keys()
+    {
+        static IEnumerable<JsonObject> Of(JsonNode? node) => node switch
+        {
+            JsonObject o => (o["sets"] is JsonObject sets && (o.ContainsKey("rows") || o.ContainsKey("cases")) ? new[] { sets } : []).Concat(o.SelectMany(p => Of(p.Value))),
+            JsonArray a => a.SelectMany(Of),
+            _ => [],
+        };
+        var shipped = new[] { "data-source", "action" }.SelectMany(kind => PEMS.Tests.TestSupport.ShippedDefinitions.All(kind)).SelectMany(d => Of(d.Envelope["payload"]).Select(s => (d.Key, Sets: s))).ToList();
+        Assert.True(shipped.Count >= 10, $"{shipped.Count} shipped sets were found.");
+        Assert.All(shipped, s =>
+        {
+            foreach (var backwards in new[] { false, true })
+            {
+                var errors = new List<DefinitionFieldError>();
+                RecordSets.Check(Keyed(s.Sets, backwards), "/sets", errors);
+                Assert.True(errors.Count == 0, $"{s.Key}: {string.Join("; ", errors.Select(e => e.Pointer + " " + e.Message))}");
+            }
+        });
     }
 
     [Fact]

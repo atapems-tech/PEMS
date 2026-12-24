@@ -75,7 +75,8 @@ public static class DefinitionSections
                 ("attachments", "storage", "attachments"),   // SCRUM-1250 (E7): the files of a record (storage.attachments, ModelAttachments)
                 ("link", "link", null), ("palette", "palette", null)),   // SCRUM-1250 (wave 3, E6): the page of a record by document type and the palette actions (ModelLinks)
             ["workflow"] = Rows(("module", "flow", "module"), ("context", "flow", "context"), ("name", "flow", "name"), ("description", "flow", "description"), ("slug", "flow", "slug"),
-                ("model", "flow", "model"), ("stages", "statuses", null), ("statuses", "statuses", null), ("transitions", "transitions", null), ("legacy", "legacy", null), ("timers", "timers", null), ("rows", "rows", null)),
+                ("model", "flow", "model"), ("stages", "statuses", null), ("statuses", "statuses", null), ("transitions", "transitions", null), ("legacy", "legacy", null), ("timers", "timers", null), ("rows", "rows", null),
+                ("facts", "facts", null)),   // SCRUM-1069: the values the flow reads besides the record's own fields
             ["screen"] = null,
             ["module"] = Rows(("enabled", "module", "enabled"), ("enabledFrom", "module", "enabledFrom"), ("order", "module", "order"), ("settings", "settings", null)),   // SCRUM-1250 (wave 2f): the shell reads the settings groups (ModuleSettings)
         };
@@ -199,7 +200,8 @@ public static class DefinitionSections
             foreach (var (prop, _) in head) Take(prop);
         else
             foreach (var (prop, row) in rows)
-                if (!(row.Section == "legacy" && oldKind == "workflow" && props is not null && !props.Contains("legacy")))   // a record workflow's legacy is the converter's stage map
+                // a flow of a model written without an origin names its statuses "statuses"; "stages" is the word of the old record workflow for the same section
+                if (!(prop == "stages" && props is null && head["model"] is not null) && !(row.Section == "legacy" && oldKind == "workflow" && props is not null && !props.Contains("legacy")))   // a record workflow's legacy is the converter's stage map
                     Take(prop);
         if (props is null && flat.Count == 0) return null;   // nothing in the sections (the module core: { slug } alone)
         return new(oldKind, oldKey, flat.ToJsonString(), null, null, null, "");

@@ -8,20 +8,21 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1066: row sets, a calculation over several models as data. "sets" is an object read in its order; each entry is a named list of rows that a later one may read:
+// SCRUM-1066: row sets, a calculation over several models as data. "sets" is an object; each entry is a named list of rows that another one may read:
 //   "sets": {
 //     "stock":  { "model": "shop.stock", "fields": { "item": "material", "qty": "on-hand" }, "where": { "is-active": true }, "by": { "field": "material", "set": "lines", "column": "item" } },
 //     "orders": { "entity": "Order", "fields": { "id": "OrderId", "state": "Status" }, "where": { "Status": { "in": ["Open"] } } },     a table that has no model yet (column to property)
-//     "lines":  { "from": "orders",                       the rows of an earlier set, or of several ([ "a", "b" ])
+//     "lines":  { "from": "orders",                       the rows of another set, or of several ([ "a", "b" ])
 //                 "split": { "field": "notes", "by": ";", "as": "note" },                      one row per part of a text or a list
 //                 "join":  { "item": { "set": "stock", "on": { "item": "row.itemId" } } },     the first row of that set whose columns hold these values; its alias is a root (null: no row); "on": "row.itemId" matches the column id
-//                 "add":   { "total": "row.qty * 2" },      columns, each may read the ones before it
+//                 "add":   { "total": "row.qty * 2" },      columns, each may read the others (row.total)
 //                 "codes": { "issues": [ { "code": "NoStock", "when": "isEmpty(item)" } ] },   the codes whose condition holds, a list in alphabetical order ({ "list": "stock.issues" }: the codes of another list)
 //                 "digest": { "print": [ "id", "total" ] }, a SHA-256 text of these columns
 //                 "when":  "row.total > 0",                 only the rows that keep it
 //                 "group": { "by": [ "itemId" ], "measures": { "total": { "fn": "sum", "expr": "row.total", "when": "..." } } },
 //                 "sort":  [ "-total", "id" ], "limit": 100, "number": "index" } }
-// The steps run in this order, whatever the order in the JSON. Expressions read row, the join aliases, posted, user and sets (sets.<name>.size and sets.<name>.first of the earlier ones). A value
+// The steps run in this order. The order of the KEYS never counts, because the store sorts the keys of an object: the sets, the joins and the columns of a step are worked out in the order in which they
+// read each other, and a circle is refused. A column that reads its own name reads the value the row came with. Expressions read row, the join aliases, posted, user and sets (sets.<name>.size and sets.<name>.first of the other ones). A value
 // "param:<name>" in a where is the posted value ("param:<name>?" leaves the entry out when there is none; a required one without a value gives an empty set). The reads are the engine's own
 // (no user access): whoever offers the rows (record-sets, record.merge) checks the right. Every number is a decimal, a date is its ISO text.
 public sealed class RecordSets(IServiceProvider services, PEMSDbContext db, IReadOnlyDictionary<string, object?> posted, IReadOnlyDictionary<string, object?> user, DateTime now,
@@ -47,19 +48,114 @@ public sealed class RecordSets(IServiceProvider services, PEMSDbContext db, IRea
     /// <summary>Checks a <c>sets</c> object; the names of the sets it declares.</summary>
     public static IReadOnlyList<string> Check(JsonNode? node, string at, List<DefinitionFieldError> errors)
     {
-        var known = new List<string>();
-        if (node is not JsonObject { Count: > 0 and <= MaxSets } sets) { errors.Add(new(at, "required", "Def_Err_Required", $"sets is an object of 1 to {MaxSets} named row sets.")); return known; }
+        if (node is not JsonObject { Count: > 0 and <= MaxSets } sets) { errors.Add(new(at, "required", "Def_Err_Required", $"sets is an object of 1 to {MaxSets} named row sets.")); return []; }
+        var names = sets.Select(s => s.Key).ToList();
         foreach (var (name, value) in sets)
         {
             var s = $"{at}/{name}";
             if (!IsColumn(name)) errors.Add(new(s, "invalid-name", "Def_Err_Key", "A row set is named by letters, digits and dashes."));
             if (value is not JsonObject set) { errors.Add(new(s, "wrong-type", "Def_Err_Type", "A row set is an object.")); continue; }
             foreach (var key in CatalogInputs.Of("sets.set").Unknown(set)) errors.Add(new($"{s}/{key}", "unknown-property", "Def_Err_UnknownProperty", $"'{key}' is not a property of a row set."));
-            CheckSource(set, s, known, errors);
-            CheckSteps(set, s, known, errors);
-            known.Add(name);
+            var others = names.Where(n => n != name).ToList();
+            CheckSource(set, s, others, errors);
+            CheckSteps(set, s, others, errors);
+            var asked = Named(Expressions(set), "sets", out var whole);
+            if (whole || asked.Any(n => !others.Contains(n))) errors.Add(new(s, "unknown-name", "Def_Err_Unknown", "An expression reads the other row sets by name: sets.<name>.size or sets.<name>.first."));
         }
-        return known;
+        InOrder(names, n => SetsOf(sets[n]), out var circle);
+        if (circle.Count > 0) errors.Add(new(at, "wrong-type", "Def_Err_Type", $"These row sets read each other in a circle: {string.Join(", ", circle)}."));
+        return names;
+    }
+
+    // ---- the order: what reads what (the store sorts the keys of an object, so their order says nothing)
+
+    /// <summary>The names, each after the ones it reads (then by name, so the order in the JSON never counts). <paramref name="circle"/>: the names left over because they wait for each other.</summary>
+    internal static List<string> InOrder(IEnumerable<string> names, Func<string, IEnumerable<string>> reads, out IReadOnlyList<string> circle)
+    {
+        var left = names.Order(StringComparer.Ordinal).ToList();
+        var all = left.ToHashSet(StringComparer.Ordinal);
+        var waits = left.ToDictionary(n => n, n => reads(n).Where(r => r != n && all.Contains(r)).ToHashSet(StringComparer.Ordinal), StringComparer.Ordinal);
+        var ordered = new List<string>();
+        while (left.FirstOrDefault(n => waits[n].Count == 0) is { } next)
+        {
+            ordered.Add(next);
+            left.Remove(next);
+            foreach (var n in left) waits[n].Remove(next);
+        }
+        circle = left;
+        return ordered;
+    }
+
+    private static List<string> InOrder(IEnumerable<string> names, Func<string, IEnumerable<string>> reads)
+    {
+        var ordered = InOrder(names, reads, out var circle);
+        return circle.Count == 0 ? ordered : throw new InvalidOperationException($"These names of a row set read each other in a circle: {string.Join(", ", circle)}.");
+    }
+
+    /// <summary>The names the expressions read directly under a root; a text that is no expression reads nothing (the check of the expression says so).</summary>
+    private static HashSet<string> Named(IEnumerable<string> expressions, string root, out bool whole)
+    {
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        whole = false;
+        foreach (var expression in expressions)
+        {
+            if (!ExpressionCompiler.TryCompile(expression, out var compiled, out _)) continue;
+            names.UnionWith(compiled!.Reads(root, out var all));
+            whole |= all;
+        }
+        return names;
+    }
+
+    /// <summary>The sets a set reads: from, by, join, and sets.name in its expressions.</summary>
+    private static IEnumerable<string> SetsOf(JsonNode? node)
+    {
+        if (node is not JsonObject set) return [];
+        var read = Named(Expressions(set), "sets", out _);
+        read.UnionWith(From(set));
+        if (EntityJson.Str((set["by"] as JsonObject)?["set"]) is { } by) read.Add(by);
+        foreach (var (_, join) in set["join"] as JsonObject ?? []) if (EntityJson.Str((join as JsonObject)?["set"]) is { } joined) read.Add(joined);
+        return read;
+    }
+
+    /// <summary>Every expression of a set.</summary>
+    private static IEnumerable<string> Expressions(JsonObject set)
+    {
+        var nodes = (set["join"] as JsonObject ?? []).SelectMany(j => OnTexts(j.Value))
+            .Concat((set["add"] as JsonObject ?? []).SelectMany(a => TextsOf(a.Value)))
+            .Concat((set["codes"] as JsonObject ?? []).SelectMany(c => CodeTexts(c.Value)))
+            .Concat(TextsOf(set["when"]));
+        var measures = (set["group"] as JsonObject)?["measures"] as JsonObject ?? [];
+        return nodes.Concat(measures.SelectMany(m => m.Value is JsonObject measure ? TextsOf(measure["expr"]).Concat(TextsOf(measure["when"])) : []));
+    }
+
+    private static IEnumerable<string> TextsOf(JsonNode? node) => EntityJson.Str(node) is { } text ? [text] : [];
+
+    private static IEnumerable<string> OnTexts(JsonNode? join) => (OnOf((join as JsonObject)?["on"]) ?? []).SelectMany(o => TextsOf(o.Value));
+
+    private static IEnumerable<string> CodeTexts(JsonNode? list) => (list as JsonArray ?? []).OfType<JsonObject>().SelectMany(e => TextsOf(e["list"]).Concat(TextsOf(e["when"])));
+
+    /// <summary>The joins of a set, each after the aliases its <c>on</c> reads.</summary>
+    private static List<string> JoinOrder(JsonObject joins, out IReadOnlyList<string> circle)
+        => InOrder(joins.Select(j => j.Key), alias => OnTexts(joins[alias]).SelectMany(e => ExpressionCompiler.TryCompile(e, out var compiled, out _) ? compiled!.Roots : []), out circle);
+
+    /// <summary>What the columns of a step read of the row: the texts of their expressions, or the column names themselves (digest).</summary>
+    private static IEnumerable<string> ColumnsOf(string step, JsonNode? value)
+        => step == "digest" ? EntityJson.Names(value) : Named(step == "codes" ? CodeTexts(value) : TextsOf(value), "row", out _);
+
+    /// <summary>The columns of a step (add, codes, digest), each after the columns of the same step it reads.</summary>
+    private static List<string> ColumnOrder(JsonObject set, string step) => set[step] is JsonObject columns ? InOrder(columns.Select(c => c.Key), c => ColumnsOf(step, columns[c])) : [];
+
+    private static void CheckColumnOrder(JsonObject set, string s, List<DefinitionFieldError> errors)
+    {
+        foreach (var step in new[] { "add", "codes", "digest" })
+        {
+            if (set[step] is not JsonObject columns) continue;
+            InOrder(columns.Select(c => c.Key), c => ColumnsOf(step, columns[c]), out var circle);
+            if (circle.Count > 0) errors.Add(new($"{s}/{step}", "wrong-type", "Def_Err_Type", $"These columns read each other in a circle: {string.Join(", ", circle)}."));
+            if (step == "digest") continue;
+            Named(columns.SelectMany(c => step == "codes" ? CodeTexts(c.Value) : TextsOf(c.Value)), "row", out var whole);
+            if (whole) errors.Add(new($"{s}/{step}", "wrong-type", "Def_Err_Type", "An expression names the column it reads: row.<name> or row['<name>']."));
+        }
     }
 
     private static void CheckSource(JsonObject set, string s, IReadOnlyList<string> known, List<DefinitionFieldError> errors)
@@ -69,7 +165,7 @@ public sealed class RecordSets(IServiceProvider services, PEMSDbContext db, IRea
         if (set["from"] is not null)
         {
             var from = From(set);
-            if (from.Count == 0 || from.Any(f => !known.Contains(f))) errors.Add(new(s + "/from", "unknown-name", "Def_Err_Unknown", "from names one or more row sets declared before this one."));
+            if (from.Count == 0 || from.Any(f => !known.Contains(f))) errors.Add(new(s + "/from", "unknown-name", "Def_Err_Unknown", "from names one or more other row sets."));
             foreach (var key in new[] { "fields", "where", "by" }) if (set.ContainsKey(key)) errors.Add(new($"{s}/{key}", "unknown-property", "Def_Err_UnknownProperty", $"{key} belongs to a set that reads a model or an entity."));
             return;
         }
@@ -82,7 +178,7 @@ public sealed class RecordSets(IServiceProvider services, PEMSDbContext db, IRea
             errors.Add(new(s + "/where", "wrong-type", "Def_Err_Type", model ? RecordFilter.WhereShape : "The where of an entity set is an object: a property to a value, null or { in | notIn | ne }."));
         if (set["by"] is { } by && (by is not JsonObject b || CatalogInputs.Of("sets.by").Unknown(b).Any() || !(model ? RecordSql.IsName(EntityJson.Str(b["field"])) : IsProperty(EntityJson.Str(b["field"])))
                                     || !known.Contains(EntityJson.Str(b["set"]) ?? "") || !IsColumn(EntityJson.Str(b["column"]))))
-            errors.Add(new(s + "/by", "wrong-type", "Def_Err_Type", "by is { field, set, column }: only the rows whose field holds a value of that column of an earlier set."));
+            errors.Add(new(s + "/by", "wrong-type", "Def_Err_Type", "by is { field, set, column }: only the rows whose field holds a value of that column of another set."));
     }
 
     private static void CheckSteps(JsonObject set, string s, IReadOnlyList<string> known, List<DefinitionFieldError> errors)
@@ -94,12 +190,16 @@ public sealed class RecordSets(IServiceProvider services, PEMSDbContext db, IRea
         {
             if (joinNode is not JsonObject joins) errors.Add(new(s + "/join", "wrong-type", "Def_Err_Type", "join is an object: a name to { set, on }."));
             else
-                foreach (var (alias, node) in joins)
+            {
+                var ordered = JoinOrder(joins, out var circle);
+                if (circle.Count > 0) errors.Add(new(s + "/join", "wrong-type", "Def_Err_Type", $"These joins read each other in a circle: {string.Join(", ", circle)}."));
+                foreach (var alias in ordered.Concat(circle))
                 {
+                    var node = joins[alias];
                     var j = $"{s}/join/{alias}";
                     if (!IsProperty(alias) || roots.Contains(alias)) errors.Add(new(j, "invalid-name", "Def_Err_Key", "A join is named by letters and digits, not as another root."));
                     if (node is not JsonObject join || CatalogInputs.Of("sets.join").Unknown(join).Any() || !known.Contains(EntityJson.Str(join["set"]) ?? "") || OnOf(join["on"]) is not { } on)
-                        errors.Add(new(j, "wrong-type", "Def_Err_Type", "A join is { set, on }: an earlier row set, and its columns to expressions over this row."));
+                        errors.Add(new(j, "wrong-type", "Def_Err_Type", "A join is { set, on }: another row set, and its columns to expressions over this row."));
                     else foreach (var (column, expression) in on)
                         {
                             if (!IsColumn(column)) errors.Add(new($"{j}/on/{column}", "invalid-name", "Def_Err_Key", "A column of the joined set."));
@@ -107,7 +207,9 @@ public sealed class RecordSets(IServiceProvider services, PEMSDbContext db, IRea
                         }
                     roots.Add(alias);
                 }
+            }
         }
+        CheckColumnOrder(set, s, errors);
         CheckColumns(set["add"], s + "/add", roots, errors);
         if (set["codes"] is { } codesNode)
         {
@@ -181,12 +283,12 @@ public sealed class RecordSets(IServiceProvider services, PEMSDbContext db, IRea
     /// <summary>The rows of a set that reads a table, given by the caller instead of the database (a test of a shipped calculation).</summary>
     public Func<string, List<Dictionary<string, object?>>>? Given { get; init; }
 
-    /// <summary>Works out every set in order.</summary>
+    /// <summary>Works out every set, each after the sets it reads.</summary>
     public async Task RunAsync(JsonObject sets, CancellationToken ct)
     {
-        foreach (var (name, node) in sets)
+        foreach (var name in InOrder(sets.Select(s => s.Key), n => SetsOf(sets[n])))
         {
-            var set = (JsonObject)node!;
+            var set = (JsonObject)sets[name]!;
             _sets[name] = Steps(set, set["from"] is null && Given is not null ? Given(name) : await LoadAsync(set, ct));
         }
     }
@@ -326,9 +428,11 @@ public sealed class RecordSets(IServiceProvider services, PEMSDbContext db, IRea
         var earlier = Root();
         var roots = BaseRoots.ToList();
         var joins = new List<(string Alias, Dictionary<string, Dictionary<string, object?>> Rows, List<CompiledExpression> On)>();
-        foreach (var (alias, node) in set["join"] as JsonObject ?? [])
+        var joined = set["join"] as JsonObject ?? [];
+        foreach (var alias in JoinOrder(joined, out _))
         {
-            var on = OnOf(node!["on"])!;
+            var node = joined[alias]!;
+            var on = OnOf(node["on"])!;
             var columns = on.Select(o => o.Key).ToList();
             var index = new Dictionary<string, Dictionary<string, object?>>(StringComparer.Ordinal);
             foreach (var other in this[EntityJson.Str(node["set"])!])
@@ -336,9 +440,9 @@ public sealed class RecordSets(IServiceProvider services, PEMSDbContext db, IRea
             joins.Add((alias, index, on.Select(o => Compile(o.Value, roots)).ToList()));
             roots.Add(alias);
         }
-        var add = (set["add"] as JsonObject ?? []).Select(a => (a.Key, Expression: Compile(a.Value, roots))).ToList();
-        var codes = (set["codes"] as JsonObject ?? []).Select(c => (c.Key, Entries: ((JsonArray)c.Value!).Select(e => (Code: EntityJson.Str(e!["code"]), Of: e["list"] is { } list ? Compile(list, roots) : null, When: e["when"] is { } holds ? Compile(holds, roots) : null)).ToList())).ToList();
-        var digest = (set["digest"] as JsonObject ?? []).Select(d => (d.Key, Columns: EntityJson.Names(d.Value))).ToList();
+        var add = ColumnOrder(set, "add").Select(a => (Key: a, Expression: Compile(set["add"]![a], roots))).ToList();
+        var codes = ColumnOrder(set, "codes").Select(c => (Key: c, Entries: ((JsonArray)set["codes"]![c]!).Select(e => (Code: EntityJson.Str(e!["code"]), Of: e["list"] is { } list ? Compile(list, roots) : null, When: e["when"] is { } holds ? Compile(holds, roots) : null)).ToList())).ToList();
+        var digest = ColumnOrder(set, "digest").Select(d => (Key: d, Columns: EntityJson.Names(set["digest"]![d]))).ToList();
         var when = set["when"] is { } w ? Compile(w, roots) : null;
 
         var kept = new List<(Dictionary<string, object?> Row, Dictionary<string, object?> Roots)>();
