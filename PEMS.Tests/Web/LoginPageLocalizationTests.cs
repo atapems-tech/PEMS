@@ -7,7 +7,8 @@ namespace PEMS.Tests.Web;
 /// <summary>
 /// SCRUM-477: the login page showed one Persian link among hard-coded English text, because only that link went through the
 /// localizer and the sign-in layout was fixed to English left-to-right. Every visible text of the login page, its validation and
-/// its error messages must come from SharedResource (both languages), and the sign-in layout must follow the current language.
+/// its error messages must exist in both languages, and the sign-in layout must follow the current language.
+/// SCRUM-1370: the page itself is a definition (AcceptedPages/account.json, texts in fa and en there; CodePagesTests draws it in both); the frame and the errors stay on SharedResource.
 /// </summary>
 public class LoginPageLocalizationTests
 {
@@ -15,7 +16,7 @@ public class LoginPageLocalizationTests
     private static string Web() => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(Here())!, "..", "..", "PEMS.Web"));
     private static string Read(string relative) => File.ReadAllText(Path.Combine(Web(), relative));
 
-    private const string LoginView = "Views/Account/Login.cshtml";
+    private const string LoginPage = "AcceptedPages/account.json";
     private const string AuthLayout = "Views/Shared/_AuthLayout.cshtml";
 
     private static HashSet<string> Keys(string file) =>
@@ -49,22 +50,11 @@ public class LoginPageLocalizationTests
     }
 
     [Theory]
-    [InlineData(LoginView)]
     [InlineData(AuthLayout)]
     public void Sign_in_markup_has_no_hard_coded_text(string view)
     {
         var text = HardCodedText(Read(view));
         Assert.True(text.Count == 0, $"Hard-coded text in {view}: " + string.Join(" | ", text));
-    }
-
-    [Fact]
-    public void Login_placeholders_and_loading_text_are_localized()
-    {
-        var view = Read(LoginView);
-        foreach (Match m in Regex.Matches(view, @"placeholder=""([^""]*)"""))
-            Assert.StartsWith("@Localizer[", m.Groups[1].Value);
-        Assert.DoesNotContain("Signing in", view);
-        Assert.Contains("Localizer[\"Login_SigningIn\"]", view);
     }
 
     [Fact]
@@ -79,20 +69,17 @@ public class LoginPageLocalizationTests
     [Fact]
     public void Login_showcase_uses_local_branding_and_collapses_on_small_screens()
     {
-        var login = Read(LoginView);
+        var login = Read(LoginPage);
         var layout = Read(AuthLayout);
         var css = Read("wwwroot/css/auth.css");
         var icon = Path.Combine(Web(), "wwwroot", "images", "pems-icon-512.png");
 
-        Assert.Contains("ViewData[\"AuthPage\"] = \"login\"", login);
+        Assert.Contains("\"frame\": \"showcase\"", login);
         Assert.Contains("auth-wrapper-login", layout);
         Assert.Contains("Auth_HeroTitle", layout);
         Assert.Contains("<pems-card css=\"auth-feature-card\">", layout);   // SCRUM-1013: the redesigned feature cards are library cards
-        Assert.Contains("<pems-image src=\"~/images/pems-icon-512.png\"", login);   // SCRUM-477 redesign: the card badge is a picture in the view, not a CSS background
+        Assert.Contains("\"src\": \"/images/pems-icon-512.png\"", login);   // SCRUM-477 redesign: the card badge is a picture of the page, not a CSS background
         Assert.Contains("@media (max-width: 1100px)", css);
-        Assert.Contains("culture = \"fa\"", login);
-        Assert.Contains("culture = \"en\"", login);
-        Assert.Contains("returnUrl = loginUrl", login);
         Assert.True(File.Exists(icon), "The login brand icon must be served from the local static assets.");
     }
 
@@ -100,9 +87,9 @@ public class LoginPageLocalizationTests
     public void Login_errors_are_not_hard_coded_in_the_controller()
     {
         var controller = Read("Controllers/AccountController.cs");
-        var start = controller.IndexOf("public async Task<IActionResult> Login(LoginViewModel model)", StringComparison.Ordinal);
+        var start = controller.IndexOf("public async Task<IActionResult> Login(IFormCollection form)", StringComparison.Ordinal);
         Assert.True(start >= 0);
-        var end = controller.IndexOf("public IActionResult ChangePassword()", start, StringComparison.Ordinal);
+        var end = controller.IndexOf("public async Task<IActionResult> ChangePassword()", start, StringComparison.Ordinal);
         var login = controller[start..end];
         Assert.DoesNotMatch(new Regex(@"AddModelError\(\s*string\.Empty\s*,\s*\$?""", RegexOptions.Singleline), login);
         Assert.DoesNotMatch(new Regex(@"[?:]\s*\$?""[^""]*\p{IsArabic}"), login);
@@ -114,10 +101,7 @@ public class LoginPageLocalizationTests
         var en = Keys("SharedResource.resx");
         var fa = Keys("SharedResource.fa.resx");
         var used = new SortedSet<string>(StringComparer.Ordinal);
-        foreach (var view in new[] { LoginView, AuthLayout })
-            foreach (Match m in Regex.Matches(Read(view), @"Localizer\[""([^""]+)"""))
-                used.Add(m.Groups[1].Value);
-        foreach (Match m in Regex.Matches(Read("Models/Account/LoginViewModel.cs"), @"(?:ErrorMessage|Name)\s*=\s*""([^""]+)"""))
+        foreach (Match m in Regex.Matches(Read(AuthLayout), @"Localizer\[""([^""]+)"""))
             used.Add(m.Groups[1].Value);
         foreach (Match m in Regex.Matches(Read("Controllers/AccountController.cs"), @"_t\[""([^""]+)"""))
             used.Add(m.Groups[1].Value);
