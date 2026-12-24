@@ -1183,16 +1183,12 @@
       "key": "letter-compose-groups-opts",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "LetterContactGroup",
-        "label": "Name",
-        "orderBy": [
-          "OwnerUserId",
-          "Name"
-        ],
-        "value": "LetterContactGroupId"
+        "label": "name",
+        "order": "owner",
+        "recordType": "correspondence.contact-group",
+        "value": "id"
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
