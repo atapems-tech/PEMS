@@ -911,7 +911,7 @@
           },
           "success": {
             "en": "The purchase order was created as a Draft.",
-            "fa": "سفارش خرید به‌صورت پیش‌نویس ایجاد شد."
+            "fa": "سفارش خرید به‌صورت پیش‌نویس ساخته شد."
           },
           "redirect": "/p/purchase-orders"
         }
@@ -1158,7 +1158,7 @@
           },
           "success": {
             "en": "The purchase order was created.",
-            "fa": "سفارش خرید ایجاد شد."
+            "fa": "سفارش خرید ساخته شد."
           },
           "redirect": "/p/purchase-orders"
         }
@@ -1394,7 +1394,7 @@
           },
           "success": {
             "en": "The lines were added.",
-            "fa": "ردیف‌ها افزوده شد."
+            "fa": "اقلام افزوده شد."
           },
           "redirect": "/p/purchase-order-details?id={id}"
         }
@@ -1540,7 +1540,7 @@
           },
           "success": {
             "en": "The line was saved.",
-            "fa": "ردیف ذخیره شد."
+            "fa": "قلم ذخیره شد."
           },
           "redirect": "/p/purchase-order-details?id={id}"
         }
@@ -1630,7 +1630,7 @@
           },
           "success": {
             "en": "The line was removed.",
-            "fa": "ردیف حذف شد."
+            "fa": "قلم حذف شد."
           },
           "redirect": "/p/purchase-order-details?id={id}"
         }
@@ -2015,7 +2015,7 @@
           },
           "success": {
             "en": "The order was routed again.",
-            "fa": "سفارش دوباره مسیردهی شد."
+            "fa": "سفارش دوباره مسیریابی شد."
           },
           "redirect": "/p/purchase-order-details?id={id}"
         }
@@ -2278,7 +2278,7 @@
           },
           "success": {
             "en": "The order was rejected.",
-            "fa": "سفارش برگردانده شد."
+            "fa": "سفارش رد شد."
           },
           "redirect": "/p/purchase-order-details?id={id}"
         }
