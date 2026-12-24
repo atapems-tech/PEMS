@@ -16,8 +16,8 @@ public sealed class RefusalTextsTests
         { "fields": [
             { "slug": "number", "type": "text", "maxLength": 20, "title": { "fa": "شماره", "en": "Number" } },
             { "slug": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } },
-            { "slug": "hours", "type": "integer", "title": { "fa": "ساعت", "en": "Hours" } },
-            { "slug": "cost", "type": "integer", "read": [ "Finance" ], "title": { "fa": "هزینه", "en": "Cost" } } ],
+            { "slug": "hours", "type": "number", "title": { "fa": "ساعت", "en": "Hours" } },
+            { "slug": "cost", "type": "number", "read": [ "Finance" ], "title": { "fa": "هزینه", "en": "Cost" } } ],
           "rules": [
             { "when": "values.hours < 0", "field": "hours", "message": { "fa": "{number}: ساعت {hours} منفی است.", "en": "{number}: {hours} hours are negative." } },
             { "when": "values.cost > 10", "field": "cost", "message": { "fa": "هزینه {cost} زیاد است.", "en": "The cost {cost} is too high{= values.cost > 100 ? ' by far' : ''}." } },

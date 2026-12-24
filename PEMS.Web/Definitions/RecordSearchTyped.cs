@@ -136,7 +136,7 @@ public sealed record RecordSearchTyped(string Type)
         const string at = "/search/mark";
         if (node is not JsonObject mark || mark.Any(p => p.Key is not ("when" or "text")) || EntityJson.Str(mark["when"]) is not { } when) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "search.mark is { when, text }: an expression over row and its word.")); return; }
         DataSourceDefinitionKind.CheckLabel(mark["text"], at + "/text", errors);
-        try { RecordOrderBy.Value(type, when, new HashSet<string>()); }
+        try { RecordOrderBy.Check(type, when); }
         catch (Exception ex) when (ex is GridQueryException or PEMS.Application.Expressions.ExpressionException) { errors.Add(new(at + "/when", "invalid", "Def_Err_Expression", ex.Message)); }
     }
 

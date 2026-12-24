@@ -21,7 +21,7 @@ public sealed partial class DefinitionCatalogInputsTests
         "LayoutDefinitionKind.cs:Tags", "ModelAttachments.cs:NotLinks", "ModelDefinitionKind.cs:Types", "ModelOpenAccess.cs:None", "ModuleDataAppliers.cs:ApplierKinds",
         "ModuleDataAppliers.cs:SidebarKinds", "RecordData.cs:WhereOperators", "RecordAggregate.cs:Functions", "RecordAggregate.cs:Derived", "RecordRanks.cs:WhereOperators",
         "RecordReadColumns.cs:Measures", "RecordRollups.cs:Measures", "RecordShownColumns.cs:Measures", "RecordTypes.cs:FieldTypes", "RecordWorkflowRead.cs:Parts", "StepsRowProvider.cs:ReadHandlers", "RowsPipelineStages.cs:Names", "RowsPipelineStages.cs:ComputeFunctions", "RowsPipelineStages.cs:MeasureFunctions",
-        "RowsPipelineStages.cs:WindowFunctions", "RowsPipelineSeries.cs:Measures",
+        "RowsPipelineStages.cs:WindowFunctions", "RowsPipelineSeries.cs:Measures", "RowsPipelineBatches.cs:Each", "RowsPipelineBatches.cs:Kept",
     };
 
     // The one inline name pattern that stays: FileExportAction drops the paging values of a request at run time (not a check of a definition).

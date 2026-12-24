@@ -165,10 +165,10 @@ public sealed partial class PartCatalogueRequestShippedTests
     [Fact]
     public void The_menu_shows_each_page_to_who_may_open_it_and_the_rights_come_from_the_module()
     {
-        var items = Module["menu"]!["items"]!.AsArray().OfType<JsonObject>().ToDictionary(i => i["page"]!.GetValue<string>());
-        Assert.Equal("RoleAction:PartCatalogue.Create|RoleAction:PartCatalogue.Review|RoleAction:PartCatalogue.Approve|RoleAction:PartCatalogue.Admin", items["pc-requests"]["rule"]!.GetValue<string>());
-        Assert.Equal("RoleAction:PartCatalogue.Admin", items["pc-admin"]["rule"]!.GetValue<string>());
-        Assert.StartsWith("RoleAction:PartCatalogue.View|", items["pc-report"]["rule"]!.GetValue<string>());
+        static string? Right(string page) => (string?)(ShippedDefinitions.ContainerPayload("screen", "core." + page)["menu"]!["permission"] ?? ShippedDefinitions.Payload("page", page)["permission"]);
+        Assert.Equal("PartCatalogue.Create|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin", Right("pc-requests"));
+        Assert.Equal("PartCatalogue.Admin", Right("pc-admin"));
+        Assert.StartsWith("PartCatalogue.View|", Right("pc-report"));
         var set = Module["permissions"]!["part-catalogue-access"]!["payload"]!;
         Assert.Equal(["Admin", "Approve", "Create", "Review", "View"], set["permissions"]!.AsArray().Select(p => p!["name"]!.GetValue<string>()["PartCatalogue.".Length..]).Order());
         List<string> Roles(string permission) => set["grants"]!.AsArray().Single(g => g!["permission"]!.GetValue<string>() == "PartCatalogue." + permission)!["roles"]!.AsArray().Select(r => r!.GetValue<string>()).ToList();

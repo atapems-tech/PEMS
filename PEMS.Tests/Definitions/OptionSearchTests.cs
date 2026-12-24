@@ -108,7 +108,7 @@ public sealed class OptionSearchTests
     [Fact]
     public void The_search_over_a_model_and_an_entity_is_part_of_the_query_with_the_words_as_parameters()
     {
-        var type = ModelRecords.Parse("core", "item", ShippedDefinitions.Payload("model", "documents.item"));
+        var type = ModelRecords.Parse("core", "item", """{ "fields": [ { "slug": "name", "type": "text" } ] }""");
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
         new OptionSearch("pump 100%").Narrow(filter, type, "id", ["[a]", "[b]"]);

@@ -84,7 +84,7 @@ public sealed class RowsInBatchesTests
     [Fact]
     public void A_list_longer_than_the_parameters_of_a_statement_is_one_parameter()
     {
-        var type = ModelRecords.Parse("core", "item", ShippedDefinitions.Payload("model", "documents.item"));
+        var type = ModelRecords.Parse("core", "item", """{ "fields": [ { "slug": "name", "type": "text" } ] }""");
         (string Sql, int Parameters) Of(int count)
         {
             var parameters = new List<object?>();

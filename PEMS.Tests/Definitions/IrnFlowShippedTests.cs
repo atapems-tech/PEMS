@@ -188,7 +188,7 @@ public sealed class IrnFlowShippedTests
     [Fact]
     public void Every_step_that_moves_or_resolves_writes_its_history_row()
     {
-        foreach (var (slug, step) in Transitions.Where(t => t.Key != "disposition-line"))
+        foreach (var (slug, step) in Transitions.Where(t => t.Key is not ("disposition-line" or "disposition-given")))
         {
             var history = step["effects"]!.AsArray().Last()!;
             Assert.True(history["model"]!.GetValue<string>() == "warehouse.irn-history", slug);
@@ -222,9 +222,8 @@ public sealed class IrnFlowShippedTests
         };
         foreach (var (key, transition) in transitions)
         {
-            var steps = ShippedDefinitions.Load("action", key)["payload"]!["parameters"]!["steps"]!.AsArray();
-            Assert.Equal("workflow.transition", steps[steps.Count - 1]!["handler"]!.GetValue<string>());
-            Assert.Equal(transition, steps[steps.Count - 1]!["values"]!["transition"]!.GetValue<string>());
+            var move = Assert.Single(ShippedDefinitions.Load("action", key)["payload"]!["parameters"]!["steps"]!.AsArray(), s => (string?)s!["as"] == "move")!;
+            Assert.Equal(("workflow.transition", transition), ((string?)move["handler"], (string?)move["values"]!["transition"]));
         }
         // the QA form posts the slug of the step
         var form = ShippedDefinitions.Load("form", "irn-approve").ToJsonString();

@@ -49,10 +49,15 @@ public static class RecordOrderBy
         return order;
     }
 
+    /// <summary>Whether one expression reads fields of the type and has a database form; asks no column, so a draft of an adopted model passes before its table is known.</summary>
+    internal static void Check(RecordType type, string expression) => Translate(expression, n => ("[c]", Field(type, n).Type == "bool"));
+
+    private static RecordField Field(RecordType type, string name) => RecordFields.Of(type, name) ?? throw new GridQueryException($"'{name}' is not a field of {type.Key}.");
+
     /// <summary>The SQL of one expression over the columns of the row (a condition is 1 or 0); null when it reads a field hidden from the reader.</summary>
     internal static string? Value(RecordType type, string expression, IReadOnlySet<string> hidden)
     {
-        var (sql, names) = Translate(expression, n => RecordFields.Of(type, n) is { } f ? (RecordSql.Column(type, n), f.Type == "bool") : throw new GridQueryException($"'{n}' is not a field of {type.Key}."));
+        var (sql, names) = Translate(expression, n => { var field = Field(type, n); return (RecordSql.Column(type, n), field.Type == "bool"); });
         return names.Any(hidden.Contains) ? null : sql;
     }
 }

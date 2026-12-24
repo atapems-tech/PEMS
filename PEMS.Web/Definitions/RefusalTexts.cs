@@ -146,13 +146,13 @@ public static class RefusalTexts
             ("fa", $"این گام در وضعیت فعلی رکورد، «{Now("fa")}»، در دسترس نیست؛ از وضعیت {Titles("fa", "، ")} انجام می‌شود."));
     }
 
-    /// <summary>Several refusals as one text, each once, in their order; null for none.</summary>
+    /// <summary>Several refusals as one text, each once, in their order (a joined one counts by its parts); null for none.</summary>
     public static TranslatableText? Join(IEnumerable<TranslatableText?> texts)
     {
         var told = texts.OfType<TranslatableText>().Where(t => !t.IsEmpty).Distinct().ToList();
         if (told.Count < 2) return told.FirstOrDefault();
         return TranslatableText.From(told.SelectMany(t => t.Texts.Keys).Distinct(StringComparer.Ordinal)
-            .Select(language => KeyValuePair.Create(language, (string?)string.Join(" | ", told.Select(t => t.Texts.GetValueOrDefault(language)).Where(t => !string.IsNullOrEmpty(t))))));
+            .Select(language => KeyValuePair.Create(language, (string?)string.Join(" | ", told.SelectMany(t => t.Texts.GetValueOrDefault(language)?.Split(" | ") ?? []).Where(t => t.Length > 0).Distinct()))));
     }
 
     /// <summary>A value as a text shows it: a list with commas, nothing for none.</summary>

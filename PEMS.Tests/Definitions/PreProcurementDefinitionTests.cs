@@ -47,6 +47,7 @@ public sealed class PreProcurementDefinitionTests
         Assert.Null(queue["parameters"]!["limit"]);   // SCRUM-1384: every row, paged
         // SCRUM-1385: Open before all the decided ones, each part the newest first; the user sorts by the number a column shows
         var type = Type(Demand);
+        ModelAdoptions.Set(type.Key, new AdoptedTable("[dbo].[ProcurementDemands]", File("model", Demand)["storage"]!["adopt"]!["columns"]!.AsObject().ToDictionary(c => c.Key, c => $"[{c.Value}]")));
         var first = Assert.Single(RecordOrderBy.Sql(type, queue["parameters"]!["orderBy"]!.ToJsonString(), new HashSet<string>()));
         Assert.StartsWith("(CASE WHEN", first); Assert.Contains("Open", first); Assert.EndsWith(" DESC", first);
         Assert.Equal("-raised-at", (string)queue["parameters"]!["sort"]![0]!);

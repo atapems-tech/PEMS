@@ -121,7 +121,6 @@ public sealed class RecordFindableTests
         var payload = ShippedDefinitions.ContainerPayload("screen", screen);
         var parts = ((JsonObject)payload["pages"]!).Concat((JsonObject)payload["sources"]!).ToList();
         Assert.All(parts, p => Assert.Equal((p.Key, right), (p.Key, (string?)p.Value!["payload"]!["permission"])));
-        var rule = string.Join("|", right.Split('|').Select(r => "Perm:" + r));
-        Assert.Contains(ShippedDefinitions.Payload("menu", "ai-menu")["items"]!.AsArray(), i => (string?)i!["rule"] == rule && "core." + (string?)i["page"] == screen);
+        Assert.Equal(right, (string?)payload["menu"]!["permission"]);
     }
 }

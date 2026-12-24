@@ -400,7 +400,7 @@ public sealed class StepActionsTests
         Assert.Equal(["begin", "rollback"], tx.Log);
         await Assert.ThrowsAsync<InvalidOperationException>(() => steps.ExecuteAsync(Invocation(Params("""{ "steps": [ { "handler": "unsaved" } ] }""")), default));
         await Assert.ThrowsAsync<InvalidOperationException>(() => steps.ExecuteAsync(Invocation(Params($$"""{ "steps": [ { "handler": "boom" } ], {{failure}} }""")), default));
-        Assert.Contains(steps.ValidateParameters(Params("""{ "steps": [ { "handler": "boom" } ], "failure": "x" }""")), e => e.Pointer == "/failure");
+        Assert.Contains(steps.ValidateParameters(Params("""{ "steps": [ { "handler": "boom" } ], "failure": { "en": "x" } }""")), e => e.Pointer == "/failure");
         Assert.Contains("rolled back", (string)TestSupport.ShippedDefinitions.Payload("action", "strategy-assign")["parameters"]!["failure"]!["en"]!);
     }
 

@@ -82,8 +82,9 @@ public sealed class IntakeRightsShippedTests
     public void The_pages_and_their_links_name_the_same_right()
     {
         foreach (var page in new[] { "intake", "intake-review" }) Assert.Equal(Right, (string?)ShippedDefinitions.Payload("page", page)["permission"]);
-        var link = Assert.Single(ShippedDefinitions.Payload("menu", "ai-menu")["items"]!.AsArray(), i => (string?)i!["page"] == "intake")!;
-        Assert.Equal(string.Join("|", Right.Split('|').Select(r => "Module:Administration&Perm:" + r)), (string?)link["rule"]);
+        // SCRUM-1387: the link follows the right of its page; in the administration menu it is only for who sees that menu
+        var link = ShippedDefinitions.ContainerPayload("screen", "core.intake")["menu"]!;
+        Assert.Equal(("admin.sub.ai", "SystemAdmin"), ((string?)link["in"], (string?)Assert.Single(link["roles"]!.AsArray())));
         var intro = Assert.Single(ShippedDefinitions.Payload("page", "eng-intel")["regions"]!["content"]!.AsArray(), r => (string?)r!["id"] == "intro")!;
         Assert.Equal(Right, (string?)intro["permission"]);
     }
