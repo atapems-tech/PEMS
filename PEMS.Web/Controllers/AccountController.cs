@@ -78,6 +78,13 @@ public class AccountController : Controller
         Values = new Dictionary<string, string?> { ["here"] = Url.Action(nameof(Login), new { returnUrl = posted.GetValueOrDefault("ReturnUrl") }) }
     });
 
+    // one text for every reason, so nobody learns whether the name, the password or the account was the wrong part
+    private Task<ViewResult> InvalidSignIn(IReadOnlyDictionary<string, string?> posted)
+    {
+        ModelState.AddModelError(string.Empty, _t["Login_Err_Invalid"]);
+        return SignInPage(posted);
+    }
+
 
 
     [HttpPost]
@@ -93,8 +100,7 @@ public class AccountController : Controller
         if (string.IsNullOrWhiteSpace(normalizedUserName))
         {
             _logger.LogWarning("Failed login attempt with empty username.");
-            ModelState.AddModelError(string.Empty, _t["Login_Err_Invalid"]);
-            return await SignInPage(posted);
+            return await InvalidSignIn(posted);
         }
 
         var user = await _userManager.FindByNameAsync(normalizedUserName)
@@ -106,11 +112,7 @@ public class AccountController : Controller
                 "Failed login attempt for unknown or inactive user name {UserName}",
                 normalizedUserName);
 
-            ModelState.AddModelError(
-                string.Empty,
-                _t["Login_Err_Invalid"]);
-
-            return await SignInPage(posted);
+            return await InvalidSignIn(posted);
         }
 
         // SCRUM-354: رمز موقتِ ریست حساب مدیر ۲۴ ساعت اعتبار دارد. بعد از آن ورود با همان پیام عمومی رد می‌شود
@@ -119,9 +121,7 @@ public class AccountController : Controller
         {
             _logger.LogWarning("Login refused for {UserName}: temporary password expired.", user.UserName);
 
-            ModelState.AddModelError(string.Empty, _t["Login_Err_Invalid"]);
-
-            return await SignInPage(posted);
+            return await InvalidSignIn(posted);
         }
 
         var result = await _signInManager.PasswordSignInAsync(
@@ -159,11 +159,7 @@ public class AccountController : Controller
                 user.UserName,
                 failedCount);
 
-            ModelState.AddModelError(
-                string.Empty,
-                _t["Login_Err_Invalid"]);
-
-            return await SignInPage(posted);
+            return await InvalidSignIn(posted);
         }
 
         user.LastLoginDate = DateTime.Now;

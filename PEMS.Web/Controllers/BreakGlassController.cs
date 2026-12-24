@@ -69,11 +69,9 @@ public class BreakGlassController : Controller
         {
             Response.Headers.CacheControl = "no-store";
             Response.Headers.Pragma = "no-cache";
-            return await _pages.ShowAsync(this, "account-reset-done", new CodePageData
-            {
-                Values = new Dictionary<string, string?> { ["user"] = result.TargetUserName, ["until"] = PemsDates.DateTime(result.ExpiresAtUtc) + " UTC" },
-                Parts = new Dictionary<string, object> { ["password"] = new { items = new[] { new SecretRevealItem { Value = result.TemporaryPassword! } } } }
-            });
+            SecretRevealItem[] items = [new() { Value = result.TemporaryPassword! }];
+            var shown = new Dictionary<string, string?> { ["user"] = result.TargetUserName, ["until"] = PemsDates.DateTime(result.ExpiresAtUtc) + " UTC" };
+            return await _pages.ShowAsync(this, "account-reset-done", new CodePageData { Values = shown, Parts = new Dictionary<string, object> { ["password"] = new { items } } });
         }
 
         // پنجره ممکن است با همین درخواست بسته شده باشد (مصرف یا انقضا)

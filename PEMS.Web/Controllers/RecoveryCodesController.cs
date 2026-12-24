@@ -67,10 +67,9 @@ public class RecoveryCodesController : Controller
 
         Response.Headers.CacheControl = "no-store";
         Response.Headers.Pragma = "no-cache";
-        return await _pages.ShowAsync(this, "new-recovery-codes", new CodePageData
-        {
-            Values = new Dictionary<string, string?> { ["user"] = result.UserName, ["at"] = PemsDates.DateTime(result.GeneratedAtUtc) + " UTC" },
-            Parts = new Dictionary<string, object> { ["codes"] = new { items = new[] { new SecretRevealItem { Value = string.Join("\n", result.Codes) } }, download = $"pems-recovery-codes-{result.UserName}.txt" } }
-        });
+        SecretRevealItem[] items = [new() { Value = string.Join("\n", result.Codes) }];
+        var shown = new Dictionary<string, string?> { ["user"] = result.UserName, ["at"] = PemsDates.DateTime(result.GeneratedAtUtc) + " UTC" };
+        var codes = new { items, download = $"pems-recovery-codes-{result.UserName}.txt" };
+        return await _pages.ShowAsync(this, "new-recovery-codes", new CodePageData { Values = shown, Parts = new Dictionary<string, object> { ["codes"] = codes } });
     }
 }

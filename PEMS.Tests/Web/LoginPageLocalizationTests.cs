@@ -91,6 +91,7 @@ public class LoginPageLocalizationTests
         Assert.True(start >= 0);
         var end = controller.IndexOf("public async Task<IActionResult> ChangePassword()", start, StringComparison.Ordinal);
         var login = controller[start..end];
+        Assert.DoesNotContain("Login_Err_Invalid", login);   // every refusal takes the one neutral answer (InvalidSignIn)
         Assert.DoesNotMatch(new Regex(@"AddModelError\(\s*string\.Empty\s*,\s*\$?""", RegexOptions.Singleline), login);
         Assert.DoesNotMatch(new Regex(@"[?:]\s*\$?""[^""]*\p{IsArabic}"), login);
     }
