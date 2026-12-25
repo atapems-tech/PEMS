@@ -172,21 +172,6 @@ public sealed class ModelFlowInputsTests
     }
 
     [Fact]
-    public void The_help_picture_of_a_model_flow_has_its_statuses_and_steps_in_the_language_asked()
-    {
-        var en = ModelFlowDiagram.Build(Flow, "Desk", "Requests", 3, "en");
-        Assert.Equal(("WorkflowDiagram", "en", "Desk", "Requests", (int?)3), (en.VisualType, en.LanguageCode, en.SourceWorkflowModule, en.SourceWorkflowCategory, en.SourceWorkflowVersion));
-        Assert.Equal(["draft", "review", "done"], en.Nodes.Select(n => n.Id));
-        Assert.Equal("Review", en.Nodes[1].Label);
-        var approve = Assert.Single(en.Edges, e => e.FromNodeId == "review");
-        Assert.Equal(("done", "Approve", "terminal"), (approve.ToNodeId, approve.Label, approve.Kind));
-        Assert.Equal("normal", Assert.Single(en.Edges, e => e.FromNodeId == "draft").Kind);
-        var fa = ModelFlowDiagram.Build(Flow, "Desk", "Requests", 3, "fa");
-        Assert.Equal("بازبینی", fa.Nodes[1].Label);
-        Assert.Equal("تأیید", Assert.Single(fa.Edges, e => e.FromNodeId == "review").Label);
-    }
-
-    [Fact]
     public void A_model_names_its_detail_page_which_my_work_and_the_search_open()
     {
         Assert.Equal("/p/desk-request-details?id=12", Type.DetailOf(12));

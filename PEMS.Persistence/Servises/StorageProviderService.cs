@@ -37,15 +37,6 @@ public class StorageProviderService : IStorageProviderService
         return providers.Select(x => MapToDto(x, x.Routes.Count(r => r.IsActive))).ToList();
     }
 
-    public async Task<StorageProviderDto?> GetByIdAsync(int id)
-    {
-        var provider = await _context.StorageProviders
-            .Include(x => x.Routes)
-            .FirstOrDefaultAsync(x => x.StorageProviderId == id && x.IsActive);
-
-        return provider == null ? null : MapToDto(provider, provider.Routes.Count(r => r.IsActive));
-    }
-
     public async Task<(bool Success, string? Error, int? Id)> CreateAsync(StorageProviderUpsertRequest request, string? createdBy)
     {
         var validationError = ValidateRequest(request);

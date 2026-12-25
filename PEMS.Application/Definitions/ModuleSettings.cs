@@ -11,7 +11,7 @@ namespace PEMS.Application.Definitions;
 /// </summary>
 public static class ModuleSettings
 {
-    public const string Context = "context", TopbarLinks = "topbarLinks", LinkTargets = "linkTargets", CodeMatchers = "codeMatchers", DocumentTargets = "documentTargets", PaletteActions = "paletteActions", Roles = "roles";
+    public const string Context = "context", TopbarLinks = "topbarLinks", LinkTargets = "linkTargets", CodeMatchers = "codeMatchers", DocumentTargets = "documentTargets", PaletteActions = "paletteActions";
 
     /// <summary>The group of the first module (by key) that has one as an object; null when none has.</summary>
     public static async Task<JsonObject?> ObjectAsync(IDefinitionStore store, string group, CancellationToken ct = default)
@@ -45,18 +45,6 @@ public static class ModuleSettings
                 foreach (var (name, value) in found) if (value is not null) map.TryAdd(name, value.DeepClone());
         return map;
     }
-
-    /// <summary>
-    /// SCRUM-1250 (wave 2 final): the <c>roles</c> group, a map from the name of a role code asks for (a vendor document, the overdue work of an employee, the action that makes an intake file's record) to the
-    /// key a module ships for it (a record type <c>module.model</c>, a data source key or an action key), so code outside the engines names the role and never a module's key. The first module (by key) that names the
-    /// role wins; a role no module names throws, as a missing definition does (the module is switched off or the role is not shipped).
-    /// </summary>
-    public static async Task<string> RoleAsync(IDefinitionStore store, string role, CancellationToken ct = default)
-        => (await MapAsync(store, Roles, ct)).TryGetValue(role, out var key) ? key : throw new InvalidOperationException($"No module ships the role '{role}' (settings.roles).");
-
-    /// <summary>Whether a module ships <paramref name="role"/> (see <see cref="RoleAsync"/>).</summary>
-    public static async Task<bool> HasRoleAsync(IDefinitionStore store, string role, CancellationToken ct = default)
-        => (await MapAsync(store, Roles, ct)).ContainsKey(role);
 
     /// <summary>The items of the group of every module, in module key order.</summary>
     public static async Task<IReadOnlyList<JsonObject>> ListAsync(IDefinitionStore store, string group, CancellationToken ct = default)

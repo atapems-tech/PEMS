@@ -12,11 +12,11 @@ namespace PEMS.Web.Definitions;
 // IRichTextSanitizerService (RichTextSanitizerService, the sanitizer of forms and letters, reused as it is: tag, attribute and css allow-lists, http/https/
 // mailto and relative addresses only, only the ql-* editor classes, noopener on links that open a new window). An editor with no text and no picture
 // ("<p><br></p>") is stored as empty, so a required check sees it as missing: the rule of FormValueSanitizer. A relative /Files/Image/... address (the GET
-// address of an editor image, as letters embed it) stays. Every other field is stored exactly as posted. The grid shows the plain text of the value.
-// RecordWrites calls Clean and ModelDefaults.Grid calls PlainText through the binding PR (A13). SCRUM-1294 (IB7b): the editor.image handler below stores
+// address of an editor image, as letters embed it) stays. Every other field is stored exactly as posted. RecordWrites calls Clean.
+// SCRUM-1294 (IB7b): the editor.image handler below stores
 // a picture of the editor as a letter picture is stored, and is registered in EngineRegistrations.Components.cs.
 
-/// <summary>The rich-text step of a model record write: sanitize a <c>format: html</c> field, apply the empty-editor rule, and give its plain text.</summary>
+/// <summary>The rich-text step of a model record write: sanitize a <c>format: html</c> field and apply the empty-editor rule.</summary>
 public static class RecordHtml
 {
     /// <summary>The value of a field's <c>format</c> that marks it as rich text.</summary>
@@ -55,13 +55,6 @@ public static class RecordHtml
 
     /// <summary>True when the value, once cleaned, is empty (what a required check reads).</summary>
     public static bool IsEmpty(IRichTextSanitizerService sanitizer, string? html) => Clean(sanitizer, html).Length == 0;
-
-    /// <summary>The plain text of a stored or posted value (the grid column, exports): cleaned first, then the tags removed and the lines kept.</summary>
-    public static string PlainText(IRichTextSanitizerService sanitizer, string? html)
-    {
-        ArgumentNullException.ThrowIfNull(sanitizer);
-        return sanitizer.ToPlainText(sanitizer.Sanitize(html));
-    }
 }
 
 /// <summary>

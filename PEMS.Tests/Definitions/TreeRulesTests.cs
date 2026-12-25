@@ -13,6 +13,12 @@ public sealed class TreeRulesTests
     // 1 > 2 > 3 > 4 (each under the one before)
     private static readonly Dictionary<int, int?> Parents = new() { [1] = null, [2] = 1, [3] = 2, [4] = 3 };
 
+    private static TreeProblem? WouldCycle(int? id, int? newParent, int maxDepth, int below = 1)
+        => TreeRules.WouldCycleAsync(id, newParent, node => ValueTask.FromResult(Parents.GetValueOrDefault(node)), maxDepth, below).Result;
+
+    private static int Height(int id, Func<int, IEnumerable<int>> childrenOf, int limit)
+        => TreeRules.HeightAsync(id, level => ValueTask.FromResult<IReadOnlyList<int>>(level.SelectMany(childrenOf).ToList()), limit).Result;
+
     private const string Location = """
         { "fields": [
             { "slug": "name", "type": "text", "maxLength": 100, "title": { "fa": "نام", "en": "Name" } },
@@ -34,17 +40,17 @@ public sealed class TreeRulesTests
     [Fact]
     public void Making_a_node_its_own_ancestor_is_a_cycle()
     {
-        Assert.Equal(TreeProblem.Cycle, TreeRules.WouldCycle(2, 4, id => Parents.GetValueOrDefault(id), 10));
-        Assert.Equal(TreeProblem.Cycle, TreeRules.WouldCycle(2, 2, id => Parents.GetValueOrDefault(id), 10));
-        Assert.Null(TreeRules.WouldCycle(4, 1, id => Parents.GetValueOrDefault(id), 10));
-        Assert.Null(TreeRules.WouldCycle(2, null, id => Parents.GetValueOrDefault(id), 10));
+        Assert.Equal(TreeProblem.Cycle, WouldCycle(2, 4, 10));
+        Assert.Equal(TreeProblem.Cycle, WouldCycle(2, 2, 10));
+        Assert.Null(WouldCycle(4, 1, 10));
+        Assert.Null(WouldCycle(2, null, 10));
     }
 
     [Fact]
     public void A_depth_beyond_max_is_refused()
     {
-        Assert.Null(TreeRules.WouldCycle(null, 3, id => Parents.GetValueOrDefault(id), 4));
-        Assert.Equal(TreeProblem.TooDeep, TreeRules.WouldCycle(null, 4, id => Parents.GetValueOrDefault(id), 4));
+        Assert.Null(WouldCycle(null, 3, 4));
+        Assert.Equal(TreeProblem.TooDeep, WouldCycle(null, 4, 4));
         var parent = ModelRecords.Parse("assets", "location", Location).Field("parent")!;
         Assert.Equal(4, parent.TreeDepth);
         var refusal = RecordTrees.Rule(parent, TreeProblem.TooDeep);
@@ -61,16 +67,16 @@ public sealed class TreeRulesTests
         // 1 > 2 > 3 > 4, and 5 alone: moving 2 (with 3 and 4 below it, height 3) under 5 makes 5 > 2 > 3 > 4, four levels
         var children = new Dictionary<int, int[]> { [1] = [2], [2] = [3], [3] = [4] };
         IEnumerable<int> ChildrenOf(int id) => children.GetValueOrDefault(id) ?? [];
-        Assert.Equal(3, TreeRules.Height(2, ChildrenOf, 10));
-        Assert.Equal(1, TreeRules.Height(4, ChildrenOf, 10));
-        Assert.Equal(4, TreeRules.Height(1, ChildrenOf, 10));
-        var below = TreeRules.Height(2, ChildrenOf, 4);
-        Assert.Null(TreeRules.WouldCycle(2, 5, id => id == 5 ? null : Parents.GetValueOrDefault(id), 4, below));
-        Assert.Equal(TreeProblem.TooDeep, TreeRules.WouldCycle(2, 5, id => id == 5 ? null : Parents.GetValueOrDefault(id), 3, below));
+        Assert.Equal(3, Height(2, ChildrenOf, 10));
+        Assert.Equal(1, Height(4, ChildrenOf, 10));
+        Assert.Equal(4, Height(1, ChildrenOf, 10));
+        var below = Height(2, ChildrenOf, 4);
+        Assert.Null(WouldCycle(2, 5, 4, below));
+        Assert.Equal(TreeProblem.TooDeep, WouldCycle(2, 5, 3, below));
         // the walk stops past the limit and does not count a loop in old data twice
-        Assert.Equal(3, TreeRules.Height(1, ChildrenOf, 2));
+        Assert.Equal(3, Height(1, ChildrenOf, 2));
         var loop = new Dictionary<int, int[]> { [1] = [2], [2] = [1] };
-        Assert.Equal(2, TreeRules.Height(1, id => loop.GetValueOrDefault(id) ?? [], 10));
+        Assert.Equal(2, Height(1, id => loop.GetValueOrDefault(id) ?? [], 10));
     }
 
     [Fact]

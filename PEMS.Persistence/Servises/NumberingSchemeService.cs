@@ -87,17 +87,6 @@ public class NumberingSchemeService : INumberingSchemeService
         return (NumberingPattern.Format(scheme, DateTime.Now, context, 1), null);
     }
 
-    public async Task<DocumentNumberField> GetFieldAsync(string documentType)
-    {
-        var scheme = await _context.NumberingSchemes.AsNoTracking().FirstOrDefaultAsync(x => x.DocumentType == documentType && x.IsActive);
-        if (scheme == null) return new DocumentNumberField(false, true, null);
-        // the form does not know the project/discipline yet: show the shape (PO-{PROJECT}-1405-####) instead of a wrong exact number
-        var hint = scheme.Pattern.Contains(NumberingPattern.Project) || scheme.Pattern.Contains(NumberingPattern.Discipline)
-            ? NumberingPattern.Shape(scheme, DateTime.Now)
-            : await PeekAsync(scheme, NumberingContext.Empty);
-        return new DocumentNumberField(true, scheme.AllowManualEntry, hint);
-    }
-
     /// <summary>The number the next document would get, without consuming it (codes shown as X when the pattern uses them).</summary>
     private async Task<string> PeekAsync(NumberingScheme scheme, NumberingContext context)
     {

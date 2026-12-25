@@ -15,7 +15,6 @@ using PEMS.AI.Interfaces;
 using PEMS.AI.Services;
 
 using PEMS.Web.Security;
-using PEMS.Infrastructure.Cache;
 using PEMS.WorkflowPlatform.Interfaces;
 using PEMS.WorkflowPlatform.Services;
 
@@ -231,7 +230,6 @@ builder.Services.AddSingleton<PEMS.Web.Definitions.IDataSourceProvider, PEMS.Web
 builder.Services.AddSingleton<PEMS.Web.Definitions.IDataSourceProvider, PEMS.Web.Definitions.OperationFileProvider>();   // 6b: a file or JSON from a read operation, served by GET /x/{key}
 builder.Services.AddSingleton<PEMS.Web.Definitions.IDataSourceProvider, PEMS.Web.Definitions.PdfLayoutProvider>();   // SCRUM-839: the PDF engine (a layout as a data source, served by /x/{key})
 builder.Services.AddScoped<PEMS.Web.Definitions.DataSourceExecutor>();
-builder.Services.AddScoped<PEMS.Application.Interfaces.IDefinedCounts>(sp => (PEMS.Web.Definitions.DefinedReads)sp.GetRequiredService<PEMS.Web.Definitions.IDefinedReads>());   // SCRUM-1250 (wave 2g): the same reader, for the services outside the web project
 builder.Services.AddScoped<PEMS.Web.Definitions.IDefinedReads, PEMS.Web.Definitions.DefinedReads>();   // SCRUM-1250 (wave 2c): code outside the engine reads a source and runs an action by definition
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionService, PEMS.Persistence.Services.DefinitionService>();
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionPublished, PEMS.Persistence.Definitions.AdminDefinitionWriter>();   // SCRUM-1252: a module, model, screen or workflow is written to [admin] (first, so the schema reads it)
@@ -318,34 +316,7 @@ builder.Services.AddHangfire(config => config
 builder.Services.AddHangfireServer();
 
 
-// =========================
-// Caching (طبق Volume II-Bible: "Caching: Redis")
-// =========================
-// اگر Connection String واقعی Redis تنظیم شده باشد از Redis (توزیع‌شده، مناسب چندسروری)
-// استفاده می‌شود؛ در غیر این صورت (پیش‌فرض) از IMemoryCache داخل همان Process - بدون نیاز به
-// نصب/راه‌اندازی هیچ زیرساخت بیرونی. تغییر این تصمیم فقط همین‌جا انجام می‌شود، هیچ سرویس دیگری
-// وابسته به این انتخاب نیست چون همه از طریق ICacheService کار می‌کنند.
-
-var redisConnection = builder.Configuration.GetConnectionString("Redis");
-
 builder.Services.AddMemoryCache();
-
-if (!string.IsNullOrWhiteSpace(redisConnection))
-{
-    builder.Services.AddStackExchangeRedisCache(options =>
-    {
-        options.Configuration = redisConnection;
-    });
-
-    builder.Services.AddScoped<ICacheService, RedisCacheService>();
-}
-else
-{
-    builder.Services.AddScoped<ICacheService, MemoryCacheService>();
-}
-
-
-
 
 // =========================
 // ASP.NET Core Identity (Authentication / Authorization)
@@ -480,7 +451,6 @@ builder.Services.AddScoped<IWorkflowReadModelService, WorkflowReadModelService>(
 
 
 // طبق «PEMS Dynamic Maintenance Organization»
-builder.Services.AddScoped<PEMS.Application.Organization.IOrganizationResolver, OrganizationResolver>();
 
 // SCRUM-470: PO lines, submission and approval by the PO authority table; Procurement__* settings from env
 builder.Services.AddScoped<IAccessControlService, AccessControlService>();
@@ -491,8 +461,6 @@ builder.Services.AddScoped<PEMS.Application.Interfaces.INavigationVisibilityOver
 // طبق «PEMS — Enterprise User-Centric Authorization Workspace Consolidation»: تنها سرویس تازه‌ی این
 // فاز - هم Admin/Authorization موجود، هم Admin/Users/Details تازه، از همین یک سرویس می‌خوانند
 builder.Services.AddScoped<PEMS.Application.Interfaces.IUserAuthorizationSummaryService, PEMS.Persistence.Services.UserAuthorizationSummaryService>();
-builder.Services.AddScoped<PEMS.Application.Interfaces.IRolePermissionAdminService, PEMS.Persistence.Services.RolePermissionAdminService>();
-builder.Services.AddScoped<PEMS.Application.Interfaces.IPermissionMatrixEditor, PEMS.Persistence.Services.PermissionMatrixEditor>();
 builder.Services.AddScoped<IRoleModuleActionService, RoleModuleActionService>();
 builder.Services.AddScoped<IWebAuthnService, WebAuthnService>();
 

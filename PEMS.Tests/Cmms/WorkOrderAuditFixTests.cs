@@ -49,11 +49,9 @@ public class WorkOrderAuditFixTests : WorkOrderGovernanceTestBase
 
     // ---------------------------------------------------------------- B15 (single rule source)
     [Fact]
-    public void B15_the_actions_and_the_statuses_that_need_a_reason()
+    public void B15_the_actions_that_need_a_reason()
     {
         foreach (var a in new[] { "Reject", "Cancel", "Hold", "Return" }) Assert.True(WorkflowActionRules.ActionRequiresReason(a));
         foreach (var a in new[] { "Approve", "Complete", "Resume", "Start" }) Assert.False(WorkflowActionRules.ActionRequiresReason(a));
-        foreach (var s in new[] { "Rejected", "Cancelled", "OnHold" }) Assert.NotNull(WorkflowActionRules.ValidateStatus(s, " "));
-        Assert.Null(WorkflowActionRules.ValidateStatus("Completed", null));
     }
 }

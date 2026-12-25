@@ -19,19 +19,6 @@ public class NavigationVisibilityOverrideService : INavigationVisibilityOverride
         _context = context;
     }
 
-    public async Task<List<NavigationVisibilityOverrideDto>> GetOverridesForRolesAsync(IEnumerable<int> roleIds)
-    {
-        var ids = roleIds.Distinct().ToList();
-        if (ids.Count == 0) return new List<NavigationVisibilityOverrideDto>();
-
-        return await (
-            from o in _context.NavigationVisibilityOverrides
-            join r in _context.Roles on o.RoleId equals r.Id
-            where ids.Contains(o.RoleId)
-            select ToDto(o, r.Name ?? string.Empty)
-        ).ToListAsync();
-    }
-
     public async Task<List<NavigationVisibilityOverrideDto>> GetOverridesForRoleNamesAsync(IEnumerable<string> roleNames)
     {
         var names = roleNames.Distinct().ToList();
@@ -41,16 +28,6 @@ public class NavigationVisibilityOverrideService : INavigationVisibilityOverride
             from o in _context.NavigationVisibilityOverrides
             join r in _context.Roles on o.RoleId equals r.Id
             where r.Name != null && names.Contains(r.Name)
-            select ToDto(o, r.Name ?? string.Empty)
-        ).ToListAsync();
-    }
-
-    public async Task<List<NavigationVisibilityOverrideDto>> GetOverridesForRoleAsync(int roleId)
-    {
-        return await (
-            from o in _context.NavigationVisibilityOverrides
-            join r in _context.Roles on o.RoleId equals r.Id
-            where o.RoleId == roleId
             select ToDto(o, r.Name ?? string.Empty)
         ).ToListAsync();
     }

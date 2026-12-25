@@ -15,12 +15,7 @@
     "module": {
       "slug": "tasks",
       "enabled": true,
-      "origin": { "kind": "module", "key": "tasks", "props": ["enabled", "settings"] }
-    },
-    "settings": {
-      "roles": {
-        "overdue-work-count": "task-overdue-count"
-      }
+      "origin": { "kind": "module", "key": "tasks", "props": ["enabled"] }
     },
     "contents": {
       "models": [

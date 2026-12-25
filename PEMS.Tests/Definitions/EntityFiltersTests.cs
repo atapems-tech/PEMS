@@ -61,8 +61,6 @@ public sealed class EntityFiltersTests
         var filters = EntityFilters.FromWhere(where);
         Assert.Equal([new GridFilter("Status", "ne", "Closed"), new GridFilter("Status", "ne", "Completed"), new GridFilter("ProjectName", "in", "Alpha,Delta"), new GridFilter("CreatedDate", "lt", "2026-04-01")], filters);
         Assert.Equal([1], Ids(EntityFilters.Apply(Rows.AsQueryable(), Projects, filters)));
-        Assert.True(EntityFilters.IsOperatorForm(where!["Status"]));
-        Assert.False(EntityFilters.IsOperatorForm(where["IsActive"]));
         Assert.Empty(EntityFilters.FromWhere(null));
         // $now is the time of the read, so "created before now" keeps every row of the past
         var beforeNow = EntityFilters.FromWhere(JsonNode.Parse("""{ "CreatedDate": { "lt": "$now" } }""") as JsonObject);

@@ -72,13 +72,10 @@ public class NumberingSchemeTests
     }
 
     [Fact]
-    public async Task Save_validates_raises_the_version_and_drives_the_create_form_field()
+    public async Task Save_validates_and_raises_the_version()
     {
-        await using var ctx = PemsDbContextFactory.CreateInMemory(nameof(Save_validates_raises_the_version_and_drives_the_create_form_field));
+        await using var ctx = PemsDbContextFactory.CreateInMemory(nameof(Save_validates_and_raises_the_version));
         var svc = new NumberingSchemeService(ctx);
-
-        // without a scheme the form keeps the old required text box
-        Assert.Equal(new DocumentNumberField(false, true, null), await svc.GetFieldAsync("PurchaseOrder"));
 
         Assert.Equal("Num_Err_DocumentType", await svc.SaveAsync(new("WorkOrder", "WO-{SEQ}", 4, "Jalali", "Never", true, false, null)));
         Assert.Equal("Num_Err_SeqOnce", await svc.SaveAsync(new("PurchaseOrder", "PO-{YYYY}", 4, "Jalali", "Yearly", true, false, null)));
@@ -89,18 +86,8 @@ public class NumberingSchemeTests
         Assert.Equal("PO-{YYYY}-{SEQ}", saved.Pattern);
         Assert.Equal(1, saved.Version);
 
-        var field = await svc.GetFieldAsync("PurchaseOrder");
-        Assert.True(field.Automatic);
-        Assert.False(field.AllowManualEntry);
-        Assert.Equal($"PO-{DateTime.Now.Year}-00001", field.NextNumberHint);
-
         Assert.Null(await svc.SaveAsync(new("PurchaseOrder", "PO-{YYYY}-{SEQ}", 5, "Gregorian", "Yearly", true, true, null)));
         Assert.Equal(2, ctx.NumberingSchemes.Single().Version);
-        Assert.True((await svc.GetFieldAsync("PurchaseOrder")).AllowManualEntry);
-
-        // switched off: back to the typed number
-        Assert.Null(await svc.SaveAsync(new("PurchaseOrder", "PO-{YYYY}-{SEQ}", 5, "Gregorian", "Yearly", false, true, null)));
-        Assert.False((await svc.GetFieldAsync("PurchaseOrder")).Automatic);
     }
 
     [Fact]

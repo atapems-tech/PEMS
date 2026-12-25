@@ -138,42 +138,30 @@ public sealed class ActionConventions(IDefinitionStore store, ActionConventions.
     /// <summary>SCRUM-1279: an engine text of default-texts.json (fa and en) as the JSON map of the action result.</summary>
     private static JsonObject Std(string key, params object?[] args) => DefaultTexts.Json(DefaultTexts.Format(key, args));
 
-    // ------------------------------------------------------------------ the forms and pages that use an action
+    // ------------------------------------------------------------------ the forms that use an action
 
-    internal sealed record UsageIndex(string Signature, IReadOnlyDictionary<string, IReadOnlyList<string>> Fields, IReadOnlySet<string> Referenced);
+    internal sealed record UsageIndex(string Signature, IReadOnlyDictionary<string, IReadOnlyList<string>> Fields);
 
     /// <summary>SCRUM-767: the last usage index. The process shares one (<see cref="Shared"/>); the impact check, which reads drafts over the published definitions, has its own, so it does not make the runtime build its index again.</summary>
     public sealed class UsageCache
     {
         internal static readonly UsageCache Shared = new();
-        internal volatile UsageIndex Index = new("", new Dictionary<string, IReadOnlyList<string>>(), new HashSet<string>());
+        internal volatile UsageIndex Index = new("", new Dictionary<string, IReadOnlyList<string>>());
     }
 
     private readonly UsageCache _usages = usages ?? UsageCache.Shared;
-    private static readonly Regex ActionAddress = new(@"/a/(?<key>[a-z0-9][a-z0-9._-]*)", RegexOptions.Compiled);
 
     /// <summary>The field names, in form order, of every form (and form mode) whose <c>actionKey</c> is <paramref name="actionKey"/>.</summary>
     public async Task<IReadOnlyList<string>> FormFieldsAsync(string actionKey, string appKey = "core", CancellationToken ct = default)
         => (await IndexAsync(appKey, ct)).Fields.TryGetValue(actionKey, out var names) ? names : [];
 
-    /// <summary>The action keys a published form names (<c>actionKey</c>, a mode's included) or a published form or page posts to (<c>/a/{key}</c>).</summary>
-    public async Task<bool> IsUsedAsync(string actionKey, string appKey = "core", CancellationToken ct = default)
-        => (await IndexAsync(appKey, ct)).Referenced.Contains(actionKey);
-
     private async Task<UsageIndex> IndexAsync(string appKey, CancellationToken ct)
     {
         var forms = await store.ListPublishedAsync("form", appKey, ct);
-        var pages = await store.ListPublishedAsync("page", appKey, ct);
-        var signature = Signature(appKey, forms, pages);
+        var signature = Signature(appKey, forms);
         var index = _usages.Index;
         if (index.Signature == signature) return index;
-        var fields = Build(forms);
-        var referenced = new HashSet<string>(fields.Keys, StringComparer.Ordinal);
-        foreach (var d in forms.Concat(pages))
-            foreach (Match m in ActionAddress.Matches(d.PayloadJson)) referenced.Add(m.Groups["key"].Value);
-        index = new UsageIndex(signature, fields, referenced);
-        _usages.Index = index;
-        return index;
+        return _usages.Index = new UsageIndex(signature, Build(forms));
     }
 
     private static Dictionary<string, IReadOnlyList<string>> Build(IReadOnlyList<PublishedDefinition> forms)
@@ -196,12 +184,10 @@ public sealed class ActionConventions(IDefinitionStore store, ActionConventions.
         return byAction.ToDictionary(p => p.Key, p => (IReadOnlyList<string>)p.Value, StringComparer.Ordinal);
     }
 
-    private static string Signature(string appKey, IReadOnlyList<PublishedDefinition> forms, IReadOnlyList<PublishedDefinition> pages)
+    private static string Signature(string appKey, IReadOnlyList<PublishedDefinition> forms)
     {
         var sb = new StringBuilder(appKey).Append('|');
         foreach (var d in forms.OrderBy(d => d.Key, StringComparer.Ordinal)) sb.Append(d.Key).Append(':').Append(d.ContentHash).Append(';');
-        sb.Append('|');
-        foreach (var d in pages.OrderBy(d => d.Key, StringComparer.Ordinal)) sb.Append(d.Key).Append(':').Append(d.ContentHash).Append(';');
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(sb.ToString())));
     }
 }

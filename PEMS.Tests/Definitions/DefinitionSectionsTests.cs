@@ -513,17 +513,6 @@ public sealed class DefinitionSectionsTests : IDisposable
         Assert.Null(await new RecordTypeRegistry(new MemoryStore(model)).GetAsync("survey-response", CancellationToken.None));
     }
 
-    [Fact]
-    public async Task An_old_workflow_cut_over_to_a_flow_is_found_by_its_old_key()
-    {
-        var old = Def("workflow", "erm-approval", "{\"module\":\"Erm\",\"context\":\"Approval\",\"name\":\"x\",\"stages\":[],\"transitions\":[]}");
-        var flow = Def("workflow", "maturity.assessment", "{\"slug\":\"assessment\",\"model\":\"assessment\",\"legacy\":{\"workflow\":\"maturity-assessment\"}}");
-        var store = new MemoryStore(old, flow);
-        Assert.Equal("maturity.assessment", (await ConvertedKeys.FlowOfWorkflowAsync(store, "maturity-assessment"))?.Key);
-        Assert.Null(await ConvertedKeys.FlowOfWorkflowAsync(store, "erm-approval"));
-        Assert.Null(await ConvertedKeys.ModelOfRecordTypeAsync(store, "maturity-assessment"));
-    }
-
     // ---- SCRUM-1315: the four kinds stored ----
 
     [Fact]

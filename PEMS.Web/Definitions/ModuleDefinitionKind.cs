@@ -92,16 +92,6 @@ public sealed class ModuleDefinitionKind : IDefinitionKind
             }
         }
         ModelLinks.Validate(groups[ModuleSettings.DocumentTargets], "/settings/documentTargets", errors);   // SCRUM-1250 (wave 3, E6): the same shape as a model's link section
-        if (groups[ModuleSettings.Roles] is { } roles)
-        {
-            if (roles is not JsonObject map || map.Count > 50) errors.Add(new("/settings/roles", "wrong-type", "Def_Err_Type", "roles maps a role name to the key the module ships for it (a record type module.model, a data source key or an action key)."));
-            else foreach (var (name, value) in map)
-            {
-                var at = $"/settings/roles/{name}";
-                if (!System.Text.RegularExpressions.Regex.IsMatch(name, "^[a-z][a-z0-9-]{0,60}$")) errors.Add(new(at, "invalid-name", "Def_Err_Key", "A role is a plain lower-case name (letters, digits, hyphens)."));
-                if (!System.Text.RegularExpressions.Regex.IsMatch(KindChecks.Str(value) ?? "", "^[a-z][a-z0-9.-]{0,100}$")) errors.Add(new(at, "wrong-type", "Def_Err_Type", "A role's key is a record type module.model, a data source key or an action key."));
-            }
-        }
         ModelLinks.ValidatePalette(groups[ModuleSettings.PaletteActions], "/settings/paletteActions", errors);   // SCRUM-1250 (wave 3, E6): the same shape as a model's palette
         if (groups[ModuleSettings.TopbarLinks] is { } links)
         {

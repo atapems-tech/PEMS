@@ -10,9 +10,6 @@ public abstract class ApiControllerBase : ControllerBase
 {
     public const string Prefix = "api/v1";
     public const string AntiforgeryHeader = "X-CSRF-TOKEN";
-
-    /// <summary>Sets the ETag header for a single-resource response.</summary>
-    protected void SetETag(byte[]? rowVersion) => Response.Headers.ETag = ApiETag.Format(rowVersion);
 }
 
 /// <summary>Turns unhandled exceptions of an API controller into an RFC 9457 500 without leaking the stack trace.</summary>

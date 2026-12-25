@@ -80,7 +80,7 @@ public sealed record FlowUser(string? Name, IReadOnlyCollection<string> Roles)
         return new FlowUser(name, roles)
         {
             Employee = employee, Discipline = discipline,
-            Domain = domain && employee is not null ? (await new PEMS.Persistence.Services.OrganizationResolver(db).GetDomainAndDisciplineAsync(employee, ct)).Domain : null,
+            Domain = domain && employee is { } own ? await PEMS.Persistence.Services.OrganizationResolver.DomainOfAsync(db, own, ct) : null,
         };
     }
 

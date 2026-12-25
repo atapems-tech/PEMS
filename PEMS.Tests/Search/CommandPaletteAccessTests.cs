@@ -123,7 +123,7 @@ public class CommandPaletteAccessTests
     [Fact]
     public async Task LookupOnlyProviders_AreNotInThePalette()
     {
-        var p = new SpyProvider("Employee", SearchAccessRule.AnyUser().LookupOnly(), Item("Sara", "/Employee/1"));
+        var p = new SpyProvider("Employee", SearchAccessRule.AnyUser() with { Navigable = false }, Item("Sara", "/Employee/1"));
         var service = new GlobalSearchService(new[] { p }, new FakePermissionService(), User("Viewer"));
 
         Assert.Empty(await service.SearchEverywhereAsync("Sara"));

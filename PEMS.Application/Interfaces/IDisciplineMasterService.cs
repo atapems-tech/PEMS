@@ -38,8 +38,6 @@ public interface IDisciplineMasterService
     Task<List<DisciplineRow>> GetAllAsync(CancellationToken ct = default);
     Task<DisciplineOpResult> CreateAsync(string code, string name, string? description, string? importAliases, string? transmittalCode, CancellationToken ct = default);
     Task<DisciplineOpResult> UpdateAsync(int disciplineId, string code, string name, string? description, string? importAliases, string? transmittalCode, CancellationToken ct = default);
-    Task<DisciplineOpResult> SetActiveAsync(int disciplineId, bool isActive, CancellationToken ct = default);
-
     // REST API (SCRUM-435): same rules as the pages above, plus row version and a result that carries the stored record.
     Task<DisciplineDetail?> GetAsync(int disciplineId, CancellationToken ct = default);
     Task<DisciplinePageResult> QueryAsync(DisciplineQuery query, CancellationToken ct = default);

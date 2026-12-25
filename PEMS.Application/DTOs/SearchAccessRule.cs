@@ -43,7 +43,6 @@ public sealed record SearchAccessRule
         new() { Kind = SearchAccessKind.Roles, AnyOfRoles = roles };
 
     /// <summary>Marks the provider as lookup-only (see <see cref="Navigable"/>).</summary>
-    public SearchAccessRule LookupOnly() => this with { Navigable = false };
 
     public override string ToString() => Kind switch
     {

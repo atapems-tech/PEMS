@@ -2099,8 +2099,7 @@
       "linkTargets": { "type": "object", "description": { "en": "A business object type to the address of its record page ({id}).", "fa": "نوع شیء کسب‌وکاری به نشانی صفحه رکورد آن ({id})." } },
       "codeMatchers": { "type": "object", "additionalProperties": { "$ref": "#/inputs/module.codeMatcher" }, "description": { "en": "Named code lists for imports: entity, code, name, aliases, active, steps.", "fa": "فهرست‌های کد نام‌دار برای ایمپورت: entity، code، name، aliases، active، steps." } },
       "documentTargets": { "type": "object", "description": { "en": "The page of a document by its type name or kind:<Kind>: address or model, id, when.", "fa": "صفحه سند بر پایه نام نوع یا kind:<Kind>: address یا model، id، when." } },
-      "paletteActions": { "description": { "en": "The command palette actions of the module.", "fa": "کنش‌های پالت فرمان ماژول." } },
-      "roles": { "type": "object", "description": { "en": "A role code asks for, to the key this module ships for it (a model, a data source or an action).", "fa": "نقشی که کد می‌خواهد، به کلیدی که این ماژول برایش عرضه می‌کند (مدل، منبع داده یا کنش)." } }
+      "paletteActions": { "description": { "en": "The command palette actions of the module.", "fa": "کنش‌های پالت فرمان ماژول." } }
     } },
     "module.codeMatcher": { "type": "object", "description": { "en": "The inputs of module.codeMatcher.", "fa": "ورودی‌های module.codeMatcher." }, "properties": {
       "entity": { "description": { "en": "The registered platform entity this part reads or writes.", "fa": "موجودیت ثبت‌شده سکو که این بخش می‌خواند یا می‌نویسد." } },

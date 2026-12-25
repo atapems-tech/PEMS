@@ -40,15 +40,6 @@ public class DisciplineMasterService : IDisciplineMasterService
         return DisciplineOpResult.Ok();
     }
 
-    public async Task<DisciplineOpResult> SetActiveAsync(int disciplineId, bool isActive, CancellationToken ct = default)
-    {
-        var d = await _ctx.Disciplines.FirstOrDefaultAsync(x => x.DisciplineId == disciplineId, ct);
-        if (d == null) return DisciplineOpResult.Fail("Disc_Err_NotFound");
-        d.IsActive = isActive;
-        await _ctx.SaveChangesAsync(ct);
-        return DisciplineOpResult.Ok();
-    }
-
     private static DisciplineDetail ToDetail(Discipline d) =>
         new(d.DisciplineId, d.Code, d.Name, d.Description, d.ImportAliases, d.TransmittalCode, d.IsActive, d.CreatedDate, d.RowVersion);
 

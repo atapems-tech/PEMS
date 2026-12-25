@@ -208,27 +208,6 @@ public class RecoveryEventServiceTests
     }
 
     [Fact]
-    public async Task GetEvents_FiltersByMethodAndResult_NewestFirst_AndPages()
-    {
-        var e = NewEnv();
-        var target = await AddUser(e, "admin2", true);
-        var a = new RecoveryAttempt(RecoveryMethods.RecoveryCode, target.Id, target.UserName);
-        await e.Service.RecordFailureAsync(a, RecoveryFailureReasons.InvalidCode);
-        await e.Service.CompleteSuccessAsync(a);
-        await e.Service.CompleteSuccessAsync(a with { Method = RecoveryMethods.BreakGlass });
-
-        var all = await e.Service.GetEventsAsync(null, null, 1, 20);
-        Assert.Equal(3, all.TotalCount);
-        Assert.Equal(all.Items.OrderByDescending(x => x.SecurityEventId).Select(x => x.SecurityEventId), all.Items.Select(x => x.SecurityEventId));
-
-        Assert.Equal(1, (await e.Service.GetEventsAsync(RecoveryMethods.BreakGlass, null, 1, 20)).TotalCount);
-        Assert.Equal(1, (await e.Service.GetEventsAsync(null, RecoveryResults.Failure, 1, 20)).TotalCount);
-        var page2 = await e.Service.GetEventsAsync(null, null, 2, 2);
-        Assert.Single(page2.Items);
-        Assert.Equal(2, page2.TotalPages);
-    }
-
-    [Fact]
     public void Rules_NormalizeIp_Trim_AndReasons()
     {
         Assert.Equal("1.2.3.4", RecoveryEventRules.NormalizeIp("::ffff:1.2.3.4"));

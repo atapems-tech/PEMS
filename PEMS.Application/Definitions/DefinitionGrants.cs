@@ -18,8 +18,6 @@ public static class DefinitionGrantRules
     public const string Allow = "allow";
     public const string Deny = "deny";
 
-    public static bool IsEffect(string? effect) => effect is Allow or Deny;
-
     public static bool Decide(bool permissionAllows, IReadOnlyCollection<string> roles, IEnumerable<DefinitionGrantRecord> grants)
     {
         var mine = grants.Where(g => roles.Contains(g.RoleName, StringComparer.OrdinalIgnoreCase)).ToList();

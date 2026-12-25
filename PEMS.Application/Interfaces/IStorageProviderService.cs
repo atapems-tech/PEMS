@@ -10,8 +10,6 @@ public interface IStorageProviderService
 {
     Task<List<StorageProviderDto>> GetAllAsync();
 
-    Task<StorageProviderDto?> GetByIdAsync(int id);
-
     [PEMS.Application.Common.PemsOperation("StorageProvider", "Create", Roles = "SystemAdmin")]
     Task<(bool Success, string? Error, int? Id)> CreateAsync(StorageProviderUpsertRequest request, string? createdBy);
 

@@ -19,8 +19,7 @@
         "kind": "module",
         "key": "vdr",
         "props": [
-          "enabled",
-          "settings"
+          "enabled"
         ]
       }
     },
@@ -76,12 +75,6 @@
             }
           ]
         }
-      }
-    },
-    "settings": {
-      "roles": {
-        "vendor-document": "vdr.item",
-        "vendor-submission": "vdr.submission"
       }
     }
   }

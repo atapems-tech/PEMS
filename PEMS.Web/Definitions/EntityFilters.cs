@@ -234,9 +234,6 @@ public static class EntityFilters
         return filters;
     }
 
-    /// <summary>True when the value of a fixed <c>where</c> entry is the object form (operators) rather than a plain value.</summary>
-    public static bool IsOperatorForm(JsonNode? node) => node is JsonObject;
-
     /// <summary>
     /// SCRUM-1177: true when <see cref="FromWhere"/> turns the entry into filters: the object form, a path (<c>Crew.IsActive</c>) or a signed-in user value. A caller that applies the other
     /// plain values as equality itself skips these.

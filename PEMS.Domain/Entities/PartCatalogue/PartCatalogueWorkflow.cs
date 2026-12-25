@@ -43,8 +43,6 @@ public class PartCatalogueWorkflowStep : BaseEntity
 /// </summary>
 public class PartCatalogueApproverAssignment : BaseEntity
 {
-    public const string CeoKey = "CEO";
-
     public int ApproverAssignmentId { get; set; }
     public string StepKey { get; set; } = string.Empty;
     public int EmployeeId { get; set; }

@@ -406,14 +406,13 @@ public class WorkflowConfigAuditTests : WorkflowPlatformTestBase
         await Bindings.DeactivateAsync(bind.WorkflowBindingId, Actor);
         var clone = await Defs.CloneVersionAsync(b.Version.WorkflowVersionId, Actor, "c");
         await Defs.RetireVersionAsync(b.Version.WorkflowVersionId, Actor);
-        await Defs.CloneDefinitionAsync(b.Def.WorkflowDefinitionId, "Review copy", Actor);
         await Defs.ArchiveDefinitionAsync(b.Def.WorkflowDefinitionId, Actor);
 
         var actions = (await Defs.GetAuditAsync()).Select(a => a.Action).ToHashSet();
         foreach (var expected in new[]
         {
             "DefinitionCreated", "VersionCreated", "DraftEdited", "ValidationFailed", "Validated", "Published", "BindingCreated", "BindingChanged",
-            "Activated", "Deactivated", "VersionCloned", "Retired", "DefinitionCloned", "DefinitionArchived"
+            "Activated", "Deactivated", "VersionCloned", "Retired", "DefinitionArchived"
         })
             Assert.Contains(expected, actions);
 

@@ -22,9 +22,6 @@ namespace PEMS.Web.Definitions;
 /// <summary>SCRUM-1264: the runtime of a model's workflow (see the file comment).</summary>
 public static partial class ModelFlows
 {
-    /// <summary>The history table: a model of the admin module (<c>model/core/admin.workflow-history.json</c>).</summary>
-    public const string HistoryTable = "[admin].[workflow-history]";
-
     /// <summary>One history row; written only when the table exists (it is made at start by the schema applier from the admin module).</summary>
     public const string HistoryInsert = """
         IF OBJECT_ID(N'[admin].[workflow-history]', N'U') IS NOT NULL

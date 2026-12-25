@@ -15,21 +15,6 @@ public class SavedFilterService : ISavedFilterService
         _context = context;
     }
 
-    public async Task<List<SavedFilterDto>> GetForPageAsync(int applicationUserId, string pageKey)
-    {
-        return await _context.SavedFilters
-            .Where(x => x.ApplicationUserId == applicationUserId && x.PageKey == pageKey)
-            .OrderByDescending(x => x.IsDefault).ThenBy(x => x.Name)
-            .Select(x => new SavedFilterDto
-            {
-                SavedFilterId = x.SavedFilterId,
-                Name = x.Name,
-                QueryString = x.QueryString,
-                IsDefault = x.IsDefault
-            })
-            .ToListAsync();
-    }
-
     public async Task<int> SaveAsync(int applicationUserId, string pageKey, string name, string queryString, bool isDefault)
     {
         if (isDefault)
@@ -55,22 +40,6 @@ public class SavedFilterService : ISavedFilterService
         await _context.SaveChangesAsync();
 
         return filter.SavedFilterId;
-    }
-
-    public async Task<SavedFilterDto?> GetDefaultAsync(int applicationUserId, string pageKey)
-    {
-        var filter = await _context.SavedFilters
-            .FirstOrDefaultAsync(x => x.ApplicationUserId == applicationUserId && x.PageKey == pageKey && x.IsDefault);
-
-        if (filter == null) return null;
-
-        return new SavedFilterDto
-        {
-            SavedFilterId = filter.SavedFilterId,
-            Name = filter.Name,
-            QueryString = filter.QueryString,
-            IsDefault = filter.IsDefault
-        };
     }
 
     public async Task DeleteAsync(int savedFilterId, int applicationUserId)
