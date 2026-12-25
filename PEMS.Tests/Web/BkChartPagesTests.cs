@@ -4,10 +4,8 @@ using PEMS.UI.Components;
 using PEMS.UI.Rendering;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using Microsoft.AspNetCore.Mvc;
 using PEMS.Application.DTOs;
 using PEMS.Tests.TestSupport;
-using PEMS.Web.Controllers;
 using PEMS.Web.Models;
 
 namespace PEMS.Tests.Web;
@@ -29,32 +27,16 @@ public class BkChartPagesTests
 
     private static string Read(params string[] parts) => System.IO.File.ReadAllText(Path.Combine(new[] { RepoRoot() }.Concat(parts).ToArray()));
 
-    private static Controller Host()
-    {
-        var c = new PEMS.Tests.TestSupport.TestHostController().WithTempData();
-        c.ViewBag.Projects = new List<object>();
-        c.ViewBag.Disciplines = new List<object>();
-        return c;
-    }
-
-    private static async Task<string> Render(string view, object model, Action<Controller>? tweak = null)
-    {
-        var c = Host();
-        tweak?.Invoke(c);
-        var result = new ViewResult { ViewData = new Microsoft.AspNetCore.Mvc.ViewFeatures.ViewDataDictionary(c.ViewData) { Model = model } };
-        return await RazorViewRenderer.RenderAsync(c, result, view);
-    }
-
     private static List<JsonElement> Specs(string html)
         => Regex.Matches(html, "data-bk-chart=\"([^\"]*)\"").Select(m => JsonDocument.Parse(System.Net.WebUtility.HtmlDecode(m.Groups[1].Value)).RootElement.Clone()).ToList();
 
     // ------------------------------------------------------------------ spec + partial
 
     [Fact]
-    public void MonthlyBars_SerializesCamelCase_WithoutNulls()
+    public void TheSpec_SerializesCamelCase_WithoutNulls()
     {
-        var spec = BkChartSpec.MonthlyBars("Letters", "none", new[] { "2026-01", "2026-02" },
-            BkSeries.Of("Incoming", new[] { 3, 5 }, BkChartSpec.Positive), BkSeries.Of("Outgoing", new[] { 1, 0 }));
+        var spec = new BkChartSpec { AriaLabel = "Letters", EmptyText = "none", Monthly = true, Labels = ["2026-01", "2026-02"],
+            Series = [new BkSeries("Incoming", [3, 5], BkChartSpec.Positive), new BkSeries("Outgoing", [1, 0])] };
 
         var json = JsonDocument.Parse(spec.ToJson()).RootElement;
 
@@ -67,34 +49,19 @@ public class BkChartPagesTests
     }
 
     [Fact]
-    public void TopWithOthers_KeepsTheLargest_AndFoldsTheRestIntoOneRow_WithoutLosingAnything()
-    {
-        var rows = Enumerable.Range(1, 30).Select(i => ($"D{i}", i)).ToList();
-
-        var top = BkChartSpec.TopWithOthers(rows, 10, "Other");
-
-        Assert.Equal(11, top.Count);
-        Assert.Equal("D30", top[0].Label);
-        Assert.Equal("Other", top[^1].Label);
-        Assert.Equal(rows.Sum(r => r.Item2), top.Sum(r => r.Value));   // totals are preserved
-        Assert.Equal(10, BkChartSpec.TopWithOthers(rows.Take(10), 10, "Other").Count);   // nothing to fold: no "Other" row
-        Assert.Empty(BkChartSpec.TopWithOthers(Array.Empty<(string, int)>(), 10, "Other"));
-    }
-
-    [Fact]
     public void Gauge_HasAValueOrNone_AndDonutCarriesItsColors()
     {
-        Assert.Equal(97.5, JsonDocument.Parse(BkChartSpec.Gauge("a", "n", "c", 97.5).ToJson()).RootElement.GetProperty("value").GetDouble());
-        Assert.False(JsonDocument.Parse(BkChartSpec.Gauge("a", "n", "c", null).ToJson()).RootElement.TryGetProperty("value", out _));
+        Assert.Equal(97.5, JsonDocument.Parse(new BkChartSpec { Kind = "gauge", Value = 97.5 }.ToJson()).RootElement.GetProperty("value").GetDouble());
+        Assert.False(JsonDocument.Parse(new BkChartSpec { Kind = "gauge" }.ToJson()).RootElement.TryGetProperty("value", out _));
 
-        var donut = JsonDocument.Parse(BkChartSpec.Donut("a", "n", "Total", new (string, double)[] { ("A", 1), ("B", 2) }, new[] { "red", "blue" }).ToJson()).RootElement;
+        var donut = JsonDocument.Parse(new BkChartSpec { Kind = "donut", Labels = ["A", "B"], Colors = ["red", "blue"] }.ToJson()).RootElement;
         Assert.Equal(new[] { "red", "blue" }, donut.GetProperty("colors").EnumerateArray().Select(x => x.GetString()));
     }
 
     [Fact]
     public void TagHelper_RendersTheHost_WithEncodedJson_AndAnAccessibleTable()
     {
-        var spec = BkChartSpec.HBars("Docs by <b>discipline</b>", "none", new[] { "Mech & Elec", "\"Quoted\"" }, false, BkSeries.Of("Docs", new[] { 4, 2 }));
+        var spec = new BkChartSpec { Kind = "hbar", AriaLabel = "Docs by <b>discipline</b>", Labels = ["Mech & Elec", "\"Quoted\""], Series = [new BkSeries("Docs", [4, 2])] };
 
         var html = ChartMarkup(spec);
 
@@ -109,13 +76,10 @@ public class BkChartPagesTests
     }
 
     [Fact]
-    public void TheFrontendIslandCode_ReadsEveryKindTheServerCanEmit()
+    public void TheFrontendIslandCode_ReadsEveryKind()
     {
         var island = Read("frontend", "dashboards", "src", "islands", "ChartIsland.tsx");
-        foreach (var kind in new[] { "bar", "hbar", "gauge", "donut" })
+        foreach (var kind in new[] { "bar", "hbar", "gauge", "donut", "line" })
             Assert.Contains($"case \"{kind}\"", island);
-
-        var serverKinds = Regex.Matches(Read("PEMS.UI.Abstractions", "BkChartSpec.cs"), "Kind = \"([a-z]+)\"").Select(m => m.Groups[1].Value).Distinct();
-        Assert.All(serverKinds, k => Assert.Contains($"case \"{k}\"", island));
     }
 }

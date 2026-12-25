@@ -31,12 +31,12 @@ public sealed class DefinitionCatalogTests
         foreach (var kind in DefinitionSections.ContainerKinds)
         {
             Assert.Equal(kind, DefinitionCatalog.Sections[kind][0]);   // the head section comes first
-            foreach (var section in DefinitionCatalog.SectionsOf(kind))
+            foreach (var (name, section) in DefinitionCatalog.Schema(kind)!["properties"]!.AsObject())
             {
-                Assert.False(string.IsNullOrWhiteSpace(section.DescriptionEn), $"{kind}/{section.Name}: en");
-                Assert.False(string.IsNullOrWhiteSpace(section.DescriptionFa), $"{kind}/{section.Name}: fa");
-                if (section.Name != "permissions" || kind == DefinitionSections.Module)
-                    Assert.Equal(DefinitionSections.Contained.ContainsKey(section.Name), section.Members);   // a member section is declared as one (a model's access has its own permissions)
+                Assert.False(string.IsNullOrWhiteSpace((string?)section!["description"]?["en"]), $"{kind}/{name}: en");
+                Assert.False(string.IsNullOrWhiteSpace((string?)section["description"]?["fa"]), $"{kind}/{name}: fa");
+                if (name != "permissions" || kind == DefinitionSections.Module)
+                    Assert.Equal(DefinitionSections.Contained.ContainsKey(name), (string?)section["$ref"] == "#/definitions/members");   // a member section is declared as one (a model's access has its own permissions)
             }
         }
         Assert.Superset(new HashSet<string> { "import", "link", "palette", "index" }, DefinitionCatalog.Sections[DefinitionSections.Model].ToHashSet());
@@ -173,9 +173,8 @@ public sealed class DefinitionCatalogTests
     {
         var world = await HeldMemberWorld.ShippedAsync();
         var r = world.New();
-        var stored = ServedDefinitions.Stored("core:screen:desk.board");
+        var stored = "core:screen:desk.board" + ServedDefinitions.StoredMark;
         Assert.Equal("core:screen:desk.board@stored", stored);
-        Assert.Equal(stored, ServedDefinitions.Stored(stored));
         Assert.Equal("core:screen:desk.board", ServedDefinitions.Plain(stored + ServedDefinitions.StoredMark));
 
         // the value form opens a place of the head section that no old document has, and gives the marked reference back
@@ -204,7 +203,7 @@ public sealed class DefinitionCatalogTests
         var world = await HeldMemberWorld.ShippedAsync();
         var r = world.New();
         const string plain = "core:model:desk.task";
-        var stored = ServedDefinitions.Stored(plain);
+        var stored = plain + ServedDefinitions.StoredMark;
 
         // the parts: the sections as they are stored, each opened under the marked reference
         var parts = await r.GridAsync(s => new DefinitionPayloadGridProvider(s), null, ("ref", stored), ("pointer", "/"));

@@ -11,13 +11,11 @@ namespace PEMS.Tests.Api;
 public class ApiPlumbingTests
 {
     [Fact]
-    public void ETag_round_trips_and_a_missing_version_is_zero()
+    public void ETag_is_the_version_in_url_safe_text_and_a_missing_version_is_zero()
     {
         var v = new byte[] { 0, 0, 0, 0, 0, 0, 0x1F, 0xFB };
-        Assert.Equal(v, ApiETag.Parse(ApiETag.Format(v)));
+        Assert.Equal("\"AAAAAAAAH_s\"", ApiETag.Format(v));
         Assert.Equal("\"0\"", ApiETag.Format(null));
-        Assert.Null(ApiETag.Parse("\"0\""));
-        Assert.Null(ApiETag.Parse("not base64 !!"));
     }
 
     [Theory]

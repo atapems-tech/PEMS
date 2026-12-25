@@ -93,8 +93,6 @@ public static class ActorResponsibilityKinds
     public const string CommodityPosition = "CommodityPosition";
     /// <summary>SCRUM-1019: the user named in a user field of the record behind the workflow; the field is the part of the key after "record-field." (fact record.{field}).</summary>
     public const string RecordField = "RecordField";
-
-    public static readonly string[] All = { AssignmentPool, PositionScope, RequesterManager, CommodityPosition, RecordField };
 }
 
 public static class ActorResponsibilityScopes
@@ -106,7 +104,6 @@ public static class ActorResponsibilityScopes
     public const string Team = "Team";
 
     // Warehouse عمداً نیست: در PEMS ارتباطی بین Employee و Warehouse مدل نشده (ممیزی)؛ بدون داده‌ی واقعی Scope جعلی ساخته نمی‌شود.
-    public static readonly string[] All = { None, Department, Discipline, MaintenanceGroup, Team };
 }
 
 public static class ActorSelectionStrategies

@@ -200,7 +200,7 @@ public sealed record FieldDescriptor
     public FieldUpload? Upload { get; init; }
     /// <summary>
     /// SCRUM-1251 (redesign §3.4d, the slug field): the name of the field the slug is made from (the English name). A <see cref="FieldKind.Text"/> field with it is read-only
-    /// and, while the item is a draft, follows that field as it is typed (pems-slug.js; the rule is <c>SlugRule.Make</c>: lowercase, every run of other characters one
+    /// and, while the item is a draft, follows that field as it is typed (pems-slug.js; the rule is <c>PemsSlug.make</c>: lowercase, every run of other characters one
     /// <c>-</c>, no dash at either end, a letter first, at most 60). Null: no slug and the output is unchanged.
     /// </summary>
     public string? SlugFrom { get; init; }

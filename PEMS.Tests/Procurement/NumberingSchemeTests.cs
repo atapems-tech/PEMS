@@ -48,8 +48,6 @@ public class NumberingSchemeTests
         Assert.Equal("PO-2026-0007", NumberingPattern.Format(Scheme("PO-{YYYY}-{SEQ}"), Day, ctx, 7));
         Assert.Equal("MR-PPD-01-MEC-26-012", NumberingPattern.Format(Scheme("MR-{PROJECT}-{DISC}-{YY}-{SEQ}", pad: 3), Day, ctx, 12));
         Assert.Equal("CT-X-123456", NumberingPattern.Format(Scheme("CT-{PROJECT}-{SEQ}", reset: NumberingResetPeriods.Never, pad: 2), Day, NumberingContext.Empty, 123456));
-        // the create form shows the shape while the project is unknown
-        Assert.Equal("PO-{PROJECT}-1405-####", NumberingPattern.Shape(Scheme("PO-{PROJECT}-{YYYY}-{SEQ}", NumberingCalendars.Jalali), Day));
     }
 
     [Fact]

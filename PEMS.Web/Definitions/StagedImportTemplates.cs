@@ -46,8 +46,4 @@ public static class StagedImportTemplates
         var text = Token.Replace(template, m => { var v = Of(m, token); if (!Blank(v)) any = true; return EntityJson.Show(v); });
         return Token.IsMatch(template) && !any ? null : text;
     }
-
-    /// <summary>The value names a template reads (without the quoted texts, <c>now</c> and <c>today</c>).</summary>
-    public static IEnumerable<string> Names(string template)
-        => Token.Matches(template).SelectMany(m => m.Groups[1].Value.Split('|', StringSplitOptions.TrimEntries)).Where(n => n.Length > 0 && n[0] != '\'' && n is not ("now" or "today"));
 }

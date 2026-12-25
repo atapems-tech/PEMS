@@ -52,9 +52,6 @@ public static class RecordHtml
             if (value is null or string) row[field] = Clean(sanitizer, (string?)value);
         }
     }
-
-    /// <summary>True when the value, once cleaned, is empty (what a required check reads).</summary>
-    public static bool IsEmpty(IRichTextSanitizerService sanitizer, string? html) => Clean(sanitizer, html).Length == 0;
 }
 
 /// <summary>

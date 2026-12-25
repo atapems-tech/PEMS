@@ -330,6 +330,8 @@ public sealed class BreakGlassServiceTests : IDisposable
             exp = new DateTimeOffset(issuedUtc.AddHours(hours)).ToUnixTimeSeconds()
         });
         var signature = key.SignData(payload, HashAlgorithmName.SHA256);
-        return VendorRecoveryTokenRules.ToBase64Url(payload) + "." + VendorRecoveryTokenRules.ToBase64Url(signature);
+        return ToBase64Url(payload) + "." + ToBase64Url(signature);
     }
+
+    private static string ToBase64Url(byte[] data) => Convert.ToBase64String(data).TrimEnd('=').Replace('+', '-').Replace('/', '_');
 }

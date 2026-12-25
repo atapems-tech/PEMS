@@ -5,38 +5,9 @@ using PEMS.WorkflowPlatform.Interfaces;
 
 namespace PEMS.Tests.Workflow;
 
-/// <summary>SCRUM-58: the engine's stages and history map to the registered components without a status string of the module.</summary>
+/// <summary>SCRUM-58: the engine's actions and history map to the registered components without a status string of the module.</summary>
 public sealed class WorkflowComponentsTests
 {
-    private static WorkflowRuntimeViewModel View() => new()
-    {
-        Stages =
-        [
-            new() { Order = 3, Name = "Approval", NameFa = "تأیید", StageType = "Approval", Status = "Upcoming", ResponsibleRole = "Manager" },
-            new() { Order = 1, Name = "Draft", NameFa = "پیش‌نویس", StageType = "Review", Status = "Completed" },
-            new() { Order = 2, Name = "Review", StageType = "Review", Status = "Current", ResponsibleRole = "Lead" },
-            new() { Order = 4, Name = "Closed", StageType = "Approval", Status = "Rejected" },
-            new() { Order = 5, Name = "Opt", StageType = "Approval", Status = "Skipped" }
-        ]
-    };
-
-    [Fact]
-    public void Steps_follow_the_stage_order_and_map_each_status_to_a_state()
-    {
-        var steps = WorkflowComponents.Steps(View(), fa: false);
-        Assert.Equal(["Draft", "Review", "Approval", "Closed", "Opt"], steps.Select(s => s.Label));
-        Assert.Equal([StageState.Done, StageState.Current, StageState.Pending, StageState.Rejected, StageState.Done], steps.Select(s => s.State));
-        Assert.Equal("Lead", steps[1].Role);
-    }
-
-    [Fact]
-    public void Steps_use_the_persian_name_when_there_is_one_and_the_request_is_persian()
-    {
-        var steps = WorkflowComponents.Steps(View(), fa: true);
-        Assert.Equal("پیش‌نویس", steps[0].Label);
-        Assert.Equal("Review", steps[1].Label);   // no Persian name: falls back
-    }
-
     [Fact]
     public void Actions_map_label_tone_denial_and_confirmation()
     {

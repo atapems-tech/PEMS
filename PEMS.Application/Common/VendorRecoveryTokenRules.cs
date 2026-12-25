@@ -80,8 +80,6 @@ public static class VendorRecoveryTokenRules
     public static string UsedMarkerFileName(string jti) =>
         BreakGlassRules.UsedVendorTokenPrefix + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(jti))).ToLowerInvariant();
 
-    public static string ToBase64Url(byte[] data) => Convert.ToBase64String(data).TrimEnd('=').Replace('+', '-').Replace('/', '_');
-
     public static byte[] FromBase64Url(string s)
     {
         var b = s.Replace('-', '+').Replace('_', '/');

@@ -51,9 +51,6 @@ public static class ServedDefinitions
     /// <summary>True when the reference asks for the row as it is stored.</summary>
     public static bool IsStored(string? reference) => reference is not null && reference.EndsWith(StoredMark, StringComparison.Ordinal);
 
-    /// <summary>The reference that asks for the row of <paramref name="reference"/> as it is stored (marked once).</summary>
-    public static string Stored(string reference) => Plain(reference) + StoredMark;
-
     /// <summary>The reference without the mark.</summary>
     public static string Plain(string? reference)
     {

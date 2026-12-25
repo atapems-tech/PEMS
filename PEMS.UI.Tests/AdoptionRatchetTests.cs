@@ -53,7 +53,7 @@ public sealed class AdoptionRatchetTests
         ("page-shell", new Regex(@"class=""[^""]*(?<![\w-])(admin-page-shell|vs-page)(?![\w-])", RegexOptions.Compiled), true, true),
         ("flex", new Regex(@"class=""[^""]*(?<![\w-])d-(inline-)?flex(?![\w-])", RegexOptions.Compiled), true, true),
         ("action-bar", new Regex(@"<div\s+class=""mt-[1-4]""[^>]*>\s*(?:<pems-button[^>]*>.*?</pems-button>\s*){1,4}</div>", RegexOptions.Compiled | RegexOptions.Singleline), true, false),   // SCRUM-488: action-bar
-        ("date-format", new Regex(@"\.ToString\(""(?:yyyy-MM-dd(?: HH:mm(?::ss)?)?|HH:mm)""\)", RegexOptions.Compiled), true, false),   // SCRUM-385: PemsDates.Date / DateTime / DateTimeSeconds / Time
+        ("date-format", new Regex(@"\.ToString\(""(?:yyyy-MM-dd(?: HH:mm(?::ss)?)?|HH:mm)""\)", RegexOptions.Compiled), true, false),   // SCRUM-385: PemsDates.Date / DateTime / Time
         ("form-group", new Regex(@"<div\s+class=""mb-[1-5]""", RegexOptions.Compiled), true, false),   // SCRUM-501
         ("check-row", new Regex(@"class=""[^""]*(?<![\w-])form-check(?![\w-])", RegexOptions.Compiled), true, false),
         ("help-text", new Regex(@"class=""[^""]*(?<![\w-])form-text(?![\w-])", RegexOptions.Compiled), true, false),

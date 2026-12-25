@@ -386,10 +386,6 @@ public static class ModelAdoptions
         };
     }
 
-    /// <summary>SCRUM-1250 (P1): the real table that owns a bracketed column of a table-per-type adoption; the model's own table for every other type.</summary>
-    public static string WriteTable(RecordType type, string column)
-        => TableOf(type.Key) is { Parts: { } parts } table ? (table.BaseColumns.Contains(column) ? parts.Base : parts.Child) : RecordSql.Quoted(type.Key);
-
     /// <summary>
     /// SCRUM-1302 (A8): the expression that reads a reference on two columns (<paramref name="columns"/>, bracketed) as <c>target/id</c>: with a type column, the target whose type value the
     /// row holds (none of <paramref name="targets"/>: empty); without one, the field's one target. An empty key reads empty.

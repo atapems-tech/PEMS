@@ -78,13 +78,6 @@ public static partial class NumberingPattern
             .Replace(Seq, value.ToString(CultureInfo.InvariantCulture).PadLeft(scheme.PadWidth, '0'));
     }
 
-    /// <summary>The shape of a number before the codes are known: the year filled in, codes left as tokens, the counter as #.</summary>
-    public static string Shape(NumberingScheme scheme, DateTime when)
-    {
-        var year = Year(when, scheme.Calendar).ToString(CultureInfo.InvariantCulture);
-        return scheme.Pattern.Replace(Year4, year).Replace(Year2, year[^2..]).Replace(Seq, new string('#', scheme.PadWidth));
-    }
-
     /// <summary>Codes are upper-cased and stripped to the literal alphabet; a missing code prints "X" so the number stays readable.</summary>
     public static string Code(string? code)
     {

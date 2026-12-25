@@ -352,12 +352,4 @@ public class WorkflowDefinitionService : IWorkflowDefinitionService
         WorkflowConfigAuditWriter.Add(_db, WorkflowConfigAuditActions.DefinitionArchived, actor, definitionId, previous: prev, current: "Archived");
         await _db.SaveChangesAsync(ct);
     }
-
-    public async Task<IReadOnlyList<WorkflowConfigAudit>> GetAuditAsync(int? definitionId = null, int? versionId = null, CancellationToken ct = default)
-    {
-        var q = _db.WorkflowConfigAudits.AsNoTracking().AsQueryable();
-        if (definitionId.HasValue) q = q.Where(a => a.WorkflowDefinitionId == definitionId);
-        if (versionId.HasValue) q = q.Where(a => a.WorkflowVersionId == versionId);
-        return await q.OrderBy(a => a.WorkflowConfigAuditId).ToListAsync(ct);
-    }
 }

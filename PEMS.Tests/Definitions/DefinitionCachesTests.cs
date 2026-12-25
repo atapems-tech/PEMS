@@ -156,7 +156,6 @@ public sealed class DefinitionCachesTests
         await cache.GetOrAddAsync("k", TimeSpan.Zero, Load);
         Assert.Equal(2, calls);
         Assert.Equal((0L, 0L), (cache.Hits, cache.Misses));
-        Assert.Equal(0, cache.HitRate);
     }
 
     [Fact]
@@ -171,6 +170,5 @@ public sealed class DefinitionCachesTests
         Assert.Equal(1, cache.Evict("h1"));
         await cache.GetOrAddAsync(HydrationCache.Key("h1", ["Admin"], "en", "s"), TimeSpan.FromMinutes(5), Load);
         Assert.Equal(3, calls);
-        Assert.InRange(cache.HitRate, 0, 1);
     }
 }

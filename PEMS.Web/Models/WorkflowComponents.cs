@@ -4,7 +4,7 @@ using PEMS.WorkflowPlatform.Interfaces;
 
 namespace PEMS.Web.Models;
 
-// SCRUM-58 (#58): the workflow runtime (stages, instance, history) mapped to the registered components, so every module draws the same stage diagram and history from the engine's data
+// SCRUM-58 (#58): the workflow runtime (actions, history) mapped to the registered components, so every module draws the same actions and history from the engine's data
 // and not from its own status strings. Pure functions: no service call, nothing to mock.
 
 public static class WorkflowComponents
@@ -20,25 +20,6 @@ public static class WorkflowComponents
         ["Reopen"] = ("Reopened", "بازگشایی شد", "warning"),
         ["Start"] = ("Started", "شروع شد", "info"),
     };
-
-    private static string StageIcon(string stageType) => stageType switch
-    {
-        "Parallel" => "bi-diagram-2", "Approval" => "bi-check2-square", "Review" => "bi-eye", "Notification" => "bi-bell", _ => "bi-circle"
-    };
-
-    /// <summary>The stages of a running instance for <c>pems-stage-diagram</c>: Completed and Skipped are done, Current is current, Rejected and Cancelled are rejected, the rest pending.</summary>
-    public static IReadOnlyList<StageStep> Steps(WorkflowRuntimeViewModel view, bool fa)
-        => view.Stages.OrderBy(s => s.Order).Select(s => new StageStep(
-            fa && !string.IsNullOrWhiteSpace(s.NameFa) ? s.NameFa! : s.Name,
-            StageIcon(s.StageType),
-            s.Status switch
-            {
-                "Completed" or "Skipped" => StageState.Done,
-                "Current" => StageState.Current,
-                "Rejected" or "Cancelled" => StageState.Rejected,
-                _ => StageState.Pending
-            },
-            s.ResponsibleRole)).ToList();
 
     /// <summary>The actions the engine offers (<see cref="WorkflowAvailableAction"/>) for <c>pems-workflow-action-bar</c>: the label in the language of the request, the tone by action, reject and cancel ask first.</summary>
     public static IReadOnlyList<WorkflowActionItem> Actions(IEnumerable<WorkflowAvailableAction> actions, bool fa, string confirmText, Func<string?, string?>? stage = null)

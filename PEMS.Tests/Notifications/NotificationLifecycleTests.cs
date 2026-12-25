@@ -45,6 +45,8 @@ public class NotificationLifecycleTests
 
     // ---------------- چرخه‌ی عمر ----------------
 
+    private static async Task<List<NotificationDto>> ActiveAsync(NotificationService svc, int userId) => (await svc.GetInboxAsync(userId, "all", 1, 25)).Items;
+
     [Fact]
     public async Task CreateMany_tells_every_user_once_with_their_own_unread_count()   // SCRUM-1384
     {
@@ -82,12 +84,12 @@ public class NotificationLifecycleTests
     {
         var (svc, _, _) = Create(nameof(MarkRead_ThenCounts_Decrease_AndStayInActiveList));
         await svc.CreateAsync(1, "a", "m");
-        var id = (await svc.GetForUserAsync(1)).Single().NotificationId;
+        var id = (await ActiveAsync(svc, 1)).Single().NotificationId;
 
         Assert.True(await svc.MarkAsReadAsync(1, id));
 
         Assert.Equal(0, await svc.GetUnreadCountAsync(1));
-        Assert.True((await svc.GetForUserAsync(1)).Single().IsRead);
+        Assert.True((await ActiveAsync(svc, 1)).Single().IsRead);
     }
 
     [Theory]
@@ -97,12 +99,12 @@ public class NotificationLifecycleTests
     {
         var (svc, ctx, _) = Create($"{nameof(Dismiss_UnreadOrRead_RemovesFromActive_KeepsRecord)}_{readFirst}");
         await svc.CreateAsync(1, "a", "m");
-        var id = (await svc.GetForUserAsync(1)).Single().NotificationId;
+        var id = (await ActiveAsync(svc, 1)).Single().NotificationId;
         if (readFirst) await svc.MarkAsReadAsync(1, id);
 
         Assert.True(await svc.DismissAsync(1, id));
 
-        Assert.Empty(await svc.GetForUserAsync(1));
+        Assert.Empty(await ActiveAsync(svc, 1));
         Assert.Equal(0, await svc.GetUnreadCountAsync(1));
         Assert.Equal(1, await ctx.Notifications.CountAsync());           // soft: هرگز حذف فیزیکی
         var inbox = await svc.GetInboxAsync(1, "dismissed", 1, 25);
@@ -132,8 +134,8 @@ public class NotificationLifecycleTests
 
         await svc.DismissAllAsync(1);
 
-        Assert.Empty(await svc.GetForUserAsync(1));
-        Assert.Single(await svc.GetForUserAsync(2));
+        Assert.Empty(await ActiveAsync(svc, 1));
+        Assert.Single(await ActiveAsync(svc, 2));
     }
 
     [Fact]
@@ -143,7 +145,7 @@ public class NotificationLifecycleTests
         await svc.CreateAsync(1, "unread", "m");
         await svc.CreateAsync(1, "read", "m");
         await svc.CreateAsync(1, "dismissed", "m");
-        var all = await svc.GetForUserAsync(1);
+        var all = await ActiveAsync(svc, 1);
         await svc.MarkAsReadAsync(1, all.Single(x => x.Title == "read").NotificationId);
         await svc.DismissAsync(1, all.Single(x => x.Title == "dismissed").NotificationId);
 
@@ -172,7 +174,7 @@ public class NotificationLifecycleTests
     {
         var (svc, ctx, _) = Create(nameof(CrossUser_MarkRead_Dismiss_Open_AreRejected_AndNothingChanges));
         await svc.CreateAsync(2, "B's", "m", "/secret");
-        var bId = (await svc.GetForUserAsync(2)).Single().NotificationId;
+        var bId = (await ActiveAsync(svc, 2)).Single().NotificationId;
 
         Assert.False(await svc.MarkAsReadAsync(1, bId));
         Assert.False(await svc.DismissAsync(1, bId));
@@ -181,7 +183,7 @@ public class NotificationLifecycleTests
         var n = await ctx.Notifications.SingleAsync();
         Assert.False(n.IsRead);
         Assert.Null(n.DismissedDate);
-        Assert.Empty(await svc.GetForUserAsync(1));
+        Assert.Empty(await ActiveAsync(svc, 1));
     }
 
     // ---------------- ناوبری (Open) ----------------
@@ -191,7 +193,7 @@ public class NotificationLifecycleTests
     {
         var (svc, _, _) = Create(nameof(Open_MarksReadAndReturnsLink));
         await svc.CreateAsync(1, "a", "m", "/Letter/Details/9");
-        var id = (await svc.GetForUserAsync(1)).Single().NotificationId;
+        var id = (await ActiveAsync(svc, 1)).Single().NotificationId;
 
         var link = await svc.OpenAsync(1, id);
 
@@ -212,7 +214,7 @@ public class NotificationLifecycleTests
     {
         var (svc, _, _) = Create(nameof(Controller_Open_FollowsLinkAndMarksRead));
         await svc.CreateAsync(1, "a", "m", "/Task/Index");
-        var id = (await svc.GetForUserAsync(1)).Single().NotificationId;
+        var id = (await ActiveAsync(svc, 1)).Single().NotificationId;
 
         var result = await OpenPathAsync(svc, id);
 
@@ -225,7 +227,7 @@ public class NotificationLifecycleTests
     {
         var (svc, _, _) = Create(nameof(Controller_Open_ExternalUrl_IsNotFollowed));
         await svc.CreateAsync(1, "a", "m", "https://evil.example/x");
-        var id = (await svc.GetForUserAsync(1)).Single().NotificationId;
+        var id = (await ActiveAsync(svc, 1)).Single().NotificationId;
 
         var result = await OpenPathAsync(svc, id);
 
@@ -253,7 +255,7 @@ public class NotificationLifecycleTests
 
         await svc.MarkRelatedReadAsync(1, "Letter", 7);
 
-        Assert.True((await svc.GetForUserAsync(1)).Single().IsRead);   // هنوز در صندوق فعال
+        Assert.True((await ActiveAsync(svc, 1)).Single().IsRead);   // هنوز در صندوق فعال
         Assert.Equal(1, await svc.GetUnreadCountAsync(2));
     }
 

@@ -104,15 +104,6 @@ public static class ScreenViews
         };
     }
 
-    /// <summary>The model's <c>m.x.move</c> (<c>workflow.move</c>): a card dropped on a status takes the transition there; each transition needs its own right, so the action needs the read right.</summary>
-    public static JsonObject WorkflowMoveAction(ModelInfo model) => new()
-    {
-        ["kind"] = "handler",
-        ["handler"] = WorkflowMoveHandler,
-        ["permission"] = model.ReadPermission,
-        ["parameters"] = new JsonObject { ["recordType"] = model.Key },
-    };
-
     /// <summary>
     /// The data source at the screen's key (provider <c>model-view</c>): the kind of view, the fields it places rows by, the paths through lookups it shows, and its flags (a conflict's window is
     /// the view's date and end unless the flag names its own).

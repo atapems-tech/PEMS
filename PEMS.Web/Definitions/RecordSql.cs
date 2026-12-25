@@ -137,9 +137,6 @@ public static class RecordSql
         _ => type,
     };
 
-    /// <summary>SCRUM-1250 (P1): the table a write of <paramref name="column"/> (bracketed) goes to: the real table that owns it for a table-per-type adoption, else <see cref="Quoted"/>.</summary>
-    public static string WriteTable(RecordType type, string column) => type.Adopt is null ? Quoted(type.Key) : ModelAdoptions.WriteTable(type, column);
-
     /// <summary>
     /// SCRUM-1250 (P1): the items of a SET list (<c>[A] = @p0, [B] = CASE WHEN [B] = 1 THEN 0 ELSE 1 END</c>), split at the commas outside parentheses and text literals; each item trimmed. Pure.
     /// </summary>

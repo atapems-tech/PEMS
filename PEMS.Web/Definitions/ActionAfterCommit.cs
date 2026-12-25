@@ -44,11 +44,4 @@ public static class ActionAfterCommit
         if (!Held.TryGetValue(db, out var list)) return;
         lock (list) list.Clear();
     }
-
-    /// <summary>How many pieces wait for the commit of <paramref name="db"/>.</summary>
-    public static int Waiting(PEMSDbContext db)
-    {
-        if (!Held.TryGetValue(db, out var list)) return 0;
-        lock (list) return list.Count;
-    }
 }

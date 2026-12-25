@@ -405,7 +405,6 @@ public class MyWorkInboxTests : WorkflowPlatformTestBase
         public int? UnreadAskedFor;
         public Task<int> GetUnreadCountAsync(int userId) { UnreadAskedFor = userId; return Task.FromResult(4); }
         public Task CreateAsync(int userId, string title, string message, string? linkUrl = null, string? relatedType = null, int? relatedId = null) => throw new NotSupportedException();
-        public Task<List<NotificationDto>> GetForUserAsync(int userId, bool unreadOnly = false) => throw new NotSupportedException();
         public Task<PagedResult<NotificationDto>> GetInboxAsync(int userId, string? filter, int page, int pageSize) => throw new NotSupportedException();
         public Task<bool> MarkAsReadAsync(int userId, int notificationId) => throw new NotSupportedException();
         public Task MarkAllAsReadAsync(int userId) => throw new NotSupportedException();

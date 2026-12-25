@@ -23,7 +23,6 @@ public class WorkflowActorResolutionRuntimeTests : WorkflowPlatformTestBase
     private sealed class FakeFacts : IWorkflowBusinessContextProvider
     {
         public string NeedsExtra { get; set; } = "false";
-        public IReadOnlyCollection<string> SupportedFields => new[] { "NeedsExtra" };
         public bool Supports(string module, string type) => module == "Res";
         public Task<IReadOnlyDictionary<string, string?>> GetFactsAsync(string m, string t, int id, CancellationToken ct = default) =>
             Task.FromResult<IReadOnlyDictionary<string, string?>>(new Dictionary<string, string?> { ["NeedsExtra"] = NeedsExtra });

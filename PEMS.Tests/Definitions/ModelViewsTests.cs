@@ -144,29 +144,6 @@ public sealed class ModelViewsTests
         Assert.Empty(ModelViews.Allowed(Flow(), ModelFlow.StatusField(type)!, gate, [row], "viewer", ["Desk.Viewer"])[0]);
     }
 
-    // ---- 4: the board columns
-
-    [Fact]
-    public void Columns_are_the_flow_statuses_with_titles_in_both_languages()
-    {
-        var en = ModelViews.Columns(Flow(), "en");
-        var fa = ModelViews.Columns(Flow(), "fa-IR");
-        Assert.Equal(new[] { "open", "doing", "dropped", "closed" }, en.Select(c => c["value"]));   // in the flow's order; the retired status is no column
-        Assert.Equal(new[] { "Open", "In progress", "Dropped", "Closed" }, en.Select(c => c["label"]));
-        Assert.Equal(new[] { "باز", "در حال انجام", "کنار گذاشته", "بسته" }, fa.Select(c => c["label"]));
-        Assert.Equal(new[] { "neutral", "info", "success", "success" }, en.Select(c => c["tone"]));   // the tones of the task board: to do, in progress, done
-        Assert.All(en, c => Assert.Equal(new[] { "value", "label", "tone" }, c.Keys));   // the rows data-view reads from groupsUrl
-    }
-
-    [Fact]
-    public void A_status_title_missing_in_one_language_falls_back_to_the_other_then_to_the_slug()
-    {
-        var flow = ModelFlow.Parse("desk.ticket", """
-            { "slug": "desk", "model": "ticket", "statuses": [ { "slug": "new", "title": { "en": "New" } }, { "slug": "done" } ], "transitions": [] }
-            """)!;
-        Assert.Equal(new[] { "New", "done" }, ModelViews.Columns(flow, "fa").Select(c => c["label"]));
-    }
-
     // ---- 5-7: the conflict flag
 
     private static readonly ConflictRule Rule = ConflictRule.Parse(JsonNode.Parse("""

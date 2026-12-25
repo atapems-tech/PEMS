@@ -4,19 +4,11 @@ One small React bundle (`PEMS.Web/wwwroot/dist/dashboards/dashboards.{js,css}`) 
 
 1. **Executive Dashboard** (`/ExecutiveDashboard`): a React app mounted by `Views/ExecutiveDashboard/Index.cshtml`, fed by
    `ExecutiveDashboardController.Data` (real data from `IExecutiveDashboardService`).
-2. **Chart islands** on ordinary Razor pages (the Report pages and the Maintenance & Cost KPI page). A page describes a chart
-   with `BkChartSpec` (`PEMS.Web/Models`) and renders `<partial name="_BkChart" model="@spec" />`; the bundle finds every
-   `[data-bk-chart]` element and draws it with Bklit components (`src/islands`). Kinds: `bar` (monthly or categorical),
-   `hbar`, `donut`, `gauge`. The partial also emits a visually-hidden data table (accessible / no-JS copy of the numbers).
-
-```cshtml
-@{ var spec = BkChartSpec.MonthlyBars("Letters by month", Localizer["Chart_NoData"].Value, months, BkSeries.Of("Incoming", counts)); }
-<partial name="_BkChart" model="@spec" />
-@* the page loads the bundle once with the script-island component (module /dist/dashboards/dashboards.js,
-   styles /dist/dashboards/dashboards.css); the former _BkChartStyles / _BkChartScripts partials are gone (SCRUM-1165) *@
-```
-
-Long category lists should go through `BkChartSpec.TopWithOthers(...)` (largest N + one "Other" row, totals preserved).
+2. **Chart islands** on ordinary pages. A page places the `chart` component with a `BkChartSpec` (`PEMS.UI.Abstractions`); the
+   component writes the `[data-bk-chart]` host and a visually-hidden data table (accessible / no-JS copy of the numbers), and the
+   bundle draws the host with Bklit components (`src/islands`). Kinds: `bar` (monthly or categorical), `hbar`, `donut`, `gauge`,
+   `line`. The page loads the bundle once with the script-island component (module `/dist/dashboards/dashboards.js`, styles
+   `/dist/dashboards/dashboards.css`).
 
 Charts are [Bklit UI](https://bklit.com) components copied into `src/components/charts` (the source is ours to edit).
 

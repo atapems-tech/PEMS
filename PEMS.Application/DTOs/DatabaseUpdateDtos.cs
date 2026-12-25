@@ -66,9 +66,6 @@ public class DatabaseUpdateStatusDto
 
     /// <summary>SCRUM-280: setting Database:BackupBeforeUpdate - an update first takes a COPY_ONLY backup and stops if it fails.</summary>
     public bool BackupBeforeUpdate { get; set; }
-
-    /// <summary>True when "Apply" would do something (install or update).</summary>
-    public bool CanApply => State is DatabaseSetupState.FirstRun or DatabaseSetupState.UpdateAvailable;
 }
 
 public class DatabaseUpdateRunDto

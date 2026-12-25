@@ -11,7 +11,7 @@ namespace PEMS.UI.Tests;
 
 /// <summary>
 /// SCRUM-1251 (redesign W1-B, design §3.4d): the slug field. A text field with <c>slugFrom</c>, <c>slugCheck</c> or <c>slugFrozen</c> is read-only and left to right;
-/// a draft follows its source and checks its siblings (pems-slug.js), a published one only shows the fixed-slug hint. The rule is one in C# and in the script:
+/// a draft follows its source and checks its siblings (pems-slug.js), a published one only shows the fixed-slug hint. The rule is one in the script and on the server:
 /// both run <c>tools/js-tests/slug-cases.json</c>. A field without the inputs renders as before.
 /// </summary>
 public sealed class SlugInputTests
@@ -38,37 +38,12 @@ public sealed class SlugInputTests
     private static string RawRender(FieldDescriptor d, string culture = "en")
         => UiTestRenderer.Instance.RenderAsync("field", new Dictionary<string, object?> { ["Descriptor"] = d }, new CultureInfo(culture)).GetAwaiter().GetResult();
 
-    private static JsonObject Fixture() => (JsonObject)JsonNode.Parse(Read("tools", "js-tests", "slug-cases.json"))!;
-
-    [Fact]
-    public void The_rule_gives_the_answers_of_the_shared_cases()
-    {
-        var cases = Fixture()["cases"]!.AsArray();
-        Assert.NotEmpty(cases);
-        foreach (var c in cases)
-        {
-            var name = (string)c!["name"]!;
-            var slug = (string)c!["slug"]!;
-            Assert.Equal(slug, SlugRule.Make(name));
-            Assert.True(slug.Length == 0 || SlugRule.IsValid(SlugRule.Make(name)), name);
-        }
-    }
-
-    [Fact]
-    public void The_format_check_gives_the_answers_of_the_shared_cases()
-    {
-        foreach (var v in Fixture()["valid"]!.AsArray()) Assert.True(SlugRule.IsValid((string)v!), (string)v!);
-        foreach (var v in Fixture()["invalid"]!.AsArray()) Assert.False(SlugRule.IsValid((string)v!), (string)v!);
-        Assert.False(SlugRule.IsValid(null));
-        Assert.False(SlugRule.IsValid("a\n"));
-    }
-
     [Fact]
     public void The_script_has_the_same_limits_and_builds_no_markup()
     {
         var js = Read("PEMS.UI", "wwwroot", "pems-slug.js");
-        Assert.Contains($"var MAX = {SlugRule.MaxLength};", js);
-        Assert.Contains($"var LEAD = '{SlugRule.Lead}';", js);
+        Assert.Contains("var MAX = 60;", js);
+        Assert.Contains("var LEAD = 'x';", js);
         Assert.DoesNotContain("createElement", js);
         Assert.DoesNotContain("innerHTML", js);
         Assert.DoesNotMatch("https?://", js);
