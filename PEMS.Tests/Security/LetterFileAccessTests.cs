@@ -1,105 +1,101 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using PEMS.Application.DTOs;
+using Microsoft.Extensions.DependencyInjection;
+using PEMS.Application.Definitions;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
-using PEMS.Persistence.Identity;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Controllers;
-using PEMS.Web.Security;
+using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Security;
 
 /// <summary>
-/// SCRUM-767: a file of a letter is open to whoever may open the letter, and to nobody else. Before, any signed-in user could read the attachment of every letter by its number.
+/// SCRUM-767, SCRUM-1402: the files of the records whose shipped model declares them (letters, technical queries, MOCs), as far as no record is read: which model owns a file, and that a file
+/// stays closed when its model is not served. Who opens the file of which letter is SQL (<see cref="LetterFileAccessSqlTests"/>).
 /// </summary>
 public class LetterFileAccessTests
 {
-    private const int Author = 101, Recipient = 102, Stranger = 103, Approver = 104, Referred = 105;
-    private const string Reader = "Engineer", Manager = "ContractManager", NoRights = "Visitor";
-    private static int _id = 70000;
+    private const string Letter = "correspondence.letter", Query = "documents.technical-query", Moc = "moc.change";
 
     [Theory]
-    // user, role, status, level, may read the file
-    [InlineData(Stranger, Reader, "Sent", "Confidential", false)]
-    [InlineData(Recipient, Reader, "Sent", "Confidential", true)]
-    [InlineData(Referred, Reader, "Sent", "Confidential", true)]
-    [InlineData(Author, Reader, "Sent", "Confidential", true)]
-    [InlineData(Stranger, Reader, "Sent", "Internal", true)]                // an open level, after sending
-    [InlineData(Stranger, Reader, "Draft", "Internal", false)]             // a draft of somebody else
-    [InlineData(Recipient, Reader, "Draft", "Internal", false)]
-    [InlineData(Author, Reader, "Draft", "Confidential", true)]
-    [InlineData(Approver, Reader, "PendingApproval", "Confidential", true)]
-    [InlineData(Stranger, Manager, "Draft", "Confidential", true)]         // Correspondence.Approve sees every letter
-    [InlineData(Stranger, "SystemAdmin", "Draft", "Confidential", true)]
-    [InlineData(Recipient, NoRights, "Sent", "Internal", false)]           // without Correspondence.View the letter page does not open either
-    public async Task The_file_of_a_letter_opens_for_whoever_may_open_the_letter(int user, string role, string status, string level, bool allowed)
-    {
-        await using var ctx = PemsDbContextFactory.CreateInMemory($"LetterFile_{Guid.NewGuid():N}");
-        var file = await SeedAsync(ctx, status, level);
+    [InlineData(Letter)]
+    [InlineData(Query)]
+    [InlineData(Moc)]
+    public void The_shipped_model_owns_the_files_of_its_records(string model)
+        => Assert.Equal(new[] { (model, 7) }, ModelAttachments.Owners(FileOf(model), new[] { Letter, Query, Moc }.Select(m => (m, RecordFileRig.Shipped(m).PayloadJson))));
 
-        foreach (var answer in new[] { await Controller(ctx, user, role).Download(file), await Controller(ctx, user, role).Preview(file) })
-            if (allowed) Assert.IsType<FileStreamResult>(answer);
-            else Assert.IsType<ForbidResult>(answer);
+    [Theory]
+    [InlineData(Letter, "correspondence")]
+    [InlineData(Query, "documents")]
+    [InlineData(Moc, "moc")]
+    public async Task The_file_of_a_switched_off_module_is_closed(string model, string module) => await ClosedAsync(model, StubDefinitions.Without(module, RecordFileRig.Shipped(model)));
+
+    [Theory]
+    [InlineData(Letter)]
+    [InlineData(Query)]
+    [InlineData(Moc)]
+    public async Task The_file_of_a_model_that_is_not_published_is_closed(string model) => await ClosedAsync(model, StubDefinitions.Without(null));
+
+    [Fact]
+    public async Task A_file_without_an_owning_record_keeps_the_rules_of_the_controller()
+    {
+        await using var db = PemsDbContextFactory.CreateInMemory($"LetterFile_{Guid.NewGuid():N}");
+        var definitions = StubDefinitions.Without("correspondence", RecordFileRig.Shipped(Letter));
+        foreach (var file in new[] { new DocumentAttachment(), new DocumentAttachment { UploadedById = 3 }, new DocumentAttachment { IntakeProjectId = 4, RoutedEntityId = 5 }, new DocumentAttachment { DocumentRevisionId = 6 } })
+            Assert.All(await RecordFileRig.OpenAsync(db, file, definitions, "sara", "Engineer"), answer => Assert.IsType<FileStreamResult>(answer));
     }
 
     [Fact]
-    public async Task The_file_of_a_removed_letter_is_closed_as_its_page_is()
+    public void A_removed_record_is_not_there()
     {
-        await using var ctx = PemsDbContextFactory.CreateInMemory($"LetterFile_{Guid.NewGuid():N}");
-        var file = await SeedAsync(ctx, "Sent", "Public", active: false);
-        Assert.IsType<ForbidResult>(await Controller(ctx, Author, Reader).Download(file));
+        Assert.False(ModelAttachments.IsThere(null));
+        Assert.False(ModelAttachments.IsThere(new Dictionary<string, object?> { ["id"] = 7, ["is-active"] = false }));
+        Assert.True(ModelAttachments.IsThere(new Dictionary<string, object?> { ["id"] = 7, ["is-active"] = true }));
+        Assert.True(ModelAttachments.IsThere(new Dictionary<string, object?> { ["id"] = 7 }));   // a model that never removes a row
     }
 
-    private static async Task<int> SeedAsync(PEMSDbContext ctx, string status, string level, bool active = true)
+    private static async Task ClosedAsync(string model, IDefinitionStore definitions)
     {
-        for (var i = 1; i <= 5; i++)
+        await using var db = PemsDbContextFactory.CreateInMemory($"LetterFile_{Guid.NewGuid():N}");
+        Assert.All(await RecordFileRig.OpenAsync(db, FileOf(model), definitions, "sara", "SystemAdmin"), answer => Assert.IsType<ForbidResult>(answer));
+    }
+
+    /// <summary>A file of record 7 of the model, by the link column its shipped definition names.</summary>
+    private static DocumentAttachment FileOf(string model)
+    {
+        var file = new DocumentAttachment();
+        ModelAttachments.LinkProperty(ModelAttachments.Of(RecordFileRig.Shipped(model).PayloadJson)!.Link)!.SetValue(file, 7);
+        return file;
+    }
+}
+
+/// <summary>The files controller over a set of definitions, with the letter rights of the test roles: every role but the visitor views letters, the manager approves them.</summary>
+internal static class RecordFileRig
+{
+    public const string Reader = "Engineer", Manager = "ContractManager", NoRights = "Visitor";
+
+    public static PublishedDefinition Shipped(string model) => new(SlugKinds.Model, model, "core", 1, ShippedDefinitions.Payload("model", model).ToJsonString(), "m1");
+
+    /// <summary>Stores <paramref name="file"/> as a text file and gives the answers of its download and its preview.</summary>
+    public static async Task<IActionResult[]> OpenAsync(PEMSDbContext db, DocumentAttachment file, IDefinitionStore definitions, string userName, string role)
+    {
+        (file.FileName, file.FileExtension, file.FilePath, file.MimeType, file.AIStatus) = ("note.txt", ".txt", "files/note.txt", "text/plain", "NotApplicable");
+        db.DocumentAttachments.Add(file);
+        await db.SaveChangesAsync();
+        await using var services = new ServiceCollection().AddSingleton(db).AddSingleton(definitions).AddSingleton<IDefinitionAccess, Rights>().AddScoped<RecordTypeRegistry>().BuildServiceProvider();
+        FilesController Files() => new(db, new FakeCurrentUserService { UserName = userName, Roles = [role] }, null!, new Storage(), new ModelAttachmentAccess(services))
         {
-            ctx.Employees.Add(new Employee { EmployeeId = i, FirstName = "E" + i, LastName = "L" + i, IsActive = true });
-            ctx.Users.Add(new ApplicationUser { Id = 100 + i, UserName = "u" + i, NormalizedUserName = "U" + i, EmployeeId = i, IsActive = true, FullName = "User " + i });
-        }
-        var letter = new Letter
-        {
-            LetterId = Interlocked.Increment(ref _id), LetterType = "Internal", LetterNumber = "T-" + _id, Subject = "Subject", Body = "<p>Body</p>",
-            Status = status, ConfidentialityLevel = level, RegisteredById = Author, IsActive = active, LetterDate = DateTime.Today
+            ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
         };
-        ctx.Letters.Add(letter);
-        ctx.LetterRecipients.Add(new LetterRecipient { LetterId = letter.LetterId, EmployeeId = 2, RecipientType = "To" });
-        ctx.LetterApprovalSteps.Add(new LetterApprovalStep { LetterId = letter.LetterId, ApproverUserId = Approver });
-        ctx.LetterReferrals.Add(new LetterReferral { LetterId = letter.LetterId, ReferredToEmployeeId = 5 });
-        var file = new DocumentAttachment { LetterId = letter.LetterId, FileName = "note.txt", FileExtension = ".txt", FilePath = "letters/note.txt", MimeType = "text/plain", IsActive = true };
-        ctx.DocumentAttachments.Add(file);
-        await ctx.SaveChangesAsync();
-        return file.AttachmentId;
+        return [await Files().Download(file.AttachmentId), await Files().Preview(file.AttachmentId)];
     }
 
-    private static FilesController Controller(PEMSDbContext ctx, int user, string role) => new(ctx, new CurrentUser(user, role), new Rights(), new Storage())
+    private sealed class Rights : IDefinitionAccess
     {
-        ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() }
-    };
-
-    private sealed class CurrentUser(int id, string role) : ICurrentUserService
-    {
-        public int? UserId => id;
-        public string? UserName => "u" + (id - 100);
-        public string? FullName => "User";
-        public bool IsAuthenticated => true;
-        public IReadOnlyList<string> Roles => [role];
-    }
-
-    /// <summary>The rights of the three roles of this test: every role but the visitor views letters, the manager approves them.</summary>
-    private sealed class Rights : IAccessControlService
-    {
-        public Task<AccessDecision> AuthorizeForRolesAsync(IEnumerable<string> roles, string resourceName, string actionName)
-        {
-            Assert.Equal("Correspondence", resourceName);
-            var role = roles.Single();
-            var allowed = actionName switch { "View" => role != NoRights, "Approve" => role is Manager or "SystemAdmin", _ => false };
-            return Task.FromResult(allowed ? AccessDecision.Allow("Test") : AccessDecision.Deny(AccessDecisionReason.DeniedByRole, "test"));
-        }
-
-        public Task<AccessDecision> AuthorizeAsync(AccessControlRequest request) => throw new NotSupportedException();
+        public Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default)
+            => Task.FromResult(permission switch { null => true, "Correspondence.View" => !roles.Contains(NoRights), "Correspondence.Approve" => roles.Contains(Manager), _ => false });
     }
 
     private sealed class Storage : IFileStorageService
