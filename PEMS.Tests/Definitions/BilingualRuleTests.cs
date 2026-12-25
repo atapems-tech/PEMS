@@ -36,14 +36,16 @@ public sealed class BilingualRuleTests
     }
 
     [Fact]
-    public void A_workflow_label_and_stage_name_come_in_both_languages()
+    public void The_titles_of_a_status_and_a_step_of_a_flow_come_in_both_languages()
     {
-        const string wf = """
-            { "module": "ToolLoans", "context": "LoanApproval", "name": "Tool loan approval",
-              "stages": [ { "key": "requested", "name": "Requested", "nameFa": "درخواست شده", "order": 1, "stageType": "Sequential", "responsibleRole": "ToolLoans.StoreKeeper", "approvalStrategy": "FirstResponse", "isMandatory": true } ],
-              "transitions": [ { "from": null, "to": "requested", "action": "Start", "priority": 0 }, { "from": "requested", "to": null, "action": "Approve", "priority": 0, "label": "Approve" } ] }
+        const string flow = """
+            { "slug": "loan", "model": "loan",
+              "statuses": [ { "slug": "requested", "title": { "en": "Requested", "fa": "درخواست شده" }, "initial": true }, { "slug": "lent", "title": { "en": "Lent", "fa": "امانت" }, "final": true } ],
+              "transitions": [ { "slug": "lend", "title": { "en": "Lend", "fa": "امانت دادن" }, "from": [ "requested" ], "to": "lent" } ] }
             """;
-        Assert.Contains(new WorkflowDefinitionKind().Validate(wf, new DefinitionLimits()), e => e.Pointer == "/transitions/1/labelFa");
-        Assert.Contains(new WorkflowDefinitionKind().Validate(wf.Replace("\"name\": \"Requested\", ", ""), new DefinitionLimits()), e => e.Pointer == "/stages/0/name");
+        IReadOnlyList<string> Errors(string json) => new WorkflowDefinitionKind().Validate(json, new DefinitionLimits()).Select(e => e.Pointer).ToList();
+        Assert.Empty(Errors(flow));
+        Assert.Contains("/statuses/0/title", Errors(flow.Replace(", \"fa\": \"درخواست شده\"", "", StringComparison.Ordinal)));
+        Assert.Contains("/transitions/0/title", Errors(flow.Replace(", \"fa\": \"امانت دادن\"", "", StringComparison.Ordinal)));
     }
 }

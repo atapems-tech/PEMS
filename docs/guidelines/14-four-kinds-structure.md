@@ -87,7 +87,7 @@ A new or converted definition is merged only when every line holds. Nothing that
 | Old-style members in models | 57 / 70 / 266 / 59 | the same, into `list`, `form`, `detail`. Done with SCRUM-1328: 0 / 0, and 665 sources and 263 actions that more than their model uses (`tools/unify/old-members.md`) |
 | Old-style members in modules | forms 70, sources 162, actions 100 | the same |
 | Models with a `list` section | 40 of 213 | every converted model gets `list`, `form` and `detail` |
-| Flows still in the old stage shape | 32 of 46 | each moves to statuses and transitions with a `legacy` cut-over, with its module |
+| Flows still in the old stage shape | 32 of 46. Done with SCRUM-1399: 0 | `ShippedApprovalFlowsTests` refuses a new one |
 | Definitions that call module C# | about 1,400 calls | they go to zero, module by module |
 | Kinds kept in C#: shipped data (`RegisteredDefinitions.Data.cs`), components and layouts registered in code | about 2,800 lines | move into module definitions (seed; the menu is there since SCRUM-1387) and component definitions read by the engine |
 | Old `Definitions` table read as a fallback by the store | 1 fallback | removed when no row is read from it |

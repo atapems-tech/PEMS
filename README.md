@@ -26,7 +26,6 @@ English; AI runs on-premise and nothing leaves the organization.
 | `PEMS.Migrations` | EF Core migrations, model snapshot and design-time factory (kept apart so `PEMS.Persistence.dll` changes only with its own code) |
 | `PEMS.Infrastructure` | cache, external integrations |
 | `PEMS.AI` | Ollama, OCR, document parsing, extraction |
-| `PEMS.WorkflowPlatform` | central workflow engine |
 | `PEMS.Web` | MVC controllers, views, `Admin` and `Warehouse` areas |
 | `PEMS.Shared` | shared helpers |
 | `PEMS.Tests` | unit and integration tests |

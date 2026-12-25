@@ -14,7 +14,6 @@ Clean Architecture; dependencies point inward.
 | `PEMS.Migrations` | EF migrations, model snapshot, design-time factory (references Persistence; Web and Tests reference it; the context defaults `MigrationsAssembly` to it) |
 | `PEMS.Infrastructure` | cache, external integrations |
 | `PEMS.AI` | Ollama, OCR, parsing, extraction (local only) |
-| `PEMS.WorkflowPlatform` | the one workflow engine |
 | `PEMS.Web` | MVC controllers, views, areas `Admin`, `Warehouse` |
 | `PEMS.Shared` | shared helpers |
 | `PEMS.Tests` | unit + integration tests |
