@@ -25,9 +25,7 @@ public class PackageDraftsTests
     }
 
     private static string Canonical(string payload)
-    {
-        return Sorted(JsonNode.Parse(payload))!.ToJsonString(new JsonSerializerOptions { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
-    }
+        => Sorted(JsonNode.Parse(payload))!.ToJsonString(new JsonSerializerOptions { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
 
     private static JsonNode? Sorted(JsonNode? node) => node switch
     {
