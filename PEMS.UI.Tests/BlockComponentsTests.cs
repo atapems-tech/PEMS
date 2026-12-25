@@ -48,7 +48,7 @@ public sealed class BlockComponentsTests
             {
                 Id = "lxMenu", Title = "", CloseLabel = "", Frame = true, Side = DrawerSide.Start,
                 Attributes = new Dictionary<string, object> { ["tabindex"] = "-1", ["aria-labelledby"] = "lxMenuTitle" }
-            }, "<div class=\"offcanvas-header\">h</div>");
+            }, "<div class=\"offcanvas-header\">h</div>"));
 
     [Fact]
     public void Spinner_keeps_its_id_label_and_extra_classes()
