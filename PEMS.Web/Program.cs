@@ -716,7 +716,7 @@ using (var scope = app.Services.CreateScope())
         return moduleDataProblems == 0 ? "all applied" : $"{moduleDataProblems} problem(s), those parts were NOT updated (see the warning above)";
     });
 
-    // SCRUM-1359: the seeders of the modules still in C# (reference rows, roles, workflows, backfills), in their one order; each only adds what is missing
+    // SCRUM-1359: roles, permissions, the reference lists and the backfills, in their one order; each only adds what is missing
     await startReport.RunAsync("seeders", async () =>
     {
     // طبق «PEMS Phase 6B Closure Validation» بند ۳: مکانیزم Development-only برای بازنشانی
@@ -726,13 +726,6 @@ using (var scope = app.Services.CreateScope())
     await DevAdminPasswordReset.ResetIfRequestedAsync(
         scope.ServiceProvider, app.Environment, app.Logger);
 
-    // دپارتمان‌های پیش‌فرض
-    await PEMS.Persistence.Seed.DepartmentSeeder.SeedAsync(scope.ServiceProvider);
-
-    // دیسیپلین‌های مهندسی پیش‌فرض - بدون این Seed، پس از پاک‌سازی دیتابیس Workspace دیسیپلین‌ها
-    // خالی می‌شوند و UI مربوط به default items/discipline list هیچ آیتمی نشان نمی‌دهد.
-    await PEMS.Persistence.Seed.DisciplineSeeder.SeedAsync(scope.ServiceProvider);
-
     // Role Catalog: نقش‌های پایه + متادیتا (فقط افزودنی، Idempotent) - باید قبل از SeedFromLegacyAsync
     // اجرا شود تا RolePermission های نقش‌های تازه‌ساخته‌شده به Grant همگام شوند.
     var roleCatalogResult = await PEMS.Persistence.Seed.RoleCatalogSeeder.SeedAsync(scope.ServiceProvider);
@@ -741,22 +734,14 @@ using (var scope = app.Services.CreateScope())
 
     // طبق سند RBAC-ABAC Authorization Architecture (فاز ۱): داده‌ی RolePermission/
     // RoleModuleAction/AspNetUserRoles بالا را به مدل عمومی جدید (Permission/RolePermissionGrant/
-    // RoleAssignment) کپی می‌کند - باید بعد از دو Seed بالا اجرا شود
+    // RoleAssignment) کپی می‌کند - باید بعد از نقش‌ها اجرا شود
     await PEMS.Persistence.Seed.AccessControlSeeder.SeedFromLegacyAsync(scope.ServiceProvider);
 
-    // SCRUM-1348: the reference lists of the definitions (each names its table) in the order they need each other, after the disciplines and the equipment classes they name and before the links of the failure taxonomy
-    await PEMS.Persistence.Seed.EquipmentClassSeeder.SeedAsync(scope.ServiceProvider);
+    // SCRUM-1348: the reference lists of the definitions (each names its table), in the order they need each other: departments, disciplines, equipment classes, failure modes and the rest
     await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(scope.ServiceProvider);
-    await PEMS.Persistence.Seed.FailureCauseMechanismSeeder.SeedAsync(scope.ServiceProvider);
-    await PEMS.Persistence.Seed.FailureModeSeeder.SeedAsync(scope.ServiceProvider);
 
     // SCRUM-1086: the rule tables that run at the start (record.apply-rules with start), after the coded lists they give a row of
     await PEMS.Web.Definitions.RuleTableRun.StartAsync(scope.ServiceProvider, app.Logger);
-
-    // طبق «PEMS — Work Order Governance Remediation» F1: ممیزی زنده نشان داد هیچ Department ای با
-    // OrganizationDomain='Operations' وجود ندارد - بدون این، گذار Operations Issue/Release برای هیچ
-    // کاربری قابل اجرا نیست. Idempotent؛ هیچ Employee واقعی تخصیص داده نمی‌شود.
-    await PEMS.Persistence.Seed.OperationsOrganizationSeeder.SeedAsync(scope.ServiceProvider);
 
     // SCRUM-103: explicit binding for every module workflow (after all workflow seeders), so Workflow Management can edit them
     await PEMS.Persistence.Seed.WorkflowBindingBackfillSeeder.SeedAsync(scope.ServiceProvider);

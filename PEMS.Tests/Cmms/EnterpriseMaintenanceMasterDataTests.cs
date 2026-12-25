@@ -4,7 +4,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Identity;
-using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Controllers;
@@ -24,11 +23,11 @@ public class EnterpriseMaintenanceMasterDataTests
         var ctx = PemsDbContextFactory.CreateInMemory($"EntMMD_{dbName}");
         var services = BuildProvider(ctx);
 
-        await DisciplineSeeder.SeedAsync(services);
+        await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "organization-disciplines");
         await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "maintenance-groups");
         await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "maintenance-type");
         await ShippedSeedRows.ApplyAsync(ctx, "maintenance-strategy-types");
-        await EquipmentClassSeeder.SeedAsync(services);
+        await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "maintenance-equipment-classes");
         await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "standard-reference");
         await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "maintenance-activities");
 
@@ -130,11 +129,11 @@ public class EnterpriseMaintenanceMasterDataTests
         var disciplineCountBefore = await ctx.Disciplines.CountAsync();
 
         // اجرای دوباره‌ی کامل همه‌ی Seederها - دقیقاً همون چیزی که هر Startup واقعی انجام می‌دهد
-        await DisciplineSeeder.SeedAsync(services);
+        await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "organization-disciplines");
         await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "maintenance-groups");
         await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "maintenance-type");
         await ShippedSeedRows.ApplyAsync(ctx, "maintenance-strategy-types");
-        await EquipmentClassSeeder.SeedAsync(services);
+        await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "maintenance-equipment-classes");
         await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "standard-reference");
         await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "maintenance-activities");
 
@@ -148,15 +147,15 @@ public class EnterpriseMaintenanceMasterDataTests
     }
 
     [Fact]
-    public async Task DisciplineSeeder_AlreadyPartiallySeededDatabase_StillAddsMissingMaintenanceDomains()
+    public async Task Disciplines_AlreadyPartiallySeededDatabase_StillAddsMissingMaintenanceDomains()
     {
         // طبق ممیزی این پاس: گارد قبلی («اگر هر Discipline ای هست کلاً رد شو») روی یک دیتابیس
         // از قبل Seed‌شده (تقریباً همه‌ی محیط‌های واقعی) این Seeder را برای همیشه بی‌اثر می‌کرد.
-        var ctx = PemsDbContextFactory.CreateInMemory(nameof(DisciplineSeeder_AlreadyPartiallySeededDatabase_StillAddsMissingMaintenanceDomains));
+        var ctx = PemsDbContextFactory.CreateInMemory(nameof(Disciplines_AlreadyPartiallySeededDatabase_StillAddsMissingMaintenanceDomains));
         ctx.Disciplines.Add(new Discipline { Code = "MECH", Name = "Mechanical", IsActive = true, CreatedDate = DateTime.Now });
         await ctx.SaveChangesAsync();
 
-        await DisciplineSeeder.SeedAsync(BuildProvider(ctx));
+        await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(BuildProvider(ctx), "organization-disciplines");
 
         Assert.True(await ctx.Disciplines.AnyAsync(x => x.Code == "UTIL"));
         Assert.True(await ctx.Disciplines.AnyAsync(x => x.Code == "REL"));

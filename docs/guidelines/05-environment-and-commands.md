@@ -44,7 +44,7 @@ dotnet ef migrations has-pending-model-changes --project PEMS.Migrations --start
 3. `identity`: roles and the first administrator.
 4. `system definitions`: ship the definition files by content hash (no version number to bump), upgrade stored ones, retire and archive what is no longer shipped, held by a container, or replaced (`replaces`).
 5. `module data`: record tables, the admin tables of the four kinds, model tables and columns, saved views, rollups, model permissions, permission sets, reference data, old-engine workflows.
-6. `seeders`: the C# seeders of modules not converted yet, in their fixed order.
+6. `seeders`: roles and permissions, the reference lists that name a table, the start rules and two backfills, in their fixed order.
 7. `sidebar`: the menu sync.
 8. At host start: the two flow cut-overs (once per model, ledger row), then the web server listens.
 

@@ -29,10 +29,12 @@ public sealed class ReferenceDataApplierTests
     public void The_shipped_lists_name_their_table_and_follow_the_lists_they_name()   // SCRUM-1348: before, a table of C# lines per list
     {
         var keys = ReferenceDataCatalog.ListKeys.ToList();
-        Assert.Equal(17, keys.Count);
+        Assert.Equal(24, keys.Count);
         Assert.True(keys.IndexOf("maintenance-activities") > keys.IndexOf("maintenance-groups"));
         Assert.True(keys.IndexOf("maintenance-activities") > keys.IndexOf("standard-reference"));
         Assert.True(keys.IndexOf("maintenance-pm-templates") > keys.IndexOf("maintenance-type"));
+        Assert.True(keys.IndexOf("organization-operations") > keys.IndexOf("organization-departments"));   // the operations department is looked for after the first departments
+        Assert.True(keys.IndexOf("maintenance-mode-causes") > keys.IndexOf("maintenance-failure-modes"));
     }
 
     [Fact]

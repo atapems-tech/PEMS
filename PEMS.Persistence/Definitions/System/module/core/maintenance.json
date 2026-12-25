@@ -3021,6 +3021,1802 @@
             }
           ]
         }
+      },
+      "maintenance-equipment-classes": {
+        "version": 1,
+        "title": {
+          "en": "Equipment classes",
+          "fa": "رده‌های تجهیز"
+        },
+        "payload": {
+          "list": "maintenance-equipment-classes",
+          "owner": "platform",
+          "table": {
+            "entity": "EquipmentClass",
+            "key": "Code",
+            "addOnly": true,
+            "fillEmpty": [
+              "parentEquipmentClassId"
+            ],
+            "lookups": {
+              "parentEquipmentClassId": {
+                "entity": "EquipmentClass",
+                "optional": true
+              }
+            }
+          },
+          "rows": [
+            {
+              "key": "PUMP_CENT",
+              "values": {
+                "name": "Centrifugal Pump",
+                "nameFa": "پمپ سانتریفیوژ",
+                "parentEquipmentClassId": "PUMP",
+                "displayOrder": 10
+              }
+            },
+            {
+              "key": "PUMP_RECIP",
+              "values": {
+                "name": "Reciprocating Pump",
+                "nameFa": "پمپ رفت‌وبرگشتی",
+                "parentEquipmentClassId": "PUMP",
+                "displayOrder": 20
+              }
+            },
+            {
+              "key": "COMPRESSOR",
+              "values": {
+                "name": "Compressor",
+                "nameFa": "کمپرسور",
+                "parentEquipmentClassId": "ROTATING_EQUIPMENT",
+                "displayOrder": 30
+              }
+            },
+            {
+              "key": "FAN",
+              "values": {
+                "name": "Fan",
+                "nameFa": "فن",
+                "parentEquipmentClassId": "ROTATING_EQUIPMENT",
+                "displayOrder": 40
+              }
+            },
+            {
+              "key": "BLOWER",
+              "values": {
+                "name": "Blower",
+                "nameFa": "بلوئر",
+                "parentEquipmentClassId": "ROTATING_EQUIPMENT",
+                "displayOrder": 50
+              }
+            },
+            {
+              "key": "GEARBOX",
+              "values": {
+                "name": "Gearbox",
+                "nameFa": "گیربکس",
+                "parentEquipmentClassId": "ROTATING_EQUIPMENT",
+                "displayOrder": 60
+              }
+            },
+            {
+              "key": "TURBINE",
+              "values": {
+                "name": "Turbine",
+                "nameFa": "توربین",
+                "parentEquipmentClassId": "ROTATING_EQUIPMENT",
+                "displayOrder": 70
+              }
+            },
+            {
+              "key": "MOTOR",
+              "values": {
+                "name": "Electric Motor",
+                "nameFa": "موتور الکتریکی",
+                "parentEquipmentClassId": "ELECTRICAL_EQUIPMENT",
+                "displayOrder": 80
+              }
+            },
+            {
+              "key": "PRESSURE_VESSEL",
+              "values": {
+                "name": "Pressure Vessel",
+                "nameFa": "مخزن تحت فشار",
+                "parentEquipmentClassId": "STATIC_EQUIPMENT",
+                "displayOrder": 90
+              }
+            },
+            {
+              "key": "HEAT_EXCHANGER",
+              "values": {
+                "name": "Heat Exchanger",
+                "nameFa": "مبدل حرارتی",
+                "parentEquipmentClassId": "STATIC_EQUIPMENT",
+                "displayOrder": 100
+              }
+            },
+            {
+              "key": "STORAGE_TANK",
+              "values": {
+                "name": "Storage Tank",
+                "nameFa": "تانک ذخیره",
+                "parentEquipmentClassId": "STATIC_EQUIPMENT",
+                "displayOrder": 110
+              }
+            },
+            {
+              "key": "PIPING",
+              "values": {
+                "name": "Piping",
+                "nameFa": "خط لوله",
+                "displayOrder": 120
+              }
+            },
+            {
+              "key": "VALVE",
+              "values": {
+                "name": "Valve",
+                "nameFa": "شیر (والو)",
+                "parentEquipmentClassId": "PIPING",
+                "displayOrder": 130
+              }
+            },
+            {
+              "key": "TRANSFORMER",
+              "values": {
+                "name": "Transformer",
+                "nameFa": "ترانسفورماتور",
+                "parentEquipmentClassId": "ELECTRICAL_EQUIPMENT",
+                "displayOrder": 140
+              }
+            },
+            {
+              "key": "SWITCHGEAR",
+              "values": {
+                "name": "Switchgear",
+                "nameFa": "سوئیچ‌گیر",
+                "parentEquipmentClassId": "ELECTRICAL_EQUIPMENT",
+                "displayOrder": 150
+              }
+            },
+            {
+              "key": "ROTATING_EQUIPMENT",
+              "values": {
+                "name": "Rotating Equipment",
+                "nameFa": "تجهیزات دوار",
+                "displayOrder": 1
+              }
+            },
+            {
+              "key": "STATIC_EQUIPMENT",
+              "values": {
+                "name": "Static Equipment",
+                "nameFa": "تجهیزات ثابت",
+                "displayOrder": 2
+              }
+            },
+            {
+              "key": "ELECTRICAL_EQUIPMENT",
+              "values": {
+                "name": "Electrical Equipment",
+                "nameFa": "تجهیزات برقی",
+                "displayOrder": 3
+              }
+            },
+            {
+              "key": "INSTRUMENTATION_EQUIPMENT",
+              "values": {
+                "name": "Instrumentation Equipment",
+                "nameFa": "تجهیزات ابزار دقیق",
+                "displayOrder": 4
+              }
+            },
+            {
+              "key": "FIRE_GAS_EQUIPMENT",
+              "values": {
+                "name": "Fire & Gas Equipment",
+                "nameFa": "تجهیزات آتش و گاز",
+                "displayOrder": 5
+              }
+            },
+            {
+              "key": "HVAC_EQUIPMENT",
+              "values": {
+                "name": "HVAC Equipment",
+                "nameFa": "تجهیزات تهویه مطبوع",
+                "displayOrder": 6
+              }
+            },
+            {
+              "key": "PUMP",
+              "values": {
+                "name": "Pump",
+                "nameFa": "پمپ",
+                "parentEquipmentClassId": "ROTATING_EQUIPMENT",
+                "displayOrder": 15
+              }
+            },
+            {
+              "key": "PUMP_PD",
+              "values": {
+                "name": "Positive Displacement Pump",
+                "nameFa": "پمپ جابجایی مثبت",
+                "parentEquipmentClassId": "PUMP",
+                "displayOrder": 25
+              }
+            },
+            {
+              "key": "COMPRESSOR_CENTRIFUGAL",
+              "values": {
+                "name": "Centrifugal Compressor",
+                "nameFa": "کمپرسور سانتریفیوژ",
+                "parentEquipmentClassId": "COMPRESSOR",
+                "displayOrder": 31
+              }
+            },
+            {
+              "key": "COMPRESSOR_RECIP",
+              "values": {
+                "name": "Reciprocating Compressor",
+                "nameFa": "کمپرسور رفت‌وبرگشتی",
+                "parentEquipmentClassId": "COMPRESSOR",
+                "displayOrder": 32
+              }
+            },
+            {
+              "key": "COMPRESSOR_SCREW",
+              "values": {
+                "name": "Screw Compressor",
+                "nameFa": "کمپرسور اسکرو",
+                "parentEquipmentClassId": "COMPRESSOR",
+                "displayOrder": 33
+              }
+            },
+            {
+              "key": "COLUMN",
+              "values": {
+                "name": "Column",
+                "nameFa": "برج",
+                "parentEquipmentClassId": "STATIC_EQUIPMENT",
+                "displayOrder": 111
+              }
+            },
+            {
+              "key": "REACTOR",
+              "values": {
+                "name": "Reactor",
+                "nameFa": "راکتور",
+                "parentEquipmentClassId": "STATIC_EQUIPMENT",
+                "displayOrder": 112
+              }
+            },
+            {
+              "key": "FILTER",
+              "values": {
+                "name": "Filter",
+                "nameFa": "فیلتر",
+                "parentEquipmentClassId": "STATIC_EQUIPMENT",
+                "displayOrder": 113
+              }
+            },
+            {
+              "key": "PROCESS_PIPING",
+              "values": {
+                "name": "Process Piping",
+                "nameFa": "خط لوله فرآیندی",
+                "parentEquipmentClassId": "PIPING",
+                "displayOrder": 121
+              }
+            },
+            {
+              "key": "UTILITY_PIPING",
+              "values": {
+                "name": "Utility Piping",
+                "nameFa": "خط لوله سرویس‌های جانبی",
+                "parentEquipmentClassId": "PIPING",
+                "displayOrder": 122
+              }
+            },
+            {
+              "key": "PIPELINE",
+              "values": {
+                "name": "Pipeline",
+                "nameFa": "خط لوله انتقال",
+                "parentEquipmentClassId": "PIPING",
+                "displayOrder": 123
+              }
+            },
+            {
+              "key": "GENERATOR",
+              "values": {
+                "name": "Generator",
+                "nameFa": "ژنراتور",
+                "parentEquipmentClassId": "ELECTRICAL_EQUIPMENT",
+                "displayOrder": 141
+              }
+            },
+            {
+              "key": "MCC",
+              "values": {
+                "name": "Motor Control Center",
+                "nameFa": "مرکز کنترل موتور (MCC)",
+                "parentEquipmentClassId": "ELECTRICAL_EQUIPMENT",
+                "displayOrder": 142
+              }
+            },
+            {
+              "key": "UPS",
+              "values": {
+                "name": "UPS",
+                "nameFa": "یو‌پی‌اس",
+                "parentEquipmentClassId": "ELECTRICAL_EQUIPMENT",
+                "displayOrder": 143
+              }
+            },
+            {
+              "key": "BATTERY",
+              "values": {
+                "name": "Battery",
+                "nameFa": "باتری",
+                "parentEquipmentClassId": "ELECTRICAL_EQUIPMENT",
+                "displayOrder": 144
+              }
+            },
+            {
+              "key": "PRESSURE_TRANSMITTER",
+              "values": {
+                "name": "Pressure Transmitter",
+                "nameFa": "ترانسمیتر فشار",
+                "parentEquipmentClassId": "INSTRUMENTATION_EQUIPMENT",
+                "displayOrder": 210
+              }
+            },
+            {
+              "key": "TEMPERATURE_TRANSMITTER",
+              "values": {
+                "name": "Temperature Transmitter",
+                "nameFa": "ترانسمیتر دما",
+                "parentEquipmentClassId": "INSTRUMENTATION_EQUIPMENT",
+                "displayOrder": 220
+              }
+            },
+            {
+              "key": "FLOW_TRANSMITTER",
+              "values": {
+                "name": "Flow Transmitter",
+                "nameFa": "ترانسمیتر دبی",
+                "parentEquipmentClassId": "INSTRUMENTATION_EQUIPMENT",
+                "displayOrder": 230
+              }
+            },
+            {
+              "key": "LEVEL_TRANSMITTER",
+              "values": {
+                "name": "Level Transmitter",
+                "nameFa": "ترانسمیتر سطح",
+                "parentEquipmentClassId": "INSTRUMENTATION_EQUIPMENT",
+                "displayOrder": 240
+              }
+            },
+            {
+              "key": "CONTROL_VALVE_EQ",
+              "values": {
+                "name": "Control Valve",
+                "nameFa": "شیر کنترل",
+                "parentEquipmentClassId": "INSTRUMENTATION_EQUIPMENT",
+                "displayOrder": 250
+              }
+            },
+            {
+              "key": "ON_OFF_VALVE",
+              "values": {
+                "name": "On/Off Valve",
+                "nameFa": "شیر روشن/خاموش",
+                "parentEquipmentClassId": "INSTRUMENTATION_EQUIPMENT",
+                "displayOrder": 260
+              }
+            },
+            {
+              "key": "ANALYZER_EQ",
+              "values": {
+                "name": "Analyzer",
+                "nameFa": "آنالایزر",
+                "parentEquipmentClassId": "INSTRUMENTATION_EQUIPMENT",
+                "displayOrder": 270
+              }
+            },
+            {
+              "key": "PLC_DCS",
+              "values": {
+                "name": "PLC / DCS",
+                "nameFa": "پی‌ال‌سی / دی‌سی‌اس",
+                "parentEquipmentClassId": "INSTRUMENTATION_EQUIPMENT",
+                "displayOrder": 280
+              }
+            },
+            {
+              "key": "FIRE_DETECTOR",
+              "values": {
+                "name": "Fire Detector",
+                "nameFa": "آشکارساز آتش",
+                "parentEquipmentClassId": "FIRE_GAS_EQUIPMENT",
+                "displayOrder": 310
+              }
+            },
+            {
+              "key": "GAS_DETECTOR",
+              "values": {
+                "name": "Gas Detector",
+                "nameFa": "آشکارساز گاز",
+                "parentEquipmentClassId": "FIRE_GAS_EQUIPMENT",
+                "displayOrder": 320
+              }
+            },
+            {
+              "key": "FIRE_PUMP",
+              "values": {
+                "name": "Fire Pump",
+                "nameFa": "پمپ آتش‌نشانی",
+                "parentEquipmentClassId": "FIRE_GAS_EQUIPMENT",
+                "displayOrder": 330
+              }
+            },
+            {
+              "key": "FIRE_WATER_SYSTEM",
+              "values": {
+                "name": "Fire Water System",
+                "nameFa": "سیستم آب آتش‌نشانی",
+                "parentEquipmentClassId": "FIRE_GAS_EQUIPMENT",
+                "displayOrder": 340
+              }
+            },
+            {
+              "key": "FIRE_ALARM_PANEL",
+              "values": {
+                "name": "Fire Alarm Panel",
+                "nameFa": "پنل اعلام حریق",
+                "parentEquipmentClassId": "FIRE_GAS_EQUIPMENT",
+                "displayOrder": 350
+              }
+            },
+            {
+              "key": "AHU",
+              "values": {
+                "name": "Air Handling Unit (AHU)",
+                "nameFa": "دستگاه هواساز (AHU)",
+                "parentEquipmentClassId": "HVAC_EQUIPMENT",
+                "displayOrder": 410
+              }
+            },
+            {
+              "key": "CHILLER",
+              "values": {
+                "name": "Chiller",
+                "nameFa": "چیلر",
+                "parentEquipmentClassId": "HVAC_EQUIPMENT",
+                "displayOrder": 420
+              }
+            },
+            {
+              "key": "PACKAGE_UNIT",
+              "values": {
+                "name": "Package Unit",
+                "nameFa": "پکیج یونیت",
+                "parentEquipmentClassId": "HVAC_EQUIPMENT",
+                "displayOrder": 430
+              }
+            },
+            {
+              "key": "EXHAUST_FAN",
+              "values": {
+                "name": "Exhaust Fan",
+                "nameFa": "فن تخلیه هوا",
+                "parentEquipmentClassId": "HVAC_EQUIPMENT",
+                "displayOrder": 440
+              }
+            },
+            {
+              "key": "MIXER_AGITATOR",
+              "values": {
+                "name": "Mixer / Agitator",
+                "nameFa": "میکسر / اجیتاتور",
+                "parentEquipmentClassId": "ROTATING_EQUIPMENT",
+                "displayOrder": 71
+              }
+            },
+            {
+              "key": "CONVEYOR",
+              "values": {
+                "name": "Conveyor",
+                "nameFa": "نوار نقاله",
+                "parentEquipmentClassId": "ROTATING_EQUIPMENT",
+                "displayOrder": 72
+              }
+            },
+            {
+              "key": "THERMOWELL",
+              "values": {
+                "name": "Thermowell",
+                "nameFa": "ترموول",
+                "parentEquipmentClassId": "INSTRUMENTATION_EQUIPMENT",
+                "displayOrder": 290
+              }
+            },
+            {
+              "key": "PRESSURE_GAUGE",
+              "values": {
+                "name": "Pressure Gauge",
+                "nameFa": "فشارسنج عقربه‌ای",
+                "parentEquipmentClassId": "INSTRUMENTATION_EQUIPMENT",
+                "displayOrder": 291
+              }
+            },
+            {
+              "key": "TEMPERATURE_GAUGE",
+              "values": {
+                "name": "Temperature Gauge",
+                "nameFa": "دماسنج عقربه‌ای",
+                "parentEquipmentClassId": "INSTRUMENTATION_EQUIPMENT",
+                "displayOrder": 292
+              }
+            },
+            {
+              "key": "RTD_ELEMENT",
+              "values": {
+                "name": "RTD Element",
+                "nameFa": "المان RTD",
+                "parentEquipmentClassId": "INSTRUMENTATION_EQUIPMENT",
+                "displayOrder": 293
+              }
+            },
+            {
+              "key": "LEVEL_GAUGE",
+              "values": {
+                "name": "Level Gauge",
+                "nameFa": "سطح‌سنج عینکی",
+                "parentEquipmentClassId": "INSTRUMENTATION_EQUIPMENT",
+                "displayOrder": 294
+              }
+            },
+            {
+              "key": "LEVEL_SWITCH",
+              "values": {
+                "name": "Level Switch",
+                "nameFa": "سوئیچ سطح",
+                "parentEquipmentClassId": "INSTRUMENTATION_EQUIPMENT",
+                "displayOrder": 295
+              }
+            },
+            {
+              "key": "PRESSURE_SWITCH",
+              "values": {
+                "name": "Pressure Switch",
+                "nameFa": "سوئیچ فشار",
+                "parentEquipmentClassId": "INSTRUMENTATION_EQUIPMENT",
+                "displayOrder": 296
+              }
+            },
+            {
+              "key": "FLOW_SWITCH",
+              "values": {
+                "name": "Flow Switch",
+                "nameFa": "سوئیچ دبی",
+                "parentEquipmentClassId": "INSTRUMENTATION_EQUIPMENT",
+                "displayOrder": 297
+              }
+            },
+            {
+              "key": "LIMIT_SWITCH",
+              "values": {
+                "name": "Limit / Position Switch",
+                "nameFa": "سوئیچ وضعیت (لیمیت)",
+                "parentEquipmentClassId": "INSTRUMENTATION_EQUIPMENT",
+                "displayOrder": 298
+              }
+            },
+            {
+              "key": "HAND_SWITCH",
+              "values": {
+                "name": "Hand Switch",
+                "nameFa": "سوئیچ دستی",
+                "parentEquipmentClassId": "INSTRUMENTATION_EQUIPMENT",
+                "displayOrder": 299
+              }
+            },
+            {
+              "key": "FLOW_ELEMENT",
+              "values": {
+                "name": "Flow Element (Orifice)",
+                "nameFa": "المان دبی (اوریفیس)",
+                "parentEquipmentClassId": "INSTRUMENTATION_EQUIPMENT",
+                "displayOrder": 300
+              }
+            },
+            {
+              "key": "ROTAMETER",
+              "values": {
+                "name": "Rotameter",
+                "nameFa": "روتامتر",
+                "parentEquipmentClassId": "INSTRUMENTATION_EQUIPMENT",
+                "displayOrder": 301
+              }
+            },
+            {
+              "key": "PRESSURE_SAFETY_VALVE",
+              "values": {
+                "name": "Pressure Safety Valve",
+                "nameFa": "شیر اطمینان فشار (PSV)",
+                "parentEquipmentClassId": "PIPING",
+                "displayOrder": 131
+              }
+            },
+            {
+              "key": "MANUAL_CALL_POINT",
+              "values": {
+                "name": "Manual Call Point",
+                "nameFa": "شستی اعلام حریق دستی",
+                "parentEquipmentClassId": "FIRE_GAS_EQUIPMENT",
+                "displayOrder": 351
+              }
+            },
+            {
+              "key": "ALARM_NOTIFICATION_DEVICE",
+              "values": {
+                "name": "Alarm Notification Device (Hooter/Flasher)",
+                "nameFa": "دستگاه اعلام هشدار (هوتر/چراغ چشمک‌زن)",
+                "parentEquipmentClassId": "FIRE_GAS_EQUIPMENT",
+                "displayOrder": 352
+              }
+            }
+          ]
+        }
+      },
+      "maintenance-cause-mechanisms": {
+        "version": 1,
+        "title": {
+          "en": "Mechanisms of the failure causes",
+          "fa": "سازوکارهای علل خرابی"
+        },
+        "payload": {
+          "list": "maintenance-cause-mechanisms",
+          "owner": "platform",
+          "table": {
+            "entity": "FailureCauseMechanism",
+            "matchBy": [
+              "failureCauseId",
+              "failureMechanismId"
+            ],
+            "addOnly": true,
+            "lookups": {
+              "failureCauseId": {
+                "entity": "FailureCause"
+              },
+              "failureMechanismId": {
+                "entity": "FailureMechanism"
+              }
+            }
+          },
+          "rows": [
+            {
+              "key": "CORROSION.GENERAL_CORROSION",
+              "values": {
+                "failureCauseId": "CORROSION",
+                "failureMechanismId": "GENERAL_CORROSION"
+              }
+            },
+            {
+              "key": "CORROSION.LOCALIZED_CORROSION",
+              "values": {
+                "failureCauseId": "CORROSION",
+                "failureMechanismId": "LOCALIZED_CORROSION"
+              }
+            },
+            {
+              "key": "CORROSION.PITTING",
+              "values": {
+                "failureCauseId": "CORROSION",
+                "failureMechanismId": "PITTING"
+              }
+            },
+            {
+              "key": "EROSION.EROSION",
+              "values": {
+                "failureCauseId": "EROSION",
+                "failureMechanismId": "EROSION"
+              }
+            },
+            {
+              "key": "EROSION.EROSION_CORROSION",
+              "values": {
+                "failureCauseId": "EROSION",
+                "failureMechanismId": "EROSION_CORROSION"
+              }
+            },
+            {
+              "key": "EROSION.CAVITATION",
+              "values": {
+                "failureCauseId": "EROSION",
+                "failureMechanismId": "CAVITATION"
+              }
+            },
+            {
+              "key": "FATIGUE.FATIGUE",
+              "values": {
+                "failureCauseId": "FATIGUE",
+                "failureMechanismId": "FATIGUE"
+              }
+            },
+            {
+              "key": "FATIGUE.THERMAL_FATIGUE",
+              "values": {
+                "failureCauseId": "FATIGUE",
+                "failureMechanismId": "THERMAL_FATIGUE"
+              }
+            },
+            {
+              "key": "NORMAL_WEAR.WEAR",
+              "values": {
+                "failureCauseId": "NORMAL_WEAR",
+                "failureMechanismId": "WEAR"
+              }
+            },
+            {
+              "key": "NORMAL_WEAR.FRETTING",
+              "values": {
+                "failureCauseId": "NORMAL_WEAR",
+                "failureMechanismId": "FRETTING"
+              }
+            },
+            {
+              "key": "OVERLOAD.BRITTLE_FRACTURE",
+              "values": {
+                "failureCauseId": "OVERLOAD",
+                "failureMechanismId": "BRITTLE_FRACTURE"
+              }
+            },
+            {
+              "key": "OVERLOAD.FATIGUE",
+              "values": {
+                "failureCauseId": "OVERLOAD",
+                "failureMechanismId": "FATIGUE"
+              }
+            },
+            {
+              "key": "OVERHEATING.THERMAL_FATIGUE",
+              "values": {
+                "failureCauseId": "OVERHEATING",
+                "failureMechanismId": "THERMAL_FATIGUE"
+              }
+            },
+            {
+              "key": "OVERHEATING.CREEP",
+              "values": {
+                "failureCauseId": "OVERHEATING",
+                "failureMechanismId": "CREEP"
+              }
+            },
+            {
+              "key": "OVERHEATING.OVERHEATING",
+              "values": {
+                "failureCauseId": "OVERHEATING",
+                "failureMechanismId": "OVERHEATING"
+              }
+            },
+            {
+              "key": "OVERHEATING.ELECTRICAL_BREAKDOWN",
+              "values": {
+                "failureCauseId": "OVERHEATING",
+                "failureMechanismId": "ELECTRICAL_BREAKDOWN"
+              }
+            },
+            {
+              "key": "CONTAMINATION.PITTING",
+              "values": {
+                "failureCauseId": "CONTAMINATION",
+                "failureMechanismId": "PITTING"
+              }
+            },
+            {
+              "key": "CONTAMINATION.EROSION_CORROSION",
+              "values": {
+                "failureCauseId": "CONTAMINATION",
+                "failureMechanismId": "EROSION_CORROSION"
+              }
+            },
+            {
+              "key": "PROCESS_CONDITION.STRESS_CORROSION_CRACKING",
+              "values": {
+                "failureCauseId": "PROCESS_CONDITION",
+                "failureMechanismId": "STRESS_CORROSION_CRACKING"
+              }
+            },
+            {
+              "key": "PROCESS_CONDITION.HYDROGEN_DAMAGE",
+              "values": {
+                "failureCauseId": "PROCESS_CONDITION",
+                "failureMechanismId": "HYDROGEN_DAMAGE"
+              }
+            },
+            {
+              "key": "ELECTRICAL_FAULT.ELECTRICAL_BREAKDOWN",
+              "values": {
+                "failureCauseId": "ELECTRICAL_FAULT",
+                "failureMechanismId": "ELECTRICAL_BREAKDOWN"
+              }
+            },
+            {
+              "key": "MISALIGNMENT.FRETTING",
+              "values": {
+                "failureCauseId": "MISALIGNMENT",
+                "failureMechanismId": "FRETTING"
+              }
+            },
+            {
+              "key": "MISALIGNMENT.WEAR",
+              "values": {
+                "failureCauseId": "MISALIGNMENT",
+                "failureMechanismId": "WEAR"
+              }
+            },
+            {
+              "key": "LUBRICATION_FAILURE.WEAR",
+              "values": {
+                "failureCauseId": "LUBRICATION_FAILURE",
+                "failureMechanismId": "WEAR"
+              }
+            },
+            {
+              "key": "LUBRICATION_FAILURE.FRETTING",
+              "values": {
+                "failureCauseId": "LUBRICATION_FAILURE",
+                "failureMechanismId": "FRETTING"
+              }
+            }
+          ]
+        }
+      },
+      "maintenance-failure-modes": {
+        "version": 1,
+        "title": {
+          "en": "Failure modes",
+          "fa": "حالت‌های خرابی"
+        },
+        "payload": {
+          "list": "maintenance-failure-modes",
+          "owner": "platform",
+          "table": {
+            "entity": "FailureMode",
+            "key": "Code",
+            "addOnly": true,
+            "lookups": {
+              "equipmentClassId": {
+                "entity": "EquipmentClass",
+                "optional": true
+              },
+              "failureEffectId": {
+                "entity": "FailureEffect",
+                "optional": true
+              },
+              "failureConsequenceId": {
+                "entity": "FailureConsequence",
+                "optional": true
+              }
+            }
+          },
+          "rows": [
+            {
+              "key": "PUMP_NO_FLOW",
+              "values": {
+                "name": "No Flow / Failure to Start",
+                "nameFa": "عدم جریان / عدم استارت",
+                "equipmentClassId": "PUMP",
+                "failureEffectId": "LOSS_OF_FUNCTION",
+                "failureConsequenceId": "PRODUCTION",
+                "displayOrder": 10
+              }
+            },
+            {
+              "key": "PUMP_LOW_FLOW",
+              "values": {
+                "name": "Reduced Flow / Pressure",
+                "nameFa": "کاهش دبی / فشار",
+                "equipmentClassId": "PUMP",
+                "failureEffectId": "REDUCED_CAPACITY",
+                "failureConsequenceId": "PRODUCTION",
+                "displayOrder": 20
+              }
+            },
+            {
+              "key": "PUMP_EXCESSIVE_VIBRATION",
+              "values": {
+                "name": "Excessive Vibration",
+                "nameFa": "لرزش بیش‌ازحد",
+                "equipmentClassId": "PUMP",
+                "failureEffectId": "DEGRADED_FUNCTION",
+                "failureConsequenceId": "PRODUCTION",
+                "displayOrder": 30
+              }
+            },
+            {
+              "key": "PUMP_SEAL_LEAKAGE",
+              "values": {
+                "name": "Seal / Packing Leakage",
+                "nameFa": "نشتی سیل / پکینگ",
+                "equipmentClassId": "PUMP",
+                "failureEffectId": "LEAKAGE",
+                "failureConsequenceId": "ENVIRONMENT",
+                "displayOrder": 40
+              }
+            },
+            {
+              "key": "PUMP_BEARING_FAILURE",
+              "values": {
+                "name": "Bearing Failure",
+                "nameFa": "خرابی یاتاقان",
+                "equipmentClassId": "PUMP",
+                "failureEffectId": "LOSS_OF_FUNCTION",
+                "failureConsequenceId": "PRODUCTION",
+                "displayOrder": 50
+              }
+            },
+            {
+              "key": "MOTOR_FAILS_TO_START",
+              "values": {
+                "name": "Fails to Start",
+                "nameFa": "عدم استارت",
+                "equipmentClassId": "MOTOR",
+                "failureEffectId": "LOSS_OF_FUNCTION",
+                "failureConsequenceId": "PRODUCTION",
+                "displayOrder": 60
+              }
+            },
+            {
+              "key": "MOTOR_OVERHEATING",
+              "values": {
+                "name": "Overheating",
+                "nameFa": "گرمای بیش‌ازحد",
+                "equipmentClassId": "MOTOR",
+                "failureEffectId": "DEGRADED_FUNCTION",
+                "failureConsequenceId": "PRODUCTION",
+                "displayOrder": 70
+              }
+            },
+            {
+              "key": "MOTOR_WINDING_INSULATION_FAILURE",
+              "values": {
+                "name": "Winding Insulation Failure",
+                "nameFa": "خرابی عایق سیم‌پیچی",
+                "equipmentClassId": "MOTOR",
+                "failureEffectId": "LOSS_OF_FUNCTION",
+                "failureConsequenceId": "SAFETY",
+                "displayOrder": 80
+              }
+            },
+            {
+              "key": "MOTOR_BEARING_FAILURE",
+              "values": {
+                "name": "Bearing Failure",
+                "nameFa": "خرابی یاتاقان",
+                "equipmentClassId": "MOTOR",
+                "failureEffectId": "LOSS_OF_FUNCTION",
+                "failureConsequenceId": "PRODUCTION",
+                "displayOrder": 90
+              }
+            },
+            {
+              "key": "VALVE_FAILS_TO_OPERATE",
+              "values": {
+                "name": "Fails to Open / Close",
+                "nameFa": "عدم بازوبسته‌شدن",
+                "equipmentClassId": "VALVE",
+                "failureEffectId": "LOSS_OF_FUNCTION",
+                "failureConsequenceId": "SAFETY",
+                "displayOrder": 100
+              }
+            },
+            {
+              "key": "VALVE_EXTERNAL_LEAKAGE",
+              "values": {
+                "name": "External Leakage",
+                "nameFa": "نشتی بیرونی",
+                "equipmentClassId": "VALVE",
+                "failureEffectId": "LEAKAGE",
+                "failureConsequenceId": "ENVIRONMENT",
+                "displayOrder": 110
+              }
+            },
+            {
+              "key": "VALVE_INTERNAL_PASSING",
+              "values": {
+                "name": "Internal Leakage / Passing",
+                "nameFa": "نشتی داخلی / پس‌زدن",
+                "equipmentClassId": "VALVE",
+                "failureEffectId": "DEGRADED_FUNCTION",
+                "failureConsequenceId": "PRODUCTION",
+                "displayOrder": 120
+              }
+            },
+            {
+              "key": "COMPRESSOR_FAILS_TO_START",
+              "values": {
+                "name": "Fails to Start",
+                "nameFa": "عدم استارت",
+                "equipmentClassId": "COMPRESSOR",
+                "failureEffectId": "LOSS_OF_FUNCTION",
+                "failureConsequenceId": "PRODUCTION",
+                "displayOrder": 130
+              }
+            },
+            {
+              "key": "COMPRESSOR_LOW_DISCHARGE_PRESSURE",
+              "values": {
+                "name": "Low Discharge Pressure",
+                "nameFa": "افت فشار دهش",
+                "equipmentClassId": "COMPRESSOR",
+                "failureEffectId": "REDUCED_CAPACITY",
+                "failureConsequenceId": "PRODUCTION",
+                "displayOrder": 140
+              }
+            },
+            {
+              "key": "COMPRESSOR_EXCESSIVE_VIBRATION",
+              "values": {
+                "name": "Excessive Vibration",
+                "nameFa": "لرزش بیش‌ازحد",
+                "equipmentClassId": "COMPRESSOR",
+                "failureEffectId": "DEGRADED_FUNCTION",
+                "failureConsequenceId": "SAFETY",
+                "displayOrder": 150
+              }
+            },
+            {
+              "key": "COMPRESSOR_SURGE",
+              "values": {
+                "name": "Surge",
+                "nameFa": "سرج",
+                "equipmentClassId": "COMPRESSOR",
+                "failureEffectId": "DEGRADED_FUNCTION",
+                "failureConsequenceId": "PRODUCTION",
+                "displayOrder": 160
+              }
+            },
+            {
+              "key": "FAN_EXCESSIVE_VIBRATION",
+              "values": {
+                "name": "Excessive Vibration",
+                "nameFa": "لرزش بیش‌ازحد",
+                "equipmentClassId": "FAN",
+                "failureEffectId": "DEGRADED_FUNCTION",
+                "failureConsequenceId": "PRODUCTION",
+                "displayOrder": 170
+              }
+            },
+            {
+              "key": "FAN_REDUCED_AIRFLOW",
+              "values": {
+                "name": "Reduced Airflow",
+                "nameFa": "کاهش دبی هوا",
+                "equipmentClassId": "FAN",
+                "failureEffectId": "REDUCED_CAPACITY",
+                "failureConsequenceId": "PRODUCTION",
+                "displayOrder": 180
+              }
+            },
+            {
+              "key": "FAN_BEARING_FAILURE",
+              "values": {
+                "name": "Bearing Failure",
+                "nameFa": "خرابی یاتاقان",
+                "equipmentClassId": "FAN",
+                "failureEffectId": "LOSS_OF_FUNCTION",
+                "failureConsequenceId": "PRODUCTION",
+                "displayOrder": 190
+              }
+            },
+            {
+              "key": "GEARBOX_ABNORMAL_NOISE_VIBRATION",
+              "values": {
+                "name": "Abnormal Noise / Vibration",
+                "nameFa": "صدا/لرزش غیرعادی",
+                "equipmentClassId": "GEARBOX",
+                "failureEffectId": "DEGRADED_FUNCTION",
+                "failureConsequenceId": "PRODUCTION",
+                "displayOrder": 200
+              }
+            },
+            {
+              "key": "GEARBOX_OIL_LEAKAGE",
+              "values": {
+                "name": "Oil Leakage",
+                "nameFa": "نشتی روغن",
+                "equipmentClassId": "GEARBOX",
+                "failureEffectId": "LEAKAGE",
+                "failureConsequenceId": "ENVIRONMENT",
+                "displayOrder": 210
+              }
+            },
+            {
+              "key": "GEARBOX_GEAR_TOOTH_FAILURE",
+              "values": {
+                "name": "Gear Tooth Failure",
+                "nameFa": "خرابی دندانه چرخ‌دنده",
+                "equipmentClassId": "GEARBOX",
+                "failureEffectId": "LOSS_OF_FUNCTION",
+                "failureConsequenceId": "PRODUCTION",
+                "displayOrder": 220
+              }
+            },
+            {
+              "key": "HEAT_EXCHANGER_TUBE_LEAKAGE",
+              "values": {
+                "name": "Tube Leakage",
+                "nameFa": "نشتی لوله",
+                "equipmentClassId": "HEAT_EXCHANGER",
+                "failureEffectId": "LEAKAGE",
+                "failureConsequenceId": "ENVIRONMENT",
+                "displayOrder": 230
+              }
+            },
+            {
+              "key": "HEAT_EXCHANGER_FOULING",
+              "values": {
+                "name": "Fouling",
+                "nameFa": "رسوب‌گذاری",
+                "equipmentClassId": "HEAT_EXCHANGER",
+                "failureEffectId": "REDUCED_CAPACITY",
+                "failureConsequenceId": "PRODUCTION",
+                "displayOrder": 240
+              }
+            },
+            {
+              "key": "HEAT_EXCHANGER_REDUCED_HEAT_TRANSFER",
+              "values": {
+                "name": "Reduced Heat Transfer Efficiency",
+                "nameFa": "کاهش راندمان انتقال حرارت",
+                "equipmentClassId": "HEAT_EXCHANGER",
+                "failureEffectId": "DEGRADED_FUNCTION",
+                "failureConsequenceId": "QUALITY",
+                "displayOrder": 250
+              }
+            },
+            {
+              "key": "PRESSURE_VESSEL_EXTERNAL_CORROSION",
+              "values": {
+                "name": "External Corrosion",
+                "nameFa": "خوردگی بیرونی",
+                "equipmentClassId": "PRESSURE_VESSEL",
+                "failureEffectId": "DEGRADED_FUNCTION",
+                "failureConsequenceId": "SAFETY",
+                "displayOrder": 260
+              }
+            },
+            {
+              "key": "PRESSURE_VESSEL_INTERNAL_CORROSION",
+              "values": {
+                "name": "Internal Corrosion",
+                "nameFa": "خوردگی داخلی",
+                "equipmentClassId": "PRESSURE_VESSEL",
+                "failureEffectId": "DEGRADED_FUNCTION",
+                "failureConsequenceId": "SAFETY",
+                "displayOrder": 270
+              }
+            },
+            {
+              "key": "PRESSURE_VESSEL_CRACKING",
+              "values": {
+                "name": "Cracking",
+                "nameFa": "ترک‌خوردگی",
+                "equipmentClassId": "PRESSURE_VESSEL",
+                "failureEffectId": "SAFETY_IMPACT",
+                "failureConsequenceId": "SAFETY",
+                "displayOrder": 280
+              }
+            },
+            {
+              "key": "STORAGE_TANK_BOTTOM_CORROSION",
+              "values": {
+                "name": "Bottom Corrosion",
+                "nameFa": "خوردگی کف تانک",
+                "equipmentClassId": "STORAGE_TANK",
+                "failureEffectId": "LEAKAGE",
+                "failureConsequenceId": "ENVIRONMENT",
+                "displayOrder": 290
+              }
+            },
+            {
+              "key": "STORAGE_TANK_ROOF_SEAL_DEGRADATION",
+              "values": {
+                "name": "Roof Seal Degradation",
+                "nameFa": "فرسایش سیل سقف شناور",
+                "equipmentClassId": "STORAGE_TANK",
+                "failureEffectId": "ENVIRONMENTAL_IMPACT",
+                "failureConsequenceId": "ENVIRONMENT",
+                "displayOrder": 300
+              }
+            },
+            {
+              "key": "INSTRUMENT_CALIBRATION_DRIFT",
+              "values": {
+                "name": "Calibration Drift",
+                "nameFa": "انحراف کالیبراسیون",
+                "equipmentClassId": "INSTRUMENTATION_EQUIPMENT",
+                "failureEffectId": "DEGRADED_FUNCTION",
+                "failureConsequenceId": "QUALITY",
+                "displayOrder": 310
+              }
+            },
+            {
+              "key": "INSTRUMENT_SIGNAL_FAILURE",
+              "values": {
+                "name": "Signal Failure",
+                "nameFa": "قطع/خرابی سیگنال",
+                "equipmentClassId": "INSTRUMENTATION_EQUIPMENT",
+                "failureEffectId": "LOSS_OF_FUNCTION",
+                "failureConsequenceId": "SAFETY",
+                "displayOrder": 320
+              }
+            },
+            {
+              "key": "INSTRUMENT_SENSOR_FOULING",
+              "values": {
+                "name": "Sensor Fouling",
+                "nameFa": "رسوب‌گذاری روی سنسور",
+                "equipmentClassId": "INSTRUMENTATION_EQUIPMENT",
+                "failureEffectId": "DEGRADED_FUNCTION",
+                "failureConsequenceId": "QUALITY",
+                "displayOrder": 330
+              }
+            }
+          ]
+        }
+      },
+      "maintenance-mode-causes": {
+        "version": 1,
+        "title": {
+          "en": "Causes of the failure modes",
+          "fa": "علل حالت‌های خرابی"
+        },
+        "payload": {
+          "list": "maintenance-mode-causes",
+          "owner": "platform",
+          "table": {
+            "entity": "FailureModeCause",
+            "matchBy": [
+              "failureModeId",
+              "failureCauseId"
+            ],
+            "addOnly": true,
+            "lookups": {
+              "failureModeId": {
+                "entity": "FailureMode"
+              },
+              "failureCauseId": {
+                "entity": "FailureCause"
+              }
+            }
+          },
+          "rows": [
+            {
+              "key": "PUMP_NO_FLOW.ELECTRICAL_FAULT",
+              "values": {
+                "failureModeId": "PUMP_NO_FLOW",
+                "failureCauseId": "ELECTRICAL_FAULT"
+              }
+            },
+            {
+              "key": "PUMP_NO_FLOW.OVERLOAD",
+              "values": {
+                "failureModeId": "PUMP_NO_FLOW",
+                "failureCauseId": "OVERLOAD"
+              }
+            },
+            {
+              "key": "PUMP_NO_FLOW.MISALIGNMENT",
+              "values": {
+                "failureModeId": "PUMP_NO_FLOW",
+                "failureCauseId": "MISALIGNMENT"
+              }
+            },
+            {
+              "key": "PUMP_LOW_FLOW.NORMAL_WEAR",
+              "values": {
+                "failureModeId": "PUMP_LOW_FLOW",
+                "failureCauseId": "NORMAL_WEAR"
+              }
+            },
+            {
+              "key": "PUMP_LOW_FLOW.CONTAMINATION",
+              "values": {
+                "failureModeId": "PUMP_LOW_FLOW",
+                "failureCauseId": "CONTAMINATION"
+              }
+            },
+            {
+              "key": "PUMP_LOW_FLOW.MISALIGNMENT",
+              "values": {
+                "failureModeId": "PUMP_LOW_FLOW",
+                "failureCauseId": "MISALIGNMENT"
+              }
+            },
+            {
+              "key": "PUMP_EXCESSIVE_VIBRATION.MISALIGNMENT",
+              "values": {
+                "failureModeId": "PUMP_EXCESSIVE_VIBRATION",
+                "failureCauseId": "MISALIGNMENT"
+              }
+            },
+            {
+              "key": "PUMP_EXCESSIVE_VIBRATION.NORMAL_WEAR",
+              "values": {
+                "failureModeId": "PUMP_EXCESSIVE_VIBRATION",
+                "failureCauseId": "NORMAL_WEAR"
+              }
+            },
+            {
+              "key": "PUMP_SEAL_LEAKAGE.NORMAL_WEAR",
+              "values": {
+                "failureModeId": "PUMP_SEAL_LEAKAGE",
+                "failureCauseId": "NORMAL_WEAR"
+              }
+            },
+            {
+              "key": "PUMP_SEAL_LEAKAGE.CORROSION",
+              "values": {
+                "failureModeId": "PUMP_SEAL_LEAKAGE",
+                "failureCauseId": "CORROSION"
+              }
+            },
+            {
+              "key": "PUMP_SEAL_LEAKAGE.MISALIGNMENT",
+              "values": {
+                "failureModeId": "PUMP_SEAL_LEAKAGE",
+                "failureCauseId": "MISALIGNMENT"
+              }
+            },
+            {
+              "key": "PUMP_BEARING_FAILURE.LUBRICATION_FAILURE",
+              "values": {
+                "failureModeId": "PUMP_BEARING_FAILURE",
+                "failureCauseId": "LUBRICATION_FAILURE"
+              }
+            },
+            {
+              "key": "PUMP_BEARING_FAILURE.OVERLOAD",
+              "values": {
+                "failureModeId": "PUMP_BEARING_FAILURE",
+                "failureCauseId": "OVERLOAD"
+              }
+            },
+            {
+              "key": "PUMP_BEARING_FAILURE.CONTAMINATION",
+              "values": {
+                "failureModeId": "PUMP_BEARING_FAILURE",
+                "failureCauseId": "CONTAMINATION"
+              }
+            },
+            {
+              "key": "MOTOR_FAILS_TO_START.ELECTRICAL_FAULT",
+              "values": {
+                "failureModeId": "MOTOR_FAILS_TO_START",
+                "failureCauseId": "ELECTRICAL_FAULT"
+              }
+            },
+            {
+              "key": "MOTOR_FAILS_TO_START.OVERLOAD",
+              "values": {
+                "failureModeId": "MOTOR_FAILS_TO_START",
+                "failureCauseId": "OVERLOAD"
+              }
+            },
+            {
+              "key": "MOTOR_OVERHEATING.OVERLOAD",
+              "values": {
+                "failureModeId": "MOTOR_OVERHEATING",
+                "failureCauseId": "OVERLOAD"
+              }
+            },
+            {
+              "key": "MOTOR_OVERHEATING.ELECTRICAL_FAULT",
+              "values": {
+                "failureModeId": "MOTOR_OVERHEATING",
+                "failureCauseId": "ELECTRICAL_FAULT"
+              }
+            },
+            {
+              "key": "MOTOR_OVERHEATING.CONTAMINATION",
+              "values": {
+                "failureModeId": "MOTOR_OVERHEATING",
+                "failureCauseId": "CONTAMINATION"
+              }
+            },
+            {
+              "key": "MOTOR_WINDING_INSULATION_FAILURE.ELECTRICAL_FAULT",
+              "values": {
+                "failureModeId": "MOTOR_WINDING_INSULATION_FAILURE",
+                "failureCauseId": "ELECTRICAL_FAULT"
+              }
+            },
+            {
+              "key": "MOTOR_WINDING_INSULATION_FAILURE.OVERHEATING",
+              "values": {
+                "failureModeId": "MOTOR_WINDING_INSULATION_FAILURE",
+                "failureCauseId": "OVERHEATING"
+              }
+            },
+            {
+              "key": "MOTOR_WINDING_INSULATION_FAILURE.CONTAMINATION",
+              "values": {
+                "failureModeId": "MOTOR_WINDING_INSULATION_FAILURE",
+                "failureCauseId": "CONTAMINATION"
+              }
+            },
+            {
+              "key": "MOTOR_BEARING_FAILURE.LUBRICATION_FAILURE",
+              "values": {
+                "failureModeId": "MOTOR_BEARING_FAILURE",
+                "failureCauseId": "LUBRICATION_FAILURE"
+              }
+            },
+            {
+              "key": "MOTOR_BEARING_FAILURE.MISALIGNMENT",
+              "values": {
+                "failureModeId": "MOTOR_BEARING_FAILURE",
+                "failureCauseId": "MISALIGNMENT"
+              }
+            },
+            {
+              "key": "MOTOR_BEARING_FAILURE.NORMAL_WEAR",
+              "values": {
+                "failureModeId": "MOTOR_BEARING_FAILURE",
+                "failureCauseId": "NORMAL_WEAR"
+              }
+            },
+            {
+              "key": "VALVE_FAILS_TO_OPERATE.CORROSION",
+              "values": {
+                "failureModeId": "VALVE_FAILS_TO_OPERATE",
+                "failureCauseId": "CORROSION"
+              }
+            },
+            {
+              "key": "VALVE_FAILS_TO_OPERATE.CONTAMINATION",
+              "values": {
+                "failureModeId": "VALVE_FAILS_TO_OPERATE",
+                "failureCauseId": "CONTAMINATION"
+              }
+            },
+            {
+              "key": "VALVE_FAILS_TO_OPERATE.MISALIGNMENT",
+              "values": {
+                "failureModeId": "VALVE_FAILS_TO_OPERATE",
+                "failureCauseId": "MISALIGNMENT"
+              }
+            },
+            {
+              "key": "VALVE_EXTERNAL_LEAKAGE.CORROSION",
+              "values": {
+                "failureModeId": "VALVE_EXTERNAL_LEAKAGE",
+                "failureCauseId": "CORROSION"
+              }
+            },
+            {
+              "key": "VALVE_EXTERNAL_LEAKAGE.NORMAL_WEAR",
+              "values": {
+                "failureModeId": "VALVE_EXTERNAL_LEAKAGE",
+                "failureCauseId": "NORMAL_WEAR"
+              }
+            },
+            {
+              "key": "VALVE_INTERNAL_PASSING.EROSION",
+              "values": {
+                "failureModeId": "VALVE_INTERNAL_PASSING",
+                "failureCauseId": "EROSION"
+              }
+            },
+            {
+              "key": "VALVE_INTERNAL_PASSING.CORROSION",
+              "values": {
+                "failureModeId": "VALVE_INTERNAL_PASSING",
+                "failureCauseId": "CORROSION"
+              }
+            },
+            {
+              "key": "VALVE_INTERNAL_PASSING.FOREIGN_OBJECT",
+              "values": {
+                "failureModeId": "VALVE_INTERNAL_PASSING",
+                "failureCauseId": "FOREIGN_OBJECT"
+              }
+            },
+            {
+              "key": "COMPRESSOR_FAILS_TO_START.ELECTRICAL_FAULT",
+              "values": {
+                "failureModeId": "COMPRESSOR_FAILS_TO_START",
+                "failureCauseId": "ELECTRICAL_FAULT"
+              }
+            },
+            {
+              "key": "COMPRESSOR_FAILS_TO_START.LUBRICATION_FAILURE",
+              "values": {
+                "failureModeId": "COMPRESSOR_FAILS_TO_START",
+                "failureCauseId": "LUBRICATION_FAILURE"
+              }
+            },
+            {
+              "key": "COMPRESSOR_LOW_DISCHARGE_PRESSURE.EROSION",
+              "values": {
+                "failureModeId": "COMPRESSOR_LOW_DISCHARGE_PRESSURE",
+                "failureCauseId": "EROSION"
+              }
+            },
+            {
+              "key": "COMPRESSOR_LOW_DISCHARGE_PRESSURE.NORMAL_WEAR",
+              "values": {
+                "failureModeId": "COMPRESSOR_LOW_DISCHARGE_PRESSURE",
+                "failureCauseId": "NORMAL_WEAR"
+              }
+            },
+            {
+              "key": "COMPRESSOR_LOW_DISCHARGE_PRESSURE.CONTAMINATION",
+              "values": {
+                "failureModeId": "COMPRESSOR_LOW_DISCHARGE_PRESSURE",
+                "failureCauseId": "CONTAMINATION"
+              }
+            },
+            {
+              "key": "COMPRESSOR_EXCESSIVE_VIBRATION.MISALIGNMENT",
+              "values": {
+                "failureModeId": "COMPRESSOR_EXCESSIVE_VIBRATION",
+                "failureCauseId": "MISALIGNMENT"
+              }
+            },
+            {
+              "key": "COMPRESSOR_EXCESSIVE_VIBRATION.OVERLOAD",
+              "values": {
+                "failureModeId": "COMPRESSOR_EXCESSIVE_VIBRATION",
+                "failureCauseId": "OVERLOAD"
+              }
+            },
+            {
+              "key": "COMPRESSOR_SURGE.PROCESS_CONDITION",
+              "values": {
+                "failureModeId": "COMPRESSOR_SURGE",
+                "failureCauseId": "PROCESS_CONDITION"
+              }
+            },
+            {
+              "key": "FAN_EXCESSIVE_VIBRATION.MISALIGNMENT",
+              "values": {
+                "failureModeId": "FAN_EXCESSIVE_VIBRATION",
+                "failureCauseId": "MISALIGNMENT"
+              }
+            },
+            {
+              "key": "FAN_EXCESSIVE_VIBRATION.CONTAMINATION",
+              "values": {
+                "failureModeId": "FAN_EXCESSIVE_VIBRATION",
+                "failureCauseId": "CONTAMINATION"
+              }
+            },
+            {
+              "key": "FAN_REDUCED_AIRFLOW.CONTAMINATION",
+              "values": {
+                "failureModeId": "FAN_REDUCED_AIRFLOW",
+                "failureCauseId": "CONTAMINATION"
+              }
+            },
+            {
+              "key": "FAN_REDUCED_AIRFLOW.NORMAL_WEAR",
+              "values": {
+                "failureModeId": "FAN_REDUCED_AIRFLOW",
+                "failureCauseId": "NORMAL_WEAR"
+              }
+            },
+            {
+              "key": "FAN_BEARING_FAILURE.LUBRICATION_FAILURE",
+              "values": {
+                "failureModeId": "FAN_BEARING_FAILURE",
+                "failureCauseId": "LUBRICATION_FAILURE"
+              }
+            },
+            {
+              "key": "FAN_BEARING_FAILURE.NORMAL_WEAR",
+              "values": {
+                "failureModeId": "FAN_BEARING_FAILURE",
+                "failureCauseId": "NORMAL_WEAR"
+              }
+            },
+            {
+              "key": "GEARBOX_ABNORMAL_NOISE_VIBRATION.NORMAL_WEAR",
+              "values": {
+                "failureModeId": "GEARBOX_ABNORMAL_NOISE_VIBRATION",
+                "failureCauseId": "NORMAL_WEAR"
+              }
+            },
+            {
+              "key": "GEARBOX_ABNORMAL_NOISE_VIBRATION.MISALIGNMENT",
+              "values": {
+                "failureModeId": "GEARBOX_ABNORMAL_NOISE_VIBRATION",
+                "failureCauseId": "MISALIGNMENT"
+              }
+            },
+            {
+              "key": "GEARBOX_ABNORMAL_NOISE_VIBRATION.LUBRICATION_FAILURE",
+              "values": {
+                "failureModeId": "GEARBOX_ABNORMAL_NOISE_VIBRATION",
+                "failureCauseId": "LUBRICATION_FAILURE"
+              }
+            },
+            {
+              "key": "GEARBOX_OIL_LEAKAGE.NORMAL_WEAR",
+              "values": {
+                "failureModeId": "GEARBOX_OIL_LEAKAGE",
+                "failureCauseId": "NORMAL_WEAR"
+              }
+            },
+            {
+              "key": "GEARBOX_OIL_LEAKAGE.CORROSION",
+              "values": {
+                "failureModeId": "GEARBOX_OIL_LEAKAGE",
+                "failureCauseId": "CORROSION"
+              }
+            },
+            {
+              "key": "GEARBOX_GEAR_TOOTH_FAILURE.OVERLOAD",
+              "values": {
+                "failureModeId": "GEARBOX_GEAR_TOOTH_FAILURE",
+                "failureCauseId": "OVERLOAD"
+              }
+            },
+            {
+              "key": "GEARBOX_GEAR_TOOTH_FAILURE.LUBRICATION_FAILURE",
+              "values": {
+                "failureModeId": "GEARBOX_GEAR_TOOTH_FAILURE",
+                "failureCauseId": "LUBRICATION_FAILURE"
+              }
+            },
+            {
+              "key": "GEARBOX_GEAR_TOOTH_FAILURE.FATIGUE",
+              "values": {
+                "failureModeId": "GEARBOX_GEAR_TOOTH_FAILURE",
+                "failureCauseId": "FATIGUE"
+              }
+            },
+            {
+              "key": "HEAT_EXCHANGER_TUBE_LEAKAGE.CORROSION",
+              "values": {
+                "failureModeId": "HEAT_EXCHANGER_TUBE_LEAKAGE",
+                "failureCauseId": "CORROSION"
+              }
+            },
+            {
+              "key": "HEAT_EXCHANGER_TUBE_LEAKAGE.EROSION",
+              "values": {
+                "failureModeId": "HEAT_EXCHANGER_TUBE_LEAKAGE",
+                "failureCauseId": "EROSION"
+              }
+            },
+            {
+              "key": "HEAT_EXCHANGER_TUBE_LEAKAGE.FATIGUE",
+              "values": {
+                "failureModeId": "HEAT_EXCHANGER_TUBE_LEAKAGE",
+                "failureCauseId": "FATIGUE"
+              }
+            },
+            {
+              "key": "HEAT_EXCHANGER_FOULING.CONTAMINATION",
+              "values": {
+                "failureModeId": "HEAT_EXCHANGER_FOULING",
+                "failureCauseId": "CONTAMINATION"
+              }
+            },
+            {
+              "key": "HEAT_EXCHANGER_FOULING.PROCESS_CONDITION",
+              "values": {
+                "failureModeId": "HEAT_EXCHANGER_FOULING",
+                "failureCauseId": "PROCESS_CONDITION"
+              }
+            },
+            {
+              "key": "HEAT_EXCHANGER_REDUCED_HEAT_TRANSFER.CONTAMINATION",
+              "values": {
+                "failureModeId": "HEAT_EXCHANGER_REDUCED_HEAT_TRANSFER",
+                "failureCauseId": "CONTAMINATION"
+              }
+            },
+            {
+              "key": "HEAT_EXCHANGER_REDUCED_HEAT_TRANSFER.PROCESS_CONDITION",
+              "values": {
+                "failureModeId": "HEAT_EXCHANGER_REDUCED_HEAT_TRANSFER",
+                "failureCauseId": "PROCESS_CONDITION"
+              }
+            },
+            {
+              "key": "PRESSURE_VESSEL_EXTERNAL_CORROSION.CORROSION",
+              "values": {
+                "failureModeId": "PRESSURE_VESSEL_EXTERNAL_CORROSION",
+                "failureCauseId": "CORROSION"
+              }
+            },
+            {
+              "key": "PRESSURE_VESSEL_INTERNAL_CORROSION.CORROSION",
+              "values": {
+                "failureModeId": "PRESSURE_VESSEL_INTERNAL_CORROSION",
+                "failureCauseId": "CORROSION"
+              }
+            },
+            {
+              "key": "PRESSURE_VESSEL_INTERNAL_CORROSION.PROCESS_CONDITION",
+              "values": {
+                "failureModeId": "PRESSURE_VESSEL_INTERNAL_CORROSION",
+                "failureCauseId": "PROCESS_CONDITION"
+              }
+            },
+            {
+              "key": "PRESSURE_VESSEL_CRACKING.FATIGUE",
+              "values": {
+                "failureModeId": "PRESSURE_VESSEL_CRACKING",
+                "failureCauseId": "FATIGUE"
+              }
+            },
+            {
+              "key": "PRESSURE_VESSEL_CRACKING.DESIGN_DEFICIENCY",
+              "values": {
+                "failureModeId": "PRESSURE_VESSEL_CRACKING",
+                "failureCauseId": "DESIGN_DEFICIENCY"
+              }
+            },
+            {
+              "key": "STORAGE_TANK_BOTTOM_CORROSION.CORROSION",
+              "values": {
+                "failureModeId": "STORAGE_TANK_BOTTOM_CORROSION",
+                "failureCauseId": "CORROSION"
+              }
+            },
+            {
+              "key": "STORAGE_TANK_ROOF_SEAL_DEGRADATION.NORMAL_WEAR",
+              "values": {
+                "failureModeId": "STORAGE_TANK_ROOF_SEAL_DEGRADATION",
+                "failureCauseId": "NORMAL_WEAR"
+              }
+            },
+            {
+              "key": "INSTRUMENT_CALIBRATION_DRIFT.NORMAL_WEAR",
+              "values": {
+                "failureModeId": "INSTRUMENT_CALIBRATION_DRIFT",
+                "failureCauseId": "NORMAL_WEAR"
+              }
+            },
+            {
+              "key": "INSTRUMENT_CALIBRATION_DRIFT.PROCESS_CONDITION",
+              "values": {
+                "failureModeId": "INSTRUMENT_CALIBRATION_DRIFT",
+                "failureCauseId": "PROCESS_CONDITION"
+              }
+            },
+            {
+              "key": "INSTRUMENT_SIGNAL_FAILURE.ELECTRICAL_FAULT",
+              "values": {
+                "failureModeId": "INSTRUMENT_SIGNAL_FAILURE",
+                "failureCauseId": "ELECTRICAL_FAULT"
+              }
+            },
+            {
+              "key": "INSTRUMENT_SIGNAL_FAILURE.INSTRUMENTATION_FAULT",
+              "values": {
+                "failureModeId": "INSTRUMENT_SIGNAL_FAILURE",
+                "failureCauseId": "INSTRUMENTATION_FAULT"
+              }
+            },
+            {
+              "key": "INSTRUMENT_SENSOR_FOULING.CONTAMINATION",
+              "values": {
+                "failureModeId": "INSTRUMENT_SENSOR_FOULING",
+                "failureCauseId": "CONTAMINATION"
+              }
+            }
+          ]
+        }
       }
     },
     "forms": {

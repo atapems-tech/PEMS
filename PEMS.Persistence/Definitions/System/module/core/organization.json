@@ -15,6 +15,265 @@
     "module": {
       "slug": "organization"
     },
+    "seed": {
+      "organization-departments": {
+        "version": 1,
+        "title": {
+          "en": "Departments",
+          "fa": "دپارتمان‌ها"
+        },
+        "payload": {
+          "list": "organization-departments",
+          "owner": "application",
+          "table": {
+            "entity": "Department",
+            "key": "Code",
+            "addOnly": true,
+            "onlyEmpty": true
+          },
+          "rows": [
+            {
+              "key": "ENG",
+              "values": {
+                "name": "Engineering",
+                "organizationDomain": "Engineering"
+              }
+            },
+            {
+              "key": "PROC",
+              "values": {
+                "name": "Procurement"
+              }
+            },
+            {
+              "key": "CONST",
+              "values": {
+                "name": "Construction"
+              }
+            },
+            {
+              "key": "QAQC",
+              "values": {
+                "name": "QA/QC"
+              }
+            },
+            {
+              "key": "HSE",
+              "values": {
+                "name": "HSE"
+              }
+            },
+            {
+              "key": "DCC",
+              "values": {
+                "name": "Document Control"
+              }
+            },
+            {
+              "key": "PM",
+              "values": {
+                "name": "Project Management"
+              }
+            },
+            {
+              "key": "PLAN",
+              "values": {
+                "name": "Planning & Control"
+              }
+            },
+            {
+              "key": "CMMS",
+              "values": {
+                "name": "Maintenance",
+                "organizationDomain": "Maintenance"
+              }
+            },
+            {
+              "key": "FIN",
+              "values": {
+                "name": "Finance"
+              }
+            },
+            {
+              "key": "HR",
+              "values": {
+                "name": "Human Resources"
+              }
+            },
+            {
+              "key": "IT",
+              "values": {
+                "name": "IT"
+              }
+            }
+          ]
+        }
+      },
+      "organization-operations": {
+        "version": 1,
+        "title": {
+          "en": "The operations department",
+          "fa": "دپارتمان بهره‌برداری"
+        },
+        "payload": {
+          "list": "organization-operations",
+          "owner": "application",
+          "table": {
+            "entity": "Department",
+            "matchBy": [
+              "name"
+            ],
+            "addOnly": true,
+            "whenNone": "organizationDomain",
+            "fillEmpty": [
+              "organizationDomain"
+            ]
+          },
+          "rows": [
+            {
+              "key": "OPS",
+              "values": {
+                "code": "OPS",
+                "name": "Operations",
+                "organizationDomain": "Operations"
+              }
+            }
+          ]
+        }
+      },
+      "organization-disciplines": {
+        "version": 1,
+        "title": {
+          "en": "Engineering disciplines",
+          "fa": "دیسیپلین‌های مهندسی"
+        },
+        "payload": {
+          "list": "organization-disciplines",
+          "owner": "platform",
+          "table": {
+            "entity": "Discipline",
+            "key": "Code",
+            "addOnly": true,
+            "name": "Name",
+            "aliases": "ImportAliases"
+          },
+          "rows": [
+            {
+              "key": "MECH",
+              "values": {
+                "name": "Mechanical",
+                "description": "Mechanical engineering discipline",
+                "importAliases": "ME, MEC, MECH ENG, Mechanical Engineering"
+              }
+            },
+            {
+              "key": "ELEC",
+              "values": {
+                "name": "Electrical",
+                "description": "Electrical engineering discipline",
+                "importAliases": "EL, ELEC, E&I, Electrical Engineering"
+              }
+            },
+            {
+              "key": "INST",
+              "values": {
+                "name": "Instrumentation",
+                "description": "Instrumentation and controls discipline",
+                "importAliases": "IN, INS, I&C, Instrumentation"
+              }
+            },
+            {
+              "key": "PROC",
+              "values": {
+                "name": "Process",
+                "description": "Process engineering discipline",
+                "importAliases": "PR, PRO, PROCESS, Process Engineering"
+              }
+            },
+            {
+              "key": "PIP",
+              "values": {
+                "name": "Piping",
+                "description": "Piping engineering discipline",
+                "importAliases": "PI, PIPING, Pipe, Piping Engineering"
+              }
+            },
+            {
+              "key": "CIV",
+              "values": {
+                "name": "Civil",
+                "description": "Civil and structural engineering discipline",
+                "importAliases": "CV, CIVIL, Structural, Civil Engineering"
+              }
+            },
+            {
+              "key": "STR",
+              "values": {
+                "name": "Structural",
+                "description": "Structural engineering discipline",
+                "importAliases": "ST, STRUCT, Structural Engineering"
+              }
+            },
+            {
+              "key": "HSE",
+              "values": {
+                "name": "HSE",
+                "description": "Health, safety and environment discipline",
+                "importAliases": "HS, SHE, SAFETY, HSE Engineering"
+              }
+            },
+            {
+              "key": "ARCH",
+              "values": {
+                "name": "Architecture",
+                "description": "Architectural engineering discipline",
+                "importAliases": "AR, ARCHITECTURE, Architectural"
+              }
+            },
+            {
+              "key": "UTIL",
+              "values": {
+                "name": "Utilities",
+                "description": "Utilities maintenance domain (steam, air, water, HVAC)",
+                "importAliases": "UTIL, Utility, Utilities Engineering"
+              }
+            },
+            {
+              "key": "FIRE",
+              "values": {
+                "name": "Fire & Gas",
+                "description": "Fire protection and fire & gas detection domain",
+                "importAliases": "FIRE, F&G, Fire Protection, Fire and Gas"
+              }
+            },
+            {
+              "key": "INSP",
+              "values": {
+                "name": "Inspection",
+                "description": "Inspection / Mechanical Integrity domain",
+                "importAliases": "INSP, MI, Mechanical Integrity, Inspection Engineering"
+              }
+            },
+            {
+              "key": "CORR",
+              "values": {
+                "name": "Corrosion",
+                "description": "Corrosion management domain",
+                "importAliases": "CORR, Corrosion Management, Corrosion Engineering"
+              }
+            },
+            {
+              "key": "REL",
+              "values": {
+                "name": "Reliability",
+                "description": "Reliability engineering domain",
+                "importAliases": "REL, RCM, Reliability Engineering"
+              }
+            }
+          ]
+        }
+      }
+    },
     "sources": {
       "organization-departments": {
         "version": 1,
