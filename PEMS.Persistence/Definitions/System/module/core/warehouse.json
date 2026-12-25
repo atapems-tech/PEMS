@@ -887,26 +887,26 @@
             },
             "sort": ["-import-date"],
             "counts": [
-              { "name": "newCount", "recordType": "warehouse.import-row", "parent": "batch", "where": { "match-status": "New" }, "permission": "MrsImport.View" },
+              { "name": "newCount", "recordType": "warehouse.import-row", "parent": "batch", "on": "id", "where": { "match-status": "New" }, "permission": "MrsImport.View" },
               {
                 "name": "matchedCount",
                 "recordType": "warehouse.import-row",
-                "parent": "batch",
+                "parent": "batch", "on": "id",
                 "where": { "match-status": "MatchedExisting" },
                 "permission": "MrsImport.View"
               },
               {
                 "name": "duplicateCount",
                 "recordType": "warehouse.import-row",
-                "parent": "batch",
+                "parent": "batch", "on": "id",
                 "where": { "match-status": "DuplicateInBatch" },
                 "permission": "MrsImport.View"
               },
-              { "name": "invalidCount", "recordType": "warehouse.import-row", "parent": "batch", "where": { "match-status": "Invalid" }, "permission": "MrsImport.View" },
+              { "name": "invalidCount", "recordType": "warehouse.import-row", "parent": "batch", "on": "id", "where": { "match-status": "Invalid" }, "permission": "MrsImport.View" },
               {
                 "name": "approvedCount",
                 "recordType": "warehouse.import-row",
-                "parent": "batch",
+                "parent": "batch", "on": "id",
                 "where": { "review-status": "Approved" },
                 "permission": "MrsImport.View"
               }

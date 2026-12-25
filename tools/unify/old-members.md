@@ -4,10 +4,8 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 
 | Section | Reason | Count |
 |---|---|---|
-| actions | named by another container | 259 |
-| actions | no definition names it | 2 |
-| sources | named by another container | 658 |
-| sources | no definition names it | 2 |
+| actions | named by another container | 263 |
+| sources | named by another container | 665 |
 
 | Model | Section | Key | Reason |
 |---|---|---|---|
@@ -179,6 +177,8 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | core.staged-import-row | actions | `history-import-row-exclude` | named by another container: page staged-import-review |
 | core.staged-import-row | actions | `reading-import-row-include` | named by another container: page staged-import-review |
 | core.staged-import-row | actions | `reading-import-row-exclude` | named by another container: page staged-import-review |
+| core.staged-import-row | actions | `mrs-import-row-include` | named by another container: page staged-import-review |
+| core.staged-import-row | actions | `mrs-import-row-exclude` | named by another container: page staged-import-review |
 | core.staged-import-row | actions | `strategy-import-row-include` | named by another container: page staged-import-review |
 | core.staged-import-row | actions | `strategy-import-row-exclude` | named by another container: page staged-import-review |
 | core.staged-import-row | actions | `strategy-assignment-import-row-include` | named by another container: page staged-import-review |
@@ -281,6 +281,7 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | correspondence.letter | sources | `report-correspondence-top-senders-counts` | named by another container: source report-correspondence-top-senders |
 | correspondence.letter | sources | `report-correspondence-top-senders` | named by another container: page report-correspondence |
 | correspondence.letter | sources | `letter-compose-user` | named by another container: source letter-compose-form, source letter-incoming-form |
+| correspondence.letter | sources | `letter-resubmit-form` | named by another container: form letter-resubmit |
 | correspondence.letter | sources | `letter-compose-own` | named by another container: source letter-compose-start |
 | correspondence.letter | sources | `letter-compose-parent` | named by another container: source letter-compose-start |
 | correspondence.letter | sources | `letter-compose-template` | named by another container: source letter-compose-form, source letter-incoming-form |
@@ -290,6 +291,10 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | correspondence.letter | sources | `letter-compose-above` | named by another container: source letter-compose-thread |
 | correspondence.letter | sources | `letter-compose-thread` | named by another container: source letter-compose-form |
 | correspondence.letter | sources | `letter-compose-start` | named by another container: source letter-compose-form |
+| correspondence.letter | sources | `letter-compose-people` | named by another container: source letter-compose-notes |
+| correspondence.letter | sources | `letter-compose-overdue-referrals` | named by another container: source letter-compose-notes |
+| correspondence.letter | sources | `letter-compose-overdue-tasks` | named by another container: source letter-compose-notes |
+| correspondence.letter | sources | `letter-compose-notes` | named by another container: source letter-compose-form |
 | correspondence.letter | sources | `letter-compose-form` | named by another container: form letter-compose |
 | correspondence.letter | sources | `letter-incoming-form` | named by another container: form letter-register-incoming |
 | correspondence.letter | sources | `dcc-unlinked-count` | named by another container: source dcc-counts |
@@ -308,7 +313,7 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | correspondence.letter | actions | `letter-close` | named by another container: page letter-details |
 | correspondence.letter | actions | `letter-send` | named by another container: page letter-details |
 | correspondence.letter | actions | `letter-archive` | named by another container: page letter-details |
-| correspondence.letter | actions | `letter-resubmit` | kept: the only action that runs the flow step resubmit of a returned letter; the letter page has no button for it |
+| correspondence.letter | actions | `letter-resubmit` | named by another container: form letter-resubmit |
 | correspondence.letter | actions | `letter-sign` | named by another container: form letter-sign |
 | correspondence.letter | actions | `letter-response-due` | named by another container: form letter-response-due |
 | correspondence.letter | actions | `letter-discard` | named by another container: page letter-details |
@@ -338,14 +343,14 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | correspondence.letter | actions | `letter-row-trash` | named by another container: page letters |
 | correspondence.letter | actions | `letter-row-archive-me` | named by another container: page letters |
 | correspondence.letter | actions | `letter-row-read` | named by another container: page letters |
-| correspondence.letter | actions | `letter-empty-trash` | kept: the empty trash button of the letter list is missing |
+| correspondence.letter | actions | `letter-empty-trash` | named by another container: page letters |
 | correspondence.letter | actions | `letter-bulk` | named by another container: form letter-bulk-archive, page letters |
 | correspondence.letter | actions | `letter-compose-check` | named by another container: action letter-compose-preview, action letter-compose-save, action letter-compose-submit |
 | correspondence.letter | actions | `letter-compose-store` | named by another container: action letter-compose-preview, action letter-compose-save, action letter-compose-submit |
 | correspondence.letter | actions | `letter-compose-save` | named by another container: form letter-compose |
 | correspondence.letter | actions | `letter-compose-preview` | named by another container: form letter-compose |
 | correspondence.letter | actions | `letter-compose-submit` | named by another container: form letter-compose |
-| correspondence.letter | actions | `letter-editor-image` | named by another container: form letter-compose, form letter-register-incoming, form letter-template |
+| correspondence.letter | actions | `letter-editor-image` | named by another container: form letter-compose, form letter-register-incoming, form letter-resubmit and 1 more |
 | correspondence.tag | sources | `cartable-tag-list` | named by another container: page letter-tags, page letters |
 | correspondence.tag | sources | `cartable-tag-options` | named by another container: form cartable-rule-edit, form cartable-tag-edit |
 | correspondence.tag | actions | `cartable-tag-delete` | named by another container: page letter-tags |
@@ -437,7 +442,7 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | erm.report-validity | sources | `erm-report-validity-options` | named by another container: form erm-report |
 | erm.report | sources | `erm-report-grid` | named by another container: page erm-report, page erm-report-details |
 | erm.strategy | sources | `erm-strategy-options` | named by another container: form erm-entry, form erm-report-line |
-| help.article | sources | `help-article-row` | kept: the article page has no record binding to it |
+| help.article | sources | `help-article-row` | named by another container: page help-article-view |
 | help.article | sources | `help-context` | named by another container: module/core/help.json |
 | help.category | sources | `help-categories` | named by another container: page help |
 | indicators.indicator | sources | `indicators.indicator.by-process` | named by another container: screen/core/indicators.dashboard.json |
@@ -500,7 +505,7 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | organization.employee-skill | sources | `employee-skills` | named by another container: page employee-details |
 | organization.employee-skill | actions | `employee-skill-remove` | named by another container: page employee-details |
 | organization.employee | sources | `organization-issue-no-primary` | named by another container: source organization-issues-rows |
-| organization.employee | sources | `organization-readiness-employees-rows` | kept: four figures of organization-issues and organization-readiness are asked from organization-readiness-rows, which does not have them |
+| organization.employee | sources | `organization-readiness-employees-rows` | named by another container: source organization-readiness-rows |
 | organization.employee | sources | `employees-grid-base` | named by another container: action employee-export, model/core/organization.position.json, source employees-grid |
 | organization.employee | sources | `employees-grid` | named by another container: page employees |
 | organization.employee | sources | `employee-profile-base` | named by another container: source employee-profile |
@@ -512,6 +517,7 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | organization.maintenance-group | sources | `team-chart-groups` | named by another container: source team-organization-tree |
 | organization.maintenance-group | sources | `team-chart-discipline-rows` | named by another container: source team-chart-discipline-list |
 | organization.maintenance-group | sources | `team-chart-discipline-list` | named by another container: source team-chart-disciplines |
+| organization.position | sources | `organization-readiness-positions-rows` | named by another container: source organization-readiness-rows |
 | organization.position | sources | `organization-issue-self-parent` | named by another container: source organization-issues-rows |
 | organization.position | sources | `organization-issue-cycle` | named by another container: source organization-issues-rows |
 | organization.position | sources | `organization-issue-parent-inactive` | named by another container: source organization-issues-rows |
@@ -538,7 +544,6 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | organization.position | actions | `team-position-move` | named by another container: form team-position-move |
 | organization.position | actions | `team-position-deactivate` | named by another container: page team-details |
 | organization.team-member | sources | `team-members` | named by another container: page team-details |
-| organization.team-member | sources | `team-member-choices` | named by another container: source team-members-of |
 | organization.team-member | sources | `employee-team-history-base` | named by another container: source employee-profile, source employee-team-history |
 | organization.team-member | sources | `employee-team-history` | named by another container: page employee-details |
 | organization.team-member | actions | `team-member-remove` | named by another container: page team-details |

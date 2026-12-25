@@ -180,6 +180,7 @@
               "columns": 1,
               "presentation": "card",
               "fields": [
+                "recipientNotes",
                 "toEmployeeIds",
                 "ccEmployeeIds",
                 "externalReceiver",
@@ -547,6 +548,17 @@
                 "en": "The letter this reply or referral answers; it opens from its own page.",
                 "fa": "نامه‌ای که این پاسخ یا ارجاع به آن است؛ از صفحه‌ی خودش باز می‌شود."
               }
+            },
+            {
+              "name": "recipientNotes",
+              "label": {
+                "en": "Please note",
+                "fa": "توجه"
+              },
+              "kind": "textArea",
+              "readOnly": true,
+              "span": 2,
+              "visible": "isEmpty(values.recipientNotes) == false"
             },
             {
               "name": "toEmployeeIds",
@@ -1361,53 +1373,6 @@
             },
             "fileName": "{{letter.number}}",
             "disposition": "attachment"
-          }
-        }
-      }
-    },
-    "actions": {
-      "cartable-rule-toggle": {
-        "version": 1,
-        "title": {
-          "en": "Switch a routing rule",
-          "fa": "فعال یا غیرفعال کردن قانون مسیریابی"
-        },
-        "description": {
-          "en": "Switch a routing rule",
-          "fa": "فعال یا غیرفعال کردن قانون مسیریابی"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "record.toggle",
-          "parameters": {
-            "recordType": "correspondence.routing-rule",
-            "deny": [
-              {
-                "when": "values.active in ['true', 'True'] and row['is-active'] == true",
-                "message": {
-                  "en": "The rule is already on.",
-                  "fa": "قانون از قبل فعال است."
-                }
-              },
-              {
-                "when": "values.active in ['false', 'False'] and row['is-active'] == false",
-                "message": {
-                  "en": "The rule is already off.",
-                  "fa": "قانون از قبل غیرفعال است."
-                }
-              },
-              {
-                "when": "not (values.active in ['true', 'True', 'false', 'False'])",
-                "message": {
-                  "en": "Say whether the rule is to be on or off.",
-                  "fa": "روشن یا خاموش بودن قانون را مشخص کنید."
-                }
-              }
-            ]
-          },
-          "success": {
-            "en": "Saved.",
-            "fa": "ذخیره شد."
           }
         }
       }

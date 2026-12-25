@@ -2715,6 +2715,7 @@
       "field": { "type": "string", "description": { "en": "With model: the lookup field the choices are for.", "fa": "همراه model: فیلد ارجاعی که گزینه‌ها برای آن‌اند." } },
       "byGrant": { "type": "boolean", "description": { "en": "Only a grant of the model (access.grants) opens this part, also when every signed-in user has its read right.", "fa": "فقط یک اعطای مدل (access.grants) این بخش را باز می‌کند، حتی وقتی همه کاربران واردشده حق خواندن آن را دارند." } },
       "keepCurrent": { "type": "object", "description": { "en": "Keeps the current value among the options.", "fa": "مقدار جاری را میان گزینه‌ها نگه می‌دارد." } },
+      "exclude": { "type": "object", "description": { "en": "Rows left out of the options: model, match, where.", "fa": "ردیف‌هایی که از گزینه‌ها کنار گذاشته می‌شوند: model، match، where." } },
       "permission": { "type": "string", "description": { "en": "The permission (Module.Action) the rows are read under in place of the row access of the model.", "fa": "مجوزی (Module.Action) که ردیف‌ها به‌جای دسترسی ردیفی مدل با آن خوانده می‌شوند." } },
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
       "label": { "type": "string", "description": { "en": "The label shown to the user, in fa and en or a field that gives it.", "fa": "برچسبی که به کاربر نشان داده می‌شود، به فارسی و انگلیسی یا فیلدی که آن را می‌دهد." } },

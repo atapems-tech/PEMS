@@ -23,9 +23,6 @@ public static class RecordAudit
     /// <summary>The value of a change the statement works out itself (a toggle, a total): the log shows what was stored.</summary>
     public static readonly object AsStored = new();
 
-    /// <summary>The field of a table of the engine that is masked by its name: it has no property that could carry the mark (<see cref="SecretColumns"/>).</summary>
-    private static readonly IReadOnlySet<string> OwnSecrets = new HashSet<string>(StringComparer.Ordinal) { "PasswordHash" };
-
     /// <summary>The audit rows one INSERT carries at most (SQL Server takes 2100 parameters).</summary>
     public const int MaxRows = 200;
 
@@ -41,7 +38,7 @@ public static class RecordAudit
         var columns = new List<RecordAuditColumn>();
         void Add(string column, string name, object? given, bool masked)
         {
-            if (!Among(PEMSDbContext.NeverAuditedProperties, name)) columns.Add(new RecordAuditColumn(column, name, given, masked || Among(OwnSecrets, name) || AdoptedSecrets.Has(type.Adopt, RecordWhere.Model, name)));
+            if (!Among(PEMSDbContext.NeverAuditedProperties, name)) columns.Add(new RecordAuditColumn(column, name, given, masked || AdoptedSecrets.Has(type.Adopt, RecordWhere.Model, name)));
         }
         foreach (var (field, value) in changes)
         {

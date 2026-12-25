@@ -34,15 +34,12 @@ public sealed class TasksMeetingAccessShippedTests
     }
 
     [Fact]
-    public void The_shipped_meeting_list_count_and_add_action_read_and_write_as_the_service_did()
+    public void The_shipped_open_count_and_add_action_read_and_write_as_the_service_did()
     {
-        foreach (var key in new[] { "task-related-items", "task-open-count" })
-        {
-            var source = ShippedDefinitions.Payload("data-source", key);
-            Assert.Null(source["permission"]);   // no permission, as before
-            Assert.True(source["parameters"]!["allRows"]!.GetValue<bool>());
-            Assert.Empty(Checked(source["parameters"]!.ToJsonString()));
-        }
+        var count = ShippedDefinitions.Payload("data-source", "task-open-count");
+        Assert.Null(count["permission"]);   // no permission, as before: the user's own tasks
+        Assert.True(count["parameters"]!["allRows"]!.GetValue<bool>());
+        Assert.Empty(Checked(count["parameters"]!.ToJsonString()));
         var add = ShippedDefinitions.Payload("action", "task-add-meeting-item");
         var create = add["parameters"]!["steps"]![0]!["parameters"]!.AsObject();
         Assert.Null(create["gate"]);                                                  // no Task.Create gate, as before

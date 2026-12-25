@@ -265,31 +265,24 @@ public static class AdminDefinitionTables
 /// SCRUM-1252: a publish or a rollback of a module, model, screen or workflow is written to its <c>[admin]</c> table (the four kinds' writes go to the new tables). Runs before the schema hook, so the
 /// schema applier reads the new model. A definition whose key is not a slug address, or a database without the admin tables yet, is left to the old tables.
 /// </summary>
-public sealed class AdminDefinitionWriter(PEMSDbContext db, DefinitionStore store, ILogger<AdminDefinitionWriter>? log = null) : IDefinitionPublished
+public sealed class AdminDefinitionWriter(PEMSDbContext db, DefinitionStore store) : IDefinitionPublished
 {
-    public async Task PublishedAsync(string kind, string key, string appKey, string actor, CancellationToken ct = default)
+    public async Task<IReadOnlyList<string>> PublishedAsync(string kind, string key, string appKey, string actor, CancellationToken ct = default)
     {
-        if (appKey != "core" || !AdminDefinitionTables.Holds(kind) || !Slug.TryParseKey(kind, key, out _, out _, out _) || !db.Database.IsSqlServer()) return;
-        try
-        {
-            if (!await AdminDefinitionTables.ReadyAsync(db, ct)) return;
-            // SCRUM-1315: what the store serves under (kind, key): the container that holds it (its head), else its own row (never a container as itself)
-            var held = (await store.SectionsAsync(ct)).Find(kind, key, appKey);
-            var (rowKind, rowKey) = held is null ? (kind, key) : (held.ContainerKind, held.ContainerKey);
-            var def = await db.Definitions.AsNoTracking().Include(d => d.PublishedVersion).ThenInclude(v => v!.References)
-                .FirstOrDefaultAsync(d => d.AppKey == appKey && d.Kind == rowKind && d.Key == rowKey, ct);
-            if (def?.PublishedVersion is not { } v) return;
-            // SCRUM-767: a container that is not served as itself: only its version, so its change set can be undone and exported; its kind's table gets no row
-            if (held is null && DefinitionSections.IsStoredContainer(kind, v.PayloadJson))
-                await AdminDefinitionTables.WriteVersionAsync(db, AdminDefinitionSync.From(def, v, actor), ct);
-            else await AdminDefinitionTables.WriteAsync(db, held is null ? AdminDefinitionSync.From(def, v, actor) : AdminDefinitionSync.FromHeld(held, def, v, actor), ct);
-            await AdminDefinitionTables.BumpStampAsync(db, store, kind, ct);
-        }
-        catch (DbException ex)
-        {
-            log?.LogError(ex, "The {Kind} {Key} could not be written to the admin tables; the old tables still serve it.", kind, key);
-            DefinitionPublishScope.Current?.Fail($"{kind} {key}: the admin tables: {ex.Message}");   // SCRUM-1257: inside a change set the whole set fails
-        }
+        if (appKey != "core" || !AdminDefinitionTables.Holds(kind) || !Slug.TryParseKey(kind, key, out _, out _, out _) || !db.Database.IsSqlServer()) return [];
+        if (!await AdminDefinitionTables.ReadyAsync(db, ct)) return [];
+        // SCRUM-1315: what the store serves under (kind, key): the container that holds it (its head), else its own row (never a container as itself)
+        var held = (await store.SectionsAsync(ct)).Find(kind, key, appKey);
+        var (rowKind, rowKey) = held is null ? (kind, key) : (held.ContainerKind, held.ContainerKey);
+        var def = await db.Definitions.AsNoTracking().Include(d => d.PublishedVersion).ThenInclude(v => v!.References)
+            .FirstOrDefaultAsync(d => d.AppKey == appKey && d.Kind == rowKind && d.Key == rowKey, ct);
+        if (def?.PublishedVersion is not { } v) return [];
+        // SCRUM-767: a container that is not served as itself: only its version, so its change set can be undone and exported; its kind's table gets no row
+        if (held is null && DefinitionSections.IsStoredContainer(kind, v.PayloadJson))
+            await AdminDefinitionTables.WriteVersionAsync(db, AdminDefinitionSync.From(def, v, actor), ct);
+        else await AdminDefinitionTables.WriteAsync(db, held is null ? AdminDefinitionSync.From(def, v, actor) : AdminDefinitionSync.FromHeld(held, def, v, actor), ct);
+        await AdminDefinitionTables.BumpStampAsync(db, store, kind, ct);
+        return [];
     }
 }
 

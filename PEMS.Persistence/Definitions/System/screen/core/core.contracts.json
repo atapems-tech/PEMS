@@ -203,7 +203,7 @@
               { "name": "projectText", "field": "project", "label": "ProjectName", "labelAccess": "grid" },
               { "name": "vendorText", "field": "vendor", "label": "Name", "labelAccess": "grid" }
             ],
-            "counts": [{ "name": "purchaseOrdersCount", "recordType": "core.purchase-order", "parent": "contract-id", "permission": "PurchaseOrder.View" }],
+            "counts": [{ "name": "purchaseOrdersCount", "recordType": "core.purchase-order", "parent": "contract-id", "on": "id", "permission": "PurchaseOrder.View" }],
             "computed": [
               {
                 "name": "status",

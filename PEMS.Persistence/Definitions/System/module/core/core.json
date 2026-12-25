@@ -1911,8 +1911,8 @@
               "target": "/p/pc-request-details?id={id}"
             },
             {
-              "pattern": "Warehouse/PartCatalogueRequest/Download",
-              "target": "/x/pc-request-attachment"
+              "pattern": "Warehouse/PartCatalogueRequest/Download/{id}",
+              "target": "/p/pc-request-details?id={id}"
             },
             {
               "pattern": "Warehouse/PartCatalogueRequest/Edit",

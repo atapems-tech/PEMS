@@ -1535,6 +1535,7 @@
               { "name": "canSend", "expression": "row.author and row.status == 'Approved' and row['letter-type'] == 'Internal'" },
               { "name": "canArchive", "expression": "row.mayAct and row.status in ['Sent', 'Closed', 'Issued', 'Acknowledged', 'Registered']" },
               { "name": "canSubmit", "expression": "row.author and row.status == 'Draft'" },
+              { "name": "canResubmit", "expression": "row.author and row.status == 'ReturnedForRevision'" },
               {
                 "name": "canApprove",
                 "expression": "row.status == 'PendingApproval' and (hasPermission('Correspondence.Approve') or (row.myStep != null and row.myStep == row.firstPending))"
@@ -1668,6 +1669,7 @@
               { "name": "canSend", "expression": "row.author and row.status == 'Approved' and row['letter-type'] == 'Internal'" },
               { "name": "canArchive", "expression": "row.mayAct and row.status in ['Sent', 'Closed', 'Issued', 'Acknowledged', 'Registered']" },
               { "name": "canSubmit", "expression": "row.author and row.status == 'Draft'" },
+              { "name": "canResubmit", "expression": "row.author and row.status == 'ReturnedForRevision'" },
               {
                 "name": "canApprove",
                 "expression": "row.status == 'PendingApproval' and (hasPermission('Correspondence.Approve') or (row.myStep != null and row.myStep == row.firstPending))"
@@ -2896,6 +2898,23 @@
           }
         }
       },
+      "letter-resubmit-form": {
+        "version": 1,
+        "title": { "fa": "نامه‌ی برگشت‌خورده‌ی کاربر", "en": "Returned letter of the user" },
+        "description": { "fa": "نامه‌ای که کاربر خودش نوشته و برای اصلاح برگشته است.", "en": "A letter the user wrote that was returned for revision." },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "recordType": "correspondence.letter",
+            "fields": ["id", "subject", "body", "return-reason"],
+            "where": { "id": "param:id", "is-active": true, "registered-by": "$userId", "status": "ReturnedForRevision" },
+            "as": { "letterId": "id", "returnReason": "return-reason" },
+            "versionAs": "rowVersion"
+          }
+        }
+      },
       "letter-compose-own": {
         "version": 1,
         "title": { "fa": "پیش‌نویس کاربر", "en": "Draft of the user" },
@@ -3131,6 +3150,113 @@
           }
         }
       },
+      "letter-compose-people": {
+        "version": 1,
+        "title": { "fa": "گیرندگان پیش‌نویس کاربر", "en": "Recipients of the user's draft" },
+        "description": { "fa": "کارمندان گیرنده‌ی نامه‌ای که کاربر خودش نوشته است.", "en": "The employees who receive a letter the user wrote." },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "Correspondence.Create",
+          "parameters": {
+            "recordType": "correspondence.letter-recipient",
+            "fields": ["id", "employee"],
+            "where": { "letter": "param:id", "letter.registered-by": "$userId", "employee": { "null": false } },
+            "lookups": [{ "name": "name", "field": "employee", "label": "{FirstName} {LastName}" }, { "name": "active", "field": "employee", "label": "{IsActive}" }],
+            "sort": ["id"],
+            "computed": [{ "name": "mine", "expression": "row.employee == user.employee" }]
+          }
+        }
+      },
+      "letter-compose-overdue-referrals": {
+        "version": 1,
+        "title": { "fa": "ارجاع‌های معوق گیرندگان نامه", "en": "Overdue referrals of the recipients of a letter" },
+        "description": {
+          "fa": "شمار ارجاع‌های معوق هر گیرنده‌ی نامه، از همه‌ی نامه‌ها (هشدار نگارش نامه).",
+          "en": "The number of overdue referrals of each recipient of the letter, of all letters (the note while a letter is written)."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "Correspondence.Create",
+          "parameters": {
+            "recordType": "correspondence.letter-referral",
+            "allRows": true,
+            "where": {
+              "status": { "ne": "Completed" },
+              "due-date": { "lt": "$now" },
+              "exists": { "model": "correspondence.letter-recipient", "match": { "employee": "employee" }, "where": { "letter": "param:id" } }
+            },
+            "groupBy": "employee",
+            "measures": [{ "name": "count", "fn": "count" }]
+          }
+        }
+      },
+      "letter-compose-overdue-tasks": {
+        "version": 1,
+        "title": { "fa": "وظایف معوق گیرندگان نامه", "en": "Overdue tasks of the recipients of a letter" },
+        "description": {
+          "fa": "شمار وظایف معوق هر گیرنده‌ی نامه، از همه‌ی وظایف (هشدار نگارش نامه).",
+          "en": "The number of overdue tasks of each recipient of the letter, of all tasks (the note while a letter is written)."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "Correspondence.Create",
+          "parameters": {
+            "recordType": "tasks.item",
+            "allRows": true,
+            "where": {
+              "status": { "notIn": ["completed", "cancelled"] },
+              "completed-date": null,
+              "due-date": { "lt": "$now" },
+              "exists": { "model": "correspondence.letter-recipient", "match": { "employee": "assigned-to" }, "where": { "letter": "param:id" } }
+            },
+            "groupBy": "assigned-to",
+            "measures": [{ "name": "count", "fn": "count" }]
+          }
+        }
+      },
+      "letter-compose-notes": {
+        "version": 1,
+        "title": { "fa": "نکته‌های گیرندگان پیش‌نویس", "en": "Notes on the recipients of a draft" },
+        "description": {
+          "fa": "گیرندگان زیاد، خود نویسنده در گیرندگان، و گیرندگان با کار معوق؛ هر کدام یک خط.",
+          "en": "Many recipients, the author among them, and recipients with overdue work; one line each."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "Correspondence.Create",
+          "parameters": {
+            "source": "letter-compose-people",
+            "args": { "id": "param:id" },
+            "stages": [
+              { "where": "lower(text(row.active)) == 'true'" },
+              { "group": { "by": ["employee"], "measures": { "name": { "calc": "first", "of": "name" }, "mine": { "calc": "first", "of": "mine" } } } },
+              { "join": { "source": "letter-compose-overdue-referrals", "args": { "id": "param:id" }, "match": { "employee": "employee" }, "columns": { "referrals": "count" }, "default": 0 } },
+              { "join": { "source": "letter-compose-overdue-tasks", "args": { "id": "param:id" }, "match": { "employee": "assigned-to" }, "columns": { "tasks": "count" }, "default": 0 } },
+              { "compute": { "late": "if(row.referrals + row.tasks > 0, row.name + ': ' + text(row.referrals + row.tasks), '')" } },
+              {
+                "group": {
+                  "by": [],
+                  "measures": { "people": { "calc": "count" }, "self": { "calc": "count", "when": "row.mine == true" }, "late": { "calc": "join", "of": "late" } }
+                }
+              },
+              { "compute": { "isMany": "if(row.people >= 50, 'many', '')", "isSelf": "if(row.self > 0, 'self', '')", "isLate": "if(isEmpty(row.late), '', 'late')" } },
+              {
+                "texts": {
+                  "many": { "of": "isMany", "texts": { "many": { "fa": "این نامه برای {people} گیرنده ارسال می‌شود.", "en": "This letter goes to {people} recipients." } } },
+                  "own": { "of": "isSelf", "texts": { "self": { "fa": "نام شما در گیرندگان نامه‌ی خودتان آمده است.", "en": "You are listed as a recipient of your own letter." } } },
+                  "work": { "of": "isLate", "texts": { "late": { "fa": "گیرندگان با کار معوق: {late}", "en": "Recipients with overdue work: {late}" } } }
+                }
+              },
+              { "unpivot": { "columns": ["many", "own", "work"], "skipEmpty": true } },
+              { "group": { "by": [], "measures": { "notes": { "calc": "join", "of": "value", "separator": "\n" } } } }
+            ]
+          }
+        }
+      },
       "letter-compose-form": {
         "version": 1,
         "title": { "fa": "ردیف فرم نگارش نامه", "en": "Row of the compose form" },
@@ -3199,6 +3325,7 @@
                 }
               },
               { "join": { "source": "letter-compose-blind", "args": { "id": "param:id" }, "columns": { "bccEmployeeIds": "bcc" } } },
+              { "join": { "source": "letter-compose-notes", "args": { "id": "param:id" }, "columns": { "recipientNotes": "notes" } } },
               { "join": { "source": "letter-compose-others", "args": { "of": "param:replyTo" }, "columns": { "others": "ids" } } },
               { "join": { "source": "letter-compose-thread", "args": { "of": "param:id", "id": "param:id" }, "columns": { "threadE": "thread" } } },
               { "join": { "source": "letter-compose-thread", "args": { "of": "param:replyTo" }, "columns": { "threadY": "thread" } } },
@@ -5090,8 +5217,8 @@
               }
             ]
           },
-          "success": { "en": "Done.", "fa": "انجام شد." },
-          "redirect": "/Letter?folder=trash"
+          "success": { "en": "The letters in your trash were removed for good.", "fa": "نامه‌های سطل زباله‌ی شما برای همیشه حذف شدند." },
+          "redirect": "/p/letters?folder=Trash"
         }
       },
       "letter-bulk": {

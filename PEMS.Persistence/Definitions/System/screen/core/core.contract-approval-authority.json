@@ -465,7 +465,7 @@
         "payload": {
           "kind": "handler",
           "handler": "record.toggle",
-          "parameters": { "recordType": "supply.contract-approval-rule", "gate": "edit" },
+          "parameters": { "recordType": "supply.contract-approval-rule" },
           "success": {
             "en": "Status updated.",
             "fa": "وضعیت به‌روز شد."

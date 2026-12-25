@@ -1854,40 +1854,6 @@
           "parameters": {}
         }
       },
-      "definition-grant-summary-grid": {
-        "version": 1,
-        "title": {
-          "en": "Grants per definition",
-          "fa": "مجوزها به تفکیک تعریف"
-        },
-        "description": {
-          "en": "How many roles are allowed or denied for each definition (reads the database view vw_DefinitionGrantSummary)",
-          "fa": "تعداد نقش‌های مجاز و ممنوع برای هر تعریف (از ویوی پایگاه داده)"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "entity",
-          "permission": "Definitions.View",
-          "parameters": {
-            "entity": "DefinitionGrantSummary",
-            "fields": [
-              "GrantKey",
-              "Kind",
-              "DefinitionKey",
-              "AllowCount",
-              "DenyCount",
-              "RoleCount"
-            ],
-            "search": [
-              "DefinitionKey"
-            ],
-            "sort": [
-              "Kind",
-              "DefinitionKey"
-            ]
-          }
-        }
-      },
       "definition-payload-grid": {
         "version": 1,
         "title": {
@@ -2380,35 +2346,6 @@
             "fa": "بسته به‌صورت پیش‌نویس وارد شد."
           },
           "redirect": "/p/definition-workbench"
-        }
-      },
-      "definition-rollback": {
-        "version": 1,
-        "title": {
-          "en": "Roll back to a version",
-          "fa": "بازگشت به نسخه"
-        },
-        "description": {
-          "en": "Roll back to a version",
-          "fa": "بازگشت به نسخه"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "success": {
-            "en": "The definition was rolled back.",
-            "fa": "تعریف به نسخه قبلی برگشت."
-          },
-          "redirect": "/p/definition-workbench",
-          "parameters": {
-            "model": "Definition",
-            "action": "Rollback",
-            "args": {
-              "reference": "field:id",
-              "toVersion": "field:toVersion",
-              "actor": "context:userName"
-            }
-          }
         }
       },
       "definition-save-draft": {
@@ -3085,67 +3022,6 @@
             "fa": "مجوزها ذخیره شد."
           },
           "redirect": "/p/permission-matrix"
-        }
-      },
-      "saved-filter-delete": {
-        "version": 1,
-        "title": {
-          "en": "Delete a saved filter",
-          "fa": "حذف فیلتر ذخیره‌شده"
-        },
-        "description": {
-          "en": "Delete a saved filter",
-          "fa": "حذف فیلتر ذخیره‌شده"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "SavedFilter",
-            "action": "Delete",
-            "args": {
-              "savedFilterId": "field:id",
-              "applicationUserId": "context:userId"
-            }
-          },
-          "success": {
-            "en": "Filter deleted.",
-            "fa": "فیلتر حذف شد."
-          },
-          "redirect": "/DocumentRegister",
-          "redirectBack": true
-        }
-      },
-      "saved-filter-save": {
-        "version": 1,
-        "title": {
-          "en": "Save the current filter",
-          "fa": "ذخیره‌ی فیلتر جاری"
-        },
-        "description": {
-          "en": "Save the current filter",
-          "fa": "ذخیره‌ی فیلتر جاری"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "SavedFilter",
-            "action": "Save",
-            "args": {
-              "applicationUserId": "context:userId",
-              "pageKey": "field:pageKey",
-              "name": "field:name",
-              "queryString": "field:queryString",
-              "isDefault": "field:isDefault"
-            }
-          },
-          "success": {
-            "en": "Filter saved.",
-            "fa": "فیلتر ذخیره شد."
-          },
-          "redirect": "/DocumentRegister",
-          "redirectBack": true
         }
       }
     }

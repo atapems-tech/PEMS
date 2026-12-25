@@ -267,7 +267,7 @@ public sealed class ModelAttachmentsTests
         Assert.False(await access.MayReadAsync(owned, ["Staff"], "hamid", default));
         Assert.Null(await access.MayReadAsync(loose, ["Staff"], "hamid", default));   // no model owns it
 
-        FilesController Controller() => new(ctx, new FakeCurrentUserService { UserName = "hamid", Roles = ["Staff"] }, new NoRights(), new Storage(), null, access)
+        FilesController Controller() => new(ctx, new FakeCurrentUserService { UserName = "hamid", Roles = ["Staff"] }, new NoRights(), new Storage(), access)
         {
             ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
         };
@@ -275,7 +275,10 @@ public sealed class ModelAttachmentsTests
         Assert.IsType<ForbidResult>(await Controller().Preview(owned.AttachmentId));
         Assert.IsType<FileStreamResult>(await Controller().Download(loose.AttachmentId));
 
-        await using var noModel = Services(allow: false, Model(null), ctx);   // while no model declares the column, the file keeps the controller's own rules
-        Assert.Null(await new ModelAttachmentAccess(noModel).MayReadAsync(owned, ["Staff"], "hamid", default));
+        await using var noModel = Services(allow: false, Model(null), ctx);   // SCRUM-1402: no model declares the column: nobody can say who may read the record, so the file stays closed
+        access = new ModelAttachmentAccess(noModel);
+        Assert.Null(await access.MayReadAsync(owned, ["Staff"], "hamid", default));
+        Assert.IsType<ForbidResult>(await Controller().Download(owned.AttachmentId));
+        Assert.IsType<FileStreamResult>(await Controller().Download(loose.AttachmentId));
     }
 }

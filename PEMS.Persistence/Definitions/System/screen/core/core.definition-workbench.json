@@ -8,7 +8,7 @@
     "fa": "میز کار تعریف‌ها"
   },
   "description": {
-    "en": "Every definition of the store: create, edit as a draft, validate, publish, roll back",
+    "en": "Every definition of the store: create, edit as a draft, validate, publish",
     "fa": "همه تعریف‌ها"
   },
   "payload": {
@@ -29,7 +29,7 @@
           "fa": "میز کار تعریف‌ها"
         },
         "description": {
-          "en": "Every definition of the store: create, edit as a draft, validate, publish, roll back",
+          "en": "Every definition of the store: create, edit as a draft, validate, publish",
           "fa": "همه تعریف‌ها"
         },
         "payload": {

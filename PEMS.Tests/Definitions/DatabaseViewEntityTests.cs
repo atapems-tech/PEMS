@@ -10,7 +10,7 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-806: a database view registered as a read-only entity is read by the shipped data source with paging, sort, search and the entity's read roles. The in-memory provider has no SQL view, so the rows of the
+/// SCRUM-806: a database view registered as a read-only entity is read by a data source with paging, sort, search and the entity's read roles. The in-memory provider has no SQL view, so the rows of the
 /// view are added as rows of its entity (the view's SQL is in the migration and is a QA line on SQL Server).
 /// </summary>
 public sealed class DatabaseViewEntityTests
@@ -35,22 +35,24 @@ public sealed class DatabaseViewEntityTests
         return new EntityGridProvider(sp.GetRequiredService<IServiceScopeFactory>(), Catalog);
     }
 
-    private static JsonObject Shipped()
-        => (JsonObject)PEMS.Tests.TestSupport.ShippedDefinitions.Load("data-source", "definition-grant-summary-grid")!["payload"]!;
+    private static JsonObject Source() => (JsonObject)JsonNode.Parse("""
+        { "parameters": { "entity": "DefinitionGrantSummary", "fields": ["GrantKey", "Kind", "DefinitionKey", "AllowCount", "DenyCount", "RoleCount"],
+          "search": ["DefinitionKey"], "sort": ["Kind", "DefinitionKey"] } }
+        """)!;
 
     private static GridDataRequest Ask(string[] roles, params (string, string)[] query)
     {
-        var p = Shipped()["parameters"]!.AsObject();
+        var p = Source()["parameters"]!.AsObject();
         return new GridDataRequest(GridRequest.FromQuery(query.Select(q => new KeyValuePair<string, string?>(q.Item1, q.Item2))), "en", roles, "x",
             p.ToDictionary(x => x.Key, x => (string?)(x.Value is JsonValue v && v.TryGetValue<string>(out var s) ? s : x.Value!.ToJsonString())));
     }
 
     [Fact]
-    public void The_view_is_a_registered_read_only_entity_and_the_shipped_source_passes_the_validation()
+    public void The_view_is_a_registered_read_only_entity_and_its_source_passes_the_validation()
     {
         var entity = Catalog.Get("DefinitionGrantSummary")!;
         Assert.Equal(("GrantKey", 0), (entity.KeyProperty, entity.Writable.Count));
-        Assert.Empty(new EntityGridProvider(null!, Catalog).ValidateParameters((JsonObject)Shipped()["parameters"]!));
+        Assert.Empty(new EntityGridProvider(null!, Catalog).ValidateParameters((JsonObject)Source()["parameters"]!));
     }
 
     [Fact]

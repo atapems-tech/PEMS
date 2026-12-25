@@ -183,7 +183,17 @@ public static class RecordSchemaApplier
         names.AddRange(EntityJson.Names(parameters["search"]).Select(n => RecordGridProvider.LabelSort(n)?.Lookup ?? n));   // SCRUM-1250 (G5): lookup.property names the lookup
         names.AddRange(EntityJson.Names(parameters["required"]));
         if (parameters["rowsFrom"] is JsonObject rowsFrom) names.AddRange(EntityJson.Names(rowsFrom["columns"]));   // SCRUM-1250 (G7)
-        foreach (var k in new[] { "value", "label", "field" }) if (EntityJson.Str(parameters[k]) is { } n) names.AddRange(k is "value" or "label" ? RecordLookups.Names(n) : [n]);   // SCRUM-1250 (wave 2, P7): a template names its fields
+        if (EntityJson.Str(parameters[RecordChoicesOf.Model]) is { } asked)   // SCRUM-1398: the field is one of that model
+        {
+            if (types.TryGetValue(asked, out var chooser) && chooser.Field(EntityJson.Str(parameters[RecordChoicesOf.Field])) is not { Type: "lookup" }) yield return $"{where}: '{EntityJson.Str(parameters[RecordChoicesOf.Field])}' is not a lookup of {asked}.";
+        }
+        else if (EntityJson.Str(parameters["field"]) is { } single) names.Add(single);
+        if (EntityJson.Str(parameters["value"]) is { } value) names.AddRange(RecordLookups.Names(value));   // SCRUM-1250 (wave 2, P7): a template names its fields
+        if (EntityJson.Str(parameters["label"]) is { } label)
+        {
+            names.AddRange(RecordOptionLabels.Own(label));
+            foreach (var problem in RecordOptionLabels.Problems(where, label, type, types)) yield return problem;
+        }
         names.AddRange(OptionInputs.Order(parameters["order"]).Select(o => o.Field));
         if (parameters["exclude"] is JsonObject excluded) names.AddRange(RecordWhere.FieldNames(new JsonObject { [RecordWhere.NotExists] = excluded.DeepClone() }));
         names.AddRange(RecordAggregateProvider.GroupNames(parameters["groupBy"]));   // SCRUM-1009: one or two group fields

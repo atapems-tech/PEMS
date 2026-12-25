@@ -302,6 +302,7 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
                 var first = run.Done.First(r => r.Result == "failed");
                 return ChangeSetOutcome.Refused(ChangeSetText.Of("changeSet.schemaFailed", first.Change.Change, first.Change.Target, first.Error));
             }
+            if (run.Problems.FirstOrDefault(p => !InstallNote.Is(p)) is { } waits) await InstallRecord.ReopenAsync(db, $"change set {id} was published: {waits}", ct);   // SCRUM-1397: the next start tries it again
             return await ChangeSetTables.SetStatusAsync(db, id, [ChangeSetStatus.Open, ChangeSetStatus.Ready], ChangeSetStatus.Published, actor, ct) ? null : Moved;
         }, ct);
         return failure ?? ChangeSetOutcome.Done(ChangeSetText.Of("changeSet.published", drafts.Count, modules.Count));

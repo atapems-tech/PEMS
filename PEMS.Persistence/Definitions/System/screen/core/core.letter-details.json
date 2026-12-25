@@ -78,6 +78,16 @@
                           "showWhen": "row.canEdit == true"
                         },
                         {
+                          "key": "resubmit",
+                          "url": "/f/letter-resubmit/{id}",
+                          "method": "get",
+                          "showWhen": "row.canResubmit == true",
+                          "label": {
+                            "en": "Edit & resubmit",
+                            "fa": "اصلاح و ارسال مجدد"
+                          }
+                        },
+                        {
                           "key": "submit",
                           "url": "/a/letter-submit-review",
                           "method": "post",
@@ -1401,6 +1411,109 @@
       }
     },
     "forms": {
+      "letter-resubmit": {
+        "version": 1,
+        "title": {
+          "en": "Edit & resubmit",
+          "fa": "اصلاح و ارسال مجدد"
+        },
+        "description": {
+          "en": "The author corrects a letter that was returned for revision and sends it for review again",
+          "fa": "نویسنده نامه‌ی برگشت‌خورده را اصلاح و دوباره برای بازبینی ارسال می‌کند"
+        },
+        "payload": {
+          "id": "letter-resubmit",
+          "title": {
+            "en": "Edit & resubmit",
+            "fa": "اصلاح و ارسال مجدد"
+          },
+          "submitLabel": {
+            "en": "Save & resubmit for review",
+            "fa": "ذخیره و ارسال مجدد برای بازبینی"
+          },
+          "cancelUrl": "/p/letters?folder=Drafts",
+          "cancelLabel": {
+            "en": "Cancel",
+            "fa": "انصراف"
+          },
+          "permission": "Correspondence.View",
+          "load": {
+            "source": "letter-resubmit-form",
+            "args": {
+              "id": "param:id"
+            }
+          },
+          "actionKey": "letter-resubmit",
+          "columns": 1,
+          "warnOnLeave": true,
+          "links": [
+            {
+              "label": {
+                "en": "View the letter",
+                "fa": "مشاهده‌ی نامه"
+              },
+              "href": "/p/letter-details?id={letterId}"
+            },
+            {
+              "label": {
+                "en": "Previous versions",
+                "fa": "نسخه‌های قبلی"
+              },
+              "href": "/p/letter-history?id={letterId}"
+            }
+          ],
+          "fields": [
+            {
+              "name": "letterId",
+              "label": {
+                "en": "Letter",
+                "fa": "نامه"
+              },
+              "kind": "number",
+              "required": true,
+              "hidden": true
+            },
+            {
+              "name": "rowVersion",
+              "label": {
+                "en": "Version",
+                "fa": "نسخه"
+              },
+              "kind": "text",
+              "hidden": true
+            },
+            {
+              "name": "returnReason",
+              "label": {
+                "en": "Reason for the return",
+                "fa": "دلیل برگشت"
+              },
+              "kind": "textArea",
+              "readOnly": true,
+              "visible": "isEmpty(values.returnReason) == false"
+            },
+            {
+              "name": "subject",
+              "label": {
+                "en": "Subject",
+                "fa": "موضوع"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 500
+            },
+            {
+              "name": "body",
+              "label": {
+                "en": "Body",
+                "fa": "متن نامه"
+              },
+              "kind": "richText",
+              "uploadUrl": "/a/letter-editor-image"
+            }
+          ]
+        }
+      },
       "letter-add-recipient": {
         "version": 1,
         "title": {

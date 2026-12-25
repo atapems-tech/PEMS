@@ -452,18 +452,15 @@ public static class ModelFlowActors
 }
 
 /// <summary>
-/// SCRUM-1304 (E1-B2): publishing a model flow creates the platform responsibility rows of the owners its statuses declare (<see cref="PEMS.Persistence.Workflow.ResponsibilityRows"/>); an existing row is the customer's and is kept. Problems are logged, the publish stands (as <see cref="ModelPermissionsOnPublish"/>).
+/// SCRUM-1304 (E1-B2): publishing a model flow creates the platform responsibility rows of the owners its statuses declare (<see cref="PEMS.Persistence.Workflow.ResponsibilityRows"/>); an existing row is the customer's and is kept.
 /// </summary>
 public sealed class ModelFlowResponsiblesOnPublish(IServiceProvider services) : PEMS.Application.Definitions.IDefinitionPublished
 {
-    public async Task PublishedAsync(string kind, string key, string appKey, string actor, CancellationToken ct = default)
+    public async Task<IReadOnlyList<string>> PublishedAsync(string kind, string key, string appKey, string actor, CancellationToken ct = default)
     {
-        if (appKey != "core" || kind != PEMS.Application.Definitions.SlugKinds.Workflow || !RecordSql.IsModelKey(key, out _, out _)) return;
-        if (await services.GetRequiredService<PEMS.Application.Definitions.IDefinitionStore>().GetPublishedAsync(kind, key, appKey, ct) is not { } published) return;
-        try { await PEMS.Persistence.Workflow.ResponsibilityRows.EnsureAsync(services.GetRequiredService<PEMSDbContext>(), PEMS.Persistence.Workflow.ResponsibilityRows.OfModelFlow(published.PayloadJson), ct); }
-        catch (Exception ex) when (ex is DbUpdateException or InvalidOperationException or System.Data.Common.DbException)
-        {
-            services.GetService<ILoggerFactory>()?.CreateLogger("ModelFlowResponsibles").LogWarning(ex, "The responsibility rows of {Key} were not created.", key);
-        }
+        if (appKey != "core" || kind != PEMS.Application.Definitions.SlugKinds.Workflow || !RecordSql.IsModelKey(key, out _, out _)) return [];
+        if (await services.GetRequiredService<PEMS.Application.Definitions.IDefinitionStore>().GetPublishedAsync(kind, key, appKey, ct) is not { } published) return [];
+        await PEMS.Persistence.Workflow.ResponsibilityRows.EnsureAsync(services.GetRequiredService<PEMSDbContext>(), PEMS.Persistence.Workflow.ResponsibilityRows.OfModelFlow(published.PayloadJson), ct);
+        return [];
     }
 }

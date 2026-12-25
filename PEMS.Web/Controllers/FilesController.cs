@@ -28,15 +28,15 @@ public class FilesController : Controller
     private readonly IAccessControlService _accessControlService;
     private readonly IFileStorageService _fileStorage;
     private readonly PEMS.Application.Uploads.IProtectedImageStore? _images;
-    private readonly PEMS.Web.Definitions.ModelAttachmentAccess? _modelFiles;
+    private readonly PEMS.Web.Definitions.ModelAttachmentAccess _modelFiles;
 
     public FilesController(
         PEMSDbContext context,
         ICurrentUserService currentUser,
         IAccessControlService accessControlService,
         IFileStorageService fileStorage,
-        PEMS.Application.Uploads.IProtectedImageStore? images = null,
-        PEMS.Web.Definitions.ModelAttachmentAccess? modelFiles = null)
+        PEMS.Web.Definitions.ModelAttachmentAccess modelFiles,
+        PEMS.Application.Uploads.IProtectedImageStore? images = null)
     {
         _context = context;
         _currentUser = currentUser;
@@ -118,7 +118,7 @@ public class FilesController : Controller
     private async Task<(bool Allowed, string? Reason)> CheckAccessAsync(PEMS.Domain.Entities.DocumentAttachment attachment)
     {
         // SCRUM-1250 (E7): a file whose link column a model declares (attachments.link) is the model's: it opens for whoever may read that record (read right, then row access)
-        if (_modelFiles is not null && await _modelFiles.MayReadAsync(attachment, _currentUser.Roles, _currentUser.UserName, HttpContext?.RequestAborted ?? default) is { } byModel)
+        if (await _modelFiles.MayReadAsync(attachment, _currentUser.Roles, _currentUser.UserName, HttpContext?.RequestAborted ?? default) is { } byModel)
             return byModel ? (true, null) : (false, "The record of the file is not visible to this user");
 
         // پیوست مرتبط با یک Document (EngineeringDocument یا VDRItem - هر دو از پایه‌ی Document
@@ -139,6 +139,10 @@ public class FilesController : Controller
             var documentExists = await _context.Documents.AnyAsync(x => x.DocumentId == attachment.DocumentId.Value && x.IsActive);
             return documentExists ? (true, null) : (false, "Parent document not found or inactive");
         }
+
+        // SCRUM-1402: the file of another record that no published model has claimed above (a switched-off module, an unpublished model) is closed, not open to every signed-in user
+        if (PEMS.Web.Definitions.ModelAttachments.HasRecord(_context.Model, attachment, nameof(attachment.DocumentRevisionId), nameof(attachment.IntakeProjectId)))
+            return (false, "No published model owns the record of the file");
 
         if (attachment.IntakeProjectId.HasValue)
         {

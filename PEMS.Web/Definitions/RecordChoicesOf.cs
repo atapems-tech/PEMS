@@ -18,7 +18,7 @@ public static class RecordChoicesOf
     public static void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (parameters?[Model] is null && parameters?[Field] is null) return;
-        if (!RecordSql.IsTypeKey(EntityJson.Str(parameters![Model])) || !RecordSql.IsName(EntityJson.Str(parameters[Field])))
+        if (!RecordSql.IsModelKey(EntityJson.Str(parameters![Model]), out _, out _) || !RecordSql.IsName(EntityJson.Str(parameters[Field])))
             errors.WrongType("/" + Model, "model (module.model) and field (its lookup field with labelWith model) come together.");
     }
 

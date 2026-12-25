@@ -380,28 +380,6 @@
           "parameters": { "recordType": "organization.maintenance-group", "label": "{name} ({discipline.Name})", "order": "name" }
         }
       },
-      "team-members-of": {
-        "version": 1,
-        "title": {
-          "en": "Members of a team",
-          "fa": "اعضای تیم"
-        },
-        "description": {
-          "en": "Members of a team",
-          "fa": "اعضای تیم"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "rows-tree",
-          "permission": "Team.View",
-          "parameters": {
-            "source": "team-member-choices",
-            "pass": [
-              "teamId"
-            ]
-          }
-        }
-      },
       "team-organization-tree": {
         "version": 1,
         "title": {

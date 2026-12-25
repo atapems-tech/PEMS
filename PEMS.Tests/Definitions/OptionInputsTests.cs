@@ -138,6 +138,23 @@ public sealed class OptionInputsTests
         Assert.Contains(RecordSchemaApplier.Usage("data-source x", Parameters(""", "exclude": { "model": "wq.member", "match": { "sprint": "gone" } }"""), types), e => e.Contains("'gone' is not a field", StringComparison.Ordinal));
     }
 
+    /// <summary>SCRUM-1398: "{number} - {vendor.Name}": a label of the row a lookup points to; the source reads the lookup field, and the row it points to is asked for its label.</summary>
+    [Fact]
+    public void A_label_reads_a_label_of_the_row_a_lookup_points_to()
+    {
+        var order = ModelRecords.Parse("wq", "order", """
+            { "fields": [ { "slug": "number", "type": "text", "maxLength": 20 }, { "slug": "sprint", "type": "lookup", "target": "wq.sprint" },
+                          { "slug": "vendor", "type": "lookup", "target": "entity:Vendor", "targetLabel": "Name", "labelWith": "model" } ] }
+            """);
+        var types = new Dictionary<string, RecordType> { ["wq.order"] = order, ["wq.sprint"] = Type() };
+        Assert.All(["number", "{number}", "{number} - {vendor.Name}", "{sprint.name}"], label => Assert.True(RecordOptionLabels.IsLabel(label), label));
+        Assert.All(["vendor.Name", "{}", "{number", "{a.b.c}", ""], label => Assert.False(RecordOptionLabels.IsLabel(label), label));
+        Assert.Equal(["number", "vendor"], RecordOptionLabels.Own("{number} - {vendor.Name}"));
+        Assert.Equal(["is-active", "number", "vendor"], RecordFieldGrants.SourceNames(order, new Dictionary<string, string?> { ["recordType"] = "wq.order", ["label"] = "{number} - {vendor.Name}" })!.Order(StringComparer.Ordinal));
+        Assert.Empty(RecordOptionLabels.Problems("s", "{number} - {vendor.Name} {sprint.name}", order, types));
+        Assert.Equal(3, RecordOptionLabels.Problems("s", "{vendor.TaxNo} {sprint.nope} {number.name}", order, types).Count());   // only the label the model gives, a field of the row, a lookup
+    }
+
     [Fact]
     public void Flow_options_offer_every_flow_by_its_module_and_name()
     {
@@ -149,26 +166,6 @@ public sealed class OptionInputsTests
         Assert.Equal("flow-options", provider.Key);
         Assert.Empty(provider.ValidateParameters(null));
         Assert.Contains(provider.ValidateParameters(new JsonObject { ["module"] = "hr" }), e => e.Code == "unknown-property");
-    }
-
-    private const string OnlyTwoSets = """
-        { "when": "id", "any": [
-            { "model": "wq.member", "match": { "employee": "EmployeeId" }, "where": { "work-space": "param:id" } },
-            { "entity": "WorkSpace", "match": { "OwnerDepartmentId": "DepartmentId" }, "where": { "WorkSpaceId": "param:id" } } ] }
-        """;
-
-    [Fact]
-    public void Only_takes_sets_whose_own_side_is_a_property_and_refuses_what_is_not_set_up()
-    {
-        Assert.Empty(OnlyErrors(OnlyTwoSets));
-        Assert.Empty(OnlyErrors("""{ "any": [ { "model": "wq.member", "match": { "employee": "EmployeeId" } } ] }"""));
-        Assert.Contains(OnlyErrors("""{ "any": [ ] }"""), e => e.Pointer == "/only");
-        Assert.Contains(OnlyErrors("""{ "when": "bad name", "any": [ { "model": "wq.member", "match": { "employee": "EmployeeId" } } ] }"""), e => e.Pointer == "/only");
-        Assert.Contains(OnlyErrors("""{ "any": [ { "model": "wq.member", "match": { "employee": "NoSuchProperty" } } ] }"""), e => e.Pointer == "/only/any/0");
-        Assert.Contains(OnlyErrors("""{ "any": [ { "model": "wq.member", "match": { "a": "EmployeeId", "b": "DepartmentId" } } ] }"""), e => e.Pointer == "/only/any/0");
-        Assert.Contains(OnlyErrors("""{ "any": [ { "model": "member", "match": { "employee": "EmployeeId" } } ] }"""), e => e.Pointer == "/only/any/0");
-        Assert.Contains(OnlyErrors(OnlyTwoSets, """{ "$or": [ { "IsActive": true }, { "IsActive": false } ] }"""), e => e.Code == "overlap");   // the where has no OR group of its own
-        Assert.Contains(OnlyErrors(OnlyTwoSets, """{ "EmployeeId": 3 }"""), e => e.Code == "overlap");                                    // nor the property a set matches
     }
 
     [Fact]

@@ -191,8 +191,8 @@
             "where": { "is-active": true },
             "lookups": [{ "name": "projectText", "field": "project", "label": "ProjectName" }, { "name": "disciplineText", "field": "discipline", "label": "Name" }],
             "counts": [
-              { "name": "mrs", "recordType": "supply.material-requisition", "parent": "package" },
-              { "name": "mrqs", "recordType": "supply.mr-quotation", "parent": "package" },
+              { "name": "mrs", "recordType": "supply.material-requisition", "parent": "package", "on": "id" },
+              { "name": "mrqs", "recordType": "supply.mr-quotation", "parent": "package", "on": "id" },
               { "name": "openCommunications", "recordType": "core.procurement-communication", "parent": "package", "where": { "action-status": { "ne": "Closed" } } }
             ]
           }
@@ -277,8 +277,8 @@
             },
             "lookups": [{ "name": "projectText", "field": "project", "label": "ProjectName" }, { "name": "disciplineText", "field": "discipline", "label": "Name" }],
             "counts": [
-              { "name": "mrs", "recordType": "supply.material-requisition", "parent": "package" },
-              { "name": "mrqs", "recordType": "supply.mr-quotation", "parent": "package" },
+              { "name": "mrs", "recordType": "supply.material-requisition", "parent": "package", "on": "id" },
+              { "name": "mrqs", "recordType": "supply.mr-quotation", "parent": "package", "on": "id" },
               { "name": "openCommunications", "recordType": "core.procurement-communication", "parent": "package", "where": { "action-status": { "ne": "Closed" } } }
             ],
             "computed": [

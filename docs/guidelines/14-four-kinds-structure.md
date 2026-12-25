@@ -84,7 +84,7 @@ A new or converted definition is merged only when every line holds. Nothing that
 | What is not yet in the four-kind target | Count | Fixed by |
 |---|---|---|
 | Old-style members in screens: pages, forms, sources, actions | 364 / 557 / 839 / 762 | the module conversion of their module: each becomes a model section, or the screen stays for a cross-model page |
-| Old-style members in models | 57 / 70 / 266 / 59 | the same, into `list`, `form`, `detail`. Done with SCRUM-1328: 0 / 0, and 660 sources and 261 actions that more than their model uses, or that a page lost its link to (two of each) (`tools/unify/old-members.md`) |
+| Old-style members in models | 57 / 70 / 266 / 59 | the same, into `list`, `form`, `detail`. Done with SCRUM-1328: 0 / 0, and 665 sources and 263 actions that more than their model uses (`tools/unify/old-members.md`) |
 | Old-style members in modules | forms 70, sources 162, actions 100 | the same |
 | Models with a `list` section | 40 of 213 | every converted model gets `list`, `form` and `detail` |
 | Flows still in the old stage shape | 32 of 46 | each moves to statuses and transitions with a `legacy` cut-over, with its module |
@@ -500,7 +500,8 @@ Generic model inputs, so a module whose pages any signed-in user opens today con
   with its own `success` and `redirect`. Order: a file, the model's limit, the upload guard with the model's profile, then the record exists and is readable, then the storage provider
   (the model's folder) and the row (link column, the user's employee, local time, AI status `NotApplicable`). The refusals are the old upload path's texts.
 - **Download**: `/Files/Download/{id}` and `/Files/Preview/{id}` ask `ModelAttachmentAccess` first: a file whose link column a published model declares opens for whoever may read that
-  record (read right, then row access), else 403; several models on one column must all allow it. A file no model claims keeps the controller's own rules.
+  record (read right, then row access), else 403; several models on one column must all allow it. A removed record (`is-active` false) shows and opens no files and takes no new one.
+  A file no model claims keeps the controller's own rules; when it fills a foreign key to a record these do not judge (its module is switched off, its model is not published), it is closed.
 
 ## 14. Engines name no module (owner 2026-12-20, lock `engine-names` since 2026-12-21)
 The four kinds name the module: the module definition holds its slug, menu, permissions and settings; models hold their tables (`adopt.table`), columns, rules and search; screens hold their sources. An engine or component C# file therefore holds no module slug (`vdr.item`, `help-article-view`), no module table name and no module entity type. `python tools/module-guard/module_code.py --base origin/main --report` lists each new one as `engine-names`; existing ones (mostly the entity catalog `EntityCatalogDefaults`, the old menu registrations and `ReferenceDataApplier`) only go down.

@@ -5910,33 +5910,6 @@
       }
     },
     "actions": {
-      "failure-mode-toggle": {
-        "version": 1,
-        "title": {
-          "en": "Deactivate failure mode",
-          "fa": "غیرفعال‌سازی حالت خرابی"
-        },
-        "description": {
-          "en": "Deactivate failure mode",
-          "fa": "غیرفعال‌سازی حالت خرابی"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "record.update",
-          "parameters": {
-            "recordType": "maintenance.failure-mode",
-            "permission": "MaintenanceMasterData.Edit",
-            "map": { "active": "is-active" },
-            "required": ["is-active"]
-          },
-          "success": {
-            "en": "Catalogue saved.",
-            "fa": "کاتالوگ ذخیره شد."
-          },
-          "redirect": "/p/failure-mode-catalog",
-          "redirectBack": false
-        }
-      },
       "spare-parts-create": {
         "version": 1,
         "title": {

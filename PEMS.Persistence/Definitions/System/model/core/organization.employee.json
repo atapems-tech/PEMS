@@ -678,7 +678,7 @@
               {
                 "name": "primaries",
                 "recordType": "organization.assignment",
-                "parent": "employee",
+                "parent": "employee", "on": "id",
                 "where": { "is-active": true, "is-primary": true, "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())" }
               }
             ],
