@@ -14,7 +14,7 @@ public sealed class LetterDefinitionsTests
         Assert.Equal("mailbox-page", (string?)payload["layout"]);
         Assert.Contains(regions["side"]!.AsArray(), x => (string?)x!["component"] == "side-panel-nav");
         Assert.Equal(["rail-footer"], Ids(regions["side-footer"]));   // SCRUM-1249: the pinned rail footer (dashboard, reports, settings); SCRUM-1280: a region name is lower-case with hyphens
-        Assert.Equal(["view-switch", "actions"], Ids(regions["toolbar"]));   // SCRUM-1249: the flat and thread views became a segmented switch beside the actions
+        Assert.Equal(["view-switch", "actions", "empty-trash"], Ids(regions["toolbar"]));   // SCRUM-1249: the flat and thread views became a segmented switch beside the actions
         Assert.Empty(Ids(regions["kpis"]));   // SCRUM-845: the folder counts live in the side panel (folders, workflow), as in the baseline
         Assert.Equal(["letters-filters"], Ids(regions["filters"]));
         Assert.Equal(["exports"], Ids(regions["footer"]));
