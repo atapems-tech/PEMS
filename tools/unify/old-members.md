@@ -4,10 +4,10 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 
 | Section | Reason | Count |
 |---|---|---|
-| actions | named by another container | 241 |
-| actions | no definition names it | 28 |
-| sources | named by another container | 652 |
-| sources | no definition names it | 8 |
+| actions | named by another container | 259 |
+| actions | no definition names it | 10 |
+| sources | named by another container | 658 |
+| sources | no definition names it | 2 |
 
 | Model | Section | Key | Reason |
 |---|---|---|---|
@@ -116,11 +116,11 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | barcode.identity | sources | `barcode-target` | named by another container: action barcode-generate |
 | barcode.identity | sources | `barcode-asked` | named by another container: source barcode-resolution |
 | barcode.identity | sources | `barcode-resolution` | named by another container: page barcode-scan, page barcode-verify, source barcode-resolve-json |
-| barcode.identity | sources | `barcode-resolve-json` | no definition names it |
-| barcode.identity | sources | `barcode-svg` | no definition names it |
-| barcode.identity | sources | `barcode-png` | no definition names it |
-| barcode.identity | sources | `barcode-label-pdf` | no definition names it |
-| barcode.identity | sources | `barcode-label-sheet` | no definition names it |
+| barcode.identity | sources | `barcode-resolve-json` | named by another container: module/core/core.json |
+| barcode.identity | sources | `barcode-svg` | named by another container: module/core/core.json, page equipment-passport, page material-item-details |
+| barcode.identity | sources | `barcode-png` | named by another container: module/core/core.json |
+| barcode.identity | sources | `barcode-label-pdf` | named by another container: action barcode-print, module/core/core.json, page barcodes |
+| barcode.identity | sources | `barcode-label-sheet` | named by another container: action barcode-bulk-generate, module/core/core.json |
 | barcode.identity | actions | `barcode-disable` | named by another container: form barcode-disable |
 | barcode.identity | actions | `barcode-generate` | named by another container: form barcode-generate |
 | barcode.identity | actions | `barcode-print` | named by another container: form barcode-print |
@@ -160,29 +160,29 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | core.purchase-order | actions | `po-issue` | named by another container: form po-issue |
 | core.staged-import-batch | sources | `avl-import-batches-grid` | named by another container: page avl-import-review, page avl-imports |
 | core.staged-import-batch | sources | `staged-import-review-batch` | named by another container: page organization-import-review, page staged-import-review |
-| core.staged-import-batch | actions | `equipment-import-row-include` | no definition names it |
-| core.staged-import-batch | actions | `equipment-import-row-exclude` | no definition names it |
-| core.staged-import-batch | actions | `equipment-scan-row-include` | no definition names it |
-| core.staged-import-batch | actions | `equipment-scan-row-exclude` | no definition names it |
-| core.staged-import-batch | actions | `fl-import-row-include` | no definition names it |
-| core.staged-import-batch | actions | `fl-import-row-exclude` | no definition names it |
+| core.staged-import-batch | actions | `equipment-import-row-include` | named by another container: page staged-import-review |
+| core.staged-import-batch | actions | `equipment-import-row-exclude` | named by another container: page staged-import-review |
+| core.staged-import-batch | actions | `equipment-scan-row-include` | named by another container: page staged-import-review |
+| core.staged-import-batch | actions | `equipment-scan-row-exclude` | named by another container: page staged-import-review |
+| core.staged-import-batch | actions | `fl-import-row-include` | named by another container: page staged-import-review |
+| core.staged-import-batch | actions | `fl-import-row-exclude` | named by another container: page staged-import-review |
 | core.staged-import-row | sources | `avl-import-rows-grid` | named by another container: page avl-import-review |
 | core.staged-import-row | sources | `staged-import-group-counts` | named by another container: page organization-import-review |
 | core.staged-import-row | sources | `staged-import-review-rows` | named by another container: page organization-import-review, page staged-import-review |
 | core.staged-import-row | actions | `avl-import-row-exclude` | named by another container: page avl-import-review |
 | core.staged-import-row | actions | `avl-import-row-include` | named by another container: page avl-import-review |
-| core.staged-import-row | actions | `vdr-import-row-include` | no definition names it |
-| core.staged-import-row | actions | `vdr-import-row-exclude` | no definition names it |
-| core.staged-import-row | actions | `mdr-import-row-include` | no definition names it |
-| core.staged-import-row | actions | `mdr-import-row-exclude` | no definition names it |
-| core.staged-import-row | actions | `history-import-row-include` | no definition names it |
-| core.staged-import-row | actions | `history-import-row-exclude` | no definition names it |
-| core.staged-import-row | actions | `reading-import-row-include` | no definition names it |
-| core.staged-import-row | actions | `reading-import-row-exclude` | no definition names it |
-| core.staged-import-row | actions | `strategy-import-row-include` | no definition names it |
-| core.staged-import-row | actions | `strategy-import-row-exclude` | no definition names it |
-| core.staged-import-row | actions | `strategy-assignment-import-row-include` | no definition names it |
-| core.staged-import-row | actions | `strategy-assignment-import-row-exclude` | no definition names it |
+| core.staged-import-row | actions | `vdr-import-row-include` | named by another container: page staged-import-review |
+| core.staged-import-row | actions | `vdr-import-row-exclude` | named by another container: page staged-import-review |
+| core.staged-import-row | actions | `mdr-import-row-include` | named by another container: page staged-import-review |
+| core.staged-import-row | actions | `mdr-import-row-exclude` | named by another container: page staged-import-review |
+| core.staged-import-row | actions | `history-import-row-include` | named by another container: page staged-import-review |
+| core.staged-import-row | actions | `history-import-row-exclude` | named by another container: page staged-import-review |
+| core.staged-import-row | actions | `reading-import-row-include` | named by another container: page staged-import-review |
+| core.staged-import-row | actions | `reading-import-row-exclude` | named by another container: page staged-import-review |
+| core.staged-import-row | actions | `strategy-import-row-include` | named by another container: page staged-import-review |
+| core.staged-import-row | actions | `strategy-import-row-exclude` | named by another container: page staged-import-review |
+| core.staged-import-row | actions | `strategy-assignment-import-row-include` | named by another container: page staged-import-review |
+| core.staged-import-row | actions | `strategy-assignment-import-row-exclude` | named by another container: page staged-import-review |
 | core.tender-invitation-dispatch | sources | `tender-invitation-log` | named by another container: page tender-details |
 | core.tender-invitation-dispatch | actions | `tender-send-invitations` | named by another container: form tender-send-invitations |
 | core.tender | sources | `tender-head` | named by another container: page tender-details |
@@ -309,7 +309,7 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | correspondence.letter | actions | `letter-send` | named by another container: page letter-details |
 | correspondence.letter | actions | `letter-archive` | named by another container: page letter-details |
 | correspondence.letter | actions | `letter-save-draft` | no definition names it |
-| correspondence.letter | actions | `letter-resubmit` | no definition names it |
+| correspondence.letter | actions | `letter-resubmit` | kept: the only action that runs the flow step resubmit of a returned letter; the letter page has no button for it |
 | correspondence.letter | actions | `letter-sign` | named by another container: form letter-sign |
 | correspondence.letter | actions | `letter-response-due` | named by another container: form letter-response-due |
 | correspondence.letter | actions | `letter-discard` | named by another container: page letter-details |
@@ -340,7 +340,7 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | correspondence.letter | actions | `letter-row-trash` | named by another container: page letters |
 | correspondence.letter | actions | `letter-row-archive-me` | named by another container: page letters |
 | correspondence.letter | actions | `letter-row-read` | named by another container: page letters |
-| correspondence.letter | actions | `letter-empty-trash` | no definition names it |
+| correspondence.letter | actions | `letter-empty-trash` | kept: the empty trash button of the letter list is missing |
 | correspondence.letter | actions | `letter-bulk` | named by another container: form letter-bulk-archive, page letters |
 | correspondence.letter | actions | `letter-compose-check` | named by another container: action letter-compose-preview, action letter-compose-save, action letter-compose-submit |
 | correspondence.letter | actions | `letter-compose-store` | named by another container: action letter-compose-preview, action letter-compose-save, action letter-compose-submit |
@@ -439,8 +439,8 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | erm.report-validity | sources | `erm-report-validity-options` | named by another container: form erm-report |
 | erm.report | sources | `erm-report-grid` | named by another container: page erm-report, page erm-report-details |
 | erm.strategy | sources | `erm-strategy-options` | named by another container: form erm-entry, form erm-report-line |
-| help.article | sources | `help-article-row` | no definition names it |
-| help.article | sources | `help-context` | no definition names it |
+| help.article | sources | `help-article-row` | kept: the article page has no record binding to it |
+| help.article | sources | `help-context` | named by another container: module/core/help.json |
 | help.category | sources | `help-categories` | named by another container: page help |
 | indicators.indicator | sources | `indicators.indicator.by-process` | named by another container: screen/core/indicators.dashboard.json |
 | indicators.indicator | sources | `indicators.indicator.total` | named by another container: screen/core/indicators.dashboard.json |
@@ -508,7 +508,7 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | organization.employee-skill | sources | `employee-skills` | named by another container: page employee-details |
 | organization.employee-skill | actions | `employee-skill-remove` | named by another container: page employee-details |
 | organization.employee | sources | `organization-issue-no-primary` | named by another container: source organization-issues-rows |
-| organization.employee | sources | `organization-readiness-employees-rows` | no definition names it |
+| organization.employee | sources | `organization-readiness-employees-rows` | kept: four figures of organization-issues and organization-readiness are asked from organization-readiness-rows, which does not have them |
 | organization.employee | sources | `employees-grid-base` | named by another container: action employee-export, model/core/organization.position.json, source employees-grid |
 | organization.employee | sources | `employees-grid` | named by another container: page employees |
 | organization.employee | sources | `employee-profile-base` | named by another container: source employee-profile |

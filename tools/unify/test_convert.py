@@ -382,6 +382,15 @@ class ConvertTests(unittest.TestCase):
         self.assertEqual(model["payload"]["menu"], {"links": [{"in": "shop", "order": 1, "model": "shop.line"}, {"in": "shop", "order": 2, "page": "shop-lines"}]})
         self.assertEqual(model["payload"]["pages"], {"shop-lines": page})
 
+    def test_the_users_of_a_member_are_found_by_every_form_of_address(self):   # SCRUM-1328
+        action = {"version": 1, "title": T("A", "الف"), "payload": {"kind": "handler", "handler": "record.toggle"}}
+        model = doc("model", "shop.line", {"actions": {k: action for k in ("goods-row-take", "tools-row-take", "other-row-take")}, "sources": {"line-label": action}})
+        review = {"version": 1, "title": T("Review", "بازبینی"), "payload": {"url": "/a/{{params.import|url}}-row-take", "image": "/x/line-label?id={id}"}}
+        start = {"version": 1, "title": T("Start", "شروع"), "payload": {"goods": "/p/review?id={id}&import=goods", "tools": "/p/review?import=tools"}}
+        used = readable.users({"model/core/shop.line.json": model, "screen/core/shop.review.json": doc("screen", "shop.review", {"pages": {"review": review, "start": start}})})
+        by = {("pages", "review")}
+        self.assertEqual({k: v for k, v in used.items() if k[0] != "pages"}, {("actions", "goods-row-take"): by, ("actions", "tools-row-take"): by, ("sources", "line-label"): by})
+
     def test_output_is_stable(self):
         _, _, a = self.run_world()
         _, _, b = self.run_world()
