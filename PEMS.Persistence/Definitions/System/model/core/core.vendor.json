@@ -40,12 +40,12 @@
       }
     },
     "fields": [
-      { "slug": "name", "type": "text", "title": { "fa": "نام", "en": "Name" }, "required": true },
-      { "slug": "vendor-code", "type": "text", "title": { "fa": "کد فروشنده", "en": "Vendor code" } },
-      { "slug": "country", "type": "text", "title": { "fa": "کشور", "en": "Country" } },
-      { "slug": "contact-name", "type": "text", "title": { "fa": "نام رابط", "en": "Contact name" } },
-      { "slug": "contact-email", "type": "text", "title": { "fa": "ایمیل رابط", "en": "Contact email" } },
-      { "slug": "contact-phone", "type": "text", "title": { "fa": "تلفن رابط", "en": "Contact phone" } },
+      { "slug": "name", "type": "text", "title": { "fa": "نام", "en": "Name" }, "required": true, "multiline": true },
+      { "slug": "vendor-code", "type": "text", "title": { "fa": "کد فروشنده", "en": "Vendor code" }, "multiline": true },
+      { "slug": "country", "type": "text", "title": { "fa": "کشور", "en": "Country" }, "multiline": true },
+      { "slug": "contact-name", "type": "text", "title": { "fa": "نام رابط", "en": "Contact name" }, "multiline": true },
+      { "slug": "contact-email", "type": "text", "title": { "fa": "ایمیل رابط", "en": "Contact email" }, "multiline": true },
+      { "slug": "contact-phone", "type": "text", "title": { "fa": "تلفن رابط", "en": "Contact phone" }, "multiline": true },
       { "slug": "risk-level", "type": "text", "title": { "fa": "سطح ریسک", "en": "Risk level" }, "maxLength": 50, "default": "Unknown" },
       { "slug": "risk-score", "type": "number", "title": { "fa": "امتیاز ریسک", "en": "Risk score" } },
       { "slug": "risk-assessed-date", "type": "datetime", "title": { "fa": "تاریخ ارزیابی ریسک", "en": "Risk assessed" } },
@@ -54,7 +54,8 @@
         "slug": "qualification-category",
         "type": "text",
         "title": { "fa": "دسته‌ی صلاحیت", "en": "Qualification category" },
-        "normalize": ["trim", "emptyNull", { "cut": 100 }]
+        "normalize": ["trim", "emptyNull", { "cut": 100 }],
+        "multiline": true
       },
       { "slug": "qualification-effective-date", "type": "date", "title": { "fa": "شروع اعتبار", "en": "Effective from" } },
       { "slug": "qualification-expiry-date", "type": "date", "title": { "fa": "انقضا", "en": "Expires" } },
@@ -62,7 +63,8 @@
         "slug": "qualification-evidence-reference",
         "type": "text",
         "title": { "fa": "مرجع مدرک", "en": "Evidence reference" },
-        "normalize": ["trim", "emptyNull", { "cut": 500 }]
+        "normalize": ["trim", "emptyNull", { "cut": 500 }],
+        "multiline": true
       },
       {
         "slug": "qualification-reviewed-by",
@@ -88,7 +90,9 @@
         "qualify": {
           "permission": "Vendors.Edit",
           "message": { "fa": "شما مجاز به تغییر وضعیت صلاحیت این فروشنده نیستید.", "en": "You may not change the qualification of this vendor." }
-        }
+        },
+        "create": { "permission": "Vendors.Create" },
+        "edit": { "permission": "Vendors.Edit" }
       }
     },
     "search": {

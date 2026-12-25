@@ -17,7 +17,15 @@
       "adopt": {
         "entity": "MrsImportRow",
         "write": false,
-        "columns": { "batch": "MrsImportBatchId", "raw-mrs-no": "RawMrsNo", "raw-supplier": "RawSupplier", "raw-po-no": "RawPoNo", "result-material-item": "ResultMaterialItemId" },
+        "columns": {
+          "batch": "MrsImportBatchId",
+          "raw-mrs-no": "RawMrsNo",
+          "raw-supplier": "RawSupplier",
+          "raw-po-no": "RawPoNo",
+          "result-material-item": "ResultMaterialItemId",
+          "match-status": "MatchStatus",
+          "review-status": "ReviewStatus"
+        },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
@@ -41,7 +49,9 @@
         "target": "entity:MaterialItem",
         "targetLabel": "MaterialCode",
         "labelWith": "model"
-      }
+      },
+      { "slug": "match-status", "type": "text", "title": { "en": "Match", "fa": "تطبیق" }, "maxLength": 30 },
+      { "slug": "review-status", "type": "text", "title": { "en": "Review status", "fa": "وضعیت بررسی" }, "maxLength": 30 }
     ],
     "access": {
       "everyone": ["read"],

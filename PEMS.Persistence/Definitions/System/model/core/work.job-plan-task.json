@@ -8,8 +8,8 @@
     "fa": "وظیفه‌ی طرح کار"
   },
   "description": {
-    "en": "The tasks of a job plan, read when a work order is generated from it.",
-    "fa": "وظایف طرح کار که هنگام ساخت دستور کار از آن خوانده می‌شوند."
+    "en": "The tasks of a job plan, copied to a work order made from it.",
+    "fa": "وظیفه‌های یک طرح کار که به دستور کار ساخته‌شده از آن کپی می‌شوند."
   },
   "payload": {
     "model": {
@@ -27,7 +27,8 @@
           "job-plan": "JobPlanId",
           "task-number": "TaskNumber",
           "title": "Title",
-          "description": "Description"
+          "description": "Description",
+          "estimated-duration-minutes": "EstimatedDurationMinutes"
         },
         "system": {
           "is-active": "IsActive",
@@ -36,7 +37,7 @@
           "updated-at": null,
           "updated-by": null
         },
-        "write": false
+        "write": true
       }
     },
     "fields": [
@@ -77,11 +78,14 @@
           "fa": "شرح"
         },
         "multiline": true
-      }
+      },
+      { "slug": "estimated-duration-minutes", "type": "number", "title": { "en": "Minutes", "fa": "دقیقه" } }
     ],
     "access": {
       "everyone": [
-        "read"
+        "read",
+        "create",
+        "delete"
       ],
       "derivedOff": [
         "create",
@@ -103,7 +107,8 @@
             "permission": "JobPlan.View"
           }
         ]
-      }
+      },
+      "gates": { "create": { "permission": "JobPlan.Edit" }, "delete": { "permission": "JobPlan.Edit" } }
     }
   }
 }

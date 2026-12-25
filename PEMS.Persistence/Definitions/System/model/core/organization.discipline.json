@@ -8,8 +8,8 @@
     "fa": "دیسیپلین"
   },
   "description": {
-    "en": "An engineering discipline on the Disciplines table, read only: found by who opens the discipline pages.",
-    "fa": "دیسیپلین مهندسی روی جدول Disciplines، فقط خواندنی: کسی آن را پیدا می‌کند که صفحه‌های دیسیپلین را باز می‌کند."
+    "en": "An engineering discipline, on the Disciplines table.",
+    "fa": "یک دیسیپلین مهندسی، روی جدول Disciplines."
   },
   "payload": {
     "model": {
@@ -26,7 +26,10 @@
         },
         "columns": {
           "name": "Name",
-          "code": "Code"
+          "code": "Code",
+          "description": "Description",
+          "import-aliases": "ImportAliases",
+          "transmittal-code": "TransmittalCode"
         },
         "system": {
           "is-active": "IsActive",
@@ -35,30 +38,21 @@
           "updated-at": null,
           "updated-by": null
         },
-        "write": false
+        "write": true
       }
     },
     "fields": [
-      {
-        "slug": "name",
-        "type": "text",
-        "title": {
-          "en": "Name",
-          "fa": "نام"
-        }
-      },
-      {
-        "slug": "code",
-        "type": "text",
-        "title": {
-          "en": "Code",
-          "fa": "کد"
-        }
-      }
+      { "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "multiline": true, "required": true },
+      { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "multiline": true, "required": true },
+      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "توضیحات" }, "multiline": true },
+      { "slug": "import-aliases", "type": "text", "title": { "en": "Names in imports", "fa": "نام‌ها در ورود اطلاعات" }, "multiline": true },
+      { "slug": "transmittal-code", "type": "text", "title": { "en": "Transmittal code", "fa": "کد ترانسمیتال" }, "multiline": true }
     ],
     "access": {
       "everyone": [
-        "read"
+        "read",
+        "create",
+        "edit"
       ],
       "derivedOff": [
         "read",
@@ -76,7 +70,8 @@
             "permission": "DisciplineWorkspace.View"
           }
         ]
-      }
+      },
+      "gates": { "create": { "permission": "DisciplineMaster.Create" }, "edit": { "permission": "DisciplineMaster.Edit" } }
     },
     "search": {
       "type": "Discipline",

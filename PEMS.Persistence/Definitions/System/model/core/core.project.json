@@ -8,8 +8,8 @@
     "fa": "پروژه"
   },
   "description": {
-    "en": "A project on the Projects table, read only.",
-    "fa": "پروژه روی جدول Projects، فقط خواندنی."
+    "en": "A project, on the Projects table.",
+    "fa": "یک پروژه، روی جدول Projects."
   },
   "payload": {
     "model": {
@@ -28,7 +28,13 @@
           "project-code": "ProjectCode",
           "project-name": "ProjectName",
           "client-name": "ClientName",
-          "status": "Status"
+          "status": "Status",
+          "end-date": "EndDate",
+          "job-number": "JobNumber",
+          "location": "Location",
+          "plant-code": "PlantCode",
+          "start-date": "StartDate",
+          "unit-code": "UnitCode"
         },
         "system": {
           "is-active": "IsActive",
@@ -37,46 +43,26 @@
           "updated-at": null,
           "updated-by": null
         },
-        "write": false
+        "write": true
       }
     },
     "fields": [
-      {
-        "slug": "project-code",
-        "type": "text",
-        "title": {
-          "en": "Code",
-          "fa": "کد"
-        }
-      },
-      {
-        "slug": "project-name",
-        "type": "text",
-        "title": {
-          "en": "Name",
-          "fa": "نام"
-        }
-      },
-      {
-        "slug": "client-name",
-        "type": "text",
-        "title": {
-          "en": "Client",
-          "fa": "کارفرما"
-        }
-      },
-      {
-        "slug": "status",
-        "type": "text",
-        "title": {
-          "en": "Status",
-          "fa": "وضعیت"
-        }
-      }
+      { "slug": "project-code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "multiline": true, "required": true },
+      { "slug": "project-name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "multiline": true, "required": true },
+      { "slug": "client-name", "type": "text", "title": { "en": "Client", "fa": "کارفرما" }, "multiline": true },
+      { "slug": "status", "type": "text", "title": { "en": "Status", "fa": "وضعیت" }, "multiline": true, "default": "Planning" },
+      { "slug": "end-date", "type": "datetime", "title": { "en": "End date", "fa": "تاریخ پایان" } },
+      { "slug": "job-number", "type": "text", "title": { "en": "Job number (e.g. 3863)", "fa": "شماره‌ی کار" }, "multiline": true },
+      { "slug": "location", "type": "text", "title": { "en": "Location", "fa": "محل" }, "multiline": true },
+      { "slug": "plant-code", "type": "text", "title": { "en": "Plant code (e.g. J)", "fa": "کد واحد" }, "multiline": true },
+      { "slug": "start-date", "type": "datetime", "title": { "en": "Start date", "fa": "تاریخ شروع" } },
+      { "slug": "unit-code", "type": "text", "title": { "en": "Unit code (e.g. 85)", "fa": "کد یونیت" }, "multiline": true }
     ],
     "access": {
       "everyone": [
-        "read"
+        "read",
+        "create",
+        "edit"
       ],
       "derivedOff": [
         "read",

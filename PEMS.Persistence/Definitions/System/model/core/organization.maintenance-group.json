@@ -8,8 +8,8 @@
     "fa": "گروه نگهداری"
   },
   "description": {
-    "en": "A maintenance group of a discipline (read side): the teams of the organization sit in a group, and the discipline of a team is the discipline of its group.",
-    "fa": "گروه نگهداری یک دیسیپلین (سمت خواندن): تیم‌های سازمان در یک گروه قرار دارند و دیسیپلین تیم همان دیسیپلین گروه آن است."
+    "en": "A maintenance group of a discipline, on the MaintenanceGroups table: the teams sit in a group and take its discipline.",
+    "fa": "یک گروه نگهداری از یک دیسیپلین، روی جدول MaintenanceGroups: تیم‌ها در یک گروه‌اند و دیسیپلین آن را دارند."
   },
   "payload": {
     "model": { "module": "organization", "slug": "maintenance-group" },
@@ -17,14 +17,21 @@
       "adopt": {
         "entity": "MaintenanceGroup",
         "table": { "name": "MaintenanceGroups", "key": "MaintenanceGroupId" },
-        "columns": { "code": "Code", "name": "Name", "discipline": "DisciplineId", "parent-group": "ParentMaintenanceGroupId" },
+        "columns": {
+          "code": "Code",
+          "name": "Name",
+          "discipline": "DisciplineId",
+          "parent-group": "ParentMaintenanceGroupId",
+          "description": "Description",
+          "is-system-default": "IsSystemDefault"
+        },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
-        "write": false
+        "write": true
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "required": true },
-      { "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "required": true },
+      { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "required": true, "maxLength": 30 },
+      { "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "required": true, "maxLength": 150 },
       {
         "slug": "discipline",
         "type": "lookup",
@@ -34,16 +41,20 @@
         "labelWith": "model",
         "required": true
       },
-      { "slug": "parent-group", "type": "lookup", "title": { "en": "Parent group", "fa": "گروه بالادست" }, "target": "organization.maintenance-group" }
+      { "slug": "parent-group", "type": "lookup", "title": { "en": "Parent group", "fa": "گروه بالادست" }, "target": "organization.maintenance-group" },
+      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
+      { "slug": "is-system-default", "type": "bool", "title": { "en": "Shipped", "fa": "همراه سامانه" }, "default": false }
     ],
     "access": {
-      "everyone": ["read"],
+      "everyone": ["read", "create", "edit"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
       "rowAccess": { "default": "none", "rules": [{ "permission": "Team.View" }, { "permission": "Team.Edit" }, { "permission": "Team.Create" }] },
       "gates": {
         "all-disciplines": { "roles": ["SystemAdmin", "EngineeringManager"] },
         "own-discipline": { "where": { "discipline": "$userDisciplines" } },
-        "scope": { "anyOf": ["all-disciplines", "own-discipline"], "message": { "en": "You may not do this.", "fa": "اجازه‌ی انجام این کار را ندارید." } }
+        "scope": { "anyOf": ["all-disciplines", "own-discipline"], "message": { "en": "You may not do this.", "fa": "اجازه‌ی انجام این کار را ندارید." } },
+        "create": { "permission": "MaintenanceMasterData.Create" },
+        "edit": { "permission": "MaintenanceMasterData.Edit" }
       }
     },
     "sources": {

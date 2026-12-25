@@ -8,8 +8,8 @@
     "fa": "فعالیت نگهداری"
   },
   "description": {
-    "en": "The maintenance activities on the MaintenanceActivities table with the equipment classes each applies to (read only).",
-    "fa": "فعالیت‌های نگهداری روی جدول MaintenanceActivities با کلاس‌های تجهیزی که هر یک به آن‌ها مربوط است (فقط خواندنی)."
+    "en": "The maintenance activities with the equipment classes each applies to, on the MaintenanceActivities table.",
+    "fa": "فعالیت‌های نگهداری با کلاس‌های تجهیزی که هرکدام برای آن‌هاست، روی جدول MaintenanceActivities."
   },
   "payload": {
     "model": {
@@ -44,76 +44,46 @@
             "value": "MaintenanceStrategyTypeId",
             "table": "MaintenanceActivityStrategyTypes"
           },
-          "group": "MaintenanceGroupId"
+          "group": "MaintenanceGroupId",
+          "description": "Description",
+          "display-order": "DisplayOrder",
+          "is-system-default": "IsSystemDefault",
+          "maintenance-type": "MaintenanceTypeId",
+          "name-fa": "NameFa"
         },
         "system": {
           "is-active": "IsActive",
           "created-at": "CreatedDate"
         },
-        "write": false
+        "write": true
       }
     },
     "fields": [
-      {
-        "slug": "code",
-        "type": "text",
-        "title": {
-          "en": "Code",
-          "fa": "کد"
-        },
-        "maxLength": 50
-      },
-      {
-        "slug": "name",
-        "type": "text",
-        "title": {
-          "en": "Name",
-          "fa": "نام"
-        },
-        "maxLength": 200
-      },
-      {
-        "slug": "classes",
-        "type": "text",
-        "title": {
-          "en": "Equipment classes",
-          "fa": "کلاس‌های تجهیز"
-        },
-        "maxLength": 2000
-      },
-      {
-        "slug": "standards",
-        "type": "text",
-        "title": {
-          "en": "Standards",
-          "fa": "استانداردها"
-        },
-        "maxLength": 2000
-      },
-      {
-        "slug": "strategy-types",
-        "type": "text",
-        "title": {
-          "en": "Strategy types",
-          "fa": "نوع‌های استراتژی"
-        },
-        "maxLength": 2000
-      },
+      { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "maxLength": 50, "required": true },
+      { "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "maxLength": 200, "required": true },
+      { "slug": "classes", "type": "text", "title": { "en": "Equipment classes", "fa": "کلاس‌های تجهیز" }, "maxLength": 2000 },
+      { "slug": "standards", "type": "text", "title": { "en": "Standards", "fa": "استانداردها" }, "maxLength": 2000 },
+      { "slug": "strategy-types", "type": "text", "title": { "en": "Strategy types", "fa": "نوع‌های استراتژی" }, "maxLength": 2000 },
       {
         "slug": "group",
         "type": "lookup",
-        "title": {
-          "en": "Group",
-          "fa": "گروه"
-        },
+        "title": { "en": "Group", "fa": "گروه" },
         "target": "entity:MaintenanceGroup",
         "targetLabel": "Name",
-        "labelWith": "model"
-      }
+        "labelWith": "model",
+        "required": true
+      },
+      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
+      { "slug": "display-order", "type": "number", "title": { "en": "Order", "fa": "ترتیب" }, "default": 0 },
+      { "slug": "is-system-default", "type": "bool", "title": { "en": "Shipped", "fa": "همراه سامانه" }, "default": false },
+      { "slug": "maintenance-type", "type": "lookup", "title": { "en": "Maintenance type", "fa": "نوع تعمیرات" }, "target": "maintenance.type" },
+      { "slug": "name-fa", "type": "text", "title": { "en": "Persian name", "fa": "نام فارسی" }, "maxLength": 200 }
     ],
     "access": {
       "everyone": [
-        "read"
+        "read",
+        "create",
+        "edit"
       ],
       "derivedOff": [
         "create",
@@ -130,7 +100,8 @@
             "permission": "MaintenanceMasterData.View"
           }
         ]
-      }
+      },
+      "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } }
     }
   }
 }
