@@ -15,8 +15,8 @@ PEMS.Web/Definitions/AggregateMeasureRows.cs | clean | 82adf5277f |  |
 PEMS.Web/Definitions/AiActions.cs | clean | 590f5e7904 |  | 
 PEMS.Web/Definitions/AiTextStep.cs | clean | 3fbb46cee0 |  | 
 PEMS.Web/Definitions/CalendarSource.cs | clean | 987c85ea30 |  | 
-PEMS.Web/Definitions/ChangeSetActions.cs | clean | 4c4488e578 |  | 
-PEMS.Web/Definitions/ChangeSets.cs | clean | c50256a8c7 |  | 
+PEMS.Web/Definitions/ChangeSetActions.cs | clean | 1c2461adc0 |  | 
+PEMS.Web/Definitions/ChangeSets.cs | clean | 1311b8bba5 |  | 
 PEMS.Web/Definitions/CodeDefinitions.cs | clean | 33abf3f526 |  | 
 PEMS.Web/Definitions/CodePages.cs | clean | 5b6e6d8169 |  | 
 PEMS.Web/Definitions/CodeSymbols.cs | clean | 16e2180aa4 |  | 
@@ -26,22 +26,26 @@ PEMS.Web/Definitions/CutoverFollows.cs | clean | a5f4c08936 |  |
 PEMS.Web/Definitions/DefinedReads.cs | clean | 0c5523a124 |  | 
 PEMS.Web/Definitions/DefinitionActions.cs | clean | 784584ee63 |  | 
 PEMS.Web/Definitions/DefinitionChecks.cs | clean | 52dc4d07c2 |  | 
-PEMS.Web/Definitions/DefinitionEditorProviders.cs | fix | 4c7631ac5c | module-names 3 | 
-PEMS.Web/Definitions/DefinitionHistoryProviders.cs | clean | 715c16381c |  | 
-PEMS.Web/Definitions/DefinitionKinds.cs | clean | 48ab8f8ca8 |  | 
+PEMS.Web/Definitions/DefinitionEditorProviders.cs | fix | 8281038aeb | module-names 2 | 
+PEMS.Web/Definitions/DefinitionHistoryProviders.cs | clean | 79044a87f8 |  | 
+PEMS.Web/Definitions/DefinitionKinds.cs | clean | 229ae1d958 |  | 
 PEMS.Web/Definitions/DefinitionPackageActions.cs | clean | 6fbf9383c3 |  | 
+PEMS.Web/Definitions/DefinitionPartFields.cs | clean | 5aee89ec6f |  | 
+PEMS.Web/Definitions/DefinitionPartSchema.cs | clean | d6f56e5daf |  | 
 PEMS.Web/Definitions/DefinitionRoles.cs | clean | 0e43717186 |  | 
-PEMS.Web/Definitions/DefinitionWorkbenchProviders.cs | fix | 30df9fd7ad | module-names 1 | 
+PEMS.Web/Definitions/DefinitionWorkbenchProviders.cs | fix | 30a7eca998 | module-names 1 | 
 PEMS.Web/Definitions/DerivedDefinitions.cs | clean | c471e23687 |  | 
 PEMS.Web/Definitions/DerivedModelStore.Offers.cs | clean | 9f715d9a2b |  | 
 PEMS.Web/Definitions/DerivedModelStore.cs | clean | 94c9049fe5 |  | 
+PEMS.Web/Definitions/DraftPreview.cs | clean | 8afa373a99 |  | 
 PEMS.Web/Definitions/EngineRegistrations.Components.cs | clean | 52abdc185f |  | 
 PEMS.Web/Definitions/EngineRegistrations.Cutover.cs | clean | 11b8e266d7 |  | 
+PEMS.Web/Definitions/EngineRegistrations.Editor.cs | clean | 9a327f2fbe |  | 
 PEMS.Web/Definitions/EngineRegistrations.Flow.cs | clean | 80df28efa7 |  | 
 PEMS.Web/Definitions/EngineRegistrations.Imports.cs | clean | 75b58c4835 |  | 
 PEMS.Web/Definitions/EngineRegistrations.Model.cs | clean | f71d683c63 |  | 
 PEMS.Web/Definitions/EngineRegistrations.Platform.cs | clean | 3e9e8104d0 |  | 
-PEMS.Web/Definitions/EngineRegistrations.cs | clean | 9b25a0619e |  | 
+PEMS.Web/Definitions/EngineRegistrations.cs | clean | 06e375db73 |  | 
 PEMS.Web/Definitions/EntityAccess.cs | clean | b70e71e638 |  | 
 PEMS.Web/Definitions/EntityCatalog.cs | clean | 231ff5d345 |  | 
 PEMS.Web/Definitions/EntityCatalogDefaults.cs | clean | 29a3018ecd |  | 
@@ -59,7 +63,7 @@ PEMS.Web/Definitions/EntityWriteAction.cs | clean | a96602d94a |  |
 PEMS.Web/Definitions/ErrorShape.cs | clean | d2405ea87a |  | 
 PEMS.Web/Definitions/ExportFiles.cs | clean | b0044aa725 |  | 
 PEMS.Web/Definitions/FiguresProvider.cs | clean | b6e9263394 |  | 
-PEMS.Web/Definitions/FileActions.cs | clean | ff6a53af5d |  | 
+PEMS.Web/Definitions/FileActions.cs | clean | b1bb613633 |  | 
 PEMS.Web/Definitions/FileAnalysisSource.cs | ok | 66855105c9 |  | SCRUM-1342
 PEMS.Web/Definitions/FileAsk.cs | ok | ee3f66550b |  | SCRUM-1342
 PEMS.Web/Definitions/FileReading.cs | ok | e6c5afc6f5 |  | SCRUM-1342
@@ -68,6 +72,7 @@ PEMS.Web/Definitions/FileTable.cs | ok | 2b373007d0 |  | SCRUM-1342
 PEMS.Web/Definitions/FileUploadEach.cs | clean | f44c5a3d1c |  | 
 PEMS.Web/Definitions/FixedAccess.cs | clean | ea4deef4b7 |  | 
 PEMS.Web/Definitions/FlowOptionsProvider.cs | clean | c1ca64ebff |  | 
+PEMS.Web/Definitions/FlowPicture.cs | clean | bd307fd24b |  | 
 PEMS.Web/Definitions/FlowPlace.cs | clean | 48072ad38c |  | 
 PEMS.Web/Definitions/FlowStatusesProvider.cs | clean | 8731746f08 |  | 
 PEMS.Web/Definitions/FlowStepOverride.cs | clean | 4ddff49e38 |  | 
@@ -76,6 +81,7 @@ PEMS.Web/Definitions/FlowTasksProvider.cs | clean | dee167ea0f |  |
 PEMS.Web/Definitions/FlowUser.cs | clean | 8958e3ecfe |  | 
 PEMS.Web/Definitions/FlowVotes.cs | clean | 6b27ea565f |  | 
 PEMS.Web/Definitions/FormEngine.cs | clean | ea25ea11ec |  | 
+PEMS.Web/Definitions/FormFields.cs | clean | 8f37a3287d |  | 
 PEMS.Web/Definitions/FormLoader.cs | clean | b74cfaf247 |  | 
 PEMS.Web/Definitions/FormOpenTargets.cs | clean | 1e2f638bb7 |  | 
 PEMS.Web/Definitions/FormOptions.cs | clean | 821ce12a6f |  | 
@@ -86,6 +92,7 @@ PEMS.Web/Definitions/GridOverlaps.cs | clean | e0b937cc15 |  |
 PEMS.Web/Definitions/GridRows.cs | clean | 3256e6d4ef |  | 
 PEMS.Web/Definitions/GridViewActions.cs | clean | 914004bb89 |  | 
 PEMS.Web/Definitions/HeldPermissions.cs | clean | 3f5843d971 |  | 
+PEMS.Web/Definitions/HiddenFields.cs | clean | 10097dc233 |  | 
 PEMS.Web/Definitions/HostDiagnostics.cs | clean | eeee7fa0e5 |  | 
 PEMS.Web/Definitions/InstallParts.cs | clean | 0c2c850c6a |  | 
 PEMS.Web/Definitions/KindChecks.cs | clean | 327087d062 |  | 
@@ -105,7 +112,7 @@ PEMS.Web/Definitions/ModelFlowActors.cs | clean | 77df897d72 |  |
 PEMS.Web/Definitions/ModelFlowAuthority.cs | clean | 3a7c71b9b0 |  | 
 PEMS.Web/Definitions/ModelFlowCutover.cs | clean | 671b0290df |  | 
 PEMS.Web/Definitions/ModelFlowCutoverRun.cs | clean | f7551b35f4 |  | 
-PEMS.Web/Definitions/ModelFlowEffects.cs | clean | 317e078e45 |  | 
+PEMS.Web/Definitions/ModelFlowEffects.cs | clean | 2db1038547 |  | 
 PEMS.Web/Definitions/ModelFlowEntry.cs | clean | d4d9960169 |  | 
 PEMS.Web/Definitions/ModelFlowRouting.cs | clean | 0319c4c372 |  | 
 PEMS.Web/Definitions/ModelFlowRows.cs | clean | 758617672b |  | 
@@ -135,7 +142,7 @@ PEMS.Web/Definitions/ObjectJson.cs | clean | 4195b87fff |  |
 PEMS.Web/Definitions/OpenCounts.cs | clean | 602b9fac06 |  | 
 PEMS.Web/Definitions/OpenedAction.cs | clean | dfdbc598ab |  | 
 PEMS.Web/Definitions/OperationData.cs | clean | 985d98ec50 |  | 
-PEMS.Web/Definitions/OperationDefinitions.cs | clean | 10aeb4d4c8 |  | 
+PEMS.Web/Definitions/OperationDefinitions.cs | clean | 14919bfc66 |  | 
 PEMS.Web/Definitions/OptionInputs.cs | clean | ae4720c93c |  | 
 PEMS.Web/Definitions/OptionSearch.cs | clean | 766b0e5fef |  | 
 PEMS.Web/Definitions/OrganizationSubordinatesProvider.cs | clean | d9c67eea63 |  | 
@@ -289,6 +296,7 @@ PEMS.Web/Definitions/RowsTree.cs | clean | bacd37af10 |  |
 PEMS.Web/Definitions/RowsUnionList.cs | clean | e32dc8d570 |  | 
 PEMS.Web/Definitions/RowsUnionProvider.cs | clean | d735449d22 |  | 
 PEMS.Web/Definitions/RuntimeValues.cs | clean | 361c86d860 |  | 
+PEMS.Web/Definitions/SampleData.cs | clean | 2079ed2e1d |  | 
 PEMS.Web/Definitions/ScheduledRuns.cs | clean | 568e6209ba |  | 
 PEMS.Web/Definitions/ScreenArrangement.cs | clean | 0f7aea9f4c |  | 
 PEMS.Web/Definitions/ScreenViews.cs | clean | eee217c46e |  | 
@@ -298,7 +306,7 @@ PEMS.Web/Definitions/SignedInUser.cs | clean | 34322eb8df |  |
 PEMS.Web/Definitions/SiteAnswers.cs | clean | cee545b482 |  | 
 PEMS.Web/Definitions/SlugAvailableProvider.cs | clean | 7f5b50d92d |  | 
 PEMS.Web/Definitions/SlugWorkflowShape.Effects.cs | clean | a55742ef65 |  | 
-PEMS.Web/Definitions/SlugWorkflowShape.Models.cs | clean | 2296a294a9 |  | 
+PEMS.Web/Definitions/SlugWorkflowShape.Models.cs | clean | 8c6fb9a550 |  | 
 PEMS.Web/Definitions/SlugWorkflowShape.cs | clean | 5b1830dc94 |  | 
 PEMS.Web/Definitions/StagedImportActions.cs | clean | e5d65bef90 |  | 
 PEMS.Web/Definitions/StagedImportChildren.cs | clean | 353a8c8ddb |  | 

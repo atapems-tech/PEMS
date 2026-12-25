@@ -16,7 +16,7 @@ PEMS.Application/Interfaces/IEnterpriseFileStorageService.cs | clean | 448039bfc
 PEMS.Application/Interfaces/IFileStorageService.cs | clean | 460e1aa5ae |  | 
 PEMS.Application/Interfaces/IFtpUploadService.cs | clean | 9dffeaa06d |  | 
 PEMS.Application/Interfaces/IGlobalSearchService.cs | clean | f6b6746d7d |  | 
-PEMS.Application/Interfaces/IKindDesigner.cs | clean | 766675c7a0 |  | 
+PEMS.Application/Interfaces/IKindDesigner.cs | clean | 0721f7e86f |  | 
 PEMS.Application/Interfaces/IKnowledgeBaseService.cs | ok | 04ac79f085 |  | SCRUM-1342
 PEMS.Application/Interfaces/ILicencePageService.cs | clean | 5ad46ebbd5 |  | 
 PEMS.Application/Interfaces/IMigratorCenter.cs | clean | fc9e93da29 |  | 
