@@ -2,11 +2,11 @@ namespace PEMS.Application.Definitions;
 
 /// <summary>
 /// SCRUM-1252 (design §3.4d): what follows a publish or a rollback of one definition, after it is saved: publishing a module creates its schema, publishing a model its table (additive only).
-/// A hook logs its own problems; the publish stands whatever a hook does.
+/// SCRUM-1397: a hook returns what it could not do, or throws. Inside a change set that fails the whole set; else the publish stands and the next start repeats it.
 /// </summary>
 public interface IDefinitionPublished
 {
-    Task PublishedAsync(string kind, string key, string appKey, string actor, CancellationToken ct = default);
+    Task<IReadOnlyList<string>> PublishedAsync(string kind, string key, string appKey, string actor, CancellationToken ct = default);
 }
 
 /// <summary>
