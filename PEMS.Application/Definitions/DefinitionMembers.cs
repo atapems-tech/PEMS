@@ -298,10 +298,21 @@ public static class DefinitionMembers
             ? DefinitionSections.Expand(kind, key, container).Definitions.GroupBy(d => (d.Kind, d.Key)).ToDictionary(g => g.Key, g => g.First())
             : new() { [(kind, key)] = new SectionedDefinition(kind, key, payloadJson, null, null, null, "") };
 
+    /// <summary>SCRUM-1223: gives a definition the container holds its own title and description. Its head takes those of the container, and a menu has none.</summary>
+    public static void Retitle(JsonObject container, SectionedDefinition held, string titleJson, string? descriptionJson)
+    {
+        if (held.Own || MenuSection.Holds(held) || JsonNode.Parse(titleJson) is not JsonObject title) return;
+        if (container[held.Pointer.Split('/')[1]]?[held.Key] is not JsonObject entry) return;
+        entry["title"] = title;
+        if (descriptionJson is null) entry.Remove("description");
+        else entry["description"] = JsonNode.Parse(descriptionJson);
+    }
+
     private static bool Same(SectionedDefinition? a, SectionedDefinition? b)
         => a is not null && b is not null && a.Version == b.Version && a.AppKey == b.AppKey && SameJson(a.PayloadJson, b.PayloadJson) && SameJson(a.TitleJson, b.TitleJson) && SameJson(a.DescriptionJson, b.DescriptionJson);
 
-    private static bool SameJson(string? a, string? b)
+    /// <summary>True when two JSON texts say the same, whatever their spelling.</summary>
+    public static bool SameJson(string? a, string? b)
     {
         if (a == b) return true;
         if (a is null || b is null) return false;

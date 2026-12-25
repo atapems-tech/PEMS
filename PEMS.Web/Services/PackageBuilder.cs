@@ -67,6 +67,14 @@ public sealed class PackageBuilder(IConfiguration configuration, IDefinitionPack
         return (file, Encoding.UTF8.GetBytes(data.ToJsonString()), new PackageDataSet(entity.Trim(), mode, file, array.Count), refused, keys, null);
     }
 
+    public async Task<PackageFileResult> BuildDefinitionsAsync(string definitionRefs)
+    {
+        var (files, names, error) = await DefinitionFilesAsync(definitionRefs);
+        if (error != null) return Refuse(error);
+        if (names.Count == 0) return Refuse("Name at least one definition (appKey:kind:key).");
+        return Build(PackageKind.Feed, null, DefinitionPackages.ProductVersion, null, names, [], files, $"pems-definitions-{DefinitionPackages.ProductVersion}.zip");
+    }
+
     public async Task<PackageFileResult> BuildInstallAsync(string toVersion, string schemaLevel, string? definitionRefs)
     {
         var (files, names, error) = await DefinitionFilesAsync(definitionRefs);
@@ -107,7 +115,7 @@ public sealed class PackageBuilder(IConfiguration configuration, IDefinitionPack
     private async Task<(Dictionary<string, byte[]> Files, List<string> Names, string? Error)> DefinitionFilesAsync(string? refs)
     {
         var versions = new List<DefinitionVersionRef>();
-        foreach (var r in (refs ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        foreach (var r in (refs ?? "").Split([',', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
             if (r.Split(':', 3).Length != 3) return (new Dictionary<string, byte[]>(), new List<string>(), $"'{r}' is not appKey:kind:key.");
             versions.Add(new DefinitionVersionRef(r, null));

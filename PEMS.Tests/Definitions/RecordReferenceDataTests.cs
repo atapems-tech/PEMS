@@ -1,4 +1,5 @@
 using PEMS.Application.Definitions;
+using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
@@ -113,5 +114,20 @@ public sealed class RecordReferenceDataTests
         Assert.Equal("record-key", RecordReferenceDataApplier.KeyName(ModelRecords.Parse("desk", "ticket", Ticket), "record-key"));
         Assert.Equal("[record-key]", RecordSql.Sys(note, "recordKey"));
         Assert.True(note.Readable("record-key"));
+    }
+
+    [Fact]
+    public void Every_shipped_list_of_a_model_has_a_key_for_its_rows()   // SCRUM-1267
+    {
+        var lists = ShippedDefinitions.All("reference-data").SelectMany(d => ReferenceDataKind.Lists(d.Key, d.PayloadJson))
+            .Select(l => (l.Key, l.PayloadJson, Model: ReferenceDataKind.Target(l.PayloadJson).RecordType)).Where(l => l.Model?.Contains('.') == true).ToList();
+        Assert.NotEmpty(lists);
+        Assert.Empty(lists.Where(l => ReferenceDataKind.Options(l.PayloadJson).AddMissing is null && Key(l.Model!, l.PayloadJson) is null).Select(l => $"{l.Key}: {l.Model} has no key for its rows"));
+
+        static string? Key(string address, string list)
+        {
+            var parts = address.Split('.');
+            return RecordReferenceDataApplier.KeyName(ModelRecords.Parse(parts[0], parts[1], ShippedDefinitions.Payload("model", address)), ReferenceDataKind.KeyField(list));
+        }
     }
 }

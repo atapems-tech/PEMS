@@ -309,7 +309,7 @@ public class EmployeeRoleDisciplineManagementTests
     public async Task DisciplineMasterNavigation_FollowsThePermission_NotRoleNames()
     {
         var ctx = PemsDbContextFactory.CreateInMemory("dn_" + Guid.NewGuid().ToString("N"));
-        foreach (var r in SystemRoles.All) ctx.Roles.Add(new ApplicationRole(r) { NormalizedName = r.ToUpperInvariant() });
+        foreach (var r in BaseRoles.OfPlatform) ctx.Roles.Add(new ApplicationRole(r) { NormalizedName = r.ToUpperInvariant() });
         await ctx.SaveChangesAsync();
         var perm = new PermissionService(ctx, new AccessControlService(ctx));
         await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx, "documents-defaults");

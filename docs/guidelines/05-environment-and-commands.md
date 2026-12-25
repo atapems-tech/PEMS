@@ -34,24 +34,32 @@ dotnet ef migrations has-pending-model-changes --project PEMS.Migrations --start
 | Table or column of an EF entity, a data move, a drop | an EF migration in `PEMS.Migrations` (rules: [CODE_FIRST_DATABASE](../deployment/CODE_FIRST_DATABASE.md)) | a script under `scripts/`, an `EnsureCreated` |
 | Table or column of a model (`[module].[model]`) | the model definition; the model schema applier adds it (additive only) | a migration for a model table |
 | Column of an adopted table (`adopt.table`, the entity left the EF model) | a hand-written, guarded migration (`IF COL_LENGTH(...) IS NULL ALTER TABLE ... ADD`): neither EF nor the applier touches that table | a field in the definition with no column behind it |
-| Definitions, permissions matrix, reference rows, settings, menus | the shipped definition files; the system definition seeder and the module-data appliers | a C# seeder for a converted module |
+| Definitions, permissions matrix, reference rows, settings, menus | the shipped definition files; the install (`InstallParts`) | a C# seeder for a converted module |
 | A retired screen or model | a definition rule (`replaces`, or simply no longer shipped) | deleting rows by script |
 
 **Order of a start** (`PEMS.Web/Program.cs`; every step is safe to run again, and all of them run under one start lock per database, `StartLock`):
 
 1. The definition files are read and checked (a bad file stops the start before the database is touched).
-2. `database`: create the database when missing, then the pending EF migrations (`DatabaseUpdateService`, optional backup first, a row in `DatabaseUpdateRuns`).
-3. `identity`: roles and the first administrator.
-4. `system definitions`: ship the definition files by content hash (no version number to bump), upgrade stored ones, retire and archive what is no longer shipped, held by a container, or replaced (`replaces`).
-5. `module data`: record tables, the admin tables of the four kinds, model tables and columns, saved views, rollups, model permissions, permission sets, reference data, old-engine workflows.
-6. `seeders`: roles and permissions, the reference lists that name a table, the start rules and two backfills, in their fixed order.
-7. `sidebar`: the menu sync.
-8. At host start: the two flow cut-overs (once per model, ledger row), then the web server listens.
+2. `database`: create the database when missing, then the pending EF migrations (`DatabaseUpdateService`, optional backup first, a row in `DatabaseUpdateRuns`), then **the install** (SCRUM-1397, below).
+3. `models`: the tables of the adopted models are resolved in memory. It writes nothing, and it runs at every start, also when there is nothing to install.
+4. `accounts`: the first administrator of an empty user table.
+5. At host start: the two flow cut-overs (once per model, ledger row), and in the background the rows that follow what people write (`RowCatchUp`: follow-up rows, rule tables with `start`, workflow bindings); the web server listens.
 
-The log ends with one line, `Start finished in N s (6 steps): ...`, naming each step, its time and what it applied (`StartReport`). A step that fails logs `Start stopped in step '...'` with the steps done before it; fix the cause and start again.
+**The install** (`DefinitionInstall`, parts in `PEMS.Web/Definitions/InstallParts.cs`) is everything the definitions of a version bring. The start, the database update page and an install or update package run the same step:
+1. `definitions`: ship the definition files by content hash (no version number to bump), upgrade stored ones, retire and archive what is no longer shipped, held by a container, or replaced (`replaces`).
+2. `module data`: record tables, the admin tables of the four kinds, model tables and columns, saved views, rollups, model permissions, permission sets with the base roles, reference data, old-engine workflows.
+3. `access`: the matrix rows and user roles as the grants the access decision reads.
+4. `reference lists`: the lists that name a table of the platform.
+5. `sidebar`: the menu sync.
+
+It is recorded in `AppliedPackages` (kind `product`) with a hash of the shipped files, the build of the PEMS programs and the settings the parts read. A start with the same hash asks one row and installs nothing. The row is opened before the work and closed after it, so a run that stopped is taken up by the next start. A problem a part tells keeps the row open, so the next start tries again; a line marked with `InstallNote.Kept` (a change of the customer that stays) does not. What fails after a publish opens the row again. A start does not look for rows that someone deleted in the database; the button **Install the definitions again** on Admin > Database Update (`DatabaseUpdate.Reinstall`) opens the record and runs the same install, which puts them back. The page shows the result of the newest install. A row whose values were changed counts as the customer's and stays.
+
+**A new part of the install** goes into `InstallParts.All`, or into an applier one of them runs, and never into `Program.cs`. What a part keeps **in memory** is lost at the next start with the same content: do that in the step `models`, not in a part.
+
+The log ends with one line, `Start finished in N s (3 steps): ...`, naming each step, its time and what it applied (`StartReport`). A step that fails logs `Start stopped in step '...'` with the steps done before it; fix the cause and start again.
 
 **Write every start step so that:**
-- it is idempotent (adds what is missing, compares before it writes), because a start can stop half-way and the next one repeats all steps;
+- it is idempotent (adds what is missing, compares before it writes), because a start can stop half-way and the next one repeats all parts of the install;
 - a migration never throws for data it does not like and never depends on a table that an applier makes later in the same start (migrations run first: guard with `OBJECT_ID(...) IS NOT NULL`);
 - a one-time data move records itself (a migration, or a row in `[admin].[schema-ledger]`) and runs inside one transaction.
 

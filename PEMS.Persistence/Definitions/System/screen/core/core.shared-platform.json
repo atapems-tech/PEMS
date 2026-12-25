@@ -1232,6 +1232,51 @@
           ]
         }
       },
+      "packager-definitions": {
+        "version": 1,
+        "title": {
+          "en": "Vendor: build a package of definitions",
+          "fa": "فروشنده: ساخت بستهٔ تعریف‌ها"
+        },
+        "description": {
+          "en": "A signed package that brings only definitions: no version step, no data, safe to run again",
+          "fa": "بستهٔ امضاشده‌ای که فقط تعریف می‌آورد: بدون گام نسخه و بدون داده، و اجرای دوبارهٔ آن بی‌خطر است"
+        },
+        "payload": {
+          "id": "packager-definitions",
+          "title": {
+            "en": "Vendor: build a package of definitions",
+            "fa": "فروشنده: ساخت بستهٔ تعریف‌ها"
+          },
+          "submitLabel": {
+            "en": "Build and download",
+            "fa": "ساخت و دریافت"
+          },
+          "actionKey": "packager-definitions",
+          "permission": "Definitions.Create",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "definitions",
+              "label": {
+                "en": "Definitions (appKey:kind:key, one per line or comma separated)",
+                "fa": "تعریف‌ها (appKey:kind:key، هر کدام در یک خط یا جدا با ویرگول)"
+              },
+              "kind": "textArea",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Name at least one definition.",
+                  "fa": "دست‌کم یک تعریف را نام ببرید."
+                }
+              },
+              "maxLength": 20000,
+              "span": 2
+            }
+          ]
+        }
+      },
       "packager-feed": {
         "version": 1,
         "title": {
@@ -2905,6 +2950,28 @@
             "upload": {
               "profile": "migrationPackage",
               "maxFileMb": 100
+            }
+          }
+        }
+      },
+      "packager-definitions": {
+        "version": 1,
+        "title": {
+          "en": "Build a package of definitions",
+          "fa": "ساخت بستهٔ تعریف‌ها"
+        },
+        "description": {
+          "en": "Build a package of definitions",
+          "fa": "ساخت بستهٔ تعریف‌ها"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Packager",
+            "action": "BuildDefinitions",
+            "args": {
+              "definitionRefs": "field:definitions"
             }
           }
         }

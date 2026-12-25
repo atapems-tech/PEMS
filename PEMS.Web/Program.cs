@@ -84,7 +84,9 @@ builder.Services.AddScoped<PEMS.Application.Interfaces.IDatabaseUpdateService>(s
     sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<PEMS.Persistence.Services.DatabaseUpdateService>>(),
     databaseMigrationTimeoutMinutes,
     databaseBackupBeforeUpdate,
-    databaseBackupDirectory));
+    databaseBackupDirectory,
+    sp.GetRequiredService<PEMS.Persistence.Initialization.DefinitionInstall>()));
+PEMS.Web.Definitions.InstallParts.AddPemsInstall(builder.Services, builder.Configuration);   // SCRUM-1397: what follows the schema, for the start, the update page and a package
 // SCRUM-1359: one start at a time per database; a second instance waits this long for the first (the cut-overs at host start read it too)
 var startLockOptions = new PEMS.Persistence.Initialization.StartLockOptions(TimeSpan.FromMinutes(databaseMigrationTimeoutMinutes));
 builder.Services.AddSingleton(startLockOptions);
@@ -693,63 +695,22 @@ _ = app.Services.GetRequiredService<PEMS.Application.Definitions.IDefinitionFile
 // Seed Roles / Default Admin User
 // =========================
 
-// SCRUM-1359 (docs/guidelines/05, "A restart applies everything"): the steps below are all a new version needs in the database; each is safe to run again, they run under one start lock
-// per database (a second instance waits and then finds everything applied), and the report names each step, its time and what it applied.
+// SCRUM-1359, SCRUM-1397 (docs/guidelines/05, "A restart applies everything"): a start brings the database to this version in one step, the same the update page and a package run: the migrations, then what
+// the definitions of this version bring (PEMS.Web/Definitions/InstallParts.cs), installed once per content. The report names each step, its time and what it applied.
 var startReport = new PEMS.Persistence.Initialization.StartReport(databaseLogger);
-await using (await PEMS.Persistence.Initialization.StartLock.AcquireAsync(builder.Configuration.GetConnectionString("PEMSConnection"), startLockOptions, databaseLogger))
-{
-// Apply pending EF migrations (+ full-text search objects) before any seeder touches the schema.
 await startReport.RunAsync("database", () => PEMS.Persistence.Initialization.DatabaseInitializer.MigrateAsync(app.Services, databaseOptions, databaseLogger));
 
+using (var scope = app.Services.CreateScope())   // in memory, so at every start: the tables of the models that adopt an entity
+    await startReport.RunAsync("models", () => PEMS.Web.Definitions.RecordSchemaApplier.StartAsync(scope.ServiceProvider, app.Logger));
+
+// The accounts come from the settings, not from the definitions: the first administrator of an empty user table, and the password reset of a development machine
+await using (await PEMS.Persistence.Initialization.StartLock.AcquireAsync(builder.Configuration.GetConnectionString("PEMSConnection"), startLockOptions, databaseLogger))
 using (var scope = app.Services.CreateScope())
-{
-    await startReport.RunAsync("identity", () => IdentitySeeder.SeedAsync(scope.ServiceProvider));
-
-    // SCRUM-579: the definitions that ship with the product go into the definition tables (System origin); the engines read the database only. Idempotent: install and upgrade are the same code.
-    await startReport.RunAsync("system definitions", async () => PEMS.Persistence.Seed.SystemDefinitionSeeder.Describe(await PEMS.Persistence.Seed.SystemDefinitionSeeder.SeedAsync(scope.ServiceProvider)));
-
-    // ADR-0017: the module-as-data appliers (record tables, permission sets, reference data, workflows, help articles) in their one order; a publish of those kinds runs the same (SCRUM-1272, before: the migrator, SCRUM-767)
-    await startReport.RunAsync("module data", async () =>
+    await startReport.RunAsync("accounts", async () =>
     {
-        var moduleDataProblems = await PEMS.Web.Definitions.ModuleDataAppliers.StartAsync(scope.ServiceProvider, app.Logger);
-        return moduleDataProblems == 0 ? "all applied" : $"{moduleDataProblems} problem(s), those parts were NOT updated (see the warning above)";
+        await IdentitySeeder.SeedAsync(scope.ServiceProvider);
+        await DevAdminPasswordReset.ResetIfRequestedAsync(scope.ServiceProvider, app.Environment, app.Logger);
     });
-
-    // SCRUM-1359: roles, permissions, the reference lists and the backfills, in their one order; each only adds what is missing
-    await startReport.RunAsync("seeders", async () =>
-    {
-    // طبق «PEMS Phase 6B Closure Validation» بند ۳: مکانیزم Development-only برای بازنشانی
-    // رمز کاربر admin به مقدار پیش‌فرض مستندشده - فقط وقتی IsDevelopment() و
-    // PEMS_DEV_RESET_ADMIN_PASSWORD=true هر دو برقرار باشند (پیش‌فرض خاموش). جزئیات/دروازه‌های
-    // ایمنی در DevAdminPasswordReset مستند شده.
-    await DevAdminPasswordReset.ResetIfRequestedAsync(
-        scope.ServiceProvider, app.Environment, app.Logger);
-
-    // Role Catalog: نقش‌های پایه + متادیتا (فقط افزودنی، Idempotent) - باید قبل از SeedFromLegacyAsync
-    // اجرا شود تا RolePermission های نقش‌های تازه‌ساخته‌شده به Grant همگام شوند.
-    var roleCatalogResult = await PEMS.Persistence.Seed.RoleCatalogSeeder.SeedAsync(scope.ServiceProvider);
-    foreach (var (custom, baseline) in roleCatalogResult.PossibleDuplicates)
-        app.Logger.LogWarning("Role Catalog: custom role '{Custom}' looks like baseline role '{Baseline}' (not merged).", custom, baseline);
-
-    // طبق سند RBAC-ABAC Authorization Architecture (فاز ۱): داده‌ی RolePermission/
-    // RoleModuleAction/AspNetUserRoles بالا را به مدل عمومی جدید (Permission/RolePermissionGrant/
-    // RoleAssignment) کپی می‌کند - باید بعد از نقش‌ها اجرا شود
-    await PEMS.Persistence.Seed.AccessControlSeeder.SeedFromLegacyAsync(scope.ServiceProvider);
-
-    // SCRUM-1348: the reference lists of the definitions (each names its table), in the order they need each other: departments, disciplines, equipment classes, failure modes and the rest
-    await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(scope.ServiceProvider);
-
-    // SCRUM-1086: the rule tables that run at the start (record.apply-rules with start), after the coded lists they give a row of
-    await PEMS.Web.Definitions.RuleTableRun.StartAsync(scope.ServiceProvider, app.Logger);
-
-    // SCRUM-103: explicit binding for every module workflow (after all workflow seeders), so Workflow Management can edit them
-    await PEMS.Persistence.Seed.WorkflowBindingBackfillSeeder.SeedAsync(scope.ServiceProvider);
-    });
-
-    // SCRUM-590, B12 (SCRUM-1114, SCRUM-1142): every sidebar item is a published menu definition (a submenu of a module, a place of a model or a screen: SCRUM-1387); the ownership rule of the sync is unchanged
-    await startReport.RunAsync("sidebar", async () => $"{await PEMS.Web.Navigation.SidebarMenuSync.ApplyAsync(scope.ServiceProvider)} item(s) changed");   // SCRUM-1272: a menu publish runs the same (before: the migrator center after a package, SCRUM-767)
-}
-}
 databaseLogger.LogInformation("{Summary}", startReport.Summary());
 
 

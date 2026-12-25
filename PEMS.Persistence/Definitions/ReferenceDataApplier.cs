@@ -129,7 +129,7 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
                     Write(entity, row, props);
                     binding.OnCreate?.Invoke(entity);
                     db.Set<T>().Add(entity);
-                    db.ReferenceDataRowStates.Add(State(binding.ListKey, row));
+                    Remember(db, states, binding.ListKey, row);
                     inserted++;
                     break;
                 }
@@ -137,15 +137,12 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
                 {
                     var row = byKey[step.Key];
                     Write(entities[step.Key], row, props);
-                    var state = states[step.Key];
-                    state.ShippedHash = ReferenceDataSync.Fingerprint(row.Values);
-                    state.Owner = row.Owner;
-                    state.UpdatedAtUtc = DateTime.UtcNow;
+                    Remember(db, states, binding.ListKey, row);
                     updated++;
                     break;
                 }
                 case RowAction.Unchanged:
-                    if (!states.ContainsKey(step.Key)) { db.ReferenceDataRowStates.Add(State(binding.ListKey, byKey[step.Key])); adopted++; }
+                    if (!states.ContainsKey(step.Key)) { Remember(db, states, binding.ListKey, byKey[step.Key]); adopted++; }
                     else unchanged++;
                     break;
                 case RowAction.UpstreamChanged:
@@ -320,8 +317,13 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
     /// <summary>SCRUM-1147: the natural key of a row as one text (the values in order, null as empty).</summary>
     private static string NaturalKey(IEnumerable<string?> values) => string.Join("\u001f", values.Select(v => v ?? ""));
 
-    private static ReferenceDataRowState State(string list, ShippedRow row)
-        => new() { ListKey = list, RowKey = row.Key, Owner = row.Owner, ShippedHash = ReferenceDataSync.Fingerprint(row.Values), UpdatedAtUtc = DateTime.UtcNow };
+    /// <summary>Remembers what the product wrote for a row of <paramref name="list"/>. A row that was deleted in its table and is written again is still remembered: its state is the same one.</summary>
+    /// <param name="states">The states of the list by row key.</param>
+    public static void Remember(PEMSDbContext db, IDictionary<string, ReferenceDataRowState> states, string list, ShippedRow row)
+    {
+        if (!states.TryGetValue(row.Key, out var state)) db.ReferenceDataRowStates.Add(states[row.Key] = state = new ReferenceDataRowState { ListKey = list, RowKey = row.Key });
+        (state.Owner, state.ShippedHash, state.UpdatedAtUtc) = (row.Owner, ReferenceDataSync.Fingerprint(row.Values), DateTime.UtcNow);
+    }
 
     private static void Write<T>(T entity, ShippedRow row, Dictionary<string, PropertyInfo> props) where T : class
     {

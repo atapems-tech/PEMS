@@ -116,10 +116,11 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
         return new(null, null, new Dictionary<string, byte[]>(), resource.ToPackage().Items, null);
     }
 
-    public async Task<DefinitionPackageImport> ImportAsync(IReadOnlyList<DefinitionPackageItem> items, string actor, CancellationToken ct = default)
+    public async Task<DefinitionPackageImport> ImportAsync(DefinitionPackageFile package, string actor, CancellationToken ct = default)
     {
+        var items = package.Definitions;
         if (items.Count == 0) return new(false, new("The package has no definitions.", "بسته تعریفی ندارد."));
-        var imported = await definitions.ImportAsync(new DefinitionPackage(DefinitionPackage.CurrentFormat, DateTime.UtcNow, items), actor, ct);
+        var imported = await definitions.ImportAsync(new DefinitionPackage(DefinitionPackage.CurrentFormat, DateTime.UtcNow, items), actor, package.IsOfVendor, ct);
         if (!imported.Success)
         {
             var first = imported.Errors?.FirstOrDefault();
@@ -127,14 +128,18 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
             return new(false, new($"The definitions were not imported: {reason}", $"تعریف‌ها وارد نشدند: {reason}"));
         }
         var result = imported.Value!;
+        if (result.DefinitionIds.Count == 0) return new(true, Both(DefaultTexts.Text("package.nothingNew")));
         var set = await OpenChangeSetAsync(items, actor, ct);
         // SCRUM-1279: the texts are in default-texts.json
         var parts = new List<TranslatableText> { DefaultTexts.Format("package.imported", result.Created, result.Updated) };
+        if (result.Unchanged > 0) parts.Add(DefaultTexts.Format("package.unchanged", result.Unchanged));
         if (set is { } id) parts.Add(DefaultTexts.Format("package.checkChangeSet", id));
         if (set is null || items.Any(i => !InChangeSet(i))) parts.Add(DefaultTexts.Text("package.publishOthers"));
         string Joined(string lang) => string.Join(" ", parts.Select(p => DefaultTexts.In(p, lang)));
         return new(true, new(Joined("en"), Joined("fa")), result.Created, result.Updated, set);
     }
+
+    private static PackageText Both(TranslatableText text) => new(DefaultTexts.In(text, "en"), DefaultTexts.In(text, "fa"));
 
     /// <summary>A draft of a module, model, screen or workflow of the core app joins its author's open change set (<see cref="ChangeSetDraftTracker"/>); other drafts are published one by one.</summary>
     private static bool InChangeSet(DefinitionPackageItem item) => item.AppKey == "core" && AdminDefinitionTables.Holds(item.Kind);

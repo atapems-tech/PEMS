@@ -1,0 +1,82 @@
+using System.Text.Json.Nodes;
+using Microsoft.EntityFrameworkCore;
+using PEMS.Application.Definitions;
+
+namespace PEMS.Tests.Definitions;
+
+/// <summary>SCRUM-1397: what an administrator changed in a page or form moves along when the product holds it in another container (<see cref="MovedMembers"/>).</summary>
+public sealed class MovedMembersTests
+{
+    [Fact]
+    public async Task A_changed_page_moves_along_into_the_container_that_holds_it_now_and_stays_the_customers()
+    {
+        var world = await HeldMemberWorld.ShippedAsync();
+        await EditScreenAsync(world, "list-page", "detail-page");
+
+        // the next version: the model holds the page and the forms of the screen, and the screen ships no longer
+        var package = MovedPackage("""{"layout":"list-page","form":"board.new","route":"new"}""");
+        Assert.True((await world.New().Definitions.ShipAsync(package, "system")).Ok);
+        var moved = await world.New().Definitions.CarryMovedAsync(package, "system");
+        Assert.Equal(["screen desk.board: page desk-board (now in model desk.item)"], moved.Carried);
+        Assert.Empty(moved.Left);
+
+        var after = world.New();
+        Assert.Contains("detail-page", (await after.Store.GetPublishedAsync("page", "desk-board"))!.PayloadJson);
+        Assert.Contains("Newer", (await after.Store.GetPublishedAsync("form", "board.new"))!.PayloadJson);   // what nobody changed is the product's of now
+        Assert.True((await after.Db.Definitions.SingleAsync(d => d.Kind == "model" && d.Key == "desk.item")).IsCustomized);
+        Assert.Null((await after.Db.Definitions.SingleAsync(d => d.Kind == "screen" && d.Key == "desk.board")).PublishedVersionId);   // nothing is left of it
+
+        var again = await world.New().Definitions.CarryMovedAsync(package, "system");
+        Assert.Equal((0, 0), (again.Carried.Count, again.Left.Count));
+        // the version after that changes the page once more: the customer's stays, by the rule of a customized container
+        Assert.True((await world.New().Definitions.ShipAsync(MovedPackage("""{"layout":"list-page","route":"newer"}"""), "system")).Ok);
+        Assert.Contains("detail-page", (await world.New().Store.GetPublishedAsync("page", "desk-board"))!.PayloadJson);
+    }
+
+    [Fact]
+    public async Task A_changed_form_moves_along_and_what_was_changed_in_the_new_container_too_is_named()
+    {
+        var world = await HeldMemberWorld.ShippedAsync();
+        await EditScreenAsync(world, "\"en\":\"New\"", "\"en\":\"My new\"");
+        await EditScreenAsync(world, "\"en\":\"Edit\"", "\"en\":\"My edit\"");
+        var package = MovedPackage("""{"layout":"list-page"}""");
+        Assert.True((await world.New().Definitions.ShipAsync(package, "system")).Ok);
+        await EditAsync(world, "model", "desk.item", p => p["forms"]!["board.edit"]!["payload"] = JsonNode.Parse(HeldMemberWorld.Form("Changed there")));
+
+        var moved = await world.New().Definitions.CarryMovedAsync(package, "system");
+        Assert.Equal(["screen desk.board: form board.new (now in model desk.item)"], moved.Carried);
+        Assert.StartsWith("screen desk.board: form board.edit (now in model desk.item): it was changed in its new container too", Assert.Single(moved.Left));
+        var after = world.New();
+        Assert.Contains("My new", (await after.Store.GetPublishedAsync("form", "board.new"))!.PayloadJson);
+        Assert.Contains("Changed there", (await after.Store.GetPublishedAsync("form", "board.edit"))!.PayloadJson);
+        Assert.Contains(await after.Db.DefinitionVersions.Select(v => v.PayloadJson).ToListAsync(), p => p.Contains("My edit", StringComparison.Ordinal));   // in the history
+    }
+
+    /// <summary>The package of <see cref="HeldMemberWorld"/> after its screen moved into the model.</summary>
+    private static List<ShippedDefinition> MovedPackage(string page)
+    {
+        var (model, screen) = (HeldMemberWorld.Model(), HeldMemberWorld.Screen());
+        model["pages"] = new JsonObject { ["desk-board"] = HeldMemberWorld.Member(page, "Board", "تابلو") };
+        foreach (var (key, form) in (JsonObject)screen["forms"]!) model["forms"]![key] = JsonNode.Parse(form!.ToJsonString().Replace("\"New\"", "\"Newer\"", StringComparison.Ordinal));
+        return HeldMemberWorld.Package().Where(p => p.Kind != "screen").Select(p => p.Key == "desk.item" && p.Kind == "model" ? p with { PayloadJson = model.ToJsonString() } : p).ToList();
+    }
+
+    private static Task EditScreenAsync(HeldMemberWorld world, string from, string to) => EditAsync(world, "screen", "desk.board", p =>
+    {
+        foreach (var section in new[] { "pages", "forms" })
+            foreach (var entry in ((JsonObject)p[section]!).Select(e => e.Value!).ToList()) entry["payload"] = JsonNode.Parse(entry["payload"]!.ToJsonString().Replace(from, to, StringComparison.Ordinal));
+    });
+
+    /// <summary>An administrator changes a container and publishes it.</summary>
+    private static async Task EditAsync(HeldMemberWorld world, string kind, string key, Action<JsonNode> change)
+    {
+        var s = world.New().Definitions;
+        var row = (await s.FindAsync("core", kind, key))!;
+        var draft = (await s.CreateDraftAsync(row.Id, null, row.Revision, HeldMemberWorld.User)).Value!;
+        var payload = JsonNode.Parse(draft.PayloadJson)!;
+        change(payload);
+        var saved = await s.SaveDraftAsync(row.Id, payload.ToJsonString(), "edit", draft.Info.Revision, HeldMemberWorld.User);
+        var published = await s.PublishAsync(row.Id, saved.Value!.Info.Revision, HeldMemberWorld.User);
+        Assert.True(published.Success, published.Code);
+    }
+}

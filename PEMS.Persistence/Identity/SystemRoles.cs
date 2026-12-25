@@ -1,8 +1,8 @@
 ﻿namespace PEMS.Persistence.Identity;
 
 /// <summary>
-/// نام‌های ثابت نقش‌های سیستم؛ برای استفاده در [Authorize(Roles = ...)]، Seed کردن نقش‌ها،
-/// و فیلتر کردن منوها بر اساس نقش، به جای رشته‌ی خام در جاهای مختلف کد استفاده شود.
+/// نام‌های ثابت نقش‌هایی که خود پلتفرم به نام می‌پرسد؛ به جای رشته‌ی خام در کد استفاده شود.
+/// SCRUM-1151: فهرست نقش‌های پایه با عنوان و توضیح در تعریف platform-roles (مجموعه‌مجوز ماژول admin) است، نه اینجا.
 /// </summary>
 public static class SystemRoles
 {
@@ -22,36 +22,4 @@ public static class SystemRoles
     public const string Legal = "Legal";
     public const string Finance = "Finance";
     public const string HSE = "HSE";
-
-    public static readonly string[] All =
-    {
-        SystemAdmin,
-        EngineeringManager,
-        EngineeringSupervisor,
-        DisciplineEngineer,
-        DocumentController,
-        MaintenanceEngineer,
-        ContractManager,
-        QAManager,
-        Viewer,
-        Legal,
-        Finance,
-        HSE
-    };
-
-    public static readonly Dictionary<string, string> DisplayNames = new()
-    {
-        [SystemAdmin] = "System Admin",
-        [EngineeringManager] = "Engineering Manager",
-        [EngineeringSupervisor] = "Engineering Supervisor",
-        [DisciplineEngineer] = "Discipline Engineer",
-        [DocumentController] = "Document Controller",
-        [MaintenanceEngineer] = "Maintenance Engineer",
-        [ContractManager] = "Contract Manager",
-        [QAManager] = "QA Manager",
-        [Viewer] = "Viewer",
-        [Legal] = "Legal",
-        [Finance] = "Finance",
-        [HSE] = "HSE"
-    };
 }
