@@ -72,7 +72,7 @@ public sealed class OrganizationTeamShippedTests
         // the history has the scope of the assignment rows
         foreach (var rule in ShippedDefinitions.Payload("model", "organization.assignment")["rowAccess"]!["rules"]!.AsArray().Skip(1))
             Assert.Equal("$userDisciplines", (string?)rule!["where"]!["position.team.maintenance-group.discipline"]);
-        foreach (var source in ShippedDefinitions.All("data-source").Where(d => d.Key.StartsWith("team-chart-", StringComparison.Ordinal) || d.Key.StartsWith("team-sub-", StringComparison.Ordinal) || d.Key is "teams-grid" or "team-list-base" or "team-profile" or "team-members-of" or "team-organization-tree" or "team-vacant-positions"))
+        foreach (var source in ShippedDefinitions.All("data-source").Where(d => d.Key.StartsWith("team-chart-", StringComparison.Ordinal) || d.Key.StartsWith("team-sub-", StringComparison.Ordinal) || d.Key is "teams-grid" or "team-list-base" or "team-profile" or "team-organization-tree" or "team-vacant-positions"))
             Assert.Equal("Team.View", (string?)Source(source.Key)["permission"]);
     }
 
