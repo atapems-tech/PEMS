@@ -288,7 +288,10 @@ public static partial class ModelFlows
         {
             // SCRUM-1304: the initiator is read too when the flow has a responsible status (a requester-manager resolves from it), and the open task for a step that leaves one
             var initiator = ModelFlowActors.Needs(candidate) || flow.Statuses.Any(s => s.Responsible) ? await ModelFlowActors.InitiatorAsync(db, flow, type, id, ct) : null;
-            var parties = new FlowParties(actor, initiator) { Task = candidate.FromResponsible ? await ModelFlowActors.OpenTaskAsync(db, type, id, ct) : null, VoteAs = invocation.Values.GetValueOrDefault(ModelFlowActors.VoteAs) };
+            var parties = new FlowParties(actor, initiator)
+            {
+                Task = candidate.FromResponsible ? await ModelFlowActors.OpenTaskAsync(db, type, id, ct) : null, VoteAs = invocation.Values.GetValueOrDefault(ModelFlowActors.VoteAs)
+            };
             var check = await CheckAsync(services, type, candidate, row, invocation.Roles, invocation.UserName, ct, parties);
             if (check.Allowed) return new(candidate, actor, initiator);
             if (check.Offered || listed.Count == 1) offered ??= check.Reason ?? Msg("You may not take this step.", "اجازه‌ی این گام را ندارید.");
@@ -352,7 +355,8 @@ public static partial class ModelFlows
     {
         var slots = await ModelFlowActors.SlotsAsync(db, type, id, current ?? "", ct);
         var member = vote.Each is null ? null : await ModelFlowActors.MemberAsync(db, vote.Each, actor, ct);
-        if (ModelFlowActors.Slot(slots, invocation.UserName, ModelFlowActors.VoteRoles(invocation.Roles, invocation.Values.GetValueOrDefault(ModelFlowActors.VoteAs)), actor, vote.PerRole, member) is not { } slot) return ActionOutcome.Refused(ModelFlowActors.NoVote);
+        var roles = ModelFlowActors.VoteRoles(invocation.Roles, invocation.Values.GetValueOrDefault(ModelFlowActors.VoteAs));
+        if (ModelFlowActors.Slot(slots, invocation.UserName, roles, actor, vote.PerRole, member) is not { } slot) return ActionOutcome.Refused(ModelFlowActors.NoVote);
         var decision = transition.Slug == vote.Approve ? "Approve" : "Reject";
         if (transition.Action == ModelFlow.CommentAct) decision = ModelFlow.CommentAct;   // SCRUM-1399
         if (vote.Choices is { } choices)   // SCRUM-1250 (G1): the posted decision is one of the choices; a comment is a response that does not reject (the approve step records it as Comment)

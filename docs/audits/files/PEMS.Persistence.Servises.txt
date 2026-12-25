@@ -12,7 +12,7 @@ PEMS.Persistence/Servises/DefinitionPublishGuard.cs | clean | 0282cfb0b1 |  |
 PEMS.Persistence/Servises/DefinitionService.Archive.cs | clean | 2ddf928467 |  | 
 PEMS.Persistence/Servises/DefinitionService.Held.cs | clean | 9fc2b019b3 |  | 
 PEMS.Persistence/Servises/DefinitionService.Import.cs | clean | dea6fa3faa |  | 
-PEMS.Persistence/Servises/DefinitionService.Moved.cs | clean | 0c91c611aa |  | 
+PEMS.Persistence/Servises/DefinitionService.Moved.cs | clean | 649704fce5 |  | 
 PEMS.Persistence/Servises/DefinitionService.Shipping.cs | clean | a261675f1f |  | 
 PEMS.Persistence/Servises/DefinitionService.Versions.cs | clean | 21c11d6ab4 |  | 
 PEMS.Persistence/Servises/DefinitionService.cs | clean | d21b6c2e70 |  | 
