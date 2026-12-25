@@ -1477,20 +1477,7 @@
                 "handler": "workflow.cancel",
                 "parameters": {
                   "recordType": "work.work-order",
-                  "objectType": "WorkOrderMultiDisciplineReview"
-                },
-                "values": {
-                  "recordId": "field:id",
-                  "reason": "field:comment"
-                }
-              },
-              {
-                "as": "older",
-                "when": "values.actionType == 'cancel' or values.actionType == 'cancel-work' or values.actionType == 'legacy-cancel'",
-                "handler": "workflow.cancel",
-                "parameters": {
-                  "recordType": "work.work-order",
-                  "objectType": "WorkOrder"
+                  "flow": "work.work-order-review"
                 },
                 "values": {
                   "recordId": "field:id",

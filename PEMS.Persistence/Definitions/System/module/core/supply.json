@@ -52,13 +52,13 @@
         "supply.supplier-level"
       ],
       "flows": [
-        "supply.award-approval",
-        "supply.blocking",
-        "supply.evaluation-approval",
+        "supply.annual-plan",
+        "supply.award",
+        "supply.blocked-supplier",
         "supply.material-requisition",
-        "supply.opening-signoff",
-        "supply.plan-approval",
-        "supply.purchase-route"
+        "supply.opening-minutes",
+        "supply.purchase-route",
+        "supply.supplier-evaluation"
       ],
       "screens": [
         "supply.audit",

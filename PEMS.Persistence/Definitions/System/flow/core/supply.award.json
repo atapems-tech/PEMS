@@ -1,0 +1,174 @@
+{
+  "kind": "flow",
+  "key": "supply.award",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تأیید انتخاب برنده",
+    "en": "Award approval"
+  },
+  "payload": {
+    "flow": {
+      "slug": "approval",
+      "model": "award",
+      "origin": {
+        "kind": "workflow",
+        "key": "supply.award",
+        "props": [
+          "slug",
+          "model",
+          "legacy",
+          "statuses",
+          "transitions"
+        ]
+      }
+    },
+    "statuses": [
+      {
+        "slug": "proposed",
+        "title": {
+          "fa": "پیشنهاد کمیسیون",
+          "en": "Proposed by the committee"
+        },
+        "initial": true
+      },
+      {
+        "slug": "approval",
+        "title": {
+          "fa": "تأیید مرجع مجاز",
+          "en": "Approval by authority"
+        }
+      },
+      {
+        "slug": "notification",
+        "title": {
+          "fa": "ابلاغ برنده",
+          "en": "Award letter"
+        }
+      },
+      {
+        "slug": "completed",
+        "title": {
+          "fa": "تکمیل‌شده",
+          "en": "Completed"
+        },
+        "final": true,
+        "aside": true
+      },
+      {
+        "slug": "rejected",
+        "title": {
+          "fa": "ردشده",
+          "en": "Rejected"
+        },
+        "final": true,
+        "aside": true
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "approve-proposed",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approve"
+        },
+        "from": [
+          "proposed"
+        ],
+        "to": "approval",
+        "action": "Approve",
+        "roles": [
+          "Supply.Committee"
+        ]
+      },
+      {
+        "slug": "reject-proposed",
+        "title": {
+          "fa": "رد",
+          "en": "Reject"
+        },
+        "from": [
+          "proposed"
+        ],
+        "to": "rejected",
+        "action": "Reject",
+        "roles": [
+          "Supply.Committee"
+        ]
+      },
+      {
+        "slug": "approve-approval",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approve"
+        },
+        "from": [
+          "approval"
+        ],
+        "to": "notification",
+        "action": "Approve",
+        "roles": [
+          "Supply.Manager"
+        ]
+      },
+      {
+        "slug": "reject-approval",
+        "title": {
+          "fa": "رد",
+          "en": "Reject"
+        },
+        "from": [
+          "approval"
+        ],
+        "to": "rejected",
+        "action": "Reject",
+        "roles": [
+          "Supply.Manager"
+        ]
+      },
+      {
+        "slug": "approve-notification",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approve"
+        },
+        "from": [
+          "notification"
+        ],
+        "to": "completed",
+        "action": "Approve",
+        "roles": [
+          "Supply.Buyer"
+        ]
+      },
+      {
+        "slug": "reject-notification",
+        "title": {
+          "fa": "رد",
+          "en": "Reject"
+        },
+        "from": [
+          "notification"
+        ],
+        "to": "rejected",
+        "action": "Reject",
+        "roles": [
+          "Supply.Buyer"
+        ]
+      }
+    ],
+    "legacy": {
+      "workflow": "supply-award-approval",
+      "recordType": "supply-award",
+      "stages": {
+        "proposed": "proposed",
+        "approval": "approval",
+        "notification": "notification"
+      },
+      "completed": "completed",
+      "rejected": "rejected",
+      "returned": "proposed",
+      "cancelled": "rejected"
+    }
+  }
+}

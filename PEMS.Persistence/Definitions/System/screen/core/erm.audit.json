@@ -685,16 +685,6 @@
                   "parent": "auditId",
                   "limit": 200
                 }
-              },
-              {
-                "handler": "workflow.start",
-                "values": {
-                  "recordId": "step:row.id"
-                },
-                "parameters": {
-                  "workflow": "erm-audit",
-                  "recordType": "erm-audit"
-                }
               }
             ]
           },

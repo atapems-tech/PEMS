@@ -9,62 +9,93 @@
   },
   "payload": {
     "flow": {
-      "module": "PreProcurement",
-      "context": "PreProcurement",
-      "name": "Pre-procurement review",
-      "description": "A procurement demand waits for the buyer's decision (SCRUM-471).",
-      "contract": {
-        "objectType": "ProcurementDemand",
-        "actions": [
-          "Complete",
-          "Cancel"
-        ]
-      },
+      "slug": "pre-procurement",
+      "of": "supply.demand",
       "origin": {
         "kind": "workflow",
-        "key": "supply-pre-procurement",
+        "key": "supply.pre-procurement",
         "props": [
-          "module",
-          "context",
-          "name",
-          "description",
-          "stages",
-          "transitions",
-          "contract"
+          "slug",
+          "of",
+          "legacy",
+          "statuses",
+          "transitions"
         ]
       }
     },
     "statuses": [
       {
-        "key": "buyerreview",
-        "name": "BuyerReview",
-        "nameFa": "بررسی کارشناس خرید",
-        "order": 1,
-        "stageType": "Sequential",
-        "responsibleRole": "PRC.Buyer,PRC.Manager",
-        "approvalStrategy": "AllApprovalsRequired",
-        "isMandatory": true
+        "slug": "buyerreview",
+        "title": {
+          "fa": "بررسی کارشناس خرید",
+          "en": "BuyerReview"
+        },
+        "initial": true
+      },
+      {
+        "slug": "completed",
+        "title": {
+          "fa": "تکمیل‌شده",
+          "en": "Completed"
+        },
+        "final": true,
+        "aside": true
+      },
+      {
+        "slug": "cancelled",
+        "title": {
+          "fa": "لغوشده",
+          "en": "Cancelled"
+        },
+        "final": true,
+        "aside": true
       }
     ],
     "transitions": [
       {
-        "from": null,
-        "to": "buyerreview",
-        "action": "Start",
-        "priority": 0
-      },
-      {
-        "from": "buyerreview",
-        "to": null,
+        "slug": "complete",
+        "title": {
+          "fa": "تکمیل",
+          "en": "Complete"
+        },
+        "from": [
+          "buyerreview"
+        ],
+        "to": "completed",
         "action": "Complete",
-        "priority": 0
+        "roles": [
+          "PRC.Buyer",
+          "PRC.Manager"
+        ]
       },
       {
-        "from": "buyerreview",
-        "to": null,
+        "slug": "cancel",
+        "title": {
+          "fa": "لغو",
+          "en": "Cancel"
+        },
+        "from": [
+          "buyerreview"
+        ],
+        "to": "cancelled",
         "action": "Cancel",
-        "priority": 0
+        "roles": [
+          "PRC.Buyer",
+          "PRC.Manager"
+        ]
       }
-    ]
+    ],
+    "legacy": {
+      "workflow": "supply-pre-procurement",
+      "objectTypes": [
+        "ProcurementDemand"
+      ],
+      "stages": {
+        "buyerreview": "buyerreview"
+      },
+      "completed": "completed",
+      "returned": "buyerreview",
+      "cancelled": "cancelled"
+    }
   }
 }

@@ -13,77 +13,93 @@
   },
   "payload": {
     "flow": {
-      "module": "Knowledge",
-      "context": "TacitInterview",
-      "name": "Tacit knowledge interview",
-      "description": "The draft is ready within 10 working days and is approved by the key employee's manager.",
+      "slug": "approval",
+      "model": "interview",
       "origin": {
         "kind": "workflow",
-        "key": "km-interview",
+        "key": "km.interview",
         "props": [
-          "module",
-          "context",
-          "name",
-          "description",
-          "stages",
+          "slug",
+          "model",
+          "legacy",
+          "statuses",
           "transitions"
         ]
       }
     },
     "statuses": [
       {
-        "key": "held",
-        "name": "Interview held",
-        "nameFa": "مصاحبه انجام شد",
-        "order": 1,
-        "stageType": "Sequential",
-        "responsibleRole": "Knowledge.Specialist",
-        "approvalStrategy": "FirstResponse",
-        "isMandatory": true
+        "slug": "held",
+        "title": {
+          "fa": "مصاحبه انجام شد",
+          "en": "Interview held"
+        },
+        "initial": true
       },
       {
-        "key": "draft-approval",
-        "name": "Draft approval",
-        "nameFa": "تأیید پیش‌نویس",
-        "order": 2,
-        "stageType": "Sequential",
-        "responsibleRole": "Knowledge.UnitManager",
-        "approvalStrategy": "FirstResponse",
-        "isMandatory": true,
-        "timeoutHours": 240,
+        "slug": "draft-approval",
+        "title": {
+          "fa": "تأیید پیش‌نویس",
+          "en": "Draft approval"
+        },
+        "slaHours": 240,
         "escalationRole": "Knowledge.ProcessOwner"
+      },
+      {
+        "slug": "completed",
+        "title": {
+          "fa": "تکمیل‌شده",
+          "en": "Completed"
+        },
+        "final": true,
+        "aside": true
       }
     ],
     "transitions": [
       {
-        "from": null,
-        "to": "held",
-        "action": "Start",
-        "priority": 0
-      },
-      {
-        "from": "held",
+        "slug": "approve-held",
+        "title": {
+          "fa": "پیش‌نویس آماده است",
+          "en": "Draft ready"
+        },
+        "from": [
+          "held"
+        ],
         "to": "draft-approval",
         "action": "Approve",
-        "priority": 0,
-        "label": "Draft ready",
-        "labelFa": "پیش‌نویس آماده است"
+        "roles": [
+          "Knowledge.Specialist"
+        ]
       },
       {
-        "from": "draft-approval",
-        "to": null,
+        "slug": "approve-draft-approval",
+        "title": {
+          "fa": "تأیید پیش‌نویس",
+          "en": "Approve the draft"
+        },
+        "from": [
+          "draft-approval"
+        ],
+        "to": "completed",
         "action": "Approve",
-        "priority": 0,
-        "label": "Approve the draft",
-        "labelFa": "تأیید پیش‌نویس"
+        "roles": [
+          "Knowledge.UnitManager"
+        ]
       },
       {
-        "from": "draft-approval",
+        "slug": "return",
+        "title": {
+          "fa": "بازگشت برای اصلاح",
+          "en": "Return for changes"
+        },
+        "from": [
+          "draft-approval"
+        ],
         "to": "held",
         "action": "Return",
-        "priority": 0,
-        "label": "Return for changes",
-        "labelFa": "بازگشت برای اصلاح"
+        "roles": [
+          "Knowledge.UnitManager"
+        ]
       }
     ],
     "legacy": {
@@ -92,7 +108,9 @@
       "stages": {
         "held": "held",
         "draft-approval": "draft-approval"
-      }
+      },
+      "completed": "completed",
+      "returned": "held"
     }
   }
 }

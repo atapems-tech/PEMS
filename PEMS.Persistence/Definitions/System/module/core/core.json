@@ -5062,22 +5062,13 @@
     },
     "settings": {
       "linkTargets": {
-        "Permit": "/Permit/Details/{id}",
-        "TechnicalQuery": "/p/technical-query-details?id={id}",
-        "VDRItem": "/VDR/Details/{id}",
-        "Document": "/EngineeringDocuments/Details/{id}",
-        "PartCatalogueRequest": "/p/pc-request-details?id={id}",
-        "NonConformanceReport": "/QC/NcrDetails/{id}",
-        "Contract": "/p/contract-details?id={id}",
-        "IrnReceiptDisposition": "/Warehouse/IrnReceipt/Details/{id}",
-        "IrnHold": "/Warehouse/IrnReceipt/Details/{id}",
-        "WorkOrder": "/WorkOrder/Details/{id}",
-        "WorkOrderLifecycle": "/WorkOrder/Details/{id}",
-        "WorkOrderMultiDisciplineReview": "/WorkOrder/Details/{id}",
-        "WorkRequest": "/WorkRequest/Details/{id}",
-        "WorkOrderMaterialIntake": "/p/warehouse-intake?id={id}",
-        "ProcurementDemand": "/p/pre-procurement-details?id={id}",
-        "PurchaseOrder": "/p/purchase-order-details?id={id}"
+        "permits.permit-approval": "/Permit/Details/{id}",
+        "documents.technical-query-response": "/p/technical-query-details?id={id}",
+        "warehouse.irn-hold-resolution": "/Warehouse/IrnReceipt/Details/{id}",
+        "work.work-order-review": "/WorkOrder/Details/{id}",
+        "warehouse.warehouse-intake": "/p/warehouse-intake?id={id}",
+        "supply.pre-procurement": "/p/pre-procurement-details?id={id}",
+        "supply.purchase-order-approval": "/p/purchase-order-details?id={id}"
       },
       "codeMatchers": {
         "discipline": {

@@ -67,10 +67,12 @@
         "erm.unit"
       ],
       "flows": [
-        "erm.approval",
+        "erm.appetite",
         "erm.audit",
-        "erm.event-review",
-        "erm.identification"
+        "erm.criteria",
+        "erm.entry",
+        "erm.event",
+        "erm.quarterly"
       ],
       "screens": [
         "erm.audit",
@@ -2795,16 +2797,6 @@
                       }
                     }
                   ]
-                }
-              },
-              {
-                "handler": "workflow.start",
-                "values": {
-                  "recordId": "step:row.id"
-                },
-                "parameters": {
-                  "workflow": "erm-event-review",
-                  "recordType": "erm-event"
                 }
               }
             ]

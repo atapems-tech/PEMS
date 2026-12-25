@@ -9,78 +9,118 @@
   },
   "payload": {
     "flow": {
-      "module": "WorkOrder",
-      "context": "MultiDisciplineReview",
-      "name": "بازبینی چند-دیسیپلینه WorkOrder",
-      "description": "دیسیپلین‌های تعمیراتی ارجاع‌شده، یافته/نظر خودشان را روی همین WorkOrder ثبت می‌کنند",
-      "contract": {
-        "objectType": "WorkOrderMultiDisciplineReview",
-        "actions": [
-          "Approve",
-          "Reject"
-        ],
-        "stages": [
-          {
-            "name": "DisciplineReview",
-            "type": "Parallel"
-          }
-        ],
-        "transitions": [
-          {
-            "from": null,
-            "action": "Start",
-            "to": "DisciplineReview"
-          }
-        ],
-        "ownActions": [
-          "Hold",
-          "Comment"
-        ]
-      },
+      "slug": "work-order-review",
+      "of": "work.work-order",
       "origin": {
         "kind": "workflow",
-        "key": "work-work-order-review",
+        "key": "work.work-order-review",
         "props": [
-          "module",
-          "context",
-          "name",
-          "description",
-          "stages",
-          "transitions",
-          "contract"
+          "slug",
+          "of",
+          "legacy",
+          "statuses",
+          "transitions"
         ]
       }
     },
     "statuses": [
       {
-        "key": "discipline-review",
-        "name": "DisciplineReview",
-        "nameFa": "بازبینی دیسیپلین‌ها",
-        "order": 1,
-        "stageType": "Parallel",
-        "approvalStrategy": "AllApprovalsRequired",
-        "isMandatory": false
+        "slug": "discipline-review",
+        "title": {
+          "fa": "بازبینی دیسیپلین‌ها",
+          "en": "DisciplineReview"
+        },
+        "initial": true,
+        "vote": {
+          "participants": {
+            "given": true
+          },
+          "strategy": "all",
+          "empty": "approve",
+          "approve": "approve",
+          "reject": "reject"
+        }
+      },
+      {
+        "slug": "completed",
+        "title": {
+          "fa": "تکمیل‌شده",
+          "en": "Completed"
+        },
+        "final": true,
+        "aside": true
+      },
+      {
+        "slug": "rejected",
+        "title": {
+          "fa": "ردشده",
+          "en": "Rejected"
+        },
+        "final": true,
+        "aside": true
+      },
+      {
+        "slug": "cancelled",
+        "title": {
+          "fa": "لغوشده",
+          "en": "Cancelled"
+        },
+        "final": true,
+        "aside": true
       }
     ],
     "transitions": [
       {
-        "from": null,
-        "to": "discipline-review",
-        "action": "Start",
-        "priority": 0
+        "slug": "approve",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approve"
+        },
+        "from": [
+          "discipline-review"
+        ],
+        "to": "completed",
+        "action": "Approve"
       },
       {
-        "from": "discipline-review",
-        "to": null,
-        "action": "Approve",
-        "priority": 0
+        "slug": "reject",
+        "title": {
+          "fa": "رد",
+          "en": "Reject"
+        },
+        "from": [
+          "discipline-review"
+        ],
+        "to": "rejected",
+        "action": "Reject"
       },
       {
-        "from": "discipline-review",
-        "to": null,
-        "action": "Reject",
-        "priority": 0
+        "slug": "cancel",
+        "title": {
+          "fa": "لغو",
+          "en": "Cancel"
+        },
+        "from": [
+          "discipline-review"
+        ],
+        "to": "cancelled",
+        "action": "Cancel",
+        "by": "step"
       }
-    ]
+    ],
+    "legacy": {
+      "workflow": "work-work-order-review",
+      "objectTypes": [
+        "WorkOrderMultiDisciplineReview",
+        "WorkOrder"
+      ],
+      "stages": {
+        "discipline-review": "discipline-review"
+      },
+      "completed": "completed",
+      "rejected": "rejected",
+      "returned": "discipline-review",
+      "cancelled": "cancelled"
+    }
   }
 }

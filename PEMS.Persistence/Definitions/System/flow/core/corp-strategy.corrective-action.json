@@ -13,81 +13,115 @@
   },
   "payload": {
     "flow": {
-      "module": "CorpStrategy",
-      "context": "CorrectiveAction",
-      "name": "Strategic corrective action",
+      "slug": "approval",
+      "model": "corrective-action",
       "origin": {
         "kind": "workflow",
-        "key": "corp-strategy-corrective-action",
+        "key": "corp-strategy.corrective-action",
         "props": [
-          "module",
-          "context",
-          "name",
-          "stages",
+          "slug",
+          "model",
+          "legacy",
+          "statuses",
           "transitions"
         ]
       }
     },
     "statuses": [
       {
-        "key": "in-progress",
-        "name": "In progress",
-        "nameFa": "در جریان",
-        "order": 1,
-        "stageType": "Sequential",
-        "responsibleRole": "CorpStrategy.UnitRep",
-        "approvalStrategy": "FirstResponse",
-        "isMandatory": true
+        "slug": "in-progress",
+        "title": {
+          "fa": "در جریان",
+          "en": "In progress"
+        },
+        "initial": true
       },
       {
-        "key": "effectiveness-check",
-        "name": "Effectiveness check",
-        "nameFa": "بررسی اثربخشی",
-        "order": 2,
-        "stageType": "Sequential",
-        "responsibleRole": "CorpStrategy.Committee",
-        "approvalStrategy": "FirstResponse",
-        "isMandatory": true
+        "slug": "effectiveness-check",
+        "title": {
+          "fa": "بررسی اثربخشی",
+          "en": "Effectiveness check"
+        }
+      },
+      {
+        "slug": "completed",
+        "title": {
+          "fa": "تکمیل‌شده",
+          "en": "Completed"
+        },
+        "final": true,
+        "aside": true
+      },
+      {
+        "slug": "rejected",
+        "title": {
+          "fa": "ردشده",
+          "en": "Rejected"
+        },
+        "final": true,
+        "aside": true
       }
     ],
     "transitions": [
       {
-        "from": null,
-        "to": "in-progress",
-        "action": "Start",
-        "priority": 0
-      },
-      {
-        "from": "in-progress",
+        "slug": "approve-in-progress",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approve"
+        },
+        "from": [
+          "in-progress"
+        ],
         "to": "effectiveness-check",
         "action": "Approve",
-        "priority": 0,
-        "label": "Approve",
-        "labelFa": "تأیید"
+        "roles": [
+          "CorpStrategy.UnitRep"
+        ]
       },
       {
-        "from": "in-progress",
-        "to": null,
+        "slug": "reject-in-progress",
+        "title": {
+          "fa": "رد",
+          "en": "Reject"
+        },
+        "from": [
+          "in-progress"
+        ],
+        "to": "rejected",
         "action": "Reject",
-        "priority": 0,
-        "label": "Reject",
-        "labelFa": "رد"
+        "roles": [
+          "CorpStrategy.UnitRep"
+        ]
       },
       {
-        "from": "effectiveness-check",
-        "to": null,
+        "slug": "approve-effectiveness-check",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approve"
+        },
+        "from": [
+          "effectiveness-check"
+        ],
+        "to": "completed",
         "action": "Approve",
-        "priority": 0,
-        "label": "Approve",
-        "labelFa": "تأیید"
+        "roles": [
+          "CorpStrategy.Committee"
+        ]
       },
       {
-        "from": "effectiveness-check",
-        "to": null,
+        "slug": "reject-effectiveness-check",
+        "title": {
+          "fa": "رد",
+          "en": "Reject"
+        },
+        "from": [
+          "effectiveness-check"
+        ],
+        "to": "rejected",
         "action": "Reject",
-        "priority": 0,
-        "label": "Reject",
-        "labelFa": "رد"
+        "roles": [
+          "CorpStrategy.Committee"
+        ]
       }
     ],
     "legacy": {
@@ -96,7 +130,11 @@
       "stages": {
         "in-progress": "in-progress",
         "effectiveness-check": "effectiveness-check"
-      }
+      },
+      "completed": "completed",
+      "rejected": "rejected",
+      "returned": "in-progress",
+      "cancelled": "rejected"
     }
   }
 }

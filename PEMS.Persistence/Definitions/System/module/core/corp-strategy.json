@@ -72,9 +72,9 @@
       ],
       "flows": [
         "corp-strategy.corrective-action",
-        "corp-strategy.macro-approval",
-        "corp-strategy.scorecard-approval",
-        "corp-strategy.unit-programme-approval"
+        "corp-strategy.macro-strategy",
+        "corp-strategy.objective",
+        "corp-strategy.unit-strategy"
       ],
       "screens": [
         "corp-strategy.action",
@@ -2680,16 +2680,6 @@
                     }
                   ]
                 }
-              },
-              {
-                "handler": "workflow.start",
-                "values": {
-                  "recordId": "step:rec.id"
-                },
-                "parameters": {
-                  "workflow": "corp-strategy-corrective-action",
-                  "recordType": "corp-strategy-corrective-action"
-                }
               }
             ]
           },
@@ -2751,16 +2741,6 @@
                       }
                     }
                   ]
-                }
-              },
-              {
-                "handler": "workflow.start",
-                "values": {
-                  "recordId": "step:rec.id"
-                },
-                "parameters": {
-                  "workflow": "corp-strategy-macro-approval",
-                  "recordType": "corp-strategy-macro-strategy"
                 }
               }
             ]
@@ -2825,16 +2805,6 @@
                     }
                   ]
                 }
-              },
-              {
-                "handler": "workflow.start",
-                "values": {
-                  "recordId": "step:rec.id"
-                },
-                "parameters": {
-                  "workflow": "corp-strategy-scorecard-approval",
-                  "recordType": "corp-strategy-objective"
-                }
               }
             ]
           },
@@ -2897,16 +2867,6 @@
                       }
                     }
                   ]
-                }
-              },
-              {
-                "handler": "workflow.start",
-                "values": {
-                  "recordId": "step:rec.id"
-                },
-                "parameters": {
-                  "workflow": "corp-strategy-unit-programme-approval",
-                  "recordType": "corp-strategy-unit-strategy"
                 }
               }
             ]

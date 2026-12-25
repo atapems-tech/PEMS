@@ -1,0 +1,128 @@
+{
+  "kind": "flow",
+  "key": "erm.entry",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بررسی شناسایی ریسک",
+    "en": "Risk identification review"
+  },
+  "description": {
+    "fa": "واحد ارسال می‌کند؛ کارشناس ریسک در ثبت می‌پذیرد یا برمی‌گرداند؛ ریسکی که دیگر موضوعیت ندارد بسته می‌شود.",
+    "en": "A unit submits; the risk expert accepts into the register or returns; the risk is closed when it no longer applies."
+  },
+  "payload": {
+    "flow": {
+      "slug": "approval",
+      "model": "entry",
+      "origin": {
+        "kind": "workflow",
+        "key": "erm.entry",
+        "props": [
+          "slug",
+          "model",
+          "legacy",
+          "statuses",
+          "transitions"
+        ]
+      }
+    },
+    "statuses": [
+      {
+        "slug": "submitted",
+        "title": {
+          "fa": "ارسال‌شده",
+          "en": "Submitted"
+        },
+        "initial": true
+      },
+      {
+        "slug": "active",
+        "title": {
+          "fa": "فعال",
+          "en": "Active"
+        }
+      },
+      {
+        "slug": "completed",
+        "title": {
+          "fa": "تکمیل‌شده",
+          "en": "Completed"
+        },
+        "final": true,
+        "aside": true
+      },
+      {
+        "slug": "rejected",
+        "title": {
+          "fa": "ردشده",
+          "en": "Rejected"
+        },
+        "final": true,
+        "aside": true
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "approve-submitted",
+        "title": {
+          "fa": "پذیرش در ثبت",
+          "en": "Accept into the register"
+        },
+        "from": [
+          "submitted"
+        ],
+        "to": "active",
+        "action": "Approve",
+        "roles": [
+          "Erm.RiskExpert"
+        ],
+        "permission": "Erm.Manage"
+      },
+      {
+        "slug": "reject",
+        "title": {
+          "fa": "بازگرداندن",
+          "en": "Return"
+        },
+        "from": [
+          "submitted"
+        ],
+        "to": "rejected",
+        "action": "Reject",
+        "roles": [
+          "Erm.RiskExpert"
+        ],
+        "permission": "Erm.Manage"
+      },
+      {
+        "slug": "approve-active",
+        "title": {
+          "fa": "بستن",
+          "en": "Close"
+        },
+        "from": [
+          "active"
+        ],
+        "to": "completed",
+        "action": "Approve",
+        "roles": [
+          "Erm.RiskOwner"
+        ],
+        "permission": "Erm.Manage"
+      }
+    ],
+    "legacy": {
+      "workflow": "erm-identification",
+      "recordType": "erm-entry",
+      "stages": {
+        "submitted": "submitted",
+        "active": "active"
+      },
+      "completed": "completed",
+      "rejected": "rejected",
+      "returned": "submitted",
+      "cancelled": "rejected"
+    }
+  }
+}

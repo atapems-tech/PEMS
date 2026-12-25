@@ -266,11 +266,9 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "workflow.execute",
+          "handler": "workflow.transition",
           "parameters": {
-            "objectTypes": [
-              "km-lesson"
-            ]
+            "recordType": "km-lesson"
           },
           "success": {
             "fa": "اقدام ثبت شد.",

@@ -1,0 +1,98 @@
+{
+  "kind": "flow",
+  "key": "supply.supplier-evaluation",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تأیید ارزیابی تأمین‌کننده",
+    "en": "Supplier evaluation approval"
+  },
+  "payload": {
+    "flow": {
+      "slug": "approval",
+      "model": "supplier-evaluation",
+      "origin": {
+        "kind": "workflow",
+        "key": "supply.supplier-evaluation",
+        "props": [
+          "slug",
+          "model",
+          "legacy",
+          "statuses",
+          "transitions"
+        ]
+      }
+    },
+    "statuses": [
+      {
+        "slug": "submitted",
+        "title": {
+          "fa": "ارسال برای تأیید",
+          "en": "Submitted for approval"
+        },
+        "initial": true
+      },
+      {
+        "slug": "completed",
+        "title": {
+          "fa": "تکمیل‌شده",
+          "en": "Completed"
+        },
+        "final": true,
+        "aside": true
+      },
+      {
+        "slug": "rejected",
+        "title": {
+          "fa": "ردشده",
+          "en": "Rejected"
+        },
+        "final": true,
+        "aside": true
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "approve",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approve"
+        },
+        "from": [
+          "submitted"
+        ],
+        "to": "completed",
+        "action": "Approve",
+        "roles": [
+          "Supply.Manager"
+        ]
+      },
+      {
+        "slug": "reject",
+        "title": {
+          "fa": "رد",
+          "en": "Reject"
+        },
+        "from": [
+          "submitted"
+        ],
+        "to": "rejected",
+        "action": "Reject",
+        "roles": [
+          "Supply.Manager"
+        ]
+      }
+    ],
+    "legacy": {
+      "workflow": "supply-evaluation-approval",
+      "recordType": "supply-supplier-evaluation",
+      "stages": {
+        "submitted": "submitted"
+      },
+      "completed": "completed",
+      "rejected": "rejected",
+      "returned": "submitted",
+      "cancelled": "rejected"
+    }
+  }
+}

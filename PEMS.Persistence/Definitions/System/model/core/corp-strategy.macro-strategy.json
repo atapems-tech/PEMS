@@ -29,7 +29,7 @@
       { "name": "changeStatus", "type": "lookup", "title": { "fa": "وضعیت تغییر", "en": "Change status" }, "target": "corp-strategy-change-status" },
       { "name": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 400, "required": true, "searchable": true },
       { "name": "titleFa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" }, "maxLength": 400, "required": true, "searchable": true },
-      { "name": "status", "type": "status", "title": { "fa": "وضعیت تصویب", "en": "Approval status" }, "workflow": "corp-strategy-macro-approval" }
+      { "name": "status", "type": "status", "title": { "fa": "وضعیت تصویب", "en": "Approval status" }, "workflow": "corp-strategy.macro-strategy" }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }] },
     "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" } },
@@ -61,7 +61,7 @@
         "version": 1,
         "title": { "fa": "گردش کار استراتژی کلان", "en": "Macro strategy workflow" },
         "description": { "fa": "مراحل، اقدام‌ها و تاریخچه‌ی گردش کار یک رکورد", "en": "A record's workflow stages, actions and history" },
-        "payload": { "kind": "grid", "provider": "record-workflow", "parameters": { "recordType": "corp-strategy-macro-strategy", "workflow": "corp-strategy-macro-approval" } }
+        "payload": { "kind": "grid", "provider": "model-workflow", "parameters": { "recordType": "corp-strategy-macro-strategy" } }
       }
     }
   }

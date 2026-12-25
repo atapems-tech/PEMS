@@ -31,7 +31,7 @@
       { "name": "title", "type": "text", "title": { "fa": "عنوان", "en": "Title" }, "maxLength": 200, "required": true, "searchable": true },
       { "name": "titleFa", "type": "text", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 200, "searchable": true },
       { "name": "basis", "type": "text", "title": { "fa": "مبنای برنامه‌ریزی", "en": "Planning basis" }, "multiline": true },
-      { "name": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" }, "workflow": "supply-plan-approval" }
+      { "name": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" }, "workflow": "supply.annual-plan" }
     ],
     "access": { "permissions": { "read": "Supply.View", "create": "Supply.Plan", "edit": "Supply.Plan", "delete": "Supply.Approve" } },
     "list": {
@@ -89,11 +89,6 @@
                   "map": { "planYear": "planYear", "title": "title", "titleFa": "titleFa", "basis": "basis" },
                   "required": ["planYear", "title"]
                 }
-              },
-              {
-                "handler": "workflow.start",
-                "values": { "recordId": "step:rec.id" },
-                "parameters": { "workflow": "supply-plan-approval", "recordType": "supply-annual-plan" }
               }
             ]
           }

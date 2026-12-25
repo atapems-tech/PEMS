@@ -32,7 +32,7 @@
       { "name": "fromDate", "type": "date", "title": { "fa": "از تاریخ", "en": "From" }, "required": true },
       { "name": "untilDate", "type": "date", "title": { "fa": "تا تاریخ (خالی = نامحدود)", "en": "Until (empty = open)" } },
       { "name": "evidence", "type": "file", "title": { "fa": "مستندات", "en": "Evidence" } },
-      { "name": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" }, "workflow": "supply-blocking" }
+      { "name": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" }, "workflow": "supply.blocked-supplier" }
     ],
     "access": { "permissions": { "read": "Supply.View", "create": "Supply.Suppliers", "edit": "Supply.Suppliers", "delete": "Supply.Suppliers" } },
     "list": {
@@ -81,11 +81,6 @@
                   "required": ["vendorId", "reason", "fromDate"]
                 },
                 "values": { "evidenceKey": "step:evidence.key" }
-              },
-              {
-                "handler": "workflow.start",
-                "values": { "recordId": "step:rec.id" },
-                "parameters": { "workflow": "supply-blocking", "recordType": "supply-blocked-supplier" }
               }
             ]
           }

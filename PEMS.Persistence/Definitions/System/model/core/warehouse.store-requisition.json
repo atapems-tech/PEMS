@@ -317,9 +317,9 @@
             },
             {
               "as": "finish",
-              "handler": "workflow.execute",
+              "handler": "workflow.transition",
               "when": "steps.raise.finished == 'true'",
-              "parameters": { "objectTypes": ["WorkOrderMaterialIntake"], "objectType": "WorkOrderMaterialIntake", "idle": "skip" },
+              "parameters": { "recordType": "work.work-order", "flow": "warehouse.warehouse-intake", "idle": "skip" },
               "values": { "recordId": "field:workOrderId", "actionType": "literal:Complete", "comment": "step:raise.comment" }
             }
           ]
@@ -504,9 +504,9 @@
             },
             {
               "as": "finish",
-              "handler": "workflow.execute",
+              "handler": "workflow.transition",
               "when": "steps.raise.finished == 'true'",
-              "parameters": { "objectTypes": ["WorkOrderMaterialIntake"], "objectType": "WorkOrderMaterialIntake", "idle": "skip" },
+              "parameters": { "recordType": "work.work-order", "flow": "warehouse.warehouse-intake", "idle": "skip" },
               "values": { "recordId": "field:workOrderId", "actionType": "literal:Complete", "comment": "step:raise.comment" }
             }
           ]

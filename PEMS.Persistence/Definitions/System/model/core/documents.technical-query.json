@@ -156,7 +156,7 @@
             },
             {
               "handler": "workflow.start",
-              "parameters": { "workflow": "documents-technical-query-response", "recordType": "documents.technical-query", "objectType": "TechnicalQuery", "project": "project" },
+              "parameters": { "recordType": "documents.technical-query", "flow": "documents.technical-query-response" },
               "values": { "recordId": "step:made.id", "participants": "step:query.participants" }
             }
           ]
@@ -213,8 +213,8 @@
           "redirect": "/TechnicalQuery/Details/{technicalQueryId}",
           "steps": [
             {
-              "handler": "workflow.execute",
-              "parameters": { "objectTypes": ["TechnicalQuery"], "objectType": "TechnicalQuery" },
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "documents.technical-query", "flow": "documents.technical-query-response" },
               "values": { "recordId": "field:technicalQueryId", "actionType": "literal:Confirm" }
             },
             {
@@ -237,8 +237,8 @@
           "redirect": "/TechnicalQuery/Details/{technicalQueryId}",
           "steps": [
             {
-              "handler": "workflow.execute",
-              "parameters": { "objectTypes": ["TechnicalQuery"], "objectType": "TechnicalQuery" },
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "documents.technical-query", "flow": "documents.technical-query-response" },
               "values": { "recordId": "field:technicalQueryId", "actionType": "literal:Reopen", "comment": "field:reason" }
             },
             {
@@ -279,8 +279,8 @@
               "values": { "text": "field:responseText", "discipline": "step:raiser.discipline" }
             },
             {
-              "handler": "workflow.execute",
-              "parameters": { "objectTypes": ["TechnicalQuery"], "objectType": "TechnicalQuery", "actAs": "Discipline:{discipline}" },
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "documents.technical-query", "flow": "documents.technical-query-response", "actAs": "Discipline:{discipline}" },
               "values": { "recordId": "field:technicalQueryId", "actionType": "literal:Respond", "comment": "field:responseText", "participants": "step:answer.participants" }
             },
             {
@@ -601,7 +601,7 @@
             "title": { "en": "Response workflow of a technical query", "fa": "گردش پاسخ یک پرسش فنی" },
             "provider": "workflow-rows",
             "recordType": "documents.technical-query",
-            "objectType": "TechnicalQuery",
+            "flow": "documents.technical-query-response",
             "rows": "instance"
           }
         }

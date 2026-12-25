@@ -1,0 +1,98 @@
+{
+  "kind": "flow",
+  "key": "supply.opening-minutes",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "امضای صورتجلسه‌ی بازگشایی",
+    "en": "Opening minutes sign-off"
+  },
+  "payload": {
+    "flow": {
+      "slug": "approval",
+      "model": "opening-minutes",
+      "origin": {
+        "kind": "workflow",
+        "key": "supply.opening-minutes",
+        "props": [
+          "slug",
+          "model",
+          "legacy",
+          "statuses",
+          "transitions"
+        ]
+      }
+    },
+    "statuses": [
+      {
+        "slug": "opened",
+        "title": {
+          "fa": "بازگشایی‌شده، در انتظار امضا",
+          "en": "Opened, waiting for signatures"
+        },
+        "initial": true
+      },
+      {
+        "slug": "completed",
+        "title": {
+          "fa": "تکمیل‌شده",
+          "en": "Completed"
+        },
+        "final": true,
+        "aside": true
+      },
+      {
+        "slug": "rejected",
+        "title": {
+          "fa": "ردشده",
+          "en": "Rejected"
+        },
+        "final": true,
+        "aside": true
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "approve",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approve"
+        },
+        "from": [
+          "opened"
+        ],
+        "to": "completed",
+        "action": "Approve",
+        "roles": [
+          "Supply.Committee"
+        ]
+      },
+      {
+        "slug": "reject",
+        "title": {
+          "fa": "رد",
+          "en": "Reject"
+        },
+        "from": [
+          "opened"
+        ],
+        "to": "rejected",
+        "action": "Reject",
+        "roles": [
+          "Supply.Committee"
+        ]
+      }
+    ],
+    "legacy": {
+      "workflow": "supply-opening-signoff",
+      "recordType": "supply-opening-minutes",
+      "stages": {
+        "opened": "opened"
+      },
+      "completed": "completed",
+      "rejected": "rejected",
+      "returned": "opened",
+      "cancelled": "rejected"
+    }
+  }
+}

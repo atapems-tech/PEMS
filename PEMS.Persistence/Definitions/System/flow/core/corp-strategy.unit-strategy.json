@@ -1,0 +1,178 @@
+{
+  "kind": "flow",
+  "key": "corp-strategy.unit-strategy",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تصویب برنامه‌ی واحد",
+    "en": "Unit programme approval"
+  },
+  "description": {
+    "fa": "گردش کار ماژول مدیریت استراتژیک",
+    "en": "Workflow of the strategic management module"
+  },
+  "payload": {
+    "flow": {
+      "slug": "approval",
+      "model": "unit-strategy",
+      "origin": {
+        "kind": "workflow",
+        "key": "corp-strategy.unit-strategy",
+        "props": [
+          "slug",
+          "model",
+          "legacy",
+          "statuses",
+          "transitions"
+        ]
+      }
+    },
+    "statuses": [
+      {
+        "slug": "unit-manager-approval",
+        "title": {
+          "fa": "تأیید مدیر واحد",
+          "en": "Unit manager approval"
+        },
+        "initial": true
+      },
+      {
+        "slug": "alignment-check",
+        "title": {
+          "fa": "بررسی هم‌راستایی",
+          "en": "Alignment check"
+        }
+      },
+      {
+        "slug": "council-approval",
+        "title": {
+          "fa": "تصویب شورا",
+          "en": "Council approval"
+        }
+      },
+      {
+        "slug": "completed",
+        "title": {
+          "fa": "تکمیل‌شده",
+          "en": "Completed"
+        },
+        "final": true,
+        "aside": true
+      },
+      {
+        "slug": "rejected",
+        "title": {
+          "fa": "ردشده",
+          "en": "Rejected"
+        },
+        "final": true,
+        "aside": true
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "approve-unit-manager-approval",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approve"
+        },
+        "from": [
+          "unit-manager-approval"
+        ],
+        "to": "alignment-check",
+        "action": "Approve",
+        "roles": [
+          "CorpStrategy.UnitManager"
+        ]
+      },
+      {
+        "slug": "reject-unit-manager-approval",
+        "title": {
+          "fa": "رد",
+          "en": "Reject"
+        },
+        "from": [
+          "unit-manager-approval"
+        ],
+        "to": "rejected",
+        "action": "Reject",
+        "roles": [
+          "CorpStrategy.UnitManager"
+        ]
+      },
+      {
+        "slug": "approve-alignment-check",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approve"
+        },
+        "from": [
+          "alignment-check"
+        ],
+        "to": "council-approval",
+        "action": "Approve",
+        "roles": [
+          "CorpStrategy.Office"
+        ]
+      },
+      {
+        "slug": "reject-alignment-check",
+        "title": {
+          "fa": "رد",
+          "en": "Reject"
+        },
+        "from": [
+          "alignment-check"
+        ],
+        "to": "rejected",
+        "action": "Reject",
+        "roles": [
+          "CorpStrategy.Office"
+        ]
+      },
+      {
+        "slug": "approve-council-approval",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approve"
+        },
+        "from": [
+          "council-approval"
+        ],
+        "to": "completed",
+        "action": "Approve",
+        "roles": [
+          "CorpStrategy.Council"
+        ]
+      },
+      {
+        "slug": "reject-council-approval",
+        "title": {
+          "fa": "رد",
+          "en": "Reject"
+        },
+        "from": [
+          "council-approval"
+        ],
+        "to": "rejected",
+        "action": "Reject",
+        "roles": [
+          "CorpStrategy.Council"
+        ]
+      }
+    ],
+    "legacy": {
+      "workflow": "corp-strategy-unit-programme-approval",
+      "recordType": "corp-strategy-unit-strategy",
+      "stages": {
+        "unit-manager-approval": "unit-manager-approval",
+        "alignment-check": "alignment-check",
+        "council-approval": "council-approval"
+      },
+      "completed": "completed",
+      "rejected": "rejected",
+      "returned": "unit-manager-approval",
+      "cancelled": "rejected"
+    }
+  }
+}

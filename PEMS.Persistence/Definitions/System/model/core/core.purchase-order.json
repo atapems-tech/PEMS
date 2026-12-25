@@ -1015,7 +1015,7 @@
                 "as": "task",
                 "when": "steps.rule.found == 'true'",
                 "handler": "workflow.start",
-                "parameters": { "workflow": "supply-purchase-order-approval", "recordType": "core.purchase-order", "objectType": "PurchaseOrder", "project": "project-id" },
+                "parameters": { "recordType": "core.purchase-order", "flow": "supply.purchase-order-approval" },
                 "values": { "recordId": "field:id", "participants": "step:rule.approver-role" }
               }
             ]
@@ -1082,7 +1082,7 @@
                 "as": "stop",
                 "when": "steps.c.routed == 'true'",
                 "handler": "workflow.cancel",
-                "parameters": { "recordType": "core.purchase-order", "objectType": "PurchaseOrder" },
+                "parameters": { "recordType": "core.purchase-order", "flow": "supply.purchase-order-approval" },
                 "values": { "recordId": "field:id", "reason": "literal:Re-routed: the routed role is no longer a valid approver" }
               },
               {
@@ -1108,7 +1108,7 @@
                 "as": "task",
                 "when": "steps.rule.found == 'true'",
                 "handler": "workflow.start",
-                "parameters": { "workflow": "supply-purchase-order-approval", "recordType": "core.purchase-order", "objectType": "PurchaseOrder", "project": "project-id" },
+                "parameters": { "recordType": "core.purchase-order", "flow": "supply.purchase-order-approval" },
                 "values": { "recordId": "field:id", "participants": "step:rule.approver-role" }
               }
             ]
@@ -1180,8 +1180,8 @@
               },
               {
                 "as": "task",
-                "handler": "workflow.execute",
-                "parameters": { "objectTypes": ["PurchaseOrder"], "objectType": "PurchaseOrder", "idle": "skip" },
+                "handler": "workflow.transition",
+                "parameters": { "recordType": "core.purchase-order", "flow": "supply.purchase-order-approval", "idle": "skip" },
                 "values": { "recordId": "field:id", "actionType": "literal:Approve" }
               }
             ]
@@ -1261,15 +1261,15 @@
               {
                 "as": "task",
                 "when": "steps.c.transition == 'reject'",
-                "handler": "workflow.execute",
-                "parameters": { "objectTypes": ["PurchaseOrder"], "objectType": "PurchaseOrder", "idle": "skip" },
+                "handler": "workflow.transition",
+                "parameters": { "recordType": "core.purchase-order", "flow": "supply.purchase-order-approval", "idle": "skip" },
                 "values": { "recordId": "field:id", "actionType": "literal:Reject", "comment": "step:ask.reason" }
               },
               {
                 "as": "stop",
                 "when": "steps.c.transition == 'take-back'",
                 "handler": "workflow.cancel",
-                "parameters": { "recordType": "core.purchase-order", "objectType": "PurchaseOrder" },
+                "parameters": { "recordType": "core.purchase-order", "flow": "supply.purchase-order-approval" },
                 "values": { "recordId": "field:id", "reason": "step:ask.reason" }
               }
             ]

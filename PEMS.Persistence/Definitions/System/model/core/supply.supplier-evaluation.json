@@ -119,7 +119,7 @@
       },
       { "name": "strengths", "type": "text", "title": { "fa": "نقاط قوت", "en": "Strengths" }, "multiline": true },
       { "name": "improvements", "type": "text", "title": { "fa": "نیازهای بهبود", "en": "Improvement needs" }, "multiline": true },
-      { "name": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" }, "workflow": "supply-evaluation-approval" }
+      { "name": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" }, "workflow": "supply.supplier-evaluation" }
     ],
     "access": { "permissions": { "read": "Supply.View", "create": "Supply.Evaluate", "edit": "Supply.Evaluate", "delete": "Supply.Approve" } },
     "list": {
@@ -219,11 +219,6 @@
                   "required": ["vendorId", "kindId", "evaluationDate", "qualityScore", "deliveryScore", "commercialScore", "serviceScore", "documentationScore", "hseScore"],
                   "defaults": { "evaluator": "$user" }
                 }
-              },
-              {
-                "handler": "workflow.start",
-                "values": { "recordId": "step:rec.id" },
-                "parameters": { "workflow": "supply-evaluation-approval", "recordType": "supply-supplier-evaluation" }
               }
             ]
           }

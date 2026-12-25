@@ -104,7 +104,7 @@
       { "name": "unit", "type": "text", "title": { "fa": "واحد", "en": "Unit" }, "maxLength": 120, "required": true, "searchable": true },
       { "name": "unitFa", "type": "text", "title": { "fa": "واحد (فارسی)", "en": "Unit (Persian)" }, "maxLength": 120, "required": true },
       { "name": "followUpOwner", "type": "user", "title": { "fa": "مسئول پیگیری (نام کاربری)", "en": "Follow-up owner (user name)" } },
-      { "name": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" }, "workflow": "km-lesson-review" }
+      { "name": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" }, "workflow": "km.lesson" }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." }, "ignoreEmpty": true }] },
     "access": { "permissions": { "read": "Knowledge.View", "create": "Knowledge.Create", "edit": "Knowledge.Edit", "delete": "Knowledge.Admin" } },
@@ -178,7 +178,7 @@
         "version": 1,
         "title": { "fa": "گردش‌کار درس‌آموخته", "en": "Workflow of the lesson learned" },
         "description": { "fa": "مراحل، اقدام‌های در انتظار و تاریخچه‌ی گردش‌کار یک درس‌آموخته.", "en": "Stages, waiting actions and history of the workflow of one lesson learned." },
-        "payload": { "kind": "grid", "provider": "record-workflow", "parameters": { "recordType": "km-lesson", "workflow": "km-lesson-review" } }
+        "payload": { "kind": "grid", "provider": "model-workflow", "parameters": { "recordType": "km-lesson" } }
       },
       "km-lessons-by-status": {
         "version": 1,

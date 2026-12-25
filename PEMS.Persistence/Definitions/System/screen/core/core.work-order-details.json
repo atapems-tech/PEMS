@@ -4943,9 +4943,7 @@
                     "raised-by-user": "values.user"
                   },
                   "start": {
-                    "workflow": "supply-pre-procurement",
-                    "objectType": "ProcurementDemand",
-                    "project": "project",
+                    "flow": "supply.pre-procurement",
                     "permission": "WorkOrder.Edit"
                   }
                 },
@@ -4994,9 +4992,8 @@
                 "when": "number(steps.stock.count) > 0 and coalesce(steps.stock.refusal, '') == ''",
                 "handler": "workflow.start",
                 "parameters": {
-                  "workflow": "warehouse-warehouse-intake",
                   "recordType": "work.work-order",
-                  "objectType": "WorkOrderMaterialIntake",
+                  "flow": "warehouse.warehouse-intake",
                   "permission": "WorkOrder.Edit"
                 },
                 "values": {
@@ -5169,9 +5166,8 @@
               {
                 "handler": "workflow.start",
                 "parameters": {
-                  "workflow": "work-work-order-review",
                   "recordType": "work.work-order",
-                  "objectType": "WorkOrderMultiDisciplineReview",
+                  "flow": "work.work-order-review",
                   "permission": "WorkOrder.Edit"
                 },
                 "values": {
@@ -5297,13 +5293,10 @@
                 }
               },
               {
-                "handler": "workflow.execute",
+                "handler": "workflow.transition",
                 "parameters": {
-                  "objectTypes": [
-                    "WorkOrderMultiDisciplineReview",
-                    "WorkOrder"
-                  ],
-                  "objectType": "WorkOrderMultiDisciplineReview",
+                  "recordType": "work.work-order",
+                  "flow": "work.work-order-review",
                   "actAs": "Discipline:{discipline}"
                 },
                 "values": {

@@ -9,106 +9,174 @@
   },
   "payload": {
     "flow": {
-      "module": "Permit",
-      "context": "PermitApproval",
-      "name": "تایید Permit to Work",
-      "description": "HSE Review → Maintenance Approval → Operations Approval",
-      "contract": {
-        "objectType": "Permit",
-        "actions": [
-          "Approve",
-          "Reject"
-        ]
-      },
+      "slug": "permit-approval",
+      "of": "permits.permit",
       "origin": {
         "kind": "workflow",
-        "key": "permits-permit-approval",
+        "key": "permits.permit-approval",
         "props": [
-          "module",
-          "context",
-          "name",
-          "description",
-          "stages",
-          "transitions",
-          "contract"
+          "slug",
+          "of",
+          "legacy",
+          "statuses",
+          "transitions"
         ]
       }
     },
     "statuses": [
       {
-        "key": "hse-review",
-        "name": "HSEReview",
-        "nameFa": "بازبینی HSE",
-        "order": 1,
-        "stageType": "Sequential",
-        "responsibleRole": "SystemAdmin,QAManager",
-        "approvalStrategy": "AllApprovalsRequired",
-        "isMandatory": true
+        "slug": "hse-review",
+        "title": {
+          "fa": "بازبینی HSE",
+          "en": "HSEReview"
+        },
+        "initial": true
       },
       {
-        "key": "maintenance-approval",
-        "name": "MaintenanceApproval",
-        "nameFa": "تأیید نگهداری",
-        "order": 2,
-        "stageType": "Sequential",
-        "responsibleRole": "SystemAdmin,MaintenanceEngineer",
-        "approvalStrategy": "AllApprovalsRequired",
-        "isMandatory": true
+        "slug": "maintenance-approval",
+        "title": {
+          "fa": "تأیید نگهداری",
+          "en": "MaintenanceApproval"
+        }
       },
       {
-        "key": "operations-approval",
-        "name": "OperationsApproval",
-        "nameFa": "تأیید عملیات",
-        "order": 3,
-        "stageType": "Sequential",
-        "responsibleRole": "SystemAdmin,EngineeringManager",
-        "approvalStrategy": "AllApprovalsRequired",
-        "isMandatory": true
+        "slug": "operations-approval",
+        "title": {
+          "fa": "تأیید عملیات",
+          "en": "OperationsApproval"
+        }
+      },
+      {
+        "slug": "completed",
+        "title": {
+          "fa": "تکمیل‌شده",
+          "en": "Completed"
+        },
+        "final": true,
+        "aside": true
+      },
+      {
+        "slug": "rejected",
+        "title": {
+          "fa": "ردشده",
+          "en": "Rejected"
+        },
+        "final": true,
+        "aside": true
       }
     ],
     "transitions": [
       {
-        "from": null,
-        "to": "hse-review",
-        "action": "Start",
-        "priority": 0
-      },
-      {
-        "from": "hse-review",
+        "slug": "approve-hse-review",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approve"
+        },
+        "from": [
+          "hse-review"
+        ],
         "to": "maintenance-approval",
         "action": "Approve",
-        "priority": 0
+        "roles": [
+          "SystemAdmin",
+          "QAManager"
+        ]
       },
       {
-        "from": "hse-review",
-        "to": null,
+        "slug": "reject-hse-review",
+        "title": {
+          "fa": "رد",
+          "en": "Reject"
+        },
+        "from": [
+          "hse-review"
+        ],
+        "to": "rejected",
         "action": "Reject",
-        "priority": 0
+        "roles": [
+          "SystemAdmin",
+          "QAManager"
+        ]
       },
       {
-        "from": "maintenance-approval",
+        "slug": "approve-maintenance-approval",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approve"
+        },
+        "from": [
+          "maintenance-approval"
+        ],
         "to": "operations-approval",
         "action": "Approve",
-        "priority": 0
+        "roles": [
+          "SystemAdmin",
+          "MaintenanceEngineer"
+        ]
       },
       {
-        "from": "maintenance-approval",
-        "to": null,
+        "slug": "reject-maintenance-approval",
+        "title": {
+          "fa": "رد",
+          "en": "Reject"
+        },
+        "from": [
+          "maintenance-approval"
+        ],
+        "to": "rejected",
         "action": "Reject",
-        "priority": 0
+        "roles": [
+          "SystemAdmin",
+          "MaintenanceEngineer"
+        ]
       },
       {
-        "from": "operations-approval",
-        "to": null,
+        "slug": "approve-operations-approval",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approve"
+        },
+        "from": [
+          "operations-approval"
+        ],
+        "to": "completed",
         "action": "Approve",
-        "priority": 0
+        "roles": [
+          "SystemAdmin",
+          "EngineeringManager"
+        ]
       },
       {
-        "from": "operations-approval",
-        "to": null,
+        "slug": "reject-operations-approval",
+        "title": {
+          "fa": "رد",
+          "en": "Reject"
+        },
+        "from": [
+          "operations-approval"
+        ],
+        "to": "rejected",
         "action": "Reject",
-        "priority": 0
+        "roles": [
+          "SystemAdmin",
+          "EngineeringManager"
+        ]
       }
-    ]
+    ],
+    "legacy": {
+      "workflow": "permits-permit-approval",
+      "objectTypes": [
+        "Permit"
+      ],
+      "stages": {
+        "hse-review": "hse-review",
+        "maintenance-approval": "maintenance-approval",
+        "operations-approval": "operations-approval"
+      },
+      "completed": "completed",
+      "rejected": "rejected",
+      "returned": "hse-review",
+      "cancelled": "rejected"
+    }
   }
 }

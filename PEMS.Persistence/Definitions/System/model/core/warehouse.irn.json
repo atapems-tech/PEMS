@@ -405,7 +405,7 @@
               {
                 "when": "number(steps.holds.open) > 0",
                 "handler": "workflow.start",
-                "parameters": { "workflow": "warehouse-irn-hold-resolution", "recordType": "warehouse.irn", "objectType": "IrnHold" },
+                "parameters": { "recordType": "warehouse.irn", "flow": "warehouse.irn-hold-resolution" },
                 "values": { "recordId": "field:id" }
               }
             ]
@@ -454,8 +454,8 @@
               },
               {
                 "when": "number(steps.holds.open) == 0",
-                "handler": "workflow.execute",
-                "parameters": { "objectTypes": ["IrnHold"], "objectType": "IrnHold", "idle": "skip", "unavailable": "skip" },
+                "handler": "workflow.transition",
+                "parameters": { "recordType": "warehouse.irn", "flow": "warehouse.irn-hold-resolution", "idle": "skip", "unavailable": "skip" },
                 "values": { "recordId": "field:id", "actionType": "literal:Complete", "comment": "literal:Hold resolved" }
               }
             ]

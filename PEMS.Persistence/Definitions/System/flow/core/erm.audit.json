@@ -13,96 +13,125 @@
   },
   "payload": {
     "flow": {
-      "module": "Erm",
-      "context": "Audit",
-      "name": "Risk audit",
+      "slug": "approval",
+      "model": "audit",
       "origin": {
         "kind": "workflow",
-        "key": "erm-audit",
+        "key": "erm.audit",
         "props": [
-          "module",
-          "context",
-          "name",
-          "stages",
+          "slug",
+          "model",
+          "legacy",
+          "statuses",
           "transitions"
         ]
       }
     },
     "statuses": [
       {
-        "key": "planned",
-        "name": "Planned",
-        "nameFa": "برنامه‌ریزی‌شده",
-        "order": 1,
-        "stageType": "Sequential",
-        "responsibleRole": "Erm.Auditor",
-        "approvalStrategy": "FirstResponse",
-        "isMandatory": true
+        "slug": "planned",
+        "title": {
+          "fa": "برنامه‌ریزی‌شده",
+          "en": "Planned"
+        },
+        "initial": true
       },
       {
-        "key": "in-progress",
-        "name": "In progress",
-        "nameFa": "در جریان",
-        "order": 2,
-        "stageType": "Sequential",
-        "responsibleRole": "Erm.Auditor",
-        "approvalStrategy": "FirstResponse",
-        "isMandatory": true
+        "slug": "in-progress",
+        "title": {
+          "fa": "در جریان",
+          "en": "In progress"
+        }
       },
       {
-        "key": "reported",
-        "name": "Reported",
-        "nameFa": "گزارش‌شده",
-        "order": 3,
-        "stageType": "Sequential",
-        "responsibleRole": "Erm.RiskManager",
-        "approvalStrategy": "FirstResponse",
-        "isMandatory": true
+        "slug": "reported",
+        "title": {
+          "fa": "گزارش‌شده",
+          "en": "Reported"
+        }
+      },
+      {
+        "slug": "completed",
+        "title": {
+          "fa": "تکمیل‌شده",
+          "en": "Completed"
+        },
+        "final": true,
+        "aside": true
+      },
+      {
+        "slug": "rejected",
+        "title": {
+          "fa": "ردشده",
+          "en": "Rejected"
+        },
+        "final": true,
+        "aside": true
       }
     ],
     "transitions": [
       {
-        "from": null,
-        "to": "planned",
-        "action": "Start",
-        "priority": 0,
-        "label": "Plan",
-        "labelFa": "برنامه‌ریزی"
-      },
-      {
-        "from": "planned",
+        "slug": "approve-planned",
+        "title": {
+          "fa": "شروع ممیزی",
+          "en": "Start the audit"
+        },
+        "from": [
+          "planned"
+        ],
         "to": "in-progress",
         "action": "Approve",
-        "priority": 0,
-        "label": "Start the audit",
-        "labelFa": "شروع ممیزی",
+        "roles": [
+          "Erm.Auditor"
+        ],
         "permission": "Erm.Audit"
       },
       {
-        "from": "in-progress",
+        "slug": "approve-in-progress",
+        "title": {
+          "fa": "صدور گزارش",
+          "en": "Issue the report"
+        },
+        "from": [
+          "in-progress"
+        ],
         "to": "reported",
         "action": "Approve",
-        "priority": 0,
-        "label": "Issue the report",
-        "labelFa": "صدور گزارش",
+        "roles": [
+          "Erm.Auditor"
+        ],
         "permission": "Erm.Audit"
       },
       {
-        "from": "reported",
-        "to": null,
+        "slug": "approve-reported",
+        "title": {
+          "fa": "بستن",
+          "en": "Close"
+        },
+        "from": [
+          "reported"
+        ],
+        "to": "completed",
         "action": "Approve",
-        "priority": 0,
-        "label": "Close",
-        "labelFa": "بستن",
+        "roles": [
+          "Erm.RiskManager"
+        ],
         "permission": "Erm.Manage"
       },
       {
-        "from": "planned",
-        "to": null,
+        "slug": "reject",
+        "title": {
+          "fa": "لغو",
+          "en": "Cancel"
+        },
+        "from": [
+          "planned"
+        ],
+        "to": "rejected",
         "action": "Reject",
-        "priority": 0,
-        "label": "Cancel",
-        "labelFa": "لغو",
+        "roles": [
+          "Erm.Auditor"
+        ],
         "permission": "Erm.Audit"
       }
     ],
@@ -113,7 +142,11 @@
         "planned": "planned",
         "in-progress": "in-progress",
         "reported": "reported"
-      }
+      },
+      "completed": "completed",
+      "rejected": "rejected",
+      "returned": "planned",
+      "cancelled": "rejected"
     }
   }
 }

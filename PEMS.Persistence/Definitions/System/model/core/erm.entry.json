@@ -62,7 +62,7 @@
       { "name": "strategy", "type": "choice", "list": "erm-strategy", "title": { "fa": "راهبرد", "en": "Strategy" } },
       { "name": "targetLevel", "type": "choice", "list": "erm-level", "title": { "fa": "سطح باقیمانده‌ی هدف", "en": "Target residual level" } },
       { "name": "sameAsId", "type": "lookup", "target": "erm-entry", "title": { "fa": "همان ردیف", "en": "Same as" } },
-      { "name": "status", "type": "status", "workflow": "erm-identification", "title": { "fa": "وضعیت", "en": "Status" } }
+      { "name": "status", "type": "status", "workflow": "erm.entry", "title": { "fa": "وضعیت", "en": "Status" } }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
     "access": {

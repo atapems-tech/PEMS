@@ -208,11 +208,9 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "workflow.execute",
+          "handler": "workflow.transition",
           "parameters": {
-            "objectTypes": [
-              "km-interview"
-            ]
+            "recordType": "km-interview"
           },
           "success": {
             "fa": "اقدام ثبت شد.",

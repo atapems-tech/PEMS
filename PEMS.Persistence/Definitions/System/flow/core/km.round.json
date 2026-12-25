@@ -1,0 +1,114 @@
+{
+  "kind": "flow",
+  "key": "km.round",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دور شناسایی دانش حیاتی",
+    "en": "Critical knowledge identification round"
+  },
+  "description": {
+    "fa": "واحد هر سال دانش حیاتی خود را بازبینی می‌کند و متولی فرآیند دور را تأیید می‌کند.",
+    "en": "The unit reviews its critical knowledge once a year and the process owner approves the round."
+  },
+  "payload": {
+    "flow": {
+      "slug": "approval",
+      "model": "round",
+      "origin": {
+        "kind": "workflow",
+        "key": "km.round",
+        "props": [
+          "slug",
+          "model",
+          "legacy",
+          "statuses",
+          "transitions"
+        ]
+      }
+    },
+    "statuses": [
+      {
+        "slug": "unit-review",
+        "title": {
+          "fa": "بررسی واحد",
+          "en": "Unit review"
+        },
+        "initial": true
+      },
+      {
+        "slug": "owner-approval",
+        "title": {
+          "fa": "تأیید متولی فرآیند",
+          "en": "Process owner approval"
+        }
+      },
+      {
+        "slug": "completed",
+        "title": {
+          "fa": "تکمیل‌شده",
+          "en": "Completed"
+        },
+        "final": true,
+        "aside": true
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "approve-unit-review",
+        "title": {
+          "fa": "ارسال برای تأیید",
+          "en": "Send for approval"
+        },
+        "from": [
+          "unit-review"
+        ],
+        "to": "owner-approval",
+        "action": "Approve",
+        "roles": [
+          "Knowledge.UnitManager"
+        ]
+      },
+      {
+        "slug": "approve-owner-approval",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approve"
+        },
+        "from": [
+          "owner-approval"
+        ],
+        "to": "completed",
+        "action": "Approve",
+        "roles": [
+          "Knowledge.ProcessOwner"
+        ]
+      },
+      {
+        "slug": "return",
+        "title": {
+          "fa": "بازگشت به واحد",
+          "en": "Return to the unit"
+        },
+        "from": [
+          "owner-approval"
+        ],
+        "to": "unit-review",
+        "action": "Return",
+        "roles": [
+          "Knowledge.ProcessOwner"
+        ]
+      }
+    ],
+    "legacy": {
+      "workflow": "km-round-approval",
+      "recordType": "km-round",
+      "stages": {
+        "unit-review": "unit-review",
+        "owner-approval": "owner-approval"
+      },
+      "completed": "completed",
+      "returned": "unit-review"
+    }
+  }
+}

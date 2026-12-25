@@ -1014,9 +1014,7 @@
                     "raised-by-user": "values.user"
                   },
                   "start": {
-                    "workflow": "supply-pre-procurement",
-                    "objectType": "ProcurementDemand",
-                    "project": "project",
+                    "flow": "supply.pre-procurement",
                     "permission": "ReplenishmentRecommendation.Edit"
                   }
                 },

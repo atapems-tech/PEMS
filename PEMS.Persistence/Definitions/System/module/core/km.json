@@ -49,8 +49,8 @@
       ],
       "flows": [
         "km.interview",
-        "km.lesson-review",
-        "km.round-approval",
+        "km.lesson",
+        "km.round",
         "km.suggestion"
       ],
       "screens": [
@@ -3210,16 +3210,6 @@
                     }
                   ]
                 }
-              },
-              {
-                "handler": "workflow.start",
-                "values": {
-                  "recordId": "step:row.id"
-                },
-                "parameters": {
-                  "workflow": "km-interview",
-                  "recordType": "km-interview"
-                }
               }
             ]
           },
@@ -3297,16 +3287,6 @@
                     }
                   ]
                 }
-              },
-              {
-                "handler": "workflow.start",
-                "values": {
-                  "recordId": "step:row.id"
-                },
-                "parameters": {
-                  "workflow": "km-lesson-review",
-                  "recordType": "km-lesson"
-                }
               }
             ]
           },
@@ -3365,16 +3345,6 @@
                       "ignoreEmpty": true
                     }
                   ]
-                }
-              },
-              {
-                "handler": "workflow.start",
-                "values": {
-                  "recordId": "step:row.id"
-                },
-                "parameters": {
-                  "workflow": "km-round-approval",
-                  "recordType": "km-round"
                 }
               }
             ]
@@ -3462,16 +3432,6 @@
                       "ignoreEmpty": true
                     }
                   ]
-                }
-              },
-              {
-                "handler": "workflow.start",
-                "values": {
-                  "recordId": "step:row.id"
-                },
-                "parameters": {
-                  "workflow": "km-suggestion",
-                  "recordType": "km-suggestion"
                 }
               }
             ]

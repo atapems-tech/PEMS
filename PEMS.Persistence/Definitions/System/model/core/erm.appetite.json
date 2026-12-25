@@ -37,7 +37,7 @@
       { "name": "indicator", "type": "text", "title": { "fa": "شاخص پذیرش (انگلیسی)", "en": "Acceptance indicator (English)" }, "maxLength": 400, "searchable": true },
       { "name": "indicatorFa", "type": "text", "title": { "fa": "شاخص پذیرش (فارسی)", "en": "Acceptance indicator (Persian)" }, "maxLength": 400 },
       { "name": "approvedOn", "type": "date", "title": { "fa": "تاریخ تصویب", "en": "Approved on" } },
-      { "name": "status", "type": "status", "workflow": "erm-approval", "title": { "fa": "وضعیت", "en": "Status" } }
+      { "name": "status", "type": "status", "workflow": "erm.appetite", "title": { "fa": "وضعیت", "en": "Status" } }
     ],
     "access": { "permissions": { "read": "Erm.View", "create": "Erm.Configure", "edit": "Erm.Configure", "delete": "Erm.Configure" } },
     "list": {
@@ -90,8 +90,7 @@
                   "required": ["area", "areaFa", "level"],
                   "unique": []
                 }
-              },
-              { "handler": "workflow.start", "values": { "recordId": "step:row.id" }, "parameters": { "workflow": "erm-approval", "recordType": "erm-appetite" } }
+              }
             ]
           }
         },
