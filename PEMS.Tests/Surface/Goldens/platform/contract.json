@@ -1393,6 +1393,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "contractId": {
@@ -1417,6 +1418,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "documentNo": {
@@ -1442,6 +1444,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "documentType": {
@@ -1467,6 +1470,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "title": {
@@ -1492,6 +1496,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -1536,6 +1541,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "contractId": {
@@ -1560,6 +1566,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "documentNo": {
@@ -1585,6 +1592,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "documentType": {
@@ -1610,6 +1618,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "title": {
@@ -1635,6 +1644,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -1680,6 +1690,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "description": {
@@ -1705,6 +1716,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1731,6 +1743,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "minValue": {
@@ -1756,6 +1769,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "priority": {
@@ -1781,6 +1795,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "requiredApproverRole": {
@@ -1812,6 +1827,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -1857,6 +1873,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "description": {
@@ -1882,6 +1899,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1908,6 +1926,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "minValue": {
@@ -1933,6 +1952,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "priority": {
@@ -1958,6 +1978,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "requiredApproverRole": {
@@ -1989,6 +2010,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -2030,6 +2052,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "contractId": {
@@ -2054,6 +2077,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -2094,6 +2118,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "contractRevisionId": {
@@ -2118,6 +2143,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -2158,6 +2184,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "contractRevisionId": {
@@ -2182,6 +2209,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -2223,6 +2251,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "contractId": {
@@ -2247,6 +2276,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -2286,6 +2316,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -2325,6 +2356,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -2378,6 +2410,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "endDate": {
@@ -2402,6 +2435,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "projectId": {
@@ -2433,6 +2467,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "requiresInspection": {
@@ -2457,6 +2492,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "scope": {
@@ -2482,6 +2518,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "startDate": {
@@ -2506,6 +2543,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "value": {
@@ -2530,6 +2568,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "vendorId": {
@@ -2561,6 +2600,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": true,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -2615,6 +2655,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "endDate": {
@@ -2639,6 +2680,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "projectId": {
@@ -2670,6 +2712,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "requiresInspection": {
@@ -2694,6 +2737,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "scope": {
@@ -2719,6 +2763,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "startDate": {
@@ -2743,6 +2788,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "value": {
@@ -2767,6 +2813,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "vendorId": {
@@ -2798,6 +2845,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": true,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -2840,6 +2888,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "effectiveStartDate": {
@@ -2864,6 +2913,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "reference": {
@@ -2889,6 +2939,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -2930,6 +2981,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "effectiveStartDate": {
@@ -2954,6 +3006,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "reference": {
@@ -2979,6 +3032,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -3018,6 +3072,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -3057,6 +3112,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -3100,6 +3156,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "contractId": {
@@ -3124,6 +3181,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "decision": {
@@ -3164,6 +3222,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "disciplineRole": {
@@ -3232,6 +3291,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -3275,6 +3335,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "contractId": {
@@ -3299,6 +3360,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "decision": {
@@ -3339,6 +3401,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "disciplineRole": {
@@ -3407,6 +3470,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -3448,6 +3512,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "contractId": {
@@ -3472,6 +3537,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -3513,6 +3579,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "contractId": {
@@ -3537,6 +3604,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -3581,6 +3649,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "changeType": {
@@ -3606,6 +3675,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "contractId": {
@@ -3630,6 +3700,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "newValue": {
@@ -3654,6 +3725,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "reason": {
@@ -3679,6 +3751,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -3723,6 +3796,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "changeType": {
@@ -3748,6 +3822,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "contractId": {
@@ -3772,6 +3847,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "newValue": {
@@ -3796,6 +3872,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "reason": {
@@ -3821,6 +3898,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -3864,6 +3942,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "contractId": {
@@ -3888,6 +3967,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "location": {
@@ -3913,6 +3993,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "meetingDate": {
@@ -3948,6 +4029,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -3991,6 +4073,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "contractId": {
@@ -4015,6 +4098,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "location": {
@@ -4040,6 +4124,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "meetingDate": {
@@ -4075,6 +4160,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -4114,6 +4200,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -4153,6 +4240,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -4192,6 +4280,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -4231,6 +4320,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -4271,6 +4361,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "reason": {
@@ -4296,6 +4387,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -4336,6 +4428,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "reason": {
@@ -4361,6 +4454,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },

@@ -32,7 +32,7 @@ PEMS.Application/Interfaces/INavigationMenuService.cs | clean | d28f81c46d |  |
 PEMS.Application/Interfaces/INavigationVisibilityOverrideService.cs | clean | 48cede3f25 |  | 
 PEMS.Application/Interfaces/INavigationVisibilityPageService.cs | clean | 842e62d699 |  | 
 PEMS.Application/Interfaces/INotificationBroadcaster.cs | clean | 5c9611e9a0 |  | 
-PEMS.Application/Interfaces/INotificationService.cs | clean | 5a91aa08f8 |  | 
+PEMS.Application/Interfaces/INotificationService.cs | clean | f59583b387 |  | 
 PEMS.Application/Interfaces/INumberingPageService.cs | clean | bcadd8eb84 |  | 
 PEMS.Application/Interfaces/INumberingSchemeService.cs | fix | e6e64c8401 | module-names 1 | 
 PEMS.Application/Interfaces/INumberingService.cs | ok | 93fb08fe73 |  | SCRUM-1133

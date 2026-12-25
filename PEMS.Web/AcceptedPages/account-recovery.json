@@ -1,0 +1,461 @@
+{
+  "kind": "screen",
+  "key": "core.account-recovery",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Recovery of an administrator account",
+    "fa": "بازیابی حساب مدیر"
+  },
+  "description": {
+    "en": "One-time codes: use one, see how many are left, make a new set",
+    "fa": "کدهای یک‌بارمصرف: استفاده، شمار باقی‌مانده و ساخت مجموعه‌ی جدید"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "account-recovery",
+      "origin": {
+        "kind": "page",
+        "key": "account-recovery"
+      }
+    },
+    "pages": {
+      "account-recovery": {
+        "version": 1,
+        "title": {
+          "en": "Administrator recovery",
+          "fa": "بازیابی حساب مدیر"
+        },
+        "description": {
+          "en": "A printed code sets a new password without signing in",
+          "fa": "کد چاپ‌شده بدون ورود رمز جدید می‌گذارد"
+        },
+        "payload": {
+          "layout": "form-card",
+          "frame": "card",
+          "regions": {
+            "main": [
+              {
+                "id": "title",
+                "component": "heading",
+                "settings": {
+                  "level": 2
+                },
+                "inputs": {
+                  "text": {
+                    "en": "Administrator recovery",
+                    "fa": "بازیابی حساب مدیر"
+                  }
+                }
+              },
+              {
+                "id": "subtitle",
+                "component": "text",
+                "settings": {
+                  "css": "subtitle"
+                },
+                "inputs": {
+                  "text": {
+                    "en": "Use one of your printed recovery codes to set a new password. Each code works only once.",
+                    "fa": "با یکی از کدهای بازیابی چاپ‌شده رمز جدید تنظیم کنید. هر کد فقط یک بار کار می‌کند."
+                  }
+                }
+              },
+              {
+                "id": "account-recovery-form",
+                "component": "form",
+                "inputs": {
+                  "definition": {
+                    "id": "account-recovery-form",
+                    "title": {
+                      "en": "Administrator recovery",
+                      "fa": "بازیابی حساب مدیر"
+                    },
+                    "titleHidden": true,
+                    "action": "/AccountRecovery",
+                    "rules": [
+                      {
+                        "expression": "values.ConfirmPassword == values.NewPassword",
+                        "message": {
+                          "en": "The new password and its confirmation do not match.",
+                          "fa": "رمز جدید و تکرار آن یکسان نیستند."
+                        },
+                        "field": "ConfirmPassword"
+                      }
+                    ],
+                    "submitLabel": {
+                      "en": "Recover account",
+                      "fa": "بازیابی حساب"
+                    },
+                    "submit": {
+                      "css": "btn-pems"
+                    },
+                    "fields": [
+                      {
+                        "name": "UserName",
+                        "label": {
+                          "en": "Username",
+                          "fa": "نام کاربری"
+                        },
+                        "required": true,
+                        "maxLength": 256,
+                        "autoComplete": "username",
+                        "autoFocus": true
+                      },
+                      {
+                        "name": "Code",
+                        "label": {
+                          "en": "Recovery code",
+                          "fa": "کد بازیابی"
+                        },
+                        "required": true,
+                        "maxLength": 40,
+                        "secret": true,
+                        "placeholder": {
+                          "en": "XXXX-XXXX-XXXX-XXXX",
+                          "fa": "XXXX-XXXX-XXXX-XXXX"
+                        },
+                        "autoComplete": "one-time-code",
+                        "dir": "ltr",
+                        "spellCheck": false
+                      },
+                      {
+                        "name": "NewPassword",
+                        "label": {
+                          "en": "New password",
+                          "fa": "رمز جدید"
+                        },
+                        "kind": "password",
+                        "required": true,
+                        "maxLength": 128,
+                        "autoComplete": "new-password"
+                      },
+                      {
+                        "name": "ConfirmPassword",
+                        "label": {
+                          "en": "Confirm new password",
+                          "fa": "تکرار رمز جدید"
+                        },
+                        "kind": "password",
+                        "required": true,
+                        "autoComplete": "new-password"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "after",
+                "component": "text",
+                "settings": {
+                  "css": "small text-muted mt-3"
+                },
+                "inputs": {
+                  "text": {
+                    "en": "After recovery, all sessions of the account are signed out, every administrator is notified and MFA must be enrolled again.",
+                    "fa": "پس از بازیابی، همه‌ی نشست‌های حساب بسته می‌شود، همه‌ی مدیران مطلع می‌شوند و MFA باید دوباره ثبت شود."
+                  }
+                }
+              }
+            ],
+            "links": [
+              {
+                "id": "back",
+                "component": "link",
+                "inputs": {
+                  "text": {
+                    "en": "← Back to sign in",
+                    "fa": "← بازگشت به ورود"
+                  },
+                  "href": "/Account/Login"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "account-recovered": {
+        "version": 1,
+        "title": {
+          "en": "Administrator recovery",
+          "fa": "بازیابی حساب مدیر"
+        },
+        "description": {
+          "en": "The new password is set",
+          "fa": "رمز جدید تنظیم شد"
+        },
+        "payload": {
+          "layout": "form-card",
+          "frame": "card",
+          "regions": {
+            "main": [
+              {
+                "id": "title",
+                "component": "heading",
+                "settings": {
+                  "level": 2
+                },
+                "inputs": {
+                  "text": {
+                    "en": "Account recovered",
+                    "fa": "حساب بازیابی شد"
+                  }
+                }
+              },
+              {
+                "id": "done",
+                "component": "alert",
+                "settings": {
+                  "tone": "success",
+                  "css": "small"
+                },
+                "inputs": {
+                  "message": {
+                    "en": "The new password is set and the recovery code is used up. Sign in with the new password and enroll MFA again.",
+                    "fa": "رمز جدید تنظیم شد و کد بازیابی مصرف شد. با رمز جدید وارد شوید و MFA را دوباره ثبت کنید."
+                  }
+                }
+              },
+              {
+                "id": "left",
+                "component": "text",
+                "settings": {
+                  "css": "small"
+                },
+                "inputs": {
+                  "text": {
+                    "en": "Recovery codes left:",
+                    "fa": "کدهای بازیابی باقی‌مانده:"
+                  },
+                  "value": "{{params.left}}"
+                }
+              },
+              {
+                "id": "few",
+                "component": "text",
+                "settings": {
+                  "css": "small text-warning"
+                },
+                "inputs": {
+                  "text": {
+                    "en": "Few recovery codes are left. Generate a new set from your profile after signing in.",
+                    "fa": "کد بازیابی کمی باقی مانده است. پس از ورود، از پروفایل خود مجموعه‌ی جدید بسازید."
+                  }
+                },
+                "visible": "params.few == 'yes'"
+              }
+            ],
+            "links": [
+              {
+                "id": "sign-in",
+                "component": "link",
+                "inputs": {
+                  "text": {
+                    "en": "Sign in →",
+                    "fa": "ورود →"
+                  },
+                  "href": "/Account/Login"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "recovery-codes": {
+        "version": 1,
+        "title": {
+          "en": "Recovery codes",
+          "fa": "کدهای بازیابی"
+        },
+        "description": {
+          "en": "The one-time codes of the signed-in administrator",
+          "fa": "کدهای یک‌بارمصرف مدیر واردشده"
+        },
+        "payload": {
+          "layout": "one-panel",
+          "regions": {
+            "main": [
+              {
+                "id": "title",
+                "component": "heading",
+                "settings": {
+                  "level": 2,
+                  "css": "h5 mb-3"
+                },
+                "inputs": {
+                  "text": {
+                    "en": "Recovery codes",
+                    "fa": "کدهای بازیابی"
+                  },
+                  "icon": "bi-shield-lock"
+                }
+              },
+              {
+                "id": "what",
+                "component": "text",
+                "inputs": {
+                  "text": {
+                    "en": "If you lose your password or MFA device, one recovery code lets you set a new password from the sign-in page. Each code works once.",
+                    "fa": "اگر رمز یا دستگاه MFA خود را از دست بدهید، با یک کد بازیابی می‌توانید از صفحه‌ی ورود رمز جدید تنظیم کنید. هر کد یک بار کار می‌کند."
+                  }
+                }
+              },
+              {
+                "id": "left",
+                "component": "text",
+                "settings": {
+                  "css": "mb-3"
+                },
+                "inputs": {
+                  "text": {
+                    "en": "Recovery codes left:",
+                    "fa": "کدهای بازیابی باقی‌مانده:"
+                  },
+                  "value": "{{params.left}}"
+                }
+              },
+              {
+                "id": "none-left",
+                "component": "alert",
+                "settings": {
+                  "tone": "warning",
+                  "css": "small"
+                },
+                "inputs": {
+                  "message": {
+                    "en": "You have no recovery codes. Generate a set now and keep it in a safe place.",
+                    "fa": "هیچ کد بازیابی‌ای ندارید. همین حالا یک مجموعه بسازید و جای امن نگه دارید."
+                  }
+                },
+                "visible": "params.left == '0'"
+              },
+              {
+                "id": "recovery-codes-form",
+                "component": "form",
+                "inputs": {
+                  "definition": {
+                    "id": "recovery-codes-form",
+                    "title": {
+                      "en": "Generate new codes",
+                      "fa": "ساخت کدهای جدید"
+                    },
+                    "titleHidden": true,
+                    "action": "/RecoveryCodes/Generate",
+                    "variant": "inline",
+                    "submitLabel": {
+                      "en": "Generate new codes",
+                      "fa": "ساخت کدهای جدید"
+                    },
+                    "submit": {
+                      "icon": "bi-arrow-repeat"
+                    },
+                    "fields": [
+                      {
+                        "name": "CurrentPassword",
+                        "label": {
+                          "en": "Current password",
+                          "fa": "رمز فعلی"
+                        },
+                        "kind": "password",
+                        "required": true,
+                        "autoComplete": "current-password"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "replaces",
+                "component": "text",
+                "settings": {
+                  "css": "text-body-secondary small mt-2"
+                },
+                "inputs": {
+                  "text": {
+                    "en": "Generating a new set invalidates every code you have not used yet.",
+                    "fa": "ساخت مجموعه‌ی جدید همه‌ی کدهای استفاده‌نشده‌ی قبلی را باطل می‌کند."
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "new-recovery-codes": {
+        "version": 1,
+        "title": {
+          "en": "Recovery codes",
+          "fa": "کدهای بازیابی"
+        },
+        "description": {
+          "en": "A new set of codes, shown once",
+          "fa": "مجموعه‌ی جدید کدها، فقط یک بار"
+        },
+        "payload": {
+          "layout": "one-panel",
+          "regions": {
+            "main": [
+              {
+                "id": "title",
+                "component": "heading",
+                "settings": {
+                  "level": 2,
+                  "css": "h5 mb-3",
+                  "iconClass": "text-success"
+                },
+                "inputs": {
+                  "text": {
+                    "en": "New recovery codes:",
+                    "fa": "کدهای بازیابی جدید:"
+                  },
+                  "icon": "bi-check-circle-fill",
+                  "value": "{{params.user}}"
+                }
+              },
+              {
+                "id": "codes",
+                "component": "secret-reveal",
+                "inputs": {
+                  "note": {
+                    "en": "Print or download these codes now and keep them offline. They are shown only once; the previous codes no longer work.",
+                    "fa": "این کدها را همین حالا چاپ یا دانلود کنید و جای امن و آفلاین نگه دارید. فقط یک بار نمایش داده می‌شوند و کدهای قبلی دیگر کار نمی‌کنند."
+                  },
+                  "items": []
+                }
+              },
+              {
+                "id": "generated",
+                "component": "text",
+                "settings": {
+                  "css": "text-body-secondary small"
+                },
+                "inputs": {
+                  "text": {
+                    "en": "Generated:",
+                    "fa": "زمان تولید:"
+                  },
+                  "value": "{{params.at}}"
+                }
+              },
+              {
+                "id": "done",
+                "component": "button",
+                "settings": {
+                  "css": "mt-2"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Done",
+                    "fa": "پایان"
+                  },
+                  "href": "/RecoveryCodes"
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

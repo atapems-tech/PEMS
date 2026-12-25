@@ -14,15 +14,10 @@ public class MaterialReservationConfiguration : IEntityTypeConfiguration<Materia
         builder.Property(x => x.Status).HasMaxLength(30).IsRequired();
         builder.Property(x => x.Quantity).HasColumnType("decimal(18,3)");
         builder.Property(x => x.IssuedQuantity).HasColumnType("decimal(18,3)");
-        builder.HasOne(x => x.StoreRequisitionLine).WithMany().HasForeignKey(x => x.StoreRequisitionLineId).OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.StoreRequisitionLine);
         builder.HasIndex(x => x.StoreRequisitionLineId);
 
-        builder.HasOne(x => x.MaterialItem).WithMany().HasForeignKey(x => x.MaterialItemId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(x => x.Warehouse).WithMany().HasForeignKey(x => x.WarehouseId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(x => x.WorkOrder).WithMany().HasForeignKey(x => x.WorkOrderId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(x => x.MaintenancePlan).WithMany().HasForeignKey(x => x.MaintenancePlanId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(x => x.StoreRequisition).WithMany().HasForeignKey(x => x.StoreRequisitionId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(x => x.ReservedBy).WithMany().HasForeignKey(x => x.ReservedById).OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.MaterialItem, x => x.Warehouse, x => x.WorkOrder, x => x.MaintenancePlan, x => x.StoreRequisition, x => x.ReservedBy);
 
         builder.HasIndex(x => new { x.MaterialItemId, x.Status });
     }
@@ -40,10 +35,7 @@ public class StoreRequisitionConfiguration : IEntityTypeConfiguration<StoreRequi
 
         builder.HasIndex(x => x.RequisitionNumber).IsUnique();
 
-        builder.HasOne(x => x.Warehouse).WithMany().HasForeignKey(x => x.WarehouseId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(x => x.WorkOrder).WithMany().HasForeignKey(x => x.WorkOrderId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(x => x.RequestedBy).WithMany().HasForeignKey(x => x.RequestedById).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(x => x.ApprovedBy).WithMany().HasForeignKey(x => x.ApprovedById).OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Warehouse, x => x.WorkOrder, x => x.RequestedBy, x => x.ApprovedBy);
     }
 }
 
@@ -59,8 +51,7 @@ public class StoreRequisitionLineConfiguration : IEntityTypeConfiguration<StoreR
         builder.Property(x => x.IssuedQuantity).HasColumnType("decimal(18,3)");
 
         builder.HasOne(x => x.StoreRequisition).WithMany(x => x.Lines).HasForeignKey(x => x.StoreRequisitionId).OnDelete(DeleteBehavior.Cascade);
-        builder.HasOne(x => x.MaterialItem).WithMany().HasForeignKey(x => x.MaterialItemId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(x => x.Uom).WithMany().HasForeignKey(x => x.UomId).OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.MaterialItem, x => x.Uom);
         // SCRUM-472: NoAction in the database (a cascade/set-null would give SQL Server two paths from WorkOrders);
         // removing a work-order material line that a requisition already supplies is refused in WorkOrderChildService.
         builder.HasOne(x => x.WorkOrderMaterial).WithMany().HasForeignKey(x => x.WorkOrderMaterialId).OnDelete(DeleteBehavior.ClientSetNull);
@@ -81,7 +72,7 @@ public class StoreRequisitionStatusHistoryConfiguration : IEntityTypeConfigurati
         builder.HasIndex(x => new { x.StoreRequisitionId, x.RequestKey }).IsUnique().HasFilter("[RequestKey] IS NOT NULL");
 
         builder.HasOne(x => x.StoreRequisition).WithMany().HasForeignKey(x => x.StoreRequisitionId).OnDelete(DeleteBehavior.Cascade);
-        builder.HasOne(x => x.ChangedBy).WithMany().HasForeignKey(x => x.ChangedById).OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.ChangedBy);
     }
 }
 
@@ -96,8 +87,7 @@ public class WorkOrderMaterialConfiguration : IEntityTypeConfiguration<WorkOrder
         builder.Property(x => x.SupplyCode).HasMaxLength(20).IsRequired().HasDefaultValue(WorkOrderMaterialSupplyCodes.Stock);
 
         builder.HasOne(x => x.WorkOrder).WithMany().HasForeignKey(x => x.WorkOrderId).OnDelete(DeleteBehavior.Cascade);
-        builder.HasOne(x => x.MaterialItem).WithMany().HasForeignKey(x => x.MaterialItemId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(x => x.Uom).WithMany().HasForeignKey(x => x.UomId).OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.MaterialItem, x => x.Uom);
 
         builder.HasIndex(x => new { x.WorkOrderId, x.MaterialItemId }).IsUnique();
     }

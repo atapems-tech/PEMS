@@ -1644,6 +1644,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1676,6 +1677,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "disciplineId": {
@@ -1707,6 +1709,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "email": {
@@ -1732,6 +1735,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "firstName": {
@@ -1763,6 +1767,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "hireDate": {
@@ -1787,6 +1792,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "homeAddress": {
@@ -1812,6 +1818,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1844,6 +1851,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "location": {
@@ -1869,6 +1877,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "personnelCode": {
@@ -1894,6 +1903,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "personnelType": {
@@ -1948,6 +1958,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "phone": {
@@ -1973,6 +1984,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "positionId": {
@@ -1998,6 +2010,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": true,
+          "secret": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -2024,6 +2037,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "userName": {
@@ -2049,6 +2063,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -2075,6 +2090,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": true,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -2120,6 +2136,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "certificationId": {
@@ -2151,6 +2168,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "employeeId": {
@@ -2181,6 +2199,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "expiryDate": {
@@ -2205,6 +2224,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "issueDate": {
@@ -2235,6 +2255,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "issuer": {
@@ -2260,6 +2281,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -2305,6 +2327,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "certificationId": {
@@ -2336,6 +2359,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "employeeId": {
@@ -2366,6 +2390,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "expiryDate": {
@@ -2390,6 +2415,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "issueDate": {
@@ -2420,6 +2446,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "issuer": {
@@ -2445,6 +2472,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -2484,6 +2512,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -2523,6 +2552,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -2573,6 +2603,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "effectiveFrom": {
@@ -2603,6 +2634,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "employeeId": {
@@ -2633,6 +2665,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "rate": {
@@ -2663,6 +2696,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "rateType": {
@@ -2703,6 +2737,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -2753,6 +2788,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "effectiveFrom": {
@@ -2783,6 +2819,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "employeeId": {
@@ -2813,6 +2850,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "rate": {
@@ -2843,6 +2881,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "rateType": {
@@ -2883,6 +2922,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -2929,6 +2969,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "positionId": {
@@ -2954,6 +2995,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": true,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -3000,6 +3042,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "positionId": {
@@ -3025,6 +3068,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": true,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -3074,6 +3118,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "expiryDate": {
@@ -3098,6 +3143,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "issueDate": {
@@ -3128,6 +3174,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "issuer": {
@@ -3153,6 +3200,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "qualificationId": {
@@ -3184,6 +3232,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -3233,6 +3282,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "expiryDate": {
@@ -3257,6 +3307,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "issueDate": {
@@ -3287,6 +3338,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "issuer": {
@@ -3312,6 +3364,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "qualificationId": {
@@ -3343,6 +3396,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -3385,6 +3439,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "employeeId": {
@@ -3415,6 +3470,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "proficiencyLevel": {
@@ -3469,6 +3525,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "skillId": {
@@ -3500,6 +3557,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -3542,6 +3600,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "employeeId": {
@@ -3572,6 +3631,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "proficiencyLevel": {
@@ -3626,6 +3686,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "skillId": {
@@ -3657,6 +3718,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -3715,6 +3777,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "disciplineId": {
@@ -3746,6 +3809,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "email": {
@@ -3771,6 +3835,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "firstName": {
@@ -3802,6 +3867,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "hireDate": {
@@ -3826,6 +3892,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "homeAddress": {
@@ -3851,6 +3918,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -3883,6 +3951,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "location": {
@@ -3908,6 +3977,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "personnelCode": {
@@ -3933,6 +4003,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "personnelType": {
@@ -3987,6 +4058,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "phone": {
@@ -4012,6 +4084,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "shift": {
@@ -4037,6 +4110,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "vendorId": {
@@ -4062,6 +4136,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": true,
+          "secret": false,
           "slugFrozen": false
         }
       },

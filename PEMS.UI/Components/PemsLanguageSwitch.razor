@@ -1,0 +1,21 @@
+@namespace PEMS.UI.Components
+@attribute [PEMS.UI.Rendering.PemsComponent("language-switch", Category = "navigation", Icon = "bi-globe")]
+@inject IPemsLocale Locale
+<div @attributes="Options.Attributes" class="@FrameMarkup.Join("pems-language-switch", Options.Css)">
+    @if (Options.Label is { IsEmpty: false } label)
+    {
+        <span class="pems-language-switch__label"><i class="bi bi-globe" aria-hidden="true"></i> @Locale.Text(label)</span>
+    }
+    <div class="pems-language-switch__choices">
+        @foreach (var choice in Options.Languages)
+        {
+            <a class="@FrameMarkup.Join("pems-language-switch__choice", Active(choice) ? "active" : null)" href="@Address(choice)" aria-current="@(Active(choice) ? "true" : null)" aria-label="@(choice.Label is null ? null : Locale.Text(choice.Label))">@Locale.Text(choice.Text)</a>
+        }
+    </div>
+</div>
+@code {
+    [Parameter, EditorRequired] public LanguageSwitchOptions Options { get; set; } = default!;
+    private bool Active(LanguageChoice choice) => Locale.Culture.TwoLetterISOLanguageName == choice.Culture;
+    private string Address(LanguageChoice choice)
+        => "/Culture/SetCulture?culture=" + Uri.EscapeDataString(choice.Culture) + "&returnUrl=" + Uri.EscapeDataString(PemsContentBlocks.SafeHref(Options.ReturnUrl) ?? "/");
+}

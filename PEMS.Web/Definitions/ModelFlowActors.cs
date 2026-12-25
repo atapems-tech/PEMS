@@ -168,21 +168,22 @@ public static class ModelFlowActors
             WHERE t.[module] = @p0 AND t.[model] = @p1 AND t.[record] = @p2 AND t.[status] = @p3
               AND t.[id] = (SELECT MAX(t2.[id]) FROM [admin].[workflow-task] t2 WHERE t2.[module] = @p0 AND t2.[model] = @p1 AND t2.[record] = @p2 AND t2.[status] = @p3) ORDER BY v.[id];
             """, [module, model, id, status.Slug], ["participant", "decision", "who", "when"], ct);
-        var each = status.Vote!.Each;
-        string? titleFrom = null, titleKey = null, titleColumn = null;
-        if (each?.TitleEntity is { } entity && each.TitleLabel is { } label && RecordWhere.EntityKeyTable(entity) is { } table && table.Columns.TryGetValue(label, out var found)) (titleFrom, titleKey, titleColumn) = (table.Table, table.Key, found);
-        var rows = new List<object>();
-        foreach (var line in lines)
+        var values = lines.Select(l => (Participant: l["participant"] as string ?? "", Line: l)).Select(l => (l.Participant, Value: l.Participant[(l.Participant.IndexOf(':') + 1)..], l.Line)).ToList();
+        var titles = await TitlesAsync(db, status.Vote!.Each, values.Where(v => v.Participant.StartsWith(FlowVoteEach.Prefix, StringComparison.Ordinal)).Select(v => v.Value), ct);
+        return values.Select(v => (object)new Dictionary<string, object?>
         {
-            var participant = line["participant"] as string ?? "";
-            var value = participant.Contains(':') ? participant[(participant.IndexOf(':') + 1)..] : participant;
-            var title = value;
-            if (each is not null && participant.StartsWith(FlowVoteEach.Prefix, StringComparison.Ordinal) && titleFrom is not null && int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var key)
-                && await RecordDb.ScalarAsync(db, $"SELECT TOP (1) {titleColumn} FROM {titleFrom} WHERE {titleKey} = @p0;", [key], ct) is string text && text.Length > 0)
-                title = text;
-            rows.Add(new Dictionary<string, object?> { ["value"] = value, ["title"] = title, ["status"] = line["decision"], ["by"] = line["who"], ["at"] = line["when"] });
-        }
-        return rows;
+            ["value"] = v.Value, ["title"] = v.Participant.StartsWith(FlowVoteEach.Prefix, StringComparison.Ordinal) ? titles.GetValueOrDefault(v.Value, v.Value) : v.Value,
+            ["status"] = v.Line["decision"], ["by"] = v.Line["who"], ["at"] = v.Line["when"],
+        }).ToList();
+    }
+
+    /// <summary>The labels of the voter groups in their title entity, by the value of the group; without the ones that have none.</summary>
+    private static async Task<Dictionary<string, string>> TitlesAsync(PEMSDbContext db, FlowVoteEach? each, IEnumerable<string> values, CancellationToken ct)
+    {
+        var keys = values.Where(v => int.TryParse(v, NumberStyles.None, CultureInfo.InvariantCulture, out _)).Distinct(StringComparer.Ordinal).Select(v => (object?)int.Parse(v, CultureInfo.InvariantCulture)).ToList();
+        if (keys.Count == 0 || each is not { TitleEntity: { } entity, TitleLabel: { } label } || RecordWhere.EntityKeyTable(entity) is not { } table || !table.Columns.TryGetValue(label, out var title)) return new();
+        var rows = await RecordDb.RowsAsync(db, $"SELECT {table.Key}, {title} FROM {table.Table} WHERE {table.Key} IN ({string.Join(", ", keys.Select((_, i) => $"@p{i.ToString(CultureInfo.InvariantCulture)}"))});", keys, ["key", "title"], ct);
+        return rows.Where(r => r["title"] is string { Length: > 0 }).ToDictionary(r => Convert.ToString(r["key"], CultureInfo.InvariantCulture)!, r => (string)r["title"]!, StringComparer.Ordinal);
     }
 
     /// <summary>SCRUM-1304 (E1-B11): the votes of the open task of <paramref name="status"/>.</summary>
@@ -281,19 +282,16 @@ public static class ModelFlowActors
     /// The initiator of one record from its history: null when the history table or its employee column is not made yet (<see cref="NotMadeYet"/>). Every other database error propagates, so a
     /// step with separation of duties fails (nothing is written) rather than being let through unchecked (SCRUM-1287 review: the old engine never skips silently).
     /// </summary>
-    public static async Task<int?> InitiatorAsync(PEMSDbContext db, ModelFlow flow, RecordType type, int id, CancellationToken ct)
+    public static async Task<int?> InitiatorAsync(PEMSDbContext db, ModelFlow flow, RecordType type, int id, CancellationToken ct) => Initiator(flow, await StartRowsAsync(db, flow, type, id, ct));
+
+    /// <summary>The start rows of a record, newest first; none when the history table or its employee column is not made yet.</summary>
+    private static async Task<IReadOnlyList<Dictionary<string, object?>>> StartRowsAsync(PEMSDbContext db, ModelFlow flow, RecordType type, int id, CancellationToken ct)
     {
         RecordSql.IsModelKey(type.Key, out var module, out var model);
         var starts = flow.Transitions.Where(t => t.Start).Select(t => t.Slug).ToList();
-        var parameters = new List<object?> { module, model, id };
-        var list = string.Concat(starts.Select((s, i) => { parameters.Add(s); return (i == 0 ? " OR [transition] IN (" : ", ") + "@p" + (i + 3).ToString(CultureInfo.InvariantCulture); }))
-            + (starts.Count > 0 ? ")" : "");
-        try
-        {
-            var rows = await RecordDb.RowsAsync(db, StartRowsSelect.Replace("{0}", list, StringComparison.Ordinal), parameters, ["transition", "employee", "legacy"], ct);
-            return Initiator(flow, rows);
-        }
-        catch (SqlException e) when (NotMadeYet(e.Number)) { return null; }
+        var list = starts.Count == 0 ? "" : $" OR [transition] IN ({string.Join(", ", starts.Select((_, i) => $"@p{(i + 3).ToString(CultureInfo.InvariantCulture)}"))})";
+        try { return await RecordDb.RowsAsync(db, StartRowsSelect.Replace("{0}", list, StringComparison.Ordinal), [module, model, id, .. starts], ["transition", "employee", "legacy"], ct); }
+        catch (SqlException e) when (NotMadeYet(e.Number)) { return []; }
     }
 
     /// <summary>SCRUM-1323 (G-2LEG): the lifecycles a transition may name: started in the flow, or carried over without a start.</summary>
@@ -312,20 +310,7 @@ public static class ModelFlowActors
     /// SCRUM-1323 (G-2LEG): whether the record has a start row in the flow's history (<see cref="IsStartRow"/>: the start, a step marked <c>start</c>, never a carried-over row). The history table
     /// not made yet means nothing started (<see cref="NotMadeYet"/>); every other database error propagates, so the step fails closed.
     /// </summary>
-    public static async Task<bool> StartedAsync(PEMSDbContext db, ModelFlow flow, RecordType type, int id, CancellationToken ct)
-    {
-        RecordSql.IsModelKey(type.Key, out var module, out var model);
-        var starts = flow.Transitions.Where(t => t.Start).Select(t => t.Slug).ToList();
-        var parameters = new List<object?> { module, model, id };
-        var list = string.Concat(starts.Select((s, i) => { parameters.Add(s); return (i == 0 ? " OR [transition] IN (" : ", ") + "@p" + (i + 3).ToString(CultureInfo.InvariantCulture); }))
-            + (starts.Count > 0 ? ")" : "");
-        try
-        {
-            var rows = await RecordDb.RowsAsync(db, StartRowsSelect.Replace("{0}", list, StringComparison.Ordinal), parameters, ["transition", "employee", "legacy"], ct);
-            return rows.Any(r => IsStartRow(flow, r));
-        }
-        catch (SqlException e) when (NotMadeYet(e.Number)) { return false; }
-    }
+    public static async Task<bool> StartedAsync(PEMSDbContext db, ModelFlow flow, RecordType type, int id, CancellationToken ct) => (await StartRowsAsync(db, flow, type, id, ct)).Any(r => IsStartRow(flow, r));
 
     /// <summary>The parties of a step on record <paramref name="id"/> by <paramref name="userName"/>.</summary>
     /// <param name="withTask">SCRUM-1304: read the record's open task too (a step leaves a responsible status).</param>
@@ -361,7 +346,7 @@ public static class ModelFlowActors
         if (left is not null) await entry.CloseAsync(left, ct);
         for (var hop = 0; hop < MaxSkips; hop++)
         {
-            if (flow.Status(status) is not { } s) return ActionOutcome.Refused(Msg("The workflow is not set up.", "گردش‌کار درست تنظیم نشده است."));
+            if (flow.Status(status) is not { } s) return ActionOutcome.Refused(ModelFlows.NotSetUpText);
             if (s.Vote is not null)   // SCRUM-1304 (E1-B11): a vote status, its task and one pending vote per participant
             {
                 var voters = await entry.VotersAsync(s, ct);
@@ -387,7 +372,7 @@ public static class ModelFlowActors
                     return null;
             }
             if (flow.Leaving(s.Slug, resolution.Skip ?? s.Actors.FirstOrDefault()?.Skip) is not { } skip)
-                return ActionOutcome.Refused(Msg("The workflow is not set up.", "گردش‌کار درست تنظیم نشده است."));
+                return ActionOutcome.Refused(ModelFlows.NotSetUpText);
             if (await entry.SkipAsync(s, skip, resolution.SkipReason ?? "NotApplicable", ct) is { } refused) return refused;
             status = skip.To;
         }

@@ -421,6 +421,15 @@
                     "null"
                   ]
                 },
+                "optionsSource": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "searched": {
+                  "type": "boolean"
+                },
                 "searchSource": {
                   "type": [
                     "string",
@@ -798,6 +807,39 @@
                 "labelHidden": {
                   "type": "boolean"
                 },
+                "secret": {
+                  "type": "boolean"
+                },
+                "link": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "label": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "object",
+                          "minProperties": 1,
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
+                    "href": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "href"
+                  ],
+                  "additionalProperties": false
+                },
                 "tree": {
                   "type": [
                     "object",
@@ -1044,6 +1086,44 @@
                 }
               }
             ]
+          },
+          "submit": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "css": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "icon": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "busy": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "minProperties": 1,
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          "titleHidden": {
+            "type": "boolean"
           },
           "warnOnLeave": {
             "type": "boolean"

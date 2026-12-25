@@ -157,6 +157,10 @@ internal sealed class ModelSqlHarness : IAsyncDisposable
     /// <summary>Publishes the redesign workflow of a model (key <c>m.x</c>).</summary>
     public void Workflow(string model, string payload) => _definitions.Add(new PublishedDefinition(SlugKinds.Workflow, Key(model), "core", 1, Own(payload), "w-" + model));
 
+    /// <summary>Publishes the grid of a model (key <c>m.x</c>) with these fields.</summary>
+    public void Grid(string model, params string[] fields) => _definitions.Add(new PublishedDefinition("data-source", Key(model), "core", 1,
+        new JsonObject { ["provider"] = "record", ["parameters"] = new JsonObject { ["recordType"] = Key(model), ["fields"] = new JsonArray([.. fields.Select(f => (JsonNode)f)]) } }.ToJsonString(), "g-" + model));
+
     public Task<ActionOutcome> RunAsync(IActionHandler handler, JsonObject parameters, IReadOnlyDictionary<string, string?> values)
         => handler.ExecuteAsync(new ActionInvocation(values, "en", ["Tester"], "tester", parameters), CancellationToken.None);
 

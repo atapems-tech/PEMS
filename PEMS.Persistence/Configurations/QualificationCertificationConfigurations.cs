@@ -14,10 +14,7 @@ public class QualificationConfiguration : IEntityTypeConfiguration<Qualification
         builder.Property(x => x.Name).HasMaxLength(150).IsRequired();
         builder.HasIndex(x => x.Name).IsUnique();
 
-        builder.HasOne(x => x.Discipline)
-            .WithMany()
-            .HasForeignKey(x => x.DisciplineId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Discipline);
     }
 }
 
@@ -28,15 +25,7 @@ public class EmployeeQualificationConfiguration : IEntityTypeConfiguration<Emplo
         builder.ToTable("EmployeeQualifications");
         builder.HasKey(x => x.EmployeeQualificationId);
 
-        builder.HasOne(x => x.Employee)
-            .WithMany()
-            .HasForeignKey(x => x.EmployeeId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Qualification)
-            .WithMany()
-            .HasForeignKey(x => x.QualificationId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Employee, x => x.Qualification);
     }
 }
 
@@ -50,10 +39,7 @@ public class CertificationConfiguration : IEntityTypeConfiguration<Certification
         builder.Property(x => x.Name).HasMaxLength(150).IsRequired();
         builder.HasIndex(x => x.Name).IsUnique();
 
-        builder.HasOne(x => x.Discipline)
-            .WithMany()
-            .HasForeignKey(x => x.DisciplineId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Discipline);
     }
 }
 
@@ -64,14 +50,6 @@ public class EmployeeCertificationConfiguration : IEntityTypeConfiguration<Emplo
         builder.ToTable("EmployeeCertifications");
         builder.HasKey(x => x.EmployeeCertificationId);
 
-        builder.HasOne(x => x.Employee)
-            .WithMany()
-            .HasForeignKey(x => x.EmployeeId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Certification)
-            .WithMany()
-            .HasForeignKey(x => x.CertificationId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Employee, x => x.Certification);
     }
 }

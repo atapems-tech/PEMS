@@ -13,15 +13,7 @@ public class WorkOrderDisciplineReferralConfiguration : IEntityTypeConfiguration
 
         builder.HasIndex(x => new { x.WorkOrderId, x.DisciplineId, x.CycleNumber }).IsUnique();
 
-        builder.HasOne(x => x.WorkOrder)
-            .WithMany()
-            .HasForeignKey(x => x.WorkOrderId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Discipline)
-            .WithMany()
-            .HasForeignKey(x => x.DisciplineId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.WorkOrder, x => x.Discipline);
     }
 }
 
@@ -34,14 +26,6 @@ public class WorkOrderDisciplineFindingConfiguration : IEntityTypeConfiguration<
 
         builder.Property(x => x.Decision).HasMaxLength(20).IsRequired();
 
-        builder.HasOne(x => x.WorkOrder)
-            .WithMany()
-            .HasForeignKey(x => x.WorkOrderId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Discipline)
-            .WithMany()
-            .HasForeignKey(x => x.DisciplineId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.WorkOrder, x => x.Discipline);
     }
 }

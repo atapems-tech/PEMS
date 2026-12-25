@@ -1057,6 +1057,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "note": {
@@ -1081,6 +1082,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "recipientId": {
@@ -1105,6 +1107,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -1146,6 +1149,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "note": {
@@ -1170,6 +1174,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "recipientId": {
@@ -1194,6 +1199,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -1234,6 +1240,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "reason": {
@@ -1258,6 +1265,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -1298,6 +1306,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "reason": {
@@ -1322,6 +1331,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -1369,6 +1379,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1395,6 +1406,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": true,
+          "secret": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1420,6 +1432,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "projectId": {
@@ -1445,6 +1458,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "purpose": {
@@ -1528,6 +1542,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "recipients": {
@@ -1556,6 +1571,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1581,6 +1597,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "to": {
@@ -1605,6 +1622,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "transmittalNo": {
@@ -1629,6 +1647,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -1676,6 +1695,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1702,6 +1722,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": true,
+          "secret": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1727,6 +1748,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "projectId": {
@@ -1752,6 +1774,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "purpose": {
@@ -1835,6 +1858,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "recipients": {
@@ -1863,6 +1887,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1888,6 +1913,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "to": {
@@ -1912,6 +1938,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "transmittalNo": {
@@ -1936,6 +1963,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -1976,6 +2004,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "responseDueWorkingDays": {
@@ -2002,6 +2031,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -2042,6 +2072,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "responseDueWorkingDays": {
@@ -2068,6 +2099,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -2108,6 +2140,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "responseNote": {
@@ -2132,6 +2165,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -2172,6 +2206,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "responseNote": {
@@ -2196,6 +2231,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },

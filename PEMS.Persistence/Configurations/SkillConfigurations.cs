@@ -14,10 +14,7 @@ public class SkillConfiguration : IEntityTypeConfiguration<Skill>
         builder.Property(x => x.Name).HasMaxLength(150).IsRequired();
         builder.HasIndex(x => x.Name).IsUnique();
 
-        builder.HasOne(x => x.Discipline)
-            .WithMany()
-            .HasForeignKey(x => x.DisciplineId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Discipline);
     }
 }
 
@@ -33,15 +30,7 @@ public class EmployeeSkillConfiguration : IEntityTypeConfiguration<EmployeeSkill
             .IsUnique()
             .HasFilter("[IsActive] = 1");
 
-        builder.HasOne(x => x.Employee)
-            .WithMany()
-            .HasForeignKey(x => x.EmployeeId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Skill)
-            .WithMany()
-            .HasForeignKey(x => x.SkillId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Employee, x => x.Skill);
     }
 }
 
@@ -59,9 +48,6 @@ public class RequiredSkillConfiguration : IEntityTypeConfiguration<RequiredSkill
             .HasForeignKey(x => x.WorkOrderId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasOne(x => x.Skill)
-            .WithMany()
-            .HasForeignKey(x => x.SkillId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Skill);
     }
 }

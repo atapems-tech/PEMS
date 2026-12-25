@@ -37,13 +37,6 @@ public sealed record SecretItem(TranslatableText Label, string Value);
 /// <summary>SCRUM-816: the page shown once after an action that produced a secret.</summary>
 public sealed record ActionSecret(TranslatableText Title, TranslatableText? Note, IReadOnlyList<SecretItem> Items, string? BackUrl, TranslatableText BackLabel);
 
-public static class SecretTexts
-{
-    public static readonly TranslatableText Copy = TranslatableText.Of(("en", "Copy"), ("fa", "کپی"));
-    public static readonly TranslatableText Copied = TranslatableText.Of(("en", "Copied"), ("fa", "کپی شد"));
-    public static readonly TranslatableText Print = TranslatableText.Of(("en", "Print"), ("fa", "چاپ"));
-}
-
 /// <summary>What an action did. A refused action says why per field or for the form as a whole; a text is always in both languages.</summary>
 public sealed record ActionOutcome(bool Ok, TranslatableText? Message = null, IReadOnlyDictionary<string, TranslatableText>? FieldErrors = null, TranslatableText? FormError = null, string? Redirect = null,
     IReadOnlyDictionary<string, string?>? Returned = null, FileResult? File = null, ActionSecret? Secret = null)

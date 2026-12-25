@@ -1305,6 +1305,7 @@ public sealed class EntityDefinitionsTests
         Assert.Equal(["Cy Doe #9, Ana Rossi #7", null], await Members(_ => true, MembersJoin));                     // the where drops the inactive member; a crew with no member is empty
         Assert.Equal(["Cy Doe #9"], (await Members(_ => true, MembersJoin.Replace("\"sort\"", "\"limit\": 1, \"separator\": \" / \", \"sort\""))).Take(1));
         Assert.Equal(["Ana Rossi #7 / Cy Doe #9"], (await Members(_ => true, MembersJoin.Replace("\"sort\": \"-EmployeeId\", ", "\"separator\": \" / \", "))).Take(1));   // no sort: the child key
+        Assert.Equal(["Cy Doe #9, Bo Lee #8", null], await Members(_ => true, MembersJoin.Replace("""{ "IsActive": true }""", """{ "$or": [ { "EmployeeId": 8 }, { "EmployeeId": 9 } ] }""")));   // SCRUM-1379: an OR group
         Assert.Equal([null, null], await Members(p => p != "Members.View", MembersJoin));    // only a narrow grant on the child (no CrewId): the column is empty
         Assert.Equal([null, null], await Members(p => p != "People.View", MembersJoin));     // a looked-up entity the reader may not read: the column is empty
 

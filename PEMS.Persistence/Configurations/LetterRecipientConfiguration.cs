@@ -13,14 +13,6 @@ public class LetterRecipientConfiguration : IEntityTypeConfiguration<LetterRecip
             .HasForeignKey(x => x.LetterId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasOne(x => x.Employee)
-            .WithMany()
-            .HasForeignKey(x => x.EmployeeId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Department)
-            .WithMany()
-            .HasForeignKey(x => x.DepartmentId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Employee, x => x.Department);
     }
 }

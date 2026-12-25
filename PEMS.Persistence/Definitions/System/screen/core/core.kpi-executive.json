@@ -192,7 +192,6 @@
                 "bindings": {
                   "each": {
                     "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Cost",
-                    "top": 200,
                     "map": {
                       "label": "kpi",
                       "value": "value",
@@ -243,7 +242,6 @@
                 "bindings": {
                   "each": {
                     "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Maintenance",
-                    "top": 200,
                     "map": {
                       "label": "kpi",
                       "value": "value",
@@ -294,7 +292,6 @@
                 "bindings": {
                   "each": {
                     "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Reliability",
-                    "top": 200,
                     "map": {
                       "label": "kpi",
                       "value": "value",
@@ -345,7 +342,6 @@
                 "bindings": {
                   "each": {
                     "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Equipment",
-                    "top": 200,
                     "map": {
                       "label": "kpi",
                       "value": "value",
@@ -396,7 +392,6 @@
                 "bindings": {
                   "each": {
                     "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Inventory",
-                    "top": 200,
                     "map": {
                       "label": "kpi",
                       "value": "value",
@@ -447,7 +442,6 @@
                 "bindings": {
                   "each": {
                     "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Production",
-                    "top": 200,
                     "map": {
                       "label": "kpi",
                       "value": "value",
@@ -498,7 +492,6 @@
                 "bindings": {
                   "each": {
                     "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Documents",
-                    "top": 200,
                     "map": {
                       "label": "kpi",
                       "value": "value",

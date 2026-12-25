@@ -8,15 +8,7 @@ public class PurchaseOrderConfiguration : IEntityTypeConfiguration<PurchaseOrder
 {
     public void Configure(EntityTypeBuilder<PurchaseOrder> builder)
     {
-        builder.HasOne(x => x.Project)
-            .WithMany()
-            .HasForeignKey(x => x.ProjectId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Vendor)
-            .WithMany()
-            .HasForeignKey(x => x.VendorId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Project, x => x.Vendor);
 
         builder.HasOne(x => x.Contract)
             .WithMany(x => x.PurchaseOrders)
@@ -27,8 +19,7 @@ public class PurchaseOrderConfiguration : IEntityTypeConfiguration<PurchaseOrder
             .HasPrecision(18, 2);
 
         // SCRUM-470
-        builder.HasOne(x => x.MaterialRequisition).WithMany().HasForeignKey(x => x.MaterialRequisitionId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(x => x.AuthorityRule).WithMany().HasForeignKey(x => x.AuthorityRuleId).OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.MaterialRequisition, x => x.AuthorityRule);
         builder.Property(x => x.SubmittedByUserName).HasMaxLength(256);
         builder.Property(x => x.ApprovedByUserName).HasMaxLength(256);
         builder.Property(x => x.ApproverRole).HasMaxLength(100);
@@ -54,16 +45,13 @@ public class PurchaseOrderLineConfiguration : IEntityTypeConfiguration<PurchaseO
         builder.Property(x => x.UnitPrice).HasPrecision(18, 2);
 
         builder.HasOne(x => x.PurchaseOrder).WithMany(x => x.Lines).HasForeignKey(x => x.PoId).OnDelete(DeleteBehavior.Cascade);
-        builder.HasOne(x => x.MaterialRequisitionItem).WithMany().HasForeignKey(x => x.MaterialRequisitionItemId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(x => x.MaterialItem).WithMany().HasForeignKey(x => x.MaterialItemId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(x => x.CommodityGroup).WithMany().HasForeignKey(x => x.CommodityGroupId).OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.MaterialRequisitionItem, x => x.MaterialItem, x => x.CommodityGroup);
         builder.HasIndex(x => new { x.PoId, x.LineNo }).IsUnique();
         builder.HasIndex(x => x.MaterialRequisitionItemId);
 
         // SCRUM-473: delivery warehouse and inspection release
         builder.Property(x => x.InspectionReleasedByUserName).HasMaxLength(256);
-        builder.HasOne(x => x.Warehouse).WithMany().HasForeignKey(x => x.WarehouseId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(x => x.InspectionTestPlan).WithMany().HasForeignKey(x => x.InspectionTestPlanId).OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Warehouse, x => x.InspectionTestPlan);
     }
 }
 

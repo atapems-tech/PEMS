@@ -74,5 +74,11 @@ public sealed class TreeRulesSqlTests
         Assert.Equal(hall, (string?)under[0]["value"]);
         // a search is a flat list over the whole tree
         Assert.Equal("room", (string?)Assert.Single(await Level(null, "roo"))["text"]);
+        // SCRUM-1379: a where that takes rows of a model still tells which rows have children
+        var where = parameters.GetValueOrDefault("where") is { } own ? JsonNode.Parse(own)!.AsObject() : [];
+        where["name"] = new JsonObject { ["inRows"] = new JsonObject { ["model"] = h.Key("location"), ["take"] = "name" } };
+        parameters["where"] = where.ToJsonString();
+        var narrowed = await Level(site);
+        Assert.Equal([true, false], narrowed.Select(n => (bool)n["hasChildren"]!).ToArray());
     }
 }

@@ -15,15 +15,7 @@ public class CriticalityAssessmentConfiguration : IEntityTypeConfiguration<Criti
 {
     public void Configure(EntityTypeBuilder<CriticalityAssessment> builder)
     {
-        builder.HasOne(x => x.Equipment)
-            .WithMany()
-            .HasForeignKey(x => x.EquipmentId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.SupersededByAssessment)
-            .WithMany()
-            .HasForeignKey(x => x.SupersededByAssessmentId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Equipment, x => x.SupersededByAssessment);
 
         // طبق بند ۹/۲۳: صفحه‌بندی Queue بر اساس Status/Equipment فیلتر می‌شود - همان الگوی
         // Query جدید این فاز.

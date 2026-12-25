@@ -46,6 +46,20 @@ public class NotificationLifecycleTests
     // ---------------- چرخه‌ی عمر ----------------
 
     [Fact]
+    public async Task CreateMany_tells_every_user_once_with_their_own_unread_count()   // SCRUM-1384
+    {
+        var (svc, ctx, bc) = Create(nameof(CreateMany_tells_every_user_once_with_their_own_unread_count));
+        await svc.CreateAsync(7, "before", "m");
+
+        await svc.CreateManyAsync(Enumerable.Range(1, 1201).ToList(), "t", "m", "/x", "model:a.b", 5);
+
+        Assert.Equal(1201, await ctx.Notifications.CountAsync(x => x.RelatedId == 5));
+        Assert.Equal(1201, bc.Sent.Where(s => s.N.Title == "t").Select(s => s.UserId).Distinct().Count());
+        Assert.Equal(2, bc.Sent.Single(s => s.UserId == 7 && s.N.Title == "t").Unread);
+        Assert.Equal(1, bc.Sent.Single(s => s.UserId == 1201).Unread);
+    }
+
+    [Fact]
     public async Task Create_PersistsUnread_AndBroadcastsOnlyToRecipientWithAuthoritativeCount()
     {
         var (svc, ctx, bc) = Create(nameof(Create_PersistsUnread_AndBroadcastsOnlyToRecipientWithAuthoritativeCount));
@@ -342,7 +356,7 @@ public class NotificationLifecycleTests
     public async Task Broadcaster_SendsOnlyToRecipientGroup_WithNotificationIdAndCount()
     {
         var ctx = new FakeHubContext();
-        var b = new SignalRNotificationBroadcaster(ctx);
+        var b = new SignalRNotificationBroadcaster(ctx, PemsDbContextFactory.CreateInMemory("Notif_push"));
 
         await b.BroadcastNotificationAsync(1, new NotificationDto { NotificationId = 42, Title = "t", RelatedType = "Letter", RelatedId = 3 }, 5);
         await b.BroadcastUnreadCountAsync(1, 4);

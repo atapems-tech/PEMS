@@ -112,17 +112,14 @@ public class PersianMessagesAndTitlesTests
     }
 
     [Fact]
-    public void EveryLiteralPageTitle_HasAPersianValue_AndNoTitleIsWrittenInPersian()
+    public void NoViewOrController_WritesItsTitle_TheDefinitionsCarryBothLanguages()
     {
-        var fa = Resx("SharedResource.fa.resx");
         var web = Path.Combine(Repo(), "PEMS.Web");
         var titles = Directory.EnumerateFiles(web, "*.*", SearchOption.AllDirectories)
             .Where(f => (f.EndsWith(".cshtml") || f.EndsWith(".cs")) && !f.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar) && !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar))
             .SelectMany(f => Regex.Matches(File.ReadAllText(f), "ViewData\\[\"Title\"\\]\\s*=\\s*\"([^\"]*)\"").Select(m => (File: Path.GetFileName(f), Title: m.Groups[1].Value)))
             .ToList();
-        Assert.True(titles.Count > 5);   // the literal titles of the controllers and views that became definitions are gone (definitions carry both languages themselves); the scan must still find the rest
-        Assert.Empty(titles.Where(t => Regex.IsMatch(t.Title, "[\u0600-\u06FF]")).Select(t => t.File + ": " + t.Title));
-        Assert.Empty(titles.Where(t => t.Title.Length > 0 && !fa.ContainsKey(t.Title)).Select(t => t.File + ": " + t.Title).Distinct());
+        Assert.Empty(titles.Select(t => t.File + ": " + t.Title));
     }
 
     [Theory]
@@ -156,27 +153,6 @@ public class PersianMessagesAndTitlesTests
             Assert.True(en.ContainsKey(key), key);
             Assert.True(fa.ContainsKey(key), key);
             Assert.DoesNotMatch("[A-Za-z]", fa[key]);
-        }
-    }
-
-    [Fact]
-    public void ChangePasswordValidation_UsesBilingualFieldAndMessageKeys()
-    {
-        var en = Resx("SharedResource.resx");
-        var fa = Resx("SharedResource.fa.resx");
-        var fields = typeof(PEMS.Web.Models.Account.ChangePasswordViewModel).GetProperties();
-        foreach (var field in fields)
-        {
-            var display = field.GetCustomAttributes(typeof(DisplayAttribute), false).Cast<DisplayAttribute>().Single();
-            Assert.True(en.ContainsKey(display.Name!), display.Name);
-            Assert.True(fa.ContainsKey(display.Name!), display.Name);
-            foreach (var validation in field.GetCustomAttributes(typeof(ValidationAttribute), false).Cast<ValidationAttribute>())
-            {
-                var key = validation.ErrorMessage ?? ValidationMessageKeys.KeyFor(validation);
-                if (key is null) continue;
-                Assert.True(en.ContainsKey(key), key);
-                Assert.True(fa.ContainsKey(key), key);
-            }
         }
     }
 

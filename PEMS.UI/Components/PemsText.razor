@@ -1,6 +1,7 @@
 @namespace PEMS.UI.Components
 @attribute [PEMS.UI.Rendering.PemsComponent("text", Category = "display", Icon = "bi-text-paragraph")]
-@FrameMarkup.Element("p", Options.Css ?? "", Options.Attributes, ChildContent)
+@inject IPemsLocale Locale
+@FrameMarkup.Element("p", Options.Css ?? "", Options.Attributes, TextMarkup.Content(ChildContent, Locale.Text(Options.Text), value: Options.Value))
 @code {
     [Parameter, EditorRequired] public TextBlockOptions Options { get; set; } = default!;
     [Parameter] public RenderFragment? ChildContent { get; set; }

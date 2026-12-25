@@ -16,14 +16,6 @@ public class RcmReviewRecommendationConfiguration : IEntityTypeConfiguration<Rcm
 {
     public void Configure(EntityTypeBuilder<RcmReviewRecommendation> builder)
     {
-        builder.HasOne(x => x.Equipment)
-            .WithMany()
-            .HasForeignKey(x => x.EquipmentId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.MaintenanceStrategy)
-            .WithMany()
-            .HasForeignKey(x => x.MaintenanceStrategyId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Equipment, x => x.MaintenanceStrategy);
     }
 }

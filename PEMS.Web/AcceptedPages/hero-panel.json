@@ -1,0 +1,38 @@
+{
+  "kind": "layout",
+  "key": "hero-panel",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "A banner and a panel",
+    "fa": "یک نوار عنوان و یک پنل"
+  },
+  "payload": {
+    "root": {
+      "tag": "div",
+      "css": "admin-page-shell",
+      "children": [
+        {
+          "tag": "div",
+          "css": "admin-hero",
+          "children": [
+            {
+              "region": "hero",
+              "required": true
+            }
+          ]
+        },
+        {
+          "tag": "div",
+          "css": "content-card",
+          "children": [
+            {
+              "region": "main",
+              "required": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

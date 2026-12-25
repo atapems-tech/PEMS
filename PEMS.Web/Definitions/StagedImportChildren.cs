@@ -26,16 +26,14 @@ public static class StagedImportChildren
 
     private static IReadOnlyList<JsonObject> Rules(JsonObject group) => (group["uniqueRows"] as JsonArray ?? []).OfType<JsonObject>().ToList();
 
-    private static bool IsTally(JsonNode? node) => node is JsonValue v && v.TryGetValue<bool>(out var on) && on;
-
     /// <summary>The group whose effect the staged row keeps, or null.</summary>
-    public static string? TallyOf(JsonObject profile) => Groups(profile).Where(g => IsTally(g.Spec[Tally])).Select(g => g.Name).FirstOrDefault();
+    public static string? TallyOf(JsonObject profile) => Groups(profile).Where(g => On(g.Spec[Tally])).Select(g => g.Name).FirstOrDefault();
 
     /// <summary>The check of <c>tally</c>: true or false, on one group with <c>existing</c>, and not beside a commit by groups, which has the same column.</summary>
     public static string? Problem(JsonObject profile, JsonObject group)
         => group[Tally] is not { } node ? null
-            : node is not JsonValue v || !v.TryGetValue<bool>(out _) || group["existing"] is null || (profile["commit"] as JsonObject)?["groupBy"] is not null
-              || (profile["groups"] as JsonObject ?? []).Count(g => IsTally((g.Value as JsonObject)?[Tally])) > 1
+            : !IsYesNo(node) || group["existing"] is null || (profile["commit"] as JsonObject)?["groupBy"] is not null
+              || (profile["groups"] as JsonObject ?? []).Count(g => On((g.Value as JsonObject)?[Tally])) > 1
                 ? "tally is true or false, on one group with existing, in a profile whose commit has no groupBy." : null;
 
     private static string Key(object? value) => EntityJson.Show(RecordValues.Shown(value)).Trim().ToUpperInvariant();
@@ -66,42 +64,37 @@ public static class StagedImportChildren
             var existing = (JsonObject)spec["existing"]!;
             var rules = Rules(spec);
             var inFile = rules.Select(_ => new HashSet<string>(StringComparer.Ordinal)).ToList();
-            var idName = RecordSql.SystemName(known.Type, "id");
-            for (var i = 0; i < rows.Count; i++)
+            var lines = rows.Select((row, at) => (Row: row, At: at)).Where(x => x.Row.Include || x.Row.Outcome == StagedImportClassifier.Outcomes.NoChange)
+                .SelectMany(x => (x.Row.Groups?.GetValueOrDefault(name) ?? []).Select(child => (x.Row, x.At, Values: Written(known.Type, child))));
+            foreach (var (row, at, values) in lines)
             {
-                var row = rows[i];
-                if (!row.Include && row.Outcome != StagedImportClassifier.Outcomes.NoChange || row.Groups?.GetValueOrDefault(name) is not { Count: > 0 } children) continue;
                 void Refuse(JsonNode? message, string en, string fa)
-                    => errors.Add(new ImportStepError(i + 1, row.SourceRowNumber, name, EntityJson.Str((message as JsonObject)?["en"]) ?? en, EntityJson.Str((message as JsonObject)?["fa"]) ?? fa));
-                foreach (var child in children)
+                    => errors.Add(new ImportStepError(at + 1, row.SourceRowNumber, name, EntityJson.Str((message as JsonObject)?["en"]) ?? en, EntityJson.Str((message as JsonObject)?["fa"]) ?? fa));
+                var held = row.TargetRecordId is { } id ? known.ByRecord.GetValueOrDefault(id) ?? [] : [];
+                var changes = held.Count == 1 ? StagedImportRelations.ChildChanges(existing, held[0], values) : null;
+                if (held.Count > 0 && changes is null)
                 {
-                    var values = Written(known.Type, child);
-                    var held = row.TargetRecordId is { } id ? known.ByRecord.GetValueOrDefault(id) ?? [] : [];
-                    var effect = New;
-                    if (held.Count > 0)
-                    {
-                        if (held.Count > 1 || StagedImportRelations.ChildChanges(existing, held[0], values) is not { } changes)
-                        {
-                            Refuse(existing["message"], "The record already has another row.", "این رکورد ردیف دیگری دارد.");
-                            continue;
-                        }
-                        effect = changes.Count > 0 ? Changed : Same;
-                    }
-                    effects[(i, name)] = effect;
-                    if (effect == Same) continue;
-                    for (var r = 0; r < rules.Count; r++)
-                    {
-                        var fields = EntityJson.Names(rules[r]["fields"]);
-                        if (fields.Any(f => !values.ContainsKey(f) || Key(values[f]).Length == 0) || Under(rules[r]["where"] as JsonObject, values) != true) continue;
-                        var own = held.Count > 0 ? Key(held[0].GetValueOrDefault(idName)) : null;
-                        var repeated = !inFile[r].Add(string.Join("\u001f", fields.Select(f => Key(values[f]))));
-                        if (repeated || known.ByRule[r].Any(o => Key(o.GetValueOrDefault(idName)) != own && fields.All(f => Key(o.GetValueOrDefault(f)) == Key(values[f]))))
-                            Refuse(rules[r]["message"], "Another row already has these values.", "ردیف دیگری همین مقادیر را دارد.");
-                    }
+                    Refuse(existing["message"], "The record already has another row.", "این رکورد ردیف دیگری دارد.");
+                    continue;
                 }
+                var effect = effects[(at, name)] = changes is null ? New : changes.Count > 0 ? Changed : Same;
+                if (effect == Same) continue;
+                for (var r = 0; r < rules.Count; r++)
+                    if (Repeats(rules[r], values, held.FirstOrDefault(), known.Type, known.ByRule[r], inFile[r])) Refuse(rules[r]["message"], "Another row already has these values.", "ردیف دیگری همین مقادیر را دارد.");
             }
         }
         return new Result(errors, effects);
+    }
+
+    /// <summary>Whether a rule of <c>uniqueRows</c> finds the values of a child in an earlier line of the file, or in a saved row other than its own (<paramref name="own"/>).</summary>
+    private static bool Repeats(JsonObject rule, IReadOnlyDictionary<string, object?> values, IReadOnlyDictionary<string, object?>? own, RecordType type, IReadOnlyList<IReadOnlyDictionary<string, object?>> saved, HashSet<string> inFile)
+    {
+        var fields = EntityJson.Names(rule["fields"]);
+        if (fields.Any(f => !values.ContainsKey(f) || Key(values[f]).Length == 0) || Under(rule["where"] as JsonObject, values) != true) return false;
+        var id = RecordSql.SystemName(type, "id");
+        var ownKey = own is null ? null : Key(own.GetValueOrDefault(id));
+        return !inFile.Add(string.Join("\u001f", fields.Select(f => Key(values[f]))))
+            || saved.Any(o => Key(o.GetValueOrDefault(id)) != ownKey && fields.All(f => Key(o.GetValueOrDefault(f)) == Key(values[f])));
     }
 
     /// <summary>The line as it is committed: one that is skipped as unchanged is written when the child of it is new or changes.</summary>

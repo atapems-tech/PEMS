@@ -1,4 +1,3 @@
 # path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
 PEMS.Application/Organization/IOrganizationSubordinateResolver.cs | clean | e6d0068e84 |  | 
-PEMS.Application/Organization/OrganizationHierarchyContracts.cs | fix | f8a95464d5 | module-code 12 | 
 PEMS.Application/Organization/OrganizationResolverContracts.cs | clean | 6c2821fb76 |  | 

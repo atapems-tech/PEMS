@@ -179,8 +179,10 @@ public sealed class RecordFilesTests
     {
         var key = Folder + "/" + name;
         var route = Route(Engine(1, true, key).Actions, "?key=" + Uri.EscapeDataString(key) + "&id=4");
-        var result = Assert.IsType<FileContentResult>(await route.Show("desk.ticket.file", default));
-        Assert.Equal([7, 8, 9], result.FileContents);
+        var result = Assert.IsType<FileStreamResult>(await route.Show("desk.ticket.file", default));
+        using var content = new MemoryStream();
+        await result.FileStream.CopyToAsync(content);
+        Assert.Equal([7, 8, 9], content.ToArray());
         Assert.Equal(type, result.ContentType);
         Assert.True(string.IsNullOrEmpty(result.FileDownloadName));                 // the disposition is SafeFileHeaders', never MVC's attachment
         var headers = route.Response.Headers;
@@ -195,7 +197,7 @@ public sealed class RecordFilesTests
     {
         var key = Folder + "/a1.html";
         var route = Route(Engine(1, true, key).Actions, "?key=" + Uri.EscapeDataString(key) + "&fileName=a1.pdf");
-        var result = Assert.IsType<FileContentResult>(await route.Show("desk.ticket.file", default));
+        var result = Assert.IsType<FileStreamResult>(await route.Show("desk.ticket.file", default));
         Assert.Equal("application/octet-stream", result.ContentType);
         Assert.StartsWith("attachment", route.Response.Headers.ContentDisposition.ToString(), StringComparison.Ordinal);
     }
@@ -213,7 +215,7 @@ public sealed class RecordFilesTests
         Assert.IsType<NotFoundResult>(await Route(actions, query).Show("desk.ticket.plain", default));      // a file.download without inline
         Assert.IsType<NotFoundResult>(await Route(actions, query).Show("desk.ticket.none", default));       // no such action
         Assert.IsType<NotFoundResult>(await Route(actions, query).Show("Desk/../x", default));              // not a key
-        Assert.IsType<FileContentResult>(await Route(actions, query).Show("desk.ticket.file", default));
+        Assert.IsType<FileStreamResult>(await Route(actions, query).Show("desk.ticket.file", default));
     }
 
     [Fact]
@@ -238,7 +240,7 @@ public sealed class RecordFilesTests
         http.Request.ContentType = "application/x-www-form-urlencoded";
         http.Request.Form = new FormCollection(new Dictionary<string, StringValues> { ["key"] = key });
         var host = new ActionHostController(Engine(1, true, key).Actions, new FakeCurrentUserService { UserName = "hamid" }) { ControllerContext = new ControllerContext { HttpContext = http } };
-        var result = Assert.IsType<FileContentResult>(await host.Run("desk.ticket.file", null, default));
+        var result = Assert.IsType<FileStreamResult>(await host.Run("desk.ticket.file", null, default));
         Assert.Equal("a1.pdf", result.FileDownloadName);                                // MVC writes Content-Disposition: attachment for a named file
         Assert.True(string.IsNullOrEmpty(http.Response.Headers.ContentDisposition.ToString()));
     }
@@ -281,7 +283,7 @@ public sealed class RecordFilesTests
         Assert.Equal("a/{key}", Template(typeof(ActionHostController)));
 
         var controllers = typeof(FormHostController).Assembly.GetTypes().Where(t => typeof(ControllerBase).IsAssignableFrom(t) && !t.IsAbstract).ToList();
-        Assert.Equal(new[] { typeof(FormHostController) }, controllers.Where(t => Template(t) is { } r && (r.StartsWith("f/", StringComparison.Ordinal) || r.StartsWith("/f/", StringComparison.Ordinal))));
+        Assert.Equal(new[] { typeof(FormHostController), typeof(FormOptionsController) }, controllers.Where(t => Template(t) is { } r && (r.StartsWith("f/", StringComparison.Ordinal) || r.StartsWith("/f/", StringComparison.Ordinal))));   // the form and the choices of its fields
         Assert.Empty(controllers.Where(t => Template(t) is { } r && (r.StartsWith("rf/", StringComparison.Ordinal) || r.StartsWith("/rf/", StringComparison.Ordinal))));   // no own file route
 
         var gets = typeof(ActionHostController).GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)

@@ -26,6 +26,20 @@
         var icon = btn.querySelector('.bi');
         if (icon) { icon.classList.toggle('bi-eye', !show); icon.classList.toggle('bi-eye-slash', show); }
     });
+    // SCRUM-1370: a submit button with a busy text (data-pems-busy) shows it and is disabled once its form is on its way; a page the browser brings back is as it was
+    function busy(button, on) {
+        var waiting = button.querySelector('[data-pems-busy]');
+        if (!waiting) return;
+        waiting.hidden = !on;
+        waiting.previousElementSibling.hidden = on;
+        button.disabled = on;
+    }
+    document.addEventListener('submit', function (e) {
+        if (!e.defaultPrevented) e.target.querySelectorAll('button[type="submit"]').forEach(function (b) { busy(b, true); });
+    });
+    window.addEventListener('pageshow', function (e) {
+        if (e.persisted) document.querySelectorAll('button[type="submit"]').forEach(function (b) { busy(b, false); });
+    });
     var CHANGE_DELAY_MS = 600;
     var listening = false;
 

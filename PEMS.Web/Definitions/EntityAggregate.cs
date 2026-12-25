@@ -213,10 +213,10 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
         if (!Covered(readable, entity, reads)) throw new UnauthorizedAccessException();   // SCRUM-1171, SCRUM-1301: the check MayAsync asks
         var maxRows = int.TryParse(request.Parameters.GetValueOrDefault("maxRows"), CultureInfo.InvariantCulture, out var configured) ? Math.Clamp(configured, 1, AbsoluteMaxRows) : DefaultMaxRows;
 
-        var load = typeof(EntityAggregateProvider).GetMethod(nameof(Load), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType);
         var month = groupBy is not null && request.Parameters.GetValueOrDefault("bucket") == "month";
-        var measured = asked.Select(m => (m, m["where"] is JsonObject w ? (IReadOnlyList<GridFilter>)EntityFilters.FromWhere(w, user).Concat(Plain(w)).ToList() : null)).ToList();
-        var rows = await (Task<List<object?[]>>)load.Invoke(null, [db, entity, readable, visible, groupBy, month, where, filters, measured, maxRows, throughNavigation, parentVisible, catalog, ct])!;
+        var measured = asked.Select(m => (m, m["where"] is JsonObject w ? (IReadOnlyList<GridFilter>)EntityFilters.AllFromWhere(w, user) : null)).ToList();
+        var rows = await EntityExpressions.Call<Task<List<object?[]>>>(typeof(EntityAggregateProvider), nameof(Load), [entity.ClrType],
+            db, entity, readable, visible, groupBy, month, where, filters, measured, maxRows, throughNavigation, parentVisible, catalog, ct);
         List<Dictionary<string, object?>> grouped;
         if (groupBy is null) grouped = [Totals(rows, measures)];
         else if (month)
@@ -237,11 +237,11 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
                 var target = catalog.Get(EntityJson.Str(l["entity"]))!;
                 var column = EntityJson.Str(l["name"])!;
                 var labels = new Dictionary<string, string>(StringComparer.Ordinal);
-                if (ids.Count > 0 && (open ? target.Readable : await EntityAccess.ReadableAsync(scope.ServiceProvider, target, request.Roles, ct)) is { } targetReadable && EntityAccess.Covers(targetReadable, target, [EntityJson.Str(l["label"]) ?? ""]))
+                if (ids.Count > 0 && (open ? target.Readable : await EntityAccess.ReadableAsync(scope.ServiceProvider, target, request.Roles, ct)) is { } targetReadable
+                    && EntityAccess.Covers(targetReadable, target, [EntityJson.Str(l["label"]) ?? ""]))
                 {
-                    var lm = typeof(EntityGridProvider).GetMethod(nameof(EntityGridProvider.Labels), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(target.ClrType);
                     var targetVisible = open ? null : await EntityRows.VisibleAsync(scope.ServiceProvider, db, target, request.Roles, request.UserName, ct);
-                    labels = await (Task<Dictionary<string, string>>)lm.Invoke(null, [db, ids, target.KeyProperty, EntityJson.Str(l["label"])!, targetVisible, ct])!;
+                    labels = await EntityGridProvider.LabelsAsync(db, target, ids, EntityJson.Str(l["label"])!, null, targetVisible, ct);
                 }
                 Label(page, groupName, column, labels);
             }
@@ -276,10 +276,6 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
         if (measure["days"] is JsonObject) return [DaysEnd(measure, "from")!, DaysEnd(measure, "to")!];
         return [EntityJson.Str(measure["property"])!];
     }
-
-    /// <summary>The plain (equality) entries of a measure where as eq filters, so a measure where speaks one grammar.</summary>
-    private static IEnumerable<GridFilter> Plain(JsonObject? where)
-        => where is null ? [] : where.Where(w => !EntityFilters.IsFilterForm(w.Key, w.Value)).Select(w => new GridFilter(w.Key, "eq", w.Value is JsonValue jv && jv.TryGetValue<string>(out var t) ? t : w.Value?.ToJsonString() ?? ""));
 
     /// <summary>The groups of the rows that pass the row access, the fixed filters and the grid filters, each with the values of the measures (<see cref="EntityGroups"/>).</summary>
     private static Task<List<object?[]>> Load<T>(PEMSDbContext db, EntityRegistration entity, IReadOnlySet<string> readable, LambdaExpression? visible, string? groupBy, bool month, IReadOnlyDictionary<string, string?> where,

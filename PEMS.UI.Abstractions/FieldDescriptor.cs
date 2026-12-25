@@ -181,6 +181,12 @@ public sealed record FieldDescriptor
     public bool Reveal { get; init; }
     /// <summary>SCRUM-1013: the label is read by screen readers only (a compact form that shows the placeholder instead).</summary>
     public bool LabelHidden { get; init; }
+    /// <summary>SCRUM-1370: the value is typed anew each time (a one-time code, a token): it is never written back into the page, as a <see cref="FieldKind.Password"/> value never is.</summary>
+    public bool Secret { get; init; }
+    /// <summary>What of <paramref name="value"/> may go back into the page: never a password, never a value the definition calls secret.</summary>
+    public string? Written(string? value) => Kind == FieldKind.Password || Secret ? null : value;
+    /// <summary>SCRUM-1370: a local link at the end of the line of a check box ("Remember me ... Forgot password?").</summary>
+    public FieldLink? Link { get; init; }
     /// <summary>
     /// SCRUM-1222 (was the standalone pems-tree-select, SCRUM-513): a <see cref="FieldKind.Select"/> field that picks one node of a large tree (functional location,
     /// organization unit, PBS) one level at a time from <see cref="FieldTree.Source"/> (pems-tree-select.js). The value is posted as a hidden input with the field's name.
@@ -318,6 +324,13 @@ public sealed record FieldRule
     public required TranslatableText Message { get; init; }
     /// <summary>Form rules only: the field that shows the message.</summary>
     public string? Field { get; init; }
+}
+
+/// <summary>SCRUM-1370: a link beside a field: its text and a path of this site.</summary>
+public sealed record FieldLink
+{
+    public required TranslatableText Label { get; init; }
+    public required string Href { get; init; }
 }
 
 /// <summary>Messages a field overrides; a missing one keeps the engine's built-in text.</summary>

@@ -16,10 +16,7 @@ public class CrewConfiguration : IEntityTypeConfiguration<Crew>
 
         builder.HasIndex(x => x.Code).IsUnique();
 
-        builder.HasOne(x => x.WorkOrder)
-            .WithMany()
-            .HasForeignKey(x => x.WorkOrderId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.WorkOrder);
 
         builder.HasMany(x => x.Members)
             .WithOne(x => x.Crew)
@@ -40,14 +37,6 @@ public class CrewMemberConfiguration : IEntityTypeConfiguration<CrewMember>
             .IsUnique()
             .HasFilter("[IsActive] = 1");
 
-        builder.HasOne(x => x.Employee)
-            .WithMany()
-            .HasForeignKey(x => x.EmployeeId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Role)
-            .WithMany()
-            .HasForeignKey(x => x.RoleId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Employee, x => x.Role);
     }
 }

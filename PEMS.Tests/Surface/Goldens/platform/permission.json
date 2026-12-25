@@ -172,6 +172,7 @@
           "rowToggles": true,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -284,6 +285,7 @@
           "rowToggles": true,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },

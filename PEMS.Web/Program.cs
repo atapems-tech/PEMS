@@ -136,6 +136,7 @@ builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionGrantStore, P
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionAccess, PEMS.Persistence.Definitions.PermissionDefinitionAccess>();
 builder.Services.AddScoped<PEMS.Application.Definitions.DefinitionPipeline>();
 builder.Services.AddScoped<PEMS.Web.Definitions.PageRenderer>();
+builder.Services.AddScoped<PEMS.Web.Definitions.CodePages>();   // SCRUM-1370
 builder.Services.AddScoped<PEMS.Web.Definitions.FormOptionsHydrator>();   // SCRUM-767: also the option lists of page filters
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionHydrator>(sp => sp.GetRequiredService<PEMS.Web.Definitions.FormOptionsHydrator>());   // SCRUM-437: options of a form field from its data source
 builder.Services.AddScoped<PEMS.Web.Definitions.ActionExecutor>();
@@ -480,7 +481,6 @@ builder.Services.AddScoped<IWorkflowReadModelService, WorkflowReadModelService>(
 
 
 // طبق «PEMS Dynamic Maintenance Organization»
-builder.Services.AddScoped<PEMS.Application.Organization.IOrganizationHierarchyService, OrganizationHierarchyService>();
 builder.Services.AddScoped<PEMS.Application.Organization.IOrganizationResolver, OrganizationResolver>();
 
 // SCRUM-470: PO lines, submission and approval by the PO authority table; Procurement__* settings from env

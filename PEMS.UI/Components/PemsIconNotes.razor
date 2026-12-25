@@ -1,0 +1,24 @@
+@namespace PEMS.UI.Components
+@attribute [PEMS.UI.Rendering.PemsComponent("icon-notes", Category = "display", Icon = "bi-shield-check")]
+@inject IPemsLocale Locale
+<div @attributes="Options.Attributes" class="@FrameMarkup.Join("pems-icon-notes", Options.Css)">
+    @foreach (var note in Options.Items)
+    {
+        <div class="pems-icon-notes__item">
+            @if (PemsContentBlocks.SafeIcon(note.Icon) is { } icon)
+            {
+                <i class="bi @icon pems-icon-notes__icon" aria-hidden="true"></i>
+            }
+            <div class="pems-icon-notes__texts">
+                <span class="pems-icon-notes__title">@Locale.Text(note.Title)</span>
+                @if (note.Text is { IsEmpty: false } text)
+                {
+                    <span class="pems-icon-notes__text">@Locale.Text(text)</span>
+                }
+            </div>
+        </div>
+    }
+</div>
+@code {
+    [Parameter, EditorRequired] public IconNotesOptions Options { get; set; } = default!;
+}

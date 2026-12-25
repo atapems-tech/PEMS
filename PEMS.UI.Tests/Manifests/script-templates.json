@@ -11,13 +11,9 @@
     "properties": {
       "set": {
         "enum": [
-          "dccRegister",
-          "letterCompose",
           "globalSearch",
           "orgChart",
           "orgPositionChart",
-          "accountLogin",
-          "managePasskeys",
           "projectIntelligence",
           "contextDrawer",
           "layout",
@@ -64,7 +60,7 @@
     }
   ],
   "sample": {
-    "set": "dccRegister"
+    "set": "layout"
   },
   "settings": [
     "set",

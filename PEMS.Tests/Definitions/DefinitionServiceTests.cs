@@ -450,6 +450,29 @@ public class DefinitionServiceTests
         Assert.Equal(2, container.PublishedVersion.VersionNumber);
     }
 
+    [Fact]
+    public async Task SCRUM_1379_an_old_key_is_published_into_a_container_of_its_own_kind()
+    {
+        var w = new DefinitionTestWorld();
+        var container = HeldMemberWorld.Model();
+        container["model"]!["origin"]!["kind"] = "model";
+        ShippedDefinition Shipped(string key, string payload) => new("model", key, "core", ScreenTitle, null, payload);
+        Assert.True((await WithScreens(w, "model").Service.ShipAsync([Shipped("desk-item", """{"titleField":"name","fields":[]}""")], "system")).Ok);
+        Assert.True((await WithScreens(w, "model").Service.ShipAsync([Shipped("desk.item", container.ToJsonString())], "system")).Ok);
+        await WithScreens(w, "model").Service.ArchiveHeldAsync("system");
+
+        var (editor, _, db) = WithScreens(w, "model");
+        var old = await db.Definitions.SingleAsync(d => d.Kind == "model" && d.Key == "desk-item");
+        var draft = await editor.CreateDraftAsync(old.DefinitionId, null, old.Revision, User);
+        Assert.True(draft.Success, draft.Code);
+        var saved = await editor.SaveDraftAsync(old.DefinitionId, draft.Value!.PayloadJson.Replace("\"Name\"", "\"Label\"", StringComparison.Ordinal), "edit", draft.Value.Info.Revision, User);
+        var published = await editor.PublishAsync(old.DefinitionId, saved.Value!.Info.Revision, User);
+
+        Assert.True(published.Success, published.Code);   // the stamp of the kind is raised once, though two rows of it are published
+        var row = await w.NewContext().Definitions.Include(d => d.PublishedVersion).SingleAsync(d => d.Kind == "model" && d.Key == "desk.item");
+        Assert.Contains("\"Label\"", row.PublishedVersion!.PayloadJson);
+    }
+
     // ---- SCRUM-1316: customization per member ----
 
     /// <summary>Any payload is valid: stands for the screen kind, whose own check is not under test here.</summary>
@@ -461,11 +484,11 @@ public class DefinitionServiceTests
     }
 
     /// <summary>The real service and store over the world's database, with a screen kind (a same-key screen row is its own container).</summary>
-    private static (PEMS.Persistence.Services.DefinitionService Service, PEMS.Persistence.Services.DefinitionStore Store, PEMS.Persistence.Context.PEMSDbContext Db) WithScreens(DefinitionTestWorld w)
+    private static (PEMS.Persistence.Services.DefinitionService Service, PEMS.Persistence.Services.DefinitionStore Store, PEMS.Persistence.Context.PEMSDbContext Db) WithScreens(DefinitionTestWorld w, string kind = "screen")
     {
         var db = w.NewContext();
         var store = new PEMS.Persistence.Services.DefinitionStore(db, new Microsoft.Extensions.Caching.Memory.MemoryCache(new Microsoft.Extensions.Caching.Memory.MemoryCacheOptions()));
-        return (new PEMS.Persistence.Services.DefinitionService(db, new IDefinitionKind[] { new PEMS.Web.Definitions.FormDefinitionKind(), new AnyKind("screen") }, w.Limits, store), store, db);
+        return (new PEMS.Persistence.Services.DefinitionService(db, new IDefinitionKind[] { new PEMS.Web.Definitions.FormDefinitionKind(), new AnyKind(kind) }, w.Limits, store), store, db);
     }
 
     private static string FormTitled(string en) => DefinitionTestWorld.Form.Replace("\"en\":\"Item\"", $"\"en\":\"{en}\"", StringComparison.Ordinal);

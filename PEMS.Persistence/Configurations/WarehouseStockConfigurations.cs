@@ -56,20 +56,7 @@ public class MaterialStockConfiguration : IEntityTypeConfiguration<MaterialStock
         builder.Property(x => x.ReorderPoint).HasColumnType("decimal(18,3)");
         builder.Property(x => x.ReorderQuantity).HasColumnType("decimal(18,3)");
 
-        builder.HasOne(x => x.MaterialItem)
-            .WithMany()
-            .HasForeignKey(x => x.MaterialItemId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Warehouse)
-            .WithMany()
-            .HasForeignKey(x => x.WarehouseId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.StorageLocation)
-            .WithMany()
-            .HasForeignKey(x => x.StorageLocationId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.MaterialItem, x => x.Warehouse, x => x.StorageLocation);
 
         builder.HasIndex(x => new { x.MaterialItemId, x.WarehouseId, x.StorageLocationId }).IsUnique();
 

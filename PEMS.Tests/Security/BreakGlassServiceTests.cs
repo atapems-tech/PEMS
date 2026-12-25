@@ -9,8 +9,8 @@ using PEMS.Application.Common;
 using PEMS.Application.DTOs;
 using PEMS.Persistence.Services;
 using PEMS.Shared.Configuration;
+using PEMS.Tests.TestSupport;
 using PEMS.Web.Controllers;
-using PEMS.Web.Models.Account;
 
 namespace PEMS.Tests.Security;
 
@@ -206,7 +206,7 @@ public sealed class BreakGlassServiceTests : IDisposable
             var http = new DefaultHttpContext();
             http.Connection.RemoteIpAddress = IPAddress.Parse(ip);
             if (xff != null) http.Request.Headers["X-Forwarded-For"] = xff;
-            return new BreakGlassController(Service(w, options), options, new RecoveryTestWorld.PassThroughLocalizer())
+            return new BreakGlassController(Service(w, options), options, new RecoveryTestWorld.PassThroughLocalizer(), CodePagesRig.Pages())
             {
                 ControllerContext = new ControllerContext { HttpContext = http }
             };
@@ -214,15 +214,22 @@ public sealed class BreakGlassServiceTests : IDisposable
 
         Assert.IsType<NotFoundResult>(await Controller("203.0.113.9").Index(default));
         Assert.IsType<NotFoundResult>(await Controller("127.0.0.1", "203.0.113.9").Index(default));
-        Assert.IsType<NotFoundResult>(await Controller("203.0.113.9").Index(new BreakGlassViewModel { TargetUserId = admin.Id }, default));
+        Assert.IsType<NotFoundResult>(await Controller("203.0.113.9").Index(CodePagesRig.Post(("TargetUserId", admin.Id.ToString())), default));
         Assert.True(File.Exists(RequestFile));                                    // تلاش مسدودشده درخواست را مصرف نکرد
         Assert.Equal(RecoveryFailureReasons.NetworkNotAllowed, (await w.Ctx.SecurityEvents.AsNoTracking().SingleAsync()).FailureReason);
 
-        var page = Assert.IsType<ViewResult>(await Controller("10.20.1.1").Index(default));
-        Assert.Single(Assert.IsType<BreakGlassViewModel>(page.Model).Admins);
+        var page = CodePagesRig.Html(await Controller("10.20.1.1").Index(default));
+        Assert.Contains($"<option value=\"{admin.Id}\"", page);
+        Assert.DoesNotContain("VendorToken", page);                                 // پنجره باز است: توکن لازم نیست
 
-        var done = Assert.IsType<ViewResult>(await Controller("127.0.0.1").Index(new BreakGlassViewModel { TargetUserId = admin.Id }, default));
-        Assert.Equal("Result", done.ViewName);
+        var unchosen = CodePagesRig.Html(await Controller("127.0.0.1").Index(CodePagesRig.Post(("VendorToken", "typed-token")), default));
+        Assert.Contains("Choose the administrator account to reset.", unchosen);
+        Assert.DoesNotContain("typed-token", unchosen);
+
+        var controller = Controller("127.0.0.1");
+        var done = CodePagesRig.Html(await controller.Index(CodePagesRig.Post(("TargetUserId", admin.Id.ToString())), default));
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(done, "data-secret-value"));
+        Assert.Equal(("no-store", "no-cache"), (controller.Response.Headers.CacheControl.ToString(), controller.Response.Headers.Pragma.ToString()));
 
         // پس از مصرف، صفحه حتی از localhost هم 404 است
         Assert.IsType<NotFoundResult>(await Controller("127.0.0.1").Index(default));
@@ -235,7 +242,7 @@ public sealed class BreakGlassServiceTests : IDisposable
         var options = Options();
         var http = new DefaultHttpContext();
         http.Connection.RemoteIpAddress = IPAddress.Loopback;
-        var controller = new BreakGlassController(Service(w, options), options, new RecoveryTestWorld.PassThroughLocalizer())
+        var controller = new BreakGlassController(Service(w, options), options, new RecoveryTestWorld.PassThroughLocalizer(), CodePagesRig.Pages())
         {
             ControllerContext = new ControllerContext { HttpContext = http }
         };

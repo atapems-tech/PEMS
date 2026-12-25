@@ -6,6 +6,7 @@ using PEMS.Application.Definitions;
 using PEMS.Application.Expressions;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Identity;
 using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
@@ -25,7 +26,7 @@ namespace PEMS.Web.Definitions;
 //     "exceptActor": true,                              the user who did the action is left out
 //     "when": "values['assigned-to'] != row['assigned-to']",   over row (the record before the write; empty on create) and values (the record after it)
 //     "title": { "fa": "...", "en": "..." }, "text": { ... }, "link": "/m/example.item/{id}" }
-// The targets are united, only active users are told, at most ModelFlows.MaxNotified. title, text and link take {id} and {field} of the record.
+// The targets are united, only active users are told, all of them. title, text and link take {id} and {field} of the record.
 // The same effect runs in a flow transition's effects and in the "after" list of record.create, record.update and record.save (inside the write's transaction).
 
 public static class RecordNotify
@@ -134,9 +135,19 @@ public static class RecordNotify
         foreach (var related in relatedTypes) await notifications.ResolveRelatedAsync(null, related, id);
     }
 
-    /// <summary>The users told: the found ones without doubles, without the actor when the effect says so, at most <paramref name="max"/>.</summary>
-    public static IReadOnlyList<int> Pick(IEnumerable<(int Id, string? UserName)> users, string? actor, bool exceptActor, int max)
-        => users.Where(u => !exceptActor || !string.Equals(u.UserName, actor, StringComparison.OrdinalIgnoreCase)).Select(u => u.Id).Distinct().Take(max).ToList();
+    /// <summary>The users told: the found ones without doubles, without the actor when the effect says so.</summary>
+    public static IReadOnlyList<int> Pick(IEnumerable<(int Id, string? UserName)> users, string? actor, bool exceptActor)
+        => users.Where(u => !exceptActor || !string.Equals(u.UserName, actor, StringComparison.OrdinalIgnoreCase)).Select(u => u.Id).Distinct().ToList();
+
+    private static async Task<List<(int Id, string? UserName)>> ReadAsync(IQueryable<ApplicationUser> users, CancellationToken ct)
+        => (await users.Where(u => u.IsActive).Select(u => new { u.Id, u.UserName }).ToListAsync(ct)).Select(u => (u.Id, u.UserName)).ToList();
+
+    /// <summary>The active users in any of the <paramref name="roles"/>, each once.</summary>
+    internal static Task<List<(int Id, string? UserName)>> InRolesAsync(PEMSDbContext db, IEnumerable<string> roles, CancellationToken ct)
+    {
+        var names = roles.ToList();
+        return ReadAsync(db.Users.Where(u => db.UserRoles.Any(ur => ur.UserId == u.Id && db.Roles.Any(r => r.Id == ur.RoleId && names.Contains(r.Name!)))), ct);
+    }
 
     /// <summary>SCRUM-1080: the active users the <paramref name="targets"/> of the record name (and those of <paramref name="roles"/>); a user may be named twice.</summary>
     internal static async Task<List<(int Id, string? UserName)>> FindAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?> after,
@@ -160,8 +171,8 @@ public static class RecordNotify
                 continue;
             }
             if (EntityJson.Str(target["permission"]) is { } right)   // SCRUM-1080
-                found.AddRange((await db.Users.Where(u => u.IsActive && db.UserRoles.Any(ur => ur.UserId == u.Id && db.RolePermissionGrants.Any(g => g.IsActive && g.RoleId == ur.RoleId && db.Permissions.Any(p => p.PermissionId == g.PermissionId && p.IsActive && p.Name == right))))
-                    .Select(u => new { u.Id, u.UserName }).Take(ModelFlows.MaxNotified).ToListAsync(ct)).Select(u => (u.Id, u.UserName)));
+                found.AddRange(await ReadAsync(db.Users.Where(u => db.UserRoles.Any(ur => ur.UserId == u.Id
+                    && db.RolePermissionGrants.Any(g => g.IsActive && g.RoleId == ur.RoleId && db.Permissions.Any(p => p.PermissionId == g.PermissionId && p.IsActive && p.Name == right)))), ct));
             roleNames.AddRange(EntityJson.Names(target["roles"]));
             // SCRUM-1069: the selected candidates of the record's open task (who may act on the status it is in)
             if (target["candidates"] is not null) employees.AddRange((await ModelFlowActors.OpenTaskAsync(db, type, id, ct))?.Candidates.Where(c => c.Selected).Select(c => c.Employee) ?? []);
@@ -171,21 +182,12 @@ public static class RecordNotify
             foreach (var row in await RecordDb.RowsAsync(db, read.Sql, read.Parameters, ["employee"], ct))
                 if (RecordLookups.Id(row["employee"]) is { } memberId) (members["user"] is null ? employees : userIds).Add(memberId);
         }
-        if (employees.Count > 0)
-            found.AddRange((await db.Users.Where(u => u.IsActive && u.EmployeeId != null && employees.Contains(u.EmployeeId.Value)).Select(u => new { u.Id, u.UserName }).ToListAsync(ct)).Select(u => (u.Id, u.UserName)));
-        if (userIds.Count > 0)   // SCRUM-1080
-            found.AddRange((await db.Users.Where(u => u.IsActive && userIds.Contains(u.Id)).Select(u => new { u.Id, u.UserName }).ToListAsync(ct)).Select(u => (u.Id, u.UserName)));
+        if (employees.Count > 0) found.AddRange(await ReadAsync(db.Users.Where(u => u.EmployeeId != null && employees.Contains(u.EmployeeId.Value)), ct));
+        if (userIds.Count > 0) found.AddRange(await ReadAsync(db.Users.Where(u => userIds.Contains(u.Id)), ct));   // SCRUM-1080
         if (departments.Count > 0 || disciplines.Count > 0)   // SCRUM-1250 (wave 3): the users of the employees of a department (by name) or a discipline (by code)
-            found.AddRange((await (from u in db.Users
-                                   join e in db.Employees on u.EmployeeId equals (int?)e.EmployeeId
-                                   where u.IsActive && e.IsActive && ((e.Department != null && departments.Contains(e.Department.Name)) || (e.Discipline != null && disciplines.Contains(e.Discipline.Code)))
-                                   select new { u.Id, u.UserName }).Distinct().Take(ModelFlows.MaxNotified).ToListAsync(ct)).Select(u => (u.Id, u.UserName)));
-        if (roleNames.Count > 0)
-            found.AddRange((await (from ur in db.UserRoles
-                                   join r in db.Roles on ur.RoleId equals r.Id
-                                   join u in db.Users on ur.UserId equals u.Id
-                                   where roleNames.Contains(r.Name!) && u.IsActive
-                                   select new { u.Id, u.UserName }).Distinct().Take(ModelFlows.MaxNotified).ToListAsync(ct)).Select(u => (u.Id, u.UserName)));
+            found.AddRange(await ReadAsync(db.Users.Where(u => db.Employees.Any(e => u.EmployeeId == e.EmployeeId && e.IsActive
+                && ((e.Department != null && departments.Contains(e.Department.Name)) || (e.Discipline != null && disciplines.Contains(e.Discipline.Code))))), ct));
+        if (roleNames.Count > 0) found.AddRange(await InRolesAsync(db, roleNames, ct));
         return found;
     }
 
@@ -196,7 +198,7 @@ public static class RecordNotify
         if (!Holds(effect, before, after, DateTime.Now)) return;
         var found = await FindAsync(services, db, type, id, after, (effect["to"] as JsonArray ?? []).OfType<JsonObject>(), ct, EntityJson.Names(effect["roles"]));   // roles: the old input, united with "to"
         var exceptActor = effect["exceptActor"] is JsonValue ea && ea.TryGetValue<bool>(out var except) && except;
-        var users = Pick(found, invocation.UserName, exceptActor, ModelFlows.MaxNotified);
+        var users = Pick(found, invocation.UserName, exceptActor);
         if (users.Count == 0) return;
         if (EntityJson.Str(effect["about"]) is { } about)   // SCRUM-1080: the notification is about the record a lookup points to (its texts, link, kind and id)
         {
@@ -218,7 +220,7 @@ public static class RecordNotify
         RecordSql.IsModelKey(type.Key, out var module, out var model);
         var link = EntityJson.Str(effect["link"]) is { } l ? Fill(l, id, after, escape: true) : type.DetailOf(id) ?? $"/{module}/{model}/{id.ToString(CultureInfo.InvariantCulture)}";
         var notifications = services.GetRequiredService<INotificationService>();
-        foreach (var user in users) await notifications.CreateAsync(user, title, message, link, "model:" + type.Key, id);
+        await notifications.CreateManyAsync(users, title, message, link, "model:" + type.Key, id);
     }
 }
 

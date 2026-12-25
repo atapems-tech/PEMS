@@ -9,7 +9,10 @@ PEMS.Persistence/Servises/DatabaseUpdateService.cs | clean | e80e6069cc |  |
 PEMS.Persistence/Servises/DefinitionDesigner.cs | clean | 9a5886b64e |  | 
 PEMS.Persistence/Servises/DefinitionImpactService.cs | clean | 50315a5dd1 |  | 
 PEMS.Persistence/Servises/DefinitionPublishGuard.cs | clean | 0282cfb0b1 |  | 
-PEMS.Persistence/Servises/DefinitionService.cs | fix | a8d2d43220 | module-names 8 | 
+PEMS.Persistence/Servises/DefinitionService.Held.cs | clean | 6dbb8f31f9 |  | 
+PEMS.Persistence/Servises/DefinitionService.Shipping.cs | clean | f29205a443 |  | 
+PEMS.Persistence/Servises/DefinitionService.Versions.cs | clean | a2ca1cc1a3 |  | 
+PEMS.Persistence/Servises/DefinitionService.cs | clean | 77c7af9f85 |  | 
 PEMS.Persistence/Servises/DefinitionStore.cs | clean | b07b2ee844 |  | 
 PEMS.Persistence/Servises/DefinitionWorkbench.cs | clean | a93731bdaa |  | 
 PEMS.Persistence/Servises/DisciplineMasterService.cs | clean | 57b658352e |  | 
@@ -20,10 +23,9 @@ PEMS.Persistence/Servises/HashingStream.cs | clean | 6327ac5cdf |  |
 PEMS.Persistence/Servises/KindDesigner.cs | clean | bb81ff1cbe |  | 
 PEMS.Persistence/Servises/NavigationMenuService.cs | clean | 8fae26dbe7 |  | 
 PEMS.Persistence/Servises/NavigationVisibilityOverrideService.cs | clean | e12db99683 |  | 
-PEMS.Persistence/Servises/NotificationService.cs | clean | 07981006d2 |  | 
+PEMS.Persistence/Servises/NotificationService.cs | clean | 3ad5ad4a14 |  | 
 PEMS.Persistence/Servises/NumberingSchemeService.cs | clean | b887d87b73 |  | 
 PEMS.Persistence/Servises/NumberingService.cs | clean | 7037edb3e9 |  | 
-PEMS.Persistence/Servises/OrganizationHierarchyService.cs | fix | 9b554623e2 | module-code 30 | 
 PEMS.Persistence/Servises/OrganizationManagerChain.cs | clean | b0ecf1f465 |  | 
 PEMS.Persistence/Servises/OrganizationResolver.cs | clean | 9dd7993bce |  | 
 PEMS.Persistence/Servises/OrganizationSubordinateResolver.cs | clean | 8e578dfc35 |  | 

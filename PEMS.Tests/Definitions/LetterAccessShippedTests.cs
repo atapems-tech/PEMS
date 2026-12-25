@@ -71,6 +71,24 @@ public sealed class LetterAccessShippedTests
         var payload = ShippedDefinitions.Payload("data-source", source);
         var parameters = payload["parameters"]!.AsObject();
         Assert.Equal((permission, permission, "param:id"), ((string?)payload["permission"], (string?)parameters["permission"], (string?)parameters["where"]![link]));
+        Assert.True((bool)parameters["where"]!["is-active"]!);   // SCRUM-1367: a deactivated letter is not listed, as before
         Assert.Empty(new RecordGridProvider(null!).ValidateParameters(parameters));
+    }
+
+    private sealed class Holds(string held) : IDefinitionAccess
+    {
+        public Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default) => Task.FromResult(permission is null || permission == held);
+    }
+
+    [Fact]
+    public async Task A_reader_of_requisitions_sees_the_related_letters_without_the_letter_right()   // SCRUM-1367, owner 2026-12-24: as before
+    {
+        var asked = (string?)ShippedDefinitions.Payload("data-source", "mr-letters")["parameters"]!["permission"];
+        async Task<RecordType?> As(string held, string? permission)
+            => await RecordAccess.ReaderAsync(new ServiceCollection().AddSingleton<IDefinitionAccess>(new Holds(held)).BuildServiceProvider(), Letters().Type, permission, ["DisciplineEngineer"], default);
+
+        Assert.Null(RecordRowAccess.Condition((await As("MaterialRequisition.View", asked))!, ["DisciplineEngineer"], "sara", _ => "@p"));   // every related letter
+        Assert.Null(await As("Correspondence.View", asked));   // the list asks the requisition right only
+        Assert.NotNull(RecordRowAccess.Condition((await As("MaterialRequisition.View", null))!, ["DisciplineEngineer"], "sara", _ => "@p"));   // the letter pages keep their own rules
     }
 }

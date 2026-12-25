@@ -1,7 +1,11 @@
 @namespace PEMS.UI.Components
 @attribute [PEMS.UI.Rendering.PemsComponent("link", Category = "navigation", Icon = "bi-link")]
-@FrameMarkup.Element("a", Options.Css ?? "", Options.Attributes, ChildContent)
+@inject IPemsLocale Locale
+@FrameMarkup.Element("a", Options.Css ?? "", Attributes, TextMarkup.Content(ChildContent, Locale.Text(Options.Text)))
 @code {
     [Parameter, EditorRequired] public LinkOptions Options { get; set; } = default!;
     [Parameter] public RenderFragment? ChildContent { get; set; }
+    private IReadOnlyDictionary<string, object>? Attributes => PemsContentBlocks.SafeHref(Options.Href) is { } href
+        ? new Dictionary<string, object>(Options.Attributes ?? new Dictionary<string, object>()) { ["href"] = href }
+        : Options.Attributes;
 }

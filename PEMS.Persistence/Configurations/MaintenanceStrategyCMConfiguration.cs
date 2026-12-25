@@ -13,10 +13,7 @@ public class MaintenanceStrategyCMConfiguration : IEntityTypeConfiguration<Maint
 {
     public void Configure(EntityTypeBuilder<MaintenanceStrategy> builder)
     {
-        builder.HasOne(x => x.ConditionMonitoringPoint)
-            .WithMany()
-            .HasForeignKey(x => x.ConditionMonitoringPointId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.ConditionMonitoringPoint);
 
         builder.HasIndex(x => x.ConditionMonitoringPointId)
             .HasDatabaseName("IX_MaintenanceStrategies_ConditionMonitoringPointId");

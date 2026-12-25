@@ -372,5 +372,23 @@ public sealed class StagedImportCommitTests
         Assert.Equal("Import finished: 1 added, 1 duplicates skipped, 1 invalid skipped. | Row 4: name: required", C.DirectMessage(rows, counts, result).Resolve(En));
     }
 
+    [Fact]
+    public void SCRUM_1379_a_group_that_is_undone_takes_its_line_links_with_it()
+    {
+        var total = new C.Unit(null);
+        C.Unit Group(int id, bool failed)
+        {
+            var group = new C.Unit("imp" + id) { Failed = failed, Rows = 1 };
+            group.Lines.Add((id, "parent", "10"));
+            return group;
+        }
+
+        total.Close(Group(1, failed: false), []);
+        total.Close(Group(2, failed: true), []);
+
+        Assert.Equal([(1, "parent", "10")], total.Lines);
+        Assert.Equal(1, total.Refused);
+    }
+
     private static PEMS.UI.Abstractions.TranslatableText TranslatableTextOf(string en, string fa) => PEMS.UI.Abstractions.TranslatableText.Of(("en", en), ("fa", fa));
 }

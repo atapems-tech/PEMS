@@ -23,6 +23,10 @@ public sealed record FormDefinition
     public required IReadOnlyList<FieldDescriptor> Fields { get; init; }
     /// <summary>SCRUM-1247: left out, the standard <see cref="DefaultTexts.Save"/>.</summary>
     public TranslatableText SubmitLabel { get; init; } = DefaultTexts.Save;
+    /// <summary>SCRUM-1370: how the main submit button looks; null keeps the standard button.</summary>
+    public FormSubmitLook? Submit { get; init; }
+    /// <summary>SCRUM-1370: the page around the form already shows a heading, so the form draws no title of its own.</summary>
+    public bool TitleHidden { get; init; }
     /// <summary>Ask the browser to confirm leaving the page after a value changed (pems-form.js).</summary>
     public bool WarnOnLeave { get; init; }
     /// <summary>An edit form that loads its saved values from a read operation (SCRUM-818): <c>/f/{key}/{id}</c> runs it and fills the fields of the same name from the first row.</summary>
@@ -104,6 +108,14 @@ public sealed record FormLink
     public required TranslatableText Label { get; init; }
     public required string Href { get; init; }
     public string? Visible { get; init; }
+}
+
+/// <summary>SCRUM-1370: the look of the main submit button of a form: its classes in place of the standard colour (<c>btn-danger</c>), an icon before the label, and the text shown while the post is on its way.</summary>
+public sealed record FormSubmitLook
+{
+    public string? Css { get; init; }
+    public string? Icon { get; init; }
+    public TranslatableText? Busy { get; init; }
 }
 
 public sealed record FormSectionDefinition

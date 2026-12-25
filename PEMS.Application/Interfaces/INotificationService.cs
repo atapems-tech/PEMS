@@ -13,6 +13,12 @@ public interface INotificationService
     Task CreateAsync(int userId, string title, string message, string? linkUrl = null,
         string? relatedType = null, int? relatedId = null);
 
+    /// <summary>SCRUM-1384: the same notification to every user of <paramref name="userIds"/>, however many.</summary>
+    async Task CreateManyAsync(IReadOnlyCollection<int> userIds, string title, string message, string? linkUrl = null, string? relatedType = null, int? relatedId = null)
+    {
+        foreach (var userId in userIds) await CreateAsync(userId, title, message, linkUrl, relatedType, relatedId);
+    }
+
     /// <summary>فقط اعلان‌های فعال (Dismiss نشده)، حداکثر ۵۰ مورد.</summary>
     Task<List<NotificationDto>> GetForUserAsync(int userId, bool unreadOnly = false);
 

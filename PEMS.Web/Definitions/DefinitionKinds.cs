@@ -181,6 +181,20 @@ public sealed class PageDefinitionKind : IDefinitionKind
 
     public string Key => "page";
 
+    /// <summary>What a page says about itself besides its parts: address, access and frame.</summary>
+    private static void ValidateHead(JsonObject root, List<DefinitionFieldError> errors)
+    {
+        if (root["route"] is { } route && !(route is JsonValue rv && rv.GetValueKind() == JsonValueKind.String)) errors.Add(new("/route", "wrong-type", "Def_Err_Type", "The route must be text."));
+        if (root["permission"] is { } perm && !(perm is JsonValue pv && pv.GetValueKind() == JsonValueKind.String)) errors.Add(new("/permission", "wrong-type", "Def_Err_Type", "The permission must be text."));
+        if (root[RowGrantOpenGate.Property] is { } grant && !(grant is JsonValue gv && gv.GetValueKind() == JsonValueKind.String && !string.IsNullOrWhiteSpace((string?)gv)))
+            errors.Add(new("/" + RowGrantOpenGate.Property, "wrong-type", "Def_Err_Type", "grant is the name of a row grant source: the page opens only for a user it grants a value (SCRUM-1312)."));
+        if (root["context"] is { } contextNode && !(contextNode is JsonValue cxv && cxv.GetValueKind() == JsonValueKind.String && !string.IsNullOrWhiteSpace((string?)cxv) && ((string)cxv!).Length <= 100))
+            errors.Add(new("/context", "wrong-type", "Def_Err_Type", "context is a key of up to 100 characters: the topbar context button of the page asks the context drawer for it."));
+        if (root["public"] is { } pub && pub.GetValueKind() is not (JsonValueKind.True or JsonValueKind.False)) errors.Add(new("/public", "wrong-type", "Def_Err_Type", "public is true or false: a public page opens without signing in (the status page)."));
+        if (root["frame"] is { } frame && !(frame is JsonValue fv && fv.GetValueKind() == JsonValueKind.String && (string?)fv is "card" or "showcase"))
+            errors.Add(new("/frame", "invalid", "Def_Err_Type", "frame is card (a small card alone on the screen) or showcase (the card beside the product's name and features); left out, the page stands in the main frame."));
+    }
+
     public IReadOnlyList<DefinitionFieldError> Validate(string payloadJson, DefinitionLimits limits)
     {
         var errors = new List<DefinitionFieldError>();
@@ -189,13 +203,7 @@ public sealed class PageDefinitionKind : IDefinitionKind
         if (root[PEMS.Application.Definitions.PageDetails.Property] is { } detailsNode) ValidateDetails(detailsNode, limits, errors);   // SCRUM-1241: the details page this list page holds
         if (root["layout"] is not JsonValue lv || lv.GetValueKind() != JsonValueKind.String || string.IsNullOrWhiteSpace((string?)lv))
             errors.Add(new("/layout", "required", "Def_Err_Required", "A page needs a layout key."));
-        if (root["route"] is { } route && !(route is JsonValue rv && rv.GetValueKind() == JsonValueKind.String)) errors.Add(new("/route", "wrong-type", "Def_Err_Type", "The route must be text."));
-        if (root["permission"] is { } perm && !(perm is JsonValue pv && pv.GetValueKind() == JsonValueKind.String)) errors.Add(new("/permission", "wrong-type", "Def_Err_Type", "The permission must be text."));
-        if (root[RowGrantOpenGate.Property] is { } grant && !(grant is JsonValue gv && gv.GetValueKind() == JsonValueKind.String && !string.IsNullOrWhiteSpace((string?)gv)))
-            errors.Add(new("/" + RowGrantOpenGate.Property, "wrong-type", "Def_Err_Type", "grant is the name of a row grant source: the page opens only for a user it grants a value (SCRUM-1312)."));
-        if (root["context"] is { } contextNode && !(contextNode is JsonValue cxv && cxv.GetValueKind() == JsonValueKind.String && !string.IsNullOrWhiteSpace((string?)cxv) && ((string)cxv!).Length <= 100))
-            errors.Add(new("/context", "wrong-type", "Def_Err_Type", "context is a key of up to 100 characters: the topbar context button of the page asks the context drawer for it."));
-        if (root["public"] is { } pub && pub.GetValueKind() is not (JsonValueKind.True or JsonValueKind.False)) errors.Add(new("/public", "wrong-type", "Def_Err_Type", "public is true or false: a public page opens without signing in (the status page)."));
+        ValidateHead(root, errors);
 
         // SCRUM-589: a page may be a template (a component definition that supplies the regions) with its arguments; its own regions are added after the template's
         var template = root["template"] is JsonValue tv && tv.GetValueKind() == JsonValueKind.String ? (string?)tv : null;

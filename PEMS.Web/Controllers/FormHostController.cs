@@ -17,7 +17,7 @@ namespace PEMS.Web.Controllers;
 /// in code: a changed definition is a changed form.
 /// </summary>
 [Route("f/{key}")]
-public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecutor actions, ICurrentUserService currentUser, IAntiforgery antiforgery, IPemsComponentRenderer renderer, ILogger<FormHostController> log, EntityRecordLoader? records = null, PEMS.Application.Definitions.PipelineBudgets? budgets = null, OperationReader? reader = null) : Controller
+public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecutor actions, ICurrentUserService currentUser, IAntiforgery antiforgery, IPemsComponentRenderer renderer, ILogger<FormHostController> log, EntityRecordLoader? records = null, PEMS.Application.Definitions.PipelineBudgets? budgets = null, OperationReader? reader = null, CodePages? pages = null) : Controller
 {
     private static readonly Regex KeyShape = new("^[a-z0-9][a-z0-9._-]{0,80}$", RegexOptions.Compiled);
     private static readonly JsonSerializerOptions Strict = new(PemsJson.Options);
@@ -145,7 +145,12 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
             // SCRUM-816: a value shown once is rendered in this answer: no redirect, no TempData, nothing cached
             Response.Headers.CacheControl = "no-store, no-cache";
             Response.Headers.Pragma = "no-cache";
-            return View("Secret", secret);
+            var culture = CultureInfo.CurrentUICulture;
+            return await pages!.ShowAsync(this, "values-shown-once", new CodePageData
+            {
+                Values = new Dictionary<string, string?> { ["title"] = secret.Title.Resolve(culture), ["back"] = string.IsNullOrEmpty(secret.BackUrl) ? "no" : "yes" },
+                Parts = new Dictionary<string, object> { ["values"] = new { note = secret.Note, items = secret.Items }, ["back"] = new { label = secret.BackLabel, href = secret.BackUrl } }
+            });
         }
         if (result.Message is { IsEmpty: false } message) TempData["Message"] = message.Resolve(CultureInfo.CurrentUICulture);
         if (chosenAction is { Next: true }) return LocalRedirect(Url.Content("~" + FormEngine.NextAddress(key, Request.Query.Select(q => new KeyValuePair<string, string?>(q.Key, q.Value.ToString())), chosenAction, validation.Values)));   // SCRUM-995: save and next

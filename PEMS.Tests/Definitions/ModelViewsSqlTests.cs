@@ -168,4 +168,24 @@ public sealed class ModelViewsSqlTests
         Assert.Equal("owner", Assert.Single(refused.FieldErrors!).Key);
         Assert.Equal([preset], await h.ColumnAsync("desk-file", "owner"));
     }
+
+    /// <summary>SCRUM-1384: the files of a record are read a page at a time to the last one, each once, and only its own.</summary>
+    [Fact]
+    public async Task The_files_of_a_record_are_read_to_the_last_one()
+    {
+        await using var h = await ModelSqlHarness.StartAsync(("desk", Desk), ("desk-file", DeskFile));
+        h.Grid("desk-file", "name", "owner");
+        using var scope = h.Scopes.CreateScope();
+        var (own, other) = (h.Key("desk") + "/1", h.Key("desk") + "/2");
+        await scope.ServiceProvider.GetRequiredService<PEMSDbContext>().Database.ExecuteSqlRawAsync($"""
+            INSERT INTO {ModelSql.Table(h.Module, "desk-file")} ([name], [owner])
+            SELECT TOP (1201) N'a.pdf', @p0 FROM sys.all_objects a CROSS JOIN sys.all_objects b;
+            INSERT INTO {ModelSql.Table(h.Module, "desk-file")} ([name], [owner]) VALUES (N'b.pdf', @p1);
+            """, own, other);
+
+        var (_, rows) = await ModelViews.OwnedRowsAsync(h.Scopes, scope.ServiceProvider, h.Key("desk-file"), "owner", own, "en", ["Tester"], "tester", default);
+        Assert.Equal(1201, rows.Select(r => r["id"]).Distinct().Count());
+        Assert.Equal(1201, rows.Count);
+        Assert.All(rows, r => Assert.Equal("a.pdf", r["name"]));
+    }
 }

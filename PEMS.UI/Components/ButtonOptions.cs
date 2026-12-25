@@ -32,6 +32,10 @@ public sealed record ButtonOptions
     public TranslatableText? Confirm { get; init; }
     /// <summary>Bootstrap skin only: the outlined form (<c>btn-outline-*</c>) instead of the solid one.</summary>
     public bool Outline { get; init; }
+    /// <summary>SCRUM-1370: a Bootstrap icon (<c>bi-arrow-repeat</c>) before the label.</summary>
+    public string? Icon { get; init; }
+    /// <summary>SCRUM-1370: a submit button shows this text and stays disabled while its form is on its way (pems-form.js).</summary>
+    public TranslatableText? Busy { get; init; }
     /// <summary>Extra classes the page needs on the element (layout helpers such as <c>w-100</c>); not a way to restyle the component.</summary>
     public string? Css { get; init; }
     /// <summary>Bootstrap (default) writes today's markup; Pems writes the library's own classes.</summary>

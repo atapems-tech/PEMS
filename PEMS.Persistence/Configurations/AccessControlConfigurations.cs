@@ -92,15 +92,7 @@ public class SoDPolicyConfiguration : IEntityTypeConfiguration<SoDPolicy>
 
         builder.HasIndex(x => new { x.PermissionAId, x.PermissionBId }).IsUnique();
 
-        builder.HasOne(x => x.PermissionA)
-            .WithMany()
-            .HasForeignKey(x => x.PermissionAId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.PermissionB)
-            .WithMany()
-            .HasForeignKey(x => x.PermissionBId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.PermissionA, x => x.PermissionB);
     }
 }
 

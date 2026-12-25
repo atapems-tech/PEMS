@@ -133,6 +133,13 @@ public sealed class ModelFlowCutoverSqlTests
 
         Assert.True((await CutOverAsync(db, w)).AlreadyDone);   // the ledger row: a second start changes nothing
         Assert.Equal(2, await sql.ScalarIntAsync("SELECT COUNT(*) FROM [admin].[workflow-history] WHERE [module] = N'desk' AND [model] = N'assessment'"));
+
+        // SCRUM-1384: a long history is read to its start, so the stages a record went through first stay done
+        await db.Database.ExecuteSqlRawAsync("""
+            INSERT INTO [admin].[workflow-history] ([module], [model], [record], [transition], [to-status])
+            SELECT TOP (150) N'desk', N'assessment', {0}, N'note', N'approved' FROM sys.all_objects;
+            """, w.Completed);
+        Assert.Equal(152, (await ModelFlows.HistoryAsync(db, Type, w.Completed, default)).Count);
     }
 
     [Fact]

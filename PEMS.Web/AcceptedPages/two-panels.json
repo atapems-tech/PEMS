@@ -1,0 +1,40 @@
+{
+  "kind": "layout",
+  "key": "two-panels",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "A text and two panels",
+    "fa": "یک متن و دو پنل"
+  },
+  "payload": {
+    "root": {
+      "tag": "div",
+      "children": [
+        {
+          "region": "intro"
+        },
+        {
+          "tag": "div",
+          "css": "content-card mb-3",
+          "children": [
+            {
+              "region": "first",
+              "required": true
+            }
+          ]
+        },
+        {
+          "tag": "div",
+          "css": "content-card",
+          "children": [
+            {
+              "region": "second",
+              "required": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
