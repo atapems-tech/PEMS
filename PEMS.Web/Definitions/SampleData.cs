@@ -82,7 +82,7 @@ internal sealed class SampleOptionsProvider(string key) : IDataSourceProvider
 /// SCRUM-1269: the components of a preview. A preview runs no script, so a list, which reads its rows with one, is drawn as a table of its shown columns with sample rows, and the fields of a
 /// record that has no value get a sample one. Every other component is drawn as it is.
 /// </summary>
-internal sealed class SampleComponentRenderer(IPemsComponentRenderer inner) : IPemsComponentRenderer
+public sealed class SampleComponentRenderer(IPemsComponentRenderer inner) : IPemsComponentRenderer
 {
     private static readonly TranslatableText Caption = TranslatableText.Of(("en", "Sample rows"), ("fa", "ردیف‌های نمونه"));
 
@@ -97,7 +97,7 @@ internal sealed class SampleComponentRenderer(IPemsComponentRenderer inner) : IP
     public Task<string> RenderAsync<TComponent>(IDictionary<string, object?> parameters, CultureInfo? culture = null) where TComponent : Microsoft.AspNetCore.Components.IComponent
         => inner.RenderAsync<TComponent>(parameters, culture);
 
-    internal static Dictionary<string, object?> Table(DataGridOptions grid, CultureInfo culture)
+    private static Dictionary<string, object?> Table(DataGridOptions grid, CultureInfo culture)
     {
         var shown = grid.Columns.Where(c => !c.Hidden).ToList();
         var view = new ViewDescriptor
@@ -120,7 +120,8 @@ internal sealed class SampleComponentRenderer(IPemsComponentRenderer inner) : IP
             : column.Labels is { Count: > 0 } labels ? labels.Values.ElementAt((row - 1) % labels.Count).Resolve(culture)
             : SampleData.Value(column.Type, row, culture);
 
-    internal static RecordViewOptions Filled(RecordViewOptions record, CultureInfo culture)
+    /// <summary>The record with a sample value for every field that has none.</summary>
+    public static RecordViewOptions Filled(RecordViewOptions record, CultureInfo culture)
     {
         var values = new Dictionary<string, string?>(record.Values ?? new Dictionary<string, string?>(), StringComparer.Ordinal);
         foreach (var field in record.Fields.Where(f => string.IsNullOrEmpty(values.GetValueOrDefault(f.Key)))) values[field.Key] = SampleData.Text(field.Type, 1, culture);
