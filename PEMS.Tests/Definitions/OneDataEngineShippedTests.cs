@@ -8,7 +8,7 @@ namespace PEMS.Tests.Definitions;
 public sealed class OneDataEngineShippedTests
 {
     private static readonly Lazy<Dictionary<string, RecordType>> Models = new(() => ShippedDefinitions.All("model")
-        .ToDictionary(m => m.Key, m => ModelRecords.Parse(m.Key.Split('.')[0], m.Key.Split('.')[1], ShippedDefinitions.Payload("model", m.Key)), StringComparer.Ordinal));
+        .ToDictionary(m => m.Key, m => ShippedModels.Bound(m.Key), StringComparer.Ordinal));
 
     private static JsonObject Parameters(string action) => (JsonObject)ShippedDefinitions.Payload("action", action)["parameters"]!;
 

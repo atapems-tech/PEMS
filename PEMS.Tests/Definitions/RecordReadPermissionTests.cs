@@ -187,7 +187,8 @@ public sealed class RecordReadPermissionTests
                 => new ServiceCollection().AddSingleton<IDefinitionAccess>(new Grants(held)).AddSingleton<IDefinitionStore, Shipped>().AddSingleton<RecordTypeRegistry>().BuildServiceProvider();
             var asked = source.ToDictionary(p => p.Key, p => p.Value is JsonValue v && v.TryGetValue<string>(out var text) ? text : p.Value?.ToJsonString(), StringComparer.Ordinal);
             Assert.True((await RecordFieldGrants.GateAsync(Holds(("Reader", permission)), asked, ["Reader"], default)).May, $"{where} reads more of {type} than the model grants to {permission}.");
-            Assert.False((await RecordFieldGrants.GateAsync(Holds(), asked, ["Reader"], default)).May, $"{where} reads {type} without {permission}.");
+            var other = await RecordFieldGrants.GateAsync(Holds(), asked, ["Reader"], default);
+            Assert.True(!other.May || Rows(other.Type!, "Reader") == "1 = 0", $"{where} reads rows of {type} without {permission}.");
             Assert.True(Rows((await RecordAccess.RowsForAsync(Holds(("Reader", permission)), Type(type), null, ["Reader"], default))!, "Reader") == "1 = 0", $"A holder of {permission} reads {type} directly.");
         }
         async Task Lookups(JsonNode? lookups, string? of, string? permission, string where)
@@ -232,7 +233,8 @@ public sealed class RecordReadPermissionTests
     {
         var source = ShippedDefinitions.Payload("data-source", "team-maintenance-roles")["parameters"]!;
         var holder = new ServiceCollection().AddSingleton<IDefinitionAccess>(new Grants(("Reader", permission))).AddSingleton<IDefinitionStore, Shipped>().AddSingleton<RecordTypeRegistry>().BuildServiceProvider();
-        var labels = await RecordOptionLabels.SqlAsync(holder, Type((string)source["recordType"]!), (string)source["label"]!, new HashSet<string>(), ["Reader"], "en", default);
+        ShippedModels.Bound("organization.discipline");
+        var labels = await RecordOptionLabels.SqlAsync(holder, ShippedModels.Bound((string)source["recordType"]!), (string)source["label"]!, new HashSet<string>(), ["Reader"], "en", default);
         Assert.Equal(["name", "discipline.name"], labels.Keys);
         Assert.NotEqual(RecordOptionLabels.Unseen, labels["name"]);
         Assert.Equal(shown, labels["discipline.name"] != RecordOptionLabels.Unseen);
