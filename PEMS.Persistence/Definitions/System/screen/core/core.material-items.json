@@ -286,18 +286,13 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "MaterialCategory",
-            "fields": [
-              "Name"
-            ],
-            "sort": [
-              "Name"
-            ],
-            "where": {
-              "IsActive": true
-            }
+            "recordType": "warehouse.material-category",
+            "fields": ["name"],
+            "as": { "materialCategoryId": "id" },
+            "sort": ["name"],
+            "where": { "is-active": true }
           },
           "permission": "MaterialItem.View"
         }

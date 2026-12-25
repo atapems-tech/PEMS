@@ -76,7 +76,7 @@ address of the group that a resolved page, form or action names. A derived addre
 - **Code controllers under `/api/v1`, MVC areas and Razor pages**: these are not definitions and have no resolution path to read.
 - **Parts hidden by their data** (an empty record, a missing row) and **row-level scopes** (entity row scopes, grid view scopes, the owner of a change set, the stage of a workflow
   instance, the access-control guard of an operation): the world has no rows.
-- **Edit-form row loaders** (`EntityRecordLoader`, `RecordFormLoader`): they are hydrators that read a row, not handlers.
+- **Edit-form row loaders** (`FormLoader`, `RecordFormLoader`): they are hydrators that read a row, not handlers.
 - **What a handler does** (rows written, mail sent) and the save-exposure refusal at run time: these need SQL Server and real rows. That belongs to T3.
 
 ## Files

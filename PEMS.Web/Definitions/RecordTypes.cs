@@ -170,6 +170,9 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
     /// <summary>SCRUM-1310: the grant of the row access (null = none); see <see cref="RecordRowAccess"/>.</summary>
     public RowAccessGrant? RowGrant { get; init; }
 
+    /// <summary>SCRUM-1398: who may read a few fields without the read right (<see cref="RecordFieldGrants"/>).</summary>
+    public IReadOnlyList<FieldGrant> Grants { get; init; } = [];
+
     /// <summary>SCRUM-1310: the grant bound to one user (<see cref="RecordRowAccess.BindAsync"/>); null on the shared type, which then sees no granted row.</summary>
     public RowAccessGranted? RowGranted { get; init; }
 
@@ -229,6 +232,12 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
 
     /// <summary>SCRUM-1302 (A12): a singleton settings model (<see cref="ModelSingletons"/>): one active row.</summary>
     public bool Singleton { get; init; }
+
+    /// <summary>SCRUM-1398: the read and write roles come with the product and nothing another definition names lifts them (<see cref="FixedAccess"/>).</summary>
+    public bool Fixed { get; init; }
+
+    /// <summary>SCRUM-1398: this copy passed the write roles of its model in a record action; the only one that writes a model with fixed access.</summary>
+    public bool Admitted { get; init; }
 
     /// <summary>SCRUM-1302 (SCRUM-1292): a model the engine keeps (<see cref="ModelSystemTables"/>): users only read it.</summary>
     public bool System { get; init; }

@@ -23,8 +23,11 @@ public static class OpenCounts
 
     /// <summary>The type an aggregate of open counts reads: every row, and no field hidden by a role (only the condition of the definition reads one).</summary>
     public static async Task<(RecordType? Type, bool May)> GateAsync(IServiceProvider scope, IReadOnlyDictionary<string, string?> parameters, IReadOnlyCollection<string> roles, CancellationToken ct)
-        => On(parameters) ? (await scope.GetRequiredService<RecordTypeRegistry>().GetAsync(parameters.GetValueOrDefault("recordType"), ct) is { } type ? RecordAccess.EveryRow(type) : null, true)
-            : await RecordAccess.ReadGateAsync(scope, parameters, roles, ct);
+    {
+        if (!On(parameters)) return await RecordFieldGrants.GateAsync(scope, parameters, roles, ct);   // SCRUM-1398
+        var type = await scope.GetRequiredService<RecordTypeRegistry>().GetAsync(parameters.GetValueOrDefault("recordType"), ct);
+        return (type is null ? null : RecordAccess.EveryRow(type), type is not { Fixed: true } || await RecordAccess.CanReadAsync(scope, type, roles, ct));
+    }
 
     /// <summary>The filters of the request the source takes: none for open counts, so nobody can ask them a question of their own.</summary>
     public static IReadOnlyList<GridFilter> Filters(GridDataRequest request) => On(request.Parameters) ? [] : request.Grid.Filters;
@@ -40,8 +43,8 @@ public static class OpenCounts
     }
 
     private static bool Allowed(JsonNode? measures, JsonNode? where)
-        => measures is JsonArray { Count: > 0 } list && list.All(m => m is JsonObject measure && EntityJson.Str(measure["fn"]) is "count" or "expr" && !EntityFilters.HasParam(measure["where"]) && !ReadsRequest(measure["where"]))
-           && !EntityFilters.HasParam(where) && !ReadsRequest(where);
+        => measures is JsonArray { Count: > 0 } list && list.All(m => m is JsonObject measure && EntityJson.Str(measure["fn"]) is "count" or "expr" && !WhereWords.HasParam(measure["where"]) && !ReadsRequest(measure["where"]))
+           && !WhereWords.HasParam(where) && !ReadsRequest(where);
 
     // the inputs of a where that read the request by a name of their own
     private static bool ReadsRequest(JsonNode? node) => node switch

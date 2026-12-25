@@ -292,30 +292,22 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "SecurityEvent",
-            "fields": [
-              "OccurredAtUtc",
-              "EventType",
-              "Method",
-              "Result",
-              "FailureReason",
-              "ActorUserName",
-              "TargetUserName",
-              "IpAddress",
-              "ForwardedToSiemAt"
-            ],
-            "search": [
-              "EventType",
-              "Method",
-              "FailureReason",
-              "ActorUserName",
-              "TargetUserName"
-            ],
-            "sort": [
-              "-OccurredAtUtc"
-            ]
+            "recordType": "core.security-event",
+            "fields": ["occurred-at-utc", "event-type", "method", "result", "failure-reason", "actor-user-name", "target-user-name", "ip-address", "forwarded-to-siem-at"],
+            "as": {
+              "occurredAtUtc": "occurred-at-utc",
+              "eventType": "event-type",
+              "failureReason": "failure-reason",
+              "actorUserName": "actor-user-name",
+              "targetUserName": "target-user-name",
+              "ipAddress": "ip-address",
+              "forwardedToSiemAt": "forwarded-to-siem-at",
+              "securityEventId": "id"
+            },
+            "search": ["event-type", "method", "failure-reason", "actor-user-name", "target-user-name"],
+            "sort": ["-occurred-at-utc"]
           }
         }
       }

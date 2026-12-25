@@ -1,0 +1,40 @@
+{
+  "kind": "model",
+  "key": "warehouse.unit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Unit of measure",
+    "fa": "واحد سنجش"
+  },
+  "description": {
+    "en": "The units materials are counted in, on the MaterialUOMs table.",
+    "fa": "واحدهایی که کالاها با آن‌ها شمرده می‌شوند، روی جدول MaterialUOMs."
+  },
+  "payload": {
+    "model": {
+      "module": "warehouse",
+      "slug": "unit",
+      "titleField": "name"
+    },
+    "storage": {
+      "adopt": {
+        "table": { "name": "MaterialUOMs", "key": "MaterialUOMId" },
+        "write": true,
+        "columns": { "code": "Code", "name": "Name", "description": "Description", "conversion-factor": "ConversionFactor" },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+      }
+    },
+    "fields": [
+      { "slug": "code", "type": "text", "title": {"en": "Code", "fa": "کد"}, "maxLength": 20, "required": true },
+      { "slug": "name", "type": "text", "title": {"en": "Name", "fa": "نام"}, "maxLength": 100, "required": true },
+      { "slug": "description", "type": "text", "title": {"en": "Description", "fa": "توضیحات"}, "multiline": true },
+      { "slug": "conversion-factor", "type": "decimal", "title": {"en": "Conversion factor", "fa": "ضریب تبدیل"}, "precision": 18, "scale": 6 }
+    ],
+    "access": {
+      "everyone": ["read", "create", "edit"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "gates": { "create": {"permission": "InventoryMasterData.Create"}, "edit": {"permission": "InventoryMasterData.Edit"} }
+    }
+  }
+}

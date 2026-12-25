@@ -119,7 +119,7 @@ public sealed class OptionSearchTests
         Assert.EndsWith("IN (@p0)", chosen.Sql, StringComparison.Ordinal);   // a value that is no key is not asked
 
         using var db = new PEMSDbContext(new DbContextOptionsBuilder<PEMSDbContext>().UseSqlServer("Server=none;Database=none").Options);
-        var sql = new OptionSearch("steel").Narrow(db.Set<Vendor>().Where(v => v.IsActive), "VendorId", "{Name} - {Country}", new Dictionary<string, (System.Reflection.PropertyInfo, System.Reflection.PropertyInfo)>()).ToQueryString();
+        var sql = new OptionSearch("steel").Narrow(db.Set<Vendor>().Where(v => v.IsActive), "VendorId", "{Name} - {Country}").ToQueryString();
         Assert.Contains("[IsActive]", sql, StringComparison.Ordinal);
         Assert.Contains("[Country] LIKE @", sql, StringComparison.Ordinal);
         Assert.Contains("[Name] LIKE @", sql, StringComparison.Ordinal);

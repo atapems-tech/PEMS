@@ -2618,13 +2618,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "Department",
-            "value": "DepartmentId",
-            "label": "Name",
-            "active": "IsActive"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "organization.department", "label": "name" }
         }
       }
     },

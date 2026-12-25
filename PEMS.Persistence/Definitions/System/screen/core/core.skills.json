@@ -246,27 +246,13 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "Skill",
-            "fields": [
-              "Name",
-              "Description",
-              "IsActive",
-              "DisciplineId"
-            ],
-            "search": [
-              "Name",
-              "Description"
-            ],
-            "lookups": [
-              {
-                "name": "discipline",
-                "entity": "Discipline",
-                "foreignKey": "DisciplineId",
-                "label": "Name"
-              }
-            ]
+            "recordType": "maintenance.skill",
+            "fields": ["name", "description", "is-active", "discipline"],
+            "as": { "discipline": "disciplineText", "isActive": "is-active", "disciplineId": "discipline", "skillId": "id" },
+            "search": ["name", "description"],
+            "lookups": [{ "name": "disciplineText", "field": "discipline", "label": "name" }]
           }
         }
       }
@@ -284,32 +270,13 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "Skill",
-            "map": {
-              "name": "Name",
-              "disciplineId": "DisciplineId",
-              "description": "Description"
-            },
-            "required": [
-              "Name"
-            ],
-            "defaults": {
-              "IsActive": true,
-              "CreatedDate": "$now"
-            },
-            "unique": [
-              {
-                "fields": [
-                  "Name"
-                ],
-                "message": {
-                  "en": "A skill with this name already exists.",
-                  "fa": "مهارتی با همین نام از قبل وجود دارد."
-                }
-              }
-            ]
+            "recordType": "maintenance.skill",
+            "gate": "create",
+            "map": { "name": "name", "disciplineId": "discipline", "description": "description" },
+            "required": ["name"],
+            "unique": [{ "fields": ["name"], "message": { "en": "A skill with this name already exists.", "fa": "مهارتی با همین نام از قبل وجود دارد." } }]
           },
           "success": {
             "en": "Skill created.",
@@ -330,28 +297,13 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.update",
+          "handler": "record.update",
           "parameters": {
-            "entity": "Skill",
-            "map": {
-              "name": "Name",
-              "disciplineId": "DisciplineId",
-              "description": "Description"
-            },
-            "required": [
-              "Name"
-            ],
-            "unique": [
-              {
-                "fields": [
-                  "Name"
-                ],
-                "message": {
-                  "en": "A skill with this name already exists.",
-                  "fa": "مهارتی با همین نام از قبل وجود دارد."
-                }
-              }
-            ]
+            "recordType": "maintenance.skill",
+            "permission": "MaintenanceMasterData.Edit",
+            "map": { "name": "name", "disciplineId": "discipline", "description": "description" },
+            "required": ["name"],
+            "unique": [{ "fields": ["name"], "message": { "en": "A skill with this name already exists.", "fa": "مهارتی با همین نام از قبل وجود دارد." } }]
           },
           "success": {
             "en": "Skill saved.",
@@ -372,11 +324,8 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.toggle",
-          "parameters": {
-            "entity": "Skill",
-            "property": "IsActive"
-          },
+          "handler": "record.toggle",
+          "parameters": { "recordType": "maintenance.skill", "permission": "MaintenanceMasterData.Edit" },
           "success": {
             "en": "Status updated.",
             "fa": "وضعیت به‌روز شد."

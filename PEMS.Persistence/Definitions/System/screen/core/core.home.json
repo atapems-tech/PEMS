@@ -827,32 +827,14 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
+          "provider": "record-aggregate",
           "parameters": {
-            "entity": "DocumentAttachment",
+            "recordType": "ai.file",
+            "openCounts": true,
             "measures": [
-              {
-                "name": "failed",
-                "fn": "count",
-                "where": {
-                  "AIStatus": "Failed"
-                }
-              },
-              {
-                "name": "intake",
-                "fn": "count",
-                "where": {
-                  "IntakeStage": {
-                    "null": false,
-                    "notIn": [
-                      "Routed",
-                      "Rejected"
-                    ]
-                  }
-                }
-              }
-            ],
-            "openCounts": true
+              { "name": "failed", "fn": "count", "where": { "ai-status": "Failed" } },
+              { "name": "intake", "fn": "count", "where": { "intake-stage": { "null": false, "notIn": ["Routed", "Rejected"] } } }
+            ]
           }
         }
       },
@@ -868,17 +850,8 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
-          "parameters": {
-            "entity": "Equipment",
-            "measures": [
-              {
-                "name": "number",
-                "fn": "count"
-              }
-            ],
-            "openCounts": true
-          }
+          "provider": "record-aggregate",
+          "parameters": { "recordType": "assets.equipment", "openCounts": true, "measures": [{ "name": "number", "fn": "count" }] }
         }
       },
       "home-projects": {
@@ -893,20 +866,8 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
-          "parameters": {
-            "entity": "Project",
-            "where": {
-              "IsActive": true
-            },
-            "measures": [
-              {
-                "name": "number",
-                "fn": "count"
-              }
-            ],
-            "openCounts": true
-          }
+          "provider": "record-aggregate",
+          "parameters": { "recordType": "core.project", "openCounts": true, "where": { "is-active": true }, "measures": [{ "name": "number", "fn": "count" }] }
         }
       },
       "home-transmittals": {

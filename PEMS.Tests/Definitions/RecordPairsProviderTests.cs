@@ -98,10 +98,4 @@ public sealed class RecordPairsProviderTests
 
     }
 
-    [Fact]
-    public void A_label_template_read_through_the_model_covers_its_properties()
-    {
-        Assert.Equal(new[] { "EmployeeId", "FirstName", "IsActive", "LastName", "{FirstName} {LastName}" }, EntityOptionsProvider.ThroughModel("EmployeeId", "{FirstName} {LastName}", "IsActive").OrderBy(x => x, StringComparer.Ordinal));
-        Assert.Equal(new[] { "DepartmentId", "Name" }, EntityOptionsProvider.ThroughModel("DepartmentId", "Name", null).OrderBy(x => x, StringComparer.Ordinal));
-    }
 }

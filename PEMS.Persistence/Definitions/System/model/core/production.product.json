@@ -1,0 +1,43 @@
+{
+  "kind": "model",
+  "key": "production.product",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Product",
+    "fa": "محصول"
+  },
+  "description": {
+    "en": "What the plant produces, on the ProductionProducts table.",
+    "fa": "آنچه کارخانه تولید می‌کند، روی جدول ProductionProducts."
+  },
+  "payload": {
+    "model": {
+      "module": "production",
+      "slug": "product",
+      "titleField": "name"
+    },
+    "storage": {
+      "adopt": {
+        "table": { "name": "ProductionProducts", "key": "ProductionProductId" },
+        "write": true,
+        "columns": { "code": "Code", "name": "Name", "grade": "Grade", "category": "Category", "default-unit": "DefaultUnit", "notes": "Notes" },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+      }
+    },
+    "fields": [
+      { "slug": "code", "type": "text", "title": {"en": "Product code", "fa": "کد محصول"}, "maxLength": 64, "required": true },
+      { "slug": "name", "type": "text", "title": {"en": "Product name", "fa": "نام محصول"}, "maxLength": 200, "required": true },
+      { "slug": "grade", "type": "text", "title": {"en": "Grade / Spec", "fa": "گرید / مشخصات"}, "maxLength": 100 },
+      { "slug": "category", "type": "text", "title": {"en": "Category", "fa": "دسته‌بندی"}, "maxLength": 32, "default": "FinishedGood" },
+      { "slug": "default-unit", "type": "text", "title": {"en": "Default unit", "fa": "واحد پیش‌فرض"}, "maxLength": 24, "default": "EA" },
+      { "slug": "notes", "type": "text", "title": {"en": "Notes", "fa": "یادداشت"}, "maxLength": 1000 }
+    ],
+    "access": {
+      "everyone": ["read", "create"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "rowAccess": { "default": "none", "rules": [{"permission": "Production.View"}] },
+      "gates": { "create": {"permission": "Production.Create"} }
+    }
+  }
+}

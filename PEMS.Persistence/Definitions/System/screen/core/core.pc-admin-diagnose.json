@@ -195,17 +195,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "Employee",
-            "value": "EmployeeId",
-            "label": "{PersonnelCode} - {FirstName} {LastName}",
-            "active": "IsActive",
-            "orderBy": [
-              "LastName",
-              "FirstName"
-            ]
-          },
+          "provider": "record-options",
+          "parameters": { "recordType": "organization.employee", "label": "{personnel-code} - {first-name} {last-name}", "order": ["last-name", "first-name"] },
           "permission": "PartCatalogue.Admin"
         }
       },

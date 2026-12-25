@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
@@ -16,6 +17,7 @@ public class PasswordHistoryEntry
     public int UserId { get; set; }
 
     /// <summary>The replaced Identity password hash (salted, one-way).</summary>
+    [Secret]
     public string PasswordHash { get; set; } = string.Empty;
 
     /// <summary>When the hash was replaced by a newer password.</summary>

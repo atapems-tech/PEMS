@@ -8,8 +8,8 @@
     "fa": "دیسیپلین"
   },
   "description": {
-    "en": "An engineering discipline on the Disciplines table, read only: found by who opens the discipline pages.",
-    "fa": "دیسیپلین مهندسی روی جدول Disciplines، فقط خواندنی: کسی آن را پیدا می‌کند که صفحه‌های دیسیپلین را باز می‌کند."
+    "en": "An engineering discipline, on the Disciplines table.",
+    "fa": "یک دیسیپلین مهندسی، روی جدول Disciplines."
   },
   "payload": {
     "model": {
@@ -26,7 +26,10 @@
         },
         "columns": {
           "name": "Name",
-          "code": "Code"
+          "code": "Code",
+          "description": "Description",
+          "import-aliases": "ImportAliases",
+          "transmittal-code": "TransmittalCode"
         },
         "system": {
           "is-active": "IsActive",
@@ -35,30 +38,27 @@
           "updated-at": null,
           "updated-by": null
         },
-        "write": false
+        "write": true
       }
     },
     "fields": [
+      { "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "multiline": true, "required": true },
+      { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "multiline": true, "required": true, "normalize": ["trim", "upper"] },
+      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "توضیحات" }, "multiline": true },
       {
-        "slug": "name",
+        "slug": "import-aliases",
         "type": "text",
-        "title": {
-          "en": "Name",
-          "fa": "نام"
-        }
+        "title": { "en": "Names in imports", "fa": "نام‌ها در ورود اطلاعات" },
+        "multiline": true,
+        "normalize": [{ "list": "," }]
       },
-      {
-        "slug": "code",
-        "type": "text",
-        "title": {
-          "en": "Code",
-          "fa": "کد"
-        }
-      }
+      { "slug": "transmittal-code", "type": "text", "title": { "en": "Transmittal code", "fa": "کد ترانسمیتال" }, "multiline": true, "normalize": ["trim", "upper"] }
     ],
     "access": {
       "everyone": [
-        "read"
+        "read",
+        "create",
+        "edit"
       ],
       "derivedOff": [
         "read",
@@ -76,7 +76,26 @@
             "permission": "DisciplineWorkspace.View"
           }
         ]
-      }
+      },
+      "gates": { "create": { "permission": "DisciplineMaster.Create" }, "edit": { "permission": "DisciplineMaster.Edit" } },
+      "grants": [
+        { "permission": "DisciplineMaster.View" },
+        { "permission": "PreProcurement.View", "fields": ["code", "name", "is-active"] },
+        { "permission": "ProcurementPackage.Create", "fields": ["name", "is-active"] },
+        { "permission": "ProcurementPackage.View", "fields": ["name"] },
+        { "permission": "EngineeringDocuments.View", "fields": ["name", "is-active"] },
+        { "permission": "VDR.View", "fields": ["name", "is-active"] },
+        { "permission": "Correspondence.Create", "fields": ["name", "is-active"] },
+        { "permission": "Correspondence.View", "fields": ["name", "is-active"] },
+        { "permission": "MaterialItem.View", "fields": ["name", "is-active"] },
+        { "permission": "MaterialRequisition.Create", "fields": ["name", "is-active"] },
+        { "permission": "MaintenanceStrategy.View", "fields": ["name", "is-active"] },
+        { "permission": "MaintenanceMasterData.View", "fields": ["name", "is-active"] },
+        { "permission": "WorkOrder.View", "fields": ["name", "is-active"] },
+        { "permission": "Team.View", "fields": ["name"] },
+        { "roles": ["SystemAdmin", "EngineeringManager"], "fields": ["name", "is-active"] },
+        { "permission": "Relationship.View", "fields": ["name"] }
+      ]
     },
     "search": {
       "type": "Discipline",

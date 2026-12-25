@@ -1,136 +1,155 @@
 using System.Linq.Expressions;
+using System.Text.Json;
 using System.Text.Json.Nodes;
+using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
 using PEMS.Persistence.Context;
 using PEMS.UI.Abstractions;
+using static PEMS.Web.Definitions.EntityChecks;
+using static PEMS.Web.Definitions.EntityExpressions;
 
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// The write handlers of the entity layer: <c>entity.create</c>, <c>entity.update</c>, <c>entity.delete</c> and <c>entity.toggle</c> share one parameter vocabulary:
-/// <c>entity</c>; <c>map</c> (form field to property, create and update); <c>required</c>; <c>defaults</c> (create; a literal, <c>"$now"</c>, <c>"$utcnow"</c> or a signed-in user value, <c>"$user.employeeId"</c>, <c>"$user.id"</c> or <c>"$user.name"</c>);
-/// <c>transform</c> (create and update, SCRUM-1064: property to an ordered list of steps that run after <c>map</c> and before <c>required</c> and every rule; the kind <c>default</c> sets <c>value</c>, a literal or
-/// one of the values <c>defaults</c> takes, when the property is blank, with <c>blankBelow</c> a number below it is blank too; a transformed property is required on its value after the steps; SCRUM-1083: <c>compute</c> sets the value of an <c>expression</c> over <c>row</c>, <c>values</c> and
-/// <c>user</c>, and <c>copyFrom</c> copies <c>property</c> of a related registered <c>entity</c> picked by the id in the form field <c>key</c> (or by the id a nested source gives), read with that entity's own rights;
-/// with <c>whenBlank</c> either sets only a blank property); <c>unique</c> (<c>{ fields, message, ignoreEmpty, symmetric, where }</c>: no other row
-/// may have the same values, text compared without case, an empty value skipped when <c>ignoreEmpty</c>; <c>symmetric</c> with two fields makes (A, B) and (B, A) the same pair; <c>where</c> limits the rows compared, e.g. only active ones); <c>deny</c> (<c>{ when, message }</c>: an expression over <c>row</c> (the current row), <c>values</c> and
-/// <c>user</c>; the first that holds refuses); <c>property</c> (toggle: the bool property); <c>deactivate</c> (delete: a bool property set to false instead of removing the row); <c>redirect</c> (create: a path with
-/// <c>{Property}</c> placeholders of the new row); <c>validate</c> (create and update, SCRUM-774: <c>{ model, action, args }</c>, a <c>[PemsOperation]</c> that runs before the write with the form values, usually
-/// the validation of the service that owns the rule; a refusal shows the service message and nothing is written). The values of the form carry <c>id</c> for update, delete and toggle.
+/// SCRUM-1398: the writes of a table no model writes (the roles, whose audit rows hold the values of the row): <c>entity.create</c> and <c>entity.delete</c>, under the rights of its registration.
+/// Every other table is written by the record handlers.
 /// </summary>
-public abstract partial class EntityWriteAction(IServiceScopeFactory scopes, EntityCatalog catalog, string key) : IActionHandler, IAccessGate<ActionInvocation>
+public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatalog catalog, string key) : IActionHandler, IAccessGate<ActionInvocation>
 {
     public string Key => key;
     public IReadOnlyCollection<string>? AllowedRoles => null;
-    protected IServiceScopeFactory Scopes => scopes;
-    protected EntityCatalog Catalog => catalog;
 
     protected abstract string? PermissionOf(EntityRegistration e);
-    protected virtual bool NeedsMap => true;
+    protected abstract Task<ActionOutcome> RunAsync(PEMSDbContext db, EntityRegistration entity, JsonObject p, ActionInvocation invocation, CancellationToken ct);
+    protected abstract IReadOnlyList<DefinitionFieldError> Check(EntityRegistration entity, JsonObject p);
 
     protected static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
-    protected static ActionOutcome NotSetUp() => ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
-    protected static ActionOutcome NotAllowed() => ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));
-    protected static ActionOutcome NotFound() => ActionOutcome.Refused(Msg("The record no longer exists.", "رکورد دیگر وجود ندارد."));
-
-    // ------------------------------------------------------------------ the gate and the run
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);
-        var (entity, gate) = await GateAsync(scope.ServiceProvider, invocation, ct);
-        if (gate.Refusal is { } refused) return refused;
-        var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
-        return await RunAsync(db, entity!, invocation.Parameters!, invocation, ct);
+        if (catalog.Get(EntityJson.Str(invocation.Parameters?["entity"])) is not { } entity) return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
+        if (!await EntityAccess.CanWriteAsync(scope.ServiceProvider, entity, PermissionOf(entity), invocation.Roles, ct)) return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));
+        return await RunAsync(scope.ServiceProvider.GetRequiredService<PEMSDbContext>(), entity, invocation.Parameters!, invocation, ct);
     }
 
-    /// <summary>SCRUM-1283: the gate of the run (<see cref="IAccessGate{TRequest}"/>): the same decision <see cref="ExecuteAsync"/> takes before it writes.</summary>
+    /// <summary>SCRUM-1283: the right <see cref="ExecuteAsync"/> asks; an action that is not set up is refused for that, not for the user.</summary>
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);
-        return !(await GateAsync(scope.ServiceProvider, invocation, ct)).Gate.Denied;
+        return catalog.Get(EntityJson.Str(invocation.Parameters?["entity"])) is not { } entity || await EntityAccess.CanWriteAsync(scope.ServiceProvider, entity, PermissionOf(entity), invocation.Roles, ct);
     }
 
-    /// <summary>SCRUM-1283: the checks before the run, no row read: the entity of the parameters (else not set up), its write roles and the permission of the verb (else denied), then <see cref="GateMoreAsync"/>.</summary>
-    private async Task<(EntityRegistration? Entity, GateResult Gate)> GateAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
+    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+        => catalog.Get(EntityJson.Str(parameters?["entity"])) is { } entity ? Check(entity, parameters!) : [NoEntity(catalog)];
+}
+
+/// <summary>A new row: <c>map</c> (form field to property), <c>required</c>, <c>unique</c> (<c>{ fields, message }</c>, text compared without case) and <c>redirect</c> (a path with <c>{Property}</c> of the new row).</summary>
+public sealed class EntityCreateAction(IServiceScopeFactory scopes, EntityCatalog catalog) : EntityWriteAction(scopes, catalog, "entity.create")
+{
+    protected override string? PermissionOf(EntityRegistration e) => e.CreatePermission;
+
+    protected override async Task<ActionOutcome> RunAsync(PEMSDbContext db, EntityRegistration entity, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
-        var p = invocation.Parameters;
-        if (catalog.Get(EntityJson.Str(p?["entity"])) is not { } entity) return (null, GateResult.Stop(NotSetUp()));
-        // SCRUM-1250 (wave 2c): "permission": the write right of a step that belongs to another module's form is that module's permission (the form's own right), not the entity's write roles and permission
-        var mayWrite = EntityJson.Str(p?["permission"]) is { Length: > 0 } named
-            ? await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync(named, invocation.Roles, ct)
-            : await EntityAccess.CanWriteAsync(services, entity, PermissionOf(entity), invocation.Roles, ct);
-        return mayWrite ? (entity, await GateMoreAsync(services, entity, p!, invocation, ct)) : (null, GateResult.Deny(NotAllowed()));
+        var row = Activator.CreateInstance(entity.ClrType)!;
+        if (Apply(entity, p, invocation, row) is { } invalid) return invalid;
+        if (await TakenAsync(db, entity, p, row, ct) is { } taken) return taken;
+        entity.BeforeCreate?.Invoke(row);
+        db.Add(row);
+        await db.SaveChangesAsync(ct);
+        // SCRUM-594: what the row has now (the new key included), for a following step or the redirect
+        var saved = EntityJson.Row(row, entity).ToDictionary(v => v.Key, v => (string?)EntityJson.Show(v.Value), StringComparer.Ordinal);
+        var redirect = saved.Aggregate(EntityJson.Str(p["redirect"]), (path, v) => path?.Replace("{" + v.Key + "}", Uri.EscapeDataString(v.Value ?? ""), StringComparison.Ordinal));
+        return ActionOutcome.Done(null, redirect, saved);
     }
 
-    /// <summary>SCRUM-1283: a verb's own rights checks before its run, no row read (the source entities of createMany); <see cref="GateResult.Pass"/> by default.</summary>
-    protected virtual Task<GateResult> GateMoreAsync(IServiceProvider services, EntityRegistration entity, JsonObject p, ActionInvocation invocation, CancellationToken ct) => Task.FromResult(GateResult.Pass);
-
-    protected abstract Task<ActionOutcome> RunAsync(PEMSDbContext db, EntityRegistration entity, JsonObject p, ActionInvocation invocation, CancellationToken ct);
-
-    // ------------------------------------------------------------------ the row and its owner
-
-    /// <summary>The row of the form's <c>id</c>, tracked; null when there is none or (SCRUM-1154) it is outside the rows the user may write.</summary>
-    protected async Task<object?> FindAsync(PEMSDbContext db, EntityRegistration entity, ActionInvocation invocation, CancellationToken ct)
+    /// <summary>Writes the posted values into the row; the refusal of the first that is missing or not valid, null when all are written.</summary>
+    private static ActionOutcome? Apply(EntityRegistration entity, JsonObject p, ActionInvocation invocation, object row)
     {
-        var id = invocation.Values.GetValueOrDefault("id");
-        if (string.IsNullOrWhiteSpace(id)) return null;
-        LambdaExpression? visible = null;
-        var purpose = EntityJson.Str(invocation.Parameters?["rows"]);   // SCRUM-1184: the named write gate of this action, in addition to the entity's scope
-        if (entity.RowScope is not null || purpose is not null)
+        var required = EntityJson.Names(p["required"]);
+        foreach (var (field, name) in (JsonObject)p["map"]!)
         {
-            using var scope = ActionScope.Open(scopes);
-            visible = await EntityRows.VisibleAsync(scope.ServiceProvider, db, entity, invocation.Roles, invocation.UserName, ct, forWrite: true, catalog: catalog, purpose: purpose);
-        }
-        return await EntityRows.FindAsync(db, entity, id, visible, ct, tracked: true);
-    }
-
-    /// <summary>SCRUM-1154: whether the user holds a bypass permission of the entity's row scope (false without a scope).</summary>
-    protected async Task<bool> BypassesAsync(EntityRegistration entity, ActionInvocation invocation, CancellationToken ct)
-    {
-        if (entity.RowScope is not { } rowScope) return false;
-        using var scope = ActionScope.Open(scopes);
-        return await EntityRows.BypassesAsync(scope.ServiceProvider, rowScope, invocation.Roles, ct);
-    }
-
-    /// <summary>
-    /// SCRUM-1154: the owners of a new row (the stamped owner rules). A user without the bypass permission always gets the user's own id; the bypass keeps the value the form or the defaults gave
-    /// (none: a shared row when the rule shares empty rows, else the user's id). Null = it may be written, else the refusal (no id for the user: nothing is written).
-    /// </summary>
-    protected async Task<ActionOutcome?> StampAsync(PEMSDbContext db, EntityRegistration entity, object row, ActionInvocation invocation, CancellationToken ct)
-    {
-        if (entity.RowScope is not { } scope || !scope.Stamped.Any()) return null;
-        var bypass = await BypassesAsync(entity, invocation, ct);
-        var user = await EntityUser.OfAsync(db, invocation.UserName, ct);
-        foreach (var rule in scope.Stamped)
-        {
-            var pi = entity.ClrType.GetProperty(rule.Property)!;
-            if (bypass && (pi.GetValue(row) is not (null or 0 or "") || rule.SharedWhenEmpty)) continue;
-            if (user.Of(rule.Key) is not int id) return NotAllowed();
-            pi.SetValue(row, id);
+            var property = entity.ClrType.GetProperty(EntityJson.Str(name)!)!;
+            var posted = invocation.Values.GetValueOrDefault(field);
+            if (string.IsNullOrWhiteSpace(posted) && required.Contains(property.Name)) return ActionOutcome.Refused(field, Msg("This field is required.", "این فیلد الزامی است."));
+            var value = EntityJson.Convert(property.PropertyType, posted);
+            if (value is EntityJson.NotConvertible) return ActionOutcome.Refused(field, Msg("The value is not valid.", "مقدار معتبر نیست."));
+            if (EntityConstraints.Check(property, field, posted) is { } invalid) return invalid;   // SCRUM-373: the declared length and range
+            EntityJson.SetValue(property, row, value);
         }
         return null;
     }
 
-    // ------------------------------------------------------------------ what a later step may read
-
-    /// <summary>SCRUM-1164: the readable values of a row as text, taken before a change is applied.</summary>
-    protected static Dictionary<string, string?> Snapshot(EntityRegistration entity, object row)
-        => entity.Readable.ToDictionary(name => name, name => (string?)EntityJson.Show(entity.ClrType.GetProperty(name)!.GetValue(row)), StringComparer.Ordinal);
-
-    /// <summary>
-    /// SCRUM-1164: what an update or a toggle returns to a later step of <c>action.steps</c>: <c>before.X</c> (the row as it was) and <c>after.X</c> (as it was saved) for every readable property X,
-    /// so a step can write a history row with the old and the new status (<c>step:upd.before.Status</c>) without trusting a posted value. Nothing else of the row is exposed.
-    /// </summary>
-    protected static Dictionary<string, string?> BeforeAndAfter(EntityRegistration entity, Dictionary<string, string?> before, object row)
+    /// <summary>The refusal of the first <c>unique</c> rule that another row already meets; null when none does.</summary>
+    private static async Task<ActionOutcome?> TakenAsync(PEMSDbContext db, EntityRegistration entity, JsonObject p, object row, CancellationToken ct)
     {
-        var returned = new Dictionary<string, string?>(StringComparer.Ordinal);
-        foreach (var (name, value) in before) returned["before." + name] = value;
-        foreach (var (name, value) in Snapshot(entity, row)) returned["after." + name] = value;
-        return returned;
+        foreach (var rule in (p["unique"] as JsonArray ?? []).OfType<JsonObject>())
+        {
+            var fields = EntityJson.Names(rule["fields"]);
+            if (!await Call<Task<bool>>(typeof(EntityCreateAction), nameof(ExistsAsync), [entity.ClrType], db, row, fields, ct)) continue;
+            var message = rule["message"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? Msg("This already exists.", "این مورد از قبل وجود دارد.");
+            return ActionOutcome.Refused(((JsonObject)p["map"]!).First(m => fields.Contains(EntityJson.Str(m.Value) ?? "")).Key, message);
+        }
+        return null;
     }
 
-    /// <summary>SCRUM-1164: the keys <see cref="BeforeAndAfter"/> can return for the entity of the parameters (null when it is unknown: the parameter check reports that).</summary>
-    protected IReadOnlyCollection<string>? BeforeAndAfterKeys(JsonObject? parameters)
-        => catalog.Get(EntityJson.Str(parameters?["entity"]))?.Readable.SelectMany(name => new[] { "before." + name, "after." + name }).ToHashSet(StringComparer.Ordinal);
+    private static Task<bool> ExistsAsync<T>(PEMSDbContext db, object row, IReadOnlyList<string> fields, CancellationToken ct) where T : class
+    {
+        var x = Expression.Parameter(typeof(T), "x");
+        Expression Has(string name)
+        {
+            var property = typeof(T).GetProperty(name)!;
+            var value = property.GetValue(row);
+            if (property.PropertyType != typeof(string)) return Same(x, property, value);
+            var stored = Expression.Coalesce(Expression.Property(x, property), Expression.Constant(""));
+            return Expression.Equal(Expression.Call(stored, nameof(string.ToLower), Type.EmptyTypes), Expression.Constant((value as string ?? "").Trim().ToLowerInvariant()));
+        }
+        return db.Set<T>().AsNoTracking().AnyAsync(Where<T>(fields.Select(Has).Aggregate(Expression.AndAlso), x), ct);
+    }
+
+    protected override IReadOnlyList<DefinitionFieldError> Check(EntityRegistration entity, JsonObject p)
+    {
+        var errors = new List<DefinitionFieldError>();
+        var map = p["map"] as JsonObject ?? [];
+        if (map.Count == 0) errors.Add(Required("/map", "map is required: form field to property."));
+        foreach (var (field, node) in map)
+            if (EntityJson.Str(node) is var name && (!entity.Writable.Contains(name ?? "") || !Settable(entity, name!))) errors.Add(NotWritable("/map/" + field, $"'{name}' is not a writable property of {entity.Name}."));
+        var mapped = map.Select(m => EntityJson.Str(m.Value) ?? "").ToHashSet(StringComparer.Ordinal);
+        foreach (var name in EntityJson.Names(p["required"]).Where(r => !mapped.Contains(r))) errors.Add(NotWritable("/required", $"'{name}' is not a property of the map."));
+        foreach (var (rule, at) in Objects(p["unique"], "/unique", "A unique rule is an object.", errors))
+        {
+            var fields = EntityJson.Names(rule["fields"]);
+            if (!fields.Any(mapped.Contains) || fields.Any(f => entity.ClrType.GetProperty(f)?.IsSecret() != false)) errors.Add(UnknownField($"{at}/fields", $"fields are properties of {entity.Name}, one of them in the map."));
+            DataSourceDefinitionKind.CheckLabel(rule["message"], $"{at}/message", errors);
+        }
+        if (p["redirect"] is { } redirect && (EntityJson.Str(redirect) is not { } path || !path.StartsWith('/') || path.StartsWith("//"))) errors.Add(new("/redirect", "invalid-redirect", "Def_Err_Redirect", "redirect is a path of this site."));
+        return errors;
+    }
+}
+
+/// <summary>Deletes the row of the form's <c>id</c>, unless a <c>deny</c> rule (<c>{ when, message }</c>: an expression over <c>row</c>, <c>values</c> and <c>user</c>) holds for it.</summary>
+public sealed class EntityDeleteAction(IServiceScopeFactory scopes, EntityCatalog catalog) : EntityWriteAction(scopes, catalog, "entity.delete")
+{
+    protected override string? PermissionOf(EntityRegistration e) => e.DeletePermission;
+    protected override IReadOnlyList<DefinitionFieldError> Check(EntityRegistration entity, JsonObject p) => EntityJson.CheckDeny(p["deny"], []);
+
+    protected override async Task<ActionOutcome> RunAsync(PEMSDbContext db, EntityRegistration entity, JsonObject p, ActionInvocation invocation, CancellationToken ct)
+    {
+        var id = invocation.Values.GetValueOrDefault("id");
+        var known = !string.IsNullOrWhiteSpace(id) && EntityJson.Convert(entity.ClrType.GetProperty(entity.KeyProperty)!.PropertyType, id) is not (null or EntityJson.NotConvertible);
+        if (!known || await Call<Task<object?>>(typeof(EntityDeleteAction), nameof(FirstAsync), [entity.ClrType], db, entity.KeyProperty, id, ct) is not { } row)
+            return ActionOutcome.Refused(Msg("The record no longer exists.", "رکورد دیگر وجود ندارد."));
+        if (EntityJson.Denied(p["deny"], EntityJson.Row(row, entity), invocation.Values, invocation.UserName, invocation.Roles) is { } denied) return ActionOutcome.Refused(denied);
+        db.Remove(row);
+        try { await db.SaveChangesAsync(ct); }
+        catch (DbUpdateException)
+        {
+            db.ChangeTracker.Clear();
+            return ActionOutcome.Refused(Msg("This record is in use and cannot be deleted.", "این رکورد در حال استفاده است و حذف نمی‌شود."));
+        }
+        return ActionOutcome.Done();
+    }
+
+    private static async Task<object?> FirstAsync<T>(PEMSDbContext db, string keyProperty, string id, CancellationToken ct) where T : class
+        => await db.Set<T>().FirstOrDefaultAsync(EntityJson.KeyEquals<T>(keyProperty, id), ct);
 }

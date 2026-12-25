@@ -237,43 +237,16 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "MechanicalEquipment",
-            "fields": [
-              "MechanicalEquipmentId",
-              "TagNumber",
-              "EquipmentType",
-              "Manufacturer",
-              "Model",
-              "IsActive"
-            ],
-            "search": [
-              "TagNumber",
-              "EquipmentType",
-              "Manufacturer",
-              "Model"
-            ],
-            "sort": [
-              "TagNumber"
-            ],
+            "recordType": "assets.mechanical-equipment",
+            "fields": ["tag-number", "equipment-type", "manufacturer", "model", "is-active"],
+            "as": { "tagNumber": "tag-number", "equipmentType": "equipment-type", "isActive": "is-active", "mechanicalEquipmentId": "id" },
+            "search": ["tag-number", "equipment-type", "manufacturer", "model"],
+            "sort": ["tag-number"],
             "counts": [
-              {
-                "name": "rotating",
-                "entity": "RotatingEquipment",
-                "foreignKey": "MechanicalEquipmentId",
-                "where": {
-                  "IsActive": true
-                }
-              },
-              {
-                "name": "staticCount",
-                "entity": "StaticEquipment",
-                "foreignKey": "MechanicalEquipmentId",
-                "where": {
-                  "IsActive": true
-                }
-              }
+              { "name": "rotating", "recordType": "assets.rotating-equipment", "parent": "mechanical-equipment", "where": { "is-active": true } },
+              { "name": "staticCount", "recordType": "assets.static-equipment", "parent": "mechanical-equipment", "where": { "is-active": true } }
             ]
           }
         }

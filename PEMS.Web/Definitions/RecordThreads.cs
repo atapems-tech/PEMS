@@ -93,7 +93,7 @@ public static class RecordThreads
         {
             if (value is not JsonObject { Count: 1 } entry || entry[Key] is not JsonObject thread) { resolved[name] = value?.DeepClone(); continue; }
             var of = EntityJson.Str(thread["of"]) ?? thread["of"]?.ToJsonString();
-            if (of is not null && of.StartsWith(EntityFilters.ParamPrefix, StringComparison.Ordinal)) of = parameter?.Invoke(of[EntityFilters.ParamPrefix.Length..].TrimEnd('?'))?.Trim();
+            if (of is not null && of.StartsWith(WhereWords.ParamPrefix, StringComparison.Ordinal)) of = parameter?.Invoke(of[WhereWords.ParamPrefix.Length..].TrimEnd('?'))?.Trim();
             IReadOnlyCollection<int> ids = [-1];   // no row has this id
             if (IsShape(thread) && EntityJson.Str(thread["parent"]) is { } parent && RecordFields.Of(type, parent) is not null && int.TryParse(of, NumberStyles.None, CultureInfo.InvariantCulture, out var row))
                 ids = (await ReadAsync(services.GetRequiredService<PEMSDbContext>(), type, parent, [row], ct, thread["up"] is JsonValue up && up.TryGetValue<bool>(out var above) && above))[row].Order().ToList();

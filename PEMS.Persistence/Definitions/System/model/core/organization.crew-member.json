@@ -164,20 +164,16 @@
           "crew-employees": {
             "title": { "en": "People", "fa": "افراد" },
             "kind": "provider",
-            "provider": "entity-options",
-            "entity": "Employee",
-            "value": "EmployeeId",
-            "label": "{FirstName} {LastName}",
-            "active": "IsActive"
+            "provider": "record-options",
+            "recordType": "organization.employee",
+            "label": "{first-name} {last-name}"
           },
           "crew-roles": {
             "title": { "en": "Maintenance roles", "fa": "نقش‌های نگهداری" },
             "kind": "provider",
-            "provider": "entity-options",
-            "entity": "MaintenanceRole",
-            "value": "MaintenanceRoleId",
-            "label": "Name",
-            "active": "IsActive"
+            "provider": "record-options",
+            "recordType": "maintenance.role",
+            "label": "name"
           }
         }
       },

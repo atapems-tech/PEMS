@@ -58,7 +58,7 @@ public static class RecordShownColumns
         var on = EntityJson.Str(count["on"]);
         // the rules of the column itself (RecordReadColumns.ApplyAsync): without the right to the counted rows, or to the field they are matched on, every row has the empty value
         if (on is not null && !readable.Contains(on)) return none;
-        if (field is not null && child.Field(field)?.CanRead(roles) == false || await RecordAccess.ReaderAsync(services, child, EntityJson.Str(count[RecordAccess.Permission]), roles, ct) is not { } seen) return none;
+        if (field is not null && child.Field(field)?.CanRead(roles) == false || await RecordFieldGrants.ReaderAsync(services, child, count, RecordFieldGrants.CountNames(count), roles, ct) is not { } seen) return none;
         child = seen;
         if (!RecordReadColumns.EveryRow(count) && !RecordRowAccess.Reaches(child, roles)) return none;
         var probe = new RecordFilter(child, []);

@@ -61,7 +61,7 @@ public sealed class RcmFmeaShippedTests
         Assert.DoesNotContain("operation.invoke", payload.ToJsonString());
     }
 
-    private static readonly string[] Handlers = ["record.read", "record.create", "record.update", "values.compute", "workflow.transition", "entity.read"];
+    private static readonly string[] Handlers = ["record.read", "record.create", "record.update", "values.compute", "workflow.transition"];
 
     [Theory]
     [InlineData("reliability.fmea-analysis")]

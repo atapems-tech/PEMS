@@ -803,41 +803,18 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
+          "provider": "record-options",
           "permission": "Task.View",
           "parameters": {
-            "entity": "Employee",
-            "value": "EmployeeId",
-            "label": "{FirstName} {LastName}",
-            "active": "IsActive",
-            "orderBy": [
-              "FirstName",
-              "LastName"
-            ],
+            "recordType": "organization.employee",
+            "label": "{first-name} {last-name}",
             "model": "tasks.item",
             "field": "assigned-to",
+            "order": ["first-name", "last-name"],
             "first": [
-              {
-                "value": "",
-                "label": {
-                  "fa": "همه",
-                  "en": "Any"
-                }
-              },
-              {
-                "value": "me",
-                "label": {
-                  "fa": "من",
-                  "en": "Me"
-                }
-              },
-              {
-                "value": "unassigned",
-                "label": {
-                  "fa": "بدون مسئول",
-                  "en": "Unassigned"
-                }
-              }
+              { "value": "", "label": { "fa": "همه", "en": "Any" } },
+              { "value": "me", "label": { "fa": "من", "en": "Me" } },
+              { "value": "unassigned", "label": { "fa": "بدون مسئول", "en": "Unassigned" } }
             ]
           }
         }

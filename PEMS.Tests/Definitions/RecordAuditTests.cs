@@ -26,7 +26,6 @@ public sealed class RecordAuditTests
         { "fields": [
             { "slug": "subject", "type": "text", "maxLength": 200, "title": { "fa": "موضوع", "en": "Subject" } },
             { "slug": "score", "type": "decimal", "read": [ "Reviewer" ], "title": { "fa": "امتیاز", "en": "Score" } },
-            { "slug": "password-hash", "type": "text", "maxLength": 200, "title": { "fa": "کد", "en": "Code" } },
             { "slug": "payload-json", "type": "text", "maxLength": 200, "title": { "fa": "داده", "en": "Payload" } } ] }
         """;
 
@@ -87,11 +86,11 @@ public sealed class RecordAuditTests
     }
 
     [Fact]
-    public void A_secret_or_restricted_value_never_reaches_the_log()
+    public void A_restricted_value_never_reaches_the_log()
     {
-        var columns = RecordAudit.Columns(ModelRecords.Parse("desk", "note", Note), Changes(("subject", "B"), ("score", 4m), ("password-hash", "new-secret"), ("payload-json", "{}")));
-        Assert.Equal(["subject", "score", "password-hash"], columns.Select(c => c.Name));   // the technical one is left out, as in the EF audit; no stamps of the engine's own table
-        Assert.Equal("subject: A -> B | score: [changed] | password-hash: [changed]", RecordAudit.Summary(columns, [("A", "B"), (3m, 4m), ("old-secret", "new-secret")]));
+        var columns = RecordAudit.Columns(ModelRecords.Parse("desk", "note", Note), Changes(("subject", "B"), ("score", 4m), ("payload-json", "{}")));
+        Assert.Equal(["subject", "score"], columns.Select(c => c.Name));   // a secret column is masked by its mark (SecretColumnsTests); the technical one is left out, as in the EF audit; no stamps of the engine's own table
+        Assert.Equal("subject: A -> B | score: [changed]", RecordAudit.Summary(columns, [("A", "B"), (3m, 4m)]));
     }
 
     [Fact]

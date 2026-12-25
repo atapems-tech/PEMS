@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
@@ -19,8 +20,10 @@ public class AdminRecoveryCode
     /// <summary>همه‌ی کدهای یک بار تولید یک BatchId دارند.</summary>
     public Guid BatchId { get; set; }
 
+    [Secret]
     public byte[] CodeHash { get; set; } = Array.Empty<byte>();
 
+    [Secret]
     public byte[] Salt { get; set; } = Array.Empty<byte>();
 
     public DateTime CreatedAtUtc { get; set; }

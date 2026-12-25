@@ -276,22 +276,14 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
+          "provider": "record-aggregate",
           "permission": "MaintenanceStrategy.Approve",
           "parameters": {
-            "entity": "FunctionalLocation",
+            "recordType": "assets.functional-location",
             "permission": "MaintenanceStrategy.Approve",
-            "groupBy": "Area",
-            "where": {
-              "IsActive": true,
-              "$expr": "Area != null and Area != ''"
-            },
-            "measures": [
-              {
-                "name": "rows",
-                "fn": "count"
-              }
-            ]
+            "groupBy": "area",
+            "where": { "is-active": true, "$expr": "row.area != null and row.area != ''" },
+            "measures": [{ "name": "rows", "fn": "count" }]
           }
         }
       },
@@ -307,22 +299,14 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
+          "provider": "record-aggregate",
           "permission": "MaintenanceStrategy.Approve",
           "parameters": {
-            "entity": "FunctionalLocation",
+            "recordType": "assets.functional-location",
             "permission": "MaintenanceStrategy.Approve",
-            "groupBy": "Plant",
-            "where": {
-              "IsActive": true,
-              "$expr": "Plant != null and Plant != ''"
-            },
-            "measures": [
-              {
-                "name": "rows",
-                "fn": "count"
-              }
-            ]
+            "groupBy": "plant",
+            "where": { "is-active": true, "$expr": "row.plant != null and row.plant != ''" },
+            "measures": [{ "name": "rows", "fn": "count" }]
           }
         }
       },
@@ -338,22 +322,15 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
+          "provider": "record-aggregate",
           "permission": "MaintenanceStrategy.Approve",
           "parameters": {
-            "entity": "Equipment",
+            "recordType": "assets.equipment",
             "permission": "MaintenanceStrategy.Approve",
-            "groupBy": "EquipmentType",
-            "where": {
-              "IsActive": true,
-              "$expr": "EquipmentType != null and EquipmentType != ''"
-            },
-            "measures": [
-              {
-                "name": "rows",
-                "fn": "count"
-              }
-            ]
+            "groupBy": "equipment-type",
+            "as": { "equipmentType": "equipment-type" },
+            "where": { "is-active": true, "$expr": "row['equipment-type'] != null and row['equipment-type'] != ''" },
+            "measures": [{ "name": "rows", "fn": "count" }]
           }
         }
       },
@@ -369,22 +346,14 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
+          "provider": "record-aggregate",
           "permission": "MaintenanceStrategy.Approve",
           "parameters": {
-            "entity": "FunctionalLocation",
+            "recordType": "assets.functional-location",
             "permission": "MaintenanceStrategy.Approve",
-            "groupBy": "Unit",
-            "where": {
-              "IsActive": true,
-              "$expr": "Unit != null and Unit != ''"
-            },
-            "measures": [
-              {
-                "name": "rows",
-                "fn": "count"
-              }
-            ]
+            "groupBy": "unit",
+            "where": { "is-active": true, "$expr": "row.unit != null and row.unit != ''" },
+            "measures": [{ "name": "rows", "fn": "count" }]
           }
         }
       },

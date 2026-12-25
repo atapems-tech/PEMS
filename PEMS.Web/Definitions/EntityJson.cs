@@ -101,8 +101,8 @@ public static class EntityJson
         _ => value,
     };
 
-    /// <summary>The <c>deny</c> rules of an action: <c>{ when: expression over row, values and user, message }</c>; the first that holds refuses. For entities and records (SCRUM-34).
-    /// SCRUM-1383: <paramref name="textRoots"/> are the roots its text may show (<see cref="RefusalTexts"/>): those of the rule, none for an entity (it does not say who reads which field).</summary>
+    /// <summary>The <c>deny</c> rules of an action: <c>{ when: expression over row, values and user, message }</c>; the first that holds refuses.
+    /// SCRUM-1383: <paramref name="textRoots"/> are the roots its text may show (<see cref="RefusalTexts"/>): those of the rule, none for a table without a model (it does not say who reads which field).</summary>
     public static IReadOnlyList<DefinitionFieldError> CheckDeny(JsonNode? deny, IReadOnlyCollection<string>? textRoots = null)
     {
         var errors = new List<DefinitionFieldError>();
@@ -119,11 +119,7 @@ public static class EntityJson
         return errors;
     }
 
-    /// <summary>The first deny rule that holds for this row, with its message; null when none does.</summary>
-    public static TranslatableText? Denied(JsonNode? deny, EntityRegistration e, object? entity, IReadOnlyDictionary<string, string?> values, string? userName, IReadOnlyCollection<string> roles)
-        => Denied(deny, entity is null ? null : Row(entity, e), values, userName, roles);
-
-    /// <summary>The first deny rule that holds for a row given as its values by name (a record row, SCRUM-34, or an entity row); null when none does.</summary>
+    /// <summary>The first deny rule that holds for a row given as its values by name (a record row, SCRUM-34, or an entity row), with its message; null when none does.</summary>
     public static TranslatableText? Denied(JsonNode? deny, IReadOnlyDictionary<string, object?>? row, IReadOnlyDictionary<string, string?> values, string? userName, IReadOnlyCollection<string> roles)
         => Denied(deny, row, values, FlowUser.Of(userName, roles));
 

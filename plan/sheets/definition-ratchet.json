@@ -1,5 +1,5 @@
 {
-  "note": "Baseline of PEMS.Tests/Definitions/DefinitionRatchetTests (SCRUM-611): every Razor view and the action count of every controller. Only lower it by converting to definitions; raise it with PEMS_WRITE_RATCHET=1 and a reason in the pull request.",
+  "note": "Baseline of PEMS.Tests/Definitions/DefinitionRatchetTests (SCRUM-611): every Razor view and the action count of every controller. Only lower it by converting to definitions; raise it with PEMS_WRITE_RATCHET=1 and a reason in the pull request. entityEngine (SCRUM-1398): the platform tables without a model that definitions still read or write through the entity handlers; the list only gets shorter.",
   "views": [
     "PEMS.Web/Views/PageHost/Index.cshtml",
     "PEMS.Web/Views/Shared/Error.cshtml",
@@ -32,5 +32,10 @@
     "PEMS.Web.Controllers.SearchApiController": 4,
     "PEMS.Web.Controllers.ThemeController": 1,
     "PEMS.Web.Controllers.WebAuthnController": 3
-  }
+  },
+  "entityEngine": [
+    "entity DefinitionGrantSummary definition-grant-summary-grid",
+    "entity.create ApplicationRole roles-create",
+    "entity.delete ApplicationRole roles-delete"
+  ]
 }

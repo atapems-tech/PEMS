@@ -815,13 +815,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "Skill",
-            "value": "SkillId",
-            "label": "Name",
-            "active": "IsActive"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "maintenance.skill", "label": "name" }
         }
       },
       "maintenance-plan-job-plans": {
@@ -836,14 +831,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "JobPlan",
-            "value": "JobPlanId",
-            "label": "{JobPlanNumber} - {Title}",
-            "active": "IsActive",
-            "orderBy": "JobPlanNumber"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "work.job-plan", "label": "{job-plan-number} - {title}", "order": "job-plan-number" }
         }
       },
       "work-order-counts": {
@@ -932,17 +921,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "FailureCause",
-            "value": "Code",
-            "label": "{Code} - {Name}",
-            "active": "IsActive",
-            "orderBy": [
-              "DisplayOrder",
-              "Name"
-            ]
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "maintenance.failure-cause", "value": "code", "label": "{code} - {name}", "order": ["display-order", "name"], "byGrant": true }
         }
       },
       "work-order-failure-mode-options-opts": {
@@ -1010,16 +990,9 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
+          "provider": "record-options",
           "permission": "WorkRequest.Create",
-          "parameters": {
-            "entity": "Discipline",
-            "value": "DisciplineId",
-            "label": "Name",
-            "active": "IsActive",
-            "model": "work.work-request",
-            "field": "suggested-discipline"
-          }
+          "parameters": { "recordType": "organization.discipline", "label": "name", "model": "work.work-request", "field": "suggested-discipline" }
         }
       },
       "work-request-failure-modes": {
@@ -1091,21 +1064,17 @@
           "parameters": {
             "steps": [
               {
-                "handler": "entity.read",
+                "handler": "record.read",
                 "as": "equipment",
                 "parameters": {
-                  "entity": "Equipment",
                   "permission": "WorkOrder.Create",
-                  "match": {
-                    "EquipmentId": "equipment"
-                  },
-                  "where": {
-                    "IsActive": true
-                  },
+                  "match": { "id": "equipment" },
+                  "where": { "is-active": true },
                   "missing": {
                     "fa": "تجهیز انتخاب‌شده نامعتبره.",
                     "en": "The selected equipment is invalid."
-                  }
+                  },
+                  "recordType": "assets.equipment"
                 },
                 "values": {
                   "equipment": "field:equipmentId"
@@ -2138,11 +2107,12 @@
               {
                 "as": "person",
                 "when": "not isEmpty(steps.order['assigned-employee'])",
-                "handler": "entity.read",
+                "handler": "record.read",
                 "parameters": {
-                  "entity": "Employee",
                   "permission": "WorkOrder.View",
-                  "optional": true
+                  "optional": true,
+                  "recordType": "organization.employee",
+                  "match": { "id": "id" }
                 },
                 "values": {
                   "id": "step:order.assigned-employee"
@@ -2151,11 +2121,12 @@
               {
                 "as": "team",
                 "when": "not isEmpty(steps.order['assigned-team'])",
-                "handler": "entity.read",
+                "handler": "record.read",
                 "parameters": {
-                  "entity": "Team",
                   "permission": "WorkOrder.View",
-                  "optional": true
+                  "optional": true,
+                  "recordType": "organization.team",
+                  "match": { "id": "id" }
                 },
                 "values": {
                   "id": "step:order.assigned-team"
@@ -2222,9 +2193,9 @@
                   "labor": "step:spent.labor",
                   "spares": "step:spent.spares",
                   "contractor": "field:contractorCost",
-                  "first": "step:person.FirstName",
-                  "last": "step:person.LastName",
-                  "team": "step:team.Name",
+                  "first": "step:person.first-name",
+                  "last": "step:person.last-name",
+                  "team": "step:team.name",
                   "text": "step:order.assigned-to",
                   "modecode": "step:mode.code",
                   "modetext": "field:failureModeCode",

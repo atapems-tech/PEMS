@@ -63,7 +63,11 @@
       "everyone": ["read", "create", "edit"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
       "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
-      "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } }
+      "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } },
+      "grants": [
+        { "permission": "CMFinding.View", "fields": ["name", "is-active"] },
+        { "permission": "RCMFMEA.View", "fields": ["name", "is-active", "equipment-class"] }
+      ]
     },
     "list": {
       "failure-mode-catalog": {
@@ -144,12 +148,14 @@
         "reads": {
           "failure-mode-class-filter": {
             "title": { "en": "failure-mode-class-filter", "fa": "failure-mode-class-filter" },
-            "provider": "entity",
-            "entity": "EquipmentClass",
-            "fields": ["Name", "Code"],
-            "sort": ["Name"],
-            "where": { "IsActive": true },
-            "labels": [{ "name": "label", "template": "{Name} ({Code})" }]
+            "provider": "record",
+            "recordType": "assets.equipment-class",
+            "fields": ["name", "code"],
+            "as": { "equipmentClassId": "id" },
+            "sort": ["name"],
+            "where": { "is-active": true },
+            "labels": [{ "name": "label", "template": "{name} ({code})" }],
+            "asStored": true
           },
           "failure-mode-grid": {
             "permission": "MaintenanceMasterData.View",
@@ -173,10 +179,14 @@
             "title": { "en": "Deactivate the failure mode", "fa": "غیرفعال‌سازی حالت خرابی" },
             "success": { "en": "Failure mode deactivated.", "fa": "حالت خرابی غیرفعال شد." },
             "redirectBack": true,
-            "handler": "entity.update",
-            "entity": "FailureMode",
-            "map": { "active": "IsActive" },
-            "transform": { "IsActive": [{ "kind": "compute", "expression": "false" }] }
+            "steps": [
+              {
+                "as": "mode",
+                "handler": "record.update",
+                "parameters": { "recordType": "maintenance.failure-mode", "permission": "MaintenanceMasterData.Edit", "map": { "active": "is-active" } },
+                "values": { "id": "field:id", "active": "literal:false" }
+              }
+            ]
           }
         }
       }
@@ -243,12 +253,9 @@
           "failure-mode-cause-options": {
             "title": { "en": "failure-mode-cause-options", "fa": "failure-mode-cause-options" },
             "kind": "provider",
-            "provider": "entity-options",
-            "entity": "FailureCause",
-            "value": "FailureCauseId",
-            "label": "Name",
-            "active": "IsActive",
-            "orderBy": "Name"
+            "provider": "record-options",
+            "recordType": "maintenance.failure-cause",
+            "label": "name"
           }
         }
       }

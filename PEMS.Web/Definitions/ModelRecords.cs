@@ -87,7 +87,7 @@ public static class ModelRecords
         // SCRUM-1270: a model deletes with its own permission m.x.delete, and limits the rows a role sees with rowAccess, as a record type does
         var rights = ModelRights.Of(root);   // SCRUM-1302 (G-CE): create and edit may have their own permissions
         var everyone = ModelOpenAccess.Of(root);   // SCRUM-1250 (E6): the verbs any signed-in user may use (no permission); field roles, row access and the flow still decide
-        return new RecordType(Slug.Address(module, model), fields, titleField, everyone.Contains(ModelOpenAccess.Read) ? null : read,
+        return FixedAccess.Apply(new RecordType(Slug.Address(module, model), fields, titleField, everyone.Contains(ModelOpenAccess.Read) ? null : read,
             everyone.Contains(ModelOpenAccess.Create) ? null : ModelRights.Permission(module, model, ModelRights.Create, rights),
             everyone.Contains(ModelOpenAccess.Edit) ? null : ModelRights.Permission(module, model, ModelRights.Edit, rights),
             everyone.Contains(ModelOpenAccess.Delete) ? null : Permission(module, model, "delete"), null, null)   // SCRUM-1250 (Tasks): delete opens only when listed
@@ -101,6 +101,7 @@ public static class ModelRecords
             RowAccess = RecordRowAccess.Parse(root["rowAccess"]),
             RowAccessDefaultAll = RecordRowAccess.DefaultAll(root["rowAccess"]),
             RowGrant = RecordRowAccess.ParseGrant(root["rowAccess"]),   // SCRUM-1310
+            Grants = RecordFieldGrants.Parse(root[RecordFieldGrants.Property]),   // SCRUM-1398
             Gates = RecordGates.Parse(root["gates"], root["conditions"]),   // SCRUM-1250 (wave 2, P19)
             PhaseAccess = RecordPhaseAccess.Parse(root[RecordPhaseAccess.Property]),   // SCRUM-1250 (ERP round 1)
             Rules = WithSingletonRule(WithFilterRules(RecordRules.Parse(root["rules"]), fields, titles), root, Slug.Address(module, model)),   // SCRUM-1302: the rules of the cascading lookups after the model's own; A12: the singleton's
@@ -109,7 +110,7 @@ public static class ModelRecords
             Follows = RecordFollows.Parse(root["follows"]),   // SCRUM-1130
             Index = RecordIndex.Parse(root["index"], fields),   // SCRUM-1250 (wave 2f)
             UniqueRules = RecordTypeKind.ParseUnique(root["unique"]),   // SCRUM-1284: the model's unique rules over several fields, read by the engine's unique check as a record type's
-        };
+        }, root);   // SCRUM-1398: the roles of a fixed access
     }
 
     /// <summary>One field of a model; a property that is not for its type is left out.</summary>

@@ -60,6 +60,7 @@ public static class RecordReferenceDataApplier
         {
             var type = await registry.GetAsync(recordTypeKey, ct);
             if (type is null) { problems.Add($"reference-data {definition.Key}: the record type '{recordTypeKey}' does not exist."); continue; }
+            if (type.Fixed) { problems.Add($"reference-data {definition.Key}: the access of {type.Key} is fixed; no list writes it."); continue; }   // SCRUM-1398
             var options = ReferenceDataKind.Options(definition.PayloadJson);
             var key = KeyName(type, ReferenceDataKind.KeyField(definition.PayloadJson));
             if (key is null && options.AddMissing is null)

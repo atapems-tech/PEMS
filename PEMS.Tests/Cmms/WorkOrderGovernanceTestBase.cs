@@ -271,13 +271,11 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
             .AddSingleton<PEMS.WorkflowPlatform.Interfaces.IWorkflowReadModelService>(new WorkflowReadModelService(Ctx, registry: PemsWorkflowContracts.CreateActionRegistry()))
             .AddSingleton(PhaseAccess)
             .AddSingleton(Book)
-            // SCRUM-1250: a child write that is steps of the page (the phase steps around the entity handlers) runs on the same database and phase access
+            // SCRUM-1250: a child write that is steps of the page (the phase steps around the record steps) runs on the same database and phase access
             .AddSingleton<IEnumerable<PEMS.Web.Definitions.IActionHandler>>(sp =>
             {
                 var scopes = sp.GetRequiredService<IServiceScopeFactory>();
-                var catalog = PEMS.Web.Definitions.EntityCatalog.Default();
-                return [new PEMS.Web.Definitions.EntityCreateAction(scopes, catalog), new PEMS.Web.Definitions.EntityUpdateAction(scopes, catalog), new PEMS.Web.Definitions.EntityDeleteAction(scopes, catalog),
-                    new PEMS.Web.Definitions.EntityReadAction(scopes, catalog), new PEMS.Web.Definitions.PhaseCheckStep(scopes), new PEMS.Web.Definitions.PhaseRecordStep(scopes),
+                return [new PEMS.Web.Definitions.PhaseCheckStep(scopes), new PEMS.Web.Definitions.PhaseRecordStep(scopes),
                     new PEMS.Web.Definitions.ValuesComputeStep(null, scopes), new PEMS.Web.Definitions.PersonReadStep(scopes),
                     // the real step on the real runtime, in place of the stand-in of the same key
                     new PEMS.Web.Definitions.WorkflowExecuteAction(scopes), .. PEMS.Tests.TestSupport.InMemoryRecordSteps.All(scopes).Where(h => h.Key != "workflow.execute")];

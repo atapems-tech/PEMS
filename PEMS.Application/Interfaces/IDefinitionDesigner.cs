@@ -59,9 +59,9 @@ public interface IDefinitionDesigner
     [PEMS.Application.Common.PemsOperation("Designer", "SetPhaseGuard", "Definitions.Edit")]
     Task<(bool Success, string? Error)> SetPhaseGuardAsync(string reference, string recordType, string part, string action, string? recordId, string? reason, string? recordRef, string actor);
 
-    // ---- SCRUM-812: the data-source designer edits the settings of an entity list
+    // ---- SCRUM-812: the data-source designer edits the settings of a list
 
-    /// <summary>The settings of an entity grid data source draft (provider entity): the entity, the fields shown, the fields the search reads, the default sort, the fixed row scope (a JSON object property to value) and the page size.</summary>
+    /// <summary>The settings of a list data source draft: the model it reads (module.model; the entity of a table without a model, provider entity), the fields shown, the fields the search reads, the default sort, the fixed row scope (a JSON object property to value) and the page size.</summary>
     [PEMS.Application.Common.PemsOperation("Designer", "SetEntityGrid", "Definitions.Edit")]
     Task<(bool Success, string? Error)> SetEntityGridAsync(string reference, string entity, string? fields, string? searchFields, string? sort, string? whereJson, string? pageSize, string actor);
 

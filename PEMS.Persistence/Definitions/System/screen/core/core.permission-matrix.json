@@ -121,31 +121,25 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "ApplicationRole",
-            "fields": [
-              "Name",
-              "DisplayName",
-              "Domain",
-              "Category"
-            ],
-            "search": [
-              "Name",
-              "DisplayName"
-            ],
-            "sort": [
-              "Name"
-            ],
-            "counts": [
-              {
-                "name": "configuredModules",
-                "entity": "RolePermission",
-                "foreignKey": "RoleName",
-                "parentKey": "Name"
-              }
-            ]
+            "recordType": "core.role",
+            "fields": ["name", "display-name", "domain", "category"],
+            "as": { "displayName": "display-name", "id": "id" },
+            "search": ["name", "display-name"],
+            "sort": ["name"],
+            "sourceCounts": [{ "name": "configuredModules", "source": "permission-matrix-rights", "column": "roleName", "on": "name" }]
           }
+        }
+      },
+      "permission-matrix-rights": {
+        "version": 1,
+        "title": { "en": "Module rights by role name", "fa": "حق‌های ماژول بر اساس نام نقش" },
+        "description": { "en": "One row per module a role has rights in, for the count of the role list", "fa": "یک ردیف برای هر ماژولی که نقش در آن حق دارد، برای شمارش فهرست نقش‌ها" },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": { "recordType": "core.role-permission", "fields": ["role-name"], "as": { "roleName": "role-name" }, "sort": ["id"] }
         }
       }
     }

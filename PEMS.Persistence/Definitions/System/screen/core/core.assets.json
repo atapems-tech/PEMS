@@ -175,11 +175,8 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.toggle",
-          "parameters": {
-            "entity": "Asset",
-            "property": "IsActive"
-          },
+          "handler": "record.toggle",
+          "parameters": { "recordType": "assets.asset" },
           "success": {
             "en": "Asset status updated",
             "fa": "وضعیت دارایی به‌روز شد"

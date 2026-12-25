@@ -1,0 +1,55 @@
+{
+  "kind": "model",
+  "key": "work.shift-handover-history",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Shift handover history",
+    "fa": "تاریخچه‌ی تحویل شیفت"
+  },
+  "description": {
+    "en": "Each change of the status of a shift handover, on the ShiftHandoverStatusHistories table.",
+    "fa": "هر تغییر وضعیت یک تحویل شیفت، روی جدول ShiftHandoverStatusHistories."
+  },
+  "payload": {
+    "model": {
+      "module": "work",
+      "slug": "shift-handover-history",
+      "titleField": "to-status"
+    },
+    "storage": {
+      "adopt": {
+        "table": { "name": "ShiftHandoverStatusHistories", "key": "ShiftHandoverStatusHistoryId" },
+        "write": true,
+        "columns": {
+          "shift-handover": "ShiftHandoverId",
+          "from-status": { "column": "FromStatus", "empty": "" },
+          "to-status": "ToStatus",
+          "changed-by": "ChangedById",
+          "changed-date": "ChangedDate",
+          "reason": "Reason"
+        },
+        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
+      }
+    },
+    "fields": [
+      { "slug": "shift-handover", "type": "lookup", "title": {"en": "Shift handover", "fa": "تحویل شیفت"}, "target": "work.shift-handover", "required": true },
+      { "slug": "from-status", "type": "text", "title": {"en": "From status", "fa": "از وضعیت"}, "multiline": true },
+      { "slug": "to-status", "type": "text", "title": {"en": "To status", "fa": "به وضعیت"}, "multiline": true, "required": true },
+      { "slug": "changed-by", "type": "lookup", "title": {"en": "Changed by", "fa": "تغییردهنده"}, "target": "organization.employee" },
+      { "slug": "changed-date", "type": "datetime", "title": {"en": "Date", "fa": "تاریخ"}, "default": "$now" },
+      { "slug": "reason", "type": "text", "title": {"en": "Reason", "fa": "دلیل"}, "multiline": true }
+    ],
+    "access": {
+      "everyone": ["read", "create"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "rowAccess": { "default": "none", "rules": [{"permission": "ShiftHandover.View"}] },
+      "gates": {
+        "create": { "permission": "ShiftHandover.Create" },
+        "prepare": { "permission": "ShiftHandover.Prepare" },
+        "acknowledge": { "permission": "ShiftHandover.Acknowledge" },
+        "complete": { "permission": "ShiftHandover.Complete" }
+      }
+    }
+  }
+}

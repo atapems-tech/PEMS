@@ -333,7 +333,11 @@
           }
         },
         "denial": { "resource": "WorkOrder", "action": "ChildMutation:{part}.{action}", "reason": "Attempt to change a {phase} Work Order ({code})." }
-      }
+      },
+      "grants": [
+        { "permission": "Crew.View", "fields": ["work-order-number", "status", "is-active", "created-at"] },
+        { "permission": "Relationship.View", "fields": ["equipment"] }
+      ]
     },
     "search": {
       "type": "WorkOrder",

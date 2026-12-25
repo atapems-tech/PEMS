@@ -426,11 +426,9 @@
           "moc-disciplines": {
             "title": { "fa": "دیسیپلین‌ها", "en": "Disciplines" },
             "kind": "provider",
-            "provider": "entity-options",
-            "entity": "Discipline",
-            "value": "DisciplineId",
-            "label": "Name",
-            "active": "IsActive",
+            "provider": "record-options",
+            "recordType": "organization.discipline",
+            "label": "name",
             "model": "moc.change",
             "field": "discipline"
           }

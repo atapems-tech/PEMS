@@ -9,7 +9,7 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 // SCRUM-1250 (wave 2, batch B; P13, P15, P16): optional inputs of a model's field that change what a write stores. A field without them is written as before.
-//   "normalize": ["trim", "upper", { "cut": 50 }]   P16: the steps a posted text goes through, in order, before its size is checked (trim, upper, lower, collapse, emptyNull, alphanumeric = letters and digits only, { cut: n }, { replace: [from, to] })
+//   "normalize": ["trim", "upper", { "cut": 50 }]   P16: the steps a posted text goes through, in order, before its size is checked (trim, upper, lower, collapse, emptyNull, alphanumeric = letters and digits only, { cut: n }, { replace: [from, to] }, { list: "," })
 //   "sanitize": "rich-text"                         P16: the text is cleaned by the rich-text sanitizer on every write, whatever the form
 //   "codec": "node-edge-lines"                      P15: the user edits a text, a named codec stores another form of it (FieldCodecs)
 //   "clampInsteadOfRefuse": true                    P13: a number outside min and max is stored as the nearest limit
@@ -39,6 +39,8 @@ public static class FieldNormalize
             else if (item is JsonObject o && o.Count == 1 && o["cut"] is JsonValue v && v.TryGetValue<int>(out var n) && n is >= 1 and <= MaxCut) steps.Add(new NormalizeStep("cut", n));
             else if (item is JsonObject r && r.Count == 1 && r["replace"] is JsonArray { Count: 2 } pair && EntityJson.Str(pair[0]) is { Length: >= 1 and <= 20 } find && pair[1] is JsonValue && EntityJson.Str(pair[1]) is { Length: <= 20 } put)
                 steps.Add(new NormalizeStep("replace", 0, find, put));   // SCRUM-1250 (ERP round 1): { "replace": [" ", "_"] }: every "from" becomes "to"
+            else if (item is JsonObject l && l.Count == 1 && EntityJson.Str(l["list"]) is { Length: 1 } separator)
+                steps.Add(new NormalizeStep("list", 0, separator, separator + " "));   // SCRUM-1398: { "list": "," }: the entries of a list, trimmed, each once
             else return null;
         }
         return steps;
@@ -61,7 +63,7 @@ public static class FieldNormalize
     public static void Validate(JsonObject f, string? type, string at, JsonArray fields, List<DefinitionFieldError> errors)
     {
         if (f["normalize"] is { } normalize && (type != "text" || Parse(normalize) is null))
-            errors.Add(new(at + "/normalize", "wrong-type", "Def_Err_Type", $"normalize is a list of 1 to {MaxSteps} steps on a text field: {string.Join(", ", Kinds)} or {{ \"cut\": 1..{MaxCut} }} or {{ \"replace\": [from, to] }}."));
+            errors.Add(new(at + "/normalize", "wrong-type", "Def_Err_Type", $"normalize is a list of 1 to {MaxSteps} steps on a text field: {string.Join(", ", Kinds)} or {{ \"cut\": 1..{MaxCut} }} or {{ \"replace\": [from, to] }} or {{ \"list\": \",\" }}."));
         if (f["sanitize"] is { } sanitize && (type != "text" || EntityJson.Str(sanitize) != RichText))
             errors.Add(new(at + "/sanitize", "wrong-type", "Def_Err_Type", $"sanitize is \"{RichText}\", on a text field."));
         if (f["derived"] is { } derived && !(derived is JsonValue dv && dv.TryGetValue<bool>(out _)))   // SCRUM-1080
@@ -126,6 +128,7 @@ public static class FieldNormalize
                 "emptyNull" => string.IsNullOrWhiteSpace(text) ? null : text,
                 "alphanumeric" => new string(text.Where(char.IsLetterOrDigit).ToArray()),   // SCRUM-1067: the compared form of a name
                 "cut" => text.Length > step.Length ? text[..step.Length] : text,
+                "list" => string.Join(step.To, RecordListUnique.Entries(text, step.From!)),
                 "replace" => text.Replace(step.From!, step.To ?? "", StringComparison.Ordinal),   // SCRUM-1250 (ERP round 1)
                 _ => text,
             };

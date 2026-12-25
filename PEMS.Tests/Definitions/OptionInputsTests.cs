@@ -121,14 +121,14 @@ public sealed class OptionInputsTests
         };
         var where = RecordOptionsProvider.WhereOf(parameters)!;
         Assert.True(RecordFilter.IsWhere(where));
-        var bound = EntityFilters.BindParams(where, name => name == "id" ? "7" : null)!;
+        var bound = WhereWords.BindParams(where, name => name == "id" ? "7" : null)!;
         var p = new List<object?>();
         var filter = new RecordFilter(Type(), p);
         filter.Fixed(bound, "sara");
         Assert.Equal(" WHERE [state] = @p0 AND NOT EXISTS (SELECT 1 FROM [wq].[member] w_m WHERE w_m.[sprint] = [wq].[sprint].[id] AND w_m.[work-space] = @p1)", filter.Sql);
         Assert.Equal("Open", p[0]);
         Assert.Equal("7", Convert.ToString(p[1], CultureInfo.InvariantCulture));
-        Assert.Null(EntityFilters.BindParams(where, _ => null));   // a missing required parameter: no option (the provider reads no row)
+        Assert.Null(WhereWords.BindParams(where, _ => null));   // a missing required parameter: no option (the provider reads no row)
         // no exclude: the where as it is
         Assert.Equal("""{"state":"Open"}""", RecordOptionsProvider.WhereOf(new Dictionary<string, string?> { ["where"] = """{ "state": "Open" }""" })!.ToJsonString());
         // the start check reads the own field an exclude matches
@@ -138,40 +138,21 @@ public sealed class OptionInputsTests
         Assert.Contains(RecordSchemaApplier.Usage("data-source x", Parameters(""", "exclude": { "model": "wq.member", "match": { "sprint": "gone" } }"""), types), e => e.Contains("'gone' is not a field", StringComparison.Ordinal));
     }
 
-    public class W2Worker
-    {
-        public int W2WorkerId { get; set; }
-        public string FirstName { get; set; } = "";
-        public string LastName { get; set; } = "";
-        public bool IsActive { get; set; }
-    }
-
+    /// <summary>SCRUM-1398: "{number} - {vendor.Name}": a label of the row a lookup points to; the source reads the lookup field, and the row it points to is asked for its label.</summary>
     [Fact]
-    public void Entity_options_take_first_and_an_exclude_matched_to_their_value()
+    public void A_label_reads_a_label_of_the_row_a_lookup_points_to()
     {
-        var provider = new EntityOptionsProvider(null!, new EntityCatalog().Add<W2Worker>("W2WorkerId", b => b.Read("W2.Read").Readable("W2WorkerId", "FirstName", "LastName", "IsActive")));
-        JsonObject Entity(string more) => JsonNode.Parse($$"""{ "entity": "W2Worker", "value": "W2WorkerId", "label": "{FirstName} {LastName}", "active": "IsActive" {{more}} }""")!.AsObject();
-        Assert.Empty(provider.ValidateParameters(Entity("")));
-        Assert.Empty(provider.ValidateParameters(Entity("""
-            , "first": [ { "value": "", "label": { "fa": "همه", "en": "All" } } ],
-              "exclude": { "model": "wq.member", "match": { "employee": "W2WorkerId" }, "where": { "work-space": "param:id" } }
-            """)));
-        Assert.Contains(provider.ValidateParameters(Entity(""", "exclude": { "model": "wq.member", "match": { "employee": "FirstName" } }""")), e => e.Pointer == "/exclude/match");
-        Assert.Contains(provider.ValidateParameters(Entity(""", "exclude": { "model": "wq.member", "match": { "employee": "W2WorkerId", "role": "FirstName" } }""")), e => e.Pointer.StartsWith("/exclude", StringComparison.Ordinal));
-        Assert.Contains(provider.ValidateParameters(Entity(""", "first": [ { "label": { "fa": "همه", "en": "All" } } ]""")), e => e.Pointer == "/first");
-
-        // the values left out: the member field of the member rows that hold the where
-        var p = new List<object?>();
-        string Param(object? v) { p.Add(v); return "@p" + (p.Count - 1).ToString(CultureInfo.InvariantCulture); }
-        Assert.Equal("SELECT DISTINCT w_m.[employee] FROM [wq].[member] w_m WHERE w_m.[employee] IS NOT NULL AND w_m.[work-space] = @p0 AND w_m.[left] IS NULL;",
-            RecordWhere.MemberValuesSql(JsonNode.Parse("""{ "model": "wq.member", "match": { "employee": "W2WorkerId" }, "where": { "work-space": 7, "left": null } }""")!.AsObject(), Param));
-        Assert.Equal(7m, Assert.Single(p));
-        // a request parameter of the where arrives bound as { "eq": value } and reads as the plain value
-        Assert.Equal("SELECT DISTINCT w_m.[employee] FROM [wq].[member] w_m WHERE w_m.[employee] IS NOT NULL AND w_m.[work-space] = @p1;",
-            RecordWhere.MemberValuesSql(JsonNode.Parse("""{ "model": "wq.member", "match": { "employee": "W2WorkerId" }, "where": { "work-space": { "eq": "7" } } }""")!.AsObject(), Param));
-        Assert.Equal("7", p[1]);
-        Assert.Null(RecordWhere.MemberValuesSql(JsonNode.Parse("""{ "model": "wq.member", "match": { "Not A Slug": "W2WorkerId" } }""")!.AsObject(), Param));   // not set up
-        Assert.Null(RecordWhere.MemberValuesSql(JsonNode.Parse("""{ "model": "wq.member", "match": { "a": "x", "b": "y" } }""")!.AsObject(), Param));
+        var order = ModelRecords.Parse("wq", "order", """
+            { "fields": [ { "slug": "number", "type": "text", "maxLength": 20 }, { "slug": "sprint", "type": "lookup", "target": "wq.sprint" },
+                          { "slug": "vendor", "type": "lookup", "target": "entity:Vendor", "targetLabel": "Name", "labelWith": "model" } ] }
+            """);
+        var types = new Dictionary<string, RecordType> { ["wq.order"] = order, ["wq.sprint"] = Type() };
+        Assert.All(["number", "{number}", "{number} - {vendor.Name}", "{sprint.name}"], label => Assert.True(RecordOptionLabels.IsLabel(label), label));
+        Assert.All(["vendor.Name", "{}", "{number", "{a.b.c}", ""], label => Assert.False(RecordOptionLabels.IsLabel(label), label));
+        Assert.Equal(["number", "vendor"], RecordOptionLabels.Own("{number} - {vendor.Name}"));
+        Assert.Equal(["is-active", "number", "vendor"], RecordFieldGrants.SourceNames(order, new Dictionary<string, string?> { ["recordType"] = "wq.order", ["label"] = "{number} - {vendor.Name}" })!.Order(StringComparer.Ordinal));
+        Assert.Empty(RecordOptionLabels.Problems("s", "{number} - {vendor.Name} {sprint.name}", order, types));
+        Assert.Equal(3, RecordOptionLabels.Problems("s", "{vendor.TaxNo} {sprint.nope} {number.name}", order, types).Count());   // only the label the model gives, a field of the row, a lookup
     }
 
     [Fact]
@@ -187,56 +168,6 @@ public sealed class OptionInputsTests
         Assert.Equal("flow-options", provider.Key);
         Assert.Empty(provider.ValidateParameters(null));
         Assert.Contains(provider.ValidateParameters(new JsonObject { ["module"] = "hr" }), e => e.Code == "unknown-property");
-    }
-
-    private const string OnlyTwoSets = """
-        { "when": "id", "any": [
-            { "model": "wq.member", "match": { "employee": "EmployeeId" }, "where": { "work-space": "param:id" } },
-            { "entity": "WorkSpace", "match": { "OwnerDepartmentId": "DepartmentId" }, "where": { "WorkSpaceId": "param:id" } } ] }
-        """;
-
-    private static List<DefinitionFieldError> OnlyErrors(string only, string where = "{ \"IsActive\": true }")
-    {
-        var errors = new List<DefinitionFieldError>();
-        OptionInputs.CheckOnly(JsonNode.Parse($$"""{ "only": {{only}}, "where": {{where}} }""")!.AsObject(), errors, n => n is "EmployeeId" or "DepartmentId" or "IsActive");
-        return errors;
-    }
-
-    [Fact]
-    public void Only_takes_sets_whose_own_side_is_a_property_and_refuses_what_is_not_set_up()
-    {
-        Assert.Empty(OnlyErrors(OnlyTwoSets));
-        Assert.Empty(OnlyErrors("""{ "any": [ { "model": "wq.member", "match": { "employee": "EmployeeId" } } ] }"""));
-        Assert.Contains(OnlyErrors("""{ "any": [ ] }"""), e => e.Pointer == "/only");
-        Assert.Contains(OnlyErrors("""{ "when": "bad name", "any": [ { "model": "wq.member", "match": { "employee": "EmployeeId" } } ] }"""), e => e.Pointer == "/only");
-        Assert.Contains(OnlyErrors("""{ "any": [ { "model": "wq.member", "match": { "employee": "NoSuchProperty" } } ] }"""), e => e.Pointer == "/only/any/0");
-        Assert.Contains(OnlyErrors("""{ "any": [ { "model": "wq.member", "match": { "a": "EmployeeId", "b": "DepartmentId" } } ] }"""), e => e.Pointer == "/only/any/0");
-        Assert.Contains(OnlyErrors("""{ "any": [ { "model": "member", "match": { "employee": "EmployeeId" } } ] }"""), e => e.Pointer == "/only/any/0");
-        Assert.Contains(OnlyErrors(OnlyTwoSets, """{ "$or": [ { "IsActive": true }, { "IsActive": false } ] }"""), e => e.Code == "overlap");   // the where has no OR group of its own
-        Assert.Contains(OnlyErrors(OnlyTwoSets, """{ "EmployeeId": 3 }"""), e => e.Code == "overlap");                                    // nor the property a set matches
-    }
-
-    [Fact]
-    public void Keep_current_names_the_row_by_a_request_parameter_and_comes_with_model_and_field()
-    {
-        List<DefinitionFieldError> Of(string parameters) { var e = new List<DefinitionFieldError>(); OptionInputs.CheckKeepCurrent(JsonNode.Parse(parameters)!.AsObject(), e); return e; }
-        Assert.Empty(Of("""{ "model": "wq.item", "field": "who", "keepCurrent": { "id": "param:id", "suffix": { "fa": "غیرمجاز", "en": "not eligible" } } }"""));
-        Assert.Empty(Of("""{ "model": "wq.item", "field": "who" }"""));
-        Assert.NotEmpty(Of("""{ "keepCurrent": { "id": "param:id", "suffix": { "fa": "غیرمجاز", "en": "not eligible" } } }"""));
-        Assert.NotEmpty(Of("""{ "model": "wq.item", "field": "who", "keepCurrent": { "id": "7", "suffix": { "fa": "غیرمجاز", "en": "not eligible" } } }"""));
-        Assert.NotEmpty(Of("""{ "model": "wq.item", "field": "who", "keepCurrent": { "id": "param:id", "suffix": "not eligible" } }"""));
-    }
-
-    [Fact]
-    public void The_branches_of_only_are_anded_alone_or_an_or_group_and_no_branch_passes_no_row()
-    {
-        var where = JsonNode.Parse("""{ "IsActive": true }""")!.AsObject();
-        var one = OptionInputs.WithBranches(where, [OptionInputs.InBranch("EmployeeId", ["3", "5"])])!;
-        Assert.Equal("""{"IsActive":true,"EmployeeId":{"in":["3","5"]}}""", one.ToJsonString());
-        var two = OptionInputs.WithBranches(where, [OptionInputs.InBranch("EmployeeId", ["3"]), OptionInputs.InBranch("DepartmentId", ["9"])])!;
-        Assert.Equal("""{"IsActive":true,"$or":[{"EmployeeId":{"in":["3"]}},{"DepartmentId":{"in":["9"]}}]}""", two.ToJsonString());
-        Assert.Equal("""{"IsActive":true}""", where.ToJsonString());   // the definition's where is not changed
-        Assert.Null(OptionInputs.WithBranches(where, []));
     }
 
     [Fact]

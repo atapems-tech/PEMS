@@ -593,7 +593,7 @@ public static class RecordRowAccess
 
     /// <summary>
     /// SCRUM-1324 (G-RA): the table of the mapped entity whose class is named <paramref name="name"/>, with the bracketed column of each of its mapped properties; null when no entity of the
-    /// model has that name or it has no table.
+    /// model has that name or it has no table. SCRUM-1398: a secret property is left out, so no condition, label or step can name it.
     /// </summary>
     public static AdoptedTable? EntityTable(Microsoft.EntityFrameworkCore.Metadata.IModel model, string name)
     {
@@ -602,7 +602,7 @@ public static class RecordRowAccess
         var store = Microsoft.EntityFrameworkCore.Metadata.StoreObjectIdentifier.Table(tableName, efType.GetSchema());
         var columns = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var property in efType.GetProperties())
-            if (property.GetColumnName(store) is { } column) columns[property.Name] = "[" + column.Replace("]", "]]") + "]";
+            if (!property.IsSecret() && property.GetColumnName(store) is { } column) columns[property.Name] = "[" + column.Replace("]", "]]") + "]";
         return new AdoptedTable($"[{(efType.GetSchema() ?? "dbo").Replace("]", "]]")}].[{tableName.Replace("]", "]]")}]", columns);
     }
 

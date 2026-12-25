@@ -9,9 +9,8 @@ namespace PEMS.Persistence.Context;
 /// <summary>What every save does besides the rows of its caller: append-only records stay as they are, who and when is stamped, and each changed row gets a row in the audit log.</summary>
 public partial class PEMSDbContext
 {
-    // SCRUM-1250: public, the record engine (RecordAudit) leaves out and masks the same properties in its audit rows
+    // SCRUM-1250: public, the record engine (RecordAudit) leaves out the same properties in its audit rows
     public static readonly IReadOnlySet<string> NeverAuditedProperties = new HashSet<string>(StringComparer.Ordinal) { "SecurityStamp", "ConcurrencyStamp", "RowVersion", "PayloadJson" };
-    public static readonly IReadOnlySet<string> MaskedAuditProperties = new HashSet<string>(StringComparer.Ordinal) { "PasswordHash" };
     private static readonly HashSet<string> SecuritySensitiveEntities = new(StringComparer.Ordinal) { "ApplicationUser", "IdentityUserRole`1", "RoleAssignment", "RolePermissionGrant", "ApplicationRole" };
 
     /// <summary>
@@ -128,7 +127,7 @@ public partial class PEMSDbContext
             var before = property.OriginalValue?.ToString() ?? "null";
             var after = property.CurrentValue?.ToString() ?? "null";
             if (property.IsTemporary) afterSave.Add((name, before));
-            else if (before != after) changes.Add(MaskedAuditProperties.Contains(name) ? $"{name}: [changed]" : $"{name}: {before} -> {after}");
+            else if (before != after) changes.Add(property.Metadata.IsSecret() ? $"{name}: [changed]" : $"{name}: {before} -> {after}");
         }
         return (changes, afterSave);
     }
@@ -139,7 +138,7 @@ public partial class PEMSDbContext
     private static string Values(EntityEntry entry, Func<PropertyEntry, object?> value)
     {
         var text = string.Join("; ", entry.Properties
-            .Where(p => IsPlain(p.Metadata.ClrType) && !NeverAuditedProperties.Contains(p.Metadata.Name) && !MaskedAuditProperties.Contains(p.Metadata.Name))
+            .Where(p => IsPlain(p.Metadata.ClrType) && !NeverAuditedProperties.Contains(p.Metadata.Name) && !p.Metadata.IsSecret())
             .Select(p => $"{p.Metadata.Name}={value(p)}"));
         return text.Length > 1000 ? text[..1000] : text;
     }

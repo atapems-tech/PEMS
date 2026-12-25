@@ -1,0 +1,38 @@
+{
+  "kind": "model",
+  "key": "production.shift",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Shift",
+    "fa": "شیفت"
+  },
+  "description": {
+    "en": "The shifts of the plant, on the ShiftDefinitions table; read only.",
+    "fa": "شیفت‌های کارخانه، روی جدول ShiftDefinitions؛ فقط خواندنی."
+  },
+  "payload": {
+    "model": {
+      "module": "production",
+      "slug": "shift",
+      "titleField": "name"
+    },
+    "storage": {
+      "adopt": {
+        "table": { "name": "ShiftDefinitions", "key": "ShiftDefinitionId" },
+        "write": false,
+        "columns": { "code": "Code", "name": "Name" },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+      }
+    },
+    "fields": [
+      { "slug": "code", "type": "text", "title": {"en": "Code", "fa": "کد"}, "maxLength": 20, "required": true },
+      { "slug": "name", "type": "text", "title": {"en": "Name", "fa": "نام"}, "maxLength": 100, "required": true }
+    ],
+    "access": {
+      "everyone": ["read"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "rowAccess": { "default": "none", "rules": [{"permission": "Production.View"}] }
+    }
+  }
+}

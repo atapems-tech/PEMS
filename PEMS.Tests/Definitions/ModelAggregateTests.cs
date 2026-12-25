@@ -8,8 +8,8 @@ namespace PEMS.Tests.Definitions;
 
 /// <summary>
 /// SCRUM-1285 (E1-C3, slice C4 of SCRUM-1250): the aggregate data source serves the redesign as built. <c>record-aggregate</c> groups and counts the rows of a model (key <c>m.x</c>, slug fields)
-/// and labels a choice group with its choice titles and a status group with the titles of the model's flow statuses, in the reader's language; <c>entity-aggregate</c> groups and counts the rows of
-/// a registered entity. Each step the provider takes after the SQL read is pure and run here in its order (check, group, label, shape); the SQL read is the heavy line. An unknown name is refused at
+/// and labels a choice group with its choice titles and a status group with the titles of the model's flow statuses, in the reader's language.
+/// Each step the provider takes after the SQL read is pure and run here in its order (check, group, label, shape); the SQL read is the heavy line. An unknown name is refused at
 /// every gate: the definition check, the start-up usage check and the query.
 /// </summary>
 public sealed class ModelAggregateTests
@@ -52,7 +52,7 @@ public sealed class ModelAggregateTests
         var grouped = RecordAggregateProvider.Compute(rows, [groupBy], [new AggregateMeasure("tickets", "count", null), new AggregateMeasure("hours", "sum", 1)], []);
         using var services = new ServiceCollection().AddSingleton<IDefinitionStore>(new Store(published)).BuildServiceProvider();
         await RecordLookups.ApplyAsync(services, null!, Ticket(), grouped, lookups, [], "agent", culture, CancellationToken.None);   // a choice or status label reads no table
-        var (items, total) = EntityAggregateProvider.Shape(grouped, new GridRequest(1, 50, [new GridSort("tickets", true)], [], null));
+        var (items, total) = AggregateGroups.Shape(grouped, new GridRequest(1, 50, [new GridSort("tickets", true)], [], null));
         Assert.Equal(grouped.Count, total);
         return items.Cast<Dictionary<string, object?>>().ToList();
     }
@@ -126,42 +126,5 @@ public sealed class ModelAggregateTests
         // the query refuses the same names before any SQL is built: the model has no such field
         Assert.Null(Ticket().Field("urgency"));
         Assert.Null(Ticket().Field("old-note"));
-    }
-
-    // entity-aggregate: the rows of a registered entity, grouped by a readable property and counted
-
-    private static EntityCatalog Catalog() => new EntityCatalog().Add<PEMS.Domain.Entities.Project>("ProjectId", e => e.Readable("ProjectName", "Status", "IsActive", "StartDate"));
-
-    private static string[] EntityCheck(string json)
-        => new EntityAggregateProvider(null!, Catalog()).ValidateParameters((JsonObject)JsonNode.Parse(json)!).Select(e => e.Pointer + " " + e.Code).ToArray();
-
-    [Fact]
-    public void An_entity_aggregate_groups_by_a_property_and_counts_its_rows()
-    {
-        Assert.Empty(EntityCheck("""{ "entity": "Project", "groupBy": "Status", "measures": [ { "name": "projects", "fn": "count" } ] }"""));
-        Assert.Empty(EntityCheck("""{ "entity": "Project", "measures": [ { "name": "projects", "fn": "count" } ] }"""));   // no groupBy: one row of totals
-
-        // rows as the provider reads them: the group property first; a count reads no value column
-        object?[][] rows = [["Open"], ["Closed"], ["Open"], [null], ["Open"]];
-        var count = new[] { new AggregateMeasure("projects", "count", null) };
-        var grouped = EntityAggregateProvider.Aggregate(rows, "status", count);   // the group column is the camel name of the property
-        var (items, total) = EntityAggregateProvider.Shape(grouped, new GridRequest(1, 50, [new GridSort("projects", true)], [], null));
-        Assert.Equal(3, total);
-        Assert.Equal([("Open", 3), ("Closed", 1), ("", 1)], items.Cast<Dictionary<string, object?>>().Select(r => ((string)r["status"]!, (int)r["projects"]!)));   // no value is one group with an empty key
-        Assert.Equal(5, EntityAggregateProvider.Totals(rows, count)["projects"]);
-        Assert.Equal(0, EntityAggregateProvider.Totals([], count)["projects"]);   // nothing matches: a count of 0, not an empty answer
-    }
-
-    [Fact]
-    public void An_entity_aggregate_refuses_an_unknown_entity_group_or_measure()
-    {
-        Assert.Equal(["/entity unknown-entity"], EntityCheck("""{ "entity": "Spaceship", "groupBy": "Status", "measures": [ { "name": "n", "fn": "count" } ] }"""));
-        Assert.Equal(["/groupBy not-readable"], EntityCheck("""{ "entity": "Project", "groupBy": "ClientName", "measures": [ { "name": "n", "fn": "count" } ] }"""));   // a property that is not readable
-        Assert.Equal(["/groupBy not-readable"], EntityCheck("""{ "entity": "Project", "groupBy": "Colour", "measures": [ { "name": "n", "fn": "count" } ] }"""));       // no such property
-        Assert.Equal(["/measures required"], EntityCheck("""{ "entity": "Project", "groupBy": "Status", "measures": [] }"""));
-        Assert.Equal(["/measures/0/fn unknown-function"], EntityCheck("""{ "entity": "Project", "groupBy": "Status", "measures": [ { "name": "n", "fn": "median" } ] }"""));
-        Assert.Equal(["/measures/0/name duplicate"], EntityCheck("""{ "entity": "Project", "groupBy": "Status", "measures": [ { "name": "status", "fn": "count" } ] }"""));   // would hide the group column
-        Assert.Equal(["/measures/1/name duplicate"], EntityCheck("""{ "entity": "Project", "groupBy": "Status", "measures": [ { "name": "n", "fn": "count" }, { "name": "n", "fn": "count" } ] }"""));
-        Assert.Equal(["/measures/0/property not-numeric"], EntityCheck("""{ "entity": "Project", "groupBy": "Status", "measures": [ { "name": "n", "fn": "sum", "property": "ProjectName" } ] }"""));
     }
 }

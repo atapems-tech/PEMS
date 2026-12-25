@@ -287,46 +287,27 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "ShiftHandover",
-            "fields": [
-              "OutgoingEmployeeId",
-              "IncomingEmployeeId",
-              "ShiftLabel",
-              "HandoverDate",
-              "Status",
-              "PreparedDate",
-              "AcknowledgedDate",
-              "CompletedDate"
-            ],
-            "sort": [
-              "-HandoverDate"
-            ],
-            "where": {
-              "IsActive": true
+            "recordType": "work.shift-handover",
+            "fields": ["outgoing-employee", "incoming-employee", "shift-label", "handover-date", "status", "prepared-date", "acknowledged-date", "completed-date"],
+            "as": {
+              "outgoingEmployeeId": "outgoing-employee",
+              "incomingEmployeeId": "incoming-employee",
+              "shiftLabel": "shift-label",
+              "handoverDate": "handover-date",
+              "preparedDate": "prepared-date",
+              "acknowledgedDate": "acknowledged-date",
+              "completedDate": "completed-date",
+              "shiftHandoverId": "id"
             },
+            "sort": ["-handover-date"],
+            "where": { "is-active": true },
             "lookups": [
-              {
-                "name": "outgoing",
-                "entity": "Employee",
-                "foreignKey": "OutgoingEmployeeId",
-                "label": "{FirstName} {LastName}"
-              },
-              {
-                "name": "incoming",
-                "entity": "Employee",
-                "foreignKey": "IncomingEmployeeId",
-                "label": "{FirstName} {LastName}"
-              }
+              { "name": "outgoing", "field": "outgoing-employee", "label": "{first-name} {last-name}" },
+              { "name": "incoming", "field": "incoming-employee", "label": "{first-name} {last-name}" }
             ],
-            "counts": [
-              {
-                "name": "itemCount",
-                "entity": "ShiftHandoverItem",
-                "foreignKey": "ShiftHandoverId"
-              }
-            ]
+            "counts": [{ "name": "itemCount", "recordType": "work.shift-handover-item", "parent": "handover" }]
           }
         }
       }
@@ -350,68 +331,36 @@
             "steps": [
               {
                 "as": "h",
-                "handler": "entity.create",
+                "handler": "record.create",
                 "parameters": {
-                  "entity": "ShiftHandover",
-                  "permission": "ShiftHandover.Create",
+                  "recordType": "work.shift-handover",
+                  "gate": "create",
                   "map": {
-                    "outgoingEmployeeId": "OutgoingEmployeeId",
-                    "incomingEmployeeId": "IncomingEmployeeId",
-                    "shiftLabel": "ShiftLabel",
-                    "handoverDate": "HandoverDate",
-                    "notes": "Notes"
+                    "outgoingEmployeeId": "outgoing-employee",
+                    "incomingEmployeeId": "incoming-employee",
+                    "shiftLabel": "shift-label",
+                    "handoverDate": "handover-date",
+                    "notes": "notes"
                   },
-                  "required": [
-                    "OutgoingEmployeeId",
-                    "IncomingEmployeeId",
-                    "HandoverDate"
-                  ],
+                  "required": ["outgoing-employee", "incoming-employee", "handover-date"],
                   "deny": [
                     {
                       "when": "values.outgoingEmployeeId == values.incomingEmployeeId",
-                      "message": {
-                        "fa": "کارمند خروجی و ورودی باید متفاوت باشند.",
-                        "en": "The outgoing and the incoming employee must differ."
-                      }
-                    }
-                  ],
-                  "exists": [
-                    {
-                      "field": "OutgoingEmployeeId",
-                      "entity": "Employee",
-                      "active": "IsActive",
-                      "message": {
-                        "fa": "کارمند خروجی پیدا نشد.",
-                        "en": "The outgoing employee was not found."
-                      }
-                    },
-                    {
-                      "field": "IncomingEmployeeId",
-                      "entity": "Employee",
-                      "active": "IsActive",
-                      "message": {
-                        "fa": "کارمند ورودی پیدا نشد.",
-                        "en": "The incoming employee was not found."
-                      }
+                      "message": { "fa": "کارمند خروجی و ورودی باید متفاوت باشند.", "en": "The outgoing and the incoming employee must differ." }
                     }
                   ]
                 }
               },
               {
                 "as": "history",
-                "handler": "entity.create",
+                "handler": "record.create",
                 "parameters": {
-                  "entity": "ShiftHandoverStatusHistory",
-                  "permission": "ShiftHandover.Create",
-                  "map": {
-                    "handoverId": "ShiftHandoverId",
-                    "to": "ToStatus",
-                    "by": "ChangedById",
-                    "reason": "Reason"
-                  }
+                  "recordType": "work.shift-handover-history",
+                  "gate": "create",
+                  "map": { "handoverId": "shift-handover", "to": "to-status", "by": "changed-by", "reason": "reason" }
                 },
                 "values": {
-                  "handoverId": "step:h.ShiftHandoverId",
+                  "handoverId": "step:h.id",
                   "to": "literal:Draft",
                   "by": "field:outgoingEmployeeId",
                   "reason": "literal:ایجاد اولیه"

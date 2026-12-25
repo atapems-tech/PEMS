@@ -431,86 +431,30 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
+          "provider": "record-aggregate",
           "parameters": {
-            "entity": "WorkOrder",
-            "where": {
-              "MaintenancePlanId": {
-                "null": false
-              }
-            },
-            "maxRows": 200000,
+            "recordType": "work.work-order",
+            "where": { "maintenance-plan": { "null": false } },
             "measures": [
-              {
-                "name": "total",
-                "fn": "count"
-              },
-              {
-                "name": "compliantCount",
-                "fn": "count",
-                "where": {
-                  "Status": {
-                    "in": [
-                      "Completed",
-                      "Closed"
-                    ]
-                  },
-                  "$expr": "CompletionDate <= DueDate"
-                }
-              },
+              { "name": "total", "fn": "count" },
+              { "name": "compliantCount", "fn": "count", "where": { "status": { "in": ["Completed", "Closed"] }, "$expr": "row['completion-date'] <= row['due-date']" } },
               {
                 "name": "completedLateCount",
                 "fn": "count",
-                "where": {
-                  "Status": {
-                    "in": [
-                      "Completed",
-                      "Closed"
-                    ]
-                  },
-                  "$expr": "CompletionDate > DueDate"
-                }
+                "where": { "status": { "in": ["Completed", "Closed"] }, "$expr": "row['completion-date'] > row['due-date']" }
               },
               {
                 "name": "overdueCount",
                 "fn": "count",
-                "where": {
-                  "Status": {
-                    "notIn": [
-                      "Cancelled",
-                      "Rejected",
-                      "Completed",
-                      "Closed"
-                    ]
-                  },
-                  "$expr": "DueDate < today()"
-                }
+                "where": { "status": { "notIn": ["Cancelled", "Rejected", "Completed", "Closed"] }, "$expr": "row['due-date'] < today()" }
               },
               {
                 "name": "notYetDueCount",
                 "fn": "count",
-                "where": {
-                  "Status": {
-                    "notIn": [
-                      "Cancelled",
-                      "Rejected",
-                      "Completed",
-                      "Closed"
-                    ]
-                  },
-                  "$expr": "DueDate >= today()"
-                }
+                "where": { "status": { "notIn": ["Cancelled", "Rejected", "Completed", "Closed"] }, "$expr": "row['due-date'] >= today()" }
               },
-              {
-                "name": "determined",
-                "fn": "expr",
-                "expr": "measures.compliantCount + measures.completedLateCount + measures.overdueCount"
-              },
-              {
-                "name": "percent",
-                "fn": "expr",
-                "expr": "measures.determined == 0 ? null : round(measures.compliantCount * 100 / measures.determined, 1)"
-              },
+              { "name": "determined", "fn": "expr", "expr": "measures.compliantCount + measures.completedLateCount + measures.overdueCount" },
+              { "name": "percent", "fn": "expr", "expr": "measures.determined == 0 ? null : round(measures.compliantCount * 100 / measures.determined, 1)" },
               {
                 "name": "dataStatus",
                 "fn": "expr",
@@ -521,7 +465,8 @@
                 "fn": "expr",
                 "expr": "isEmpty(measures.percent) ? 'N/A' : text(measures.percent) + (measures.percent == round(measures.percent, 0) ? '.0' : '') + '%'"
               }
-            ]
+            ],
+            "maxRows": 200000
           }
         }
       },
@@ -537,38 +482,21 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
+          "provider": "record-aggregate",
           "parameters": {
-            "entity": "WorkOrder",
-            "maxRows": 200000,
+            "recordType": "work.work-order",
             "measures": [
-              {
-                "name": "total",
-                "fn": "count"
-              },
-              {
-                "name": "emergency",
-                "fn": "count",
-                "where": {
-                  "WorkOrderType": "Emergency"
-                }
-              },
-              {
-                "name": "percent",
-                "fn": "expr",
-                "expr": "measures.total == 0 ? null : round(measures.emergency * 100 / measures.total, 1)"
-              },
-              {
-                "name": "dataStatus",
-                "fn": "expr",
-                "expr": "measures.total == 0 ? 'NOT_READY' : 'READY'"
-              },
+              { "name": "total", "fn": "count" },
+              { "name": "emergency", "fn": "count", "where": { "work-order-type": "Emergency" } },
+              { "name": "percent", "fn": "expr", "expr": "measures.total == 0 ? null : round(measures.emergency * 100 / measures.total, 1)" },
+              { "name": "dataStatus", "fn": "expr", "expr": "measures.total == 0 ? 'NOT_READY' : 'READY'" },
               {
                 "name": "emergencyWorkRatio",
                 "fn": "expr",
                 "expr": "isEmpty(measures.percent) ? 'N/A' : text(measures.percent) + (measures.percent == round(measures.percent, 0) ? '.0' : '') + '%'"
               }
-            ]
+            ],
+            "maxRows": 200000
           }
         }
       },
@@ -584,74 +512,24 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
+          "provider": "record-aggregate",
           "parameters": {
-            "entity": "WorkOrder",
-            "maxRows": 200000,
+            "recordType": "work.work-order",
             "measures": [
-              {
-                "name": "preventive",
-                "fn": "count",
-                "where": {
-                  "WorkOrderType": "Preventive"
-                },
-                "label": "Preventive"
-              },
-              {
-                "name": "corrective",
-                "fn": "count",
-                "where": {
-                  "WorkOrderType": "Corrective"
-                },
-                "label": "Corrective"
-              },
-              {
-                "name": "emergency",
-                "fn": "count",
-                "where": {
-                  "WorkOrderType": "Emergency"
-                },
-                "label": "Emergency"
-              },
-              {
-                "name": "predictive",
-                "fn": "count",
-                "where": {
-                  "WorkOrderType": "Predictive"
-                },
-                "label": "Predictive"
-              },
-              {
-                "name": "inspection",
-                "fn": "count",
-                "where": {
-                  "WorkOrderType": "Inspection"
-                },
-                "label": "Inspection"
-              },
+              { "name": "preventive", "fn": "count", "where": { "work-order-type": "Preventive" }, "label": "Preventive" },
+              { "name": "corrective", "fn": "count", "where": { "work-order-type": "Corrective" }, "label": "Corrective" },
+              { "name": "emergency", "fn": "count", "where": { "work-order-type": "Emergency" }, "label": "Emergency" },
+              { "name": "predictive", "fn": "count", "where": { "work-order-type": "Predictive" }, "label": "Predictive" },
+              { "name": "inspection", "fn": "count", "where": { "work-order-type": "Inspection" }, "label": "Inspection" },
               {
                 "name": "other",
                 "fn": "count",
-                "where": {
-                  "WorkOrderType": {
-                    "notIn": [
-                      "Preventive",
-                      "Corrective",
-                      "Emergency",
-                      "Predictive",
-                      "Inspection"
-                    ]
-                  }
-                },
+                "where": { "work-order-type": { "notIn": ["Preventive", "Corrective", "Emergency", "Predictive", "Inspection"] } },
                 "label": "Other"
               }
             ],
-            "measureRows": {
-              "label": "name",
-              "value": "count",
-              "skipZero": true,
-              "largestFirst": true
-            }
+            "measureRows": { "label": "name", "value": "count", "skipZero": true, "largestFirst": true },
+            "maxRows": 200000
           }
         }
       },
@@ -667,123 +545,28 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
+          "provider": "record-aggregate",
           "parameters": {
-            "entity": "WorkOrder",
-            "where": {
-              "IsActive": true
-            },
-            "maxRows": 200000,
+            "recordType": "work.work-order",
+            "where": { "is-active": true },
             "measures": [
-              {
-                "name": "open",
-                "fn": "count",
-                "where": {
-                  "Status": "Open"
-                },
-                "label": {
-                  "en": "Open",
-                  "fa": "باز"
-                }
-              },
-              {
-                "name": "assigned",
-                "fn": "count",
-                "where": {
-                  "Status": "Assigned"
-                },
-                "label": {
-                  "en": "Assigned",
-                  "fa": "واگذارشده"
-                }
-              },
-              {
-                "name": "inProgress",
-                "fn": "count",
-                "where": {
-                  "Status": "InProgress"
-                },
-                "label": {
-                  "en": "In Progress",
-                  "fa": "در حال انجام"
-                }
-              },
-              {
-                "name": "onHold",
-                "fn": "count",
-                "where": {
-                  "Status": "OnHold"
-                },
-                "label": {
-                  "en": "On Hold",
-                  "fa": "معلق"
-                }
-              },
-              {
-                "name": "completed",
-                "fn": "count",
-                "where": {
-                  "Status": "Completed"
-                },
-                "label": {
-                  "en": "Completed",
-                  "fa": "تکمیل‌شده"
-                }
-              },
-              {
-                "name": "closed",
-                "fn": "count",
-                "where": {
-                  "Status": "Closed"
-                },
-                "label": {
-                  "en": "Closed",
-                  "fa": "بسته‌شده"
-                }
-              },
-              {
-                "name": "cancelled",
-                "fn": "count",
-                "where": {
-                  "Status": "Cancelled"
-                },
-                "label": {
-                  "en": "Cancelled",
-                  "fa": "لغوشده"
-                }
-              },
-              {
-                "name": "rejected",
-                "fn": "count",
-                "where": {
-                  "Status": "Rejected"
-                },
-                "label": {
-                  "en": "Rejected",
-                  "fa": "ردشده"
-                }
-              },
+              { "name": "open", "fn": "count", "where": { "status": "Open" }, "label": { "en": "Open", "fa": "باز" } },
+              { "name": "assigned", "fn": "count", "where": { "status": "Assigned" }, "label": { "en": "Assigned", "fa": "واگذارشده" } },
+              { "name": "inProgress", "fn": "count", "where": { "status": "InProgress" }, "label": { "en": "In Progress", "fa": "در حال انجام" } },
+              { "name": "onHold", "fn": "count", "where": { "status": "OnHold" }, "label": { "en": "On Hold", "fa": "معلق" } },
+              { "name": "completed", "fn": "count", "where": { "status": "Completed" }, "label": { "en": "Completed", "fa": "تکمیل‌شده" } },
+              { "name": "closed", "fn": "count", "where": { "status": "Closed" }, "label": { "en": "Closed", "fa": "بسته‌شده" } },
+              { "name": "cancelled", "fn": "count", "where": { "status": "Cancelled" }, "label": { "en": "Cancelled", "fa": "لغوشده" } },
+              { "name": "rejected", "fn": "count", "where": { "status": "Rejected" }, "label": { "en": "Rejected", "fa": "ردشده" } },
               {
                 "name": "criticalOpen",
                 "fn": "count",
-                "where": {
-                  "Status": {
-                    "in": [
-                      "Open",
-                      "Assigned",
-                      "InProgress",
-                      "OnHold"
-                    ]
-                  },
-                  "Priority": "Critical"
-                },
+                "where": { "status": { "in": ["Open", "Assigned", "InProgress", "OnHold"] }, "priority": "Critical" },
                 "label": "Critical & Open"
               }
             ],
-            "measureRows": {
-              "label": "name",
-              "value": "count"
-            }
+            "measureRows": { "label": "name", "value": "count" },
+            "maxRows": 200000
           }
         }
       },
@@ -799,36 +582,15 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
+          "provider": "record-aggregate",
           "parameters": {
-            "entity": "WorkOrder",
-            "where": {
-              "IsActive": true
-            },
-            "maxRows": 200000,
+            "recordType": "work.work-order",
+            "where": { "is-active": true },
             "measures": [
-              {
-                "name": "workOrderTotal",
-                "fn": "count"
-              },
-              {
-                "name": "workOrderOverdue",
-                "fn": "count",
-                "where": {
-                  "Status": {
-                    "in": [
-                      "Open",
-                      "Assigned",
-                      "InProgress",
-                      "OnHold"
-                    ]
-                  },
-                  "DueDate": {
-                    "lt": "$now"
-                  }
-                }
-              }
-            ]
+              { "name": "workOrderTotal", "fn": "count" },
+              { "name": "workOrderOverdue", "fn": "count", "where": { "status": { "in": ["Open", "Assigned", "InProgress", "OnHold"] }, "due-date": { "lt": "$now" } } }
+            ],
+            "maxRows": 200000
           }
         }
       },
@@ -844,107 +606,23 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
+          "provider": "record-aggregate",
           "parameters": {
-            "entity": "WorkRequest",
-            "where": {
-              "IsActive": true
-            },
-            "maxRows": 200000,
+            "recordType": "work.work-request",
+            "where": { "is-active": true },
             "measures": [
-              {
-                "name": "draft",
-                "fn": "count",
-                "where": {
-                  "Status": "Draft"
-                },
-                "label": {
-                  "en": "Draft",
-                  "fa": "پیش‌نویس"
-                }
-              },
-              {
-                "name": "submitted",
-                "fn": "count",
-                "where": {
-                  "Status": "Submitted"
-                },
-                "label": {
-                  "en": "Submitted",
-                  "fa": "ارسال‌شده"
-                }
-              },
-              {
-                "name": "underReview",
-                "fn": "count",
-                "where": {
-                  "Status": "UnderReview"
-                },
-                "label": {
-                  "en": "Under Review",
-                  "fa": "در حال بازبینی"
-                }
-              },
-              {
-                "name": "approved",
-                "fn": "count",
-                "where": {
-                  "Status": "Approved"
-                },
-                "label": {
-                  "en": "Approved",
-                  "fa": "تاییدشده"
-                }
-              },
-              {
-                "name": "planned",
-                "fn": "count",
-                "where": {
-                  "Status": "Planned"
-                },
-                "label": {
-                  "en": "Planned",
-                  "fa": "زمان‌بندی‌شده"
-                }
-              },
-              {
-                "name": "converted",
-                "fn": "count",
-                "where": {
-                  "Status": "Converted"
-                },
-                "label": {
-                  "en": "Converted",
-                  "fa": "تبدیل‌شده"
-                }
-              },
-              {
-                "name": "rejected",
-                "fn": "count",
-                "where": {
-                  "Status": "Rejected"
-                },
-                "label": {
-                  "en": "Rejected",
-                  "fa": "ردشده"
-                }
-              },
-              {
-                "name": "cancelled",
-                "fn": "count",
-                "where": {
-                  "Status": "Cancelled"
-                },
-                "label": {
-                  "en": "Cancelled",
-                  "fa": "لغوشده"
-                }
-              }
+              { "name": "draft", "fn": "count", "where": { "status": "draft" }, "label": { "en": "Draft", "fa": "پیش‌نویس" } },
+              { "name": "submitted", "fn": "count", "where": { "status": "submitted" }, "label": { "en": "Submitted", "fa": "ارسال‌شده" } },
+              { "name": "underReview", "fn": "count", "where": { "status": "under-review" }, "label": { "en": "Under Review", "fa": "در حال بازبینی" } },
+              { "name": "approved", "fn": "count", "where": { "status": "approved" }, "label": { "en": "Approved", "fa": "تاییدشده" } },
+              { "name": "planned", "fn": "count", "where": { "status": "planned" }, "label": { "en": "Planned", "fa": "زمان‌بندی‌شده" } },
+              { "name": "converted", "fn": "count", "where": { "status": "converted" }, "label": { "en": "Converted", "fa": "تبدیل‌شده" } },
+              { "name": "rejected", "fn": "count", "where": { "status": "rejected" }, "label": { "en": "Rejected", "fa": "ردشده" } },
+              { "name": "cancelled", "fn": "count", "where": { "status": "cancelled" }, "label": { "en": "Cancelled", "fa": "لغوشده" } }
             ],
-            "measureRows": {
-              "label": "name",
-              "value": "count"
-            }
+            "measureRows": { "label": "name", "value": "count" },
+            "maxRows": 200000,
+            "permission": "WorkOrder.View"
           }
         }
       },
@@ -960,32 +638,16 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
+          "provider": "record-aggregate",
           "parameters": {
-            "entity": "WorkRequest",
-            "where": {
-              "IsActive": true
-            },
-            "maxRows": 200000,
+            "recordType": "work.work-request",
+            "where": { "is-active": true },
             "measures": [
-              {
-                "name": "workRequestTotal",
-                "fn": "count"
-              },
-              {
-                "name": "workRequestPendingAction",
-                "fn": "count",
-                "where": {
-                  "Status": {
-                    "in": [
-                      "Submitted",
-                      "UnderReview",
-                      "Approved"
-                    ]
-                  }
-                }
-              }
-            ]
+              { "name": "workRequestTotal", "fn": "count" },
+              { "name": "workRequestPendingAction", "fn": "count", "where": { "status": { "in": ["submitted", "under-review", "approved"] } } }
+            ],
+            "maxRows": 200000,
+            "permission": "WorkOrder.View"
           }
         }
       }

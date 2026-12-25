@@ -724,12 +724,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "Discipline",
-            "value": "DisciplineId",
-            "label": "Name"
-          },
+          "provider": "record-options",
+          "parameters": { "recordType": "organization.discipline", "label": "name", "activeOnly": false },
           "permission": "EngineeringDocuments.View"
         }
       },
@@ -745,12 +741,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "Project",
-            "value": "ProjectId",
-            "label": "ProjectName"
-          },
+          "provider": "record-options",
+          "parameters": { "recordType": "core.project", "label": "project-name", "activeOnly": false },
           "permission": "EngineeringDocuments.View"
         }
       },
@@ -766,19 +758,8 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
-          "parameters": {
-            "entity": "Discipline",
-            "fields": [
-              "Name"
-            ],
-            "sort": [
-              "Name"
-            ],
-            "where": {
-              "IsActive": true
-            }
-          },
+          "provider": "record",
+          "parameters": { "recordType": "organization.discipline", "fields": ["name"], "as": { "disciplineId": "id" }, "sort": ["name"], "where": { "is-active": true } },
           "permission": "EngineeringDocuments.View"
         }
       },

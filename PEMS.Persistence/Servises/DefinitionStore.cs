@@ -79,6 +79,7 @@ public sealed class DefinitionStore : IDefinitionStore
             .Select(d => new PublishedDefinition(d.Kind, d.Key, d.AppKey, d.PublishedVersion!.VersionNumber, d.PublishedVersion.PayloadJson, d.PublishedVersion.ContentHash, d.TitleJson))
             .FirstOrDefaultAsync(ct);
         if (row is not null && DefinitionSections.IsStoredContainer(row.Kind, row.PayloadJson)) row = null;   // SCRUM-1315: a container is never served as itself
+        if (row is not null) row = FixedModels.Shipped.Over(row);   // SCRUM-1398: a model with fixed access is read as the package gives it
         row = RegisteredDefinitions.Or(row, kind, key, appKey);   // SCRUM-1245: no row: the definition the product registers in code (a row always wins)
         Keep(cacheKey, new Entry(stamp, row), TimeSpan.FromHours(1), generation);
         return row;
@@ -108,6 +109,7 @@ public sealed class DefinitionStore : IDefinitionStore
         var held = (await SectionsAsync(ct)).List(kind, appKey);
         var heldKeys = held.Select(h => h.Key).ToHashSet(StringComparer.Ordinal);
         rows = held.Concat(rows.Where(r => !heldKeys.Contains(r.Key) && !DefinitionSections.IsStoredContainer(r.Kind, r.PayloadJson))).OrderBy(d => d.Key, StringComparer.Ordinal).ToList();
+        if (kind == FixedModels.Kind) rows = rows.Select(FixedModels.Shipped.Over).ToList();
         var all = RegisteredDefinitions.Merge(kind, appKey, rows);   // SCRUM-1245: plus the registered definitions with no row
         Keep(cacheKey, new ListEntry(stamp, all), TimeSpan.FromHours(1), generation);
         return all;

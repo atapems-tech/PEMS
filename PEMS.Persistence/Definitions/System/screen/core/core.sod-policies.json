@@ -331,30 +331,12 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "SoDPolicy",
-            "fields": [
-              "Description",
-              "IsActive",
-              "PermissionAId",
-              "PermissionBId"
-            ],
-            "search": [],
-            "lookups": [
-              {
-                "name": "permissionA",
-                "entity": "Permission",
-                "foreignKey": "PermissionAId",
-                "label": "Name"
-              },
-              {
-                "name": "permissionB",
-                "entity": "Permission",
-                "foreignKey": "PermissionBId",
-                "label": "Name"
-              }
-            ]
+            "recordType": "core.sod-policy",
+            "fields": ["description", "is-active", "permission-a", "permission-b"],
+            "as": { "isActive": "is-active", "permissionAId": "permission-a", "permissionBId": "permission-b", "soDPolicyId": "id" },
+            "lookups": [{ "name": "permissionA", "field": "permission-a", "label": "name" }, { "name": "permissionB", "field": "permission-b", "label": "name" }]
           }
         }
       },
@@ -370,13 +352,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "Permission",
-            "value": "PermissionId",
-            "label": "Name",
-            "active": "IsActive"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "core.permission", "label": "name" }
         }
       }
     },
@@ -393,45 +370,23 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "SoDPolicy",
-            "map": {
-              "permissionAId": "PermissionAId",
-              "permissionBId": "PermissionBId",
-              "description": "Description"
-            },
-            "required": [
-              "PermissionAId",
-              "PermissionBId"
-            ],
-            "defaults": {
-              "IsActive": true,
-              "CreatedDate": "$now"
-            },
+            "recordType": "core.sod-policy",
+            "map": { "permissionAId": "permission-a", "permissionBId": "permission-b", "description": "description" },
+            "required": ["permission-a", "permission-b"],
             "unique": [
               {
-                "fields": [
-                  "PermissionAId",
-                  "PermissionBId"
-                ],
+                "fields": ["permission-a", "permission-b"],
                 "symmetric": true,
-                "where": {
-                  "IsActive": true
-                },
-                "message": {
-                  "en": "An active policy for this permission pair already exists.",
-                  "fa": "برای این جفت مجوز از قبل سیاست فعالی وجود دارد."
-                }
+                "where": { "is-active": true },
+                "message": { "en": "An active policy for this permission pair already exists.", "fa": "برای این جفت مجوز از قبل سیاست فعالی وجود دارد." }
               }
             ],
             "deny": [
               {
                 "when": "values.permissionAId == values.permissionBId",
-                "message": {
-                  "en": "A permission cannot conflict with itself.",
-                  "fa": "یک مجوز نمی‌تواند با خودش تعارض داشته باشد."
-                }
+                "message": { "en": "A permission cannot conflict with itself.", "fa": "یک مجوز نمی‌تواند با خودش تعارض داشته باشد." }
               }
             ]
           },
@@ -454,11 +409,8 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.toggle",
-          "parameters": {
-            "entity": "SoDPolicy",
-            "property": "IsActive"
-          },
+          "handler": "record.toggle",
+          "parameters": { "recordType": "core.sod-policy" },
           "success": {
             "en": "Status updated.",
             "fa": "وضعیت به‌روز شد."

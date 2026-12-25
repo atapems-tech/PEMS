@@ -115,7 +115,7 @@ public sealed class OperationReader(IServiceScopeFactory scopes, OperationCatalo
         if (invoked.NoInput) return [];
         var answer = invoked.Answer;
         foreach (var step in (parameters.GetValueOrDefault("path") ?? "").Split('.', StringSplitOptions.RemoveEmptyEntries))
-            answer = answer?.GetType().GetProperty(step)?.GetValue(answer);
+            answer = answer?.GetType().GetProperty(step) is { } next && !next.IsSecret() ? next.GetValue(answer) : null;
         if (answer is null) return [];
         IEnumerable<object?> items = answer is string ? [answer] : answer is IEnumerable e ? e.Cast<object?>() : [answer];
         return items.Select(Row).ToList();
@@ -124,7 +124,7 @@ public sealed class OperationReader(IServiceScopeFactory scopes, OperationCatalo
     private static IDictionary<string, object?> Row(object? item)
     {
         if (item is null or string || item.GetType().IsPrimitive || item is decimal) return new Dictionary<string, object?> { ["value"] = item };
-        return item.GetType().GetProperties().Where(p => p.GetIndexParameters().Length == 0 && Show(p.PropertyType))
+        return item.GetType().GetProperties().Where(p => p.GetIndexParameters().Length == 0 && Show(p.PropertyType) && !p.IsSecret())
             .ToDictionary(p => char.ToLowerInvariant(p.Name[0]) + p.Name[1..], p => p.GetValue(item), StringComparer.Ordinal);
     }
 

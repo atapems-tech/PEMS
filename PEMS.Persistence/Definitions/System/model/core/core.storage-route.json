@@ -1,0 +1,51 @@
+{
+  "kind": "model",
+  "key": "core.storage-route",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Storage route",
+    "fa": "قانون مسیریابی ذخیره‌سازی"
+  },
+  "description": {
+    "en": "Which files go to which storage provider, on the StorageRoutes table; read only.",
+    "fa": "کدام فایل‌ها به کدام محل ذخیره‌سازی می‌رود، روی جدول StorageRoutes؛ فقط خواندنی."
+  },
+  "payload": {
+    "model": {
+      "module": "core",
+      "slug": "storage-route",
+      "titleField": "module"
+    },
+    "storage": {
+      "adopt": {
+        "table": { "name": "StorageRoutes", "key": "StorageRouteId" },
+        "write": false,
+        "columns": {
+          "module": "Module",
+          "document-type": "DocumentType",
+          "storage-provider": "StorageProviderId",
+          "relative-root-path": "RelativeRootPath",
+          "is-enabled": "IsEnabled",
+          "is-default": "IsDefault",
+          "priority": "Priority"
+        },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+      }
+    },
+    "fields": [
+      { "slug": "module", "type": "text", "title": {"en": "Module", "fa": "ماژول"}, "multiline": true, "required": true },
+      { "slug": "document-type", "type": "text", "title": {"en": "Document type", "fa": "نوع سند"}, "multiline": true },
+      { "slug": "storage-provider", "type": "lookup", "title": {"en": "Storage provider", "fa": "ارائه‌دهنده‌ی ذخیره‌سازی"}, "target": "core.storage-provider", "required": true },
+      { "slug": "relative-root-path", "type": "text", "title": {"en": "Relative root", "fa": "مسیر نسبی"}, "multiline": true },
+      { "slug": "is-enabled", "type": "bool", "title": {"en": "Enabled", "fa": "فعال"} },
+      { "slug": "is-default", "type": "bool", "title": {"en": "Default", "fa": "پیش‌فرض"} },
+      { "slug": "priority", "type": "number", "title": {"en": "Priority", "fa": "اولویت"} }
+    ],
+    "access": {
+      "everyone": ["read"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "fixed": { "read": ["SystemAdmin"] }
+    }
+  }
+}

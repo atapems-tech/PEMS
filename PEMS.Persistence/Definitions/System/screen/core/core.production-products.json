@@ -327,27 +327,13 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "ProductionProduct",
-            "fields": [
-              "Code",
-              "Name",
-              "Grade",
-              "Category",
-              "DefaultUnit",
-              "IsActive",
-              "Notes",
-              "CreatedDate"
-            ],
-            "search": [
-              "Code",
-              "Name",
-              "Grade"
-            ],
-            "sort": [
-              "Code"
-            ]
+            "recordType": "production.product",
+            "fields": ["code", "name", "grade", "category", "default-unit", "is-active", "notes", "created-at"],
+            "as": { "defaultUnit": "default-unit", "isActive": "is-active", "createdDate": "created-at", "productionProductId": "id" },
+            "search": ["code", "name", "grade"],
+            "sort": ["code"]
           }
         }
       }
@@ -365,49 +351,14 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "ProductionProduct",
-            "map": {
-              "code": "Code",
-              "name": "Name",
-              "grade": "Grade",
-              "category": "Category",
-              "defaultUnit": "DefaultUnit",
-              "notes": "Notes"
-            },
-            "required": [
-              "Code",
-              "Name"
-            ],
-            "transform": {
-              "Category": [
-                {
-                  "kind": "default",
-                  "value": "FinishedGood"
-                }
-              ],
-              "DefaultUnit": [
-                {
-                  "kind": "default",
-                  "value": "EA"
-                }
-              ]
-            },
-            "defaults": {
-              "IsActive": true,
-              "CreatedDate": "$utcnow"
-            },
+            "recordType": "production.product",
+            "gate": "create",
+            "map": { "code": "code", "name": "name", "grade": "grade", "category": "category", "defaultUnit": "default-unit", "notes": "notes" },
+            "required": ["code", "name"],
             "unique": [
-              {
-                "fields": [
-                  "Code"
-                ],
-                "message": {
-                  "en": "A production product with this code already exists.",
-                  "fa": "محصول تولیدی با این کد از قبل وجود دارد."
-                }
-              }
+              { "fields": ["code"], "message": { "en": "A production product with this code already exists.", "fa": "محصول تولیدی با این کد از قبل وجود دارد." } }
             ]
           },
           "success": {

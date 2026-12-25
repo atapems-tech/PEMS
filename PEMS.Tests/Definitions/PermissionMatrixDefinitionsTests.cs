@@ -46,7 +46,7 @@ public sealed class PermissionMatrixDefinitionsTests
     public async Task The_form_loads_the_cells_of_the_role_and_saving_sets_every_module_of_the_matrix()
     {
         var (scopes, permissions) = Setup();
-        var loaded = await new EntityRecordLoader(scopes, EntityCatalog.Default(), new OperationReader(scopes, Operations)).LoadAsync(Params("permission-matrix-edit"), "Engineer", Admin, CancellationToken.None);
+        var loaded = await new FormLoader(new OperationReader(scopes, Operations)).LoadAsync(Params("permission-matrix-edit"), "Engineer", Admin, CancellationToken.None);
         Assert.Equal("WorkOrder|View,WorkOrder|Edit", loaded!["cells"]);
 
         var done = await new OperationInvokeAction(scopes, Operations).ExecuteAsync(new ActionInvocation(
@@ -78,10 +78,10 @@ public sealed class PermissionMatrixDefinitionsTests
     [Fact]
     public void The_role_list_shows_the_configured_module_count_by_role_name()
     {
-        // SCRUM-932 (AD-09): one RolePermission row per configured module, matched on the role name (counts.parentKey)
+        // SCRUM-932 (AD-09): one RolePermission row per configured module, matched on the role name
         string Read(string kind, string key) => PEMS.Tests.TestSupport.ShippedDefinitions.Text(kind, key);   // SCRUM-1313: its own file or its container
-        var count = JsonNode.Parse(Read("data-source", "permission-matrix-roles"))!["payload"]!["parameters"]!["counts"]![0]!;
-        Assert.Equal(("configuredModules", "RolePermission", "RoleName", "Name"), ((string)count["name"]!, (string)count["entity"]!, (string)count["foreignKey"]!, (string)count["parentKey"]!));
+        var count = JsonNode.Parse(Read("data-source", "permission-matrix-roles"))!["payload"]!["parameters"]!["sourceCounts"]![0]!;
+        Assert.Equal(("configuredModules", "permission-matrix-rights", "roleName", "name"), ((string)count["name"]!, (string)count["source"]!, (string)count["column"]!, (string)count["on"]!));
         Assert.Contains("\"key\": \"configuredModules\"", Read("page", "permission-matrix"));
     }
 }

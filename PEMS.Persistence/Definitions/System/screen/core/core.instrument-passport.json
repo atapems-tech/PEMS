@@ -1391,32 +1391,14 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "Alarm",
-            "fields": [
-              "InstrumentId",
-              "AlarmTag",
-              "AlarmType",
-              "Priority",
-              "SetPoint",
-              "Unit",
-              "Description",
-              "Action",
-              "IsActive"
-            ],
-            "search": [
-              "AlarmTag",
-              "AlarmType",
-              "Priority",
-              "Description"
-            ],
-            "sort": [
-              "AlarmType"
-            ],
-            "where": {
-              "IsActive": true
-            }
+            "recordType": "assets.alarm",
+            "fields": ["instrument", "alarm-tag", "alarm-type", "priority", "set-point", "unit", "description", "action", "is-active"],
+            "as": { "instrumentId": "instrument", "alarmTag": "alarm-tag", "alarmType": "alarm-type", "setPoint": "set-point", "isActive": "is-active", "alarmId": "id" },
+            "search": ["alarm-tag", "alarm-type", "priority", "description"],
+            "sort": ["alarm-type"],
+            "where": { "is-active": true }
           }
         }
       },
@@ -1432,26 +1414,21 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "ControlLoop",
-            "fields": [
-              "InstrumentId",
-              "LoopNumber",
-              "Description",
-              "ProcessArea",
-              "ControllerType",
-              "ControllerSystem",
-              "IsActive"
-            ],
-            "search": [
-              "LoopNumber",
-              "Description",
-              "ProcessArea"
-            ],
-            "where": {
-              "IsActive": true
-            }
+            "recordType": "assets.control-loop",
+            "fields": ["instrument", "loop-number", "description", "process-area", "controller-type", "controller-system", "is-active"],
+            "as": {
+              "instrumentId": "instrument",
+              "loopNumber": "loop-number",
+              "processArea": "process-area",
+              "controllerType": "controller-type",
+              "controllerSystem": "controller-system",
+              "isActive": "is-active",
+              "loopId": "id"
+            },
+            "search": ["loop-number", "description", "process-area"],
+            "where": { "is-active": true }
           }
         }
       },
@@ -1467,31 +1444,21 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "IOPoint",
-            "fields": [
-              "InstrumentId",
-              "TagNumber",
-              "IOType",
-              "SignalType",
-              "PLCName",
-              "Rack",
-              "Slot",
-              "Channel",
-              "Address",
-              "Description",
-              "IsActive"
-            ],
-            "search": [
-              "TagNumber",
-              "PLCName",
-              "Address",
-              "Description"
-            ],
-            "where": {
-              "IsActive": true
-            }
+            "recordType": "assets.io-point",
+            "fields": ["instrument", "tag-number", "io-type", "signal-type", "plc-name", "rack", "slot", "channel", "address", "description", "is-active"],
+            "as": {
+              "instrumentId": "instrument",
+              "tagNumber": "tag-number",
+              "iOType": "io-type",
+              "signalType": "signal-type",
+              "pLCName": "plc-name",
+              "isActive": "is-active",
+              "iOPointId": "id"
+            },
+            "search": ["tag-number", "plc-name", "address", "description"],
+            "where": { "is-active": true }
           }
         }
       }

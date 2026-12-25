@@ -97,7 +97,8 @@
       "everyone": ["read", "create", "edit", "delete"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
       "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "MaintenancePlan.View" }] },
-      "gates": { "edit": { "permission": "MaintenancePlan.Edit" }, "create": { "permission": "MaintenancePlan.Create" }, "fromDecision": { "permission": "RCMFMEA.Approve" } }
+      "gates": { "edit": { "permission": "MaintenancePlan.Edit" }, "create": { "permission": "MaintenancePlan.Create" }, "fromDecision": { "permission": "RCMFMEA.Approve" } },
+      "grants": [{ "permission": "JobPlan.View", "fields": ["job-plan", "is-active"] }]
     },
     "form": {
       "maintenance-plan-record-meter": {
@@ -439,31 +440,31 @@
               },
               {
                 "as": "e",
-                "handler": "entity.read",
+                "handler": "record.read",
                 "parameters": {
-                  "entity": "Equipment",
-                  "match": { "EquipmentId": "eid" },
+                  "match": { "id": "eid" },
                   "missing": { "fa": "تخصیص یافت نشد.", "en": "The assignment was not found." },
-                  "permission": "MaintenancePlan.Create"
+                  "permission": "MaintenancePlan.Create",
+                  "recordType": "assets.equipment"
                 },
                 "values": { "eid": "step:a.equipment" }
               },
               {
                 "as": "f",
-                "handler": "entity.read",
+                "handler": "record.read",
                 "when": "not isEmpty(steps.s['failure-mode'])",
-                "parameters": { "entity": "FailureMode", "match": { "FailureModeId": "fid" }, "optional": true, "permission": "MaintenancePlan.Create" },
+                "parameters": { "match": { "id": "fid" }, "optional": true, "permission": "MaintenancePlan.Create", "recordType": "maintenance.failure-mode" },
                 "values": { "fid": "step:s.failure-mode" }
               },
               {
                 "as": "c",
-                "handler": "entity.read",
+                "handler": "record.read",
                 "parameters": {
-                  "entity": "EquipmentCriticality",
-                  "match": { "EquipmentId": "eid" },
-                  "where": { "IsActive": true },
+                  "match": { "equipment": "eid" },
+                  "where": { "is-active": true },
                   "optional": true,
-                  "permission": "MaintenancePlan.Create"
+                  "permission": "MaintenancePlan.Create",
+                  "recordType": "assets.equipment-criticality"
                 },
                 "values": { "eid": "step:a.equipment" }
               },
@@ -476,7 +477,7 @@
                   "ointerval": "step:a.override-interval-days",
                   "inspection": "step:s.inspection-interval-days",
                   "defaultinterval": "step:s.default-interval-days",
-                  "cls": "step:c.CriticalityClass"
+                  "cls": "step:c.criticality-class"
                 },
                 "parameters": {
                   "values": {
@@ -507,13 +508,13 @@
                 "as": "v",
                 "handler": "values.compute",
                 "values": {
-                  "tag": "step:e.TagNumber",
+                  "tag": "step:e.tag-number",
                   "sid": "step:s.id",
                   "ver": "step:s.version-number",
                   "type": "step:s.strategy-type",
                   "recommended": "step:s.recommended-trigger-type",
-                  "fmname": "step:f.Name",
-                  "fmfa": "step:f.NameFa",
+                  "fmname": "step:f.name",
+                  "fmfa": "step:f.name-fa",
                   "days": "step:i.days",
                   "cls": "step:b.cls"
                 },
@@ -530,7 +531,7 @@
             ],
             "row": {
               "id": "field:id",
-              "tag": "step:e.TagNumber",
+              "tag": "step:e.tag-number",
               "strategy": "step:v.strategy",
               "failureMode": "step:v.failureMode",
               "title": "step:v.title",
@@ -748,9 +749,9 @@
               },
               {
                 "as": "discipline",
-                "handler": "entity.read",
+                "handler": "record.read",
                 "when": "not isEmpty(steps.strategy['owner-discipline'])",
-                "parameters": { "entity": "Discipline", "optional": true, "permission": "MaintenancePlan.Edit" },
+                "parameters": { "optional": true, "permission": "MaintenancePlan.Edit", "recordType": "organization.discipline", "match": { "id": "id" } },
                 "values": { "id": "step:strategy.owner-discipline" }
               },
               {
@@ -828,7 +829,7 @@
                   "note": "step:base.note",
                   "skills": "step:strategy.required-skills",
                   "discipline": "step:discipline.id",
-                  "usable": "step:discipline.IsActive"
+                  "usable": "step:discipline.is-active"
                 },
                 "parameters": {
                   "values": {

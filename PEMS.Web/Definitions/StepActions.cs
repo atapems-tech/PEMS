@@ -118,7 +118,7 @@ public interface IStepResultKeys
 /// <summary>
 /// <c>action.steps</c>. Parameters: <c>steps</c> (1 to 20 of <c>{ "as": "name", "handler": "key", "parameters": {...}, "values": { "target": "source" } }</c>) and <c>transaction</c> (default true).
 /// A source is <c>field:name</c> (a posted value), <c>literal:text</c> or <c>step:as.key</c> (a value an earlier step returned). The values every step returned are returned by the action as <c>as.key</c>,
-/// so the redirect of the action definition can use <c>{as.key}</c>. An <c>entity.update</c> or <c>entity.toggle</c> step returns <c>before.X</c> and <c>after.X</c> (SCRUM-1164).
+/// so the redirect of the action definition can use <c>{as.key}</c>.
 /// </summary>
 public sealed class StepsAction(IServiceProvider services, IActionTransaction transaction) : IActionHandler, IAccessGate<ActionInvocation>
 {

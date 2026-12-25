@@ -1,4 +1,6 @@
-﻿namespace PEMS.Domain.Entities;
+﻿using PEMS.Domain.Common;
+
+namespace PEMS.Domain.Entities;
 
 public class User
 {
@@ -12,6 +14,7 @@ public class User
 
     public string Username { get; set; } = string.Empty;
 
+    [Secret]
     public string PasswordHash { get; set; } = string.Empty;
 
     public string? Email { get; set; }

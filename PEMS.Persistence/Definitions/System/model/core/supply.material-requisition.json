@@ -101,7 +101,15 @@
         "approve": { "permission": "MaterialRequisition.Approve", "message": { "en": "You do not have permission for this action.", "fa": "شما اجازه‌ی این کار را ندارید." } },
         "create": { "permission": "MaterialRequisition.Create", "message": { "en": "You do not have permission for this action.", "fa": "برای این کار مجوز ندارید." } },
         "return": { "permission": "PreProcurement.Edit", "message": { "en": "You do not have permission for this action.", "fa": "برای این کار مجوز ندارید." } }
-      }
+      },
+      "grants": [
+        { "permission": "Relationship.View", "fields": ["mr-number", "equipment-tag"] },
+        { "permission": "PreProcurement.View", "fields": ["mr-number", "description", "state", "is-active", "package"] },
+        { "permission": "ProcurementPackage.Edit", "fields": ["mr-number", "description", "state", "is-active", "package"] },
+        { "permission": "ProcurementPackage.View", "fields": ["mr-number", "description", "state", "required-date", "is-active", "package"] },
+        { "permission": "DisciplineWorkspace.View", "fields": ["discipline-id", "project-id", "mr-number", "state"] },
+        { "permission": "Correspondence.Create", "fields": ["mr-number", "created-at"] }
+      ]
     },
     "search": {
       "type": "MaterialRequisition",
@@ -185,8 +193,8 @@
         "description": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": { "entity": "Discipline", "value": "DisciplineId", "label": "Name", "active": "IsActive" },
+          "provider": "record-options",
+          "parameters": { "recordType": "organization.discipline", "label": "name" },
           "permission": "MaterialRequisition.Create"
         }
       },
@@ -196,8 +204,8 @@
         "description": { "en": "Engineers", "fa": "مهندسان" },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": { "entity": "Employee", "value": "EmployeeId", "label": "{FirstName} {LastName}", "active": "IsActive" },
+          "provider": "record-options",
+          "parameters": { "recordType": "organization.employee", "label": "{first-name} {last-name}" },
           "permission": "MaterialRequisition.Create"
         }
       },
@@ -462,8 +470,8 @@
         "description": { "en": "Projects", "fa": "پروژه‌ها" },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": { "entity": "Project", "value": "ProjectId", "label": "ProjectName", "active": "IsActive" },
+          "provider": "record-options",
+          "parameters": { "recordType": "core.project", "label": "project-name" },
           "permission": "MaterialRequisition.Create"
         }
       },
