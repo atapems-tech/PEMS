@@ -57,7 +57,7 @@ public sealed class FlowTasksProvider(IServiceScopeFactory scopes) : IGridDataPr
             ["stage"] = !fa ? task.StageName : !string.IsNullOrWhiteSpace(task.StageNameFa) ? task.StageNameFa : label(WorkflowStageLabels.ResourceKey(task.StageName), task.StageName),
             ["isPersonal"] = task.IsPersonal,
             ["recordId"] = task.BusinessObjectId,
-            ["recordPath"] = task.RecordPath ?? WorkflowTaskLinks.TryGetPath(task.BusinessObjectType, task.BusinessObjectId, targets) ?? "",
+            ["recordPath"] = task.RecordPath ?? WorkflowTaskLinks.TryGetPath(task.BusinessObjectType, task.BusinessObjectId, targets, task.Flow) ?? "",
             ["assignedDate"] = task.AssignedDate,
             ["dueDate"] = task.DueDate,
             ["isOverdue"] = task.IsOverdue,

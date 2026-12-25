@@ -164,7 +164,9 @@ public sealed class ModelFlowKeyedCheck(PEMSDbContext db, IServiceProvider servi
         try { root = JsonNode.Parse(payloadJson) as JsonObject; } catch (JsonException) { return []; }
         if (root is null || !SlugWorkflowShape.IsSlugShape(root) || !RecordSql.IsModelKey(key, out _, out _)) return [];
         var app = string.IsNullOrWhiteSpace(appKey) ? "core" : appKey.Trim();
-        if (await ModelAsync(app, key, ct) is not { } model) return [];
+        // SCRUM-1399: a flow beside a record is checked against that record's type, and the flow of a record type against the type that names it
+        var registry = services.GetRequiredService<RecordTypeRegistry>();
+        if ((await ModelAsync(app, KindChecks.Str(root["of"]) ?? key, ct) ?? await FlowPlace.TypeAsync(registry, key, payloadJson, ct)) is not { } model) return [];
         var errors = SlugWorkflowShape.AgainstModel(root, model).ToList();
         // SCRUM-1304 (E1-B4): the values of create-record name fields of the target
         var targets = new Dictionary<string, RecordType>(StringComparer.Ordinal);

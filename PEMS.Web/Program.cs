@@ -140,7 +140,6 @@ builder.Services.AddScoped<PEMS.Web.Definitions.FormOptionsHydrator>();   // SCR
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionHydrator>(sp => sp.GetRequiredService<PEMS.Web.Definitions.FormOptionsHydrator>());   // SCRUM-437: options of a form field from its data source
 builder.Services.AddScoped<PEMS.Web.Definitions.ActionExecutor>();
 // SCRUM-437/578 pilot: the registered providers and handlers a definition may name
-builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.WorkflowExecuteAction>();
 // SCRUM-593 to 595: ordered steps in one transaction, result binding and the security-key step-up as settings of an action definition
 builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.StepsAction>();
 // SCRUM-596 and 615: a file that comes in (file.upload) and a file that goes out (file.export) are settings of an action definition
@@ -425,7 +424,6 @@ builder.Services.AddScoped<IWorkflowInstanceControl>(sp => (IWorkflowInstanceCon
 // Enterprise Actor Resolution (مشترک بین گردش‌کارها) + اتصال به موتور گردش‌کار
 builder.Services.AddScoped<PEMS.Application.ActorResolution.IEnterpriseActorResolver, PEMS.Persistence.Services.EnterpriseActorResolver>();
 builder.Services.AddScoped<IWorkflowActorResolutionHook, PEMS.Persistence.Workflow.ActorResolutionWorkflowHook>();
-builder.Services.AddScoped<IWorkflowBusinessContextProvider, PEMS.Web.Definitions.RecordWorkflowFacts>();   // SCRUM-1019
 
 // Phase 1 Hardening: نسخه‌بندی/Binding/اعتبارسنجی/رجیستری/مدل خواندنی. IWorkflowRuntime بدون تغییر امضا؛
 // پارامترهای اختیاری سازنده‌ی WorkflowRuntimeService از همین ثبت‌ها پر می‌شوند.
@@ -433,7 +431,6 @@ builder.Services.AddScoped<IWorkflowBusinessContextProvider, PEMS.Web.Definition
 builder.Services.AddSingleton<IWorkflowActionRegistry>(_ => PEMS.Persistence.Workflow.PemsWorkflowContracts.CreateActionRegistry());
 builder.Services.AddSingleton<IWorkflowConditionEvaluator>(_ => new WorkflowConditionEvaluator());
 // SCRUM-999 (ADR-0017): the sink keeps the status field of a module record in step with its workflow; other business objects are left to their modules (as with the no-op sink before)
-builder.Services.AddSingleton<IWorkflowEventSink, PEMS.Web.Definitions.RecordStatusEventSink>();
 builder.Services.AddScoped<IWorkflowReferenceCatalog, PemsWorkflowReferenceCatalog>();
 builder.Services.AddScoped<IWorkflowAuthorizationHook, AccessControlWorkflowAuthorizationHook>();
 // SCRUM-103: what each module's code needs from its definition; the validator rejects a version that breaks it

@@ -1,24 +1,23 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
-using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
 using PEMS.Application.Grids;
 using PEMS.Persistence.Context;
-using PEMS.WorkflowPlatform.Interfaces;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1120: workflow-rows, the running approval workflow of the records of a model as plain rows, for a pipeline or a page grid (record-workflow gives the parts of the workflow components instead):
+// SCRUM-1120: workflow-rows, the flow of the records of a model as plain rows, for a pipeline or a page grid (model-workflow gives the parts of the workflow components instead):
 //   { "kind": "grid", "provider": "workflow-rows", "permission": "Module.View",
-//     "parameters": { "recordType": "shop.order", "objectType": "Order", "rows": "instance" } }
-// objectType is the name the runtime keeps the records under (the key of the model when left out). rows:
-//   instance  the workflow of the record of the filter id: id (the instance), recordId, stage, status, owner (the roles that are asked now, joined " / "), started, completed, mine (one of them is mine)
-//   history   its actions in the order the runtime gives them: id (1..), actionDate, actionType, fromStage, toStage, decision, role, comment
-//   tasks     what waits for the reader, over all records: id (the record), stage, since; one row per record, the oldest first
+//     "parameters": { "recordType": "shop.order", "flow": "shop.order-approval", "rows": "instance" } }
+// flow is a flow beside the record (FlowPlace); the flow of its status when left out. The names of the statuses are the English ones. rows:
+//   instance  the flow of the record of the filter id: id and recordId (the record), stage (empty at the end), status (Running, or the final status), owner (who is asked now: the roles of the steps, or
+//             the participants who have not voted, joined " / "), started, completed, mine (one of them is mine); no row for a record whose flow was never started
+//   history   what happened since its last start, the oldest first: id (1..), actionDate, actionType, fromStage, toStage, decision, role, comment
+//   tasks     what waits for the reader, over all records: id (the record), stage, since; the oldest first
 // The rows of a record need the read right of the model (or permission) and the row access of the record; tasks are the reader's own.
 public sealed class WorkflowRowsProvider(IServiceScopeFactory scopes) : IGridDataProvider, IAccessGate<GridDataRequest>, IReadsUnderPermission
 {
-    public const string ProviderKey = "workflow-rows", Instance = "instance", History = "history", Tasks = "tasks";
+    public const string ProviderKey = "workflow-rows", Instance = "instance", History = "history", Tasks = "tasks", Running = "Running";
     private static readonly CatalogInputs Parameters = CatalogInputs.Of("source:workflow-rows");
 
     public string Key => ProviderKey;
@@ -30,52 +29,76 @@ public sealed class WorkflowRowsProvider(IServiceScopeFactory scopes) : IGridDat
         RecordFields.CheckKey(parameters, errors);
         foreach (var name in Parameters.Unknown(parameters ?? [])) errors.Add(new("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a parameter of {ProviderKey}."));
         RecordAccess.CheckPermission(parameters?[RecordAccess.Permission], "/permission", errors);
+        FlowStep.CheckFlow(parameters, errors);
         if (EntityJson.Str(parameters?["rows"]) is not (Instance or History or Tasks)) errors.Add(new("/rows", "wrong-type", "Def_Err_Type", $"rows is {Instance}, {History} or {Tasks}."));
-        if (parameters?["objectType"] is { } named && string.IsNullOrWhiteSpace(EntityJson.Str(named))) errors.Add(new("/objectType", "wrong-type", "Def_Err_Type", "objectType is the name the runtime keeps the records under."));
         return errors;
     }
 
     public Task<bool> MayAsync(GridDataRequest request, CancellationToken ct) => RecordAccess.MayReadAsync(scopes, request.Parameters, request.Roles, ct);
 
-    /// <summary>Whether a list of assigned roles ("A, B") holds a role of the reader. Pure.</summary>
-    public static bool Mine(string? assigned, IReadOnlyCollection<string> roles)
-        => assigned?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Any(r => roles.Contains(r, StringComparer.Ordinal)) == true;
-
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
-        var (type, may) = await RecordAccess.ReadGateAsync(services, request.Parameters, request.Roles, ct);
-        if (type is null) throw new GridQueryException("unknown record type");
+        var (gated, may) = await RecordAccess.ReadGateAsync(services, request.Parameters, request.Roles, ct);
+        if (gated is null) throw new GridQueryException("unknown record type");
         if (!may) throw new UnauthorizedAccessException();
-        var (db, runtime, kind) = (services.GetRequiredService<PEMSDbContext>(), services.GetRequiredService<IWorkflowRuntime>(), request.Parameters.GetValueOrDefault("objectType") ?? type.Key);
+        if (await FlowPlace.NamedAsync(services, gated, request.Parameters.GetValueOrDefault(FlowStep.Flow), ct) is not { } type || await ModelFlows.ForAsync(services, type, ct) is not { } flow) return ([], 0);
+        var db = services.GetRequiredService<PEMSDbContext>();
         (IReadOnlyList<object>, int) Page(IEnumerable<Dictionary<string, object?>> rows, params string[] taken) => GridRows.Page(rows, request.Grid, taken.ToHashSet(StringComparer.OrdinalIgnoreCase));
 
         if (request.Parameters.GetValueOrDefault("rows") == Tasks)
         {
-            var employee = await db.Users.AsNoTracking().Where(u => u.UserName == request.UserName).Select(u => u.EmployeeId).FirstOrDefaultAsync(ct);
-            if (employee is null) return ([], 0);   // a task is an employee's
-            var waiting = (await runtime.GetPendingTasksAsync(employee.Value, request.Roles.ToList())).Where(t => t.BusinessObjectType == kind).GroupBy(t => t.BusinessObjectId).Select(g => g.First());
+            if (await ModelFlowActors.EmployeeOfAsync(db, request.UserName, ct) is not { } employee) return ([], 0);   // a task is an employee's
+            var waiting = await ModelInbox.PendingAsync(services, [(type, flow)], employee, request.Roles, request.UserName, ct);
             return Page(waiting.OrderBy(t => t.AssignedDate).ThenBy(t => t.BusinessObjectId).Select(t => new Dictionary<string, object?>(StringComparer.Ordinal) { ["id"] = t.BusinessObjectId, ["stage"] = t.StageName, ["since"] = t.AssignedDate }));
         }
 
         var asked = request.Grid.Filters.FirstOrDefault(f => string.Equals(f.Field, "id", StringComparison.OrdinalIgnoreCase))?.Value;
-        if (!int.TryParse(asked, NumberStyles.None, CultureInfo.InvariantCulture, out var id) || !await RecordRowAccess.CanSeeAsync(db, type, id, request.Roles, request.UserName, ct)
-            || await runtime.GetInstanceAsync(kind, id) is not { } instance) return ([], 0);
-        if (request.Parameters.GetValueOrDefault("rows") == Instance)
-        {
-            var roles = instance.PendingStages.Select(s => s.AssignedToRole).Where(r => !string.IsNullOrWhiteSpace(r)).ToList();
-            return Page([new(StringComparer.Ordinal)
-            {
-                ["id"] = instance.WorkflowInstanceId, ["recordId"] = id, ["stage"] = instance.CurrentStageName ?? "", ["status"] = instance.Status, ["owner"] = string.Join(" / ", roles),
-                ["started"] = instance.StartDate, ["completed"] = instance.CompletionDate, ["mine"] = instance.Status == "Running" && roles.Any(r => Mine(r, request.Roles)),
-            }], "id");
-        }
-        var history = await runtime.GetHistoryAsync(instance.WorkflowInstanceId);
-        return Page(history.Select((h, i) => new Dictionary<string, object?>(StringComparer.Ordinal)
-        {
-            ["id"] = i + 1, ["actionDate"] = h.ActionDate, ["actionType"] = h.ActionType, ["fromStage"] = h.FromStageName ?? "", ["toStage"] = h.ToStageName ?? "", ["decision"] = h.Decision ?? "", ["role"] = h.Role ?? "",
-            ["comment"] = h.Comment ?? "",
-        }), "id");
+        if (!int.TryParse(asked, NumberStyles.None, CultureInfo.InvariantCulture, out var id) || !await RecordRowAccess.CanSeeAsync(db, type, id, request.Roles, request.UserName, ct)) return ([], 0);
+        var history = SinceStart(await ModelFlows.HistoryAsync(db, type, id, ct));
+        if (request.Parameters.GetValueOrDefault("rows") == History) return Page(HistoryRows(flow, history), "id");
+        if (await ModelFlowActors.OpenTaskAsync(db, type, id, ct) is not { } task) return ([], 0);
+        var slots = flow.Status(task.Status)?.Vote is null ? null : await ModelFlowActors.SlotsAsync(db, type, id, task.Status, ct);
+        return Page([InstanceRow(flow, id, task, history.Count > 0 ? history[0].GetValueOrDefault("created-at") as DateTime? : null, slots, request.Roles)], "id");
     }
+
+    private static DateTime? Local(DateTime? utc) => utc is { } at ? DateTime.SpecifyKind(at, DateTimeKind.Utc).ToLocalTime() : null;
+
+    private static string Name(ModelFlow flow, object? slug) => slug is string s ? flow.Status(s)?.Title("en") ?? s : "";
+
+    /// <summary>The row of the flow of a record that stands in <paramref name="task"/>; <paramref name="slots"/> are the votes of a status with a vote. Pure.</summary>
+    public static Dictionary<string, object?> InstanceRow(ModelFlow flow, int id, FlowTask task, DateTime? started, IReadOnlyList<VoteSlot>? slots, IReadOnlyCollection<string> roles)
+    {
+        var ended = flow.Idle(task.Status);
+        var asked = ended ? [] : slots is null ? flow.Leaving(task.Status).Where(t => t.Inbox).SelectMany(t => t.Roles).Distinct(StringComparer.Ordinal).ToList()
+            : slots.Where(s => s.Decision == "Pending").Select(s => s.Participant[(s.Participant.IndexOf(':') + 1)..]).ToList();
+        return new(StringComparer.Ordinal)
+        {
+            ["id"] = id, ["recordId"] = id, ["stage"] = ended ? "" : Name(flow, task.Status), ["status"] = ended ? Name(flow, task.Status) : Running, ["owner"] = string.Join(" / ", asked),
+            ["started"] = Local(started), ["completed"] = ended ? Local(task.EnteredAt) : null, ["mine"] = asked.Any(r => roles.Contains(r, StringComparer.Ordinal)),
+        };
+    }
+
+    /// <summary>The history of the last run, the oldest first: from the newest row that starts the flow (of a history that has none, all of it). Pure.</summary>
+    public static IReadOnlyList<Dictionary<string, object?>> SinceStart(IReadOnlyList<Dictionary<string, object?>> newestFirst)
+    {
+        var last = newestFirst.ToList().FindIndex(h => h.GetValueOrDefault("transition") is null && h.GetValueOrDefault("action") is null or StartAct);
+        return newestFirst.Take(last < 0 ? newestFirst.Count : last + 1).Reverse().ToList();
+    }
+
+    private const string StartAct = "Start";
+
+    /// <summary>The rows of <paramref name="history"/> (the oldest first). Pure.</summary>
+    public static IEnumerable<Dictionary<string, object?>> HistoryRows(ModelFlow flow, IReadOnlyList<Dictionary<string, object?>> history) => history.Select((h, i) =>
+    {
+        var transition = h.GetValueOrDefault("transition") as string;
+        var act = h.GetValueOrDefault("action") as string ?? (transition is null ? StartAct : flow.Transitions.FirstOrDefault(t => t.Slug == transition)?.Action ?? transition);
+        return new Dictionary<string, object?>(StringComparer.Ordinal)
+        {
+            ["id"] = i + 1, ["actionDate"] = Local(h.GetValueOrDefault("created-at") as DateTime?), ["actionType"] = act, ["fromStage"] = Name(flow, h.GetValueOrDefault("from-status")),
+            ["toStage"] = flow.Idle(h.GetValueOrDefault("to-status") as string) ? "" : Name(flow, h.GetValueOrDefault("to-status")), ["decision"] = act == StartAct ? "" : act,
+            ["role"] = h.GetValueOrDefault("role") as string ?? "", ["comment"] = h.GetValueOrDefault("comment") as string ?? "",
+        };
+    });
 }

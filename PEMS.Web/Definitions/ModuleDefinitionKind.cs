@@ -68,7 +68,7 @@ public sealed class ModuleDefinitionKind : IDefinitionKind
             if (targets is not JsonObject map || map.Count > 200) errors.Add(new("/settings/linkTargets", "wrong-type", "Def_Err_Type", "linkTargets maps a business object type to the address of its record page."));
             else foreach (var (name, value) in map)
             {
-                if (!System.Text.RegularExpressions.Regex.IsMatch(name, "^[A-Za-z][A-Za-z0-9]{0,63}$")) errors.Add(new($"/settings/linkTargets/{name}", "invalid-name", "Def_Err_Key", "A business object type is a plain name."));
+                if (!RecordSql.IsModelKey(name, out _, out _) && !System.Text.RegularExpressions.Regex.IsMatch(name, "^[A-Za-z][A-Za-z0-9]{0,63}$")) errors.Add(new($"/settings/linkTargets/{name}", "invalid-name", "Def_Err_Key", "A business object type is a plain name, or the address of a model or of a flow beside a record."));
                 if (!Address(value) || (KindChecks.Str(value) ?? "").Split("{id}").Length != 2) errors.Add(new($"/settings/linkTargets/{name}", "wrong-type", "Def_Err_Type", "An address is local, starts with a slash and holds {id} once."));
             }
         }

@@ -340,8 +340,8 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
     }
 
     /// <summary>
-    /// SCRUM-1012: the buttons of a <c>workflow-action-bar</c> from the <c>action</c> rows of a <c>record-workflow</c> data source: <c>{ "source": "/d/km-article-workflow?f.id={{params.id|url}}&amp;f.part=actions" }</c>.
-    /// The bar posts <c>instanceId</c>, <c>actionType</c> and <c>comment</c> to its <c>action</c> (a <c>workflow.execute</c> action definition, <c>/a/{key}</c>) and comes back to this page. Without rows
+    /// SCRUM-1012: the buttons of a <c>workflow-action-bar</c> from the <c>action</c> rows of a <c>model-workflow</c> data source: <c>{ "source": "/d/km-article-workflow?f.id={{params.id|url}}&amp;f.part=actions" }</c>.
+    /// The bar posts <c>instanceId</c>, <c>actionType</c> and <c>comment</c> to its <c>action</c> (a <c>workflow.transition</c> action definition, <c>/a/{key}</c>) and comes back to this page. Without rows
     /// (no workflow, or no action for this user) the bar shows its <c>none</c> text.
     /// </summary>
     private async Task<bool> WorkflowActionsAsync(PageRender part, JsonObject binding, JsonObject options)
@@ -367,7 +367,7 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
     }
 
     /// <summary>
-    /// SCRUM-1012: the entries of a <c>workflow-history</c> from the <c>history</c> rows of a <c>record-workflow</c> data source (title, detail, actor, comment, when, tone):
+    /// SCRUM-1012: the entries of a <c>workflow-history</c> from the <c>history</c> rows of a <c>model-workflow</c> data source (title, detail, actor, comment, when, tone):
     /// <c>{ "source": "/d/km-article-workflow?f.id={{params.id|url}}&amp;f.part=history" }</c>; newest first as the source gives them.
     /// </summary>
     private async Task<bool> WorkflowHistoryAsync(PageRender part, JsonObject binding, JsonObject options)

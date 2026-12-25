@@ -24,6 +24,7 @@ public static partial class ModelFlows
         public Task<IReadOnlyList<string>> VotersAsync(FlowStatus status, CancellationToken ct) => Task.FromResult<IReadOnlyList<string>>(status.Vote switch
         {
             { Each: { } each } => Listed(each.Field, FlowVoteEach.Prefix),   // SCRUM-1250 (G1): one voter group per value of the record's list field
+            { Given: true } when WorkflowStartAction.ParticipantsOf(invocation.Values.GetValueOrDefault(WorkflowStartAction.Participants)) is { } given => given.Select(r => "role:" + r).ToList(),   // SCRUM-1399
             { Roles: { Count: > 0 } roles } => roles.Select(r => "role:" + r).ToList(),
             { Field: { } field } => Listed(field, "user:"),
             _ => [],
@@ -37,7 +38,7 @@ public static partial class ModelFlows
         public async Task OpenVoteAsync(FlowStatus status, IReadOnlyList<string> voters, CancellationToken ct)
         {
             if (_task is not { } task) return;
-            RecordSql.IsModelKey(type.Key, out var module, out var model);
+            RecordSql.IsModelKey(type.FlowKey, out var module, out var model);
             foreach (var voter in voters)
                 await RecordDb.ExecuteAsync(db, ModelFlowActors.VoteInsert, [task, module, model, Id, status.Slug, voter, invocation.UserName], ct);
         }
@@ -56,7 +57,7 @@ public static partial class ModelFlows
             // no resolver configured: fail closed, as the old engine (WorkflowRuntimeService.cs:513)
             if (services.GetService<IWorkflowActorResolutionHook>() is not { } hook)
                 return new(FlowResolutionKind.Failed, ActorResolutionStates.NoConfiguration, []);
-            RecordSql.IsModelKey(type.Key, out var module, out _);
+            RecordSql.IsModelKey(type.FlowKey, out var module, out _);
             var facts = ModelFlowActors.Facts(type, row);
             foreach (var (name, value) in _facts) facts[name] = value is null ? null : EntityJson.Show(RecordValues.Shown(value));   // SCRUM-1069
             var outcome = await hook.ResolveAsync(new WorkflowActorResolutionContext(
@@ -67,13 +68,13 @@ public static partial class ModelFlows
 
         public Task CloseAsync(string left, CancellationToken ct)
         {
-            RecordSql.IsModelKey(type.Key, out var module, out var model);
+            RecordSql.IsModelKey(type.FlowKey, out var module, out var model);
             return RecordDb.ExecuteAsync(db, ModelFlowActors.TaskClose, [module, model, Id, left, invocation.UserName], ct);
         }
 
         public async Task OpenAsync(FlowStatus status, FlowResolution? resolution, CancellationToken ct)
         {
-            RecordSql.IsModelKey(type.Key, out var module, out var model);
+            RecordSql.IsModelKey(type.FlowKey, out var module, out var model);
             _task = ModelFlowActors.Employee(await RecordDb.ScalarAsync(db, ModelFlowActors.TaskInsert, [module, model, Id, status.Slug, resolution?.State, resolution?.Details, invocation.UserName], ct));
             if (resolution is null || _task is not { } task) return;
             foreach (var c in resolution.Candidates)   // written once, at entry, and never updated
@@ -84,9 +85,12 @@ public static partial class ModelFlows
         {
             // the old AutoSkip: a history row with the reason and no actor, then the skip transition's move and effects
             await WriteHistoryAsync(db, type, Id, skip.Slug, status.Slug, skip.To, "auto-skip: " + reason, null, null, null, ct);
-            var (skipColumn, skipStored) = ModelAdoptions.WriteColumn(type, statusField.Name, skip.To);   // SCRUM-1323 (G-WA): as the table stores it
-            await RecordAudit.UpdateAsync(db, type, $"{skipColumn} = @p0", $"{RecordSql.Sys(type, "id")} = @p1", [skipStored, Id],   // SCRUM-1250: with its audit row
-                new Dictionary<string, object?>(StringComparer.Ordinal) { [statusField.Name] = skip.To }, invocation.UserName, ct);
+            if (type.Beside is null)
+            {
+                var (skipColumn, skipStored) = ModelAdoptions.WriteColumn(type, statusField.Name, skip.To);   // SCRUM-1323 (G-WA): as the table stores it
+                await RecordAudit.UpdateAsync(db, type, $"{skipColumn} = @p0", $"{RecordSql.Sys(type, "id")} = @p1", [skipStored, Id],   // SCRUM-1250: with its audit row
+                    new Dictionary<string, object?>(StringComparer.Ordinal) { [statusField.Name] = skip.To }, invocation.UserName, ct);
+            }
             row[statusField.Name] = skip.To;
             foreach (var effect in skip.Effects)
                 if (await RunEffectAsync(services, db, type, Id, row, statusField, skip, status.Slug, effect, invocation, ct) is { } refused) return refused;

@@ -841,7 +841,7 @@ public static partial class RegisteredDefinitions
               ]
             }
             """),
-        new("component", "entity-workflow", """{"en":"Workflow of a record","fa":"گردش‌کار یک رکورد"}""", """{"en":"The workflow of the record of a detail page: the stage stepper, the buttons of the actions the engine offers the signed-in user (with a comment box) and the history. Fed by a record-workflow data source (permission-checked); the buttons post to a workflow.execute action and come back to the page.","fa":"گردش‌کار رکورد یک صفحه‌ی جزئیات: مراحل، دکمه‌های اقدام‌هایی که موتور به کاربر واردشده پیشنهاد می‌دهد (با جعبه‌ی توضیح) و تاریخچه. از یک منبع داده‌ی record-workflow خوانده می‌شود (با بررسی دسترسی)؛ دکمه‌ها به یک کنش workflow.execute ارسال می‌شوند و به همین صفحه برمی‌گردند."}""",
+        new("component", "entity-workflow", """{"en":"Workflow of a record","fa":"گردش‌کار یک رکورد"}""", """{"en":"The workflow of the record of a detail page: the stage stepper, the buttons of the actions the engine offers the signed-in user (with a comment box) and the history. Fed by a model-workflow data source (permission-checked); the buttons post to a workflow.transition action and come back to the page.","fa":"گردش‌کار رکورد یک صفحه‌ی جزئیات: مراحل، دکمه‌های اقدام‌هایی که موتور به کاربر واردشده پیشنهاد می‌دهد (با جعبه‌ی توضیح) و تاریخچه. از یک منبع داده‌ی model-workflow خوانده می‌شود (با بررسی دسترسی)؛ دکمه‌ها به یک کنش workflow.transition ارسال می‌شوند و به همین صفحه برمی‌گردند."}""",
             """
             {
               "parameters": {
@@ -852,11 +852,11 @@ public static partial class RegisteredDefinitions
                 "url": {
                   "type": "string",
                   "required": true,
-                  "description": "The record-workflow data source with the record id: /d/{key}?f.id={{params.id|url}}"
+                  "description": "The model-workflow data source with the record id: /d/{key}?f.id={{params.id|url}}"
                 },
                 "action": {
                   "type": "string",
-                  "description": "The workflow.execute action the buttons post to: /a/{key}. Without it the buttons are not shown."
+                  "description": "The workflow.transition action the buttons post to: /a/{key}. Without it the buttons are not shown."
                 },
                 "history": {
                   "type": "boolean",

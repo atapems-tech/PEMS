@@ -50,6 +50,9 @@ public sealed record FlowVote(string Strategy, int? Minimum, string Approve, str
     /// <summary>SCRUM-1250 (MOC fix round): <c>eachVote</c>: the effects of the approve or reject step run with every vote cast for it (as the old services wrote on each click), not once when decided.</summary>
     public bool EachVote { get; init; }
 
+    /// <summary>SCRUM-1399: <c>participants: { "given": true }</c>: the step that enters the status names them (its value <c>participants</c>).</summary>
+    public bool Given { get; init; }
+
     /// <summary>The old ApprovalStrategy of <see cref="Strategy"/>.</summary>
     public string OldStrategy => Strategy switch
     {
@@ -204,7 +207,7 @@ public sealed record FlowTransition(string Slug, string? En, string? Fa, IReadOn
     /// <summary>SCRUM-1069: the check of the whole route before this step (<see cref="ModelFlowRouting"/>); null for none.</summary>
     public FlowRoute? Route { get; init; }
 
-    /// <summary>SCRUM-1069: the step is the "otherwise" of a route: it is taken by that route only.</summary>
+    /// <summary>SCRUM-1069: the step is the "otherwise" of a route, or (SCRUM-1399) <c>"by": "step"</c>: it is taken by that route, or by a step of an action that names it, and offered to nobody.</summary>
     public bool ByRoute { get; init; }
 
     /// <summary>SCRUM-1069: the step needs a comment.</summary>
@@ -230,6 +233,15 @@ public sealed record FlowTransition(string Slug, string? En, string? Fa, IReadOn
 
     /// <summary>SCRUM-1250 (ERP round 1): who may take the step by a rule table (<see cref="ModelFlowAuthority"/>); null = not limited so.</summary>
     public FlowAuthority? Authority { get; init; }
+
+    /// <summary>SCRUM-1399: the right the step needs besides its roles, in place of the right a model has for each of its steps; null for none named.</summary>
+    public string? Permission { get; init; }
+
+    /// <summary>SCRUM-1399: the kind of act the step is (Approve, Reject, Return, ...): a page may name the step by it, and its button, reason and history follow it (<see cref="WorkflowComponents"/>).</summary>
+    public string? Action { get; init; }
+
+    /// <summary>Whether one of <paramref name="roles"/> may take the step (a step that names no role is open to every role).</summary>
+    public bool Holds(IReadOnlyCollection<string> roles) => Roles.Count == 0 || Roles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase));
 
     public string Title(string? culture) => ModelFlow.TitleOf(En, Fa, culture) ?? Slug;
 }
@@ -258,7 +270,7 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
         return new ModelFlow(modelKey, KindChecks.Str(root["slug"]) ?? model, statuses, transitions)
         {
             Timers = Objects(root["timers"]).Select(TimerOf).OfType<FlowTimer>().ToList(), StartGiven = KindChecks.Str(root["start"]) == "given", Rows = root["rows"] as JsonObject,
-            Facts = ModelFlowRouting.FactsOf(root["facts"]),
+            Facts = ModelFlowRouting.FactsOf(root["facts"]), Of = KindChecks.Str(root["of"]),
         };
     }
 
@@ -294,11 +306,12 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
     /// <summary>The vote of a status; null without its approve and reject steps.</summary>
     private static FlowVote? VoteOf(JsonObject? vote)
     {
-        if (KindChecks.Str(vote?["approve"]) is not { } approve || KindChecks.Str(vote?["reject"]) is not { } reject) return null;
+        if (KindChecks.Str(vote?["approve"]) is not { } approve || KindChecks.Str(vote!["reject"]) is null && KindChecks.Str(vote["strategy"]) != SlugWorkflowShape.LastVote) return null;
         var people = vote!["participants"] as JsonObject;
-        return new FlowVote(KindChecks.Str(vote["strategy"]) ?? "all", WholeNumber(vote["minimum"]), approve, reject, Names(people?["roles"]), KindChecks.Str(people?["field"]))
+        return new FlowVote(KindChecks.Str(vote["strategy"]) ?? "all", WholeNumber(vote["minimum"]), approve, KindChecks.Str(vote["reject"]) ?? "", Names(people?["roles"]), KindChecks.Str(people?["field"]))
         {
             PerRole = On(vote["perRole"]), EachVote = On(vote["eachVote"]), Each = EachOf(people), EmptyApproves = KindChecks.Str(vote["empty"]) == "approve",   // SCRUM-1250 (G1)
+            Given = On(people?["given"]),
             Choices = (vote["choices"] as JsonArray)?.Select(KindChecks.Str).OfType<string>().Select(c => c.ToLowerInvariant()).ToList(),
         };
     }
@@ -317,12 +330,13 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
             ByVote = votes.Count > 0, PerRoleVote = votes.Any(v => v.PerRole),
             RequirePermission = On(t["requirePermission"]),
             Lifecycle = KindChecks.Str(t["lifecycle"]),   // SCRUM-1323 (G-2LEG)
-            Inbox = t["inbox"] is not JsonValue inbox || !inbox.TryGetValue<bool>(out var listed) || listed,   // SCRUM-1250 (E4)
+            Inbox = !ModelFlowRouting.ByStep(t) && (t["inbox"] is not JsonValue inbox || !inbox.TryGetValue<bool>(out var listed) || listed),   // SCRUM-1250 (E4)
             Guards = RecordRules.Parse(t["guards"]) ?? [],
             Gate = KindChecks.Str(t["gate"]),   // SCRUM-1250 (G2)
             Deny = t["deny"] as JsonArray,   // SCRUM-1350
-            Route = ModelFlowRouting.RouteOf(t["route"]), ByRoute = otherwise.Contains(slug), CommentRequired = KindChecks.Str(t["comment"]) == ModelFlowRouting.CommentRequired,   // SCRUM-1069
+            Route = ModelFlowRouting.RouteOf(t["route"]), ByRoute = otherwise.Contains(slug) || ModelFlowRouting.ByStep(t), CommentRequired = KindChecks.Str(t["comment"]) == ModelFlowRouting.CommentRequired,   // SCRUM-1069
             Authority = ModelFlowAuthority.Parse(t["authority"]),   // SCRUM-1250 (ERP round 1)
+            Permission = KindChecks.Str(t["permission"]), Action = KindChecks.Str(t["action"]),
         };
     }
 
@@ -417,12 +431,28 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
         return found;
     }
 
+    /// <summary>SCRUM-1399: the model or record type this flow runs beside (<see cref="FlowPlace"/>); null for the flow of a status.</summary>
+    public string? Of { get; init; }
+
+    /// <summary>The status of a record of <paramref name="type"/> whose stored place is <paramref name="stored"/>: a flow beside a record that was not started has none, not the initial one.</summary>
+    public string? At(RecordType type, object? stored) => type.Beside is null ? Current(stored) : stored as string;
+
+    /// <summary>SCRUM-1399: the step a request names: by its slug, else by the act it is (<see cref="FlowTransition.Action"/>); a Comment is an approval with a note.</summary>
+    public FlowTransition? Named(string? current, string? name)
+        => Leaving(current, name) ?? Leaving(current).FirstOrDefault(t => t.Action is not null && t.Action == name) ?? (name == CommentAct && Leaving(current).FirstOrDefault(t => t.Action == "Approve") is { } approve ? approve with { Action = CommentAct } : null);
+
+    /// <summary>SCRUM-1399: whether a record in <paramref name="status"/> does not run in this flow: not started, or ended.</summary>
+    public bool Idle(string? status) => status is null || Status(status) is { Final: true };
+
+    /// <summary>The act of an approval with a note.</summary>
+    public const string CommentAct = "Comment";
+
     /// <summary>The transition <paramref name="slug"/> when it can leave <paramref name="current"/>; null otherwise.</summary>
     public FlowTransition? Leaving(string? current, string? slug) => Leaving(current).FirstOrDefault(t => t.Slug == slug);
 
     /// <summary>The field the workflow drives: the model's field of type <c>status</c> (the one with the slug <c>status</c> when there are several); null when the model has none.</summary>
     public static RecordField? StatusField(RecordType type)
-        => type.Fields.FirstOrDefault(f => f.Type == "status" && f.Name == "status") ?? type.Fields.FirstOrDefault(f => f.Type == "status");
+        => type.Beside is not null ? FlowPlace.Field : type.Fields.FirstOrDefault(f => f.Type == "status" && f.Name == "status") ?? type.Fields.FirstOrDefault(f => f.Type == "status");
 }
 
 /// <summary>Whether the user may take a transition now, and why not.</summary>

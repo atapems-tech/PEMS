@@ -148,10 +148,11 @@ public static class ModelFlowActors
 
     /// <summary>SCRUM-1304 (E1-B11): the step the votes take (the vote's approve or reject), by the old rule (ApprovalOutcome.Decide on a parallel stage); null while they wait.</summary>
     public static string? Next(FlowVote vote, IReadOnlyList<VoteSlot> slots)
-        => PEMS.WorkflowPlatform.Services.ApprovalOutcome.Decide(true, vote.OldStrategy, vote.Minimum, slots.Select(s => new PEMS.WorkflowPlatform.Services.ApprovalVote(s.Decision, s.When)).ToList()) switch
+        => PEMS.WorkflowPlatform.Services.ApprovalOutcome.Decide(vote.Strategy != SlugWorkflowShape.LastVote, vote.OldStrategy, vote.Minimum, slots.Select(s => new PEMS.WorkflowPlatform.Services.ApprovalVote(s.Decision, s.When)).ToList()) switch
         {
             "Approve" => vote.Approve,
             "Reject" => vote.Reject,
+            ModelFlow.CommentAct => vote.Approve,
             _ => null,
         };
 
@@ -162,7 +163,7 @@ public static class ModelFlowActors
     /// </summary>
     public static async Task<List<object>> VoteLinesAsync(PEMSDbContext db, ModelFlow flow, RecordType type, int id, CancellationToken ct)
     {
-        if (flow.Statuses.FirstOrDefault(s => s.Vote is not null) is not { } status || !RecordSql.IsModelKey(type.Key, out var module, out var model)) return [];
+        if (flow.Statuses.FirstOrDefault(s => s.Vote is not null) is not { } status || !RecordSql.IsModelKey(type.FlowKey, out var module, out var model)) return [];
         var lines = await RecordDb.RowsAsync(db, """
             SELECT v.[participant], v.[decision], v.[who], v.[when] FROM [admin].[workflow-vote] v JOIN [admin].[workflow-task] t ON t.[id] = v.[task]
             WHERE t.[module] = @p0 AND t.[model] = @p1 AND t.[record] = @p2 AND t.[status] = @p3
@@ -189,7 +190,7 @@ public static class ModelFlowActors
     /// <summary>SCRUM-1304 (E1-B11): the votes of the open task of <paramref name="status"/>.</summary>
     public static async Task<IReadOnlyList<VoteSlot>> SlotsAsync(PEMSDbContext db, RecordType type, int id, string status, CancellationToken ct)
     {
-        RecordSql.IsModelKey(type.Key, out var module, out var model);
+        RecordSql.IsModelKey(type.FlowKey, out var module, out var model);
         return (await RecordDb.RowsAsync(db, VoteSelect, [module, model, id, status], ["id", "participant", "decision", "who", "when"], ct))
             .Select(r => new VoteSlot(Convert.ToInt32(r["id"], CultureInfo.InvariantCulture), r["participant"] as string ?? "", r["decision"] as string ?? "Pending", r["who"] as string, r["when"] as DateTime?))
             .ToList();
@@ -284,7 +285,7 @@ public static class ModelFlowActors
     /// <summary>The start rows of a record, newest first; none when the history table or its employee column is not made yet.</summary>
     private static async Task<IReadOnlyList<Dictionary<string, object?>>> StartRowsAsync(PEMSDbContext db, ModelFlow flow, RecordType type, int id, CancellationToken ct)
     {
-        RecordSql.IsModelKey(type.Key, out var module, out var model);
+        RecordSql.IsModelKey(type.FlowKey, out var module, out var model);
         var starts = flow.Transitions.Where(t => t.Start).Select(t => t.Slug).ToList();
         var list = starts.Count == 0 ? "" : $" OR [transition] IN ({string.Join(", ", starts.Select((_, i) => $"@p{(i + 3).ToString(CultureInfo.InvariantCulture)}"))})";
         try { return await RecordDb.RowsAsync(db, StartRowsSelect.Replace("{0}", list, StringComparison.Ordinal), [module, model, id, .. starts], ["transition", "employee", "legacy"], ct); }
@@ -418,7 +419,7 @@ public static class ModelFlowActors
     /// </summary>
     public static async Task<FlowTask?> OpenTaskAsync(PEMSDbContext db, RecordType type, int id, CancellationToken ct)
     {
-        RecordSql.IsModelKey(type.Key, out var module, out var model);
+        RecordSql.IsModelKey(type.FlowKey, out var module, out var model);
         try
         {
             if ((await RecordDb.RowsAsync(db, OpenTaskSelect, [module, model, id], ["id", "status", "entered-at"], ct)).FirstOrDefault() is not { } task
@@ -439,7 +440,7 @@ public static class ModelFlowActors
     /// <summary>SCRUM-1304 (E1-B3): when the record entered <paramref name="status"/>, from its open tasks (UTC); empty when none or the task table is not made yet.</summary>
     public static async Task<IReadOnlyList<DateTime>> OpenEntriesAsync(PEMSDbContext db, RecordType type, int id, string status, CancellationToken ct)
     {
-        RecordSql.IsModelKey(type.Key, out var module, out var model);
+        RecordSql.IsModelKey(type.FlowKey, out var module, out var model);
         try { return (await RecordDb.RowsAsync(db, OpenEntriesSelect, [module, model, id, status], ["entered-at"], ct)).Select(r => r.GetValueOrDefault("entered-at")).OfType<DateTime>().ToList(); }
         catch (SqlException e) when (NotMadeYet(e.Number)) { return []; }
     }

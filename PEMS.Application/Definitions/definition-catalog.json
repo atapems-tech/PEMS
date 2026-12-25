@@ -118,7 +118,7 @@
       "type": "object",
       "properties": {
         "flow": { "type": "object", "description": { "en": "The head of the flow: its module, model or context, name and slug.", "fa": "سرِ گردش‌کار: ماژول، مدل یا زمینه، نام و نامک آن." },
-          "properties": { "module": { "type": "string" }, "model": { "type": "string" }, "context": { "type": "string" }, "name": { "type": "string" }, "slug": { "type": "string" }, "description": { "type": "string" }, "origin": { "type": "object" } } },
+          "properties": { "module": { "type": "string" }, "model": { "type": "string" }, "of": { "type": "string" }, "context": { "type": "string" }, "name": { "type": "string" }, "slug": { "type": "string" }, "description": { "type": "string" }, "origin": { "type": "object" } } },
         "statuses": { "type": "array", "description": { "en": "The statuses (old stages) of the flow.", "fa": "وضعیت‌های گردش‌کار (مرحله‌های قدیمی)." }, "items": { "$ref": "#/inputs/flow.stored.status" } },
         "transitions": { "type": "array", "description": { "en": "The moves between statuses, with who may take them and what follows.", "fa": "جابه‌جایی میان وضعیت‌ها، با اینکه چه کسی مجاز است و چه در پی دارد." }, "items": { "$ref": "#/inputs/flow.stored.transition" } },
         "actors": { "description": { "en": "Reserved: responsible people, chains and votes.", "fa": "رزرو: مسئولان، زنجیره‌ها و رأی‌ها." } },
@@ -226,11 +226,7 @@
       "start": { "type": "object", "description": { "en": "The workflow each new record starts: the parameters of workflow.start without recordType.", "fa": "گردش‌کاری که هر رکورد تازه آغاز می‌کند: پارامترهای workflow.start بدون recordType." } }
     } },
     "action:record.create-rows.start": { "type": "object", "description": { "en": "The workflow each new record of record.create-rows starts.", "fa": "گردش‌کاری که هر رکورد تازه‌ی record.create-rows آغاز می‌کند." }, "properties": {
-      "workflow": { "type": "string", "description": { "en": "The flow or workflow that is started.", "fa": "گردش‌کاری که آغاز می‌شود." } },
-      "module": { "type": "string", "description": { "en": "With context, in place of workflow: the module the runtime keeps the workflow under.", "fa": "همراه context به‌جای workflow: ماژولی که موتور گردش‌کار را زیر آن نگه می‌دارد." } },
-      "context": { "type": "string", "description": { "en": "With module, in place of workflow: the context the runtime keeps the workflow under.", "fa": "همراه module به‌جای workflow: زمینه‌ای که موتور گردش‌کار را زیر آن نگه می‌دارد." } },
-      "objectType": { "type": "string", "description": { "en": "The object type the runtime keeps the started record under.", "fa": "نوع شیئی که موتور رکورد آغازشده را زیر آن نگه می‌دارد." } },
-      "project": { "type": "string", "description": { "en": "The field of the record that holds the project of the instance.", "fa": "فیلدی از رکورد که پروژه‌ی نمونه را دارد." } },
+      "flow": { "type": "string", "description": { "en": "The flow beside the record (module.flow).", "fa": "گردش‌کار کنار رکورد (module.flow)." } },
       "permission": { "type": "string", "description": { "en": "The permission (Module.Action) the new record is read under in place of the read right and row access of the model.", "fa": "مجوزی (Module.Action) که رکورد تازه به‌جای حق خواندن و دسترسی ردیف مدل زیر آن خوانده می‌شود." } }
     } },
     "action:record.create-rows.lines": { "type": "object", "description": { "en": "The inputs of action:record.create-rows.lines.", "fa": "ورودی‌های action:record.create-rows.lines." }, "properties": {
@@ -1766,6 +1762,7 @@
     "flow": { "type": "object", "description": { "en": "The inputs of flow.", "fa": "ورودی‌های flow." }, "properties": {
       "slug": { "description": { "en": "The slug: the short name of the part inside its owner.", "fa": "نامک: نام کوتاه این بخش در مالک خود." } },
       "model": { "description": { "en": "The model (module.slug) this part reads or writes.", "fa": "مدلی (module.slug) که این بخش می‌خواند یا می‌نویسد." } },
+      "of": { "type": "string", "description": { "en": "In place of model: the model or record type the flow runs beside, next to its status.", "fa": "به‌جای model: مدل یا نوع رکوردی که گردش‌کار کنار وضعیت آن اجرا می‌شود." } },
       "statuses": { "type": "array", "items": { "$ref": "#/inputs/flow.status" }, "description": { "en": "The statuses: of a flow, or the row statuses of an import.", "fa": "وضعیت‌ها: وضعیت‌های گردش‌کار یا وضعیت ردیف‌های ایمپورت." } },
       "transitions": { "type": "array", "items": { "$ref": "#/inputs/flow.transition" }, "description": { "en": "The moves between statuses or stages.", "fa": "جابه‌جایی‌ها میان وضعیت‌ها یا مرحله‌ها." } },
       "legacy": { "description": { "en": "What the old definition or old data was: keys and maps kept for carry-over.", "fa": "تعریف یا داده قدیمی: کلیدها و نگاشت‌هایی که برای انتقال نگه داشته شده‌اند." } },
@@ -1806,7 +1803,9 @@
       "lifecycle": { "description": { "en": "flow or legacy: for which records the move is offered.", "fa": "flow یا legacy: این جابه‌جایی برای کدام رکوردها عرضه می‌شود." } },
       "inbox": { "description": { "en": "false keeps the step out of My Work.", "fa": "مقدار false این گام را از «کارهای من» بیرون نگه می‌دارد." } },
       "route": { "type": "object", "description": { "en": "The check of the whole route before the move: { otherwise, states, reason, explain }.", "fa": "بررسی کل مسیر پیش از جابه‌جایی: { otherwise, states, reason, explain }." } },
-      "by": { "type": "string", "description": { "en": "\"gate\": who passes the gate takes the step, not the candidates of the status.", "fa": "\"gate\": کسی که از دروازه می‌گذرد این گام را برمی‌دارد، نه نامزدهای وضعیت." } },
+      "by": { "type": "string", "description": { "en": "\"gate\": who passes the gate takes the step, not the candidates of the status. \"step\": only a step of an action takes it, and nobody is offered it.", "fa": "\"gate\": کسی که از دروازه می‌گذرد این گام را برمی‌دارد، نه نامزدهای وضعیت. \"step\": تنها گامِ یک کنش آن را برمی‌دارد و به کسی پیشنهاد نمی‌شود." } },
+      "permission": { "type": "string", "description": { "en": "The permission (Module.Action) the step needs besides its roles, in the flow of a record type or beside a record.", "fa": "مجوزی (Module.Action) که گام افزون بر نقش‌ها لازم دارد، در گردش‌کار نوع رکورد یا کنار رکورد." } },
+      "action": { "type": "string", "description": { "en": "The act the step is (Approve, Reject, Return, Submit, Cancel): its colour, question and reason follow it, and a page may name the step by it.", "fa": "کاری که گام انجام می‌دهد (Approve، Reject، Return، Submit، Cancel): رنگ، پرسش و دلیل آن از همین می‌آید و صفحه می‌تواند گام را با آن بنامد." } },
       "authority": { "$ref": "#/inputs/flow.transition.authority", "description": { "en": "Who may take the move, decided by the rows of a rule table.", "fa": "چه کسی اجازه جابه‌جایی دارد، بر پایه ردیف‌های یک جدول قاعده." } }
     } },
     "flow.transition.authority": { "type": "object", "description": { "en": "The inputs of flow.transition.authority: who may take the move, by a rule table.", "fa": "ورودی‌های flow.transition.authority: چه کسی با جدول قاعده اجازه جابه‌جایی دارد." }, "properties": {
@@ -1847,7 +1846,7 @@
       "text": { "description": { "en": "The text, in fa and en where it is shown to a user.", "fa": "متن؛ اگر به کاربر نشان داده شود به فارسی و انگلیسی." } }
     } },
     "flow.vote": { "type": "object", "description": { "en": "The inputs of flow.vote.", "fa": "ورودی‌های flow.vote." }, "properties": {
-      "participants": { "description": { "en": "Who votes: roles, a field, a function, or each with voters.", "fa": "چه کسانی رأی می‌دهند: نقش‌ها، یک فیلد، یک تابع، یا each با voters." } },
+      "participants": { "description": { "en": "Who votes: roles, a field, a function, each with voters, or given: the roles the step that enters the status names.", "fa": "چه کسانی رأی می‌دهند: نقش‌ها، یک فیلد، یک تابع، یا each با voters." } },
       "strategy": { "description": { "en": "How votes are counted.", "fa": "شیوه شمارش رأی‌ها." } },
       "minimum": { "description": { "en": "The least number of votes.", "fa": "کمترین تعداد رأی." } },
       "approve": { "description": { "en": "The transition taken when the vote approves.", "fa": "جابه‌جایی‌ای که هنگام تأیید رأی‌گیری انجام می‌شود." } },
@@ -2538,20 +2537,9 @@
       "guards": { "description": { "en": "Record rules that refuse the move when they hold.", "fa": "قاعده‌های رکورد که در صورت برقراری جابه‌جایی را رد می‌کنند." } },
       "phaseGuard": { "description": { "en": "The part of the record whose phase access is asked first.", "fa": "بخشی از رکورد که دسترسی مرحله‌ای آن نخست پرسیده می‌شود." } }
     } },
-    "action:workflow.execute": { "type": "object", "description": { "en": "The parameters of the action handler workflow.execute.", "fa": "پارامترهای هندلر کنش workflow.execute." }, "properties": {
-      "objectTypes": { "type": "array", "description": { "en": "The object types the workflow action accepts.", "fa": "نوع شیءهایی که کنش گردش‌کار می‌پذیرد." } },
-      "objectType": { "type": "string", "description": { "en": "The object type the runtime keeps the record of the value recordId under (one of objectTypes); it takes the place of instanceId.", "fa": "نوع شیئی که موتور، رکورد مقدار recordId را با آن نگه می‌دارد (یکی از objectTypes)؛ جای instanceId را می‌گیرد." } },
-      "actAs": { "type": "string", "description": { "en": "The participant the actor stands for: a name with {employee} or {discipline} of the signed-in user.", "fa": "شرکت‌کننده‌ای که کاربر به‌جای او اقدام می‌کند: نامی با {employee} یا {discipline} کاربر واردشده." } },
-      "idle": { "type": "string", "description": { "en": "skip: a record without a running instance is left as it is.", "fa": "مقدار skip: رکوردی که نمونه در حال اجرا ندارد همان‌گونه می‌ماند." } },
-      "unavailable": { "type": "string", "description": { "en": "skip: when the workflow does not offer the action to the user, nothing runs and the steps before it stand.", "fa": "مقدار skip: وقتی گردش‌کار این اقدام را به کاربر نمی‌دهد چیزی اجرا نمی‌شود و گام‌های پیش از آن می‌مانند." } }
-    } },
     "action:workflow.start": { "type": "object", "description": { "en": "The parameters of the action handler workflow.start.", "fa": "پارامترهای هندلر کنش workflow.start." }, "properties": {
-      "workflow": { "type": "string", "description": { "en": "The flow or workflow this part belongs to or starts.", "fa": "گردش‌کاری که این بخش به آن تعلق دارد یا آن را آغاز می‌کند." } },
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
-      "objectType": { "type": "string", "description": { "en": "The object type the runtime keeps the started record under.", "fa": "نوع شیئی که موتور، رکورد آغازشده را با آن نگه می‌دارد." } },
-      "project": { "type": "string", "description": { "en": "The project of the started instance.", "fa": "پروژه نمونه آغازشده." } },
-      "module": { "type": "string", "description": { "en": "With context, in place of workflow: the module the runtime keeps the workflow under.", "fa": "همراه context و به جای workflow: ماژولی که موتور، گردش‌کار را زیر آن نگه می‌دارد." } },
-      "context": { "type": "string", "description": { "en": "With module, in place of workflow: the context the runtime keeps the workflow under.", "fa": "همراه module و به جای workflow: زمینه‌ای که موتور، گردش‌کار را زیر آن نگه می‌دارد." } },
+      "flow": { "type": "string", "description": { "en": "The flow beside the record (module.flow).", "fa": "گردش‌کار کنار رکورد (module.flow)." } },
       "permission": { "type": "string", "description": { "en": "The permission (Module.Action) the rows are read under in place of the read right and row access of the model.", "fa": "مجوزی (Module.Action) که ردیف‌ها به‌جای حق خواندن و دسترسی ردیفی مدل با آن خوانده می‌شوند." } }
     } },
     "action:workflow.transition": { "type": "object", "description": { "en": "The parameters of the action handler workflow.transition.", "fa": "پارامترهای هندلر کنش workflow.transition." }, "properties": {
@@ -2559,7 +2547,11 @@
       "permission": { "type": "string", "description": { "en": "The permission (Module.Action) the rows are read under in place of the read right and row access of the model.", "fa": "مجوزی (Module.Action) که ردیف‌ها به‌جای حق خواندن و دسترسی ردیفی مدل با آن خوانده می‌شوند." } },
       "deny": { "type": "array", "description": { "en": "Rules that refuse the action, each with its message.", "fa": "قاعده‌هایی که کنش را رد می‌کنند، هرکدام با پیام خود." } },
       "version": { "type": "string", "description": { "en": "The version: of the definition, or the row version posted with an edit.", "fa": "نسخه: نسخه تعریف، یا نسخه ردیف که با ویرایش فرستاده می‌شود." } },
-      "stale": { "type": "object", "description": { "en": "The message when the row was changed by someone else.", "fa": "پیام وقتی ردیف را شخص دیگری تغییر داده است." } }
+      "stale": { "type": "object", "description": { "en": "The message when the row was changed by someone else.", "fa": "پیام وقتی ردیف را شخص دیگری تغییر داده است." } },
+      "flow": { "type": "string", "description": { "en": "The flow beside the record (module.flow); left out: the flow of the record's own status.", "fa": "گردش‌کار کنار رکورد (module.flow)؛ بدون آن، گردش‌کار وضعیت خود رکورد." } },
+      "actAs": { "type": "string", "description": { "en": "The participant the actor stands for: a name with {employee} or {discipline} of the signed-in user.", "fa": "شرکت‌کننده‌ای که کاربر به‌جای او اقدام می‌کند: نامی با {employee} یا {discipline} کاربر واردشده." } },
+      "idle": { "type": "string", "description": { "en": "skip: a record without a running instance is left as it is.", "fa": "مقدار skip: رکوردی که نمونه در حال اجرا ندارد همان‌گونه می‌ماند." } },
+      "unavailable": { "type": "string", "description": { "en": "skip: when the workflow does not offer the action to the user, nothing runs and the steps before it stand.", "fa": "مقدار skip: وقتی گردش‌کار این اقدام را به کاربر نمی‌دهد چیزی اجرا نمی‌شود و گام‌های پیش از آن می‌مانند." } }
     } },
     "source:change-set-check": { "type": "object", "description": { "en": "The parameters of the data provider change-set-check.", "fa": "پارامترهای فراهم‌کننده داده change-set-check." } },
     "source:change-set-items": { "type": "object", "description": { "en": "The parameters of the data provider change-set-items.", "fa": "پارامترهای فراهم‌کننده داده change-set-items." } },
@@ -2650,7 +2642,7 @@
     "source:workflow-rows": { "type": "object", "description": { "en": "The parameters of the data provider workflow-rows.", "fa": "پارامترهای فراهم‌کننده داده workflow-rows." }, "properties": {
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
       "permission": { "type": "string", "description": { "en": "The permission (Module.Action) the rows are read under in place of the read right and row access of the model.", "fa": "مجوزی (Module.Action) که ردیف‌ها به‌جای حق خواندن و دسترسی ردیفی مدل با آن خوانده می‌شوند." } },
-      "objectType": { "type": "string", "description": { "en": "The object type the runtime keeps the records under.", "fa": "نوع شیئی که موتور گردش‌کار رکوردها را با آن نگه می‌دارد." } },
+      "flow": { "type": "string", "description": { "en": "The flow beside the record (module.flow); left out: the flow of the record's own status.", "fa": "گردش‌کار کنار رکورد (module.flow)؛ بدون آن، گردش‌کار وضعیت خود رکورد." } },
       "rows": { "type": "string", "description": { "en": "What a row is: instance (the workflow of one record), history (its actions) or tasks (what waits for the reader).", "fa": "هر ردیف چیست: instance (گردش‌کار یک رکورد)، history (اقدام‌های آن) یا tasks (آنچه منتظر خواننده است)." } }
     } },
     "source:steps-row": { "type": "object", "description": { "en": "The parameters of the data provider steps-row.", "fa": "پارامترهای فراهم‌کننده داده steps-row." }, "properties": {
@@ -2796,9 +2788,9 @@
       "rows": { "type": "string", "description": { "en": "The row set that is used: its name in sets.", "fa": "مجموعه‌ردیفی که به کار می‌رود: نام آن در sets." } },
       "columns": { "type": "array", "description": { "en": "The columns that are sent.", "fa": "ستون‌هایی که فرستاده می‌شوند." } }
     } },
-    "source:record-workflow": { "type": "object", "description": { "en": "The parameters of the data provider record-workflow.", "fa": "پارامترهای فراهم‌کننده داده record-workflow." }, "properties": {
+    "source:model-workflow": { "type": "object", "description": { "en": "The parameters of the data provider model-workflow.", "fa": "پارامترهای فراهم‌کننده داده model-workflow." }, "properties": {
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
-      "workflow": { "type": "string", "description": { "en": "The flow or workflow this part belongs to or starts.", "fa": "گردش‌کاری که این بخش به آن تعلق دارد یا آن را آغاز می‌کند." } }
+      "flow": { "type": "string", "description": { "en": "The flow beside the record (module.flow); left out: the flow of the record's own status.", "fa": "گردش‌کار کنار رکورد (module.flow)؛ بدون آن، گردش‌کار وضعیت خود رکورد." } }
     } },
     "source:rows-pipeline": { "type": "object", "description": { "en": "The parameters of the data provider rows-pipeline.", "fa": "پارامترهای فراهم‌کننده داده rows-pipeline." }, "properties": {
       "permission": { "type": "string", "description": { "en": "The permission (Module.Action) the record sources of the pipeline are read under in place of the read right and row access of their models.", "fa": "مجوزی (Module.Action) که منبع‌های رکورد این زنجیره به‌جای حق خواندن و دسترسی ردیفی مدل با آن خوانده می‌شوند." } },
@@ -2857,7 +2849,9 @@
     } },
     "action:workflow.cancel": { "type": "object", "description": { "en": "The parameters of the action handler workflow.cancel.", "fa": "پارامترهای هندلر کنش workflow.cancel." }, "properties": {
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
-      "objectType": { "type": "string", "description": { "en": "The name the workflow runtime keeps the record under.", "fa": "نامی که موتور گردش‌کار رکورد را با آن نگه می‌دارد." } }
+      "flow": { "type": "string", "description": { "en": "The flow beside the record (module.flow).", "fa": "گردش‌کار کنار رکورد (module.flow)." } },
+      "permission": { "type": "string", "description": { "en": "The permission (Module.Action) the rows are read under in place of the read right and row access of the model.", "fa": "مجوزی (Module.Action) که ردیف‌ها به‌جای حق خواندن و دسترسی ردیفی مدل با آن خوانده می‌شوند." } },
+      "transition": { "type": "string", "description": { "en": "The step (\"by\": \"step\") that ends the flow.", "fa": "گامی (\"by\": \"step\") که گردش‌کار را پایان می‌دهد." } }
     } },
     "update-where.find": { "type": "object", "description": { "en": "The row of another list for each matched row.", "fa": "ردیفی از فهرستی دیگر برای هر ردیف یافته‌شده." }, "properties": {
       "source": { "type": "string", "description": { "en": "The key of the grid data source.", "fa": "کلید منبع داده‌ی جدولی." } },

@@ -81,7 +81,7 @@ HEAD_MAP = {
               "detailPage": ("detail", "page"),   # SCRUM-1250 (T3): the page the model names as its detail page
               "attachments": ("storage", "attachments"), "follows": ("storage", "follows"), "link": ("link", None), "palette": ("palette", None)},   # SCRUM-1250 (E7): the files of a record (ModelAttachments)
     "workflow": {"module": ("flow", "module"), "context": ("flow", "context"), "name": ("flow", "name"), "description": ("flow", "description"),
-                 "slug": ("flow", "slug"), "model": ("flow", "model"), "start": ("flow", "start"), "stages": ("statuses", None), "statuses": ("statuses", None),
+                 "slug": ("flow", "slug"), "model": ("flow", "model"), "of": ("flow", "of"), "start": ("flow", "start"), "stages": ("statuses", None), "statuses": ("statuses", None),
                  "transitions": ("transitions", None), "legacy": ("legacy", None), "timers": ("timers", None),
                  "facts": ("facts", None), "rows": ("rows", None), "contract": ("flow", "contract")},   # SCRUM-1250 (N4): flow timers
     "screen": None,   # every property of an old screen goes to the screen section unchanged

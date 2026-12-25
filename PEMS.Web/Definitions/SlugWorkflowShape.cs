@@ -59,7 +59,11 @@ public static partial class SlugWorkflowShape
         var errors = new List<DefinitionFieldError>();
         KindChecks.UnknownProperties(root, "", Root, errors);
         if (!Slug.IsValid(KindChecks.Str(root["slug"]))) errors.Add(new("/slug", "slug", "Def_Err_Type", "slug is the workflow's slug: lowercase letters, digits and single dashes, a letter first, at most 60 characters."));
-        if (!Slug.IsValid(KindChecks.Str(root["model"]))) errors.Add(new("/model", "required", "Def_Err_Required", "model is the slug of the one model this workflow belongs to."));
+        if (root["of"] is { } of)   // SCRUM-1399: a flow beside a record (FlowPlace)
+        {
+            if (root["model"] is not null || !RecordSql.IsTypeKey(KindChecks.Str(of))) errors.Add(new("/of", "wrong-type", "Def_Err_Type", "of is the model (module.model) or record type the flow runs beside, in place of model."));
+        }
+        else if (!Slug.IsValid(KindChecks.Str(root["model"]))) errors.Add(new("/model", "required", "Def_Err_Required", "model is the slug of the one model this workflow belongs to."));
         if (root["legacy"] is { } legacy && legacy is not JsonObject) errors.Add(new("/legacy", "wrong-type", "Def_Err_Type", "legacy is an object: the map of the old workflow this flow replaces."));
 
         if (root["start"] is { } start && KindChecks.Str(start) != "given") errors.Add(new("/start", "wrong-type", "Def_Err_Type", "start is \"given\": a create that names a status of the flow starts there."));   // SCRUM-1080
@@ -177,6 +181,9 @@ public static partial class SlugWorkflowShape
         if (t["lifecycle"] is { } lifecycle && KindChecks.Str(lifecycle) is not (ModelFlowActors.FlowLifecycle or ModelFlowActors.LegacyLifecycle))   // SCRUM-1323 (G-2LEG)
             errors.Add(new(at + "/lifecycle", "wrong-type", "Def_Err_Type", "lifecycle is flow (only a record started in this flow) or legacy (only a record carried over without a start)."));
         Flags(t, at, errors, "retired", "forbidInitiator", "start", "requirePermission", "inbox");
+        RecordAccess.CheckPermission(t["permission"], at + "/permission", errors);   // SCRUM-1399
+        if (t["action"] is { } act && !(KindChecks.Str(act) is { Length: > 0 and <= 50 } named && named.All(char.IsAsciiLetter)))
+            errors.Add(new(at + "/action", "wrong-type", "Def_Err_Type", "action is the act the step is, in letters: Approve, Reject, Return, Submit, Cancel."));
     }
 
     /// <summary>
@@ -263,8 +270,11 @@ public static partial class SlugWorkflowShape
 
     private static readonly CatalogInputs VoteProperties = CatalogInputs.Of("flow.vote");   // SCRUM-1250: perRole, eachVote
 
-    /// <summary>SCRUM-1304 (E1-B11): the vote strategies, as the old ApprovalStrategy (all: AllApprovalsRequired, any: FirstResponse, minimum: MinimumCount).</summary>
-    public static readonly IReadOnlyList<string> VoteStrategies = ["all", "any", "minimum"];
+    /// <summary>SCRUM-1304 (E1-B11): the vote strategies, as the old ApprovalStrategy (all: AllApprovalsRequired, any: FirstResponse, minimum: MinimumCount); SCRUM-1399: last (the newest vote decides, and reject may be left out).</summary>
+    public static readonly IReadOnlyList<string> VoteStrategies = ["all", "any", "minimum", LastVote];
+
+    /// <summary>The strategy of a stage that is not parallel: the first vote that is cast is its outcome.</summary>
+    public const string LastVote = "last";
 
     /// <summary>
     /// SCRUM-1304 (E1-B11): a status's parallel vote: its participants (roles or a field of user names), its strategy and minimum, and the steps taken when the
@@ -275,9 +285,10 @@ public static partial class SlugWorkflowShape
         if (node is not JsonObject v) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "vote is { participants, strategy, minimum, approve, reject }.")); return; }
         KindChecks.UnknownProperties(v, at, VoteProperties, errors);
         int? roles = null;
-        if (v["participants"] is not JsonObject p || p["each"] is null && p.Count != 1) errors.Add(new(at + "/participants", "required", "Def_Err_Required", "participants is one of { roles }, { field } or { each, voters }."));
+        if (v["participants"] is not JsonObject p || p["each"] is null && p.Count != (p["given"] is not null && p["roles"] is not null ? 2 : 1)) errors.Add(new(at + "/participants", "required", "Def_Err_Required", "participants is one of { roles }, { field }, { each, voters } or { given } (with the roles that vote when none are given)."));
         else if (p["each"] is not null) VoteEach(p, at + "/participants", errors);   // SCRUM-1250 (G1, P18)
         else if (p["roles"] is { } r) { Roles(r, at + "/participants/roles", errors); roles = (r as JsonArray)?.Count; }
+        else if (p["given"] is JsonValue given && given.TryGetValue<bool>(out var on) && on) { }   // SCRUM-1399: named by the step that enters the status
         else if (!Slug.IsValid(KindChecks.Str(p["field"]))) errors.Add(new(at + "/participants/field", "invalid-name", "Def_Err_Key", "field is the slug of a field of user names."));
         var strategy = KindChecks.Str(v["strategy"]);
         if (strategy is null || !VoteStrategies.Contains(strategy)) errors.Add(new(at + "/strategy", "unknown-kind", "Def_Err_Type", "strategy is one of " + string.Join(", ", VoteStrategies) + "."));
@@ -291,7 +302,7 @@ public static partial class SlugWorkflowShape
         Flags(v, at, errors, "perRole", "eachVote");   // SCRUM-1250 (MOC fix round)
         foreach (var name in new[] { "approve", "reject" })
             if (KindChecks.Str(v[name]) is { Length: > 0 } step) steps.Add((status, step, $"{at}/{name}"));
-            else errors.Add(new($"{at}/{name}", "required", "Def_Err_Required", $"{name} names the transition taken when the votes {name}."));
+            else if (name == "approve" || strategy != LastVote) errors.Add(new($"{at}/{name}", "required", "Def_Err_Required", $"{name} names the transition taken when the votes {name}."));
     }
 
     private static readonly CatalogInputs EachProperties = CatalogInputs.Of("flow.vote.each");

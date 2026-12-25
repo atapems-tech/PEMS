@@ -313,8 +313,8 @@ public sealed class SqlCutoverTarget(IServiceProvider services, PEMSDbContext db
 
     private const string Actor = "system";
 
-    private string Module => RecordSql.IsModelKey(type.Key, out var module, out _) ? module : "";
-    private string Model => RecordSql.IsModelKey(type.Key, out _, out var model) ? model : "";
+    private string Module => RecordSql.IsModelKey(type.FlowKey, out var module, out _) ? module : "";
+    private string Model => RecordSql.IsModelKey(type.FlowKey, out _, out var model) ? model : "";
 
     public async Task<bool> DoneAsync(CancellationToken ct)
         => Convert.ToInt32(await RecordDb.ScalarAsync(db, LedgerSelect, [Module, Model, ModelFlowCutover.LedgerChange], ct), CultureInfo.InvariantCulture) > 0;

@@ -1,12 +1,8 @@
-using PEMS.UI.Components;
-using PEMS.WorkflowPlatform.Dtos;
-using PEMS.WorkflowPlatform.Interfaces;
+using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Models;
 
-// SCRUM-58 (#58): the workflow runtime (actions, history) mapped to the registered components, so every module draws the same actions and history from the engine's data
-// and not from its own status strings. Pure functions: no service call, nothing to mock.
-
+/// <summary>SCRUM-58: how a page shows an act of a flow (<see cref="Definitions.FlowTransition.Action"/>): its button and its line in the history. Pure.</summary>
 public static class WorkflowComponents
 {
     private static readonly Dictionary<string, (string En, string Fa, string Tone)> Described = new(StringComparer.OrdinalIgnoreCase)
@@ -21,39 +17,15 @@ public static class WorkflowComponents
         ["Start"] = ("Started", "شروع شد", "info"),
     };
 
-    /// <summary>The actions the engine offers (<see cref="WorkflowAvailableAction"/>) for <c>pems-workflow-action-bar</c>: the label in the language of the request, the tone by action, reject and cancel ask first.</summary>
-    public static IReadOnlyList<WorkflowActionItem> Actions(IEnumerable<WorkflowAvailableAction> actions, bool fa, string confirmText, Func<string?, string?>? stage = null)
-        => actions.Select(a => new WorkflowActionItem
-        {
-            ActionType = a.ActionType,
-            Label = (fa && !string.IsNullOrWhiteSpace(a.LabelFa) ? a.LabelFa : a.Label) ?? a.ActionType,
-            Tone = a.ActionType.ToLowerInvariant() switch { "approve" or "submit" or "start" => "success", "reject" or "cancel" => "danger", "return" or "reopen" => "warning", _ => "primary" },
-            Allowed = a.IsAllowed,
-            DeniedReason = a.DeniedReason,
-            Confirm = a.ActionType.Equals("Reject", StringComparison.OrdinalIgnoreCase) || a.ActionType.Equals("Cancel", StringComparison.OrdinalIgnoreCase) ? confirmText : null,
-            Target = string.IsNullOrWhiteSpace(a.ToStageName) ? null : (stage?.Invoke(a.ToStageName) ?? a.ToStageName),
-            RequireComment = PEMS.Application.Common.WorkflowActionRules.ActionRequiresReason(a.ActionType)
-        }).ToList();
+    /// <summary>The line of an act that was taken; an act without a text of its own shows its name.</summary>
+    public static (string Title, string Tone) Taken(string action, bool fa)
+        => Described.TryGetValue(action, out var a) ? (fa ? a.Fa : a.En, a.Tone) : (action, "neutral");
 
-    private static (string Title, string Tone) Describe(string actionType, bool fa)
-        => Described.TryGetValue(actionType, out var a) ? (fa ? a.Fa : a.En, a.Tone) : (actionType, "neutral");
+    /// <summary>The tone of the button of an act.</summary>
+    public static string Tone(string action)
+        => action.ToLowerInvariant() switch { "approve" or "submit" or "start" => "success", "reject" or "cancel" => "danger", "return" or "reopen" => "warning", _ => "primary" };
 
-    private static string? Route(string? from, string? to)
-        => from is null && to is null ? null : from is null ? to : to is null ? from : from + " → " + to;
-
-    /// <summary>The history entries of the engine (<see cref="WorkflowHistoryDto"/>) for <c>pems-workflow-history</c>; <paramref name="actor"/> turns a user id into a name.</summary>
-    public static IReadOnlyList<WorkflowHistoryEntry> History(IEnumerable<WorkflowHistoryDto> history, bool fa, Func<int?, string?>? actor = null, Func<string?, string?>? stage = null)
-        => history.Select(h =>
-        {
-            var (title, tone) = Describe(h.ActionType, fa);
-            return new WorkflowHistoryEntry { Title = string.IsNullOrWhiteSpace(h.Decision) || h.Decision.Equals(h.ActionType, StringComparison.OrdinalIgnoreCase) ? title : title + " (" + h.Decision + ")", Tone = tone, Detail = Route(stage is null ? h.FromStageName : stage(h.FromStageName), stage is null ? h.ToStageName : stage(h.ToStageName)), Actor = actor?.Invoke(h.UserId) ?? h.Role, Comment = h.Comment, When = h.ActionDate };
-        }).ToList();
-
-    /// <summary>The same for the compact summary of the runtime view.</summary>
-    public static IReadOnlyList<WorkflowHistoryEntry> History(IEnumerable<WorkflowHistorySummaryItem> history, bool fa, Func<int?, string?>? actor = null, Func<string?, string?>? stage = null)
-        => history.Select(h =>
-        {
-            var (title, tone) = Describe(h.ActionType, fa);
-            return new WorkflowHistoryEntry { Title = title, Tone = tone, Detail = Route(stage is null ? h.FromStageName : stage(h.FromStageName), stage is null ? h.ToStageName : stage(h.ToStageName)), Actor = actor?.Invoke(h.UserId), Comment = h.Comment, When = h.ActionDate };
-        }).ToList();
+    /// <summary>What the button of an act asks before it is taken; null for one that asks nothing.</summary>
+    public static TranslatableText? Question(string? action)
+        => action is "Reject" or "Cancel" ? TranslatableText.Of(("en", "This cannot be undone. Continue?"), ("fa", "این کار برگشت‌پذیر نیست. ادامه می‌دهید؟")) : null;
 }

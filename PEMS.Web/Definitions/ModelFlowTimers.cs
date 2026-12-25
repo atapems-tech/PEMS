@@ -45,9 +45,8 @@ public static class ModelFlowTimers
     public static async Task<int> RunAsync(IServiceProvider services, DateTime utcNow, CultureInfo culture, CancellationToken ct)
     {
         var acted = 0;
-        foreach (var type in await services.GetRequiredService<RecordTypeRegistry>().ModelsAsync(ct))
+        foreach (var (type, flow) in await FlowPlace.AllAsync(services, ct))
         {
-            if (await ModelFlows.ForAsync(services, type, ct) is not { Timers.Count: > 0 } flow) continue;
             for (var i = 0; i < flow.Timers.Count; i++)
             {
                 var timer = flow.Timers[i];
@@ -62,7 +61,7 @@ public static class ModelFlowTimers
     private static async Task<int> StatusAsync(IServiceProvider services, RecordType type, FlowTimer timer, int index, DateTime utcNow, CultureInfo culture, CancellationToken ct)
     {
         var db = services.GetRequiredService<PEMSDbContext>();
-        RecordSql.IsModelKey(type.Key, out var module, out var model);
+        RecordSql.IsModelKey(type.FlowKey, out var module, out var model);
         var due = new Dictionary<int, string>();   // in the order of the records; with the related type of the window
         foreach (var row in await RecordDb.RowsAsync(db, DueInStatusSelect, [module, model, timer.Status, utcNow.AddHours(-timer.AfterHours)], ["record", "entered-at"], ct))
             if (ModelFlowActors.Employee(row["record"]) is { } id && row["entered-at"] is DateTime entered && Window(timer, entered, utcNow) is { } window)
