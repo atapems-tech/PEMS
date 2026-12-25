@@ -105,6 +105,7 @@
             "adopt": { "$ref": "#/inputs/model.adopt", "description": { "en": "An existing table the model reads and writes: entity or table { name, key, schema }, columns, system, write.", "fa": "جدول موجودی که مدل می‌خواند و می‌نویسد: entity یا table { name, key, schema }، columns، system، write." } },
             "indexes": { "type": "array", "description": { "en": "Indexes over the model's fields.", "fa": "نمایه‌ها روی فیلدهای مدل." } },
             "attachments": { "$ref": "#/inputs/model.attachments", "description": { "en": "The files of a record: link, folder, profile, maxFileMb, access.", "fa": "فایل‌های رکورد: link، folder، profile، maxFileMb، access." } },
+            "persons": { "$ref": "#/inputs/model.persons", "description": { "en": "The rows name responsible persons: of a kind of responsibility, or of a scope.", "fa": "ردیف‌ها اشخاص مسئول را نام می‌برند: برای یک نوع مسئولیت یا یک محدوده." } },
             "follows": {"$ref": "#/inputs/model.follows", "description": {"en": "A row of this model for every active row of a platform table, added at start: entity, field, values.", "fa": "یک ردیف از این مدل برای هر ردیف فعال یک جدول سکو که هنگام شروع افزوده می‌شود: entity، field، values."}}
           }
         },
@@ -830,6 +831,7 @@
       "link": { "description": { "en": "The link: the address opened, or the column that ties a file to its record.", "fa": "پیوند: نشانی‌ای که باز می‌شود، یا ستونی که فایل را به رکوردش می‌بندد." } },
       "palette": { "type": "array", "items": { "$ref": "#/inputs/model.palette.action" }, "description": { "en": "The command palette actions of the model.", "fa": "کنش‌های پالت فرمان مدل." } },
       "phaseAccess": { "$ref": "#/inputs/model.phaseAccess", "description": { "en": "What each phase of a record lets a user do with each part of it: hidden, read, edit or correct, by permission.", "fa": "در هر مرحله از رکورد، کاربر با هر بخش آن چه می‌تواند بکند: پنهان، خواندن، ویرایش یا اصلاح، بر پایه مجوز." } },
+      "persons": { "$ref": "#/inputs/model.persons", "description": { "en": "The rows name responsible persons: of a kind of responsibility, or of a scope.", "fa": "ردیف‌ها اشخاص مسئول را نام می‌برند: برای یک نوع مسئولیت یا یک محدوده." } },
       "follows": { "$ref": "#/inputs/model.follows", "description": { "en": "A row of this model for every active row of a platform table, added at start: entity, field, values.", "fa": "یک ردیف از این مدل برای هر ردیف فعال یک جدول سکو که هنگام شروع افزوده می‌شود: entity، field، values." } }
     } },
     "model.field": { "type": "object", "description": { "en": "The inputs of model.field.", "fa": "ورودی‌های model.field." }, "properties": {
@@ -2991,6 +2993,34 @@
       "where": {"type": "object", "description": {"en": "A condition on the records that are looked at: field to value or operator.", "fa": "شرطی روی رکوردهای بررسی‌شده: فیلد به مقدار یا عملگر."}},
       "everyRow": {"type": "boolean", "description": {"en": "Also a record the reader may not see; only its id is given.", "fa": "رکوردی که خواننده نمی‌بیند هم؛ فقط شناسه‌اش داده می‌شود."}},
       "list": {"type": "string", "description": {"en": "The field of the other records whose texts are shown for every record whose number fits, in place of the id of the nearest one.", "fa": "فیلدی از رکوردهای دیگر که متنش برای همه‌ی رکوردهای هم‌شماره نشان داده می‌شود، به جای شناسه‌ی نزدیک‌ترین رکورد."}}
+    } },
+    "model.persons": { "type": "object", "description": { "en": "The inputs of model.persons.", "fa": "ورودی‌های model.persons." }, "properties": {
+      "kind": { "type": "string", "description": { "en": "The kind of the responsibilities that take their persons here.", "fa": "نوع مسئولیت‌هایی که اشخاصشان از این‌جا می‌آید." } },
+      "scope": { "type": "string", "description": { "en": "The scope of the responsibilities that keep only the persons found here.", "fa": "محدوده‌ی مسئولیت‌هایی که فقط اشخاص این‌جا را نگه می‌دارند." } },
+      "key": { "type": "string", "description": { "en": "The field with the key of the responsibility.", "fa": "فیلد کلید مسئولیت." } },
+      "employee": { "type": "string", "description": { "en": "The field with the employee.", "fa": "فیلد کارمند." } },
+      "position": { "type": "string", "description": { "en": "The field with the position; its holders are the persons.", "fa": "فیلد سمت؛ دارندگان آن اشخاص هستند." } },
+      "discipline": { "type": "string", "description": { "en": "The field with the discipline whose employees are the persons.", "fa": "فیلد دیسیپلینی که کارمندانش اشخاص هستند." } },
+      "group": { "type": "string", "description": { "en": "The field the rows are chosen by; without it a scope chooses the rows themselves, and those below them in a tree.", "fa": "فیلدی که ردیف‌ها با آن انتخاب می‌شوند؛ بدون آن محدوده خود ردیف‌ها و زیرردیف‌هایشان در درخت را انتخاب می‌کند." } },
+      "facts": { "type": "array", "items": { "type": "string" }, "description": { "en": "The facts of the record with its group; the first whose group has a person decides.", "fa": "واقعیت‌های رکورد که گروه آن را دارند؛ نخستین گروهی که شخصی دارد تعیین‌کننده است." } },
+      "priority": { "type": "string", "description": { "en": "The field with the priority; the smallest comes first.", "fa": "فیلد اولویت؛ کوچک‌ترین مقدم است." } },
+      "from": { "type": "string", "description": { "en": "The field with the first day the row counts.", "fa": "فیلد آغاز اعتبار ردیف." } },
+      "to": { "type": "string", "description": { "en": "The field with the last day the row counts.", "fa": "فیلد پایان اعتبار ردیف." } },
+      "where": { "type": "object", "description": { "en": "Only these rows count: field to value.", "fa": "فقط این ردیف‌ها به حساب می‌آیند: فیلد به مقدار." } },
+      "words": { "$ref": "#/inputs/model.persons.words", "description": { "en": "The codes and technical texts of the resolution, kept as they are in its snapshot.", "fa": "کدها و متن‌های فنی حل مسئول که همان‌گونه در رونوشت آن می‌مانند." } }
+    } },
+    "model.persons.words": { "type": "object", "description": { "en": "The inputs of model.persons.words.", "fa": "ورودی‌های model.persons.words." }, "properties": {
+      "employee": { "type": "string", "description": { "en": "Why an employee of a row was found.", "fa": "دلیل پیدا شدن کارمند یک ردیف." } },
+      "position": { "type": "string", "description": { "en": "The words before the position of a row.", "fa": "متن پیش از سمت یک ردیف." } },
+      "none": { "type": "string", "description": { "en": "No row for the responsibility.", "fa": "ردیفی برای مسئولیت نیست." } },
+      "noGroup": { "type": "string", "description": { "en": "The record has no group.", "fa": "رکورد گروه ندارد." } },
+      "otherState": { "type": "string", "description": { "en": "The state when only other groups have a person.", "fa": "وضعیت وقتی فقط گروه‌های دیگر شخص دارند." } },
+      "notCovered": { "type": "string", "description": { "en": "No valid row covers the group.", "fa": "هیچ ردیف معتبری گروه را پوشش نمی‌دهد." } },
+      "other": { "type": "string", "description": { "en": "Why a person of another group is left out; {group} is its id.", "fa": "دلیل کنار گذاشتن شخص گروه دیگر؛ {group} شناسه‌ی آن است." } },
+      "emptyCode": { "type": "string", "description": { "en": "The code of the finding: no row at all.", "fa": "کد یافته: هیچ ردیفی نیست." } },
+      "empty": { "type": "string", "description": { "en": "The text of the finding: no row at all.", "fa": "متن یافته: هیچ ردیفی نیست." } },
+      "fewCode": { "type": "string", "description": { "en": "The code of the finding: groups without a person, or only one person.", "fa": "کد یافته: گروه بدون شخص، یا فقط یک شخص." } },
+      "few": { "type": "string", "description": { "en": "The text of that finding; {missing} and {total} count the groups.", "fa": "متن همان یافته؛ {missing} و {total} شمار گروه‌ها هستند." } }
     } },
     "model.follows": { "type": "object", "description": {"en": "The inputs of model.follows.", "fa": "ورودی‌های model.follows."}, "properties": {
       "entity": {"type": "string", "description": {"en": "The platform table whose rows are followed.", "fa": "جدول سکو که ردیف‌هایش دنبال می‌شود."}},

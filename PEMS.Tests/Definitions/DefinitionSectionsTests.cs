@@ -716,6 +716,7 @@ internal static class SpecSections
             ["index"] = ("index", null),   // row added by SCRUM-1250 (wave 2f): the knowledge-base entry of a record
             ["attachments"] = ("storage", "attachments"),   // guideline 14 row added by SCRUM-1250 E7 (storage.attachments)
             ["follows"] = ("storage", "follows"),   // guideline 14 row added by SCRUM-1130 (storage.follows)
+            ["persons"] = ("storage", "persons"),   // guideline 14 row added by SCRUM-1415 (storage.persons)
             ["everyone"] = ("access", "everyone"), ["derivedOff"] = ("access", "derivedOff"), ["gates"] = ("access", "gates"), ["conditions"] = ("access", "conditions"), ["phaseAccess"] = ("access", "phaseAccess"), ["detailPage"] = ("detail", "page"), ["link"] = ("link", null), ["palette"] = ("palette", null),   // rows added by SCRUM-1250 (wave 3, E6)
             ["grants"] = ("access", "grants"), ["fixed"] = ("access", "fixed"),   // rows added by SCRUM-1398
         },

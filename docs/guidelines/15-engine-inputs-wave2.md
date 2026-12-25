@@ -1843,3 +1843,14 @@ Every approval runs on the flow of its model. The old workflow runtime, its hand
 ## The old editor forms are gone (SCRUM-1268)
 
 `designer-edit-form-field`, `designer-form-layout`, `designer-form-rule`, `designer-action-guard`, `designer-phase-guard` and `definition-save-draft` had no page that opened them. The form of a part writes the same places (a field, the look and the rules of a form, `guard` and `phaseGuard` of an operation action), so they, their operations and the source `designer-field-kinds` are deleted. The JSON of a whole part is still saved by `definition-edit-json`.
+
+## Where responsible persons come from (SCRUM-1415)
+
+A model says that its rows name responsible persons; the actor resolver reads every such model in the same way (`PersonSources.cs`) and names none.
+
+- **`storage.persons` for a kind** - `{ "kind": "RegionPosition", "key": "responsibility", "employee": "employee", "position": "position", "priority": "priority", "from": "valid-from", "to": "valid-to", "where": { "is-active": true }, "words": { ... } }`: a responsibility of that kind takes its persons from the rows whose `key` field holds its key. Name `employee`, `position` or both.
+- **`group`, `facts`** - `"group": "region", "facts": ["RegionId", "OtherRegionId"]`: only rows of the record's group count. The facts are asked in their order; the first whose group has a valid row decides. The facts come from `facts` of the flow.
+- **`words`** - the codes and technical texts the resolution shows and keeps in its snapshot. They are administrator texts, stored as they are, in one language.
+- **`storage.persons` for a scope** - `{ "scope": "Crew", "group": "crew", "employee": "employee" }`: a responsibility with that scope keeps only the persons of the chosen groups. Without `group` the chosen rows count themselves, with all rows below them when a field of the model is a `tree`. `discipline` in place of `employee` keeps the employees of that discipline.
+- One model per kind and per scope. A kind or scope no published model names finds nobody. `Department` and `Discipline` are fields of the employee and need no source.
+- Tests: `EnterpriseActorResolverTests`, `PersonSourcesTests`, `PersonSourcesSqlTests`.

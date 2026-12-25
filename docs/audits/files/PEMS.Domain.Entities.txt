@@ -4,7 +4,7 @@ PEMS.Domain/Entities/AIDocumentClassification.cs | clean | b2149077fb |  |
 PEMS.Domain/Entities/AIExtractedSpecification.cs | clean | 3f8c351e4d |  | 
 PEMS.Domain/Entities/AIExtractedTag.cs | clean | 888c6d89f1 |  | 
 PEMS.Domain/Entities/AIReliabilityInsight.cs | clean | 89d4bbc75d |  | 
-PEMS.Domain/Entities/ActorResolution/WorkflowActorResponsibility.cs | clean | 9bf100ebdf |  | 
+PEMS.Domain/Entities/ActorResolution/WorkflowActorResponsibility.cs | clean | 36a870f852 |  | 
 PEMS.Domain/Entities/AdminRecoveryCode.cs | ok | 27f8d39025 |  | SCRUM-1398
 PEMS.Domain/Entities/Alarm.cs | clean | 1b9e7cac9d |  | 
 PEMS.Domain/Entities/AppliedPackage.cs | clean | d8c2b574cc |  | 

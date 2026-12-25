@@ -116,7 +116,6 @@ The lock (section 4a) checks points 2 to 4 for `main`.
 | Employee, Department, Position, Project, Discipline and the user | actors, access scopes, reminders, number tokens (`{user.*}`, project, discipline), org chart | the organization the platform itself stands on: every module refers to it |
 | The role names the platform itself asks for and the permission names of its admin pages | `SystemRoles`, `[PemsOperation]` of the admin pages (the base roles are the permission set `platform-roles`, SCRUM-1151) | the platform's own pages; they serve no module |
 | Permissions a system administrator never has by role alone | `AccessControlService.RequiresExplicitGrant` | a safety rule that nobody may change in a page |
-| Commodity groups and maintenance groups | `EnterpriseActorResolver` | sources of responsible persons that are still tables of their own; a general source of actors is its own job |
 | Discipline | `DisciplinesApiController`, `DisciplineMasterService` | the published address `/api/v1/disciplines` and the example of [chapter 8](08-rest-api-standard.md); moving callers to `/api/{module}/{model}` is the owner's decision |
 
 ### 0.3 Where a need goes

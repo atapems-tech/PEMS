@@ -79,7 +79,7 @@ HEAD_MAP = {
               "grants": ("access", "grants"), "fixed": ("access", "fixed"),   # SCRUM-1398: who reads a few fields, and the roles that come with the product
               "gates": ("access", "gates"), "conditions": ("access", "conditions"), "phaseAccess": ("access", "phaseAccess"),   # SCRUM-1250 (wave 2, P19)   # SCRUM-1250 (E11, E6, E6c)
               "detailPage": ("detail", "page"),   # SCRUM-1250 (T3): the page the model names as its detail page
-              "attachments": ("storage", "attachments"), "follows": ("storage", "follows"), "link": ("link", None), "palette": ("palette", None)},   # SCRUM-1250 (E7): the files of a record (ModelAttachments)
+              "attachments": ("storage", "attachments"), "follows": ("storage", "follows"), "persons": ("storage", "persons"), "link": ("link", None), "palette": ("palette", None)},   # SCRUM-1250 (E7): the files of a record (ModelAttachments)
     "workflow": {"module": ("flow", "module"), "context": ("flow", "context"), "name": ("flow", "name"), "description": ("flow", "description"),
                  "slug": ("flow", "slug"), "model": ("flow", "model"), "of": ("flow", "of"), "start": ("flow", "start"), "stages": ("statuses", None), "statuses": ("statuses", None),
                  "transitions": ("transitions", None), "legacy": ("legacy", None), "timers": ("timers", None),

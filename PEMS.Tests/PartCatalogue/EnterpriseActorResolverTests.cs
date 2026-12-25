@@ -28,6 +28,19 @@ public class EnterpriseActorResolverTests
         public required PEMSDbContext Db { get; init; }
         public required MapActions Actions { get; init; }
         public required EnterpriseActorResolver Resolver { get; init; }
+
+        /// <summary>The rows of the models that are a source of persons.</summary>
+        public required FakeRecordRows Rows { get; init; }
+
+        private int _row;
+
+        public int CommodityGroup() { Rows.Add(ShippedPersons.CommodityGroup, ++_row, ("is-active", true)); return _row; }
+
+        public void Responsible(int group, int? position = null, int? employee = null, int priority = 0, bool active = true, DateTime? to = null, string key = Key)
+            => Rows.Add(ShippedPersons.Commodity, ++_row, ("responsibility-key", key), ("commodity-group", group), ("position", position), ("employee", employee), ("priority", priority),
+                ("valid-from", null), ("valid-to", to), ("is-active", active));
+
+        public void InPool(int employee, string key = Key, bool active = true) => Rows.Add(ShippedPersons.Pool, ++_row, ("step-key", key), ("employee", employee), ("is-active", active));
         private int _roleSeq;
         private readonly Dictionary<string, int> _roleIds = new();
 
@@ -87,7 +100,8 @@ public class EnterpriseActorResolverTests
     {
         var db = PemsDbContextFactory.CreateInMemory("ar_" + Guid.NewGuid().ToString("N"));
         var actions = new MapActions();
-        var fx = new Fx { Db = db, Actions = actions, Resolver = new EnterpriseActorResolver(db, actions) };
+        var rows = new FakeRecordRows();
+        var fx = new Fx { Db = db, Actions = actions, Rows = rows, Resolver = new EnterpriseActorResolver(db, actions, ShippedPersons.Over(rows)) };
         await fx.Emp(Requester, roles: "Reviewer");
         return fx;
     }
@@ -270,14 +284,14 @@ public class EnterpriseActorResolverTests
         var mech = await fx.Emp(2, disc: 11, roles: "Reviewer");
         var elec = await fx.Emp(3, disc: 12, roles: "Reviewer");
         var p1 = await fx.Position("Mech", mech); var p2 = await fx.Position("Elec", elec);
-        fx.Db.MaintenanceGroups.Add(new MaintenanceGroup { Code = "MG1", Name = "Mechanical group", DisciplineId = 11 });
-        await fx.Db.SaveChangesAsync();
-        var mgId = fx.Db.MaintenanceGroups.Single().MaintenanceGroupId;
+        // the chosen group has no discipline of these persons itself; the group below it has
+        fx.Rows.Add(ShippedPersons.MaintenanceGroup, 40, ("discipline", 10), ("parent-group", null), ("is-active", true));
+        fx.Rows.Add(ShippedPersons.MaintenanceGroup, 41, ("discipline", 11), ("parent-group", 40), ("is-active", false));
 
         var resp = await fx.Resp(positions: new[] { p1, p2 }, scope: ActorResponsibilityScopes.Discipline, scopeValue: "12");
         Assert.Equal(3, Assert.Single((await fx.Resolve()).Candidates).EmployeeId);
 
-        resp.ScopeType = ActorResponsibilityScopes.MaintenanceGroup; resp.ScopeValue = mgId.ToString();
+        resp.ScopeType = "MaintenanceGroup"; resp.ScopeValue = "40";
         await fx.Db.SaveChangesAsync();
         Assert.Equal(2, Assert.Single((await fx.Resolve()).Candidates).EmployeeId);
     }
@@ -290,11 +304,10 @@ public class EnterpriseActorResolverTests
         var outsider = await fx.Emp(3, roles: "Reviewer");
         var left = await fx.Emp(4, roles: "Reviewer");
         var p = new[] { await fx.Position("A", member), await fx.Position("B", outsider), await fx.Position("C", left) };
-        fx.Db.TeamMembers.AddRange(
-            new TeamMember { TeamId = 5, EmployeeId = 2, RoleId = 1, IsActive = true },
-            new TeamMember { TeamId = 5, EmployeeId = 4, RoleId = 1, IsActive = true, LeftDate = DateTime.Now.AddDays(-3) });
-        await fx.Db.SaveChangesAsync();
-        await fx.Resp(positions: p, scope: ActorResponsibilityScopes.Team, scopeValue: "5");
+        fx.Rows.Add(ShippedPersons.TeamMember, 1, ("team", 5), ("employee", 2), ("is-active", true), ("left-date", null));
+        fx.Rows.Add(ShippedPersons.TeamMember, 2, ("team", 5), ("employee", 4), ("is-active", true), ("left-date", DateTime.Now.AddDays(-3)));
+        fx.Rows.Add(ShippedPersons.TeamMember, 3, ("team", 6), ("employee", 3), ("is-active", true), ("left-date", null));
+        await fx.Resp(positions: p, scope: "Team", scopeValue: "5");
         Assert.Equal(new[] { 2 }, (await fx.Resolve()).Candidates.Select(c => c.EmployeeId).ToArray());
     }
 
@@ -342,7 +355,7 @@ public class EnterpriseActorResolverTests
 
     // ------------------------------------------------------------------ Commodity
 
-    private static Dictionary<string, string?> Group(int id) => new() { [ActorContextKeys.CommodityGroup1Id] = id.ToString() };
+    private static Dictionary<string, string?> Group(int id) => new() { ["CommodityGroup1Id"] = id.ToString() };
 
     [Fact]
     public async Task CommodityPosition_ResolvesByGroupMapping_AndRejectsOtherGroups()
@@ -350,19 +363,14 @@ public class EnterpriseActorResolverTests
         var fx = await NewFx();
         var elec = await fx.Emp(2, roles: "Reviewer"); var mech = await fx.Emp(3, roles: "Reviewer");
         var pElec = await fx.Position("Electrical reviewer", elec); var pMech = await fx.Position("Mechanical reviewer", mech);
-        fx.Db.PartCatalogueCommodityGroups.AddRange(new PartCatalogueCommodityGroup { Code = "1", Description = "Electrical" }, new PartCatalogueCommodityGroup { Code = "2", Description = "Mechanical" });
-        await fx.Db.SaveChangesAsync();
-        var gE = fx.Db.PartCatalogueCommodityGroups.Single(g => g.Code == "1").CommodityGroupId;
-        var gM = fx.Db.PartCatalogueCommodityGroups.Single(g => g.Code == "2").CommodityGroupId;
-        fx.Db.CommodityGroupResponsibles.AddRange(
-            new CommodityGroupResponsible { ResponsibilityKey = Key, CommodityGroupId = gE, PositionId = pElec },
-            new CommodityGroupResponsible { ResponsibilityKey = Key, CommodityGroupId = gM, PositionId = pMech });
-        await fx.Db.SaveChangesAsync();
-        await fx.Resp(ActorResponsibilityKinds.CommodityPosition);
+        var gE = fx.CommodityGroup(); var gM = fx.CommodityGroup();
+        fx.Responsible(gE, pElec);
+        fx.Responsible(gM, pMech);
+        await fx.Resp("CommodityPosition");
 
         var e = await fx.Resolve(ctx: Group(gE));
         Assert.Equal(2, Assert.Single(e.Candidates).EmployeeId);
-        Assert.Contains(e.Excluded, x => x.EmployeeId == 3 && x.Code == ActorResolutionStates.WrongCommodityScope);   // تشخیصی
+        Assert.Contains(e.Excluded, x => x.EmployeeId == 3 && x.Code == "WRONG_COMMODITY_SCOPE");   // تشخیصی
 
         var m = await fx.Resolve(ctx: Group(gM));
         Assert.Equal(3, Assert.Single(m.Candidates).EmployeeId);
@@ -374,17 +382,13 @@ public class EnterpriseActorResolverTests
         var fx = await NewFx();
         var e2 = await fx.Emp(2, roles: "Reviewer");
         var pos = await fx.Position("Elec", e2);
-        fx.Db.PartCatalogueCommodityGroups.AddRange(new PartCatalogueCommodityGroup { Code = "1", Description = "A" }, new PartCatalogueCommodityGroup { Code = "2", Description = "B" });
-        await fx.Db.SaveChangesAsync();
-        var g1 = fx.Db.PartCatalogueCommodityGroups.Single(g => g.Code == "1").CommodityGroupId;
-        var g2 = fx.Db.PartCatalogueCommodityGroups.Single(g => g.Code == "2").CommodityGroupId;
-        await fx.Resp(ActorResponsibilityKinds.CommodityPosition);
+        var g1 = fx.CommodityGroup(); var g2 = fx.CommodityGroup();
+        await fx.Resp("CommodityPosition");
 
         Assert.Equal(ActorResolutionStates.NoConfiguration, (await fx.Resolve(ctx: Group(g1))).State);
 
-        fx.Db.CommodityGroupResponsibles.Add(new CommodityGroupResponsible { ResponsibilityKey = Key, CommodityGroupId = g1, PositionId = pos });
-        await fx.Db.SaveChangesAsync();
-        Assert.Equal(ActorResolutionStates.WrongCommodityScope, (await fx.Resolve(ctx: Group(g2))).State);
+        fx.Responsible(g1, pos);
+        Assert.Equal("WRONG_COMMODITY_SCOPE", (await fx.Resolve(ctx: Group(g2))).State);
         Assert.Equal(ActorResolutionStates.NoEligibleActor, (await fx.Resolve(ctx: new Dictionary<string, string?>())).State);   // بدون Commodity در Context
     }
 
@@ -393,17 +397,13 @@ public class EnterpriseActorResolverTests
     {
         var fx = await NewFx();
         var reviewer = await fx.Emp(2, roles: "Reviewer"); var plain = await fx.Emp(3, roles: "Plain");
-        fx.Db.PartCatalogueCommodityGroups.Add(new PartCatalogueCommodityGroup { Code = "1", Description = "A" });
-        await fx.Db.SaveChangesAsync();
-        var g = fx.Db.PartCatalogueCommodityGroups.Single().CommodityGroupId;
+        var g = fx.CommodityGroup();
         fx.Actions.Grants.Add(("Reviewer", "PartCatalogue", "Review"));
-        fx.Db.CommodityGroupResponsibles.AddRange(
-            new CommodityGroupResponsible { ResponsibilityKey = Key, CommodityGroupId = g, EmployeeId = reviewer, Priority = 1 },
-            new CommodityGroupResponsible { ResponsibilityKey = Key, CommodityGroupId = g, EmployeeId = plain, Priority = 2 },
-            new CommodityGroupResponsible { ResponsibilityKey = Key, CommodityGroupId = g, EmployeeId = Requester, Priority = 3 },
-            new CommodityGroupResponsible { ResponsibilityKey = Key, CommodityGroupId = g, EmployeeId = 99, Priority = 4, IsActive = false });
-        await fx.Db.SaveChangesAsync();
-        await fx.Resp(ActorResponsibilityKinds.CommodityPosition, perm: "Review");
+        fx.Responsible(g, employee: reviewer, priority: 1);
+        fx.Responsible(g, employee: plain, priority: 2);
+        fx.Responsible(g, employee: Requester, priority: 3);
+        fx.Responsible(g, employee: 99, priority: 4, active: false);
+        await fx.Resp("CommodityPosition", perm: "Review");
 
         var r = await fx.Resolve(ctx: Group(g));
         Assert.Equal(2, Assert.Single(r.Candidates).EmployeeId);
@@ -417,12 +417,9 @@ public class EnterpriseActorResolverTests
     {
         var fx = await NewFx();
         var e2 = await fx.Emp(2, roles: "Reviewer");
-        fx.Db.PartCatalogueCommodityGroups.Add(new PartCatalogueCommodityGroup { Code = "1", Description = "A" });
-        await fx.Db.SaveChangesAsync();
-        var g = fx.Db.PartCatalogueCommodityGroups.Single().CommodityGroupId;
-        fx.Db.CommodityGroupResponsibles.Add(new CommodityGroupResponsible { ResponsibilityKey = Key, CommodityGroupId = g, EmployeeId = e2, ValidTo = DateTime.Now.AddDays(-1) });
-        await fx.Db.SaveChangesAsync();
-        await fx.Resp(ActorResponsibilityKinds.CommodityPosition);
+        var g = fx.CommodityGroup();
+        fx.Responsible(g, employee: e2, to: DateTime.Now.AddDays(-1));
+        await fx.Resp("CommodityPosition");
         Assert.False((await fx.Resolve(ctx: Group(g))).IsUsable);
     }
 
@@ -446,8 +443,7 @@ public class EnterpriseActorResolverTests
         Assert.Equal(3, Assert.Single((await fx.Resolve()).Candidates).EmployeeId);   // Superior = grandparent
 
         // «CEO» دیگر مفهومی در Resolver نیست: ثبت CEO در جدول قدیمی هیچ اثری ندارد
-        fx.Db.PartCatalogueApproverAssignments.Add(new PartCatalogueApproverAssignment { StepKey = "CEO", EmployeeId = 3 });
-        await fx.Db.SaveChangesAsync();
+        fx.InPool(3, "CEO");
         var still = await fx.Resolve();
         Assert.Equal(ActorResolutionStates.Resolved, still.State);
         Assert.Equal(3, Assert.Single(still.Candidates).EmployeeId);
@@ -484,18 +480,15 @@ public class EnterpriseActorResolverTests
     public async Task AssignmentPool_Legacy_MinusRequester_AndEmptyPoolIsNoConfiguration()
     {
         var fx = await NewFx();
-        await fx.Resp(ActorResponsibilityKinds.AssignmentPool);
+        await fx.Resp("AssignmentPool");
         Assert.Equal(ActorResolutionStates.NoConfiguration, (await fx.Resolve()).State);
 
         await fx.Emp(2, roles: "Reviewer");
-        fx.Db.PartCatalogueApproverAssignments.AddRange(
-            new PartCatalogueApproverAssignment { StepKey = Key, EmployeeId = Requester },
-            new PartCatalogueApproverAssignment { StepKey = Key, EmployeeId = 2 });
-        await fx.Db.SaveChangesAsync();
+        fx.InPool(Requester);
+        fx.InPool(2);
         Assert.Equal(2, Assert.Single((await fx.Resolve()).Candidates).EmployeeId);
 
-        fx.Db.PartCatalogueApproverAssignments.Remove(fx.Db.PartCatalogueApproverAssignments.Single(a => a.EmployeeId == 2));
-        await fx.Db.SaveChangesAsync();
+        fx.Rows.Rows[ShippedPersons.Pool].RemoveAll(r => r["employee"] is 2);
         Assert.Equal(ActorResolutionStates.RequesterOnly, (await fx.Resolve()).State);   // دقیقاً حالت چهار خطای گزارش‌شده
     }
 
@@ -512,9 +505,9 @@ public class EnterpriseActorResolverTests
         withPos.Positions.Add(new WorkflowActorResponsibilityPosition { PositionId = vacant, Priority = 1 });
         withPos.Positions.Add(new WorkflowActorResponsibilityPosition { PositionId = inactiveHolder, Priority = 2 });
         fx.Db.WorkflowActorResponsibilities.Add(withPos);
-        fx.Db.WorkflowActorResponsibilities.Add(new WorkflowActorResponsibility { ResponsibilityKey = "C", DisplayName = "C", Kind = ActorResponsibilityKinds.AssignmentPool });
-        fx.Db.WorkflowActorResponsibilities.Add(new WorkflowActorResponsibility { ResponsibilityKey = "D", DisplayName = "D", Kind = ActorResponsibilityKinds.CommodityPosition });
-        fx.Db.PartCatalogueApproverAssignments.Add(new PartCatalogueApproverAssignment { StepKey = "C", EmployeeId = 2 });
+        fx.Db.WorkflowActorResponsibilities.Add(new WorkflowActorResponsibility { ResponsibilityKey = "C", DisplayName = "C", Kind = "AssignmentPool" });
+        fx.Db.WorkflowActorResponsibilities.Add(new WorkflowActorResponsibility { ResponsibilityKey = "D", DisplayName = "D", Kind = "CommodityPosition" });
+        fx.InPool(2, "C");
         await fx.Db.SaveChangesAsync();
 
         var codes = (await fx.Resolver.GetDataQualityAsync()).Select(f => (f.ResponsibilityKey, f.Code)).ToList();

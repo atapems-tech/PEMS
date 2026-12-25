@@ -20,8 +20,9 @@ public class WorkflowActorResponsibility : BaseEntity
     public string? Description { get; set; }
 
     /// <summary>
-    /// منبع کاندیدها: AssignmentPool (فهرست صریح Legacy کاتالوگ قطعه)، PositionScope (Position + نقش اختیاری)،
-    /// RequesterManager (زنجیره‌ی مدیر درخواست‌دهنده؛ سطح در ManagerLevel)، CommodityPosition (نگاشت Commodity Group به Position/کارمند).
+    /// منبع کاندیدها: PositionScope (Position + نقش اختیاری)،
+    /// RequesterManager (زنجیره‌ی مدیر درخواست‌دهنده؛ سطح در ManagerLevel)، RecordField (کاربر یک فیلد رکورد)،
+    /// یا نوعی که یک مدل خود را منبع اشخاص آن معرفی می‌کند (storage.persons).
     /// </summary>
     public string Kind { get; set; } = ActorResponsibilityKinds.PositionScope;
 
@@ -32,7 +33,7 @@ public class WorkflowActorResponsibility : BaseEntity
     /// <summary>نقش Identity اختیاری که کارمند (از طریق حساب کاربری) باید داشته باشد؛ AND با Position.</summary>
     public string? RoleName { get; set; }
 
-    /// <summary>محدوده‌ی سازمانی: None | Department | Discipline | MaintenanceGroup | Team. ScopeValue فهرست Idها با کاما.</summary>
+    /// <summary>محدوده‌ی سازمانی: None | Department | Discipline، یا محدوده‌ای که یک مدل منبع آن است (storage.persons). ScopeValue فهرست Idها با کاما.</summary>
     public string ScopeType { get; set; } = ActorResponsibilityScopes.None;
     public string? ScopeValue { get; set; }
 
@@ -85,23 +86,21 @@ public class CommodityGroupResponsible : BaseEntity
     public DateTime CreatedDate { get; set; } = DateTime.Now;
 }
 
+/// <summary>The kinds the resolver knows itself; every other kind belongs to a model that is a source of persons (storage.persons).</summary>
 public static class ActorResponsibilityKinds
 {
-    public const string AssignmentPool = "AssignmentPool";
     public const string PositionScope = "PositionScope";
     public const string RequesterManager = "RequesterManager";
-    public const string CommodityPosition = "CommodityPosition";
     /// <summary>SCRUM-1019: the user named in a user field of the record behind the workflow; the field is the part of the key after "record-field." (fact record.{field}).</summary>
     public const string RecordField = "RecordField";
 }
 
+/// <summary>The scopes an employee carries themself; every other scope belongs to a model that is a source of persons (storage.persons).</summary>
 public static class ActorResponsibilityScopes
 {
     public const string None = "None";
     public const string Department = "Department";
     public const string Discipline = "Discipline";
-    public const string MaintenanceGroup = "MaintenanceGroup";
-    public const string Team = "Team";
 
     // Warehouse عمداً نیست: در PEMS ارتباطی بین Employee و Warehouse مدل نشده (ممیزی)؛ بدون داده‌ی واقعی Scope جعلی ساخته نمی‌شود.
 }
