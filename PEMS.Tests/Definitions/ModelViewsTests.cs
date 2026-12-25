@@ -304,9 +304,9 @@ public sealed class ModelViewsTests
     {
         // operation.invoke runs the phase guard before the service; ScheduleWorkOrderAsync then checks finish > start, the row, the instance, status and discipline (guards), the actor (the named
         // check), then writes. A day move reads the row first (MoveDay's "Not found"), because its new finish comes from the row; a lane move has no span to check.
-        Assert.Equal(new[] { "phase-guard", "duration", "row", "deny", "guards", "check", "write" }, ModelViews.MoveSteps("span"));
-        Assert.Equal(new[] { "phase-guard", "row", "duration", "deny", "guards", "check", "write" }, ModelViews.MoveSteps("day"));
-        Assert.Equal(new[] { "phase-guard", "row", "deny", "guards", "check", "write" }, ModelViews.MoveSteps("lane"));
+        Assert.Equal(new[] { "phase-guard", "duration", "row", "deny", "guards", "write" }, ModelViews.MoveSteps("span"));
+        Assert.Equal(new[] { "phase-guard", "row", "duration", "deny", "guards", "write" }, ModelViews.MoveSteps("day"));
+        Assert.Equal(new[] { "phase-guard", "row", "deny", "guards", "write" }, ModelViews.MoveSteps("lane"));
         Assert.Empty(ModelViews.MoveSteps("diagonal"));
 
         var ran = new List<string>();
@@ -435,32 +435,6 @@ public sealed class ModelViewsTests
 
     // ---- SCRUM-1294 (IB1c): view.move
 
-    private sealed class Check(Func<NamedFunctionCall, NamedFunctionResult> answer) : INamedFunction
-    {
-        public string Name => "desk.check-scheduler";
-        public List<NamedFunctionCall> Calls { get; } = [];
-        public Task<NamedFunctionResult> RunAsync(NamedFunctionCall call, CancellationToken ct) { Calls.Add(call); return Task.FromResult(answer(call)); }
-    }
-
-    private static NamedFunctionCall MoveCall(IServiceProvider services)
-        => new("desk.ticket", 7, new Dictionary<string, object?> { ["status"] = "assigned" }, ScreenViews.MoveHandler, "assigned", "assigned", "desk.planner", ["Desk.Planner"], services);
-
-    [Fact]
-    public async Task A_refusing_check_refuses_the_move_with_its_reason()
-    {
-        var refusing = new Check(_ => NamedFunctionResult.Refused("Only the head or the deputy of the discipline may schedule.", "فقط سرپرست یا جانشین دیسیپلین می‌تواند زمان‌بندی کند."));
-        var services = new ServiceCollection().AddSingleton<INamedFunction>(refusing).BuildServiceProvider();
-        var reason = await ViewMoveAction.NamedCheckAsync(services, "desk.check-scheduler", MoveCall(services), default);
-        Assert.Equal("Only the head or the deputy of the discipline may schedule.", DefaultTexts.In(reason!, "en"));
-        Assert.True(Assert.Single(refusing.Calls).Check);   // asked as a check, not run as an effect
-
-        var allowing = new ServiceCollection().AddSingleton<INamedFunction>(new Check(_ => NamedFunctionResult.Done)).BuildServiceProvider();
-        Assert.Null(await ViewMoveAction.NamedCheckAsync(allowing, "desk.check-scheduler", MoveCall(allowing), default));
-        var failing = new ServiceCollection().AddSingleton<INamedFunction>(new Check(_ => throw new InvalidOperationException("synthetic"))).BuildServiceProvider();
-        Assert.Equal("The move was refused.", DefaultTexts.In((await ViewMoveAction.NamedCheckAsync(failing, "desk.check-scheduler", MoveCall(failing), default))!, "en"));   // fail closed
-        Assert.Equal("The action is not set up.", DefaultTexts.In((await ViewMoveAction.NamedCheckAsync(allowing, "desk.other", MoveCall(allowing), default))!, "en"));
-    }
-
     private sealed class RefusingPhases : IRecordPhaseAccess
     {
         public List<(string Model, int? Record, string Part, string Action)> Asked { get; } = [];
@@ -484,7 +458,6 @@ public sealed class ModelViewsTests
     private static JsonObject DayMove() => JsonNode.Parse("""
         { "recordType": "desk.ticket", "start": "planned-start", "end": "planned-finish", "mode": "day",
           "guards": [ { "when": "planned-start == null", "message": { "en": "Not planned.", "fa": "برنامه‌ریزی نشده." } } ],
-          "check": "desk.check-scheduler",
           "phaseGuard": { "recordType": "desk.ticket", "part": "Schedule", "action": "Edit", "recordId": "field:id", "audit": "Date={date}" } }
         """)!.AsObject();
 
@@ -513,11 +486,10 @@ public sealed class ModelViewsTests
         var action = new ViewMoveAction(null!);
         Assert.Empty(action.ValidateParameters(DayMove()));
         Assert.Empty(action.ValidateParameters(JsonNode.Parse("""{ "recordType": "desk.ticket", "lane": "assigned-team", "mode": "lane" }""")!.AsObject()));
-        var errors = action.ValidateParameters(JsonNode.Parse("""{ "recordType": "desk.ticket", "mode": "range", "guards": "x", "check": 3, "phaseGuard": { "recordType": "desk.ticket", "part": "No where", "action": "Edit", "recordId": "field:id" } }""")!.AsObject())
+        var errors = action.ValidateParameters(JsonNode.Parse("""{ "recordType": "desk.ticket", "mode": "range", "guards": "x", "phaseGuard": { "recordType": "desk.ticket", "part": "No where", "action": "Edit", "recordId": "field:id" } }""")!.AsObject())
             .Select(e => e.Pointer).ToList();
         Assert.Contains("/mode", errors);
         Assert.Contains("/guards", errors);
-        Assert.Contains("/check", errors);
         Assert.Contains("/phaseGuard/part", errors);
         Assert.Contains("/lane", action.ValidateParameters(JsonNode.Parse("""{ "recordType": "desk.ticket", "mode": "lane" }""")!.AsObject()).Select(e => e.Pointer));
         Assert.Equal(ScreenViews.MoveHandler, action.Key);

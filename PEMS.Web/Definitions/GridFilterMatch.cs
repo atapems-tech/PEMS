@@ -3,7 +3,7 @@ using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1086 (ERP finish B3): the operators of a grid filter on a value in memory, for the lists that are narrowed after they are read (a union, a named query, a worked-out column of a record
+// SCRUM-1086 (ERP finish B3): the operators of a grid filter on a value in memory, for the lists that are narrowed after they are read (a union, a worked-out column of a record
 // source). A number is compared as a number and a date as a date when the text of the filter is one, everything else as text, without regard to case.
 public static class GridFilterMatch
 {

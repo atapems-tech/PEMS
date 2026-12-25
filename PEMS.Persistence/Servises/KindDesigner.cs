@@ -253,7 +253,7 @@ public sealed class KindDesigner(IDefinitionService definitions) : IKindDesigner
         });
     }
 
-    public Task<(bool Success, string? Error)> AddWorkflowEffectAsync(string reference, string item, string kind, string? field, string? value, string? model, string? roles, string? function,
+    public Task<(bool Success, string? Error)> AddWorkflowEffectAsync(string reference, string item, string kind, string? field, string? value, string? model, string? roles,
         string? textEn, string? textFa, string actor)
     {
         if (!IsKind(reference, SlugKinds.Workflow)) return Refuse("Effects belong to a transition of a workflow.");
@@ -275,14 +275,8 @@ public sealed class KindDesigner(IDefinitionService definitions) : IKindDesigner
                 if (Clean(textEn) is null != (Clean(textFa) is null)) return Refuse("The text is given in English and in Persian, or not at all.");
                 if (Clean(textEn) is { } en) effect["text"] = new JsonObject { ["en"] = en, ["fa"] = Clean(textFa) };
                 break;
-            case "call":
-                var name = Clean(function);
-                var parts = (name ?? "").Split('.');
-                if (name is null || parts.Length > 4 || !parts.All(Slug.IsValid)) return Refuse("A call effect names the function (lowercase slugs joined by dots, for example shop.close-order).");
-                effect["function"] = name;
-                break;
             default:
-                return Refuse("The kind of an effect is set-field, create-record, notify or call.");
+                return Refuse("The kind of an effect is set-field, create-record or notify.");
         }
         var transitionSlug = Clean(item);
         return EditAsync(reference, actor, $"Designer: effect of {transitionSlug}", root =>
@@ -301,7 +295,6 @@ public sealed class KindDesigner(IDefinitionService definitions) : IKindDesigner
         "set-field" => $"{Str(effect["field"])} = {Str(effect["value"]) ?? ""}".Trim(),
         "create-record" => "→ " + Str(effect["model"]),
         "notify" => "→ " + Join(effect["roles"]),
-        "call" => Str(effect["function"]) + "()",
         _ => "",
     };
 

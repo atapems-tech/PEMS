@@ -32,22 +32,12 @@ public sealed class OperationCatalog
 {
     private readonly Dictionary<(string Model, string Action), OperationRegistration> _operations = new();
 
-    /// <summary>
-    /// Scans the interfaces of the given assemblies for methods marked with <see cref="PemsOperationAttribute"/>. SCRUM-1319 (G-NF): a scan of the product (the assembly of the
-    /// attribute) also takes the operations of the named-function home, the public methods marked so of its module classes (<see cref="EngineRegistrations.ModuleClassTypes"/>);
-    /// each is run on the class itself, which the home registers.
-    /// </summary>
+    /// <summary>Scans the interfaces of the given assemblies for methods marked with <see cref="PemsOperationAttribute"/>.</summary>
     public static OperationCatalog Scan(params Assembly[] assemblies)
     {
         var catalog = new OperationCatalog();
-        var home = assemblies.Contains(typeof(PemsOperationAttribute).Assembly)
-            ? EngineRegistrations.ModuleClassTypes(typeof(OperationCatalog).Assembly, EngineRegistrations.FunctionNamespace).Where(EngineRegistrations.HasOperations)
-            : Enumerable.Empty<Type>();
-        var declaring = assemblies.SelectMany(a => a.GetTypes()).Where(t => t.IsInterface)
-            .Select(t => (Type: t, Methods: t.GetMethods()))
-            .Concat(home.Select(t => (Type: t, Methods: t.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly))));
-        foreach (var (type, methods) in declaring)
-            foreach (var method in methods)
+        foreach (var type in assemblies.SelectMany(a => a.GetTypes()).Where(t => t.IsInterface))
+            foreach (var method in type.GetMethods())
                 if (method.GetCustomAttribute<PemsOperationAttribute>() is { } attr)
                 {
                     if (catalog._operations.ContainsKey((attr.Model, attr.Action))) throw new InvalidOperationException($"The operation '{attr.Model}.{attr.Action}' is declared twice.");
@@ -211,7 +201,7 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
     /// <summary>
     /// The access-control decision of the old controllers, as a setting of the action: <c>guard: { resource, action, resourceId, mode }</c>. It asks IAccessControlService (scope + separation of duties,
     /// one audit row) before the service is called. mode "sod" (default, the behaviour of the Production Order controller) stops only a separation-of-duties refusal; mode "strict"
-    /// stops everything except an explicit allow, and a user without identity. Null = the action may go on. SCRUM-1321: function.call asks the same guard.
+    /// stops everything except an explicit allow, and a user without identity. Null = the action may go on.
     /// </summary>
     internal static async Task<ActionOutcome?> EvaluateGuardAsync(IServiceProvider services, JsonObject guard, ActionInvocation invocation, Dictionary<string, object?> context, int? userId, CancellationToken ct)
     {

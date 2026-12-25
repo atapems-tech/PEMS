@@ -11,7 +11,7 @@ namespace PEMS.Tests.Definitions;
 
 /// <summary>
 /// SCRUM-1304 (E1-B10 of SCRUM-1250): approver chains. A status's <c>responsible</c> may be a list whose first entry with a holding <c>when</c> owns it; <c>kind: responsibility</c> names a
-/// WorkflowActorResponsibility row (an admin changes the routing without a release), <c>kind: function</c> a named function that returns the candidates. No match skips the status, as a false
+/// WorkflowActorResponsibility row (an admin changes the routing without a release). No match skips the status, as a false
 /// EntryCondition did. B2's semantics stay: candidates only, the snapshot at entry, Skipped and Failed. Fakes; synthetic slugs only.
 /// </summary>
 public sealed class ModelFlowActorChainTests
@@ -30,12 +30,10 @@ public sealed class ModelFlowActorChainTests
             { "slug": "approval", "title": { "en": "Approval", "fa": "تأیید" },
               "responsible": [ { "when": "record.amount > 1000000000", "kind": "responsibility", "key": "po-board", "skip": "approve" },
                                { "when": "record.amount > 0", "kind": "responsibility", "key": "po-manager", "skip": "approve" } ] },
-            { "slug": "routing", "title": { "en": "Routing", "fa": "مسیریابی" }, "responsible": { "kind": "function", "function": "buy.route-order", "skip": "route" } },
             { "slug": "approved", "title": { "en": "Approved", "fa": "تأییدشده" }, "final": true } ],
           "transitions": [
             { "slug": "submit", "title": { "en": "Submit", "fa": "ارسال" }, "from": [ "draft" ], "to": "approval" },
-            { "slug": "approve", "title": { "en": "Approve", "fa": "تأیید" }, "from": [ "approval" ], "to": "routing" },
-            { "slug": "route", "title": { "en": "Route", "fa": "ارجاع" }, "from": [ "routing" ], "to": "approved" } ] }
+            { "slug": "approve", "title": { "en": "Approve", "fa": "تأیید" }, "from": [ "approval" ], "to": "approved" } ] }
         """;
 
     private static RecordType Type() => ModelRecords.Parse("buy", "order", ModelPayload);
@@ -52,17 +50,10 @@ public sealed class ModelFlowActorChainTests
         public Task<IReadOnlyList<ActorDataQualityFinding>> GetDataQualityAsync(CancellationToken ct = default) => System.Threading.Tasks.Task.FromResult<IReadOnlyList<ActorDataQualityFinding>>([]);
     }
 
-    private sealed class Route(Func<NamedFunctionCall, NamedFunctionResult> answer) : INamedFunction
-    {
-        public string Name => "buy.route-order";
-        public Task<NamedFunctionResult> RunAsync(NamedFunctionCall call, CancellationToken ct) => System.Threading.Tasks.Task.FromResult(answer(call));
-    }
-
-    private static async Task<(FlowResolution Resolution, FakeResolver Resolver)> ResolveAsync(string status, decimal amount, INamedFunction? function = null)
+    private static async Task<(FlowResolution Resolution, FakeResolver Resolver)> ResolveAsync(string status, decimal amount)
     {
         var resolver = new FakeResolver();
         var collection = new ServiceCollection().AddSingleton<IWorkflowActorResolutionHook>(new ActorResolutionWorkflowHook(resolver));
-        if (function is not null) collection.AddSingleton(function);
         var services = collection.BuildServiceProvider();
         await using var db = PemsDbContextFactory.CreateInMemory("flow-chain-" + Guid.NewGuid().ToString("N"));
         var row = new Dictionary<string, object?> { ["id"] = 8, ["title"] = "Pumps", ["amount"] = amount, ["stage"] = status };
@@ -95,19 +86,5 @@ public sealed class ModelFlowActorChainTests
         Assert.Equal("/statuses/1/responsible/0/key", Assert.Single(SlugWorkflowShape.UnknownResponsibilities(root, new HashSet<string> { "po-manager" })).Pointer);
         var keyless = Workflow.Replace("\"key\": \"po-board\", ", "", StringComparison.Ordinal);
         Assert.Equal("/statuses/1/responsible/0/key", Assert.Single(SlugWorkflowShape.Validate(JsonNode.Parse(keyless)!.AsObject())).Pointer);
-    }
-
-    [Fact]
-    public async Task A_function_responsible_returns_its_candidates()
-    {
-        var (resolution, resolver) = await ResolveAsync("routing", 10m, new Route(_ => NamedFunctionResult.Candidates([21, 22, 21])));
-        Assert.Empty(resolver.Keys);
-        Assert.Equal(FlowResolutionKind.Resolved, resolution.Kind);
-        Assert.Equal(new[] { (21, true), (22, true) }, resolution.Candidates.Select(c => (c.Employee, c.Selected)));
-
-        var none = (await ResolveAsync("routing", 10m, new Route(_ => NamedFunctionResult.Candidates([])))).Resolution;
-        Assert.Equal((FlowResolutionKind.Skipped, "route"), (none.Kind, none.Skip));
-        Assert.Equal(FlowResolutionKind.Failed, (await ResolveAsync("routing", 10m, new Route(_ => NamedFunctionResult.Refused("No buyer.", "خریداری نیست.")))).Resolution.Kind);
-        Assert.Equal(FlowResolutionKind.Failed, (await ResolveAsync("routing", 10m)).Resolution.Kind);   // not registered: fail closed
     }
 }

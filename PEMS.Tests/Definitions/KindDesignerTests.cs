@@ -189,9 +189,8 @@ public sealed class KindDesignerTests
         Assert.False((await designer.SaveWorkflowTransitionAsync(Flow, null, null, "Finish", "پایان", "draft", "done", null, "record.total >", User)).Success);
         var done = await designer.SaveWorkflowTransitionAsync(Flow, null, null, "Finish", "پایان", "draft, done", "done", "Shop.Manager", "record.total > 0", User);
         Assert.True(done.Success, done.Error);
-        Assert.True((await designer.AddWorkflowEffectAsync(Flow, "finish", "notify", null, null, null, "Shop.Clerk", null, "Done", "انجام شد", User)).Success);
-        Assert.True((await designer.AddWorkflowEffectAsync(Flow, "finish", "call", null, null, null, null, "shop.close-order", null, null, User)).Success);
-        Assert.False((await designer.AddWorkflowEffectAsync(Flow, "finish", "call", null, null, null, null, "Close Order", null, null, User)).Success);
+        Assert.True((await designer.AddWorkflowEffectAsync(Flow, "finish", "notify", null, null, null, "Shop.Clerk", "Done", "انجام شد", User)).Success);
+        Assert.False((await designer.AddWorkflowEffectAsync(Flow, "finish", "call", null, null, null, null, null, null, User)).Success);   // no such kind
 
         var flow = await DraftAsync(service, "shop.order", "workflow");
         Assert.Equal(("order-life", "order"), ((string?)flow["slug"], (string?)flow["model"]));
@@ -201,8 +200,8 @@ public sealed class KindDesignerTests
         Assert.Empty(new WorkflowDefinitionKind().Validate(flow.ToJsonString(), new DefinitionLimits()));
 
         var transition = Assert.Single(await designer.SlugItemsAsync(Flow, "transitions"));
-        Assert.Equal(("finish", "draft, done", "done", "Shop.Manager", 2), (transition.Slug, transition.From, transition.To, transition.Roles, transition.Effects));
-        Assert.Equal(["notify", "call"], (await designer.SlugItemsAsync(Flow, "effects", "finish")).Select(r => r.Slug));
+        Assert.Equal(("finish", "draft, done", "done", "Shop.Manager", 1), (transition.Slug, transition.From, transition.To, transition.Roles, transition.Effects));
+        Assert.Equal(["notify"], (await designer.SlugItemsAsync(Flow, "effects", "finish")).Select(r => r.Slug));
         Assert.Equal("draft,done", Assert.Single(await designer.SlugItemAsync(Flow, "transitions", "finish")).From);
         Assert.Equal(["code"], (await designer.SlugOptionsAsync(Flow, "fields")).Select(o => o.Value));   // the fields of a workflow are its model's
         Assert.True((await workbench.PublishAsync(Flow, User)).Success);

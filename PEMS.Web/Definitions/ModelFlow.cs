@@ -34,8 +34,8 @@ public sealed record FlowStatus(string Slug, string? En, string? Fa, bool Initia
     public string Title(string? culture) => ModelFlow.TitleOf(En, Fa, culture) ?? Slug;
 }
 
-/// <summary>SCRUM-1304 (E1-B11): a status's parallel vote: participants (roles, a field of user names, or a function), strategy (all, any, minimum), and the steps the votes take.</summary>
-public sealed record FlowVote(string Strategy, int? Minimum, string Approve, string Reject, IReadOnlyList<string> Roles, string? Field, string? Function)
+/// <summary>SCRUM-1304 (E1-B11): a status's parallel vote: participants (roles or a field of user names), strategy (all, any, minimum), and the steps the votes take.</summary>
+public sealed record FlowVote(string Strategy, int? Minimum, string Approve, string Reject, IReadOnlyList<string> Roles, string? Field)
 {
     /// <summary>SCRUM-1250 (G1, P18): one voter group per value of a field of the record (<see cref="FlowVoteEach"/>); null for the other participant kinds.</summary>
     public FlowVoteEach? Each { get; init; }
@@ -91,9 +91,6 @@ public sealed record FlowResponsible(string Kind, int? Level, string? Field, str
     /// <summary>SCRUM-1304 (E1-B10): kind responsibility, the key of the WorkflowActorResponsibility row.</summary>
     public string? Responsibility { get; init; }
 
-    /// <summary>SCRUM-1304 (E1-B10): kind function, the named function that returns the candidates.</summary>
-    public string? Function { get; init; }
-
     /// <summary>
     /// The responsibility key the resolver reads, the same as the old applier gives the shape (<see cref="PEMS.Persistence.Workflow.ShippedResponsible.Key"/>); SCRUM-1304 (E1-B10): a
     /// responsibility owner's own key.
@@ -101,8 +98,8 @@ public sealed record FlowResponsible(string Kind, int? Level, string? Field, str
     public string Key => Kind == SlugWorkflowShape.ResponsibilityKind ? Responsibility ?? "" : new PEMS.Persistence.Workflow.ShippedResponsible { Kind = Kind, Level = Level, Field = Field }.Key;
 }
 
-/// <summary>One effect of a transition: set-field (field, value), create-record (model, field: the new record's lookup back to this one), notify (roles, text) or call (function).</summary>
-public sealed record FlowEffect(string Kind, string? Field, JsonNode? Value, string? Model, IReadOnlyList<string> Roles, JsonObject? Text, string? Function)
+/// <summary>One effect of a transition: set-field (field, value), create-record (model, field: the new record's lookup back to this one) or notify (roles, text).</summary>
+public sealed record FlowEffect(string Kind, string? Field, JsonNode? Value, string? Model, IReadOnlyList<string> Roles, JsonObject? Text)
 {
     /// <summary>SCRUM-1250 (wave 2, P21): the effect as written, when a notify uses the inputs of <see cref="RecordNotify"/> (to, exceptActor, when, title, link); null for the old roles effect.</summary>
     public JsonObject? Notify { get; init; }
@@ -179,9 +176,6 @@ public sealed record FlowTransition(string Slug, string? En, string? Fa, IReadOn
 
     /// <summary>SCRUM-1304 (E1-B5): record rules over the record (values, counts, lookups, settings) that refuse the step while one holds, with its message (<see cref="RecordRules"/>).</summary>
     public IReadOnlyList<RecordRule> Guards { get; init; } = [];
-
-    /// <summary>SCRUM-1304 (E1-B6): the named function (<see cref="INamedFunction"/>) that decides whether the step is allowed, run as a check; null for none.</summary>
-    public string? CheckFunction { get; init; }
 
     /// <summary>SCRUM-1250 (G2): the name of a row gate of the model (<see cref="RecordGates"/>) the user must pass for this step, as the rows part of a flow asks it; null for none. It comes after the role and permission checks.</summary>
     public string? Gate { get; init; }
@@ -293,7 +287,7 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
             Actors = (s["responsible"] is JsonObject one ? [one] : Objects(s["responsible"]))
                 .Select(r => new FlowResponsible(KindChecks.Str(r["kind"]) ?? "", WholeNumber(r["level"]), KindChecks.Str(r["field"]), KindChecks.Str(r["skip"]))
                 {
-                    When = KindChecks.Str(r["when"]), Responsibility = KindChecks.Str(r["key"]), Function = KindChecks.Str(r["function"]),
+                    When = KindChecks.Str(r["when"]), Responsibility = KindChecks.Str(r["key"]),
                 }).ToList(),
             Enter = EffectsOf(s["enter"]),   // SCRUM-1069
         };
@@ -304,7 +298,7 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
     {
         if (KindChecks.Str(vote?["approve"]) is not { } approve || KindChecks.Str(vote?["reject"]) is not { } reject) return null;
         var people = vote!["participants"] as JsonObject;
-        return new FlowVote(KindChecks.Str(vote["strategy"]) ?? "all", WholeNumber(vote["minimum"]), approve, reject, Names(people?["roles"]), KindChecks.Str(people?["field"]), KindChecks.Str(people?["function"]))
+        return new FlowVote(KindChecks.Str(vote["strategy"]) ?? "all", WholeNumber(vote["minimum"]), approve, reject, Names(people?["roles"]), KindChecks.Str(people?["field"]))
         {
             PerRole = On(vote["perRole"]), EachVote = On(vote["eachVote"]), Each = EachOf(people), EmptyApproves = KindChecks.Str(vote["empty"]) == "approve",   // SCRUM-1250 (G1)
             Choices = (vote["choices"] as JsonArray)?.Select(KindChecks.Str).OfType<string>().Select(c => c.ToLowerInvariant()).ToList(),
@@ -327,7 +321,6 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
             Lifecycle = KindChecks.Str(t["lifecycle"]),   // SCRUM-1323 (G-2LEG)
             Inbox = t["inbox"] is not JsonValue inbox || !inbox.TryGetValue<bool>(out var listed) || listed,   // SCRUM-1250 (E4)
             Guards = RecordRules.Parse(t["guards"]) ?? [],
-            CheckFunction = KindChecks.Str(t["check"]),
             Gate = KindChecks.Str(t["gate"]),   // SCRUM-1250 (G2)
             Deny = t["deny"] as JsonArray,   // SCRUM-1350
             Route = ModelFlowRouting.RouteOf(t["route"]), ByRoute = otherwise.Contains(slug), CommentRequired = KindChecks.Str(t["comment"]) == ModelFlowRouting.CommentRequired,   // SCRUM-1069
@@ -352,7 +345,7 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
     private static FlowEffect EffectOf(JsonObject e)
     {
         var kind = KindChecks.Str(e["kind"]) ?? "";
-        return new FlowEffect(kind, KindChecks.Str(e["field"]), e["value"]?.DeepClone(), KindChecks.Str(e["model"]), Names(e["roles"]), e["text"] as JsonObject, KindChecks.Str(e["function"]))
+        return new FlowEffect(kind, KindChecks.Str(e["field"]), e["value"]?.DeepClone(), KindChecks.Str(e["model"]), Names(e["roles"]), e["text"] as JsonObject)
         {
             Notify = RecordNotify.IsExtended(e) ? e : null,   // SCRUM-1250 (wave 2, P21)
             When = kind == "notify" ? null : KindChecks.Str(e["when"]), KeepExisting = KindChecks.Str(e["onExisting"]) == "keep", Each = e["each"] as JsonObject,   // SCRUM-1080

@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore.Storage;
-using PEMS.Application.Imports;
 using PEMS.Persistence.Context;
 using PEMS.UI.Abstractions;
 
@@ -134,14 +133,6 @@ internal sealed class StagedImportCommitRun(IServiceProvider services, RecordTyp
                 return null;
             case StagedImportCommit.Steps.Create or StagedImportCommit.Steps.Update:
                 return await RowAsync(step, undoAll) is { } refused ? StagedImportCommit.Result.Refused(refused) : null;
-            case StagedImportCommit.Steps.Hook:
-                await CloseAsync();
-                await FinishAsync();
-                var (hooked, refusal) = await StagedImportSteps.RunAsync(services, _options.Hook!,
-                    new ImportStepCall("commit", target.Key, batchId, _total.Committed, p, _options.Flush, _user, invocation.Roles, invocation.Culture, services), ct);
-                if (refusal is not null) return StagedImportCommit.Result.Refused(refusal);
-                return hooked!.Errors.Count == 0 ? null : StagedImportCommit.Result.Refused(
-                    Msg("The commit step found errors in some rows; nothing was committed.", "گام ثبت نهایی در برخی ردیف‌ها خطا یافت؛ چیزی ثبت نشد."), hooked.Errors);
             case StagedImportCommit.Steps.Batch:
                 await CloseAsync();
                 if (await LinesAsync() is { } notLinked) return StagedImportCommit.Result.Refused(notLinked);
@@ -324,7 +315,6 @@ internal sealed class StagedImportCommitRun(IServiceProvider services, RecordTyp
     {
         _unit.Lines.AddRange(lines.Select(l => (id, l.Key, l.Value)));
         _unit.Ids[row.Id] = id;
-        _unit.Committed.Add(new ImportStepRow(row.Id, null, row.Line, values, id));
     }
 
     private void Held(string key)

@@ -136,9 +136,9 @@ public sealed class StagedImportCommitTests
     {
         var update = Row(3, O.Update) with { TargetRecordId = 40 };
         var plan = C.Plan([Row(1), Row(2, O.DuplicateExisting, "Warning", "Exclude"), update, Row(4, O.AlreadyAssigned, "Warning", C.Include, replace: true), Row(5, O.AlreadyAssigned, "Warning", C.Include)],
-            new C.Options(Hook: "desk.post-tickets"), null);
+            new C.Options(), null);
 
-        Assert.Equal(["begin", "create:1", "update:3", "update:4", "hook", "batch", "commit"], Kinds(plan));
+        Assert.Equal(["begin", "create:1", "update:3", "update:4", "batch", "commit"], Kinds(plan));
         Assert.Single(plan.Steps, s => s.Kind == C.Steps.Begin);
         Assert.Single(plan.Steps, s => s.Kind == C.Steps.Commit);
         Assert.Equal(C.Steps.Commit, plan.Steps[^1].Kind);
@@ -180,11 +180,9 @@ public sealed class StagedImportCommitTests
         { """ "inFileDuplicate": "skip" """, "/inFileDuplicate" },
         { """ "commit": { "mode": "batch" } """, "/commit/mode" },
         { """ "commit": { "mode": "group" } """, "/commit/groupBy" },
-        { """ "commit": { "flush": 0 } """, "/commit/flush" },
         { """ "commit": { "partial": "yes" } """, "/commit/partial" },
         { """ "commit": { "chunk": 5 } """, "/commit/chunk" },
-        { """ "hooks": { "after": "desk.post" } """, "/hooks/after" },
-        { """ "hooks": { "commit": "Desk Post" } """, "/hooks/commit" },
+        { """ "hooks": { "commit": "desk.post" } """, "/hooks" },
         { """ "permissions": { "approve": "Desk.Approve" } """, "/permissions/approve" },
         { """ "permissions": { "commit": "" } """, "/permissions/commit" },
         { """ "profile": "Desk Stage" """, "/profile" },
@@ -222,8 +220,7 @@ public sealed class StagedImportCommitTests
               "split": { "field": "tag", "separators": [",", ";"], "parent": { "name": "{area}" }, "link": "parentCode" },
               "identityKey": ["project", "tag", { "coalesce": ["description", "name"] }, { "date": "performedAt" }],
               "existing": { "mode": "update", "keepWhenBlank": ["name"] }, "existingFirst": false, "inFileDuplicate": "warn", "conflictOn": ["name"],
-              "commit": { "mode": "group", "groupBy": "tag", "parentKey": "parent", "partial": true, "auto": false, "flush": 200 },
-              "hooks": { "parse": "desk.read-blocks", "validate": "desk.check-ticket", "commit": "desk.post-tickets" },
+              "commit": { "mode": "group", "groupBy": "tag", "parentKey": "parent", "partial": true, "auto": false },
               "permissions": { "stage": "Desk.ImportCreate", "commit": "Desk.ImportApprove", "discard": "Desk.ImportDelete", "reject": "Desk.ImportApprove" },
               "template": { "example": { "tag": "T-100", "name": "Pump" } },
               "statuses": { "new": "New", "invalid": "ValidationError" }, "actions": { "new": "Create" } }

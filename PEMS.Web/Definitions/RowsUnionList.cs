@@ -57,8 +57,8 @@ public static class RowsUnionList
     /// <summary>The rows the request asks of the whole list: narrowed by its filters and its search, in its order (else <paramref name="sort"/>), cut to its page; with the count of the narrowed rows.</summary>
     public static (IReadOnlyList<object> Items, int Total) Page(IReadOnlyList<IReadOnlyDictionary<string, object?>> rows, IReadOnlyList<GridSort> sort, IReadOnlyCollection<string> taken, GridRequest grid)
     {
-        var narrowed = NamedRows.Narrow(rows, grid.Search, grid.Filters.Where(f => !taken.Contains(f.Field)));
-        return (ComputedSources.Page(narrowed, grid.Sort.Count > 0 ? grid : grid with { Sort = sort }).Cast<object>().ToList(), narrowed.Count);
+        var narrowed = GridRows.Narrow(rows, grid.Search, grid.Filters.Where(f => !taken.Contains(f.Field)));
+        return (GridRows.Page(narrowed, grid.Sort.Count > 0 ? grid : grid with { Sort = sort }).Cast<object>().ToList(), narrowed.Count);
     }
 
     /// <summary>Every row of one source for the signed-in user, page by page; no row of a source the user may not read, or that refuses the request.</summary>

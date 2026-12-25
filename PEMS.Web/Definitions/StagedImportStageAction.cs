@@ -16,7 +16,7 @@ namespace PEMS.Web.Definitions;
 /// without writing directly into the target register.
 /// SCRUM-1305 (E2-A, IA3): v2. The file is read by <see cref="StagedImportReader"/> (sheets, header detection, aliases, dates) and the rows are classified by
 /// <see cref="StagedImportClassifier"/> (lookups by text, legacy values, split rows, identity keys, in-file repeats, the existing-row mode, the pipeline's status texts);
-/// the named steps of <c>hooks.parse</c> and <c>hooks.validate</c> run between; the stage writes the row and batch fields the review shows. Its parameters are the import
+/// the stage writes the row and batch fields the review shows. Its parameters are the import
 /// profile (<see cref="StagedImportProfile"/>). Without the new properties a profile stages exactly as before (the AVL stage).
 /// </summary>
 public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUploadGuard guard) : StagedImportAction(scopes, HandlerKey, StagedImportGate.Stage)
@@ -95,7 +95,7 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
     /// <summary>SCRUM-1305: a row with step errors becomes an error row (the profile's text for <c>invalid</c>, not included), keeping its other messages.</summary>
     internal static StagedImportClassifier.ClassifiedRow WithErrors(StagedImportClassifier.ClassifiedRow row, IEnumerable<ImportStepError> errors, JsonObject p)
     {
-        var added = errors.Select(e => new StagedImportClassifier.Message(e.Field, "step", StagedImportClassifier.Levels.Error, StagedImportSteps.Text(e))).ToList();
+        var added = errors.Select(e => new StagedImportClassifier.Message(e.Field, "step", StagedImportClassifier.Levels.Error, Msg(e.En, e.Fa))).ToList();
         if (added.Count == 0) return row;
         return row with
         {

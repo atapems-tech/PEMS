@@ -222,7 +222,7 @@ public sealed class ModelFlowInputsTests
         Assert.Equal(new CarriedVote("role:Desk.Manager", "Pending", null), votes[1]);
         Assert.Equal(new CarriedVote("employee:42", "Reject", when), votes[2]);
         // the old outcome over the carried votes: all must approve, so the open one still decides
-        var vote = new FlowVote("all", null, "approve", "reject", ["Desk.Admin", "Desk.Manager"], null, null);
+        var vote = new FlowVote("all", null, "approve", "reject", ["Desk.Admin", "Desk.Manager"], null);
         Assert.Null(ModelFlowActors.Next(vote, [new VoteSlot(1, "role:Desk.Admin", "Approve", null, when), new VoteSlot(2, "role:Desk.Manager", "Pending", null, null)]));
     }
 

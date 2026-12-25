@@ -147,23 +147,14 @@ public abstract partial class EntityWriteAction
 
     // ------------------------------------------------------------------ validate
 
-    /// <summary>
-    /// SCRUM-774: runs the named operation with the values of the form before the row is written; null = it passed (or none is named). SCRUM-1320: without a model it is a named function
-    /// (<c>{ function, args }</c>), run by the function.call handler with the function's own permission.
-    /// </summary>
+    /// <summary>SCRUM-774: runs the named operation with the values of the form before the row is written; null = it passed (or none is named).</summary>
     private async Task<ActionOutcome?> ValidateWithOperationAsync(JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
         if (p["validate"] is not JsonObject validate) return null;
         using var scope = ActionScope.Open(scopes);
-        IActionHandler? handler;
-        if (validate["model"] is null) handler = scope.ServiceProvider.GetServices<IActionHandler>().OfType<FunctionCallAction>().FirstOrDefault();
-        else
-        {
-            var operations = scope.ServiceProvider.GetService<OperationCatalog>();
-            handler = operations?.Get(EntityJson.Str(validate["model"]), EntityJson.Str(validate["action"])) is null ? null : new OperationInvokeAction(scopes, operations);
-        }
-        if (handler is null) return NotSetUp();
-        var outcome = await handler.ExecuteAsync(invocation with { Parameters = validate }, ct);
+        if (scope.ServiceProvider.GetService<OperationCatalog>() is not { } operations
+            || operations.Get(EntityJson.Str(validate["model"]), EntityJson.Str(validate["action"])) is null) return NotSetUp();
+        var outcome = await new OperationInvokeAction(scopes, operations).ExecuteAsync(invocation with { Parameters = validate }, ct);
         return outcome.Ok ? null : outcome;
     }
 }

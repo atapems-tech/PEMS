@@ -63,11 +63,10 @@ public interface IKindDesigner
         string? condition, string actor);
 
     /// <summary>
-    /// Adds an effect to the transition <paramref name="item"/> of a workflow draft: <c>set-field</c> (field, value), <c>create-record</c> (model), <c>notify</c> (roles, text in fa and en) or
-    /// <c>call</c> (a named function).
+    /// Adds an effect to the transition <paramref name="item"/> of a workflow draft: <c>set-field</c> (field, value), <c>create-record</c> (model) or <c>notify</c> (roles, text in fa and en).
     /// </summary>
     [PEMS.Application.Common.PemsOperation("Designer", "AddWorkflowEffect", "Definitions.Edit")]
-    Task<(bool Success, string? Error)> AddWorkflowEffectAsync(string reference, string item, string kind, string? field, string? value, string? model, string? roles, string? function,
+    Task<(bool Success, string? Error)> AddWorkflowEffectAsync(string reference, string item, string kind, string? field, string? value, string? model, string? roles,
         string? textEn, string? textFa, string actor);
 
     // ---- the module page: a module's models, workflows and screens, its menu order, enabled flag and licence key

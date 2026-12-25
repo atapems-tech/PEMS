@@ -117,25 +117,6 @@ public sealed class StagedImportSqlTests
     }
 
     [Fact]
-    public async Task A_commit_step_runs_in_the_transaction_and_its_field_errors_land_on_rows()
-    {
-        var step = new CheckStep();
-        await using var h = await StagedImportSqlHarness.StartAsync(Tool, step);
-        var p = h.Profile(Columns + """, "identityKey": ["tag"], "hooks": { "commit": "qa.check-commit" } """);
-
-        var good = await h.StageAsync(p, "Tag,Name\nT1,One\nT2,Two\n");
-        Assert.True((await h.CommitAsync(p, good)).Ok);
-        Assert.Equal(2, step.Seen);   // the step sees the rows the commit wrote, inside its transaction
-
-        var bad = await h.StageAsync(p, "Tag,Name\nT3,Three\nBAD,Four\n");
-        Assert.False((await h.CommitAsync(p, bad)).Ok);
-        Assert.Equal(2, (await h.ColumnAsync("id")).Count);   // nothing of the second batch stays
-        Assert.Equal(["Valid", "Error"], await h.StagedAsync(bad, "level"));
-        Assert.Equal("tag: This tag is refused.", (await h.StagedAsync(bad, "validationErrors"))[1]);
-        Assert.Equal("Staged", await h.BatchAsync(bad, "status"));
-    }
-
-    [Fact]
     public async Task A_second_commit_creates_nothing()
     {
         await using var h = await StagedImportSqlHarness.StartAsync(Tool);
@@ -230,26 +211,11 @@ public sealed class StagedImportSqlTests
         Assert.Equal(["General", "General"], await h.ColumnAsync("type"));
         Assert.Equal("Committed", await h.BatchAsync(batch, "status"));
     }
-
-    /// <summary>A commit step that counts the target rows it can see and refuses the tag <c>BAD</c>.</summary>
-    private sealed class CheckStep : IImportStep
-    {
-        public int Seen { get; private set; } = -1;
-        public string Name => "qa.check-commit";
-
-        public async Task<ImportStepResult> RunAsync(ImportStepCall call, CancellationToken ct)
-        {
-            var db = call.Services.GetRequiredService<PEMSDbContext>();
-            Seen = await db.Database.SqlQueryRaw<int>($"SELECT COUNT(*) AS [Value] FROM {RecordSql.Quoted(call.Target)}").SingleAsync(ct);
-            return new ImportStepResult(call.Rows.Where(r => Equals(r.Values.GetValueOrDefault("tag"), "BAD"))
-                .Select(r => new ImportStepError(r.StagedRowId, r.SourceRowNumber, "tag", "This tag is refused.", "این برچسب پذیرفته نیست.")).ToList());
-        }
-    }
 }
 
 /// <summary>
 /// SCRUM-1305: a throwaway record type on the regression database for the heavy staged-import tests, with the shipped staged-import-batch and staged-import-row (their tables made or brought
-/// up to the v2 fields), every definition open to the test user, an in-memory file store and the import steps given.
+/// up to the v2 fields), every definition open to the test user, and an in-memory file store.
 /// </summary>
 internal sealed class StagedImportSqlHarness : IAsyncDisposable
 {
@@ -290,7 +256,7 @@ internal sealed class StagedImportSqlHarness : IAsyncDisposable
         public Task DeleteAsync(string key) => Task.CompletedTask;
     }
 
-    private StagedImportSqlHarness(IImportStep[] steps)
+    private StagedImportSqlHarness()
     {
         var services = new ServiceCollection()
             .AddScoped(_ => PemsDbContextFactory.CreateSqlServerOrThrow())
@@ -299,13 +265,12 @@ internal sealed class StagedImportSqlHarness : IAsyncDisposable
             .AddSingleton<IFileStorageService>(new Files())
             .AddScoped<RecordTypeRegistry>();
         foreach (var rowGrant in ShippedKinds.RowGrantSources()) services.AddSingleton(rowGrant);   // SCRUM-1310: who reads the staged batches and rows
-        foreach (var step in steps) services.AddSingleton(step);
         _provider = services.BuildServiceProvider();
     }
 
-    public static async Task<StagedImportSqlHarness> StartAsync(string targetPayload, params IImportStep[] steps)
+    public static async Task<StagedImportSqlHarness> StartAsync(string targetPayload)
     {
-        var h = new StagedImportSqlHarness(steps);
+        var h = new StagedImportSqlHarness();
         foreach (var shipped in new[] { StagedImportStageAction.BatchRecordType, StagedImportStageAction.RowRecordType })
         {
             var payload = PEMS.Tests.TestSupport.ShippedDefinitions.Load("record-type", shipped)!["payload"]!.ToJsonString();

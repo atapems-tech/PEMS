@@ -52,21 +52,6 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
                 if (first is null && (given.GetValueOrDefault("id") is not null || (sourceLoad.Args ?? new Dictionary<string, string>()).Values.Any(a => a.StartsWith("param:", StringComparison.Ordinal) && !string.IsNullOrEmpty(given.GetValueOrDefault(a[6..].TrimEnd('?')))))) return NotFound();
                 if (first is not null) foreach (var (name, v) in first) if (values.ContainsKey(name)) values[name] = ShowLoaded(v, loaded.Form.Fields.First(f => f.Name == name).Kind);
             }
-            else if (loaded.Form.Load is { Query: { } queryName } queryLoad)
-            {
-                // SCRUM-1321: the saved values come from a named query (with its permission), as from a read operation: the first row fills the fields of the same name
-                var given = Request.Query.ToDictionary(q => q.Key, q => (string?)q.Value.ToString(), StringComparer.Ordinal);
-                if (id is not null) given["id"] = id;
-                var named = HttpContext.RequestServices.GetServices<PEMS.Application.Interfaces.INamedQuery>().FirstOrDefault(q => string.Equals(q.Name, queryName, StringComparison.Ordinal));
-                if (named is null) return NotFound();
-                var (queryArgs, queryMissing, _) = ComputedSources.Bind(
-                    (queryLoad.Args ?? new Dictionary<string, string> { ["id"] = "param:id" }).ToDictionary(a => a.Key, a => (string?)a.Value, StringComparer.Ordinal), null, given);
-                var queryRows = await ComputedSources.ReadAsync(HttpContext.RequestServices, named, queryArgs, queryMissing, [], null, loaded.Context.Roles, loaded.Context.UserName,
-                    loaded.Context.Culture, ct);
-                if (queryRows is null) return Forbid();
-                if (queryRows.Count == 0 && id is not null) return NotFound();
-                if (queryRows.Count > 0) foreach (var (name, v) in queryRows[0]) if (values.ContainsKey(name)) values[name] = ShowLoaded(v, loaded.Form.Fields.First(f => f.Name == name).Kind);
-            }
             else if (loaded.Form.Load is { } load && reader is not null)
             {
                 // SCRUM-818: the saved values come from a read operation (with the rights of the user); the first row fills the fields of the same name
@@ -250,8 +235,7 @@ public sealed class ActionHostController(ActionExecutor actions, ICurrentUserSer
     {
         if (!KeyShape.IsMatch(key)) return NotFound();
         var action = await actions.ResolveAsync(key, "core", ct);
-        var download = FunctionCallAction.ServableByGet(action, HttpContext.RequestServices)   // SCRUM-1324 (G-DL): a function that only answers a file (a document, a PDF)
-            || ExportByGet(action);                                                           // SCRUM-1250: an export a link downloads
+        var download = ExportByGet(action);   // SCRUM-1250: an export a link downloads
         if (!download && !Servable(action)) return NotFound();
         // the values of the download: the address's, except a name (the name decides the type served, so only the definition or the stored key gives it)
         var values = Request.Query.Where(q => q.Key != "fileName").ToDictionary(q => q.Key, q => (string?)q.Value.ToString(), StringComparer.Ordinal);
@@ -265,7 +249,7 @@ public sealed class ActionHostController(ActionExecutor actions, ICurrentUserSer
             case ActionStatus.Ok when result.Outcome?.File is { Inline: true } file:
                 PEMS.Web.Security.Uploads.SafeFileHeaders.Apply(Response, file.ContentType, file.FileName, inline: RecordFiles.ShownInline(file.FileName));
                 return File(file.Content, file.ContentType);
-            case ActionStatus.Ok when download && result.Outcome?.File is { } produced:   // SCRUM-1324 (G-DL): saved under its name, or shown when the function says so
+            case ActionStatus.Ok when download && result.Outcome?.File is { } produced:   // SCRUM-1324 (G-DL): saved under its name, or shown when the action says so
                 Response.Headers.CacheControl = "no-store";
                 if (!produced.Inline) return File(produced.Content, produced.ContentType, produced.FileName);
                 PEMS.Web.Security.Uploads.SafeFileHeaders.Apply(Response, produced.ContentType, produced.FileName, inline: RecordFiles.ShownInline(produced.FileName));

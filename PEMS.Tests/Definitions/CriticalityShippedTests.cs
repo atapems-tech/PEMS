@@ -40,7 +40,7 @@ public sealed class CriticalityShippedTests
     public void Each_action_asks_the_right_the_old_operation_asked_and_calls_no_code(string action, string permission)
     {
         Assert.Equal(permission, (string?)ShippedDefinitions.Payload("action", action)["permission"]);
-        Assert.DoesNotContain(Steps(action), s => (string)s!["handler"]! is "operation.invoke" or "function.call");
+        Assert.DoesNotContain(Steps(action), s => (string)s!["handler"]! is "operation.invoke");
     }
 
     [Theory]

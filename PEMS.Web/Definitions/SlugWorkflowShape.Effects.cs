@@ -50,9 +50,6 @@ public static partial class SlugWorkflowShape
                 case RecordPersonalRules.Kind:   // SCRUM-1080
                     RecordPersonalRules.Check(effect, e, errors, (then, thenAt) => Effects(then, thenAt, errors));
                     break;
-                case "call":
-                    if (!IsFunction(effect["function"])) errors.Add(new(e + "/function", "required", "Def_Err_Required", "A call effect names the function (lowercase slugs joined by dots, for example shop.close-order)."));
-                    break;
                 case "allocate" or "consume" or "release" or "settle":   // SCRUM-1250 (ERP round 1)
                     RecordAllocations.Validate(effect, e, errors);
                     break;

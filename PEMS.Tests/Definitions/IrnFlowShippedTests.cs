@@ -211,7 +211,7 @@ public sealed class IrnFlowShippedTests
     {
         var web = typeof(RecordPosting).Assembly;
         Assert.Null(web.GetType("PEMS.Web.Functions.Warehouse.IrnReceiptService"));
-        Assert.Null(typeof(PEMS.Application.Interfaces.INamedQuery).Assembly.GetType("PEMS.Application.Interfaces.IIrnReceiptService"));
+        Assert.Null(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly.GetType("PEMS.Application.Interfaces.IIrnReceiptService"));
         var catalog = OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly, web);
         foreach (var gone in new[] { "Submit", "Cancel", "Disposition", "DispositionLines", "Approve", "ResolveHold", "HoldTask" }) Assert.Null(catalog.Get("Irn", gone));
 

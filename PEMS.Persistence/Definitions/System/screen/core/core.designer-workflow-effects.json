@@ -8,8 +8,8 @@
     "fa": "طراح گردش‌کار: اثرهای یک گذار"
   },
   "description": {
-    "en": "The effects of one transition (open it with ?key=module.model&transition=slug): set a field, create a record, notify or call a named function",
-    "fa": "اثرهای یک گذار (با ?key=module.model&transition=slug باز کنید): تنظیم فیلد، ساخت رکورد، آگاه کردن یا فراخوانی تابع نام‌دار"
+    "en": "The effects of one transition (open it with ?key=module.model&transition=slug): set a field, create a record or notify",
+    "fa": "اثرهای یک گذار (با ?key=module.model&transition=slug باز کنید): تنظیم فیلد، ساخت رکورد یا آگاه کردن"
   },
   "payload": {
     "screen": {
@@ -28,8 +28,8 @@
           "fa": "طراح گردش‌کار: اثرهای یک گذار"
         },
         "description": {
-          "en": "The effects of one transition (open it with ?key=module.model&transition=slug): set a field, create a record, notify or call a named function",
-          "fa": "اثرهای یک گذار (با ?key=module.model&transition=slug باز کنید): تنظیم فیلد، ساخت رکورد، آگاه کردن یا فراخوانی تابع نام‌دار"
+          "en": "The effects of one transition (open it with ?key=module.model&transition=slug): set a field, create a record or notify",
+          "fa": "اثرهای یک گذار (با ?key=module.model&transition=slug باز کنید): تنظیم فیلد، ساخت رکورد یا آگاه کردن"
         },
         "payload": {
           "layout": "detail-page",
@@ -306,13 +306,6 @@
                     "en": "Notify",
                     "fa": "آگاه کردن"
                   }
-                },
-                {
-                  "value": "call",
-                  "label": {
-                    "en": "Call a named function",
-                    "fa": "فراخوانی یک تابع نام‌دار"
-                  }
                 }
               ]
             },
@@ -384,22 +377,6 @@
               "kind": "text",
               "maxLength": 500,
               "visible": "values.kind == 'notify'"
-            },
-            {
-              "name": "function",
-              "label": {
-                "en": "Function",
-                "fa": "تابع"
-              },
-              "kind": "text",
-              "maxLength": 200,
-              "visible": "values.kind == 'call'",
-              "requiredWhen": "values.kind == 'call'",
-              "dir": "ltr",
-              "helpText": {
-                "en": "A named function, lowercase slugs joined by dots, for example shop.close-order.",
-                "fa": "تابعی نام‌دار، شناسه‌های کوچک با نقطه، مثلاً shop.close-order."
-              }
             }
           ]
         }
@@ -463,7 +440,6 @@
               "value": "field:value",
               "model": "field:target",
               "roles": "field:roles",
-              "function": "field:function",
               "textEn": "field:textEn",
               "textFa": "field:textFa",
               "actor": "context:userName"

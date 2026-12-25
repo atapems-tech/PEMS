@@ -22,26 +22,18 @@ public static partial class ModelFlows
         private Dictionary<string, object?>? _facts;
         private int? _task;   // SCRUM-1304 (E1-B11): the task OpenAsync wrote, for the votes on it
 
-        public async Task<IReadOnlyList<string>> VotersAsync(FlowStatus status, CancellationToken ct)
+        public Task<IReadOnlyList<string>> VotersAsync(FlowStatus status, CancellationToken ct) => Task.FromResult<IReadOnlyList<string>>(status.Vote switch
         {
-            if (status.Vote is not { } vote) return [];
-            if (vote.Each is { } each) return Listed(each.Field, FlowVoteEach.Prefix);   // SCRUM-1250 (G1): one voter group per value of the record's list field
-            if (vote.Roles.Count > 0) return vote.Roles.Select(r => "role:" + r).ToList();
-            if (vote.Field is { } field) return Listed(field, "user:");
-            return await AskAsync(vote.Function, status, ct) is { Ok: true } result
-                ? (result.Actors ?? []).Distinct().Select(e => "employee:" + e.ToString(CultureInfo.InvariantCulture)).ToList() : [];
-        }
+            { Each: { } each } => Listed(each.Field, FlowVoteEach.Prefix),   // SCRUM-1250 (G1): one voter group per value of the record's list field
+            { Roles: { Count: > 0 } roles } => roles.Select(r => "role:" + r).ToList(),
+            { Field: { } field } => Listed(field, "user:"),
+            _ => [],
+        });
 
         /// <summary>The values a field of the record lists, each once behind the <paramref name="prefix"/> of a participant.</summary>
         private List<string> Listed(string field, string prefix)
             => (Convert.ToString(row.GetValueOrDefault(field), CultureInfo.InvariantCulture) ?? "").Split([',', ';', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 .Distinct(StringComparer.OrdinalIgnoreCase).Select(v => prefix + v).ToList();
-
-        /// <summary>What the named function <paramref name="name"/> says about the entry into the status, as a check (it writes nothing); null when there is no such function.</summary>
-        private async Task<NamedFunctionResult?> AskAsync(string? name, FlowStatus status, CancellationToken ct)
-            => Function(services, name) is not { } function ? null
-                : await function.RunAsync(new NamedFunctionCall(type.Key, Id, new Dictionary<string, object?>(row, StringComparer.Ordinal), "", status.Slug, status.Slug, invocation.UserName,
-                    invocation.Roles, services) { Check = true }, ct);
 
         public async Task OpenVoteAsync(FlowStatus status, IReadOnlyList<string> voters, CancellationToken ct)
         {
@@ -62,7 +54,6 @@ public static partial class ModelFlows
             _facts ??= Flow is { Facts.Count: > 0 } ? await ModelFlowRouting.ValuesAsync(services, db, Flow, type, row, ct) : new Dictionary<string, object?>();   // SCRUM-1069
             if (ModelFlowActors.Pick(status.Actors, ModelFlowRouting.With(row, _facts), invocation.UserName, invocation.Roles, whenUser) is not { } owner)
                 return new(FlowResolutionKind.Skipped, "EntryCondition", [], "EntryCondition", null, status.Actors[0].Skip);
-            if (owner.Kind == SlugWorkflowShape.FunctionKind) return await FunctionAsync(status, owner, ct);
             // no resolver configured: fail closed, as the old engine (WorkflowRuntimeService.cs:513)
             if (services.GetService<IWorkflowActorResolutionHook>() is not { } hook)
                 return new(FlowResolutionKind.Failed, ActorResolutionStates.NoConfiguration, []);
@@ -73,17 +64,6 @@ public static partial class ModelFlows
                 new WorkflowInstance { Module = module, BusinessObjectType = type.Key, BusinessObjectId = Id, InitiatedById = initiator },
                 new WorkflowStage { Name = status.Slug, ResponsibilityKey = owner.Key }, facts, initiator), ct);
             return ModelFlowActors.From(outcome, owner.Skip);
-        }
-
-        /// <summary>SCRUM-1304 (E1-B10): a function owner's candidates (<see cref="NamedFunctionResult.Actors"/>), all selected; not registered or refused fails closed, none skips.</summary>
-        private async Task<FlowResolution> FunctionAsync(FlowStatus status, FlowResponsible owner, CancellationToken ct)
-        {
-            if (await AskAsync(owner.Function, status, ct) is not { } result) return new(FlowResolutionKind.Failed, ActorResolutionStates.NoConfiguration, []);
-            if (!result.Ok) return new(FlowResolutionKind.Failed, ModelFlowActors.FunctionRefused, [], null, result.ReasonEn ?? result.ReasonFa);
-            var actors = (result.Actors ?? []).Distinct().ToList();
-            return actors.Count == 0
-                ? new(FlowResolutionKind.Skipped, ActorResolutionStates.NotApplicable, [], ActorResolutionStates.NotApplicable, null, owner.Skip)
-                : new(FlowResolutionKind.Resolved, ActorResolutionStates.Resolved, actors.Select(a => new FlowCandidate(a, true, "Function")).ToList(), null, null, owner.Skip);
         }
 
         public Task CloseAsync(string left, CancellationToken ct)
