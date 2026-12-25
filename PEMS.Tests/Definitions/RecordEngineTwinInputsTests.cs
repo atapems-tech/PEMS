@@ -52,6 +52,25 @@ public class RecordEngineTwinInputsTests
         Assert.Equal(good ? 0 : 1, Pointers(errors).Count(p => p == "/keepCurrent"));
     }
 
+    [Theory]
+    [InlineData(" a ,b,, A , c", "a, b, c")]
+    [InlineData(null, null)]
+    public void A_list_text_is_stored_clean(string? text, string? expected)
+        => Assert.Equal(expected, FieldNormalize.Apply(FieldNormalize.Parse(JsonNode.Parse("""[ { "list": "," } ]""")), text));
+
+    [Fact]
+    public void An_entry_of_a_list_is_taken_by_the_value_or_the_list_of_another_row()
+    {
+        var other = new Dictionary<string, object?> { ["code"] = "PI", ["aliases"] = "Piping, Pipe work" };
+        bool Taken(string name, params string[] entries) => RecordListUnique.Holds(other, name, "aliases", entries, ",");
+        Assert.True(Taken("code", "x", "pi"));
+        Assert.True(Taken("aliases", "pipe work"));
+        Assert.False(Taken("aliases", "pipe"));   // a part of an entry is not the entry
+        static IEnumerable<string> Errors(string rule) => Pointers(new RecordCreateAction(null!).ValidateParameters(P($$"""{ "recordType": "shop.visit", "map": { "a": "aliases" }, "unique": [ {{rule}} ] }""")));
+        Assert.Empty(Errors("""{ "fields": ["aliases"], "separator": ",", "against": ["code", "aliases"] }"""));
+        Assert.Equal(["/unique/0/separator"], Errors("""{ "fields": ["aliases"], "separator": "," }"""));
+    }
+
     [Fact]
     public void A_switch_may_name_the_permission_its_row_is_found_under()
     {

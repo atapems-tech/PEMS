@@ -820,7 +820,7 @@
       "tree": { "description": { "en": "The parent lookup that makes the rows a tree.", "fa": "جست‌وجوی والد که ردیف‌ها را درخت می‌کند." } },
       "maxDepth": { "description": { "en": "The deepest level of the tree.", "fa": "بیشترین عمق درخت." } },
       "twin": { "type": "string", "description": { "en": "The field that holds the same text in the other language.", "fa": "فیلدی که همین متن را به زبان دیگر نگه می‌دارد." } },
-      "normalize": { "type": "array", "description": { "en": "Cleaning on every write: trim, upper, emptyNull, collapse, alphanumeric, { cut: n }.", "fa": "پاک‌سازی در هر نوشتن: trim، upper، emptyNull، collapse، alphanumeric، { cut: n }." } },
+      "normalize": { "type": "array", "description": { "en": "Cleaning on every write: trim, upper, emptyNull, collapse, alphanumeric, { cut: n }, { list: \",\" }.", "fa": "پاک‌سازی در هر نوشتن: trim، upper، emptyNull، collapse، alphanumeric، { cut: n }، { list: \",\" }." } },
       "sanitize": { "type": "string", "description": { "en": "Server-side cleaning of the text on every write, for example rich-text.", "fa": "پاک‌سازی سمت سرور روی متن در هر نوشتن، مانند rich-text." } },
       "codec": { "type": "string", "description": { "en": "A named codec: the stored form differs from the edited text.", "fa": "کدک نام‌دار: شکل ذخیره‌شده با متن ویرایش‌شده فرق دارد." } },
       "clampInsteadOfRefuse": { "type": "boolean", "description": { "en": "A value outside min and max is moved to the limit instead of refused.", "fa": "مقدار بیرون از min و max به‌جای ردشدن به حد نزدیک برده می‌شود." } },

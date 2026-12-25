@@ -419,8 +419,8 @@ public static class RecordWrites
             var values = fields.Select(f => row.GetValueOrDefault(f)).ToList();
             var ignoreEmpty = rule is null || rule["ignoreEmpty"] is JsonValue ie && ie.TryGetValue<bool>(out var skip) && skip;
             if (ignoreEmpty && values.Any(v => v is null or "")) continue;
-            var exists = false;
-            foreach (var compared in UniqueOrders(rule, values))   // SCRUM-1250 (wave 2, P22): a symmetric rule also asks the pair the other way round
+            var exists = RecordListUnique.Is(rule) && await RecordListUnique.TakenAsync(db, type, rule!, values[0], self, userName, ct);   // SCRUM-1398
+            foreach (var compared in RecordListUnique.Is(rule) ? [] : UniqueOrders(rule, values))   // SCRUM-1250 (wave 2, P22): a symmetric rule also asks the pair the other way round
             {
                 var (sql, parameterValues) = UniqueSql(type, fields, compared, rule?["where"] as JsonObject, self, userName);
                 exists = Convert.ToInt32(await RecordDb.ScalarAsync(db, sql, parameterValues, ct), CultureInfo.InvariantCulture) == 1;

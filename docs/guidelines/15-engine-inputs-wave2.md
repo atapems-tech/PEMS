@@ -1758,3 +1758,4 @@ return await pages.ShowAsync(this, "change-password", new CodePageData { Values 
 - **`keepCurrent` of record options** (`RecordKeptOption.cs`): `{ "id": "param:id", "model": "m.x", "field": "owner", "suffix": { fa, en } }`: the value that row holds stays in the list, marked, when the conditions left it out.
 - **`permission` of `record.toggle`**: as on update and delete, the row is found under this permission in place of the model's read right.
 - Test of the four: `RecordEngineTwinInputsTests.cs`. A new definition uses these; the `entity` providers and handlers get no new input.
+- **A list in one text**: `normalize` of a text field takes `{ "list": "," }` (entries trimmed, each once, joined with a comma and a space), and a unique rule takes `"separator": ","` with `"against": ["code", "aliases"]` (`RecordListUnique.cs`): an entry another row holds in one of these fields refuses the save.
