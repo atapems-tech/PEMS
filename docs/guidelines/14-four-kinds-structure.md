@@ -407,6 +407,9 @@ Exceptions: one (the module `core` over 1 MiB), placed by hand as above; no file
   them (a member the customer removed stays removed; a customized form member still gets the product's platform fields,
   `FormOwnership.Merge`); a change the product now ships the same is not customized any more (`DefinitionMembers.Upgrade`). The new shipped
   version stays in the history beside it, and the seeder logs each kept member. With no unit kept, the upgrade is an ordinary one.
+  SCRUM-1415: a customized head gets what the product **adds** to it (a new section or property, a new field by its slug), so a new input such as `storage.attachments` reaches every
+  installation (`DefinitionAdditions`). What the customer changed or removed stays; an object the customer changed a plain value of, or the product took something out of, stays whole. If the
+  result is not valid, the head stays as it is.
   SCRUM-1317: a platform-field conflict (`FormOwnership`) in a customized form member that the update changes stops the ship before anything
   is written, as for a form with its own row (`DefinitionMembers.OwnershipConflicts`).
 - **A definition that moved keeps the customer's change (SCRUM-1397).** When the package holds a page, a form or another member in another container than the row a customer changed it in, the

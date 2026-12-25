@@ -610,11 +610,47 @@ public sealed class DefinitionSectionsTests : IDisposable
 
         var up = DefinitionMembers.Upgrade(kind, key, before, published, now)!;
         var result = O(up.PayloadJson);
-        Same("""{"titleField":"code","fields":[{"name":"name"}]}""", DefinitionSections.Head(kind, key, result)!.PayloadJson);   // the customer's head, whole
+        Same("""{"titleField":"code","fields":[{"name":"name"},{"name":"extra"}]}""", DefinitionSections.Head(kind, key, result)!.PayloadJson);   // the customer's head, with what the product adds
         Same("""{"v":2}""", result["pages"]!["p"]!["payload"]!.ToJsonString());
         Assert.Null(result["pages"]!["q"]);                                                               // removed by the customer: stays removed
         Same("""{"v":2}""", result["pages"]!["r"]!["payload"]!.ToJsonString());
         Assert.Equal(new[] { "model m.x", "page q" }, up.Kept.OrderBy(k => k, StringComparer.Ordinal));
+    }
+
+    /// <summary>SCRUM-1415: a new part of a model reaches a customer who changed another part of it; the customer's changes, removals and values stay.</summary>
+    [Fact]
+    public void SCRUM_1415_a_customized_head_gets_what_the_product_adds_to_it()
+    {
+        static JsonObject Model(string title, string storage, string fields, string access = """{ "view": "Desk.View" }""")
+            => O($$"""{ "model": { "module": "desk", "slug": "ticket", "title": {{title}} }, "storage": {{storage}}, "access": {{access}}, "fields": [ {{fields}} ] }""");
+        const string Code = """{ "slug": "code", "type": "text" }""", Note = """{ "slug": "note", "type": "text" }""", Mine = """{ "slug": "mine", "type": "text" }""", From = """{ "slug": "valid-from", "type": "date" }""";
+        const string Shipped = """{ "adopt": { "table": { "name": "Tickets" }, "columns": { "code": "Code", "note": "Note" } } }""";
+        var before = Model("\"Ticket\"", Shipped, Code + "," + Note);
+        var published = Model("\"Request\"", """{ "adopt": { "table": { "name": "Tickets" }, "columns": { "code": "Code", "note": "Note", "mine": "Mine" } } }""", """{ "slug": "code", "type": "text", "maxLength": 5 },""" + Mine, """{ "view": "Desk.Mine" }""");
+        var now = Model("\"Ticket\"", """{ "adopt": { "table": { "name": "Tickets" }, "columns": { "code": "Code", "note": "Note", "valid-from": "ValidFrom" } }, "attachments": { "link": "TicketId" } }""",
+            """{ "slug": "code", "type": "text", "required": true },""" + Note + "," + From, """{ "view": "Desk.View", "delete": "Desk.Delete" }""");
+
+        var up = DefinitionMembers.Upgrade("model", "desk.ticket", before, published, now)!;
+        Assert.Equal(["model desk.ticket"], up.Kept);
+        // added: the attachments, the column and the field; kept: the title, the own column and field, the changed field, the removed note, and the access the customer set
+        Same(Model("\"Request\"", """{ "adopt": { "table": { "name": "Tickets" }, "columns": { "code": "Code", "note": "Note", "mine": "Mine", "valid-from": "ValidFrom" } }, "attachments": { "link": "TicketId" } }""",
+            """{ "slug": "code", "type": "text", "maxLength": 5 },""" + Mine + "," + From, """{ "view": "Desk.Mine" }""").ToJsonString(), up.PayloadJson);
+        // without them it is the head as the customer has it
+        Same(published.ToJsonString(), DefinitionMembers.Upgrade("model", "desk.ticket", before, published, now, additions: false)!.PayloadJson);
+    }
+
+    [Theory]
+    [InlineData("""{ "a": 1 }""", """{ "a": 1 }""", """{ "b": 2 }""", """{ "a": 1 }""")]                                              // renamed by the product: nothing is added beside it
+    [InlineData("""{ "a": 1 }""", """{ "a": 5 }""", """{ "a": 1, "b": 2 }""", """{ "a": 5 }""")]                                      // a plain value changed: the object is the customer's
+    [InlineData("""{ "a": 1 }""", """{ "a": 1, "b": 9 }""", """{ "a": 1, "b": 2 }""", """{ "a": 1, "b": 9 }""")]                      // the customer has one of that name
+    [InlineData("""{ "o": { "x": 1 } }""", """{ }""", """{ "o": { "x": 1, "y": 2 } }""", """{ }""")]                                  // removed by the customer
+    [InlineData("""{ "o": { "x": 1 }, "p": 1 }""", """{ "o": { "x": 1 }, "p": 2 }""", """{ "o": { "x": 1, "y": 2 }, "p": 1 }""", """{ "o": { "x": 1, "y": 2 }, "p": 2 }""")]
+    [InlineData("""{ "l": ["a"] }""", """{ "l": ["b"] }""", """{ "l": ["a", "c"] }""", """{ "l": ["b"] }""")]                         // a list of plain values is one value
+    public void SCRUM_1415_only_additions_beside_untouched_values_are_taken(string before, string mine, string now, string expected)
+    {
+        var target = O(mine);
+        DefinitionAdditions.Take(target, O(before), O(now));
+        Same(expected, target.ToJsonString());
     }
 
     [Fact]
