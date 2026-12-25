@@ -109,7 +109,10 @@
                         "en": "Latest in this application",
                         "fa": "آخرین مورد در این نسخه از برنامه"
                       }
-                    }
+                    },
+                    { "key": "installedAtUtc", "label": { "en": "Definitions installed (UTC)", "fa": "نصب تعریف‌ها (UTC)" }, "type": "datetime" },
+                    { "key": "installSucceeded", "label": { "en": "Install complete", "fa": "نصب کامل" }, "type": "bool" },
+                    { "key": "installSummary", "label": { "en": "Result of the install", "fa": "نتیجهٔ نصب" } }
                   ]
                 },
                 "bindings": {
@@ -134,6 +137,42 @@
                       }
                     }
                   ]
+                }
+              },
+              {
+                "id": "reinstall-note",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "database-update-reinstall-note",
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "css": "text-muted small",
+                      "text": {
+                        "en": "If definitions, roles, lists or menus of the product are missing, install them again: what is missing comes back, and your own changes stay.",
+                        "fa": "اگر تعریف‌ها، نقش‌ها، فهرست‌ها یا منوهای محصول کم شده‌اند، آنها را دوباره نصب کنید: آنچه کم شده برمی‌گردد و تغییرهای خودتان می‌ماند."
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "reinstall",
+                "component": "action-button",
+                "settings": {
+                  "tone": "neutral"
+                },
+                "inputs": {
+                  "action": "database-update-reinstall",
+                  "label": {
+                    "en": "Install the definitions again",
+                    "fa": "نصب دوبارهٔ تعریف‌ها"
+                  },
+                  "confirm": {
+                    "en": "Install the definitions of this version again? It can take a few minutes.",
+                    "fa": "تعریف‌های این نسخه دوباره نصب شوند؟ ممکن است چند دقیقه طول بکشد."
+                  },
+                  "icon": "bi-arrow-repeat"
                 }
               },
               {
@@ -423,6 +462,33 @@
                 "en": "Confirm that a database backup has been taken before applying.",
                 "fa": "پیش از اعمال، تأیید کنید که از پایگاه داده نسخه‌ی پشتیبان گرفته شده است."
               }
+            },
+            "precondition": {
+              "model": "Licence",
+              "action": "BuildEntitled"
+            }
+          },
+          "redirect": "/p/database-update"
+        }
+      },
+      "database-update-reinstall": {
+        "version": 1,
+        "title": {
+          "en": "Install the definitions again",
+          "fa": "نصب دوبارهٔ تعریف‌ها"
+        },
+        "description": {
+          "en": "Puts back what the product ships and is missing in the database",
+          "fa": "آنچه محصول می‌آورد و در پایگاه داده کم است برمی‌گردد"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "DatabaseUpdate",
+            "action": "Reinstall",
+            "args": {
+              "performedBy": "context:userName"
             },
             "precondition": {
               "model": "Licence",

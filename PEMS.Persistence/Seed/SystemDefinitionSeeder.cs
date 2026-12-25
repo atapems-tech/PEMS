@@ -10,7 +10,7 @@ namespace PEMS.Persistence.Seed;
 
 /// <summary>
 /// SCRUM-579 (ADR-0014 cutover): the definitions that ship with the product (<c>definitions-system</c> next to the application, from <c>Definitions/System</c>) are written into the definition tables as System
-/// definitions at every start: a fresh install gets them, an upgrade gets the new versions of the ones nobody changed. After this the engines read the database only; the files are not an owner, they are the
+/// definitions once per content, as the first part of the install (SCRUM-1397): a fresh install gets them, an upgrade gets the new versions of the ones nobody changed. After this the engines read the database only; the files are not an owner, they are the
 /// package this seeder installs. Idempotent.
 /// </summary>
 public static class SystemDefinitionSeeder
@@ -35,6 +35,10 @@ public static class SystemDefinitionSeeder
         // SCRUM-1217: customised and customer definitions still written with one options list per rendered component get settings and inputs
         var upgraded = await services.GetRequiredService<IDefinitionShipper>().UpgradeStoredAsync(ct);
         if (upgraded > 0) log?.LogInformation("Definitions upgraded to settings and inputs: {Count} versions.", upgraded);
+        // SCRUM-1397: what an administrator changed in a definition moves along when this version holds it in another container; before the steps that archive the old rows
+        var moved = await services.GetRequiredService<IDefinitionShipper>().CarryMovedAsync(containers, "system", ct);
+        foreach (var member in moved.Carried) log?.LogInformation("Customized definition carried into its new container: {Member}.", member);
+        foreach (var member in moved.Left) log?.LogWarning("Customized definition not carried, the product's is served: {Member} The customized version stays in the history.", member);
         // SCRUM-1236: System rows the package no longer ships and the engine now derives (a conventional record action) are retired, unless a customer changed them
         var retiredCustomized = new List<string>();
         // SCRUM-1315: judged by the old definitions the containers give (as before the move), plus the container rows themselves, which are shipped
@@ -59,7 +63,7 @@ public static class SystemDefinitionSeeder
         if (replaced > 0) log?.LogInformation("Replaced screens archived, their address is answered by the route table: {Count}.", replaced);
         foreach (var key in replacedCustomized) log?.LogWarning("Customized definition archived, a shipped screen replaces it: {Definition}. Its customized version stays in the history.", key);
         services.GetService<ModuleSwitch>()?.Changed();   // SCRUM-1030: the module definitions may have changed; the appliers that follow read the switch again
-        // SCRUM-1250 (N5, X2): what a stored row holds that nothing reads is told once at start, never a refusal to run
+        // SCRUM-1250 (N5, X2): what a stored row holds that nothing reads is told once per install, never a refusal to run
         if (log is not null && services.GetService<PEMS.Persistence.Context.PEMSDbContext>() is { } db)
         {
             try

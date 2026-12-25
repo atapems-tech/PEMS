@@ -154,7 +154,7 @@ public static class RcmTestFactory
     public static async Task<RcmEnv> CreateEnvAsync(string dbName, string? role = SystemRoles.EngineeringSupervisor)
     {
         var ctx = PemsDbContextFactory.CreateInMemory($"Rcm_{dbName}");
-        foreach (var roleName in SystemRoles.All)
+        foreach (var roleName in BaseRoles.OfPlatform)
             ctx.Roles.Add(new ApplicationRole(roleName) { NormalizedName = roleName.ToUpperInvariant() });
         await ctx.SaveChangesAsync();
 

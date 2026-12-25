@@ -19,8 +19,7 @@ public static partial class EngineRegistrations
         services.AddScoped<PEMS.Application.Definitions.IDefinitionKeyedCheck, PEMS.Web.Definitions.ModelFlowCutoverCheck>();   // SCRUM-1303 (C2): a flow's legacy block maps every old stage and end
         services.AddHostedService<PEMS.Web.Definitions.ModelFlowCutoverStep>();   // SCRUM-1303 (C2): the cut-over of record workflows, once per model, after the start appliers
         services.AddSingleton<PEMS.Application.Definitions.IDefinitionOpenGate, PEMS.Web.Definitions.RowGrantOpenGate>();   // SCRUM-1312: a page that names a row grant opens only for who it grants
-        services.AddSingleton<PEMS.Web.Definitions.PermissionSetsWaiting>();   // SCRUM-1069: default grants to a role that is made later in the same start
-        services.AddHostedService<PEMS.Web.Definitions.PermissionSetRolesStart>();
+        services.AddHostedService<PEMS.Web.Definitions.RowCatchUp>();   // SCRUM-1397: the rows that follow what people write, after every start
         // SCRUM-1250 (wave 2, P23): a question answered by a named part of the AI engine from the text of one record
         services.AddScoped<PEMS.AI.Services.IAiPart, PEMS.AI.Services.GroundedAnswerPart>();
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.AiAskAction>();

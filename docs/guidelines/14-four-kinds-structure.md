@@ -385,6 +385,10 @@ Exceptions: one (the module `core` over 1 MiB), placed by hand as above; no file
   version stays in the history beside it, and the seeder logs each kept member. With no unit kept, the upgrade is an ordinary one.
   SCRUM-1317: a platform-field conflict (`FormOwnership`) in a customized form member that the update changes stops the ship before anything
   is written, as for a form with its own row (`DefinitionMembers.OwnershipConflicts`).
+- **A definition that moved keeps the customer's change (SCRUM-1397).** When the package holds a page, a form or another member in another container than the row a customer changed it in, the
+  change is put into the new container as a change of the customer there, by the rule above (`DefinitionService.CarryMovedAsync`, `MovedMembers`), before the old rows are archived. The old row
+  loses what moved, and is archived when nothing else is left in it. Not carried, but logged by name with the reason, are a change of the same definition in the new container, a removal, a
+  platform-field conflict and what the new container's check refuses; the version stays in the history.
 - **Same-key rows.** A model, screen or module whose head kept its old key is the same row as its container: the shipped container is a
   new version of it, and the old flat version stays in its history. A customized one keeps its flat version published (the shipped
   container waits beside it as a retired version) until it is reset to the shipped version.

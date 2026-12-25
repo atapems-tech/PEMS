@@ -1,4 +1,4 @@
 # path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
-PEMS.Application/Migration/DefinitionPackages.cs | clean | d6167437cc |  | 
+PEMS.Application/Migration/DefinitionPackages.cs | clean | b8492846e7 |  | 
 PEMS.Application/Migration/FeedPlanner.cs | clean | 1070898941 |  | 
 PEMS.Application/Migration/MigrationPackage.cs | clean | 149bf351dd |  | 

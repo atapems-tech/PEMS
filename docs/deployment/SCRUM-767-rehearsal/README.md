@@ -26,49 +26,46 @@ files on the vendor instance and then run on demo.
   no vendor signing key"). Sign in as **SystemAdmin** (the package builder runs for that role only; the forms also need
   `Definitions.Create`, and publishing in the workbench needs `Definitions.Approve`).
 - **Demo**: `Migrator:TrustedKeys` holds the public key of that signing key; you are signed in as SystemAdmin.
-- **The demo version**: an update package names the version it updates from. If you do not know it, build step 1 with any
-  from-version and inspect it on demo: the refusal says "the database is at X". Use X as from-version and the next patch
-  (X with the last number + 1) as to-version. The version on demo does not change when a package runs (it is the version of
-  the application), so every step below uses the same X.
-- **Which build demo runs**: the menu entry and the grant take effect in the same run only with a build that contains the
-  SCRUM-767 fix (after it ships definitions, the migrator now runs the permission sets, the other module-data appliers and the
-  sidebar sync). With an older build they take effect at the next **restart** of the application (a restart, not a deploy).
+- **No version is named**: the packages are built with `/f/packager-definitions` (SCRUM-1224), a signed feed with only
+  definitions. It changes no schema, fits any installed site, and can be run again.
+- **Which build demo runs**: one that contains SCRUM-1223, 1224 and 1273 (a package brings titles, and its definitions stay the
+  product's when they are published). The menu entry and the grant take effect with the publish, without a restart.
   This rehearsal does not ask for a deploy: run it when demo next gets main by the normal release.
 
 ## Step 1: baseline package
 
 On the **vendor instance**:
 
-1. Open `/f/definition-import`, choose `rehearsal-767-step1.pems-definitions.json`, submit. Expect "Imported: 2 created, 0 with a new draft."
+1. Open `/f/definition-import`, choose `rehearsal-767-step1.pems-definitions.json`, submit. Expect "Imported as drafts: 2 new, 0 with a new draft; nothing is published."
 2. Open `/p/definition-workbench`, find `rehearsal-767-note` (form) and `rehearsal-767` (page); on each, **Validate** then
    **Publish** the draft.
-3. Open `/f/packager-update`: from version = X, to version = X+1, schema level = the last migration id of demo,
-   definitions = `core:form:rehearsal-767-note, core:page:rehearsal-767`. Submit; the browser downloads
-   `pems-update-X-to-X+1.zip`.
+3. Open `/f/packager-definitions`, definitions = `core:form:rehearsal-767-note, core:page:rehearsal-767`. Submit; the browser
+   downloads `pems-definitions-<version>.zip`.
 
 On **demo**:
 
-4. Open `/f/migrator-inspect`, choose the zip. Expect: `Update: Update from X to X+1. Package update to version X+1, 2 files, 2 definitions.`
+4. Open `/f/migrator-inspect`, choose the zip. Expect: `Feed: Data feed into the installed database. Package Feed to version <version>, 2 files,
+   2 definitions.` and that the definitions become drafts.
 5. Open `/f/migrator-run`, choose the zip, switch on the confirmation, submit. You land on `/p/migrator-history`; the new row
-   is succeeded, with "Definitions: 2 created, 0 upgraded, 0 kept as customised".
-6. Check: `/p/rehearsal-767` shows the heading "Release rehearsal" / "تمرین انتشار"; `/f/rehearsal-767-note` shows the
+   is succeeded, with "Imported as drafts: 2 new, 0 with a new draft; nothing is published."
+6. In `/p/definition-workbench`, validate and publish the two drafts.
+7. Check: `/p/rehearsal-767` shows the heading "Release rehearsal" / "تمرین انتشار"; `/f/rehearsal-767-note` shows the
    field "Rehearsal note" / "یادداشت تمرین". No menu entry yet.
 
 ## Step 2: the rehearsal package
 
 On the **vendor instance**:
 
-1. `/f/definition-import` with `rehearsal-767-step2.pems-definitions.json`. Expect "Imported: 2 created, 2 with a new draft."
+1. `/f/definition-import` with `rehearsal-767-step2.pems-definitions.json`. Expect "Imported as drafts: 2 new, 2 with a new draft; ...".
 2. In the workbench, validate and publish the four drafts: form `rehearsal-767-note`, page `rehearsal-767`, menu
    `rehearsal-767-menu`, permission set `rehearsal-767`.
-3. `/f/packager-update`: from version = X, to version = X+1, the same schema level,
-   definitions = `core:form:rehearsal-767-note, core:page:rehearsal-767, core:menu:rehearsal-767-menu, core:permission-set:rehearsal-767`.
+3. `/f/packager-definitions`, definitions = `core:form:rehearsal-767-note, core:page:rehearsal-767, core:menu:rehearsal-767-menu, core:permission-set:rehearsal-767`.
 
 On **demo**:
 
 4. `/f/migrator-inspect`: expect `... 4 files, 4 definitions.`
-5. `/f/migrator-run` with the confirmation. The history row: "Definitions: 2 created, 2 upgraded, 0 kept as customised"
-   (with the fixed build also "Sidebar: 1 item(s) changed.").
+5. `/f/migrator-run` with the confirmation. The history row: "Imported as drafts: 2 new, 2 with a new draft; ...". Then
+   validate and publish the four drafts in the workbench, the permission set before the menu.
 6. Check, in en and fa (switch the language):
    - **Form**: `/f/rehearsal-767-note` shows "Rehearsal note (changed by package)" / "یادداشت تمرین (تغییر با بسته)".
    - **Page**: `/p/rehearsal-767` shows the heading "Release rehearsal (changed by package)" / "تمرین انتشار (تغییر با بسته)".
@@ -82,14 +79,14 @@ On **demo**:
 
 On the **vendor instance**:
 
-1. `/f/definition-import` with `rehearsal-767-step3.pems-definitions.json`. Expect "Imported: 0 created, 3 with a new draft."
+1. `/f/definition-import` with `rehearsal-767-step3.pems-definitions.json`. Expect "Imported as drafts: 0 new, 3 with a new draft; ...".
 2. In the workbench, validate and publish the three drafts (form, page, menu).
-3. `/f/packager-update` as in step 2, definitions = `core:form:rehearsal-767-note, core:page:rehearsal-767, core:menu:rehearsal-767-menu`.
+3. `/f/packager-definitions`, definitions = `core:form:rehearsal-767-note, core:page:rehearsal-767, core:menu:rehearsal-767-menu`.
 
 On **demo**:
 
 4. `/f/migrator-inspect` (`... 3 files, 3 definitions.`), then `/f/migrator-run` with the confirmation. The history row:
-   "Definitions: 0 created, 3 upgraded, 0 kept as customised" (with the fixed build also "Sidebar: 1 item(s) changed.").
+   "Imported as drafts: 0 new, 3 with a new draft; ...". Validate and publish the three drafts in the workbench.
 5. Check: the form label and the page heading are the step 1 texts again; the menu entry is gone for every user.
 6. The grant: `/p/roles`, role `Rehearsal.Viewer`, switch `Rehearsal.View` off, and take the test user out of the role.
    A package cannot remove a permission or a grant (permission sets are additive by design), and a grant an administrator
@@ -100,8 +97,8 @@ On **demo**:
 - **Form and page**: in the demo workbench, open each definition and **Roll back** to the step 1 version. This marks them as
   customised on demo, so a later package keeps the demo version; use it only when the package way is not possible.
 - **Menu entry**: `/p/navigation-menu`, hide the item `rehearsal-767`. A shipped item an administrator switched off stays off.
-- **Everything at once**: an update package takes a database backup first when backups are configured; the history row names
-  it (backup point). Restoring it is the full rollback.
+- **Everything at once**: a package of definitions takes no backup, since it changes no schema. Take one before the run when a full
+  rollback must be possible.
 
 Packages never delete: the permission, the role and the definitions stay in the tables after a rollback (inactive, hidden or
 back to their first content as above). They are synthetic and harmless.
@@ -112,9 +109,6 @@ back to their first content as above). They are synthetic and harmless.
   definitions only, but only the data sets were applied); (2) permission sets, record tables, reference data, workflows,
   help articles and the sidebar items of menu definitions were applied only at application start, so a package's grant
   or menu entry needed a restart.
-- **Backlog (SCRUM-1223)**: a definition's title (the envelope, shown as the browser tab title of a page) is not versioned; the import of a
-  newer version of an existing definition keeps the old title, so the vendor tool cannot ship a changed title without the
-  REST call `PUT /api/v1/definitions/{id}` (If-Match) on the vendor instance. The rehearsal changes the page's visible heading instead.
-- **Backlog (SCRUM-1224)**: the package panel builds definition packages only as install or update packages, which name versions and run the
-  schema step; a definitions-only change would be simpler as a feed (no versions, safe to run again), which the migrator
-  center now accepts but the panel cannot build.
+- **Fixed later**: a title comes with the package and applies when its draft is published (SCRUM-1223); a package of definitions
+  needs no version (SCRUM-1224, `/f/packager-definitions`); since SCRUM-1272 the definitions arrive as drafts, and what the
+  vendor signed stays the product's when they are published (SCRUM-1273).

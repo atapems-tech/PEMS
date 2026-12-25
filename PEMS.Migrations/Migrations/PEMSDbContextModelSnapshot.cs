@@ -2525,6 +2525,12 @@ namespace PEMS.Persistence.Migrations
                     b.Property<int>("DefinitionId")
                         .HasColumnType("int");
 
+                    b.Property<string>("DescriptionJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsShipped")
+                        .HasColumnType("bit");
+
                     b.Property<string>("PayloadJson")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -2548,6 +2554,9 @@ namespace PEMS.Persistence.Migrations
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
+
+                    b.Property<string>("TitleJson")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime?>("ValidatedAtUtc")
                         .HasColumnType("datetime2");

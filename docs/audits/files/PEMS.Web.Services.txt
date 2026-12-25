@@ -1,14 +1,14 @@
 # path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
 PEMS.Web/Services/AuthorizationReportService.cs | clean | 7483789a7e |  | 
 PEMS.Web/Services/BuildEntitlementService.cs | clean | 9f47eb6c92 |  | 
-PEMS.Web/Services/DefinitionPackages.cs | clean | aff9196f5f |  | 
+PEMS.Web/Services/DefinitionPackages.cs | clean | f7144c7ba6 |  | 
 PEMS.Web/Services/LetterheadSettings.cs | clean | 2e6b2bc0b0 |  | 
 PEMS.Web/Services/LicencePageService.cs | clean | ed47409c84 |  | 
-PEMS.Web/Services/MigratorCenter.cs | clean | 0fca46700f |  | 
+PEMS.Web/Services/MigratorCenter.cs | clean | 0c604238ee |  | 
 PEMS.Web/Services/NavigationMenuPageService.cs | clean | 5b0621e470 |  | 
 PEMS.Web/Services/NavigationVisibilityPageService.cs | ok | 32a115ab87 |  | SCRUM-1387
 PEMS.Web/Services/NumberingPageService.cs | clean | b0df90e96d |  | 
-PEMS.Web/Services/PackageBuilder.cs | clean | 85f4ded332 |  | 
+PEMS.Web/Services/PackageBuilder.cs | clean | ca675ead78 |  | 
 PEMS.Web/Services/PermissionMatrixPageService.cs | clean | 31d418fd03 |  | 
 PEMS.Web/Services/UserAdminPageService.cs | clean | 1d721716ab |  | 
 PEMS.Web/Services/WorkflowManagementPageService.cs | clean | 541107bbe7 |  | 
