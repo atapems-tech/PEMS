@@ -27,7 +27,7 @@ One word, one meaning, from the biggest unit to the smallest. Use these words, a
 | **part** | a child tag of a component that has no meaning outside it (`FacadeKind.Part`, e.g. `pems-list-chip` in `pems-list-chips`). Not a piece of an issue (that is a slice) | the registry | `pems-related-add` |
 | **pattern** | one kind of hand-written markup the adoption ratchet counts and a component replaces | `AdoptionRatchetTests` | `flex`, `icon`, `content-card` |
 | **step** | one ordered action inside a procedure, a checklist or a slice | guidelines, plans | "step 3 of section 2" |
-| **phase** | a stage inside a design document or specification (an ADR, an RBAC spec). Not used to group tasks | ADRs, specs | "RBAC phase 3" |
+| **phase** | a stage inside a design document or specification (an ADR, an RBAC spec). Not used to group tasks; the one exception is the **ERP Phase** (owner 2026-12-25, [chapter 12 section 11](12-redesign-working-method.md)) | ADRs, specs | "RBAC phase 3" |
 | **tier** | how often a test group runs: tier 1 every task, tier 2 every cross-cutting batch, tier 3 end of sprint (guideline 07) | guideline 07 | the Web family is tier 2 |
 | **follow-up** | work found while doing an issue that is not part of it: a named unchecked QA line or its own issue, never silently dropped | Jira, QA checklist | "add el()-builder counters" |
 
