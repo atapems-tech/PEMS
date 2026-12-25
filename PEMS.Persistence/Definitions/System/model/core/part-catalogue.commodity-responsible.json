@@ -29,7 +29,9 @@
           "commodity-group": "CommodityGroupId",
           "position": "PositionId",
           "employee": "EmployeeId",
-          "priority": "Priority"
+          "priority": "Priority",
+          "valid-from": "ValidFrom",
+          "valid-to": "ValidTo"
         },
         "system": {
           "is-active": "IsActive",
@@ -39,6 +41,31 @@
           "updated-by": "ModifiedBy"
         },
         "write": true
+      },
+      "persons": {
+        "kind": "CommodityPosition",
+        "key": "responsibility-key",
+        "group": "commodity-group",
+        "facts": ["CommodityGroup1Id", "CommodityGroup2Id"],
+        "employee": "employee",
+        "position": "position",
+        "priority": "priority",
+        "from": "valid-from",
+        "to": "valid-to",
+        "where": { "is-active": true },
+        "words": {
+          "employee": "CommodityOverride",
+          "position": "Commodity:",
+          "none": "No commodity responsibility mapping exists.",
+          "noGroup": "The business object has no commodity group; commodity responsibility cannot be resolved.",
+          "otherState": "WRONG_COMMODITY_SCOPE",
+          "notCovered": "No active mapping covers this commodity group.",
+          "other": "Responsible for another commodity group ({group}).",
+          "emptyCode": "COMMODITY_WITHOUT_RESPONSIBLE",
+          "empty": "No commodity group has a responsible position/employee.",
+          "fewCode": "COMMODITY_PARTIALLY_MAPPED",
+          "few": "{missing} of {total} commodity groups have no responsible mapping."
+        }
       }
     },
     "fields": [
@@ -92,6 +119,22 @@
           "en": "Priority"
         },
         "default": 1
+      },
+      {
+        "slug": "valid-from",
+        "type": "datetime",
+        "title": {
+          "fa": "معتبر از",
+          "en": "Valid from"
+        }
+      },
+      {
+        "slug": "valid-to",
+        "type": "datetime",
+        "title": {
+          "fa": "معتبر تا",
+          "en": "Valid to"
+        }
       }
     ],
     "rules": {

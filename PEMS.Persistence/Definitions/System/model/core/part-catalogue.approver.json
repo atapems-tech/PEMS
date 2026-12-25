@@ -36,6 +36,20 @@
           "updated-by": "ModifiedBy"
         },
         "write": true
+      },
+      "persons": {
+        "kind": "AssignmentPool",
+        "key": "step-key",
+        "employee": "employee",
+        "where": { "is-active": true },
+        "words": {
+          "employee": "AssignmentPool",
+          "none": "The assignment pool is empty.",
+          "emptyCode": "POOL_EMPTY",
+          "empty": "The assignment pool is empty.",
+          "fewCode": "POOL_SINGLE_PERSON",
+          "few": "Only one person is in the pool; separation of duties blocks them from their own requests."
+        }
       }
     },
     "fields": [

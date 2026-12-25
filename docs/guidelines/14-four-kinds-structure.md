@@ -257,6 +257,7 @@ the platform permission sets.
 | model | `adopt` | `storage.adopt` (SCRUM-1323: an adopted EF table, entity + column map; see section 11) |
 | model | `attachments` | `storage.attachments` (SCRUM-1250 E7: the files of a record; see section 12) |
 | model | `follows` | `storage.follows` (SCRUM-1130: a row for every active row of a platform table, added at start) |
+| model | `persons` | `storage.persons` (SCRUM-1415: the rows name the responsible persons of a kind or a scope; chapter 15) |
 | model | `link`, `palette` | `link`, `palette` (SCRUM-1250 wave 3: the page of a record by document type, the command palette actions; chapter 15) |
 | model | (no old property) | `import`: gives the six staged import actions `<key>-stage` ... `-errors` (SCRUM-1250 wave 3; chapter 15) |
 | model | `unique` | `rules.unique` |

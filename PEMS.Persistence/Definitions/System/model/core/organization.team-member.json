@@ -20,7 +20,8 @@
         "columns": { "team": "TeamId", "employee": "EmployeeId", "role": "RoleId", "joined-date": "JoinedDate", "left-date": "LeftDate" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
-      }
+      },
+      "persons": { "scope": "Team", "group": "team", "employee": "employee", "where": { "is-active": true, "left-date": null } }
     },
     "fields": [
       { "slug": "team", "type": "lookup", "title": { "en": "Team", "fa": "تیم" }, "target": "organization.team", "required": true },

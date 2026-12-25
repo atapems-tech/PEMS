@@ -20,7 +20,8 @@ PEMS.Persistence/Servises/DefinitionService.cs | clean | d21b6c2e70 |  |
 PEMS.Persistence/Servises/DefinitionStore.cs | clean | b3e820a8c5 |  | 
 PEMS.Persistence/Servises/DefinitionWorkbench.cs | clean | a93731bdaa |  | 
 PEMS.Persistence/Servises/DisciplineMasterService.cs | clean | c63e9632d5 |  | 
-PEMS.Persistence/Servises/EnterpriseActorResolver.cs | fix | b191da24ef | module-names 2 | 
+PEMS.Persistence/Servises/EnterpriseActorResolver.DataQuality.cs | clean | fae3f46fe7 |  | 
+PEMS.Persistence/Servises/EnterpriseActorResolver.cs | clean | a493fb63c8 |  | 
 PEMS.Persistence/Servises/EnterpriseFileStorageService.cs | clean | ffa5059e7c |  | 
 PEMS.Persistence/Servises/FtpUploadService.cs | clean | e40b5617ef |  | 
 PEMS.Persistence/Servises/HashingStream.cs | clean | 6327ac5cdf |  | 

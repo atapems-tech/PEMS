@@ -32,7 +32,7 @@ public class OrganizationHierarchyTests
         db.WorkflowActorResponsibilities.Add(new WorkflowActorResponsibility
         { ResponsibilityKey = "MGR", DisplayName = "MGR", Kind = ActorResponsibilityKinds.RequesterManager, ManagerLevel = level });
         await db.SaveChangesAsync();
-        return await new EnterpriseActorResolver(db, new NoActions())
+        return await new EnterpriseActorResolver(db, new NoActions(), ShippedPersons.Over())
             .ResolveAsync(new ActorResolutionRequest("MGR", requester, new Dictionary<string, string?>()));
     }
 
@@ -132,11 +132,11 @@ public class OrganizationHierarchyTests
         Assert.Equal(OrganizationIssueCodes.AssignmentExpired, (await ResolveManager(db, 1)).OrganizationIssue);
 
         holder.EndDate = null; holder.StartDate = DateTime.Now.AddDays(5); await db.SaveChangesAsync();
-        Assert.Equal(OrganizationIssueCodes.AssignmentExpired, (await new EnterpriseActorResolver(db, new NoActions())
+        Assert.Equal(OrganizationIssueCodes.AssignmentExpired, (await new EnterpriseActorResolver(db, new NoActions(), ShippedPersons.Over())
             .ResolveAsync(new ActorResolutionRequest("MGR", 1, new Dictionary<string, string?>()))).OrganizationIssue);
 
         holder.StartDate = DateTime.Now.AddYears(-1); (await db.Employees.FindAsync(2))!.IsActive = false; await db.SaveChangesAsync();
-        Assert.Equal(OrganizationIssueCodes.HolderEmployeeInactive, (await new EnterpriseActorResolver(db, new NoActions())
+        Assert.Equal(OrganizationIssueCodes.HolderEmployeeInactive, (await new EnterpriseActorResolver(db, new NoActions(), ShippedPersons.Over())
             .ResolveAsync(new ActorResolutionRequest("MGR", 1, new Dictionary<string, string?>()))).OrganizationIssue);
     }
 

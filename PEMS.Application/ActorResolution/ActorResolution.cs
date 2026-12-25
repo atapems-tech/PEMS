@@ -1,6 +1,6 @@
 namespace PEMS.Application.ActorResolution;
 
-/// <summary>وضعیت‌های تشخیصیِ حل بازیگر (جایگزین پیام عمومی «No approver»).</summary>
+/// <summary>وضعیت‌های تشخیصیِ حل بازیگر (جایگزین پیام عمومی «No approver»). A source of persons may add one of its own (<see cref="PersonSource"/>, the word otherState).</summary>
 public static class ActorResolutionStates
 {
     public const string Resolved = "RESOLVED";
@@ -10,7 +10,6 @@ public static class ActorResolutionStates
     public const string RequesterOnly = "REQUESTER_ONLY";
     public const string InactiveActor = "INACTIVE_ACTOR";
     public const string WrongOrganizationScope = "WRONG_ORGANIZATION_SCOPE";
-    public const string WrongCommodityScope = "WRONG_COMMODITY_SCOPE";
     public const string MissingPermission = "MISSING_PERMISSION";
 
     /// <summary>داده‌ی ساختار سازمانی ناقص/نامعتبر است و مدیر مستقیم قابل‌تعیین نیست (Organization Resolution Required). جزئیات: ActorResolutionResult.OrganizationIssue.</summary>
@@ -20,13 +19,6 @@ public static class ActorResolutionStates
     public const string NotApplicable = "NOT_APPLICABLE";
 
     public static bool IsUsable(string state) => state is Resolved or MultipleEligibleActors;
-}
-
-/// <summary>کلیدهای Context که Resolver می‌شناسد (مقدارها رشته‌اند).</summary>
-public static class ActorContextKeys
-{
-    public const string CommodityGroup1Id = "CommodityGroup1Id";
-    public const string CommodityGroup2Id = "CommodityGroup2Id";
 }
 
 public sealed record ActorResolutionRequest(

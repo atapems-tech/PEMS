@@ -27,7 +27,7 @@ public sealed class WorkflowResponsibleTests
         }
         db.WorkflowActorResponsibilities.Add(new WorkflowActorResponsibility { ResponsibilityKey = "record-field.receiver", DisplayName = "r", Kind = ActorResponsibilityKinds.RecordField, SelectionStrategy = ActorSelectionStrategies.SingleActor });
         await db.SaveChangesAsync();
-        var resolver = new EnterpriseActorResolver(db, new NoActions());
+        var resolver = new EnterpriseActorResolver(db, new NoActions(), ShippedPersons.Over());
 
         var ok = await resolver.ResolveAsync(new ActorResolutionRequest("record-field.receiver", 1, new Dictionary<string, string?> { ["record.receiver"] = "u2" }));
         Assert.True(ok.IsUsable);
