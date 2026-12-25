@@ -212,7 +212,7 @@ public sealed class ModelFlowKeyedCheck(PEMSDbContext db, IServiceProvider servi
         var registry = services.GetRequiredService<RecordTypeRegistry>();
         if ((await ModelAsync(app, KindChecks.Str(root["of"]) ?? key, ct) ?? await FlowPlace.TypeAsync(registry, key, payloadJson, ct)) is not { } model) return [];
         var errors = SlugWorkflowShape.AgainstModel(root, model).ToList();
-        if (ModelFlow.StatusField(model) is null) errors.Add(new("/statuses", "no-status-field", "Def_Err_UnknownField", $"The model {model.Key} has no field of the type status to keep the status in."));   // SCRUM-1266
+        if (root["of"] is null && ModelFlow.StatusField(model) is null) errors.Add(new("/statuses", "no-status-field", "Def_Err_UnknownField", $"The model {model.Key} has no field of the type status to keep the status in."));   // SCRUM-1266; a flow beside a record keeps its own
         // SCRUM-1304 (E1-B4): the values of create-record name fields of the target
         var targets = new Dictionary<string, RecordType>(StringComparer.Ordinal);
         var effects = SlugWorkflowShape.EffectsOf(root).ToList();
