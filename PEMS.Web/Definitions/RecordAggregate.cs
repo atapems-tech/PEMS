@@ -223,6 +223,7 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
         if (parameters["filterable"] is { } fl && (fl is not JsonArray || EntityJson.Names(fl).Any(n => !RecordSql.IsName(n))))   // SCRUM-1204
             errors.Add(new("/filterable", "invalid-name", "Def_Err_Key", "filterable is a list of the field names a page may filter (f.{field})."));
         errors.AddRange(AggregateMeasureRows.Validate(parameters));   // SCRUM-1398: the row of totals as a row per measure
+        errors.Expect(parameters["as"], n => n is JsonObject second && second.All(x => RecordLookups.Label.IsMatch(x.Key) && groups.Contains(EntityJson.Str(x.Value) ?? "")), "/as", "as maps a second column name (letters and digits) to a field of groupBy.");   // SCRUM-1398
         RecordLookups.Check(parameters, groups, "groupBy fields", errors);   // SCRUM-1028: the label of a lookup group
         return errors;
     }
@@ -312,6 +313,8 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
         var grouped = Compute(rows.Select(r => names.Select((n, at) => bucket is not null && at == 0 ? r[n] : RecordValues.Shown(r[n])).ToArray()), groups, measures, derived, settings, bucket);
         // SCRUM-1028: a group by a lookup field gets the label of the row it points to (lookups name group fields)
         await RecordLookups.ApplyAsync(scope.ServiceProvider, db, type, grouped, request.Parameters.GetValueOrDefault("lookups"), request.Roles, request.UserName, request.Culture, ct);
+        foreach (var (second, group) in request.Parameters.Json(RecordGridProvider.AliasParameter) as JsonObject ?? [])   // SCRUM-1398: "as", a second name of a group field, as in a grid
+            foreach (var row in grouped) row[second] = row.GetValueOrDefault(EntityJson.Str(group) ?? "");
         if (groups.Count == 0 && AggregateMeasureRows.Of(request.Parameters) is { } shape)   // SCRUM-1398
             return AggregateMeasureRows.Page(AggregateMeasureRows.Rows(grouped[0], allNodes, shape, request.Culture), shape, request.Grid);
         return Shaped(grouped, request);

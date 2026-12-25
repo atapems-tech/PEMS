@@ -17,7 +17,7 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSo
     public async Task<bool> MayAsync(DataSourceRequest request, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);
-        return (await RecordFieldGrants.GateAsync(scope.ServiceProvider, request.Parameters, request.Roles, ct)).May;   // SCRUM-1283
+        return (await RecordChoicesOf.GateAsync(scope.ServiceProvider, request.Parameters, request.Roles, ct)).May;   // SCRUM-1283
     }
 
     public const int MaxOptions = 2000;
@@ -46,6 +46,7 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSo
         errors.Expect(parameters?["distinct"], IsYesNo, "/distinct", "distinct is true or false.");
         RecordLookupPaths.CheckOptions(parameters, errors);   // SCRUM-1250 (ERP round 1): options labelled by their path in a tree model
         RecordKeptOption.Check(parameters, errors);   // SCRUM-1398
+        RecordChoicesOf.Check(parameters, errors);
         RecordOptionRows.Check(parameters, errors);   // SCRUM-1350: more than the usual 2000 options
         return errors;
     }
@@ -105,7 +106,7 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSo
 
     private static async Task<IReadOnlyList<FieldOption>> ReadAsync(IServiceProvider services, DataSourceRequest request, CancellationToken ct)
     {
-        var (type, may) = await RecordFieldGrants.GateAsync(services, request.Parameters, request.Roles, ct);   // SCRUM-1283: the gate MayAsync asks
+        var (type, may) = await RecordChoicesOf.GateAsync(services, request.Parameters, request.Roles, ct);   // SCRUM-1283: the gate MayAsync asks
         if (type is null) throw new InvalidOperationException("unknown record type");
         if (!may) return [];
         var value = request.Parameters.GetValueOrDefault("value") ?? "id";

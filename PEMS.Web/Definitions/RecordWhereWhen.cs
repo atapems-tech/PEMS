@@ -8,7 +8,7 @@ namespace PEMS.Web.Definitions;
 //   "$when": [ { "param": "lowOnly", "where": { "exists": { ... } } },                      applied when the parameter is "true" (the default value asked)
 //              { "param": "scope", "equals": "mine", "where": { "owner": "$userEmployee" } },
 //              { "without": "Order.ViewAll", "where": { "$or": [ { "group": "$userDepartment" }, { "group": null } ] } } ]
-// SCRUM-1082: beside "equals", "not": ["all", "trash"] (the parameter is none of these values; also when the request gives none) and "given": true (any value).
+// SCRUM-1082: beside "equals", "not": ["all", "trash"] (the parameter is none of these values; also when the request gives none) and "given": true (any value) or false (SCRUM-1398: the request gives none).
 // SCRUM-1087: "without": a permission; the inner where narrows the read for a user who does not hold it (also for a read without a user). SCRUM-1385: "with": it narrows the read of a user who
 // holds it. A right may stand beside a param; the entry then holds when both do.
 // 1 to 30 entries; the inner where is the where grammar without "$when" and without "byParam". Entries that name the same field or part are joined ("$all"): none replaces another.
@@ -34,7 +34,7 @@ public static class RecordWhereWhen
                 : entry[Without] is null && entry[With] is null || entry["equals"] is not null || entry["not"] is not null || entry["given"] is not null) return false;
             if (new[] { "equals", "not", "given" }.Count(k => entry[k] is not null) > 1) return false;
             if (entry["not"] is { } not && !(not is JsonArray { Count: >= 1 and <= 20 } values && values.All(v => EntityJson.Str(v) is { Length: > 0 and <= 100 }))) return false;
-            if (entry["given"] is { } given && !(given is JsonValue gv && gv.TryGetValue<bool>(out var on) && on)) return false;
+            if (entry["given"] is { } given && !(given is JsonValue gv && gv.TryGetValue<bool>(out _))) return false;
             if (entry["equals"] is { } equals && !(equals is JsonValue && EntityJson.Str(equals) is { Length: > 0 and <= 100 })) return false;
             if (entry["where"] is not JsonObject inner || inner.ContainsKey(Key) || inner.Any(p => p.Value is JsonObject o && o.ContainsKey(RecordWhere.ByParam))) return false;
             if (!RecordWhere.IsWhere(inner, requireEntry: true)) return false;
@@ -57,7 +57,7 @@ public static class RecordWhereWhen
 
     /// <summary>Whether the entry holds for the value the request gives: any (<c>given</c>), none of <c>not</c>, or the one of <c>equals</c> ("true" when left out).</summary>
     private static bool Asked(JsonObject entry, string? asked)
-        => entry["given"] is not null ? !string.IsNullOrEmpty(asked)
+        => entry["given"] is JsonValue given ? given.GetValue<bool>() != string.IsNullOrEmpty(asked)
             : entry["not"] is JsonArray not ? !not.Any(v => string.Equals(asked, EntityJson.Str(v), StringComparison.OrdinalIgnoreCase))
             : string.Equals(asked, EntityJson.Str(entry["equals"]) ?? DefaultValue, StringComparison.OrdinalIgnoreCase);
 

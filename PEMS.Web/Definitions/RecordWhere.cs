@@ -196,7 +196,7 @@ public static class RecordWhere
                     RecordTreeWhere.Key => !inOr && ops.Count == 1 && RecordTreeWhere.IsShape(operand),   // SCRUM-1250 (ERP round 1): a node of a tree with its ancestors or descendants
                     RecordRowsIn.Key => ops.Count == 1 && RecordRowsIn.IsShape(operand),   // SCRUM-1087
                     RecordPeriodWhere.Key => ops.Count == 1 && RecordPeriodWhere.IsShape(operand),   // SCRUM-1087
-                    _ => RecordFilter.WhereOperators.Contains(op) && Plain(operand)
+                    _ => RecordFilter.WhereOperators.Contains(op) && Plain(operand) || RecordWhereDays.IsShape(op, operand)   // SCRUM-1398: the rows of a day
                         || op == RecordEndlessWhere.Key && !inOr && ops.Count == 1 && RecordEndlessWhere.IsShape(operand)   // SCRUM-1111 (ERP finish B3): the rows in or under a loop of parents
                         || op == RecordOwnTreeWhere.Key && !inOr && ops.Count == 1 && RecordOwnTreeWhere.IsShape(operand),   // SCRUM-1086 (ERP finish B3): the rows of the tree a row stands in
                 };
@@ -224,6 +224,7 @@ public static class RecordWhere
             filter.Add("1 = 0");
             return null;
         }
+        if (RecordWhereDays.Has(where) && (where = RecordWhereDays.Resolve(where, DateTime.Today)) is null) { filter.Add("1 = 0"); return null; }   // SCRUM-1398: a text that is no day keeps no row
         if (RecordEndlessWhere.Has(where)) where = await RecordEndlessWhere.ResolveAsync(services, type, where, ct);   // SCRUM-1111 (ERP finish B3)
         if (RecordOwnTreeWhere.Has(where)) where = await RecordOwnTreeWhere.ResolveAsync(services, type, where, ct);   // SCRUM-1086 (ERP finish B3)
         static IEnumerable<string> Keys(JsonObject w) => w.Select(e => e.Key).Concat((w[EntityFilters.OrKey] as JsonArray ?? []).OfType<JsonObject>().SelectMany(b => b.Select(e => e.Key)));

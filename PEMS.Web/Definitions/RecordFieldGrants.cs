@@ -96,8 +96,11 @@ public static class RecordFieldGrants
         var names = new List<string>();
         foreach (var key in new[] { "fields", "search", "sort" }) names.AddRange(EntityJson.Names(parameters.Json(key)).Select(n => n.TrimStart('-')));
         foreach (var key in new[] { "value", "label", "groupBy" }) if (parameters.GetValueOrDefault(key) is { Length: > 0 } text) names.AddRange(RecordLookups.Names(text));
-        if (!parameters.ContainsKey("label") && !parameters.ContainsKey("fields") && !parameters.ContainsKey("measures"))   // a choice list without a label shows the title
-             names.Add(type.TitleField ?? "id");
+        if (!parameters.ContainsKey("fields") && !parameters.ContainsKey("measures"))   // a choice list: without a label it shows the title, and it says which rows are active
+        {
+            if (!parameters.ContainsKey("label")) names.Add(type.TitleField ?? "id");
+            if (parameters.GetValueOrDefault("activeOnly") is not "false") names.Add("is-active");
+        }
         names.AddRange(OptionInputs.Order(parameters.GetValueOrDefault("order")).Select(o => o.Field));
         names.AddRange(WhereNames(parameters.Json("where")));
         foreach (var measure in (parameters.Json("measures") as JsonArray ?? []).OfType<JsonObject>())
@@ -118,11 +121,11 @@ public static class RecordFieldGrants
         return labels.OfType<string>().SelectMany(RecordLookups.Names).Concat((lookup["columns"] as JsonObject ?? []).Select(c => EntityJson.Str(c.Value)).OfType<string>());
     }
 
-    /// <summary>The fields a condition names, also inside its groups and its computed comparison.</summary>
+    /// <summary>The fields a condition names, also inside its groups and its computed comparison; not those it only compares with the rows of another model.</summary>
     private static IEnumerable<string> WhereNames(JsonNode? where) => where switch
     {
         JsonArray list => list.SelectMany(WhereNames),
-        JsonObject entries => entries.SelectMany(e => !e.Key.StartsWith('$') ? [e.Key]
+        JsonObject entries => entries.Where(e => e.Value is not JsonObject byRows || !byRows.ContainsKey(RecordRowsIn.Key)).SelectMany(e => !e.Key.StartsWith('$') ? [e.Key]
             : EntityJson.Str(e.Value) is { } expression ? RowField.Matches(expression).Select(m => m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value) : WhereNames(e.Value)),
         _ => [],
     };
