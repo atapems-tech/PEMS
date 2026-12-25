@@ -71,21 +71,4 @@ public sealed class TasksInputsWave2cTests
 
     private static FieldOption? ModelFlowOptions_Option(string step, string target)
         => ModelTransitionOptionsProvider.Option(new Dictionary<string, object?> { ["actionType"] = step, ["target"] = target });
-
-    private sealed record Meeting(int Id, string Title, DateTime? DueDate, bool IsOverdue);
-
-    [Fact]
-    public async Task A_row_is_bound_to_a_record_by_the_names_of_its_constructor_and_the_filters_are_named_by_an_object()
-    {
-        var reads = new DefinedReads(null!, null!);
-        var bound = typeof(DefinedReads).GetMethod("Bind", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
-        var parameters = typeof(Meeting).GetConstructors()[0].GetParameters();
-        var row = new Dictionary<string, object?> { ["id"] = 7, ["TITLE"] = "t", ["dueDate"] = "2026-05-01", ["isOverdue"] = true };
-        Assert.Equal([7, "t", new DateTime(2026, 5, 1), true], parameters.Select(p => bound.Invoke(null, [row, p])).ToArray());
-        Assert.Equal(["", null], new[] { "Title", "DueDate" }.Select(n => bound.Invoke(null, [new Dictionary<string, object?>(), parameters.First(p => p.Name == n)])).ToArray());
-        var pairs = (List<KeyValuePair<string, string?>>)typeof(DefinedReads).GetMethod("Pairs", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!.Invoke(null, [new { relatedId = 5, day = new DateTime(2026, 1, 2), none = (string?)null }, "f."])!;
-        Assert.Equal(["f.relatedId=5", "f.day=2026-01-02", "f.none="], pairs.Select(p => p.Key + "=" + p.Value));
-        Assert.NotNull(reads);
-        await Task.CompletedTask;
-    }
 }

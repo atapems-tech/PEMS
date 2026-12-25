@@ -24,8 +24,9 @@ public class Wave2gVdrTests
     }
 
     [Theory]
-    [InlineData("vdr")]
+    [InlineData("admin")]
     [InlineData("core")]
+    [InlineData("supply")]
     [InlineData("help")]
     public void A_module_that_holds_settings_names_them_in_its_origin_and_is_enabled(string key)
     {

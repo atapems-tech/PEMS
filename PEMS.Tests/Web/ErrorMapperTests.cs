@@ -1,9 +1,9 @@
-using System.Runtime.CompilerServices;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Exceptions;
+using PEMS.Tests.TestSupport;
 using PEMS.Web.Controllers;
 using PEMS.Web.Diagnostics;
 using PEMS.Web.Models;
@@ -76,18 +76,16 @@ public sealed class ErrorMapperTests
     }
 
     [Theory]
-    [InlineData("SharedResource.resx")]
-    [InlineData("SharedResource.fa.resx")]
-    public void The_status_pages_have_a_text_for_every_mapped_status(string resource)
+    [InlineData(403)]
+    [InlineData(404)]
+    [InlineData(409)]
+    [InlineData(429)]
+    [InlineData(503)]
+    public void The_status_page_has_a_text_for_every_mapped_status(int status)   // SCRUM-841: the texts stand in the page definition
     {
-        var root = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(Here())!, "..", ".."));
-        var xml = File.ReadAllText(Path.Combine(root, "PEMS.Web", "Resources", resource));
-        foreach (var key in new[] { "Status_NotFound", "Status_Forbidden", "Status_Conflict", "Status_TooMany", "Status_Unavailable", "Status_Generic" })
-        {
-            Assert.Contains($"name=\"{key}_Title\"", xml);
-            Assert.Contains($"name=\"{key}_Text\"", xml);
-        }
+        var panel = ShippedDefinitions.Payload("page", "status-page")["regions"]!["content"]![0]!["inputs"]!;
+        var variant = panel["variants"]!.AsArray().Single(v => v!["codes"]!.AsArray().Any(c => (int)c! == status))!;
+        foreach (var part in new[] { "title", "text" })
+            foreach (var language in new[] { "en", "fa" }) Assert.False(string.IsNullOrWhiteSpace((string?)variant[part]![language]));
     }
-
-    private static string Here([CallerFilePath] string p = "") => p;
 }

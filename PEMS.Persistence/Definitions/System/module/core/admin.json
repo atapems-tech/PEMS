@@ -21,7 +21,8 @@
         "key": "admin",
         "props": [
           "enabled",
-          "order"
+          "order",
+          "settings"
         ]
       }
     },

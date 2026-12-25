@@ -43,7 +43,7 @@ public sealed class PermitModelsShippedTests
     {
         Assert.DoesNotContain(typeof(RecordChecksProvider).Assembly.GetTypes(), t => t.Namespace == "PEMS.Web.Functions.Permits");
         foreach (var screen in new[] { "core.permits", "core.permit-details" })
-            Assert.Equal(new[] { "pages", "screen" }, ShippedDefinitions.ContainerPayload("screen", screen).Select(s => s.Key).OrderBy(k => k, StringComparer.Ordinal).ToArray());
+            Assert.Equal(new[] { "pages", "screen" }, ShippedDefinitions.ContainerPayload("screen", screen).Select(s => s.Key).Where(k => k != "menu").OrderBy(k => k, StringComparer.Ordinal).ToArray());   // its place in the menu is no function
     }
 
     // ---- who counts the permit rows outside the module

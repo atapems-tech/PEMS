@@ -677,6 +677,7 @@ internal static class SpecSections
             ["start"] = ("flow", "start"),   // guideline 14 row added by SCRUM-1080 (flow.start)
             ["rows"] = ("rows", null),   // row added by SCRUM-1250 (wave 2, Tasks): the P17 rows part of a flow
             ["facts"] = ("facts", null),   // row added by SCRUM-1069: what a flow reads besides the record's own fields
+            ["contract"] = ("flow", "contract"),   // row added by SCRUM-766: what the module's definitions rely on in the workflow
         },
         ["module"] = new() { ["enabled"] = ("module", "enabled"), ["enabledFrom"] = ("module", "enabledFrom"), ["order"] = ("module", "order"), ["settings"] = ("settings", null) },   // SCRUM-1250 (wave 2f, Help)
     };
