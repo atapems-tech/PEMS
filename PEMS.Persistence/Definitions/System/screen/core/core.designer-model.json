@@ -388,6 +388,105 @@
                 }
               },
               {
+                "id": "parts-title",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "parts-title",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 2,
+                      "text": {
+                        "en": "Pages, rights and rules of the model",
+                        "fa": "صفحه‌ها، حق‌ها و قاعده‌های مدل"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": {
+                        "en": "Everything else the model says: its lists, forms and details pages, who may do what, rules, search, reminders and settings. Open a part to add to it or change it with its own inputs.",
+                        "fa": "هرچه مدل جز فیلدها می‌گوید: فهرست‌ها، فرم‌ها و صفحه‌های جزئیات، اینکه چه کسی چه کاری می‌تواند بکند، قاعده‌ها، جست‌وجو، یادآورها و تنظیمات. هر بخش را باز کنید تا با ورودی‌های خودش چیزی به آن بیفزایید یا آن را تغییر دهید."
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "parts",
+                "component": "data-grid",
+                "settings": {
+                  "selectable": false,
+                  "variant": "embedded",
+                  "density": "compact"
+                },
+                "inputs": {
+                  "id": "parts",
+                  "url": "/d/definition-schema-grid?f.ref=eq:core:model:{{params.key|url}}@stored&f.pointer=eq:/",
+                  "idField": "rowId",
+                  "columns": [
+                    {
+                      "key": "name",
+                      "header": {
+                        "en": "Part",
+                        "fa": "بخش"
+                      },
+                      "width": 140,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "description",
+                      "header": {
+                        "en": "What it says",
+                        "fa": "چه می‌گوید"
+                      },
+                      "width": 420,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "present",
+                      "header": {
+                        "en": "Written",
+                        "fa": "نوشته‌شده"
+                      },
+                      "width": 100,
+                      "sortable": false,
+                      "filterable": false,
+                      "type": "bool"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 160,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "open",
+                          "url": "{raw.openUrl}",
+                          "method": "get",
+                          "showWhen": "row.openUrl != ''",
+                          "icon": "bi-box-arrow-in-down-right"
+                        },
+                        {
+                          "key": "edit",
+                          "url": "{raw.editUrl}",
+                          "method": "get",
+                          "showWhen": "row.editUrl != ''"
+                        }
+                      ]
+                    }
+                  ],
+                  "texts": {
+                    "empty": {
+                      "en": "Nothing to show yet",
+                      "fa": "هنوز چیزی برای نمایش نیست"
+                    }
+                  }
+                }
+              },
+              {
                 "id": "problems-title",
                 "component": "content-blocks",
                 "inputs": {

@@ -222,7 +222,13 @@ public sealed class KindDesignerTests
         Assert.True((await designer.CreateModelAsync("help-desk", "order", "Order", "سفارش", User)).Success);   // another module may use the slug
         Assert.False((await designer.CreateModelAsync("shop", "order", "Order", "سفارش", User)).Success);
         Assert.False((await designer.CreateModelAsync("nowhere", null, "Ticket", "تیکت", User)).Success);
-        Assert.Empty(new ModelDefinitionKind().Validate((await DraftAsync(service, "help-desk.order")).ToJsonString(), new DefinitionLimits()));
+        var order = await DraftAsync(service, "help-desk.order");                                                      // SCRUM-1268: in sections, without a right
+        Assert.Equal(["model", "fields"], order.Select(p => p.Key));
+        Assert.Empty(DefinitionMembers.ContainerErrors("model", order.ToJsonString(), new Dictionary<string, IDefinitionKind> { ["model"] = new ModelDefinitionKind() }, new DefinitionLimits())!);
+        Assert.True((await designer.SaveModelFieldAsync("core:model:help-desk.order", null, null, "Subject", "موضوع", "text", "80", null, null, null, null, null, null, null, null, null, null, User)).Success);
+        order = await DraftAsync(service, "help-desk.order");
+        Assert.Equal(["subject"], Slug.SlugsIn(order["fields"]));
+        Assert.Equal("order", (string?)order["model"]!["slug"]);
 
         var rows = await designer.ModulesAsync();
         Assert.Equal(["help-desk", "shop"], rows.Select(r => r.Module));   // the numbered one first

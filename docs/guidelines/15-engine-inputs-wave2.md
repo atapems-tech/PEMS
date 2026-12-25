@@ -1750,3 +1750,15 @@ return await pages.ShowAsync(this, "change-password", new CodePageData { Values 
 - **Entries of `list`, `detail`, `views` and `form`**: [chapter 14, section 2a](14-four-kinds-structure.md). Inputs `model.page`, `model.form`, `model.rows` and `model.action` in the catalog; engine `ModelSections.cs` and `ModelFieldLines.cs`; test `ModelSectionsTests.cs`.
 - **Convert and prove**: `python tools/unify/readable.py --convert <module>` writes the old members of a module's models as entries and moves in the screens that show one model only; `--compare <revision>` compares every page, form, source, action and menu link with that revision; `--stays` writes the list of what stays.
 - **System columns in `fields` of a list or detail screen**: `is-active`, `created-at` and `updated-at` show with their header in fa and en, and a list may sort by them. A form leaves them out.
+
+## SCRUM-1268: every part of a definition is edited with its own inputs
+
+- **One form for any part**: `designer-part` (`/f/designer-part?ref=&pointer=&back=[&add=yes]`). Its fields are the inputs of the part: what the catalog declares there, and what the published definitions of the kind use there. A new engine input shows in it as soon as its line is in `definition-catalog.json`; no form is edited. The definition editor and the designers of a model, a flow and a module open it. The JSON of a part stays behind its own button.
+- **`"short": "<property>"` on a list in the catalog**: an item may be written as a plain text that stands for this property (`columns`, `buttons`, `record`: `key`; `fields` of a form: `name`). The form shows such an item as a part and writes it short again while it says nothing else.
+- **`"of": "fields" | "models" | "statuses" | "roles" | "permissions"` on a line of the catalog**: the value is the name of one of these, so the form suggests them. Add it to a new line whose value is a name.
+- **`fieldsFrom` of a form** `{ source, names, nameArgs }`: more fields, worked out by a named source (`IFormFieldsSource`) each time the form is opened or posted. `names` gives the data source of the choices for each `of`, `nameArgs` its arguments as `optionsArgs`.
+- **`fields:<prefix>` as a source of an argument** of `operation.invoke`: every posted field whose name starts so, as one JSON object of texts.
+- **A text field with options** suggests them; any other text may be typed.
+- **A new model** is written in sections (`model`, `fields`) and gives no right, so nobody opens it until a role gets one.
+- **What a user may not read has no column and no label**: the `read` roles of a field take its column out of a list, its value out of a details view and its column out of an export (`HiddenFields.cs`). Nothing to write in the page.
+- Tests: `DefinitionPartFormTests.cs`, `HiddenFieldsTests.cs`, `KindDesignerTests.cs`.

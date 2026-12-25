@@ -115,17 +115,17 @@ public sealed class DefinitionSchemasTests
     public void The_options_of_a_component_instance_follow_the_component_manifest()
     {
         var registry = new PemsComponentRegistry();
-        var provider = new DefinitionSchemaGridProvider(null!, new ComponentManifestCatalog(registry));
+        var catalog = new ComponentManifestCatalog(registry);
         var page = P("""{"regions":{"header":[{"id":"b","component":"button","inputs":{"label":{"en":"Go","fa":"برو"}}},{"id":"t","component":"def:entity-list","inputs":{}}]}}""");
 
-        var options = provider.ComponentOptions(page, "/regions/header/0/inputs");
+        var options = PartSchemaReader.ComponentOptions(catalog, page, "/regions/header/0/inputs");
         Assert.NotNull(options);
         Assert.Equal("/", options.Value.Under);
         Assert.Contains(options.Value.Declared, p => p.Name == "href" && p.Type == DefinitionValueTypes.Text);
         Assert.DoesNotContain(options.Value.Declared, p => p.Name == "tone");   // SCRUM-1217: a setting is in the other group
         Assert.Contains(options.Value.Declared, p => p.Name == "label" && p.Type == DefinitionValueTypes.Texts);
-        Assert.Null(provider.ComponentOptions(page, "/regions/header/1/inputs"));   // a component definition has no manifest here
-        Assert.Null(provider.ComponentOptions(page, "/regions/header/0"));             // the instance itself is the page's
+        Assert.Null(PartSchemaReader.ComponentOptions(catalog, page, "/regions/header/1/inputs"));   // a component definition has no manifest here
+        Assert.Null(PartSchemaReader.ComponentOptions(catalog, page, "/regions/header/0"));             // the instance itself is the page's
     }
 
     [Fact]

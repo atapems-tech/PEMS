@@ -6,7 +6,7 @@ using PEMS.Application.Interfaces;
 namespace PEMS.Persistence.Services;
 
 /// <summary>The designer operations (SCRUM-439, 604, 606, 607, 608); see <see cref="IDefinitionDesigner"/>. Edits are made on the open draft; nothing is published here.</summary>
-public sealed class DefinitionDesigner(IDefinitionService definitions, IDefinitionWorkbench workbench) : IDefinitionDesigner
+public sealed partial class DefinitionDesigner(IDefinitionService definitions, IDefinitionWorkbench workbench) : IDefinitionDesigner
 {
     public Task<(bool Success, string? Error)> SetValueAsync(string reference, string pointer, string valueJson, string actor)
         => EditAsync(reference, actor, "Designer: set " + pointer, root =>

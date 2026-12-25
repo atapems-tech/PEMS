@@ -38,6 +38,20 @@
           "regions": {
             "header": [
               {
+                "id": "add",
+                "component": "button",
+                "settings": {
+                  "tone": "primary"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Add a part here",
+                    "fa": "افزودن بخش در اینجا"
+                  },
+                  "href": "/f/designer-part?ref={{params.ref|url}}&pointer={{params.pointer|url}}&back={{params.pointer|url}}&add=yes"
+                }
+              },
+              {
                 "id": "validate",
                 "component": "action-button",
                 "settings": {
@@ -274,7 +288,7 @@
                     {
                       "key": "_actions",
                       "type": "actions",
-                      "width": 260,
+                      "width": 300,
                       "sortable": false,
                       "filterable": false,
                       "actions": [
@@ -302,6 +316,16 @@
                           "url": "/a/designer-move-down",
                           "method": "post",
                           "icon": "bi-arrow-down"
+                        },
+                        {
+                          "key": "json",
+                          "label": {
+                            "en": "As JSON",
+                            "fa": "به شکل JSON"
+                          },
+                          "url": "{raw.jsonUrl}",
+                          "method": "get",
+                          "icon": "bi-braces"
                         },
                         {
                           "key": "remove",
@@ -428,10 +452,17 @@
                     {
                       "key": "_actions",
                       "type": "actions",
-                      "width": 120,
+                      "width": 160,
                       "sortable": false,
                       "filterable": false,
                       "actions": [
+                        {
+                          "key": "open",
+                          "url": "{raw.openUrl}",
+                          "method": "get",
+                          "showWhen": "row.openUrl != ''",
+                          "icon": "bi-box-arrow-in-down-right"
+                        },
                         {
                           "key": "edit",
                           "url": "{raw.editUrl}",

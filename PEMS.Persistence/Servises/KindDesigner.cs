@@ -69,7 +69,7 @@ public sealed class KindDesigner(IDefinitionService definitions) : IKindDesigner
 
     public async Task<List<SlugOption>> SlugOptionsAsync(string reference, string list, string? culture = null)
     {
-        if ((list ?? "").Trim() == "fields") reference = ModelOf(reference);   // the fields a workflow names are its model's
+        reference = (list ?? "").Trim() == "fields" ? ModelOf(reference) : WorkflowOf(reference);   // the fields a workflow names are its model's, the statuses a model names its workflow's
         var (_, current, _) = await ReadAsync(reference);
         var (_, items, _) = current is null ? default : ListOf(current, list, null);
         return (items ?? []).OfType<JsonObject>().Where(o => Slug.IsValid(Str(o["slug"])))
@@ -384,7 +384,8 @@ public sealed class KindDesigner(IDefinitionService definitions) : IKindDesigner
         var s = Clean(slug) ?? Slug.FromName(titleEn);
         var check = Slug.Check(SlugKinds.Model, s, await ModelSlugsAsync(m));
         if (!check.Available) return (false, Refusal("model", check, "the models of the module"));
-        var payload = new JsonObject { ["fields"] = new JsonArray() };
+        // SCRUM-1268: written in sections, so every part of a model has its place; no right is given, so nobody opens it until one is
+        var payload = new JsonObject { [DefinitionSections.Model] = new JsonObject { ["module"] = m, ["slug"] = s }, ["fields"] = new JsonArray() };
         var title = new JsonObject { ["en"] = titleEn.Trim(), ["fa"] = titleFa.Trim() };
         return Answer(await definitions.CreateAsync(new CreateDefinition(SlugKinds.Model, Slug.Address(m, s), "core", title.ToJsonString(), null, payload.ToJsonString(), "Designer: model " + s), actor));
     }
@@ -445,7 +446,11 @@ public sealed class KindDesigner(IDefinitionService definitions) : IKindDesigner
 
     /// <summary>The model of a workflow reference (a workflow has its model's key); any other reference as it is.</summary>
     internal static string ModelOf(string reference)
-        => (reference ?? "").Split(':', 3) is [var app, SlugKinds.Workflow, var key] ? $"{app}:{SlugKinds.Model}:{key}" : reference ?? "";
+        => (reference ?? "").Split(':', 3) is [var app, SlugKinds.Workflow or DefinitionSections.Flow, var key] ? $"{app}:{SlugKinds.Model}:{key}" : reference ?? "";
+
+    /// <summary>SCRUM-1268: the reference of the workflow of the model at <paramref name="reference"/> (its own for a workflow), so a part of the model names its statuses.</summary>
+    internal static string WorkflowOf(string reference)
+        => (reference ?? "").Split(':', 3) is [var app, SlugKinds.Model, var key] ? $"{app}:{SlugKinds.Workflow}:{key.Replace(ServedDefinitions.StoredMark, "", StringComparison.Ordinal)}" : reference ?? "";
 
     /// <summary>
     /// Adds (<paramref name="self"/> empty) or renames an item of a slug list: the slug is made from the English name when it is not given, it must be free among the siblings (and not reserved

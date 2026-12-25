@@ -218,7 +218,7 @@ public sealed class DefinitionCatalogTests
         Assert.Equal("schema", sections["import"]["source"]);
         Assert.Contains("staged imports", (string)sections["import"]["description"]!);
         Assert.Contains(Uri.EscapeDataString(stored), (string)sections["import"]["editUrl"]!);
-        Assert.Contains("designer-set-value", (string)sections["import"]["editUrl"]!);
+        Assert.Contains("designer-part", (string)sections["import"]["editUrl"]!);
 
         // the same model by its plain reference is its old document: the properties the mapping table gives, described from the same catalog
         var old = (await world.New().GridAsync(s => new DefinitionSchemaGridProvider(s), null, ("ref", plain), ("pointer", "/"))).ToDictionary(p => (string)p["name"]!);

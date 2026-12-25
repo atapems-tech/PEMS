@@ -65,6 +65,20 @@ public sealed record FormDefinition
     public IReadOnlyList<FormPanel>? Panels { get; init; }
     /// <summary>SCRUM-995: the key of a <see cref="FormLayoutDefinition.Regions"/> entry the panels render in (the side column); null renders them after the fields.</summary>
     public string? PanelsRegion { get; init; }
+    /// <summary>SCRUM-1268: more fields, worked out by a named source each time the form is opened or posted (<see cref="FormFieldsFrom"/>); they follow <see cref="Fields"/>.</summary>
+    public FormFieldsFrom? FieldsFrom { get; init; }
+}
+
+/// <summary>
+/// SCRUM-1268: where a form gets the fields its definition cannot know, for example the inputs of the part of a definition that is edited. <see cref="Source"/> names the source. A field whose value
+/// is a name of something takes its options from <see cref="Names"/> (what it names to a data source of options, read with the rights of the user), called with <see cref="NameArgs"/> (as
+/// <see cref="FieldDescriptor.OptionsArgs"/>).
+/// </summary>
+public sealed record FormFieldsFrom
+{
+    public required string Source { get; init; }
+    public IReadOnlyDictionary<string, string>? Names { get; init; }
+    public IReadOnlyDictionary<string, string>? NameArgs { get; init; }
 }
 
 /// <summary>

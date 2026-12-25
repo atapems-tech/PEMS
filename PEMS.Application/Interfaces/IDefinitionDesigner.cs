@@ -10,6 +10,13 @@ public interface IDefinitionDesigner
     [PEMS.Application.Common.PemsOperation("Designer", "SetValue", "Definitions.Edit")]
     Task<(bool Success, string? Error)> SetValueAsync(string reference, string pointer, string valueJson, string actor);
 
+    /// <summary>
+    /// SCRUM-1268: writes the inputs of one part of a definition into its open draft: <paramref name="valuesJson"/> is the posted fields of the part form (names to texts, see
+    /// <see cref="PEMS.Application.Definitions.DefinitionParts"/>).
+    /// </summary>
+    [PEMS.Application.Common.PemsOperation("Designer", "SavePart", "Definitions.Edit")]
+    Task<PEMS.Application.Common.OperationAnswer> SavePartAsync(string reference, string pointer, string valuesJson, string actor);
+
     /// <summary>Removes the row a designer grid shows: <paramref name="rowId"/> is the <c>rowId</c> of the row (reference|pointer|index).</summary>
     [PEMS.Application.Common.PemsOperation("Designer", "RemoveRow", "Definitions.Edit")]
     Task<(bool Success, string? Error)> RemoveRowAsync(string rowId, string actor);

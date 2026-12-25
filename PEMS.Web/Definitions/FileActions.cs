@@ -413,6 +413,9 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
             if (!string.IsNullOrWhiteSpace(value)) named = FileNamePart(value) + (EntityJson.Str(nameFrom["suffix"]) ?? "");
         }
 
+        if (scope.ServiceProvider.GetService<HiddenFields>() is { } unreadable && await unreadable.OfAsync(key, invocation.Roles, ct) is { Count: > 0 } hidden)   // SCRUM-1268
+            columns.RemoveAll(c => EntityJson.Str(c["field"]) is { } field && hidden.Contains(field));
+        if (columns.Count == 0) return ActionOutcome.Refused(Text("You may not read any column of this export.", "اجازه خواندن هیچ ستونی از این خروجی را ندارید."));
         var headers = columns.Select(c => c["header"]?.Deserialize<TranslatableText>(PemsJson.Options)?.Resolve(culture) ?? EntityJson.Str(c["field"])!).ToList();
         ActionOutcome? refused = null;
         var pages = PagesAsync(data, key, invocation, narrowing, columns, culture, maxRows, no => refused = no, ct);

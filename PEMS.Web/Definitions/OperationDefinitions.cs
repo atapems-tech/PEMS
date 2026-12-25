@@ -103,7 +103,13 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
 
     private static string CamelCase(string name) => char.ToLowerInvariant(name[0]) + name[1..];
 
-    private static bool IsSource(string s) => s.StartsWith("field:") && s.Length > 6 || s.StartsWith("file:") && s.Length > 5 || s.StartsWith("literal:") || s.StartsWith("context:") && ContextNames.Contains(s[8..]);
+    /// <summary>The text of a simple source: <c>literal:text</c>, <c>context:name</c>, <c>field:name</c>, or SCRUM-1268 <c>fields:prefix</c>: every posted field whose name starts so, as one JSON object of texts.</summary>
+    public static string? SourceText(string source, IReadOnlyDictionary<string, string?> values, IReadOnlyDictionary<string, object?> context)
+        => source.StartsWith("literal:") ? source[8..] : source.StartsWith("context:") ? EntityJson.Show(context[source[8..]])
+            : source.StartsWith("fields:") ? System.Text.Json.JsonSerializer.Serialize(values.Where(v => v.Key.StartsWith(source[7..], StringComparison.Ordinal)).ToDictionary(v => v.Key, v => v.Value, StringComparer.Ordinal))
+            : values.GetValueOrDefault(source[6..]);
+
+    private static bool IsSource(string s) => s.StartsWith("field:") && s.Length > 6 || s.StartsWith("fields:") && s.Length > 7 || s.StartsWith("file:") && s.Length > 5 || s.StartsWith("literal:") || s.StartsWith("context:") && ContextNames.Contains(s[8..]);
 
     /// <summary>SCRUM-818: a list of numbers (List&lt;int&gt;, IReadOnlyList&lt;int&gt;, int[]) is bound from the repeated form field of the source field:name (the values arrive as one comma separated text; a checkbox group).</summary>
     private static bool IsFileList(Type t) => t.IsGenericType && t.GetGenericArguments() is [var a] && a == typeof(OperationFile) && t.IsAssignableFrom(typeof(List<OperationFile>));
@@ -210,7 +216,7 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
         var action = EntityJson.Str(guard["action"])!;
         var strict = EntityJson.Str(guard["mode"]) == "strict";
         var source = EntityJson.Str(guard["resourceId"]);
-        var resourceId = source is null ? null : source.StartsWith("literal:") ? source[8..] : source.StartsWith("context:") ? EntityJson.Show(context[source[8..]]) : invocation.Values.GetValueOrDefault(source[6..]);
+        var resourceId = source is null ? null : SourceText(source, invocation.Values, context);
         var refused = TranslatableText.Of(("en", "You may not do this."), ("fa", "اجازه‌ی انجام این کار را ندارید."));
 
         if (userId is null)
@@ -335,7 +341,7 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
             if (refusal is not null) return refusal;
         }
 
-        string? Resolve(string? source) => source is null ? null : source.StartsWith("literal:") ? source[8..] : source.StartsWith("context:") ? EntityJson.Show(context[source[8..]]) : invocation.Values.GetValueOrDefault(source[6..]);
+        string? Resolve(string? source) => source is null ? null : SourceText(source, invocation.Values, context);
         var caller = new PhaseCaller(identity?.Id, invocation.UserName, employeeId, invocation.Roles.ToList(), invocation.IpAddress);
         PhaseGuardPlan? phasePlan = null;
         if (invocation.Parameters?[PhaseGuard.Setting] is JsonObject phaseGuard)
@@ -401,7 +407,7 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
             if (IsSimple(p.ParameterType))
             {
                 var source = EntityJson.Str(args[p.Name!]) ?? "field:" + p.Name;
-                var text = source.StartsWith("literal:") ? source[8..] : source.StartsWith("context:") ? EntityJson.Show(context[source[8..]]) : invocation.Values.GetValueOrDefault(source[6..]);
+                var text = SourceText(source, invocation.Values, context);
                 var converted = EntityJson.Convert(p.ParameterType, text);
                 if (converted is EntityJson.NotConvertible) return ActionOutcome.Refused(TranslatableText.Of(("en", $"The value of '{p.Name}' is not valid."), ("fa", $"مقدار «{p.Name}» معتبر نیست.")));
                 var plainValue = p.ParameterType.IsValueType && Nullable.GetUnderlyingType(p.ParameterType) is null && p.ParameterType != typeof(bool);   // a missing checkbox is false, a missing number is missing
@@ -417,7 +423,7 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
                 foreach (var cp in ctor.GetParameters())
                 {
                     var source = EntityJson.Str(map.FirstOrDefault(kv => string.Equals(kv.Key, cp.Name, StringComparison.OrdinalIgnoreCase)).Value) ?? "field:" + CamelCase(cp.Name!);
-                    var text = source.StartsWith("literal:") ? source[8..] : source.StartsWith("context:") ? EntityJson.Show(context[source[8..]]) : invocation.Values.GetValueOrDefault(source[6..]);
+                    var text = SourceText(source, invocation.Values, context);
                     var converted = EntityJson.Convert(cp.ParameterType, text);
                     if (converted is EntityJson.NotConvertible) return ActionOutcome.Refused(TranslatableText.Of(("en", $"The value of '{cp.Name}' is not valid."), ("fa", $"مقدار «{cp.Name}» معتبر نیست.")));
                     var plainValue = cp.ParameterType.IsValueType && Nullable.GetUnderlyingType(cp.ParameterType) is null && cp.ParameterType != typeof(bool);
@@ -435,7 +441,7 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
                 foreach (var property in p.ParameterType.GetProperties().Where(pr => pr.CanWrite && IsSimple(pr.PropertyType)))
                 {
                     var source = EntityJson.Str(map[property.Name]) ?? "field:" + CamelCase(property.Name);
-                    var text = source.StartsWith("literal:") ? source[8..] : source.StartsWith("context:") ? EntityJson.Show(context[source[8..]]) : invocation.Values.GetValueOrDefault(source[6..]);
+                    var text = SourceText(source, invocation.Values, context);
                     var converted = EntityJson.Convert(property.PropertyType, text);
                     if (converted is EntityJson.NotConvertible) return ActionOutcome.Refused(TranslatableText.Of(("en", $"The value of '{property.Name}' is not valid."), ("fa", $"مقدار «{property.Name}» معتبر نیست.")));
                     property.SetValue(bag, converted);

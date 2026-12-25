@@ -323,7 +323,7 @@ public sealed class DefinitionPayloadGridProvider(IServiceScopeFactory scopes) :
         var (served, version) = await DefinitionEditorPayload.LoadAsync(scope.ServiceProvider.GetRequiredService<IDefinitionService>(), reference, ct);
         if (served is null || version?.Document is not { } document || DefinitionEditorPayload.Parse(document) is not { } root) return ([], 0);
         var problems = await DefinitionEditorProblems.OfAsync(scope.ServiceProvider, served.Summary, document, ct);
-        var rows = Rows(reference, pointer, JsonPointer.Resolve(root, pointer), problems);
+        var rows = Rows(reference, pointer, JsonPointer.Resolve(root, pointer), problems, at => DefinitionParts.ShortOf(served.Summary.Kind, root, at) is not null);
         // SCRUM-1358: the sections of a stored container come in the catalog's order, whatever order the row keeps them in (a name the catalog does not know comes last)
         if (JsonPointer.Segments(pointer).Count == 0 && root is JsonObject sections && DefinitionCatalog.Sections.TryGetValue(served.Summary.Kind, out var order)
             && DefinitionSections.IsSectioned(served.Summary.Kind, sections))
@@ -335,18 +335,21 @@ public sealed class DefinitionPayloadGridProvider(IServiceScopeFactory scopes) :
         return (rows.Skip((page - 1) * request.Grid.PageSize).Take(request.Grid.PageSize).ToList(), rows.Count);
     }
 
-    /// <summary>The rows of the node at <paramref name="pointer"/>: one per item of a list or property of an object; nothing for a single value.</summary>
-    public static List<object> Rows(string reference, string pointer, JsonNode? node, IReadOnlyList<DefinitionFieldError> problems)
+    /// <summary>
+    /// The rows of the node at <paramref name="pointer"/>: one per item of a list or property of an object; nothing for a single value. In a list <paramref name="shortens"/>
+    /// tells, a plain text is a part written short (a column by its field alone), so it is edited as one.
+    /// </summary>
+    public static List<object> Rows(string reference, string pointer, JsonNode? node, IReadOnlyList<DefinitionFieldError> problems, Func<string, bool>? shortens = null)
     {
         var rows = new List<object>();
         if (node is JsonArray array)
-            for (var i = 0; i < array.Count; i++) rows.Add(Row(i.ToString(), array[i], reference, pointer, problems));
+            for (var i = 0; i < array.Count; i++) rows.Add(Row(i.ToString(), array[i], reference, pointer, problems, shortens));
         else if (node is JsonObject obj)
-            foreach (var p in obj) rows.Add(Row(p.Key, p.Value, reference, pointer, problems));
+            foreach (var p in obj) rows.Add(Row(p.Key, p.Value, reference, pointer, problems, shortens));
         return rows;
     }
 
-    private static object Row(string index, JsonNode? item, string reference, string pointer, IReadOnlyList<DefinitionFieldError> problems)
+    private static object Row(string index, JsonNode? item, string reference, string pointer, IReadOnlyList<DefinitionFieldError> problems, Func<string, bool>? shortens)
     {
         string summary = item is JsonObject o
             ? (o["name"] ?? o["key"] ?? o["id"] ?? o["component"] ?? o["title"])?.ToString() ?? ""
@@ -354,6 +357,8 @@ public sealed class DefinitionPayloadGridProvider(IServiceScopeFactory scopes) :
         var path = JsonPointer.Append(pointer, index);
         var type = DefinitionValueTypes.Of(item);
         var texts = type == DefinitionValueTypes.Texts ? (JsonObject)item! : null;
+        // a list of parts is opened, not edited as a whole; a part written short is edited as a part
+        var part = type == DefinitionValueTypes.List ? !DefinitionParts.IsPlain(item) || shortens?.Invoke(path) == true : type == DefinitionValueTypes.Text && shortens?.Invoke(path) == true;
         var problem = problems.FirstOrDefault(p => p.Pointer == path || p.Pointer.StartsWith(path + "/", StringComparison.Ordinal));
         return new Dictionary<string, object?>
         {
@@ -362,7 +367,8 @@ public sealed class DefinitionPayloadGridProvider(IServiceScopeFactory scopes) :
             ["en"] = texts?["en"]?.GetValue<string>() ?? "", ["fa"] = texts?["fa"]?.GetValue<string>() ?? "",
             ["problem"] = problem is null ? "" : (problem.Pointer == path ? problem.Message : $"{problem.Pointer}: {problem.Message}"),
             ["openUrl"] = type is DefinitionValueTypes.Object or DefinitionValueTypes.List ? DefinitionEditorLinks.Open(reference, path) : "",
-            ["editUrl"] = DefinitionEditorLinks.Edit(reference, path, type, pointer)
+            ["editUrl"] = part && type == DefinitionValueTypes.List ? "" : DefinitionEditorLinks.Edit(reference, path, part ? DefinitionValueTypes.Object : type, pointer),
+            ["jsonUrl"] = DefinitionEditorLinks.Json(reference, path, pointer)
         };
     }
 }

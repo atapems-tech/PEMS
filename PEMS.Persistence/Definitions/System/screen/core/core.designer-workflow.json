@@ -531,6 +531,105 @@
                 }
               },
               {
+                "id": "parts-title",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "parts-title",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 2,
+                      "text": {
+                        "en": "The other parts of the workflow",
+                        "fa": "بخش‌های دیگر گردش‌کار"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": {
+                        "en": "Votes, responsible people and gates are inputs of a status or a transition; time limits are the timers. Open a part to change it with its own inputs.",
+                        "fa": "رأی‌گیری، مسئولان و دروازه‌ها ورودی‌های یک وضعیت یا جابه‌جایی‌اند؛ مهلت‌ها همان timers هستند. هر بخش را باز کنید تا با ورودی‌های خودش تغییرش دهید."
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "parts",
+                "component": "data-grid",
+                "settings": {
+                  "selectable": false,
+                  "variant": "embedded",
+                  "density": "compact"
+                },
+                "inputs": {
+                  "id": "parts",
+                  "url": "/d/definition-schema-grid?f.ref=eq:core:flow:{{params.key|url}}@stored&f.pointer=eq:/",
+                  "idField": "rowId",
+                  "columns": [
+                    {
+                      "key": "name",
+                      "header": {
+                        "en": "Part",
+                        "fa": "بخش"
+                      },
+                      "width": 140,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "description",
+                      "header": {
+                        "en": "What it says",
+                        "fa": "چه می‌گوید"
+                      },
+                      "width": 420,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "present",
+                      "header": {
+                        "en": "Written",
+                        "fa": "نوشته‌شده"
+                      },
+                      "width": 100,
+                      "sortable": false,
+                      "filterable": false,
+                      "type": "bool"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 160,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "open",
+                          "url": "{raw.openUrl}",
+                          "method": "get",
+                          "showWhen": "row.openUrl != ''",
+                          "icon": "bi-box-arrow-in-down-right"
+                        },
+                        {
+                          "key": "edit",
+                          "url": "{raw.editUrl}",
+                          "method": "get",
+                          "showWhen": "row.editUrl != ''"
+                        }
+                      ]
+                    }
+                  ],
+                  "texts": {
+                    "empty": {
+                      "en": "Nothing to show yet",
+                      "fa": "هنوز چیزی برای نمایش نیست"
+                    }
+                  }
+                }
+              },
+              {
                 "id": "problems-title",
                 "component": "content-blocks",
                 "inputs": {

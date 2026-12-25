@@ -640,6 +640,105 @@
                 }
               },
               {
+                "id": "parts-title",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "parts-title",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 2,
+                      "text": {
+                        "en": "The other parts of the module",
+                        "fa": "بخش‌های دیگر ماژول"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": {
+                        "en": "The menu, the rights of the roles, the settings and the data the module brings. Open a part to change it with its own inputs.",
+                        "fa": "منو، حق‌های نقش‌ها، تنظیمات و داده‌هایی که ماژول با خود می‌آورد. هر بخش را باز کنید تا با ورودی‌های خودش تغییرش دهید."
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "parts",
+                "component": "data-grid",
+                "settings": {
+                  "selectable": false,
+                  "variant": "embedded",
+                  "density": "compact"
+                },
+                "inputs": {
+                  "id": "parts",
+                  "url": "/d/definition-schema-grid?f.ref=eq:core:module:{{params.module|url}}@stored&f.pointer=eq:/",
+                  "idField": "rowId",
+                  "columns": [
+                    {
+                      "key": "name",
+                      "header": {
+                        "en": "Part",
+                        "fa": "بخش"
+                      },
+                      "width": 140,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "description",
+                      "header": {
+                        "en": "What it says",
+                        "fa": "چه می‌گوید"
+                      },
+                      "width": 420,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "present",
+                      "header": {
+                        "en": "Written",
+                        "fa": "نوشته‌شده"
+                      },
+                      "width": 100,
+                      "sortable": false,
+                      "filterable": false,
+                      "type": "bool"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 160,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "open",
+                          "url": "{raw.openUrl}",
+                          "method": "get",
+                          "showWhen": "row.openUrl != ''",
+                          "icon": "bi-box-arrow-in-down-right"
+                        },
+                        {
+                          "key": "edit",
+                          "url": "{raw.editUrl}",
+                          "method": "get",
+                          "showWhen": "row.editUrl != ''"
+                        }
+                      ]
+                    }
+                  ],
+                  "texts": {
+                    "empty": {
+                      "en": "Nothing to show yet",
+                      "fa": "هنوز چیزی برای نمایش نیست"
+                    }
+                  }
+                }
+              },
+              {
                 "id": "problems-title",
                 "component": "content-blocks",
                 "inputs": {
