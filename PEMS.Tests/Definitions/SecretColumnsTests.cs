@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 using PEMS.Application.Definitions;
 using PEMS.Application.Grids;
 using PEMS.Domain.Entities;
@@ -93,6 +94,57 @@ public sealed class SecretColumnsTests
         Assert.Null(ModelAdoptions.TableOf(type.Key));
     }
 
+    // ---------------------------------------------------------------- the tables that may be adopted
+
+    [Theory]
+    [InlineData("\"name\": \"sql_logins\", \"schema\": \"sys\", \"key\": \"principal_id\"", "sys.sql_logins")]
+    [InlineData("\"name\": \"sql_logins\", \"schema\": \"SYS\", \"key\": \"principal_id\"", "SYS.sql_logins")]
+    [InlineData("\"name\": \"COLUMNS\", \"schema\": \"INFORMATION_SCHEMA\", \"key\": \"Id\"", "INFORMATION_SCHEMA.COLUMNS")]
+    [InlineData("\"name\": \"models\", \"schema\": \"admin\", \"key\": \"Id\"", "admin.models")]   // a table of the engine
+    [InlineData("\"name\": \"Employees\", \"key\": \"Id\", \"base\": { \"name\": \"sql_logins\", \"schema\": \"sys\", \"key\": \"principal_id\", \"columns\": [\"password_hash\"] }", "sys.sql_logins")]
+    public void A_table_in_a_schema_without_tables_of_the_product_is_refused_at_the_check_and_at_the_start(string table, string name)
+    {
+        var payload = Model("\"password_hash\"").Replace("\"name\": \"AspNetUsers\", \"key\": \"Id\"", table, StringComparison.Ordinal);
+        var errors = new List<DefinitionFieldError>();
+        AdoptedTables.Check(JsonNode.Parse(payload)!["adopt"], new EntityCatalog(), Database, errors);
+        var error = Assert.Single(errors);
+        Assert.Equal(("/adopt", "foreign-schema"), (error.Pointer, error.Code));
+        Assert.Contains(name, error.Message, StringComparison.Ordinal);
+        Assert.Contains("جدولِ خودِ محصول", error.MessageFa, StringComparison.Ordinal);
+        Assert.Contains("no table of the product: " + name, Assert.Single(ModelAdoptions.Register(ModelRecords.Parse("secretqa", "schema", payload), new EntityCatalog(), Database)), StringComparison.Ordinal);
+    }
+
+    /// <summary>dbo.sysusers and the like: SQL Server answers by a system view, and the EF model knows no such table. The test connection answers that the database has no table of these names.</summary>
+    public static TheoryData<string> NoTables => new()
+    {
+        Model("\"password\"", table: "sysusers"),
+        Model("""{ "child": "Login", "table": "sysusers", "key": "uid", "column": "password" }"""),
+        Model("""{ "links": "Login", "table": "sysusers", "key": "uid", "value": "uid", "text": "password" }"""),
+        Model("\"password\"", table: "Employees").Replace("\"key\": \"Id\"", "\"key\": \"Id\", \"base\": { \"name\": \"sysusers\", \"key\": \"uid\", \"columns\": [\"password\"] }", StringComparison.Ordinal),
+    };
+
+    [Theory]
+    [MemberData(nameof(NoTables))]
+    public async Task A_name_that_is_no_user_table_of_the_database_is_refused_at_the_start_and_an_earlier_adoption_is_forgotten(string payload)
+    {
+        const string key = "secretqa.system-view";
+        ModelAdoptions.Set(key, new AdoptedTable("[dbo].[Employees]", new Dictionary<string, string> { ["id"] = "[Id]" }));
+        var connection = new OneRowConnection();
+        await using var services = new ServiceCollection().AddSingleton(Context(connection)).AddSingleton<IDefinitionStore>(new Store(key, payload)).AddSingleton(new EntityCatalog()).BuildServiceProvider();
+        Assert.Equal("1 adopted model(s), 1 problem(s)", await RecordSchemaApplier.StartAsync(services, NullLogger.Instance));
+        Assert.Contains("sys.tables", Assert.Single(connection.Asked), StringComparison.Ordinal);
+        Assert.Null(ModelAdoptions.TableOf(key));
+    }
+
+    [Fact]
+    public async Task A_table_of_the_EF_model_is_not_looked_up()
+    {
+        var connection = new OneRowConnection();
+        await using var db = Context(connection);
+        Assert.Empty(await AdoptedTables.NoTableAsync(db, [ModelRecords.Parse("secretqa", "known", Model("\"UserName\""))], new EntityCatalog(), default));
+        Assert.Empty(connection.Asked);
+    }
+
     [Fact]
     public void An_entity_of_the_catalog_and_every_shipped_model_adopt_no_secret()
     {
@@ -175,6 +227,17 @@ public sealed class SecretColumnsTests
         Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<ApplicationUser>("Id", e => e.Readable("PasswordHash")));
         Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<StorageProvider>("StorageProviderId", e => e.Writable("EncryptedPassword")));
         Assert.All(EntityCatalog.Default().Names, n => Assert.DoesNotContain(EntityCatalog.Default().Get(n)!.Readable, p => p is "PasswordHash" or "SecurityStamp" or "EncryptedPassword"));
+    }
+
+    [Fact]
+    public void The_log_of_an_adopted_table_masks_a_marked_column()
+    {
+        var byTable = ModelRecords.Parse("secretqa", "log", Model("\"PasswordHash\"")).Adopt;
+        Assert.True(AdoptedSecrets.Has(byTable, Database, "PasswordHash"));
+        Assert.False(AdoptedSecrets.Has(byTable, Database, "FullName"));
+        var byEntity = ModelAdoption.Parse(JsonNode.Parse("""{ "entity": "StorageProvider", "columns": { "note": "Name" }, "system": {} }"""));
+        Assert.True(AdoptedSecrets.Has(byEntity, Database, "EncryptedPassword"));
+        Assert.False(AdoptedSecrets.Has(null, Database, "PasswordHash"));
     }
 
     [Fact]

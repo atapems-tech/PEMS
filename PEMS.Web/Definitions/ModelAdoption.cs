@@ -5,7 +5,6 @@ using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using PEMS.Application.Definitions;
-using PEMS.Persistence.Definitions;
 using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
@@ -320,6 +319,9 @@ public static class ModelAdoptions
 
     /// <summary>Records the resolved table of an adopted model (at start; a test sets one directly).</summary>
     public static void Set(string key, AdoptedTable table) => Tables[key] = table;
+
+    /// <summary>SCRUM-1398: a model whose adoption is refused now reads nothing, also when an earlier version of it was registered.</summary>
+    public static void Forget(string key) => Tables.TryRemove(key, out _);
 
     internal static string Literal(string text) => "N'" + text.Replace("'", "''", StringComparison.Ordinal) + "'";
 
@@ -811,8 +813,7 @@ public static class ModelAdoptions
     {
         if (type.Adopt is not { } adopt) return [];
         var where = $"model {type.Key}: adopt";
-        if (AdoptedSecrets.Of(adopt, catalog, model) is { Count: > 0 } secrets) return [$"{where}: a secret column is never adopted: {string.Join(", ", secrets)}."];
-        if (FixedAccess.Foreign(type.Key, adopt, catalog, model, FixedModels.Shipped) is { Count: > 0 } foreign) return [$"{where}: a table of a model with fixed access: {string.Join(", ", foreign)}."];
+        if (AdoptedTables.Refused(type.Key, adopt, catalog, model) is { } refused) return [$"{where}: {refused}"];   // SCRUM-1398
         if (adopt.Store is { } named) return RegisterTable(type, adopt, named, model, where);   // SCRUM-1250 (wave 2f): no entity, the definition names the table
         if (catalog.Get(adopt.Entity) is not { } entity || model.FindEntityType(entity.ClrType) is not { } efType || efType.GetTableName() is not { } tableName)
             return [$"{where}: '{adopt.Entity}' is not a mapped entity of the catalog."];

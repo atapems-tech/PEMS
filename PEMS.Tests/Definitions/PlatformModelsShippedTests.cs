@@ -42,6 +42,8 @@ public sealed class PlatformModelsShippedTests
     {
         var tables = Database.GetEntityTypes().Select(t => $"{t.GetSchema() ?? "dbo"}.{t.GetTableName()}").ToHashSet(StringComparer.OrdinalIgnoreCase);
         Assert.Empty(Package.Owners.Keys.Where(t => !tables.Contains(t)));
+        // what decides rights or keeps the audit trail without a page of its own
+        Assert.All(new[] { "RoleModuleActions", "RoleAssignments", "NavigationVisibilityOverrides", "WorkflowConfigAudits", "WorkflowHistories", "LicenseEvent" }, t => Assert.NotNull(Package.OwnerOf(null, t)));
         Assert.Empty(Models.Select(m => (m.Key, Adopt: ModelAdoption.Parse(m.Payload["adopt"]))).Where(m => m.Adopt is not null)
             .SelectMany(m => FixedAccess.Foreign(m.Key, m.Adopt!, EntityCatalog.Default(), Database, Package).Select(t => $"{m.Key}: {t}")));
     }

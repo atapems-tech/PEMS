@@ -33,7 +33,7 @@
       "everyone": ["read"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
       "grants": [{ "permission": "Setup.View", "fields": ["id"] }],
-      "fixed": { "read": ["SystemAdmin"] }
+      "fixed": { "read": ["SystemAdmin"], "owns": ["RoleModuleActions"] }
     }
   }
 }

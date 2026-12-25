@@ -34,6 +34,12 @@ public static class AdoptedSecrets
         return found.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
     }
 
+    /// <summary>Whether the property or column <paramref name="name"/> of the adopted table is a secret one: the audit log shows that it changed, never a value.</summary>
+    public static bool Has(ModelAdoption? adopt, IModel? model, string name)
+        => adopt is not null && model is not null && (adopt.Store is { } store
+            ? Plain(model, store.Schema, store.Name, [name]).Concat(store.Base is { } b ? Plain(model, b.Schema, b.Name, [name]) : [])
+            : Mapped(model.GetEntityTypes().FirstOrDefault(t => t.ClrType.Name == adopt.Entity), [name])).Any();
+
     /// <summary>Every table an adoption reads or writes: its own, its base, its side rows and its link lists. An entity is resolved by <paramref name="model"/>; without it only named tables are told.</summary>
     public static IEnumerable<(string? Schema, string Table)> Tables(ModelAdoption adopt, EntityCatalog catalog, IModel? model)
     {
