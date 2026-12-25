@@ -70,21 +70,6 @@ public class SiteWideUiSystemTests
     }
 
     [Fact]
-    public void AdminHeroes_DoNotRepeatPageTitleOrCarryDecorativeIcon()
-    {
-        var dir = Path.Combine(Root(), "PEMS.Web", "Areas", "Admin", "Views");
-        foreach (var f in SourceTree.Files(dir, "*.cshtml"))
-        {
-            var t = SourceTree.Text(f);
-            var i = t.IndexOf("admin-hero", StringComparison.Ordinal);
-            if (i < 0) continue;
-            var seg = t.Substring(i, Math.Min(700, t.Length - i));
-            Assert.DoesNotContain("<h2>", seg);
-            Assert.DoesNotContain("admin-hero-icon", seg);
-        }
-    }
-
-    [Fact]
     public void PageTitles_AreLocalizedAtTheSharedHeader_AndEveryLiteralControllerTitleHasAPersianTranslation()
     {
         // B12 (SCRUM-1165): the _PageHeader partial is gone; the layout localizes the page title (the browser tab) at this one shared point

@@ -34,7 +34,7 @@ public class EmployeeAssignment : BaseEntity
     public bool IsPrimary { get; set; } = true;
 
     /// <summary>Primary | Secondary (فاز ۱). Acting/Temporary/Delegated عمداً به فاز بعدی موکول شده (مدل داده آماده‌ی افزودنِ آن‌هاست).</summary>
-    public string AssignmentType { get; set; } = EmployeeAssignmentTypes.Primary;
+    public string AssignmentType { get; set; } = "Primary";
 
     public string? Notes { get; set; }
 
@@ -42,10 +42,4 @@ public class EmployeeAssignment : BaseEntity
 
     /// <summary>The assignment counts: it is active, has started and has not ended.</summary>
     public bool IsEffective(DateTime now) => IsActive && StartDate <= now && (!EndDate.HasValue || EndDate.Value >= now);
-}
-
-public static class EmployeeAssignmentTypes
-{
-    public const string Primary = "Primary";
-    public const string Secondary = "Secondary";
 }

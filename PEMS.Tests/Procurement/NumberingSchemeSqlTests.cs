@@ -60,7 +60,7 @@ public class NumberingSchemeSqlTests
 
             await UpsertSchemeAsync(seed, "PurchaseOrder", lit + "-{PROJECT}-{SEQ}", NumberingResetPeriods.Never);
             // an imported PO already holds what would be the first number of project A
-            seed.PurchaseOrders.Add(new PurchaseOrder { PoNumber = $"{lit}-{code1}-0001", ProjectId = p1, VendorId = vendorId, Status = PurchaseOrderStatuses.Issued });
+            seed.PurchaseOrders.Add(new PurchaseOrder { PoNumber = $"{lit}-{code1}-0001", ProjectId = p1, VendorId = vendorId, Status = "Issued" });
             await seed.SaveChangesAsync();
         }
 
@@ -69,7 +69,7 @@ public class NumberingSchemeSqlTests
             await using var ctx = PemsDbContextFactory.CreateIsolatedSqlServerOrThrow(Db);
             // the number as the model field's numbering scheme resolves it (the purchase order service is gone: model core.purchase-order)
             var number = await new NumberingService(ctx).ResolveNumberAsync("PurchaseOrder", typed!, projectId);
-            ctx.PurchaseOrders.Add(new PurchaseOrder { PoNumber = number, ProjectId = projectId, VendorId = vendorId, Description = "numbering test", Value = 1m, Status = PurchaseOrderStatuses.Draft });
+            ctx.PurchaseOrders.Add(new PurchaseOrder { PoNumber = number, ProjectId = projectId, VendorId = vendorId, Description = "numbering test", Value = 1m, Status = "Draft" });
             await ctx.SaveChangesAsync();
             return number;
         }

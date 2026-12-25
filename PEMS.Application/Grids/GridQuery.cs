@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Linq.Expressions;
-using System.Text;
 
 namespace PEMS.Application.Grids;
 
@@ -56,8 +55,6 @@ public sealed record GridRequest(int Page, int PageSize, IReadOnlyList<GridSort>
 
     private static bool IsOperator(string word) => word is "eq" or "ne" or "contains" or "startsWith" or "endsWith" or "gt" or "gte" or "lt" or "lte" or "in" or "range";
 }
-
-public sealed record GridPage<T>(IReadOnlyList<T> Items, int Total, int Page, int PageSize);
 
 public sealed class GridQueryException(string message) : Exception(message);
 
@@ -216,24 +213,5 @@ public static class GridQueryExtensions
         var name = (then, descending) switch { (false, false) => nameof(Queryable.OrderBy), (false, true) => nameof(Queryable.OrderByDescending), (true, false) => nameof(Queryable.ThenBy), _ => nameof(Queryable.ThenByDescending) };
         var call = Expression.Call(typeof(Queryable), name, [typeof(T), type], query.Expression, Expression.Quote(selector));
         return (IOrderedQueryable<T>)query.Provider.CreateQuery<T>(call);
-    }
-}
-
-/// <summary>Writes the rows of a grid as CSV for the export button (UTF-8 with a byte order mark so Excel reads Persian text; formula characters are neutralised).</summary>
-public static class GridCsv
-{
-    public static byte[] Write(IReadOnlyList<string> headers, IEnumerable<IReadOnlyList<object?>> rows)
-    {
-        var sb = new StringBuilder();
-        sb.AppendJoin(',', headers.Select(Cell)).Append("\r\n");
-        foreach (var row in rows) sb.AppendJoin(',', row.Select(Cell)).Append("\r\n");
-        return Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(sb.ToString())).ToArray();
-    }
-
-    private static string Cell(object? v)
-    {
-        var s = v switch { null => "", DateTime d => d.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture), IFormattable f => f.ToString(null, CultureInfo.InvariantCulture), _ => v.ToString() ?? "" };
-        if (s.Length > 0 && s[0] is '=' or '+' or '-' or '@' or '\t' or '\r') s = "'" + s;   // a cell must never run as a formula
-        return s.Contains('"') || s.Contains(',') || s.Contains('\n') || s.Contains('\r') ? "\"" + s.Replace("\"", "\"\"") + "\"" : s;
     }
 }

@@ -272,16 +272,6 @@ public class MyWorkInboxTests : WorkflowPlatformTestBase
         Assert.True(missing.Count == 0, "Missing Persian stage labels: " + string.Join(", ", missing));
     }
 
-    [Fact]
-    public void MyWorkResourceKeys_ExistInBothLanguages()
-    {
-        var en = ResxKeys("SharedResource.resx"); var fa = ResxKeys("SharedResource.fa.resx");
-        var uiKeys = new[] { "MyWork_Approvals", "MyWork_Notifications", "MyWork_ActionItems", "MyWork_Hint", "MyWork_All", "MyWork_Overdue", "MyWork_Personal",
-            "MyWork_Queue", "MyWork_Module", "MyWork_Stage", "MyWork_Record", "MyWork_Assigned", "MyWork_Due", "MyWork_Open", "MyWork_Empty", "MyWork_NoSla", "MyWork_Card_Other" };
-
-        Assert.All(uiKeys, k => { Assert.Contains(k, en); Assert.Contains(k, fa); });
-    }
-
     // ---------------------------------------------------------------- sidebar
 
     [Fact]

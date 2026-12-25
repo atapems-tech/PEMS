@@ -46,7 +46,7 @@ public class Transmittal
 
     // طبق بخش ۵ (Response Required): این‌جا یک فیلد دامنه‌ای واقعی است، نه فقط چک‌باکس UI -
     // گردش documents.transmittal وقتی true باشد، ResponseDueDate را از روی
-    // WorkingDayCalculator موجود محاسبه و اجباراً ثبت می‌کند (نه Naive Calendar-Day)
+    // تابع addWorkingDays محاسبه و اجباراً ثبت می‌کند (نه Naive Calendar-Day)
     public bool ResponseRequired { get; set; }
 
     public DateTime? ResponseDueDate { get; set; }

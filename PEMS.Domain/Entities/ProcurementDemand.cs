@@ -12,7 +12,7 @@ public class ProcurementDemand : BaseEntity
 {
     public int ProcurementDemandId { get; set; }
 
-    /// <summary><see cref="ProcurementDemandSources"/>.</summary>
+    /// <summary>Replenishment, WorkOrderDirectPurchase or MaterialRequisition.</summary>
     public string SourceType { get; set; } = string.Empty;
 
     /// <summary>Recommendation id, work-order material id or MR id, by <see cref="SourceType"/>.</summary>
@@ -36,8 +36,8 @@ public class ProcurementDemand : BaseEntity
 
     public int? ProjectId { get; set; }
 
-    /// <summary><see cref="ProcurementDemandStatuses"/>.</summary>
-    public string Status { get; set; } = ProcurementDemandStatuses.Open;
+    /// <summary>Open, Converted, Accepted or Dismissed.</summary>
+    public string Status { get; set; } = "Open";
 
     /// <summary>The buyer's reason for a dismissal or a return; optional note on a conversion.</summary>
     public string? DecisionReason { get; set; }
@@ -53,26 +53,4 @@ public class ProcurementDemand : BaseEntity
     public int? DecidedByEmployeeId { get; set; }
     public string? DecidedByUserName { get; set; }
     public DateTime? DecidedAt { get; set; }
-}
-
-public static class ProcurementDemandSources
-{
-    public const string Replenishment = "Replenishment";
-    public const string WorkOrderDirectPurchase = "WorkOrderDirectPurchase";
-    public const string MaterialRequisition = "MaterialRequisition";
-}
-
-public static class ProcurementDemandStatuses
-{
-    /// <summary>Waiting for the buyer in the procurement queue.</summary>
-    public const string Open = "Open";
-    /// <summary>Added as a line to an MR.</summary>
-    public const string Converted = "Converted";
-    /// <summary>An engineering MR accepted into procurement.</summary>
-    public const string Accepted = "Accepted";
-    /// <summary>Dismissed (material) or returned to engineering (MR), with a reason.</summary>
-    public const string Dismissed = "Dismissed";
-
-    /// <summary>Statuses that hold the source: a second item for the same source is refused while one of these exists.</summary>
-    public static readonly string[] Live = { Open, Converted, Accepted };
 }

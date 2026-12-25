@@ -4,7 +4,6 @@ using PEMS.UI.Components;
 using PEMS.UI.Rendering;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using System.Xml.Linq;
 using Microsoft.AspNetCore.Mvc;
 using PEMS.Application.DTOs;
 using PEMS.Tests.TestSupport;
@@ -29,10 +28,6 @@ public class BkChartPagesTests
     }
 
     private static string Read(params string[] parts) => System.IO.File.ReadAllText(Path.Combine(new[] { RepoRoot() }.Concat(parts).ToArray()));
-
-    private static Dictionary<string, string> LoadResx(string file)
-        => XDocument.Load(Path.Combine(RepoRoot(), "PEMS.Web", "Resources", file)).Root!.Elements("data")
-            .ToDictionary(e => (string)e.Attribute("name")!, e => (string?)e.Element("value") ?? "");
 
     private static Controller Host()
     {
@@ -111,31 +106,6 @@ public class BkChartPagesTests
         Assert.Contains("<table class=\"visually-hidden\">", html);
         Assert.Contains("<th scope=\"row\">Mech &amp; Elec</th>", html);
         Assert.Contains("<td>4</td>", html);
-    }
-
-    // ------------------------------------------------------------------ report pages
-
-    // ------------------------------------------------------------------ KPI page
-
-    // ------------------------------------------------------------------ strings
-
-    [Fact]
-    public void ChartStrings_ExistInBothLanguages_AndEveryPageStringIsTranslated()
-    {
-        foreach (var file in new[] { "SharedResource.resx", "SharedResource.fa.resx" })
-        {
-            var map = LoadResx(file);
-            Assert.True(map.ContainsKey("Chart_NoData"), file);
-            Assert.True(map.ContainsKey("Chart_Other"), file);
-        }
-
-        var fa = LoadResx("SharedResource.fa.resx");
-        var used = new[] { "Report/Engineering", "Report/Index", "Report/Cmms", "Report/Procurement", "Report/Vdr", "Kpi/Index" }
-            .Where(v => System.IO.File.Exists(Path.Combine(RepoRoot(), "PEMS.Web", "Views", v.Split('/')[0], v.Split('/')[1] + ".cshtml")))   // the report pages that became definition pages have no view
-            .SelectMany(v => Regex.Matches(Read("PEMS.Web", "Views", v.Split('/')[0], v.Split('/')[1] + ".cshtml"), "Localizer\\[\"(Chart_[A-Za-z]+)\"\\]").Select(m => m.Groups[1].Value))
-            .Distinct().ToList();
-        // the report pages are definition pages now, so there may be no view left that names a chart string
-        Assert.All(used, k => Assert.True(fa.ContainsKey(k), k));
     }
 
     [Fact]

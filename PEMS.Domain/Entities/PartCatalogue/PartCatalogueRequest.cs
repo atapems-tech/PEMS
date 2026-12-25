@@ -2,36 +2,6 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-public static class PartCatalogueRequestTypes
-{
-    public const string Add = "Add";
-    public const string Change = "Change";
-}
-
-public static class PartCatalogueStatuses
-{
-    /// <summary>ثبت‌شده ولی مدیر مستقیم از ساختار سازمانی قابل‌تعیین نیست («Organization Resolution Required»)؛ پس از اصلاح ساختار با «تلاش مجدد مسیریابی» ادامه می‌یابد.</summary>
-    public const string OrganizationResolutionRequired = "OrgResolution";
-    public const string Draft = "Draft";
-
-    /// <summary>در جریان تأیید (گام جاری در CurrentStepKey).</summary>
-    public const string InApproval = "InApproval";
-
-    /// <summary>برگشت برای اصلاح - فقط درخواست‌دهنده ویرایش و دوباره ثبت می‌کند.</summary>
-    public const string Returned = "Returned";
-    public const string Completed = "Completed";
-    public const string Cancelled = "Cancelled";
-
-    public static readonly string[] All = { Draft, InApproval, Returned, Completed, Cancelled };
-}
-
-public static class PartCatalogueAssetTypes
-{
-    public const string None = "None";
-    public const string FixedAsset = "FixedAsset";
-    public const string LowValueAsset = "LowValueAsset";
-}
-
 /// <summary>
 /// درخواست ایجاد (Add) / ویرایش (Change) کالا در کاتالوگ - Add = ۳۴ فیلد، Change = ۴ فیلد اضافه
 /// (دستورالعمل). متعلق به ماژول «انبار». شماره‌ی درخواست با کلیک روی دکمه «شماره‌دهی» تولید می‌شود (نه خودکار هنگام ایجاد).
@@ -44,8 +14,8 @@ public class PartCatalogueRequest : BaseEntity
 
     /// <summary>۱ - Request Number (تولید سیستمی با دکمه؛ یکتا؛ تا قبل از شماره‌دهی null).</summary>
     public string? RequestNumber { get; set; }
-    public string RequestType { get; set; } = PartCatalogueRequestTypes.Add;
-    public string Status { get; set; } = PartCatalogueStatuses.Draft;
+    public string RequestType { get; set; } = "Add";
+    public string Status { get; set; } = "Draft";
     public string? CurrentStepKey { get; set; }
 
     /// <summary>
@@ -85,7 +55,7 @@ public class PartCatalogueRequest : BaseEntity
     // ---- Part Classification
 
     /// <summary>۸ - None | FixedAsset | LowValueAsset (Low Value ⇒ اقلام مصرفیِ کم‌ارزش تا آستانه‌ی قابل‌تنظیم).</summary>
-    public string AssetType { get; set; } = PartCatalogueAssetTypes.None;
+    public string AssetType { get; set; } = "None";
     public int? CommodityGroup1Id { get; set; }
     public PartCatalogueCommodityGroup? CommodityGroup1 { get; set; }
     public int? CommodityGroup2Id { get; set; }
@@ -264,20 +234,4 @@ public class PartCatalogueRequestApproval : BaseEntity
     public string? FromStatus { get; set; }
     public string? ToStatus { get; set; }
     public DateTime ActionDate { get; set; } = DateTime.Now;
-}
-
-public static class PartCatalogueActions
-{
-    public const string Submit = "Submit";
-    public const string Resubmit = "Resubmit";
-    public const string Approve = "Approve";
-    public const string Return = "Return";
-    public const string Cancel = "Cancel";
-    public const string Skip = "Skip";
-    public const string RegisterPartNumber = "RegisterPartNumber";
-    public const string AdminOverride = "AdminOverride";
-    /// <summary>ثبت شد ولی مدیر مستقیم از ساختار سازمانی قابل‌تعیین نیست (Comment = کد مشکل).</summary>
-    public const string OrgResolutionRequired = "OrgResolutionRequired";
-    /// <summary>تلاش مجدد مسیریابی پس از اصلاح ساختار سازمانی.</summary>
-    public const string RetryRouting = "RetryRouting";
 }

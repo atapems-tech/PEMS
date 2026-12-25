@@ -27,16 +27,6 @@ public sealed class ErrorMapperTests
         => Assert.All(Enum.GetValues<PemsErrorKind>(), k => Assert.NotEqual(0, PemsErrorMapper.Status(k)));
 
     [Fact]
-    public void The_taxonomy_exceptions_map_to_their_kind_and_code()
-    {
-        Assert.Equal(new PemsErrorInfo(PemsErrorKind.NotFound, 404, "not-found"), PemsErrorMapper.Describe(new NotFoundException("WorkOrder 17")));
-        Assert.Equal(new PemsErrorInfo(PemsErrorKind.Conflict, 409, "stage"), PemsErrorMapper.Describe(new ConflictException("stage", "wrong stage")));
-        Assert.Equal(new PemsErrorInfo(PemsErrorKind.Validation, 422, "validation"), PemsErrorMapper.Describe(new PemsValidationException("bad", new[] { ("/title", "required") })));
-        Assert.Equal(new PemsErrorInfo(PemsErrorKind.Forbidden, 403, "forbidden"), PemsErrorMapper.Describe(new ForbiddenException("no")));
-        Assert.Equal(new PemsErrorInfo(PemsErrorKind.Unavailable, 503, "storage", 9), PemsErrorMapper.Describe(new UnavailableException("storage", "disk", 9)));
-    }
-
-    [Fact]
     public void Existing_exceptions_of_the_codebase_and_the_framework_are_mapped_without_touching_their_throw_sites()
     {
         Assert.Equal("frozen", PemsErrorMapper.Describe(new DocumentFrozenException("frozen")).Code);
@@ -47,9 +37,9 @@ public sealed class ErrorMapperTests
     }
 
     [Fact]
-    public void A_wrapped_taxonomy_exception_is_found_and_anything_else_is_a_generic_500()
+    public void A_wrapped_exception_is_found_and_anything_else_is_a_generic_500()
     {
-        Assert.Equal("unique", PemsErrorMapper.Describe(new InvalidOperationException("outer", new ConflictException("unique", "dup"))).Code);
+        Assert.Equal("frozen", PemsErrorMapper.Describe(new InvalidOperationException("outer", new DocumentFrozenException("dup"))).Code);
         var unknown = PemsErrorMapper.Describe(new Exception("SELECT * FROM Users failed at C:\\app\\secret.cs"));
         Assert.Equal(new PemsErrorInfo(PemsErrorKind.Unexpected, 500, "server-error"), unknown);
         Assert.DoesNotContain("SELECT", unknown.Title);
@@ -77,10 +67,10 @@ public sealed class ErrorMapperTests
     public void A_503_problem_tells_the_client_when_to_retry_and_carries_no_exception_text()
     {
         var http = new DefaultHttpContext();
-        var result = PemsErrorMapper.Problem(PemsErrorMapper.Describe(new UnavailableException("storage", "disk /var/data is full", 9)), http.Response);
+        var result = PemsErrorMapper.Problem(PemsErrorMapper.Describe(new TimeoutException("disk /var/data is full")), http.Response);
 
         Assert.Equal(503, result.StatusCode);
-        Assert.Equal("9", http.Response.Headers.RetryAfter.ToString());
+        Assert.Equal("5", http.Response.Headers.RetryAfter.ToString());
         var problem = Assert.IsAssignableFrom<ProblemDetails>(result.Value);
         Assert.DoesNotContain("disk", problem.Title + problem.Detail);
     }

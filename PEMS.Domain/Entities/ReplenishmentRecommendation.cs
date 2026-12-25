@@ -3,45 +3,6 @@ using PEMS.Domain.Common;
 namespace PEMS.Domain.Entities;
 
 /// <summary>
-/// Phase 2 / P5 - وضعیت‌های توصیه‌ی تأمین. «زنده» = Open یا Dismissed: برای هر (متریال، انبار) حداکثر یک توصیه‌ی زنده وجود دارد
-/// (ایندکس یکتای فیلترشده). Converted/Superseded برای P6 و بعد تعریف شده‌اند و در P5 هیچ گذاری به آن‌ها نمی‌رسد.
-/// </summary>
-public static class ReplenishmentStatuses
-{
-    public const string Open = "Open";
-    public const string Dismissed = "Dismissed";
-    /// <summary>رزرو برای P6 (تبدیل به MR/بسته‌ی تدارکات) - در P5 هیچ کدی این وضعیت را نمی‌نویسد.</summary>
-    public const string Converted = "Converted";
-    /// <summary>رزرو برای نسخه‌های بعد - در P5 هیچ کدی این وضعیت را نمی‌نویسد.</summary>
-    public const string Superseded = "Superseded";
-    public const string Closed = "Closed";
-
-    public static readonly string[] Live = { Open, Dismissed };
-}
-
-public static class ReplenishmentHistoryActions
-{
-    public const string Created = "Created";
-    public const string Updated = "Updated";
-    public const string Dismissed = "Dismissed";
-    public const string Reopened = "Reopened";
-    public const string AutoReopened = "AutoReopened";
-    public const string Closed = "Closed";
-    public const string NotDefinitive = "NotDefinitive";
-    public const string DefinitiveAgain = "DefinitiveAgain";
-    /// <summary>SCRUM-471: sent to the pre-procurement queue (status Converted).</summary>
-    public const string SentToProcurement = "SentToProcurement";
-}
-
-public static class ReplenishmentCloseReasons
-{
-    public const string ShortageResolved = "ShortageResolved";
-    public const string NoRemainingDemand = "NoRemainingDemand";
-    /// <summary>SCRUM-471: the shortage is already in procurement (live demands / MRs), so nothing is left to recommend.</summary>
-    public const string CoveredByProcurement = "CoveredByProcurement";
-}
-
-/// <summary>
 /// یک اجرای دستی محاسبه‌ی نیاز خالص. RequestKey (اختیاری، یکتا) اجرای هم‌کلید را Idempotent می‌کند: اجرای دوم هیچ اثری ندارد و همان خلاصه را برمی‌گرداند.
 /// فقط شمارنده‌ها و خلاصه‌ی محدود موارد «غیرقطعی» اینجاست؛ جزئیات هر توصیه در تاریخچه‌ی خودش.
 /// </summary>
@@ -94,7 +55,7 @@ public class ReplenishmentRecommendation : BaseEntity
     public int WarehouseId { get; set; }
     public Warehouse? Warehouse { get; set; }
 
-    public string Status { get; set; } = ReplenishmentStatuses.Open;
+    public string Status { get; set; } = "Open";
 
     public int Revision { get; set; } = 1;
 

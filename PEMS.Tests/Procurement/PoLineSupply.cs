@@ -76,7 +76,7 @@ public static class PoLineSupply
             accepted += (r.Accepted ?? 0m) + (r.HoldResolved ? r.HoldAccepted ?? 0m : 0m);
             if (!r.HoldResolved) onHold += r.Hold ?? 0m;
             var rejected = (r.Rejected ?? 0m) + (r.HoldResolved ? r.HoldRejected ?? 0m : 0m);
-            if (r.RejectionAction == IrnRejectionActions.CloseShort) closedShort += rejected;
+            if (r.RejectionAction == "CloseShort") closedShort += rejected;
             else replaced += rejected;
         }
 

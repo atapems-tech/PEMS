@@ -6,9 +6,6 @@ namespace PEMS.Application.Validation;
 // SCRUM-372 (the catalog), SCRUM-373 (this engine): one type-dispatched validator for every write path. The server is the authority; the browser only repeats it for feedback. The constraint codes are the
 // stable contract of SCRUM-380 (docs/architecture/FIELD_VALIDATION_CATALOG.md lists them): a form, the REST API and an import report the same code, the same JSON Pointer and the same parameters.
 
-/// <summary>create: every required field must be present; update: only the keys that are present are checked, an omitted key never clears a stored value.</summary>
-public enum ValidationMode { Create, Update }
-
 public enum FieldType { Text, TextArea, RichText, Password, Number, Money, Date, Time, Select, Radio, Checkbox, Switch, Tags, File, DateTime, MultiSelect }
 
 /// <summary>What a field accepts, independent of how it is shown. Built from a form field, an entity column or an import column.</summary>
@@ -33,24 +30,10 @@ public sealed record FieldConstraints
     /// <summary>Dates: earliest and latest day, yyyy-MM-dd.</summary>
     public string? MinDate { get; init; }
     public string? MaxDate { get; init; }
-    /// <summary>An advisory field warns instead of refusing: its violations are reported with <see cref="Violation.Advisory"/> and do not make the result invalid.</summary>
-    public bool Advisory { get; init; }
 }
 
 /// <summary>One broken constraint: a JSON Pointer to the field, a stable code, the message key and the parameters the message needs.</summary>
-public sealed record Violation(string Pointer, string Code, string MessageKey, IReadOnlyDictionary<string, object?> Params, bool Advisory = false);
-
-public sealed record ValidationResult(IReadOnlyList<Violation> Violations, bool Truncated)
-{
-    /// <summary>Valid when nothing but advisory violations was found.</summary>
-    public bool IsValid => Violations.All(v => v.Advisory);
-}
-
-/// <summary>Limits (settings Validation:* in env/*.env; the defaults are those of ASP.NET Core model validation).</summary>
-public sealed class ValidationOptions
-{
-    public int MaxErrors { get; init; } = 200;
-}
+public sealed record Violation(string Pointer, string Code, string MessageKey, IReadOnlyDictionary<string, object?> Params);
 
 /// <summary>The stable constraint codes. A new constraint is a new code here, a new case in the dispatch and a row in the catalog document (a test checks that all three agree).</summary>
 public static class ConstraintCodes
@@ -109,8 +92,8 @@ public static class FieldValidator
         return decimal.TryParse(NormalizeDigits(raw.Trim()).Replace(",", ""), NumberStyles.Number, CultureInfo.InvariantCulture, out number);
     }
 
-    private static Violation V(string field, string code, bool advisory, params (string Key, object? Value)[] ps)
-        => new("/" + field, code, ConstraintCodes.MessageKey(code), ps.ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal), advisory);
+    private static Violation V(string field, string code, params (string Key, object? Value)[] ps)
+        => new("/" + field, code, ConstraintCodes.MessageKey(code), ps.ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal));
 
     public static bool IsEmpty(FieldConstraints f, string? value)
         => string.IsNullOrWhiteSpace(value) || (f.Type is FieldType.Checkbox or FieldType.Switch && string.Equals(value, "false", StringComparison.OrdinalIgnoreCase));
@@ -119,51 +102,50 @@ public static class FieldValidator
     public static IReadOnlyList<Violation> CheckValue(FieldConstraints f, string value)
     {
         var found = new List<Violation>();
-        var a = f.Advisory;
-        if (f.MaxLength is { } max && value.Length > max) found.Add(V(f.Name, ConstraintCodes.MaxLength, a, ("max", max)));
-        if (f.MinLength is { } min && value.Length < min) found.Add(V(f.Name, ConstraintCodes.MinLength, a, ("min", min)));
+        if (f.MaxLength is { } max && value.Length > max) found.Add(V(f.Name, ConstraintCodes.MaxLength, ("max", max)));
+        if (f.MinLength is { } min && value.Length < min) found.Add(V(f.Name, ConstraintCodes.MinLength, ("min", min)));
         switch (f.Type)
         {
             case FieldType.Number or FieldType.Money:
-                if (!TryNumber(value, out var n)) { found.Add(V(f.Name, ConstraintCodes.NotANumber, a)); break; }
-                if (f.Min is { } lo && n < lo) found.Add(V(f.Name, ConstraintCodes.Min, a, ("min", lo)));
-                if (f.Max is { } hi && n > hi) found.Add(V(f.Name, ConstraintCodes.Max, a, ("max", hi)));
-                if (f.Scale is { } scale && Decimals(n) > scale) found.Add(V(f.Name, ConstraintCodes.Scale, a, ("scale", scale)));
+                if (!TryNumber(value, out var n)) { found.Add(V(f.Name, ConstraintCodes.NotANumber)); break; }
+                if (f.Min is { } lo && n < lo) found.Add(V(f.Name, ConstraintCodes.Min, ("min", lo)));
+                if (f.Max is { } hi && n > hi) found.Add(V(f.Name, ConstraintCodes.Max, ("max", hi)));
+                if (f.Scale is { } scale && Decimals(n) > scale) found.Add(V(f.Name, ConstraintCodes.Scale, ("scale", scale)));
                 break;
             case FieldType.Date:
                 var day = NormalizeDigits(value);
-                if (!DateTime.TryParseExact(day, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _)) { found.Add(V(f.Name, ConstraintCodes.NotADate, a)); break; }
-                if (f.MinDate is { } from && string.CompareOrdinal(day, from) < 0) found.Add(V(f.Name, ConstraintCodes.DateBefore, a, ("min", from)));
-                if (f.MaxDate is { } to && string.CompareOrdinal(day, to) > 0) found.Add(V(f.Name, ConstraintCodes.DateAfter, a, ("max", to)));
+                if (!DateTime.TryParseExact(day, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _)) { found.Add(V(f.Name, ConstraintCodes.NotADate)); break; }
+                if (f.MinDate is { } from && string.CompareOrdinal(day, from) < 0) found.Add(V(f.Name, ConstraintCodes.DateBefore, ("min", from)));
+                if (f.MaxDate is { } to && string.CompareOrdinal(day, to) > 0) found.Add(V(f.Name, ConstraintCodes.DateAfter, ("max", to)));
                 break;
             case FieldType.DateTime:
                 var timestamp = NormalizeDigits(value);
-                if (!DateTime.TryParseExact(timestamp, "yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out _)) { found.Add(V(f.Name, ConstraintCodes.NotADateTime, a)); break; }
+                if (!DateTime.TryParseExact(timestamp, "yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out _)) { found.Add(V(f.Name, ConstraintCodes.NotADateTime)); break; }
                 var timestampDay = timestamp[..10];
-                if (f.MinDate is { } minDate && string.CompareOrdinal(timestampDay, minDate) < 0) found.Add(V(f.Name, ConstraintCodes.DateBefore, a, ("min", minDate)));
-                if (f.MaxDate is { } maxDate && string.CompareOrdinal(timestampDay, maxDate) > 0) found.Add(V(f.Name, ConstraintCodes.DateAfter, a, ("max", maxDate)));
+                if (f.MinDate is { } minDate && string.CompareOrdinal(timestampDay, minDate) < 0) found.Add(V(f.Name, ConstraintCodes.DateBefore, ("min", minDate)));
+                if (f.MaxDate is { } maxDate && string.CompareOrdinal(timestampDay, maxDate) > 0) found.Add(V(f.Name, ConstraintCodes.DateAfter, ("max", maxDate)));
                 break;
             case FieldType.Time:
-                if (!TimeSpan.TryParseExact(NormalizeDigits(value), ["hh\\:mm", "hh\\:mm\\:ss"], CultureInfo.InvariantCulture, out _)) found.Add(V(f.Name, ConstraintCodes.NotATime, a));
+                if (!TimeSpan.TryParseExact(NormalizeDigits(value), ["hh\\:mm", "hh\\:mm\\:ss"], CultureInfo.InvariantCulture, out _)) found.Add(V(f.Name, ConstraintCodes.NotATime));
                 break;
             case FieldType.Select or FieldType.Radio:
-                if (f.Options is { Count: > 0 } opts && !opts.Contains(value)) found.Add(V(f.Name, ConstraintCodes.NotAllowed, a));
+                if (f.Options is { Count: > 0 } opts && !opts.Contains(value)) found.Add(V(f.Name, ConstraintCodes.NotAllowed));
                 break;
             case FieldType.MultiSelect:
                 // SCRUM-821: every chosen value must be one of the options
                 var chosen = value.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
-                if (f.Options is { Count: > 0 } choices && chosen.Any(c => !choices.Contains(c))) found.Add(V(f.Name, ConstraintCodes.NotAllowed, a));
+                if (f.Options is { Count: > 0 } choices && chosen.Any(c => !choices.Contains(c))) found.Add(V(f.Name, ConstraintCodes.NotAllowed));
                 break;
             case FieldType.Tags:
                 var items = value.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Length;
-                if (f.MinItems is { } mi && items < mi) found.Add(V(f.Name, ConstraintCodes.MinItems, a, ("min", mi)));
-                if (f.MaxItems is { } ma && items > ma) found.Add(V(f.Name, ConstraintCodes.MaxItems, a, ("max", ma)));
+                if (f.MinItems is { } mi && items < mi) found.Add(V(f.Name, ConstraintCodes.MinItems, ("min", mi)));
+                if (f.MaxItems is { } ma && items > ma) found.Add(V(f.Name, ConstraintCodes.MaxItems, ("max", ma)));
                 break;
         }
         if (!string.IsNullOrEmpty(f.Pattern))
         {
-            try { if (!Regex.IsMatch(value, "^(?:" + f.Pattern + ")$", RegexOptions.CultureInvariant, PatternTimeout)) found.Add(V(f.Name, ConstraintCodes.Pattern, a)); }
-            catch (RegexMatchTimeoutException) { found.Add(V(f.Name, ConstraintCodes.Pattern, a)); }   // a pattern that cannot be decided in time is a refusal, never an allow
+            try { if (!Regex.IsMatch(value, "^(?:" + f.Pattern + ")$", RegexOptions.CultureInvariant, PatternTimeout)) found.Add(V(f.Name, ConstraintCodes.Pattern)); }
+            catch (RegexMatchTimeoutException) { found.Add(V(f.Name, ConstraintCodes.Pattern)); }   // a pattern that cannot be decided in time is a refusal, never an allow
         }
         return found;
     }
@@ -173,30 +155,5 @@ public static class FieldValidator
         var text = n.ToString(CultureInfo.InvariantCulture);
         var dot = text.IndexOf('.');
         return dot < 0 ? 0 : text[(dot + 1)..].TrimEnd('0').Length;
-    }
-
-    /// <summary>
-    /// All violations of a record: create requires every required field, update checks only the keys present in <paramref name="values"/>; whitespace-only counts as empty. The list is cut at
-    /// <see cref="ValidationOptions.MaxErrors"/> (the result says so).
-    /// </summary>
-    public static ValidationResult Validate(IReadOnlyList<FieldConstraints> fields, IReadOnlyDictionary<string, string?> values, ValidationMode mode, ValidationOptions? options = null)
-    {
-        var cap = (options ?? new ValidationOptions()).MaxErrors;
-        var all = new List<Violation>();
-        foreach (var f in fields)
-        {
-            var present = values.TryGetValue(f.Name, out var raw);
-            if (mode == ValidationMode.Update && !present) continue;      // an omitted key never clears a value and is never "missing"
-            var value = f.Type is FieldType.Password or FieldType.RichText ? raw : raw?.Trim();
-            if (IsEmpty(f, value))
-            {
-                if (f.Required) all.Add(V(f.Name, ConstraintCodes.Required, f.Advisory));
-                continue;
-            }
-            all.AddRange(CheckValue(f, value!));
-            if (all.Count > cap) break;
-        }
-        var truncated = all.Count > cap;
-        return new ValidationResult(truncated ? all.Take(cap).ToList() : all, truncated);
     }
 }

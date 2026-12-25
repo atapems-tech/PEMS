@@ -12,9 +12,9 @@ public class PreProcurementSqlTests
 {
     private const string DbName = "PEMSDB_PreProcurementSqlTest";
 
-    private static ProcurementDemand Demand(int sourceId, string status = ProcurementDemandStatuses.Open) => new()
+    private static ProcurementDemand Demand(int sourceId, string status = "Open") => new()
     {
-        SourceType = ProcurementDemandSources.WorkOrderDirectPurchase,
+        SourceType = "WorkOrderDirectPurchase",
         SourceId = sourceId,
         Description = "SQL test",
         Quantity = 1,
@@ -27,20 +27,20 @@ public class PreProcurementSqlTests
         var sourceId = Random.Shared.Next(1_000_000, int.MaxValue);
         await using (var ctx = PemsDbContextFactory.CreateIsolatedSqlServerOrThrow(DbName))
         {
-            ctx.ProcurementDemands.Add(Demand(sourceId, ProcurementDemandStatuses.Dismissed));
+            ctx.ProcurementDemands.Add(Demand(sourceId, "Dismissed"));
             ctx.ProcurementDemands.Add(Demand(sourceId));
             await ctx.SaveChangesAsync();                                   // one dismissed + one live: allowed
         }
 
         await using (var ctx = PemsDbContextFactory.CreateIsolatedSqlServerOrThrow(DbName))
         {
-            ctx.ProcurementDemands.Add(Demand(sourceId, ProcurementDemandStatuses.Converted));
+            ctx.ProcurementDemands.Add(Demand(sourceId, "Converted"));
             await Assert.ThrowsAsync<DbUpdateException>(() => ctx.SaveChangesAsync());   // a second live one: refused
         }
 
         await using (var ctx = PemsDbContextFactory.CreateIsolatedSqlServerOrThrow(DbName))
         {
-            Assert.Equal(1, await ctx.ProcurementDemands.CountAsync(d => d.SourceId == sourceId && ProcurementDemandStatuses.Live.Contains(d.Status)));
+            Assert.Equal(1, await ctx.ProcurementDemands.CountAsync(d => d.SourceId == sourceId && new[] { "Open", "Converted", "Accepted" }.Contains(d.Status)));
         }
     }
 }

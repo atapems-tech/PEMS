@@ -6,7 +6,7 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
-/// <summary>SCRUM-380: the validator, a refused action and an import cell give a client the same field-error members.</summary>
+/// <summary>SCRUM-380: a refused action and an import cell give a client the same field-error members.</summary>
 public sealed class ErrorShapeTests
 {
     private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
@@ -26,14 +26,13 @@ public sealed class ErrorShapeTests
     }
 
     [Fact]
-    public void The_validator_a_refused_action_and_an_import_cell_share_the_same_members()
+    public void A_refused_action_and_an_import_cell_share_the_same_members()
     {
-        var fromValidator = ValidationMessages.ToApiErrors([new Violation("/name", ConstraintCodes.Required, ConstraintCodes.MessageKey(ConstraintCodes.Required), new Dictionary<string, object?>())], "en").Single();
         var fromAction = ErrorShape.FromOutcome(ActionOutcome.Refused("name", TranslatableText.Of(("en", "No."), ("fa", "نه."))), "en").Single();
         var fromImport = ErrorShape.ImportCell(3, "name", ConstraintCodes.Required, "Val_Required", "Required.");
 
         Assert.Equal("/rows/3/name", fromImport.Pointer);
         foreach (var member in new[] { "pointer", "code", "messageKey", "message" })
-            Assert.All(new[] { fromValidator, fromAction, fromImport }, e => Assert.Contains(member, Members(e)));
+            Assert.All(new[] { fromAction, fromImport }, e => Assert.Contains(member, Members(e)));
     }
 }

@@ -1,7 +1,6 @@
 using System.Globalization;
 using PEMS.Application.Validation;
 using PEMS.UI.Abstractions;
-using PEMS.Web.Api;
 
 namespace PEMS.Web.Definitions;
 
@@ -48,8 +47,4 @@ public static class ValidationMessages
         foreach (var (key, value) in parameters) template = template.Replace("{" + key + "}", Convert.ToString(value, CultureInfo.InvariantCulture), StringComparison.Ordinal);
         return template;
     }
-
-    /// <summary>The violations as the field-error list of an RFC 9457 problem (422), with the message in <paramref name="culture"/>; advisory violations are not errors and are left out.</summary>
-    public static IReadOnlyList<ApiFieldError> ToApiErrors(IEnumerable<Violation> violations, string culture)
-        => violations.Where(v => !v.Advisory).Select(v => new ApiFieldError(v.Pointer, v.Code, v.MessageKey, Text(v.Code, v.Params).Resolve(CultureInfo.GetCultureInfo(culture)), v.Params.ToDictionary(p => p.Key, p => p.Value))).ToList();
 }

@@ -58,7 +58,7 @@ public class PoLineSupplyTests
     [Fact]
     public void CloseShort_DoesNotReopen_D6b()
     {
-        var b = PoLineSupply.Compute(20, new[] { Closed(12, 9, 1, 2, IrnRejectionActions.CloseShort) });
+        var b = PoLineSupply.Compute(20, new[] { Closed(12, 9, 1, 2, "CloseShort") });
         Assert.Equal(8, b.Outstanding);
         Assert.Equal(1, b.RejectedClosedShort);
         Assert.Equal(0, b.RejectedReplaced);
@@ -108,7 +108,7 @@ public class PoLineSupplyTests
                 decimal acc = rnd.Next(0, (int)received + 1), rej = rnd.Next(0, (int)(received - acc) + 1), hold = received - acc - rej;
                 var resolved = rnd.Next(2) == 0;
                 decimal ha = resolved ? rnd.Next(0, (int)hold + 1) : 0;
-                receipts.Add(Closed(received, acc, rej, hold, rnd.Next(2) == 0 ? null : IrnRejectionActions.CloseShort,
+                receipts.Add(Closed(received, acc, rej, hold, rnd.Next(2) == 0 ? null : "CloseShort",
                     resolved ? ha : null, resolved ? hold - ha : null));
             }
             AssertInvariant(PoLineSupply.Compute(rnd.Next(1, 30), receipts));

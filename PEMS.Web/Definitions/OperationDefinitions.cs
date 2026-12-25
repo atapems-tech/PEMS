@@ -210,8 +210,8 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
 
     /// <summary>
     /// The access-control decision of the old controllers, as a setting of the action: <c>guard: { resource, action, resourceId, mode }</c>. It asks IAccessControlService (scope + separation of duties,
-    /// one audit row) before the service is called. mode "sod" (default, the behaviour of the Production Order controller) stops only a separation-of-duties refusal; mode "strict" (the
-    /// ProtectedActionGuard of procurement) stops everything except an explicit allow, and a user without identity. Null = the action may go on. SCRUM-1321: function.call asks the same guard.
+    /// one audit row) before the service is called. mode "sod" (default, the behaviour of the Production Order controller) stops only a separation-of-duties refusal; mode "strict"
+    /// stops everything except an explicit allow, and a user without identity. Null = the action may go on. SCRUM-1321: function.call asks the same guard.
     /// </summary>
     internal static async Task<ActionOutcome?> EvaluateGuardAsync(IServiceProvider services, JsonObject guard, ActionInvocation invocation, Dictionary<string, object?> context, int? userId, CancellationToken ct)
     {

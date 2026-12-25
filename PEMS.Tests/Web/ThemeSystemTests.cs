@@ -62,8 +62,7 @@ public class ThemeSystemTests
         // Lower this number when you remove one; never raise it: a new style goes in a component or a stylesheet.
         const int allowed = 587;
         var root = Path.Combine(Root(), "PEMS.Web");
-        var count = new[] { "Views", "Areas" }.Select(d => Path.Combine(root, d)).Where(Directory.Exists)
-            .SelectMany(d => SourceTree.Files(d, "*.cshtml"))
+        var count = SourceTree.Files(Path.Combine(root, "Views"), "*.cshtml")
             .Sum(f => System.Text.RegularExpressions.Regex.Matches(SourceTree.Text(f), "\\sstyle=\"").Count);
         Assert.True(count <= allowed, $"{count} inline style attributes in the views, the limit is {allowed}: use a component, a class or a stylesheet.");
         foreach (var layout in new[] { "_Layout.cshtml", "_LayoutEmbed.cshtml", "_AuthLayout.cshtml" })

@@ -175,8 +175,7 @@ public class PersianMessagesAndTitlesTests
     public void LegacyPersianLiteralResourceKeys_HaveEnglishValues()
     {
         var en = Resx("SharedResource.resx");
-        var views = new[] { Path.Combine(Repo(), "PEMS.Web", "Views"), Path.Combine(Repo(), "PEMS.Web", "Areas") };
-        var keys = views.SelectMany(dir => Directory.EnumerateFiles(dir, "*.cshtml", SearchOption.AllDirectories))
+        var keys = Directory.EnumerateFiles(Path.Combine(Repo(), "PEMS.Web", "Views"), "*.cshtml", SearchOption.AllDirectories)
             .SelectMany(file => Regex.Matches(File.ReadAllText(file), "Localizer\\[\\\"([^\\\"\\r\\n]+)\\\"\\]").Select(m => m.Groups[1].Value))
             .Where(key => Regex.IsMatch(key, "[\\u0600-\\u06FF]"))
             .Distinct();
@@ -196,28 +195,6 @@ public class PersianMessagesAndTitlesTests
             Assert.True(fa.ContainsKey(key), key);
             Assert.NotEqual(en[key], fa[key]);
         }
-    }
-
-    [Fact]
-    public void MaterialItemDetails_HaveBilingualLabelsAndBarcodeMessages()
-    {
-        var en = Resx("SharedResource.resx");
-        var fa = Resx("SharedResource.fa.resx");
-        foreach (var key in new[] { "Mat_ReceiveStock", "Mat_Stock", "Mat_RecentTransactions", "Mat_SourceImports", "Mat_NoStock", "Mat_SourceImportsHint", "Mat_ScanWarehouse", "Mat_BarcodeResolveFailed", "Mat_BarcodeWrongType", "Mat_BarcodeWarehouseNotListed", "Mat_AdjustStock", "Mat_TransferStock" })
-        {
-            Assert.True(en.ContainsKey(key), key);
-            Assert.True(fa.ContainsKey(key), key);
-            Assert.NotEqual(en[key], fa[key]);
-        }
-    }
-
-    [Fact]
-    public void WarehousePurpose_TranslatesOnlyControlledText()
-    {
-        var l = new KeyLocalizer();
-        var fallback = new SelectiveLocalizer();
-        Assert.Equal("متن رابط کاربری", PEMS.Web.Helpers.StoredValueText.Loc(fallback, "Missing_", "Known UI text"));
-        Assert.Equal("Unknown status", PEMS.Web.Helpers.StoredValueText.Loc(fallback, "Missing_", "Unknown status"));
     }
 
     [Fact]

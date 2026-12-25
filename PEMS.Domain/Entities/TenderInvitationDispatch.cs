@@ -23,8 +23,8 @@ public class TenderInvitationDispatch : BaseEntity
     public string Subject { get; set; } = string.Empty;
     public string Body { get; set; } = string.Empty;
 
-    /// <summary><see cref="TenderInvitationStatuses"/></summary>
-    public string Status { get; set; } = TenderInvitationStatuses.Queued;
+    /// <summary>Queued, Sent, Failed or Skipped (the vendor has no contact email).</summary>
+    public string Status { get; set; } = "Queued";
 
     public int Attempts { get; set; }
     public string? LastError { get; set; }
@@ -32,13 +32,4 @@ public class TenderInvitationDispatch : BaseEntity
     public string? QueuedByUserName { get; set; }
     public DateTime QueuedAt { get; set; } = DateTime.Now;
     public DateTime? SentAt { get; set; }
-}
-
-public static class TenderInvitationStatuses
-{
-    public const string Queued = "Queued";
-    public const string Sent = "Sent";
-    public const string Failed = "Failed";
-    /// <summary>Not sent: the vendor has no contact email.</summary>
-    public const string Skipped = "Skipped";
 }

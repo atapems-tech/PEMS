@@ -171,15 +171,13 @@ public class ShellAccessibilityTests
     [Theory]
     [InlineData("PEMS.Web/Resources/SharedResource.resx")]
     [InlineData("PEMS.Web/Resources/SharedResource.fa.resx")]
-    public void ShellAndStatusStrings_ExistInBothLanguages(string resx)
+    public void ShellStrings_ExistInBothLanguages(string resx)
     {
         var keys = XDocument.Load(RepoFile(resx)).Descendants("data").Select(d => (string?)d.Attribute("name")).ToHashSet();
 
         foreach (var key in new[]
         {
-            "Shell_SkipToContent", "Shell_SidebarSearch", "Shell_SidebarSearchResults", "Shell_SidebarSearchEmpty",
-            "Status_NotFound_Title", "Status_NotFound_Text", "Status_Forbidden_Title", "Status_Forbidden_Text",
-            "Status_Generic_Title", "Status_Generic_Text", "Status_Back", "Status_Home", "Status_Code", "Status_RequestId"
+            "Shell_SkipToContent", "Shell_SidebarSearch", "Shell_SidebarSearchResults", "Shell_SidebarSearchEmpty"
         })
             Assert.Contains(key, keys);
     }
