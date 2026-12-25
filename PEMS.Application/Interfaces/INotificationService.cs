@@ -19,9 +19,6 @@ public interface INotificationService
         foreach (var userId in userIds) await CreateAsync(userId, title, message, linkUrl, relatedType, relatedId);
     }
 
-    /// <summary>فقط اعلان‌های فعال (Dismiss نشده)، حداکثر ۵۰ مورد.</summary>
-    Task<List<NotificationDto>> GetForUserAsync(int userId, bool unreadOnly = false);
-
     /// <summary>filter: all (فعال) | unread | read | dismissed.</summary>
     Task<PagedResult<NotificationDto>> GetInboxAsync(int userId, string? filter, int page, int pageSize);
 

@@ -33,8 +33,6 @@ public static class ValidationMessages
         [ConstraintCodes.FileCount] = ("Too many files (at most {max}).", "تعداد فایل‌ها بیش از حد است (حداکثر {max})."),
     };
 
-    public static bool Has(string code) => Texts.ContainsKey(code);
-
     public static TranslatableText Text(string code, IReadOnlyDictionary<string, object?>? parameters = null)
     {
         var (en, fa) = Texts[code];

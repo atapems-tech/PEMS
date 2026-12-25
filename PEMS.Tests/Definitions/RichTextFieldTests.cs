@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Primitives;
 using PEMS.Persistence.Services;
@@ -151,9 +152,9 @@ public class RichTextFieldTests
     [Fact]
     public void Rich_text_is_a_field_kind_in_the_stored_json()
     {
-        var form = PemsJson.Deserialize<FormDefinition>(RichTextForm);
+        var form = JsonSerializer.Deserialize<FormDefinition>(RichTextForm, PemsJson.Options)!;
         Assert.Equal(FieldKind.RichText, form.Fields[0].Kind);
-        Assert.Contains("\"kind\":\"richText\"", PemsJson.Serialize(form));
+        Assert.Contains("\"kind\":\"richText\"", JsonSerializer.Serialize(form, PemsJson.Options));
         Assert.Empty(new FormDefinitionKind().Validate(RichTextForm, new()));
     }
 

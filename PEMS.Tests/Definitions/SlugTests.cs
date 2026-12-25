@@ -46,7 +46,7 @@ public sealed class SlugTests
 
     private static JsonObject SharedCases() => (JsonObject)JsonNode.Parse(File.ReadAllText(Path.Combine(SupportedReleases.RepoRoot(), "tools", "js-tests", "slug-cases.json")))!;
 
-    /// <summary>SCRUM-1253: the server gives the answers the page gives (PemsSlug.make) and the field component gives (SlugRule.Make): one file of cases for the three.</summary>
+    /// <summary>SCRUM-1253: the server gives the answers the page gives (PemsSlug.make): one file of cases for the two.</summary>
     [Fact]
     public void The_server_gives_the_answers_of_the_shared_cases()
     {

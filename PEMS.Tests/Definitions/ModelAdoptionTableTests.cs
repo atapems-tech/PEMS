@@ -131,8 +131,8 @@ public sealed class ModelAdoptionTableTests
         var table = ModelAdoptions.TableOf(type.Key)!;
         Assert.Equal(("[dbo].[Notes]", "[dbo].[Papers]", "[PaperId]"), (table.Parts!.Child, table.Parts.Base, table.Parts.Key));
         Assert.Equal(new[] { "[CreatedDate]", "[IsActive]", "[Title]" }, table.BaseColumns.Order(StringComparer.Ordinal).ToArray());
-        Assert.Equal("[dbo].[Papers]", ModelAdoptions.WriteTable(type, "[Title]"));
-        Assert.Equal("[dbo].[Notes]", ModelAdoptions.WriteTable(type, "[Body]"));
+        Assert.Contains("[Title]", table.BaseColumns);
+        Assert.DoesNotContain("[Body]", table.BaseColumns);
         var view = ModelAdoptions.ViewSql(table);
         Assert.Contains("FROM [dbo].[Notes] c INNER JOIN [dbo].[Papers] b ON b.[PaperId] = c.[PaperId]", view, StringComparison.Ordinal);
         Assert.Contains("b.[Title]", view, StringComparison.Ordinal);

@@ -20,7 +20,6 @@ using PEMS.WorkflowPlatform.Services;
 
 using Hangfire;
 using PEMS.Web.Licensing;
-using Hangfire.Dashboard;
 using Serilog;
 
 QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;

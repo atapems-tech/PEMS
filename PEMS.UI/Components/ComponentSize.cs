@@ -21,16 +21,6 @@ public static class ComponentSize
         _ => throw new ArgumentException($"size is sm, md or lg, not '{name}'.", nameof(name))
     };
 
-    /// <summary>The size of a modal: sm, md (the default), lg or xl.</summary>
-    public static OverlaySize ParseOverlay(string? name) => name?.Trim() switch
-    {
-        null or "" or Md => OverlaySize.Medium,
-        Sm => OverlaySize.Small,
-        Lg => OverlaySize.Large,
-        Xl => OverlaySize.ExtraLarge,
-        _ => throw new ArgumentException($"size is sm, md, lg or xl, not '{name}'.", nameof(name))
-    };
-
     /// <summary>The Bootstrap suffix of a size (<c>-sm</c>, <c>-lg</c>); the default writes none.</summary>
     public static string? Suffix(Size size) => size switch { Size.Small => "-" + Sm, Size.Large => "-" + Lg, _ => null };
 

@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.DependencyInjection;
 using PEMS.Persistence.Identity;
 
 namespace PEMS.Web.Security;

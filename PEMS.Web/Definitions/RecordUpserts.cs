@@ -329,7 +329,7 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
         if (id is null && p["match"] is JsonObject && p[Optional] is JsonValue optional && optional.TryGetValue<bool>(out var may) && may)
             return ActionOutcome.Done(null, null, new Dictionary<string, string?>(StringComparer.Ordinal) { [Found] = "false" });
         if (id is not { } found || await RecordFields.RowAsync(db, type, found, ct) is not { } row) return notFound;
-        if (await RecordReadPick.RefusalAsync(services, db, type, invocation, row, ct) is { } differs) return differs;   // SCRUM-1350: agree
+        if (await RecordReadPick.RefusalAsync(db, type, invocation, row, ct) is { } differs) return differs;   // SCRUM-1350: agree
         if (await RecordGates.RefusalAsync(services, db, type, p, found, invocation, ct) is { } gated) return gated;   // found first, then the gate (not found before not allowed)
         var hidden = type.HiddenFrom(invocation.Roles);
         var returned = row.Where(r => !hidden.Contains(r.Key)).ToDictionary(r => r.Key, r => (string?)EntityJson.Show(RecordValues.Shown(r.Value)), StringComparer.Ordinal);

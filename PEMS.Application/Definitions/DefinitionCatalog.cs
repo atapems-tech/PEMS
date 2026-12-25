@@ -4,9 +4,6 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>One section of a container kind as the catalog declares it: its name, its description in fa and en, and whether it holds definitions by key (a member section).</summary>
-public sealed record CatalogSection(string Name, string DescriptionEn, string DescriptionFa, bool Members);
-
 /// <summary>
 /// SCRUM-1358: the one catalog of the four definition kinds, the embedded document <c>definition-catalog.json</c> next to this file. It is read by the engines and by the definition editor:
 /// <list type="bullet">
@@ -61,9 +58,6 @@ public static class DefinitionCatalog
 
     /// <summary>SCRUM-1362: the keys of every engine part the catalog declares inputs for.</summary>
     public static IReadOnlyList<string> InputKeys { get; } = (Loaded.Value["inputs"] as JsonObject)?.Select(p => p.Key).ToList() ?? [];
-
-    /// <summary>Whether the catalog declares inputs for <paramref name="key"/>.</summary>
-    public static bool HasInputs(string key) => (Loaded.Value["inputs"] as JsonObject)?[key] is JsonObject;
 
     /// <summary>
     /// SCRUM-1362: the inputs of the engine part <paramref name="key"/> (name, type, required, default, description). The engines check their inputs against it, so the catalog is the one
@@ -170,11 +164,6 @@ public static class DefinitionCatalog
 
     /// <summary>The schema of a container kind as it is stored (its sections); null for another kind.</summary>
     public static JsonNode? Schema(string kind) => (Loaded.Value["kinds"] as JsonObject)?[kind];
-
-    /// <summary>The sections of a container kind with their descriptions; empty for another kind.</summary>
-    public static IReadOnlyList<CatalogSection> SectionsOf(string kind)
-        => (Schema(kind)?["properties"] as JsonObject)?.Select(p => new CatalogSection(p.Key, Text(p.Value?["description"], "en") ?? "", Text(p.Value?["description"], "fa") ?? "",
-            (p.Value as JsonObject)?["$ref"]?.ToString() == "#/definitions/members")).ToList() ?? [];
 
     /// <summary>
     /// The schema of the old document of <paramref name="oldKind"/> (record-type, model, workflow, screen, module) that a container gives back as its head: each old property with the schema of the

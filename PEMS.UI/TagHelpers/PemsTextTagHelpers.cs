@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Mvc.TagHelpers;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.Razor.TagHelpers;
@@ -58,21 +57,6 @@ public sealed class PemsLinkTagHelper(IHtmlGenerator generator, IPemsComponentRe
     }
 }
 
-/// <summary>A list: <c>&lt;pems-bullet-list class="mb-0"&gt;&lt;pems-bullet&gt;...&lt;/pems-bullet&gt;&lt;/pems-bullet-list&gt;</c> writes <c>&lt;ul class="mb-0"&gt;&lt;li&gt;</c> (<c>ordered="true"</c> writes <c>ol</c>).</summary>
-[HtmlTargetElement("pems-bullet-list")]
-[PemsFacade(UiKeys.BulletList)]
-public sealed class PemsBulletListTagHelper(IPemsComponentRenderer renderer) : TagHelper
-{
-    [HtmlAttributeName("ordered")] public bool Ordered { get; set; }
-    [HtmlAttributeName("css")] public string? Css { get; set; }
-
-    public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
-    {
-        var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsBulletList>(renderer, output, new BulletListOptions { Ordered = Ordered, Css = ListRender.Fold(Css, pageClass), Attributes = attrs }, await ListRender.Inner(output));
-    }
-}
-
 /// <summary>One list item: <c>&lt;pems-bullet&gt;text&lt;/pems-bullet&gt;</c> writes <c>&lt;li&gt;</c>.</summary>
 [HtmlTargetElement("pems-bullet")]
 [PemsFacade(UiKeys.Bullet)]
@@ -98,41 +82,5 @@ public sealed class PemsDividerTagHelper(IPemsComponentRenderer renderer) : TagH
     {
         var (pageClass, attrs) = ListRender.Page(output);
         await ListRender.Replace<PemsDivider>(renderer, output, new DividerOptions { Css = ListRender.Fold(Css, pageClass), Attributes = attrs });
-    }
-}
-
-/// <summary>The stage diagram: <c>&lt;pems-stage-diagram steps="@steps" /&gt;</c> (variant <c>wo</c> for the work-order look) writes the circles and connectors; the page computes every state.</summary>
-[HtmlTargetElement("pems-stage-diagram")]
-[PemsFacade(UiKeys.StageDiagram)]
-public sealed class PemsStageDiagramTagHelper(IPemsComponentRenderer renderer) : TagHelper
-{
-    [HtmlAttributeName("steps")] public IReadOnlyList<StageStep>? Steps { get; set; }
-    /// <summary>wf (default), wo or vs.</summary>
-    [HtmlAttributeName("variant")] public string Variant { get; set; } = "wf";
-
-    public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
-        => await ListRender.Replace<PemsStageDiagram>(renderer, output, new StageDiagramOptions { Variant = Variant, Steps = Steps });
-}
-
-/// <summary>
-/// An entry of a side panel: <c>&lt;pems-side-link icon="bi-inbox" count="@n" active="@a" asp-action="Index"&gt;Inbox&lt;/pems-side-link&gt;</c> writes the icon, the label and the count in the
-/// <c>look</c> the page names (<c>cartable</c> default: <c>a.ct-folder</c>; <c>pems</c>: <c>a.pems-sidenav__item</c>). The anchor routing attributes work.
-/// </summary>
-[HtmlTargetElement("pems-side-link")]
-[PemsFacade(UiKeys.SideLink)]
-public sealed class PemsSideLinkTagHelper(IHtmlGenerator generator, IPemsComponentRenderer renderer) : AnchorTagHelper(generator)
-{
-    [HtmlAttributeName("look")] public string Look { get; set; } = "cartable";
-    [HtmlAttributeName("active")] public bool Active { get; set; }
-    [HtmlAttributeName("icon")] public string? Icon { get; set; }
-    [HtmlAttributeName("count")] public int? Count { get; set; }
-    [HtmlAttributeName("hot")] public string? Hot { get; set; }
-
-    public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
-    {
-        if (Action is not null || Controller is not null || Area is not null || Page is not null || PageHandler is not null || Route is not null || Host is not null || Protocol is not null || Fragment is not null || RouteValues.Count > 0)
-            base.Process(context, output);
-        var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsSideLink>(renderer, output, new SideLinkOptions { Css = pageClass, Look = Look, Active = Active, Icon = Icon, Count = Count, Hot = Hot, Attributes = attrs }, await ListRender.Inner(output));
     }
 }

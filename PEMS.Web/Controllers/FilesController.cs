@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
-using PEMS.Persistence.Services;
 using PEMS.Web.Security;
 
 namespace PEMS.Web.Controllers;

@@ -153,7 +153,7 @@ public static class RecordWhere
         foreach (var (name, value) in where)
         {
             if (name == ExprKey) { if (ExprNames(EntityJson.Str(value)) is null) return false; continue; }   // SCRUM-1250 (G6)
-            if (name == RecordWhereWhen.Key) { if (inOr || !RecordWhereWhen.Shape(value, where)) return false; continue; }   // SCRUM-1250 (ERP round 1)
+            if (name == RecordWhereWhen.Key) { if (inOr || !RecordWhereWhen.Shape(value)) return false; continue; }   // SCRUM-1250 (ERP round 1)
             if (name == RecordWhereGroups.AllKey) { if (!RecordWhereGroups.AllShape(value)) return false; continue; }   // SCRUM-1082
             if (name == EntityFilters.OrKey)
             {

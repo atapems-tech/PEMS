@@ -71,31 +71,6 @@ public class NotificationService : INotificationService
         }
     }
 
-    public async Task<List<NotificationDto>> GetForUserAsync(int userId, bool unreadOnly = false)
-    {
-        var query = Active(userId);
-
-        if (unreadOnly)
-            query = query.Where(x => !x.IsRead);
-
-        return await query
-            .OrderByDescending(x => x.CreatedDate)
-            .Take(50)
-            .Select(x => new NotificationDto
-            {
-                NotificationId = x.NotificationId,
-                Title = x.Title,
-                Message = x.Message,
-                LinkUrl = x.LinkUrl,
-                RelatedType = x.RelatedType,
-                RelatedId = x.RelatedId,
-                IsRead = x.IsRead,
-                DismissedDate = x.DismissedDate,
-                CreatedDate = x.CreatedDate
-            })
-            .ToListAsync();
-    }
-
     public async Task<PagedResult<NotificationDto>> GetInboxAsync(int userId, string? filter, int page, int pageSize)
     {
         IQueryable<Notification> query = (filter ?? "all").ToLowerInvariant() switch

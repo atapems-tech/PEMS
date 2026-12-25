@@ -99,7 +99,6 @@ public sealed class StagedImportChildrenTests
     public void Today_is_the_day_at_midnight()
     {
         Assert.Equal(DateTime.Today, StagedImportTemplates.Expand("{today}", _ => null));
-        Assert.Empty(StagedImportTemplates.Names("{today}"));
         Assert.Equal("{today}", (string?)Profile()["groups"]!["holder"]!["onCreate"]!["start-date"]);
     }
 }

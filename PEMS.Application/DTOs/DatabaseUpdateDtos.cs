@@ -71,9 +71,6 @@ public class DatabaseUpdateStatusDto
     public DateTime? InstalledAtUtc { get; set; }
     public bool? InstallSucceeded { get; set; }
     public string? InstallSummary { get; set; }
-
-    /// <summary>True when "Apply" would do something (install or update).</summary>
-    public bool CanApply => State is DatabaseSetupState.FirstRun or DatabaseSetupState.UpdateAvailable;
 }
 
 public class DatabaseUpdateRunDto

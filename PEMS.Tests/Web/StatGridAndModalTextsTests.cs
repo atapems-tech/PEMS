@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 namespace PEMS.Tests.Web;
 
 /// <summary>
-/// SCRUM-551: the stat tiles (<c>&lt;pems-stat-grid&gt;</c>) are a grid on every page, not only inside admin pages.
+/// SCRUM-551: the stat tiles (<c>admin-kpi-grid</c>) are a grid on every page, not only inside admin pages.
 /// SCRUM-552: the modal titles, badges and labels found in the Sprint 1 review come from resources, not hard-coded English.
 /// </summary>
 public class StatGridAndModalTextsTests
@@ -14,10 +14,10 @@ public class StatGridAndModalTextsTests
     private static string Read(params string[] parts) => File.ReadAllText(Path.Combine([Root(), .. parts]));
 
     [Fact]
-    public void TheStatGrid_IsAGridOnEveryPage_4_2_1Columns()
+    public void TheStatGrid_IsAGridOnEveryPage()
     {
         var css = Read("PEMS.UI", "wwwroot", "pems-ui.css");
-        Assert.Matches(@"(^|\n)\.admin-kpi-grid \{ display: grid; grid-template-columns: repeat\(4, minmax\(0, 1fr\)\)", css);   // not scoped to .admin-page
+        Assert.Matches(@"(^|\n)\.admin-kpi-grid \{ display: grid; grid-template-columns: repeat\(auto-fit, minmax\(185px, 1fr\)\)", css);   // as many as fit (SCRUM-1249); not scoped to .admin-page
         Assert.Contains("@media (max-width: 992px) { .admin-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }", css);
         Assert.Contains("@media (max-width: 576px) { .admin-kpi-grid { grid-template-columns: 1fr; } }", css);
     }

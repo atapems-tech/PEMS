@@ -10,15 +10,6 @@ public interface IDefinitionDesigner
     [PEMS.Application.Common.PemsOperation("Designer", "SetValue", "Definitions.Edit")]
     Task<(bool Success, string? Error)> SetValueAsync(string reference, string pointer, string valueJson, string actor);
 
-    [PEMS.Application.Common.PemsOperation("Designer", "AddItem", "Definitions.Edit")]
-    Task<(bool Success, string? Error)> AddItemAsync(string reference, string arrayPointer, string itemJson, string actor);
-
-    [PEMS.Application.Common.PemsOperation("Designer", "RemoveItem", "Definitions.Edit")]
-    Task<(bool Success, string? Error)> RemoveItemAsync(string reference, string pointer, string actor);
-
-    [PEMS.Application.Common.PemsOperation("Designer", "MoveItem", "Definitions.Edit")]
-    Task<(bool Success, string? Error)> MoveItemAsync(string reference, string arrayPointer, int from, int to, string actor);
-
     /// <summary>Removes the row a designer grid shows: <paramref name="rowId"/> is the <c>rowId</c> of the row (reference|pointer|index).</summary>
     [PEMS.Application.Common.PemsOperation("Designer", "RemoveRow", "Definitions.Edit")]
     Task<(bool Success, string? Error)> RemoveRowAsync(string rowId, string actor);

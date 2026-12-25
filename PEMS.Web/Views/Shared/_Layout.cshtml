@@ -38,7 +38,7 @@
         ViewContext.RouteData.Values["controller"]?.ToString() ?? "",
         ViewContext.RouteData.Values["action"]?.ToString() ?? "",
         Context.Request.Path.Value);
-    var sidebarItems = (await SidebarBuilder.BuildAsync(User, CurrentUser.Roles, sidebarRoute,
+    var sidebarItems = (await SidebarBuilder.BuildAsync(CurrentUser.Roles, sidebarRoute,
         item => item.ExternalPath ?? (item.Controller == null ? null : Url.Action(item.Action ?? "Index", item.Controller, new { area = item.Area ?? "" })),
         key => Localizer[key])).Select(n => n.ToOptions()).ToList();
 }
@@ -285,7 +285,6 @@
     <script src="~/lib/jalalidatepicker/jalalidatepicker.min.js" asp-append-version="true"></script>
     <script src="~/_content/PEMS.UI/pems-date.js" asp-append-version="true"></script>
     <script src="~/_content/PEMS.UI/pems-skeleton.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-tree.js" asp-append-version="true"></script>
     <script src="~/_content/PEMS.UI/pems-form.js" asp-append-version="true"></script>
     <script src="~/_content/PEMS.UI/pems-expr.js" asp-append-version="true"></script>
     <script src="~/_content/PEMS.UI/pems-form-rules.js" asp-append-version="true"></script>

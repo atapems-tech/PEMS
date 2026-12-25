@@ -22,8 +22,8 @@ public static class RecordWhereWhen
 
     private static IEnumerable<JsonObject> Entries(JsonNode? node) => (node as JsonArray ?? []).OfType<JsonObject>();
 
-    /// <summary>The shape of the entry inside <paramref name="outer"/>: see the head of the file.</summary>
-    public static bool Shape(JsonNode? node, JsonObject outer)
+    /// <summary>The shape of the entry: see the head of the file.</summary>
+    public static bool Shape(JsonNode? node)
     {
         if (node is not JsonArray { Count: >= 1 and <= Max } list || list.Any(e => e is not JsonObject)) return false;
         foreach (var entry in Entries(list))

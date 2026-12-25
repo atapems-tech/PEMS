@@ -1,27 +1,17 @@
-using System.Text.Encodings.Web;
-using Microsoft.AspNetCore.Razor.TagHelpers;
-using PEMS.UI.TagHelpers;
+using PEMS.UI.Abstractions;
 
 namespace PEMS.UI.Tests;
 
-/// <summary>SCRUM-530: <c>pems-file-preview</c> shows a stored file inline through the same-site preview URL.</summary>
+/// <summary>SCRUM-530: the file preview shows a stored file inline through the same-site preview URL.</summary>
 public sealed class FilePreviewTests
 {
-    private static string Run(PemsFilePreviewTagHelper helper, TagHelperAttributeList? attributes = null)
-    {
-        attributes ??= [];
-        var context = new TagHelperContext("pems-file-preview", attributes, new Dictionary<object, object>(), "c");
-        var output = new TagHelperOutput("pems-file-preview", attributes, (_, _) => Task.FromResult<TagHelperContent>(new DefaultTagHelperContent()));
-        helper.ProcessAsync(context, output).GetAwaiter().GetResult();
-        using var writer = new StringWriter();
-        output.WriteTo(writer, HtmlEncoder.Default);
-        return writer.ToString();
-    }
+    private static string Render(params (string Name, object? Value)[] parameters)
+        => UiTestRenderer.Instance.RenderAsync("file-preview", parameters.ToDictionary(p => p.Name, p => p.Value)).GetAwaiter().GetResult();
 
     [Fact]
     public void A_source_is_shown_in_a_named_lazy_frame()
     {
-        var html = Run(new PemsFilePreviewTagHelper(UiTestRenderer.Instance) { Src = "/Files/Preview/12", Title = "Drawing <A>.pdf" }, [new("id", "pv")]);
+        var html = Render(("Src", "/Files/Preview/12"), ("Title", (TranslatableText)"Drawing <A>.pdf"), ("Id", "pv"));
         Assert.Contains("<div class=\"pems-file-preview\" id=\"pv\">", html);
         Assert.Contains("<iframe class=\"pems-file-preview__frame\" src=\"/Files/Preview/12\" title=\"Drawing &lt;A&gt;.pdf\" loading=\"lazy\" referrerpolicy=\"same-origin\"></iframe>", html);
     }
@@ -30,13 +20,13 @@ public sealed class FilePreviewTests
     public void Annotation_urls_add_the_pin_configuration_and_nothing_else_changes()
     {
         // SCRUM-775: without the urls the markup is the one above; with them the wrapper carries the configuration the script reads
-        var html = Run(new PemsFilePreviewTagHelper(UiTestRenderer.Instance) { Src = "/Files/Preview/12", AnnotationsUrl = "/d/file-notes?f.fileId=12", SaveUrl = "/a/file-note-save", DeleteUrl = "/a/file-note-delete", FileId = "12" }, [new("id", "pv")]);
+        var html = Render(("Src", "/Files/Preview/12"), ("AnnotationsUrl", "/d/file-notes?f.fileId=12"), ("SaveUrl", "/a/file-note-save"), ("DeleteUrl", "/a/file-note-delete"), ("FileId", "12"), ("Id", "pv"));
         Assert.Contains("data-pems-annotate=", html);
         var decoded = System.Net.WebUtility.HtmlDecode(html);
         Assert.Contains("\"saveUrl\":\"/a/file-note-save\"", decoded);
         Assert.Contains("\"fileId\":\"12\"", decoded);
         Assert.Contains("\"deleteUrl\":\"/a/file-note-delete\"", decoded);
-        var plain = Run(new PemsFilePreviewTagHelper(UiTestRenderer.Instance) { Src = "/Files/Preview/12" });
+        var plain = Render(("Src", "/Files/Preview/12"));
         Assert.DoesNotContain("data-pems-annotate", plain);
     }
 
@@ -62,7 +52,7 @@ public sealed class FilePreviewTests
     [Fact]
     public void No_source_shows_the_empty_text_and_no_frame()
     {
-        var html = Run(new PemsFilePreviewTagHelper(UiTestRenderer.Instance) { EmptyText = "Nothing to show" });
+        var html = Render(("EmptyText", (TranslatableText)"Nothing to show"));
         Assert.Contains("pems-file-preview--empty", html);
         Assert.Contains("Nothing to show", html);
         Assert.DoesNotContain("<iframe", html);

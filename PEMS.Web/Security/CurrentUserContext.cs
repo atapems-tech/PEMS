@@ -1,5 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
-using PEMS.Application.Interfaces;
+﻿using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Security;

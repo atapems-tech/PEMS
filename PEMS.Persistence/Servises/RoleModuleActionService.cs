@@ -1,8 +1,4 @@
-using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Interfaces;
-using PEMS.Domain.Entities;
-using PEMS.Persistence.Context;
-using PEMS.Persistence.Identity;
 
 namespace PEMS.Persistence.Services;
 
@@ -14,12 +10,10 @@ namespace PEMS.Persistence.Services;
 /// </summary>
 public class RoleModuleActionService : IRoleModuleActionService
 {
-    private readonly PEMSDbContext _context;
     private readonly PEMS.Application.Interfaces.IAccessControlService _accessControlService;
 
-    public RoleModuleActionService(PEMSDbContext context, PEMS.Application.Interfaces.IAccessControlService accessControlService)
+    public RoleModuleActionService(PEMS.Application.Interfaces.IAccessControlService accessControlService)
     {
-        _context = context;
         _accessControlService = accessControlService;
     }
 

@@ -7,7 +7,6 @@ using PEMS.Application.Definitions;
 using PEMS.Domain.Entities.Definitions;
 using PEMS.UI.Abstractions;
 using DetailOutcome = PEMS.Application.Definitions.DefinitionOutcome<PEMS.Application.Definitions.DefinitionDetail>;
-using VersionOutcome = PEMS.Application.Definitions.DefinitionOutcome<PEMS.Application.Definitions.DefinitionVersionPayload>;
 
 namespace PEMS.Persistence.Services;
 

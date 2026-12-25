@@ -1,6 +1,5 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 

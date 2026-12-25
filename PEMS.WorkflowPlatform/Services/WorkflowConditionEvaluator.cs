@@ -18,19 +18,11 @@ public class WorkflowConditionEvaluator : IWorkflowConditionEvaluator
 {
     private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
 
-    private static readonly string[] CoreFields = { "Priority", "ProjectId", "Module", "BusinessObjectType", "BusinessObjectId", "StageName" };
-    private readonly string[] Fields;
+    private static readonly string[] Fields = { "Priority", "ProjectId", "Module", "BusinessObjectType", "BusinessObjectId", "StageName" };
 
-    /// <param name="extraFields">فیلدهای Fact ماژول‌ها (از IWorkflowBusinessContextProvider)؛ بدون آن فقط فیلدهای هسته مجازند.</param>
-    public WorkflowConditionEvaluator(IEnumerable<string>? extraFields = null)
-    {
-        Fields = CoreFields.Concat(extraFields ?? Array.Empty<string>()).Distinct(StringComparer.Ordinal).ToArray();
-    }
     private static readonly Regex Token = new(
         @"\G\s*(?:(?<str>'(?:[^']|'')*')|(?<op>==|!=|>=|<=|>|<)|(?<lp>\()|(?<rp>\))|(?<comma>,)|(?<word>[A-Za-z_][A-Za-z0-9_]*)|(?<num>-?\d+(?:\.\d+)?))",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
-
-    public IReadOnlyCollection<string> SupportedFields => Fields;
 
     private sealed record Clause(string Field, string Op, List<string> Values);
 

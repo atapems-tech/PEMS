@@ -12,7 +12,6 @@ using PEMS.Persistence.Definitions;
 using PEMS.Persistence.Services;
 using PEMS.Tests.Definitions;
 using PEMS.Tests.TestSupport;
-using PEMS.UI.Abstractions;
 using PEMS.UI.Manifest;
 using PEMS.UI.Rendering;
 using PEMS.Web.Definitions;
@@ -90,7 +89,7 @@ internal sealed class SurfaceWorld : IDisposable
             .AddSingleton(sp => new RecordTypeRegistry(sp.GetRequiredService<IDefinitionStore>()))
             .AddSingleton<PEMS.Application.Interfaces.IAccessControlService>(accessControl)
             .AddSingleton<PEMS.Application.Interfaces.IPermissionService>(permissions)
-            .AddSingleton<PEMS.Application.Interfaces.IRoleModuleActionService>(new RoleModuleActionService(Db, accessControl))
+            .AddSingleton<PEMS.Application.Interfaces.IRoleModuleActionService>(new RoleModuleActionService(accessControl))
             .AddSingleton<PEMS.Application.Interfaces.INavigationMenuService>(new NavigationMenuService(Db, new MemoryCache(new MemoryCacheOptions())))
             .AddSingleton(_ => new DataSourceExecutor(Store, Access, GridProviders!))
             .AddSingleton(_ => Actions());   // action.queue asks the action it queues

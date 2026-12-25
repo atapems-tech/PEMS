@@ -143,21 +143,6 @@
       "sticky": {
         "type": "boolean"
       },
-      "plain": {
-        "type": "boolean"
-      },
-      "css": {
-        "type": [
-          "string",
-          "null"
-        ]
-      },
-      "attributes": {
-        "type": [
-          "object",
-          "null"
-        ]
-      },
       "variant": {
         "type": "string",
         "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
@@ -172,17 +157,16 @@
         ],
         "default": "md",
         "x-pems-engine": true
+      },
+      "css": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_:/ -]{0,300}$",
+        "x-pems-engine": true
       }
     },
     "additionalProperties": false
   },
   "parameters": [
-    {
-      "name": "childContent",
-      "type": "RenderFragment",
-      "kind": "slot",
-      "required": false
-    },
     {
       "name": "options",
       "type": "ActionBarOptions",
@@ -212,13 +196,11 @@
   },
   "settings": [
     "sticky",
-    "plain",
-    "css",
     "variant",
-    "size"
+    "size",
+    "css"
   ],
   "inputs": [
-    "actions",
-    "attributes"
+    "actions"
   ]
 }

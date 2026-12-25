@@ -32,11 +32,9 @@ public static class RequestBuilder
 
         var bytes = LicenseJson.ToBytes(payload);
         var text = SignedFileCodec.Create(FileFormats.Request, bytes, FileFormats.AlgInstall, "inst-" + seal.InstallId, signer.Sign);
-        var pending = new PendingRequest(nonce, requestType, now, LicenseVerifier_Hash(bytes));
+        var pending = new PendingRequest(nonce, requestType, now, Evaluation.LicenseVerifier.Hash(bytes));
         return new BuiltRequest(text, pending, payload);
     }
-
-    private static string LicenseVerifier_Hash(byte[] payloadBytes) => Evaluation.LicenseVerifier.Hash(payloadBytes);
 
     private static string Trim(string value, int max) => value.Length <= max ? value : value[..max];
 }

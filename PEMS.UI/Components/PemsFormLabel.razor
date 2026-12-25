@@ -1,7 +1,0 @@
-@namespace PEMS.UI.Components
-@attribute [PEMS.UI.Rendering.PemsComponent("form-label", Category = "forms", Icon = "bi-tag")]
-@FrameMarkup.Element(Options.As is "span" or "legend" or "div" ? Options.As : "label", ControlState.LabelCss(Options.Css), Options.Attributes, ChildContent)
-@code {
-    [Parameter, EditorRequired] public FormLabelOptions Options { get; set; } = default!;
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-}

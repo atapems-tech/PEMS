@@ -13,7 +13,6 @@ namespace PEMS.Web.Definitions;
 public static class StagedImportProfile
 {
     /// <summary>The v2 properties of the stage action.</summary>
-    public static readonly CatalogInputs Properties = CatalogInputs.Of("import.profile");   // SCRUM-1362: declared in the definition catalog
 
     /// <summary>The parameters an action keeps as its own when it reads a profile: what it works on and where it goes.</summary>
     public static readonly IReadOnlyCollection<string> OwnProperties = ["recordType", "batchField", "redirect", "profile"];

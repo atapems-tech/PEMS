@@ -22,16 +22,15 @@ public class WorkflowActorResolutionRuntimeTests : WorkflowPlatformTestBase
 
     private sealed class FakeFacts : IWorkflowBusinessContextProvider
     {
-        public string NeedsExtra { get; set; } = "false";
-        public IReadOnlyCollection<string> SupportedFields => new[] { "NeedsExtra" };
+        public string Priority { get; set; } = "Normal";
         public bool Supports(string module, string type) => module == "Res";
         public Task<IReadOnlyDictionary<string, string?>> GetFactsAsync(string m, string t, int id, CancellationToken ct = default) =>
-            Task.FromResult<IReadOnlyDictionary<string, string?>>(new Dictionary<string, string?> { ["NeedsExtra"] = NeedsExtra });
+            Task.FromResult<IReadOnlyDictionary<string, string?>>(new Dictionary<string, string?> { ["Priority"] = Priority });
     }
 
     private readonly FakeHook _hook = new();
     private readonly FakeFacts _facts = new();
-    private readonly WorkflowConditionEvaluator _eval = new(new[] { "NeedsExtra" });
+    private readonly WorkflowConditionEvaluator _eval = new();
     private readonly WorkflowRuntimeService _rt;
     private readonly WorkflowDefinitionService _defs;
 
@@ -42,7 +41,7 @@ public class WorkflowActorResolutionRuntimeTests : WorkflowPlatformTestBase
         Hook.GrantedPermissions.Add("Workflow.Approve");
     }
 
-    private async Task<(WorkflowStage S1, WorkflowStage S2, WorkflowStage S3)> BuildAsync(string? s2Condition = "NeedsExtra == true")
+    private async Task<(WorkflowStage S1, WorkflowStage S2, WorkflowStage S3)> BuildAsync(string? s2Condition = "Priority == 'High'")
     {
         var def = await _defs.CreateDefinitionAsync("Resolution", "Std", "Res", null, Actor);
         var v = await _defs.CreateDraftVersionAsync(def.WorkflowDefinitionId, Actor);
@@ -85,7 +84,7 @@ public class WorkflowActorResolutionRuntimeTests : WorkflowPlatformTestBase
     public async Task EntryCondition_True_EntersStage()
     {
         await BuildAsync();
-        _facts.NeedsExtra = "true";
+        _facts.Priority = "High";
         var id = await StartAsync();
         await _rt.ExecuteActionAsync(id, "Approve", 10, AnyRole, null, null, null);
         Assert.Equal("S2", (await Ctx.WorkflowStages.FindAsync((await Ctx.WorkflowInstances.AsNoTracking().SingleAsync()).CurrentStageId))!.Name);
@@ -107,7 +106,7 @@ public class WorkflowActorResolutionRuntimeTests : WorkflowPlatformTestBase
     public async Task FailureOnLaterStage_RollsBackTheApproval()
     {
         await BuildAsync();
-        _facts.NeedsExtra = "true";
+        _facts.Priority = "High";
         var id = await StartAsync();
         _hook.Fn = c => c.Stage.Name == "S2"
             ? new WorkflowActorResolutionOutcome(WorkflowActorResolutionKind.Failed, "NO_ELIGIBLE_ACTOR", Array.Empty<WorkflowActorCandidate>())
@@ -169,7 +168,7 @@ public class WorkflowActorResolutionRuntimeTests : WorkflowPlatformTestBase
     public async Task DuplicateApproval_ByTheSameActor_IsRejected_AndSnapshotStaysImmutable()
     {
         await BuildAsync();
-        _facts.NeedsExtra = "true";
+        _facts.Priority = "High";
         var id = await StartAsync();
         await _rt.ExecuteActionAsync(id, "Approve", 10, AnyRole, null, null, null);   // S1 → S2
 

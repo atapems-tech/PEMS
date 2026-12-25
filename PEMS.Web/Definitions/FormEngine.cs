@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
 using PEMS.Application.Expressions;
@@ -123,9 +122,6 @@ public static class FormEngine
         };
 
     // ---- messages -------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-    private static TranslatableText Msg(string en, string fa, params object[] args)
-        => TranslatableText.Of(("en", string.Format(CultureInfo.InvariantCulture, en, args)), ("fa", string.Format(CultureInfo.InvariantCulture, fa, args)));
 
     private static TranslatableText Pick(TranslatableText? custom, TranslatableText builtIn) => custom is { IsEmpty: false } ? custom : builtIn;
 

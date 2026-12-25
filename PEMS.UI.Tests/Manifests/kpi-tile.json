@@ -169,18 +169,6 @@
   },
   "parameters": [
     {
-      "name": "childContent",
-      "type": "RenderFragment",
-      "kind": "slot",
-      "required": false
-    },
-    {
-      "name": "empty",
-      "type": "Boolean",
-      "kind": "option",
-      "required": false
-    },
-    {
       "name": "options",
       "type": "KpiTileOptions",
       "kind": "option",

@@ -85,7 +85,7 @@ public static class RecordReadPick
     }
 
     /// <summary>The refusal of a match whose rows do not agree with the picked row; null when they agree, or when the step does not ask.</summary>
-    public static async Task<ActionOutcome?> RefusalAsync(IServiceProvider services, PEMSDbContext db, RecordType type, ActionInvocation invocation, IReadOnlyDictionary<string, object?> picked, CancellationToken ct)
+    public static async Task<ActionOutcome?> RefusalAsync(PEMSDbContext db, RecordType type, ActionInvocation invocation, IReadOnlyDictionary<string, object?> picked, CancellationToken ct)
     {
         if (invocation.Parameters is not { } p || p[Agree] is not JsonObject agree) return null;
         if (DiffersSql(type, p, p["where"] as JsonObject, invocation.Values, picked, invocation.Roles, invocation.UserName) is not { } question)

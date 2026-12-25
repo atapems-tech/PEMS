@@ -2,7 +2,6 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
-using PEMS.UI.Manifest;
 using PEMS.UI.Rendering;
 
 namespace PEMS.Web.Definitions;
