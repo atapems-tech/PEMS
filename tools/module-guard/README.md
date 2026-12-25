@@ -50,6 +50,7 @@ The workflow file comes from the pull request itself, so a pull request can chan
 
 ## Accepted old code
 
-`accepted-legacy.md` says what old code is left (0 lines of module code since 2026-12-25, and the accepted pages). It is a readable record, not an input of the lock (the lock compares with the base commit). Read the number with:
+`accepted-legacy.md` records the old hard-coded module code that existed before the lock, per module, with the pattern that replaces each operation. It is accepted as it is and may only shrink; nothing new may be added. It is a readable record, not an input of the lock (the lock compares with the base commit). Regenerate it after a module is converted (last: 2026-12-23, SCRUM-1344):
 
     python tools/module-guard/module_code.py --places
+    python tools/module-guard/plan_check.py --module <module>   (one section per PEMS.Web/Functions folder)
