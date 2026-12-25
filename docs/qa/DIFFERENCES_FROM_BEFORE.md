@@ -327,3 +327,37 @@ Entries, places, order, titles fa and en, icons and targets are the same (316 be
 |---|---|---|---|---|
 | FL1 | Limitation | A list sorted by a column the database cannot work out read every row | With more than 5,000 rows it asks for a filter first; up to 5,000 it sorts as before | accept? |
 | FL2 | Limitation | The document history showed the full name of who answered | It shows the user name | accept? |
+
+## Sign-in, account and recovery pages (SCRUM-1370; train 9)
+
+| Id | Type | Before | Now | Next |
+|---|---|---|---|---|
+| AP1 | Improvement | After an error the recovery code and the vendor token stood in the page again | They are typed anew, like a password | - |
+| AP2 | Improvement | Recovery, break-glass and passkey pages had some texts in one language only | Every text is in Persian and English | - |
+| AP3 | Improvement | A set of recovery codes and a temporary password had different buttons | Every value shown once has Copy and Print; the recovery codes also Download | - |
+| AP4 | Improvement | An error of a field stood at the field and again in a list above the form | It stands at the field once | - |
+| AP6 | Improvement | A new user with a position: the user was saved first, the position after it | Both are saved together or not at all | - |
+| AP7 | Improvement | If somebody else took the position in the same moment, the user was created without it | Nothing is saved and the form can be sent again | - |
+| AP8 | Improvement | "Access denied" never said why | It shows the reason, when the page that refused gave one | - |
+
+## Flows, reminders and page parts to the last row (SCRUM-1379, SCRUM-1384; train 9)
+
+| Id | Type | Before | Now | Next |
+|---|---|---|---|---|
+| FP1 | Improvement | A flow step and a flow timer told at most 200 users of their roles | Every active user of the roles is told, 500 in one write | - |
+| FP2 | Improvement | A run of timers or reminders took 500 rows (timed reminders 200); rows that stayed in the condition kept later rows waiting for ever | Every row is reached once in a run, in the order of the ids; a row that fails is logged and the others go on | - |
+| FP3 | Limitation | A timed reminder told the earliest time first | It goes by the id of the row; all due rows are told in the same run | accept? |
+| FP4 | Improvement | A timed reminder with nobody to tell was asked again in every run and could block others | It is still asked again, but blocks no other row | - |
+| FP5 | Improvement | A person named twice by one reminder got it twice | Once | - |
+| FP6 | Improvement | The history of a record stopped at 100 steps; "done" stages before that were lost | The whole history | - |
+| FP7 | Improvement | A table in a page showed 200 rows, a chart 50 groups, a list 20 to 100, a matrix 500, without a word; "Other" of a chart lost the rows after 200 | Every row of the source; "Other" adds up all the rest. A number asked by `top` stays | - |
+| FP8 | Improvement | The live notice reached the browser before the step was saved, also when the step was then undone | Only after the commit | - |
+| FP9 | Improvement | Files and pins of a record stopped at 500 | All are shown | - |
+| FP10 | Improvement | With more than 500 approval rules the refusal said that no rule fits | The refusal names the limit of 500 | - |
+
+## Definitions and entity lists (SCRUM-1379; train 9)
+
+| Id | Type | Before | Now | Next |
+|---|---|---|---|---|
+| DT1 | Improvement | A publish of an old key into a container of its own kind was refused as "changed by someone else" | It is published | - |
+| DT2 | Improvement | A joined text of an entity list failed when its condition holds `$or` (full read) | The condition is applied | - |
