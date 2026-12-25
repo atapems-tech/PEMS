@@ -106,6 +106,9 @@ public static class Slug
 
     public static bool IsReserved(string kind, string slug) => Reserved(kind).Contains(slug, StringComparer.Ordinal);
 
+    /// <summary>The slug in PascalCase, the name a permission set gives its module: <c>tool-loans</c> is <c>ToolLoans</c>, <c>part-2</c> is <c>Part2</c>.</summary>
+    public static string PascalName(string slug) => string.Concat(slug.Split('-').Select(word => char.ToUpperInvariant(word[0]) + word[1..]));
+
     /// <summary>The first free slug: the slug itself, else <c>slug-2</c>, <c>slug-3</c> ..., the base cut so the whole stays within 60 characters. Null for a slug that is not valid.</summary>
     public static string? Free(string kind, string slug, IReadOnlyCollection<string> taken)
     {

@@ -63,16 +63,16 @@ public sealed partial class KindDesigner
     private static string? InSections(string module, JsonObject root)
     {
         if (DefinitionSections.IsSectioned(SlugKinds.Module, root)) return null;
-        var (enabled, order, license) = (root["enabled"] is null || Bool(root["enabled"]) ? "true" : "", Show(root["order"]), Str(root["license"]));
+        var settings = (JsonObject)root.DeepClone();
         root.Clear();
         root[SlugKinds.Module] = new JsonObject { ["slug"] = module };
-        return SetSettings(module, root, enabled, order, license);
+        return DefinitionSections.Replace(SlugKinds.Module, root, NoHead(module), settings);
     }
 
     /// <summary>The roles of a right: written where the module gives it already, else in its first set of model rights, else in a new set; no role takes the right out of the module.</summary>
     private static string? SetGrant(string module, JsonObject root, string permission, string? roles)
     {
-        var name = string.Concat(module.Split('-').Select(w => char.ToUpperInvariant(w[0]) + w[1..]));
+        var name = Slug.PascalName(module);
         var grant = Sets(root).SelectMany(GrantsOf).FirstOrDefault(g => Str(g["permission"]) == permission);
         foreach (var other in Sets(root).SelectMany(GrantsOf).Where(g => g != grant && Str(g["permission"]) == permission).ToList()) (other.Parent as JsonArray)?.Remove(other);
         if (grant is null)

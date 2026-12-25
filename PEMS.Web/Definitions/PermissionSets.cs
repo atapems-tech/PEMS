@@ -16,23 +16,11 @@ namespace PEMS.Web.Definitions;
 /// (<see cref="PermissionSetApplier.CarryAsync"/>).</summary>
 public sealed class PermissionSetKind : IDefinitionKind
 {
-    public static readonly Regex ModuleName = new("^[A-Z][A-Za-z0-9]{1,63}$", RegexOptions.Compiled);
+    public static readonly Regex ModuleName = new("^[A-Z][A-Za-z0-9]{0,63}$", RegexOptions.Compiled);
     public static readonly Regex Name = new("^[A-Z][A-Za-z0-9]*\\.[A-Za-z][A-Za-z0-9]{0,63}$", RegexOptions.Compiled);
     public static readonly Regex RoleName = new("^[A-Za-z][A-Za-z0-9]*(\\.[A-Za-z][A-Za-z0-9]*){0,3}$", RegexOptions.Compiled);
 
     public string Key => "permission-set";
-
-    /// <summary>SCRUM-1270: the slug of a module named in PascalCase (<c>Survey</c> to <c>survey</c>, <c>ToolLoans</c> to <c>tool-loans</c>).</summary>
-    public static string ModuleSlug(string module)
-    {
-        var sb = new System.Text.StringBuilder();
-        for (var i = 0; i < module.Length; i++)
-        {
-            if (i > 0 && char.IsUpper(module[i])) sb.Append('-');
-            sb.Append(char.ToLowerInvariant(module[i]));
-        }
-        return sb.ToString();
-    }
 
     /// <summary>
     /// SCRUM-1270 (design §3.4d): a permission the module's models and screens derive, <c>m.x.read</c>, <c>m.x.write</c>, <c>m.x.delete</c>, <c>m.x.{transition}</c> or <c>m.s.read</c>, with
@@ -42,7 +30,7 @@ public sealed class PermissionSetKind : IDefinitionKind
     {
         if (module is null || name is null) return false;
         var parts = name.Split('.');
-        return parts.Length == 3 && parts.All(Slug.IsValid) && parts[0] == ModuleSlug(module);
+        return parts.Length == 3 && parts.All(Slug.IsValid) && Slug.PascalName(parts[0]) == module;
     }
 
     public IReadOnlyList<DefinitionFieldError> Validate(string payloadJson, DefinitionLimits limits)
@@ -53,108 +41,120 @@ public sealed class PermissionSetKind : IDefinitionKind
         var module = EntityJson.Str(root["module"]);
         if (module is null || !ModuleName.IsMatch(module)) { errors.Add(new("/module", "required", "Def_Err_Required", "module is the module name in PascalCase (the first part of every permission and role name).")); return errors; }
 
-        var declared = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        // SCRUM-1270: a set of a module on the four kinds may declare none and grant only the permissions its models derive
-        if (root["permissions"] is not JsonArray permissions || permissions.Count == 0)
-        {
-            if (root["permissions"] is { } notList && notList is not JsonArray) errors.Add(new("/permissions", "wrong-type", "Def_Err_Type", "permissions is a list."));
-            else if (!new[] { "grants", "matrix", "actions", "roles" }.Any(s => root[s] is JsonArray { Count: > 0 }) && root["entities"] is not JsonObject { Count: > 0 }) errors.Add(new("/permissions", "required", "Def_Err_Required", "A permission set declares at least one permission, grants the permissions its module's models derive, declares roles, or gives default rows (matrix, actions)."));
-        }
-        else for (var i = 0; i < permissions.Count; i++)
-        {
-            var at = $"/permissions/{i}";
-            if (permissions[i] is not JsonObject p) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A permission is an object { name, title, destructive }.")); continue; }
-            foreach (var x in p) if (!CatalogInputs.Of("permission-set.permission").Contains(x.Key)) errors.Add(new($"{at}/{x.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{x.Key}' is not a property of a permission."));
-            var name = EntityJson.Str(p["name"]);
-            if (name is null || !Name.IsMatch(name) || !name.StartsWith(module + ".", StringComparison.Ordinal)) errors.Add(new($"{at}/name", "invalid-name", "Def_Err_Key", $"A permission is named {module}.Action."));
-            else if (!declared.Add(name)) errors.Add(new($"{at}/name", "duplicate", "Def_Err_Duplicate", $"The permission '{name}' is declared twice."));
-            DataSourceDefinitionKind.CheckLabel(p["title"], $"{at}/title", errors);
-            if (p["description"] is { } d) DataSourceDefinitionKind.CheckLabel(d, $"{at}/description", errors);
-            if (p["destructive"] is { } b && !(b is JsonValue bv && bv.TryGetValue<bool>(out _))) errors.Add(new($"{at}/destructive", "wrong-type", "Def_Err_Type", "destructive is true or false."));
-        }
-
-        var roles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        if (root["roles"] is { } r)
-        {
-            if (r is not JsonArray list) errors.Add(new("/roles", "wrong-type", "Def_Err_Type", "roles is a list."));
-            else for (var i = 0; i < list.Count; i++)
-            {
-                var at = $"/roles/{i}";
-                if (list[i] is not JsonObject role) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A role is an object { name, title, description }.")); continue; }
-                foreach (var x in role) if (!CatalogInputs.Of("permission-set.role").Contains(x.Key)) errors.Add(new($"{at}/{x.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{x.Key}' is not a property of a role."));
-                var name = EntityJson.Str(role["name"]);
-                var system = PermissionSetApplier.Is(role["system"]);   // SCRUM-1151: a base role of the platform belongs to no module
-                if (name is null || !RoleName.IsMatch(name) || !(system || name.StartsWith(module + ".", StringComparison.Ordinal))) errors.Add(new($"{at}/name", "invalid-name", "Def_Err_Key", $"A role of the module is named {module}.Role."));
-                else if (!roles.Add(name)) errors.Add(new($"{at}/name", "duplicate", "Def_Err_Duplicate", $"The role '{name}' is declared twice."));
-                DataSourceDefinitionKind.CheckLabel(role["title"], $"{at}/title", errors);
-                if (role["description"] is { } d) DataSourceDefinitionKind.CheckLabel(d, $"{at}/description", errors);
-                foreach (var word in new[] { "domain", "category" })
-                    if (system && EntityJson.Str(role[word]) is null) errors.Add(new($"{at}/{word}", "required", "Def_Err_Required", $"A base role names its {word}."));
-                if (role["sortOrder"] is { } order && !(order is JsonValue number && number.TryGetValue<int>(out _))) errors.Add(new($"{at}/sortOrder", "wrong-type", "Def_Err_Type", "sortOrder is a whole number."));
-            }
-        }
-
-        if (root["grants"] is { } g)
-        {
-            if (g is not JsonArray grants) errors.Add(new("/grants", "wrong-type", "Def_Err_Type", "grants is a list."));
-            else for (var i = 0; i < grants.Count; i++)
-            {
-                var at = $"/grants/{i}";
-                if (grants[i] is not JsonObject grant) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A grant is an object { permission, roles }.")); continue; }
-                foreach (var x in grant) if (!CatalogInputs.Of("permission-set.grant").Contains(x.Key)) errors.Add(new($"{at}/{x.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{x.Key}' is not a property of a grant."));
-                if (grant["keepActive"] is { } k && !(k is JsonValue kv && kv.TryGetValue<bool>(out _))) errors.Add(new($"{at}/keepActive", "wrong-type", "Def_Err_Type", "keepActive is true or false."));
-                if (!declared.Contains(EntityJson.Str(grant["permission"]) ?? "") && !IsDerived(module, EntityJson.Str(grant["permission"])))
-                    errors.Add(new($"{at}/permission", "not-declared", "Def_Err_Unknown", $"A set grants only the permissions it declares, or those its module's models derive ({ModuleSlug(module)}.model.action)."));
-                var names = EntityJson.Names(grant["roles"]);
-                if (names.Count == 0 || names.Any(n => !RoleName.IsMatch(n))) errors.Add(new($"{at}/roles", "required", "Def_Err_Required", "A grant names one or more roles (of this set or existing ones)."));
-            }
-        }
-
+        var set = new Parts(root, module, new(StringComparer.OrdinalIgnoreCase), errors);
+        set.Permissions();
+        set.Roles();
+        set.Grants();
         PermissionDefaults.Check(root, errors);
         EntityCatalogDefaults.Check(root, errors);
-
-        // SCRUM-1270: the old permissions of the module and the permissions that replace them (declared by the set or derived by its models)
-        if (root["replaces"] is { } rp)
-        {
-            if (rp is not JsonArray list) errors.Add(new("/replaces", "wrong-type", "Def_Err_Type", "replaces is a list."));
-            else
-            {
-                var olds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                for (var i = 0; i < list.Count; i++)
-                {
-                    var at = $"/replaces/{i}";
-                    if (list[i] is not JsonObject item) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A replacement is an object { permission, by }.")); continue; }
-                    foreach (var x in item) if (!CatalogInputs.Of("permission-set.replacement").Contains(x.Key)) errors.Add(new($"{at}/{x.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{x.Key}' is not a property of a replacement."));
-                    var old = EntityJson.Str(item["permission"]);
-                    if (old is null || !Name.IsMatch(old) || !old.StartsWith(module + ".", StringComparison.Ordinal)) errors.Add(new($"{at}/permission", "invalid-name", "Def_Err_Key", $"permission is an old permission of the module, named {module}.Action."));
-                    else if (declared.Contains(old)) errors.Add(new($"{at}/permission", "invalid-name", "Def_Err_Key", "A permission the set still declares is not replaced."));
-                    else if (!olds.Add(old)) errors.Add(new($"{at}/permission", "duplicate", "Def_Err_Duplicate", $"'{old}' is replaced twice."));
-                    var by = EntityJson.Names(item["by"]);
-                    if (by.Count == 0) errors.Add(new($"{at}/by", "required", "Def_Err_Required", "by names the permissions that replace it."));
-                    else if (by.FirstOrDefault(n => !declared.Contains(n) && !IsDerived(module, n)) is { } unknown)
-                        errors.Add(new($"{at}/by", "not-declared", "Def_Err_Unknown", $"'{unknown}' is neither declared by the set nor derived by its module's models ({ModuleSlug(module)}.model.action)."));
-                }
-            }
-        }
-
-        // SCRUM-1150: separation of duties over the set's own permissions
-        if (root["separationOfDuties"] is { } sd)
-        {
-            if (sd is not JsonArray pairs) errors.Add(new("/separationOfDuties", "wrong-type", "Def_Err_Type", "separationOfDuties is a list."));
-            else for (var i = 0; i < pairs.Count; i++)
-            {
-                var at = $"/separationOfDuties/{i}";
-                if (pairs[i] is not JsonObject pair) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A separation of duties is an object { first, second, description }.")); continue; }
-                foreach (var x in pair) if (!CatalogInputs.Of("permission-set.separation").Contains(x.Key)) errors.Add(new($"{at}/{x.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{x.Key}' is not a property of a separation of duties."));
-                var first = EntityJson.Str(pair["first"]);
-                var second = EntityJson.Str(pair["second"]);
-                if (!declared.Contains(first ?? "") && !IsDerived(module, first)) errors.Add(new($"{at}/first", "not-declared", "Def_Err_Unknown", "A separation of duties names permissions the set declares."));
-                if (!declared.Contains(second ?? "") && !IsDerived(module, second)) errors.Add(new($"{at}/second", "not-declared", "Def_Err_Unknown", "A separation of duties names permissions the set declares."));
-                else if (string.Equals(first, second, StringComparison.OrdinalIgnoreCase)) errors.Add(new($"{at}/second", "duplicate", "Def_Err_Duplicate", "A separation of duties names two different permissions."));
-                DataSourceDefinitionKind.CheckLabel(pair["description"], $"{at}/description", errors);
-            }
-        }
+        set.Replaces();
+        set.SeparationOfDuties();
         return errors;
+    }
+
+    /// <summary>The check of the lists of one set, in their order: what <c>permissions</c> declares, the lists after it may name.</summary>
+    private sealed record Parts(JsonObject Root, string Module, HashSet<string> Declared, List<DefinitionFieldError> Errors)
+    {
+        public void Permissions()
+        {
+            // SCRUM-1270: a set of a module on the four kinds may declare none and grant only the permissions its models derive
+            if (Root["permissions"] is null or JsonArray { Count: 0 } && !new[] { "grants", "matrix", "actions", "roles" }.Any(s => Root[s] is JsonArray { Count: > 0 }) && Root["entities"] is not JsonObject { Count: > 0 })
+                Add("/permissions", "required", "Def_Err_Required", "A permission set declares at least one permission, grants the permissions its module's models derive, declares roles, or gives default rows (matrix, actions).");
+            foreach (var (p, at) in Each("permissions", "permission", "name, title, destructive", "permission-set.permission"))
+            {
+                Named(p, at, Declared, n => Name.IsMatch(n) && IsOwn(n), "permission", $"A permission is named {Module}.Action.");
+                Label(p, at);
+                Errors.Expect(p["destructive"], IsYesNo, $"{at}/destructive", "destructive is true or false.");
+            }
+        }
+
+        public void Roles()
+        {
+            var roles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var (role, at) in Each("roles", "role", "name, title, description", "permission-set.role"))
+            {
+                var system = PermissionSetApplier.Is(role["system"]);   // SCRUM-1151: a base role of the platform belongs to no module
+                Named(role, at, roles, n => RoleName.IsMatch(n) && (system || IsOwn(n)), "role", $"A role of the module is named {Module}.Role.");
+                Label(role, at);
+                foreach (var word in new[] { "domain", "category" })
+                    if (system && EntityJson.Str(role[word]) is null) Add($"{at}/{word}", "required", "Def_Err_Required", $"A base role names its {word}.");
+                Errors.Expect(role["sortOrder"], n => n is JsonValue number && number.TryGetValue<int>(out _), $"{at}/sortOrder", "sortOrder is a whole number.");
+            }
+        }
+
+        public void Grants()
+        {
+            foreach (var (grant, at) in Each("grants", "grant", "permission, roles", "permission-set.grant"))
+            {
+                Errors.Expect(grant["keepActive"], IsYesNo, $"{at}/keepActive", "keepActive is true or false.");
+                if (!Gives(EntityJson.Str(grant["permission"])))
+                    Add($"{at}/permission", "not-declared", "Def_Err_Unknown", "A set grants only the permissions it declares, or those its module's models derive (module.model.action).");
+                if (EntityJson.Names(grant["roles"]) is not { Count: > 0 } names || names.Any(n => !RoleName.IsMatch(n)))
+                    Add($"{at}/roles", "required", "Def_Err_Required", "A grant names one or more roles (of this set or existing ones).");
+            }
+        }
+
+        /// <summary>SCRUM-1270: the old permissions of the module and the permissions that replace them (declared by the set or derived by its models).</summary>
+        public void Replaces()
+        {
+            var olds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var (item, at) in Each("replaces", "replacement", "permission, by", "permission-set.replacement"))
+            {
+                var old = EntityJson.Str(item["permission"]);
+                if (old is null || !Name.IsMatch(old) || !IsOwn(old)) Add($"{at}/permission", "invalid-name", "Def_Err_Key", $"permission is an old permission of the module, named {Module}.Action.");
+                else if (Declared.Contains(old)) Add($"{at}/permission", "invalid-name", "Def_Err_Key", "A permission the set still declares is not replaced.");
+                else if (!olds.Add(old)) Add($"{at}/permission", "duplicate", "Def_Err_Duplicate", $"'{old}' is replaced twice.");
+                var by = EntityJson.Names(item["by"]);
+                if (by.Count == 0) Add($"{at}/by", "required", "Def_Err_Required", "by names the permissions that replace it.");
+                else if (by.FirstOrDefault(n => !Gives(n)) is { } unknown)
+                    Add($"{at}/by", "not-declared", "Def_Err_Unknown", $"'{unknown}' is neither declared by the set nor derived by its module's models (module.model.action).");
+            }
+        }
+
+        /// <summary>SCRUM-1150: separation of duties over the set's own permissions.</summary>
+        public void SeparationOfDuties()
+        {
+            foreach (var (pair, at) in Each("separationOfDuties", "separation of duties", "first, second, description", "permission-set.separation"))
+            {
+                var (first, second) = (EntityJson.Str(pair["first"]), EntityJson.Str(pair["second"]));
+                foreach (var (side, named) in new[] { ("first", first), ("second", second) })
+                    if (!Gives(named)) Add($"{at}/{side}", "not-declared", "Def_Err_Unknown", "A separation of duties names permissions the set declares.");
+                if (Gives(second) && string.Equals(first, second, StringComparison.OrdinalIgnoreCase)) Add($"{at}/second", "duplicate", "Def_Err_Duplicate", "A separation of duties names two different permissions.");
+                DataSourceDefinitionKind.CheckLabel(pair["description"], $"{at}/description", Errors);
+            }
+        }
+
+        private bool IsOwn(string name) => name.StartsWith(Module + ".", StringComparison.Ordinal);
+
+        private bool Gives(string? permission) => Declared.Contains(permission ?? "") || IsDerived(Module, permission);
+
+        private void Add(string at, string code, string text, string message) => Errors.Add(new(at, code, text, message));
+
+        /// <summary>The objects of the list <paramref name="part"/> with their places; a list, an item or a property that is none is an error.</summary>
+        private IEnumerable<(JsonObject Item, string At)> Each(string part, string item, string shape, string inputs)
+        {
+            Errors.Expect(Root[part], n => n is JsonArray, "/" + part, $"{part} is a list.");
+            var list = Root[part] as JsonArray ?? [];
+            for (var i = 0; i < list.Count; i++)
+            {
+                var at = $"/{part}/{i}";
+                if (list[i] is not JsonObject found) { Add(at, "wrong-type", "Def_Err_Type", $"A {item} is an object {{ {shape} }}."); continue; }
+                foreach (var x in found) if (!CatalogInputs.Of(inputs).Contains(x.Key)) Add($"{at}/{x.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{x.Key}' is not a property of a {item}.");
+                yield return (found, at);
+            }
+        }
+
+        private void Named(JsonObject item, string at, HashSet<string> taken, Func<string, bool> right, string what, string rule)
+        {
+            if (EntityJson.Str(item["name"]) is not { } name || !right(name)) Add($"{at}/name", "invalid-name", "Def_Err_Key", rule);
+            else if (!taken.Add(name)) Add($"{at}/name", "duplicate", "Def_Err_Duplicate", $"The {what} '{name}' is declared twice.");
+        }
+
+        private void Label(JsonObject item, string at)
+        {
+            DataSourceDefinitionKind.CheckLabel(item["title"], $"{at}/title", Errors);
+            if (item["description"] is { } description) DataSourceDefinitionKind.CheckLabel(description, $"{at}/description", Errors);
+        }
     }
 
     public IReadOnlyList<DefinitionRef> References(string payloadJson) => [];

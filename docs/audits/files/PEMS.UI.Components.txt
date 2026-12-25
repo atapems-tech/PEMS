@@ -98,7 +98,7 @@ PEMS.UI/Components/PemsStepper.razor | clean | 84ff424505 |  |
 PEMS.UI/Components/PemsTab.razor | clean | f84bf0c281 |  | 
 PEMS.UI/Components/PemsTabContent.razor | clean | 977e1d4922 |  | 
 PEMS.UI/Components/PemsTabPane.razor | clean | 951376c9e8 |  | 
-PEMS.UI/Components/PemsTable.razor | clean | af4e6e3c41 |  | 
+PEMS.UI/Components/PemsTable.razor | clean | 64b197b057 |  | 
 PEMS.UI/Components/PemsTableCell.razor | clean | 5a5da5f929 |  | 
 PEMS.UI/Components/PemsTabs.razor | clean | 0f63c589fb |  | 
 PEMS.UI/Components/PemsText.razor | clean | 9a891735d8 |  | 

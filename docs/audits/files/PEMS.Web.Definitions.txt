@@ -16,7 +16,7 @@ PEMS.Web/Definitions/AiActions.cs | clean | 590f5e7904 |  |
 PEMS.Web/Definitions/AiTextStep.cs | clean | 3fbb46cee0 |  | 
 PEMS.Web/Definitions/CalendarSource.cs | clean | 987c85ea30 |  | 
 PEMS.Web/Definitions/ChangeSetActions.cs | clean | 1c2461adc0 |  | 
-PEMS.Web/Definitions/ChangeSets.cs | clean | 1311b8bba5 |  | 
+PEMS.Web/Definitions/ChangeSets.cs | clean | 7efda912b0 |  | 
 PEMS.Web/Definitions/CodeDefinitions.cs | clean | 33abf3f526 |  | 
 PEMS.Web/Definitions/CodePages.cs | clean | 5b6e6d8169 |  | 
 PEMS.Web/Definitions/CodeSymbols.cs | clean | 16e2180aa4 |  | 
@@ -37,7 +37,7 @@ PEMS.Web/Definitions/DefinitionWorkbenchProviders.cs | fix | 30a7eca998 | module
 PEMS.Web/Definitions/DerivedDefinitions.cs | clean | c471e23687 |  | 
 PEMS.Web/Definitions/DerivedModelStore.Offers.cs | clean | 9f715d9a2b |  | 
 PEMS.Web/Definitions/DerivedModelStore.cs | clean | 94c9049fe5 |  | 
-PEMS.Web/Definitions/DraftPreview.cs | clean | 8afa373a99 |  | 
+PEMS.Web/Definitions/DraftPreview.cs | ok | 5f81ea8e33 |  | SCRUM-1412
 PEMS.Web/Definitions/EngineRegistrations.Components.cs | clean | 52abdc185f |  | 
 PEMS.Web/Definitions/EngineRegistrations.Cutover.cs | clean | 11b8e266d7 |  | 
 PEMS.Web/Definitions/EngineRegistrations.Editor.cs | clean | 9a327f2fbe |  | 
@@ -157,7 +157,7 @@ PEMS.Web/Definitions/PendingTasksService.cs | clean | 0e9eeafbf6 |  |
 PEMS.Web/Definitions/PermissionDefaults.cs | clean | f1189ae0ad |  | 
 PEMS.Web/Definitions/PermissionSetApplier.cs | clean | 6ac376f035 |  | 
 PEMS.Web/Definitions/PermissionSetRoles.cs | clean | de52105c4b |  | 
-PEMS.Web/Definitions/PermissionSets.cs | clean | 964d156a6e |  | 
+PEMS.Web/Definitions/PermissionSets.cs | ok | a086ab1dc6 |  | SCRUM-1412
 PEMS.Web/Definitions/PersonReadStep.cs | clean | a4430ef595 |  | 
 PEMS.Web/Definitions/RecordActions.cs | clean | 64ae4e039d |  | 
 PEMS.Web/Definitions/RecordAggregate.cs | clean | a8007c92bc |  | 
@@ -296,7 +296,7 @@ PEMS.Web/Definitions/RowsTree.cs | clean | bacd37af10 |  |
 PEMS.Web/Definitions/RowsUnionList.cs | clean | e32dc8d570 |  | 
 PEMS.Web/Definitions/RowsUnionProvider.cs | clean | d735449d22 |  | 
 PEMS.Web/Definitions/RuntimeValues.cs | clean | 361c86d860 |  | 
-PEMS.Web/Definitions/SampleData.cs | clean | 2079ed2e1d |  | 
+PEMS.Web/Definitions/SampleData.cs | ok | 5c94bc8413 |  | SCRUM-1412
 PEMS.Web/Definitions/ScheduledRuns.cs | clean | 568e6209ba |  | 
 PEMS.Web/Definitions/ScreenArrangement.cs | clean | 0f7aea9f4c |  | 
 PEMS.Web/Definitions/ScreenViews.cs | clean | eee217c46e |  | 

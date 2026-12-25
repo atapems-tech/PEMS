@@ -123,9 +123,7 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
         var members = drafts.Select(d => (d.Kind, d.Key)).ToHashSet();
         var modules = new HashSet<string>(StringComparer.Ordinal);
         var draftModels = new List<PublishedDefinition>();
-        var ids = new Dictionary<(string Kind, string Key), int>();
-        foreach (var d in drafts)
-            if (await FindAsync(d.Kind, d.Key, ct) is { } known) ids[(d.Kind, d.Key)] = known;
+        var ids = await ChangeSetTables.DefinitionsOfAsync(db, drafts, ct);
         var together = await impact.DraftsOfAsync(ids.Values.ToList(), ct);
         foreach (var d in drafts)
         {
@@ -311,13 +309,11 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
     /// <summary>Publishes the open draft of each item in the running transaction, and collects what each of them changes; the first refusal, or null.</summary>
     public async Task<ChangeSetOutcome?> PublishDraftsAsync(IReadOnlyList<ChangeSetItem> drafts, string actor, DefinitionPublishScope scope, List<ChangedDefinition> changed, CancellationToken ct = default)
     {
-        var rows = new List<int>();
-        foreach (var d in drafts)
-            if (await FindAsync(d.Kind, d.Key, ct) is { } row) rows.Add(row);
-        scope.Drafts = rows;   // as the check saw them: a definition may move from one draft of the set to another
+        var ids = await ChangeSetTables.DefinitionsOfAsync(db, drafts, ct);
+        scope.Drafts = ids.Values.ToList();   // as the check saw them: a definition may move from one draft of the set to another
         foreach (var d in drafts)
         {
-            var defId = await FindAsync(d.Kind, d.Key, ct);
+            int? defId = ids.TryGetValue((d.Kind, d.Key), out var stored) ? stored : null;
             var draft = defId is null ? null : await definitions.GetDraftAsync(defId.Value, ct);
             if (draft is not { Success: true }) return ChangeSetOutcome.Refused($"{d.Reference}: the draft is gone.", $"{d.Reference}: پیش‌نویس دیگر نیست.");
             changed.AddRange(await ChangedAsync(d, defId!.Value, draft.Value!.PayloadJson, ct));
@@ -335,8 +331,9 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
     {
         var setting = configuration?["Definitions:ProtectedDefinitions"];
         if (string.IsNullOrWhiteSpace(setting)) return null;
+        var ids = await ChangeSetTables.DefinitionsOfAsync(db, drafts, ct);
         foreach (var d in drafts)
-            if (await FindAsync(d.Kind, d.Key, ct) is { } defId && await TwoPersonPublish.WaitsForAsync(definitions, setting, defId, actor, membersOnly: true, ct) is { } waits)
+            if (ids.TryGetValue((d.Kind, d.Key), out var defId) && await TwoPersonPublish.WaitsForAsync(definitions, setting, defId, actor, membersOnly: true, ct) is { } waits)
                 return ChangeSetOutcome.Refused(ChangeSetText.Of("changeSet.secondPerson", d.Reference, waits));
         return null;
     }
@@ -393,9 +390,10 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
 
         var steps = new List<(ChangeSetItem Item, int DefId, long Revision, int? Previous)>();
         var refusals = new List<ChangeSetText>();
+        var ids = await ChangeSetTables.DefinitionsOfAsync(db, items, ct);
         foreach (var item in items)
         {
-            var defId = await FindAsync(item.Kind, item.Key, ct);
+            int? defId = ids.TryGetValue((item.Kind, item.Key), out var stored) ? stored : null;
             var detail = defId is null ? null : await definitions.GetAsync(defId.Value, ct);
             if (detail is not { Success: true }) { refusals.Add(new($"{item.Reference} no longer exists.", $"{item.Reference} دیگر وجود ندارد.")); continue; }
             var summary = detail.Value!.Summary;
@@ -553,9 +551,6 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
             }
         }
     }
-
-    private async Task<int?> FindAsync(string kind, string key, CancellationToken ct)
-        => await db.Definitions.AsNoTracking().Where(d => d.AppKey == "core" && d.Kind == kind && d.Key == key).Select(d => (int?)d.DefinitionId).FirstOrDefaultAsync(ct);
 
     private static ChangeSetOutcome? Refusal<T>(ChangeSetItem item, DefinitionOutcome<T> outcome)
     {

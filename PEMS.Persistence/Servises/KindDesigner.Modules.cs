@@ -115,8 +115,11 @@ public sealed partial class KindDesigner
         if (head is null && settings.Count == 0 && IsOn(enabled)) return null;
         settings["enabled"] = IsOn(enabled);
         if (root[SlugKinds.Module] is not JsonObject) root[SlugKinds.Module] = new JsonObject { ["slug"] = module };
-        return DefinitionSections.Replace(SlugKinds.Module, root, head ?? new SectionedDefinition(SlugKinds.Module, module, "{}", null, null, null, ""), settings);
+        return DefinitionSections.Replace(SlugKinds.Module, root, head ?? NoHead(module), settings);
     }
+
+    /// <summary>The head of a module container that has no settings of its own yet: the place its first ones are written to.</summary>
+    private static SectionedDefinition NoHead(string module) => new(SlugKinds.Module, module, "{}", null, null, null, "");
 
     /// <summary>The menu order (0 or more) and the licence key (at most 100 characters) of a module; empty removes them.</summary>
     private static string? SetModuleSettings(JsonObject payload, string? order, string? license)

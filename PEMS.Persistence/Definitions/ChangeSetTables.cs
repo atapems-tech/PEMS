@@ -143,6 +143,15 @@ public static class ChangeSetTables
             r[11] is DateTime at ? at : DateTime.MinValue, r[12] as string, r[13] as DateTime?)).ToList();
     }
 
+    /// <summary>The definition rows the items name (the ones that exist), read at once: what a check, a preview, a publish and an undo of the set work on.</summary>
+    public static async Task<Dictionary<(string Kind, string Key), int>> DefinitionsOfAsync(PEMSDbContext db, IReadOnlyCollection<ChangeSetItem> items, CancellationToken ct)
+    {
+        var named = items.Select(i => (i.Kind, i.Key)).ToHashSet();
+        var keys = named.Select(n => n.Key).Distinct().ToList();
+        var rows = await db.Definitions.AsNoTracking().Where(d => d.AppKey == "core" && keys.Contains(d.Key)).Select(d => new { d.Kind, d.Key, d.DefinitionId }).ToListAsync(ct);
+        return rows.Where(r => named.Contains((r.Kind, r.Key))).ToDictionary(r => (r.Kind, r.Key), r => r.DefinitionId);
+    }
+
     /// <summary>The update that moves a set from one of <paramref name="from"/> to <paramref name="to"/>; a publish also names who published it and when. Pure.</summary>
     public static (string Sql, IReadOnlyList<object?> Parameters) StatusCommand(int id, IReadOnlyList<string> from, string to, string actor)
     {
