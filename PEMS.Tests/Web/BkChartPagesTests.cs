@@ -96,7 +96,7 @@ public class BkChartPagesTests
     {
         var spec = BkChartSpec.HBars("Docs by <b>discipline</b>", "none", new[] { "Mech & Elec", "\"Quoted\"" }, false, BkSeries.Of("Docs", new[] { 4, 2 }));
 
-        var html = ChartMarkup(spec);   // SCRUM-337 C1: <pems-chart> replaces the _BkChart partial
+        var html = ChartMarkup(spec);
 
         Assert.Contains("class=\"bk-scope bk-chart", html);
         Assert.DoesNotContain("<b>discipline</b>", html);

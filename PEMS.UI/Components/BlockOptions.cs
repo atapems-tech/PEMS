@@ -9,7 +9,7 @@ public sealed record CardOptions
     public string? Css { get; init; }
 }
 
-/// <summary>Inputs of <see cref="PemsProgress"/>: a bar filled to Value of Max. Text between the tag helper tags is shown inside the bar.</summary>
+/// <summary>Inputs of <see cref="PemsProgress"/>: a bar filled to Value of Max.</summary>
 public sealed record ProgressOptions
 {
     public double Value { get; init; }
@@ -28,29 +28,6 @@ public sealed record ProgressOptions
 /// <summary>One extra bar of a stacked <see cref="PemsProgress"/>.</summary>
 public sealed record ProgressSegment(double Value, Tone? Tone);
 
-/// <summary>Inputs of <see cref="PemsAccordion"/>: the container whose items collapse one at a time.</summary>
-public sealed record AccordionOptions
-{
-    public required string Id { get; init; }
-    public string? Css { get; init; }
-}
-
-/// <summary>Inputs of <see cref="PemsAccordionItem"/>: one collapsible item; Target is the id of the collapse panel, ParentId the accordion id.</summary>
-public sealed record AccordionItemOptions
-{
-    public required string Target { get; init; }
-    public string? ParentId { get; init; }
-    public string? ButtonCssClass { get; init; }
-    public string? BodyCssClass { get; init; }
-}
-
-/// <summary>Inputs of <see cref="PemsListGroup"/>: the list-group box; the items stay page markup (links with their routing).</summary>
-public sealed record ListGroupOptions
-{
-    public bool Flush { get; init; }
-    public string? Css { get; init; }
-}
-
 /// <summary>Inputs of <see cref="PemsSpinner"/>: an inline busy indicator.</summary>
 public sealed record SpinnerOptions
 {
@@ -63,34 +40,7 @@ public sealed record SpinnerOptions
     public IReadOnlyDictionary<string, object>? Attributes { get; init; }
 }
 
-/// <summary>Inputs of <see cref="PemsInfoGrid"/>: the label / value description list; the items are <see cref="PemsInfoItem"/>s in its child content.</summary>
-public sealed record InfoGridOptions
-{
-    /// <summary>"rows" puts each label beside its value; anything else stacks the label over the value.</summary>
-    public string? Layout { get; init; }
-    /// <summary>The page's own classes, kept after the component's.</summary>
-    public string? Css { get; init; }
-    /// <summary>Other attributes the page wrote on the tag (id, data-*).</summary>
-    public IReadOnlyDictionary<string, object>? Attributes { get; init; }
-}
-
-/// <summary>Inputs of <see cref="PemsInfoItem"/>: one label and its value (child content; empty shows <see cref="EmptyText"/>).</summary>
-public sealed record InfoItemOptions
-{
-    public required string Label { get; init; }
-    public bool Wide { get; init; }
-    public bool Num { get; init; }
-    public bool Mono { get; init; }
-    public bool Ltr { get; init; }
-    /// <summary>danger, warning or success colours the value.</summary>
-    public string? Tone { get; init; }
-    public string EmptyText { get; init; } = "-";
-    public string? ValueId { get; init; }
-    public string? ValueClass { get; init; }
-    public IReadOnlyDictionary<string, object>? Attributes { get; init; }
-}
-
-/// <summary>Inputs of <see cref="PemsKpiTile"/>: one number (child content, a dash when empty) with its label, an optional icon square, sub line, link and hint.</summary>
+/// <summary>Inputs of <see cref="PemsKpiTile"/>: one number (a dash when empty) with its label, an optional icon square, sub line, link and hint.</summary>
 public sealed record KpiTileOptions
 {
     public required PEMS.UI.Abstractions.TranslatableText Label { get; init; }
@@ -101,7 +51,7 @@ public sealed record KpiTileOptions
     public string? Sub { get; init; }
     public string? Href { get; init; }
     public string? Hint { get; init; }
-    /// <summary>The number as text when the page writes no child content (a stored page sets it from a data source row, SCRUM-601).</summary>
+    /// <summary>The number as text (a stored page sets it from a data source row, SCRUM-601).</summary>
     public string? Value { get; init; }
     public bool Compact { get; init; }
     /// <summary>danger, success or warning colours the value.</summary>

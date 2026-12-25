@@ -25,8 +25,7 @@ public sealed class SpikeHost : IAsyncLifetime
         builder.Services.AddPemsUi();
         // the same registration PEMS.Web does (SCRUM-421)
         builder.Services.AddControllersWithViews(options => PEMS.UI.Binding.MvcOptionsExtensions.AddPemsInputBinding(options))
-            .AddApplicationPart(typeof(SpikeController).Assembly)
-            .AddApplicationPart(typeof(PemsTableViewComponent).Assembly);
+            .AddApplicationPart(typeof(SpikeController).Assembly);
         _app = builder.Build();
         // Same setup as PEMS.Web (Program.cs): cultures "en" and "fa", and the Persian culture keeps the GREGORIAN calendar, because
         // .NET's default for "fa" is the Persian calendar and every stored date is Gregorian. The culture is chosen with ?culture=fa&ui-culture=fa.

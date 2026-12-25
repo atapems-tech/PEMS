@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 namespace PEMS.Tests.Web;
 
 /// <summary>
-/// SCRUM-551: the stat tiles (<c>&lt;pems-stat-grid&gt;</c>) are a grid on every page, not only inside admin pages.
+/// SCRUM-551: the stat tiles (<c>admin-kpi-grid</c>) are a grid on every page, not only inside admin pages.
 /// SCRUM-552: the modal titles, badges and labels found in the Sprint 1 review come from resources, not hard-coded English.
 /// </summary>
 public class StatGridAndModalTextsTests

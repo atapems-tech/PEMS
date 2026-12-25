@@ -4,25 +4,11 @@
    وقتی یک Grid صریحاً به کلاس pems-grid-table مهاجرت کرده، رفتار ستون ثابت اعمال شود - جدول‌های
    قدیمی‌ای که هنوز مهاجرت نکرده‌اند (table-layout: auto پیش‌فرض Bootstrap) دست‌نخورده می‌مانند. */
 
-.pems-grid-table {
-    table-layout: fixed;
-    width: 100%;
-}
 
-.pems-grid-table th,
-.pems-grid-table td {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    position: relative;
-}
 
 /* طبق بند ۱۶: مقدار کامل هرگز نباید فقط به‌خاطر محدودیت عرض از بین برود - title همیشه مقدار
    کامل را از طریق Tooltip مرورگر در دسترس نگه می‌دارد؛ هر Grid می‌تواند علاوه بر این یک
    data-bs-toggle="tooltip" واقعی هم اضافه کند */
-.pems-grid-table td[title] {
-    cursor: default;
-}
 
 /* دستگیره‌ی تغییر‌اندازه‌ی ستون - طبق بند ۱۷/۲۲: باید در RTL هم قابل استفاده باشد */
 .pems-col-resize-handle {
@@ -53,9 +39,6 @@
     overflow-x: auto;
 }
 
-.pems-grid-scroll .pems-grid-table {
-    min-width: max-content;
-}
 
 /* نوار ابزار Rows-per-page - طبق بند ۴ */
 .pems-grid-pagesize .btn {

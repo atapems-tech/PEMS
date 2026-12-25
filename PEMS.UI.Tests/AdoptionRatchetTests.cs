@@ -21,7 +21,7 @@ public sealed class AdoptionRatchetTests
         ("button", new Regex(@"\bbtn btn-[a-z-]+", RegexOptions.Compiled), true, true),
         ("text-input", new Regex(@"\bform-control\b", RegexOptions.Compiled), true, true),
         ("select", new Regex(@"\bform-select\b", RegexOptions.Compiled), true, true),
-        ("date-input", new Regex(@"<input\b[^>]*\btype=""date""", RegexOptions.Compiled), true, true),   // SCRUM-225: <pems-date> (Jalali or Gregorian, posts the ISO date)
+        ("date-input", new Regex(@"<input\b[^>]*\btype=""date""", RegexOptions.Compiled), true, true),   // SCRUM-225: the date component (Jalali or Gregorian, posts the ISO date)
         ("form-label", new Regex(@"class=""[^""]*(?<![\w-])form-label(?![\w-])", RegexOptions.Compiled), true, true),
         ("textarea", new Regex(@"<textarea\b", RegexOptions.Compiled), true, true),
         ("check-radio-switch", new Regex(@"\bform-check-input\b|\bform-switch\b", RegexOptions.Compiled), true, true),
@@ -36,11 +36,11 @@ public sealed class AdoptionRatchetTests
         ("card", new Regex(@"class=""card(?![\w-])", RegexOptions.Compiled), true, true),
         ("spinner", new Regex(@"\bspinner-(border|grow)\b", RegexOptions.Compiled), true, true),
         ("table", new Regex(@"<table\b", RegexOptions.Compiled), true, true),
-        ("info-grid", new Regex(@"\bvs-info__label\b|<dt\b", RegexOptions.Compiled), true, true),   // SCRUM-337 InfoGrid: <pems-info-grid>
-        ("kpi-tile", new Regex(@"class=""kpi-card\b", RegexOptions.Compiled), true, true),   // SCRUM-337 KpiTile: <pems-kpi-tile>
-        // SCRUM-337 Skeleton: "Loading..." text as a placeholder (<pems-skeleton> / PemsSkeleton.show); the skeleton's own label="..." is not counted
+        ("info-grid", new Regex(@"\bvs-info__label\b|<dt\b", RegexOptions.Compiled), true, true),   // SCRUM-337: record-view
+        ("kpi-tile", new Regex(@"class=""kpi-card\b", RegexOptions.Compiled), true, true),   // SCRUM-337: kpi-tile
+        // SCRUM-337 Skeleton: "Loading..." text as a placeholder (skeleton / PemsSkeleton.show); the skeleton's own label="..." is not counted
         ("loading-text", new Regex(@"(?<!label=""[^>]{0,80})(Loading\.\.\.|Loading…|در حال بارگذاری|در حال جستجو)", RegexOptions.Compiled), true, true),
-        // SCRUM-337 Chart: a chart drawn by hand (Chart.js, a chart canvas, a hand-written Bklit host) instead of <pems-chart spec="...">
+        // SCRUM-337 Chart: a chart drawn by hand (Chart.js, a chart canvas, a hand-written Bklit host) instead of the chart component
         ("chart", new Regex(@"new Chart\(|data-bk-chart=|<canvas[^>]*[Cc]hart", RegexOptions.Compiled), true, true),
         ("confirm-call", new Regex(@"(?<![\w.])confirm\(|window\.confirm\(", RegexOptions.Compiled), true, true),
         ("alert-call", new Regex(@"(?<![\w.])alert\(", RegexOptions.Compiled), true, true),
@@ -52,23 +52,21 @@ public sealed class AdoptionRatchetTests
         ("content-card", new Regex(@"class=""[^""]*(?<![\w-])content-card(?![\w-])", RegexOptions.Compiled), true, true),
         ("page-shell", new Regex(@"class=""[^""]*(?<![\w-])(admin-page-shell|vs-page)(?![\w-])", RegexOptions.Compiled), true, true),
         ("flex", new Regex(@"class=""[^""]*(?<![\w-])d-(inline-)?flex(?![\w-])", RegexOptions.Compiled), true, true),
-        ("action-bar", new Regex(@"<div\s+class=""mt-[1-4]""[^>]*>\s*(?:<pems-button[^>]*>.*?</pems-button>\s*){1,4}</div>", RegexOptions.Compiled | RegexOptions.Singleline), true, false),   // SCRUM-488: <pems-action-bar css="mt-4">
+        ("action-bar", new Regex(@"<div\s+class=""mt-[1-4]""[^>]*>\s*(?:<pems-button[^>]*>.*?</pems-button>\s*){1,4}</div>", RegexOptions.Compiled | RegexOptions.Singleline), true, false),   // SCRUM-488: action-bar
         ("date-format", new Regex(@"\.ToString\(""(?:yyyy-MM-dd(?: HH:mm(?::ss)?)?|HH:mm)""\)", RegexOptions.Compiled), true, false),   // SCRUM-385: PemsDates.Date / DateTime / DateTimeSeconds / Time
-        ("form-group", new Regex(@"<div\s+class=""mb-[1-5]""", RegexOptions.Compiled), true, false),   // SCRUM-501: <pems-form-group css="mb-3">
+        ("form-group", new Regex(@"<div\s+class=""mb-[1-5]""", RegexOptions.Compiled), true, false),   // SCRUM-501
         ("check-row", new Regex(@"class=""[^""]*(?<![\w-])form-check(?![\w-])", RegexOptions.Compiled), true, false),
         ("help-text", new Regex(@"class=""[^""]*(?<![\w-])form-text(?![\w-])", RegexOptions.Compiled), true, false),
         ("table-scroll", new Regex(@"class=""[^""]*(?<![\w-])table-responsive(?![\w-])", RegexOptions.Compiled), true, false),
         ("tab-content", new Regex(@"class=""[^""]*(?<![\w-])tab-content(?![\w-])", RegexOptions.Compiled), true, false),
         ("tab-pane", new Regex(@"class=""[^""]*(?<![\w-])tab-pane(?![\w-])", RegexOptions.Compiled), true, false),
-        ("tab-strip", new Regex(@"<(?:pems-button|button)[^>]*(?:class|css)=""[^""]*(?<![\w-])nav-link(?![\w-])[^""]*""[^>]*data-bs-toggle=""tab""|<(?:pems-button|button)[^>]*data-bs-toggle=""tab""[^>]*(?:class|css)=""[^""]*(?<![\w-])nav-link(?![\w-])", RegexOptions.Compiled), true, false),   // SCRUM-521: <pems-tab>
+        ("tab-strip", new Regex(@"<(?:pems-button|button)[^>]*(?:class|css)=""[^""]*(?<![\w-])nav-link(?![\w-])[^""]*""[^>]*data-bs-toggle=""tab""|<(?:pems-button|button)[^>]*data-bs-toggle=""tab""[^>]*(?:class|css)=""[^""]*(?<![\w-])nav-link(?![\w-])", RegexOptions.Compiled), true, false),   // SCRUM-521: tab
         ("heading", new Regex(@"<h[1-6](?=[\s>])", RegexOptions.Compiled), true, false),   // SCRUM-522: <pems-heading level="n">
         ("link", new Regex(@"<a(?=[\s>])", RegexOptions.Compiled), true, false),   // SCRUM-522: <pems-link>
         ("text", new Regex(@"<p(?=[\s>])", RegexOptions.Compiled), true, false),   // SCRUM-522: <pems-text>
-        ("bullet-list", new Regex(@"<(?:ul|ol|li)(?=[\s>])", RegexOptions.Compiled), true, false),   // SCRUM-522: <pems-bullet-list> and <pems-bullet>
+        ("bullet-list", new Regex(@"<(?:ul|ol|li)(?=[\s>])", RegexOptions.Compiled), true, false),   // SCRUM-522: <pems-bullet>
         ("divider", new Regex(@"<hr(?=[\s>/])", RegexOptions.Compiled), true, false),   // SCRUM-522: <pems-divider />
-        ("table-row", new Regex(@"<pems-table(?=[\s>])(?:(?!</pems-table>).)*?@foreach", RegexOptions.Compiled | RegexOptions.Singleline), true, false),   // SCRUM-520/570: a <pems-table> with a row loop becomes <pems-data-table>; tables inside pems-list-table and pems-related-table are their own families (row classes, bulk and row-form hooks) and are not counted
-        ("nav-link", new Regex(@"<a[^>]*class=""[^""]*(?<![\w-])nav-link(?![\w-])", RegexOptions.Compiled), true, false),   // SCRUM-521: <pems-nav-link>
-        ("validation-alert", new Regex(@"<pems-alert[^>]*asp-validation-summary", RegexOptions.Compiled), true, false),
+        ("nav-link", new Regex(@"<a[^>]*class=""[^""]*(?<![\w-])nav-link(?![\w-])", RegexOptions.Compiled), true, false),   // SCRUM-521: nav-link
         ("modal-header", new Regex(@"class=""[^""]*(?<![\w-])modal-header(?![\w-])", RegexOptions.Compiled), true, false),
         ("modal-body", new Regex(@"class=""[^""]*(?<![\w-])modal-body(?![\w-])", RegexOptions.Compiled), true, false),
         ("modal-footer", new Regex(@"class=""[^""]*(?<![\w-])modal-footer(?![\w-])", RegexOptions.Compiled), true, false),
@@ -82,10 +80,10 @@ public sealed class AdoptionRatchetTests
         ("js-built-markup", new Regex(@"\.innerHTML\s*\+?=|insertAdjacentHTML\(", RegexOptions.Compiled), false, true),
         // SCRUM-509 (round 2): what the counters above do not see. Each is driven to zero by the component named in the comment; the baseline starts at today's size.
         ("form", new Regex(@"<form\b", RegexOptions.Compiled), true, false),   // SCRUM-510: <pems-form>
-        ("raw-button", new Regex(@"<button\b", RegexOptions.Compiled), true, false),   // SCRUM-511: <pems-button> / <pems-tabs> / <pems-menu>
+        ("raw-button", new Regex(@"<button\b", RegexOptions.Compiled), true, false),   // SCRUM-511: <pems-button>
         ("on-handler", new Regex(@"\son(click|change|submit|input|keyup|keydown|focus|blur|load|mouseover)=""", RegexOptions.Compiled), true, false),   // SCRUM-347 / #333: data-action handled by pems-ui.js
         ("style-block", new Regex(@"<style\b", RegexOptions.Compiled), true, false),   // #333: named classes in pems-ui.css
-        ("raw-input", new Regex(@"<input\b(?![^>]*\btype=""hidden"")", RegexOptions.Compiled), true, false),   // pems-input / pems-check / pems-date (hidden inputs are data, not counted)
+        ("raw-input", new Regex(@"<input\b(?![^>]*\btype=""hidden"")", RegexOptions.Compiled), true, false),   // pems-input (hidden inputs are data, not counted)
         // createElement of a visual element; not counted: script/link (loading a resource), option (new Option), input (a hidden data field or a file picker), a (a download trigger)
         ("dom-builder", new Regex(@"\bcreateElement\((?!['""](?:script|link|option|input|a)['""])", RegexOptions.Compiled), false, true),   // SCRUM-512: script-templates (pems-template.js)
     ];

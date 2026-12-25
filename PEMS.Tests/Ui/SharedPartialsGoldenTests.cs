@@ -45,7 +45,7 @@ public class SharedPartialsGoldenTests
         return dir is null ? throw new DirectoryNotFoundException("PEMS.Tests/Ui/Golden") : Path.Combine(dir.FullName, "PEMS.Tests", "Ui", "Golden");
     }
 
-    // The _KpiCard partial is retired (SCRUM-337 KpiTile K2); its markup is now <pems-kpi-tile model="..."> (KpiTileComponentTests).
+    // The _KpiCard partial is retired (SCRUM-337 KpiTile K2); its markup is now the kpi-tile component (KpiTileComponentTests).
 
     [Fact]
     public async Task LoadingOverlay_RendersTheSameMarkup() =>

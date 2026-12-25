@@ -1,10 +1,7 @@
 using System.Runtime.CompilerServices;
-using System.Text.Encodings.Web;
 using System.Text.Json.Nodes;
-using Microsoft.AspNetCore.Razor.TagHelpers;
 using PEMS.UI.Components;
 using PEMS.UI.Manifest;
-using PEMS.UI.TagHelpers;
 
 namespace PEMS.UI.Tests;
 
@@ -21,15 +18,7 @@ public sealed class DataGridTests
         return System.Text.Json.JsonSerializer.Deserialize<DataGridOptions>(sample, PEMS.UI.Abstractions.PemsJson.Options)!;
     }
 
-    private static string Render(DataGridOptions options)
-    {
-        var context = new TagHelperContext("pems-data-grid", new TagHelperAttributeList(), new Dictionary<object, object>(), "c");
-        var output = new TagHelperOutput("pems-data-grid", [], (_, _) => Task.FromResult<TagHelperContent>(new DefaultTagHelperContent()));
-        new PemsDataGridTagHelper(UiTestRenderer.Instance) { Options = options }.ProcessAsync(context, output).GetAwaiter().GetResult();
-        using var writer = new StringWriter();
-        output.WriteTo(writer, HtmlEncoder.Default);
-        return writer.ToString();
-    }
+    private static string Render(DataGridOptions options) => UiTestRenderer.Html<PemsDataGrid>(options);
 
     private static JsonObject Config(string html)
     {

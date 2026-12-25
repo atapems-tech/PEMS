@@ -13,7 +13,7 @@ public sealed class PemsInputBindingTests(SpikeHost host) : IClassFixture<SpikeH
 
     private async Task<Dictionary<string, string>> PostTypedAsync(string query, IDictionary<string, string> fields)
     {
-        var (_, token, cookie) = await host.GetFormAsync("/b/form" + query);
+        var (_, token, cookie) = await host.GetFormAsync("/b/descriptor-form" + query);
         var response = await host.PostFormAsync("/b/typed" + query, token, cookie, fields);
         var body = await response.Content.ReadAsStringAsync();
         return body.Split('|').Select(p => p.Split('=', 2)).ToDictionary(p => p[0], p => p[1]);

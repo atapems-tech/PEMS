@@ -1,55 +1,38 @@
 using PEMS.UI.Components;
-using System.Text.Encodings.Web;
 using System.Text.RegularExpressions;
-using Microsoft.AspNetCore.Razor.TagHelpers;
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.UI;
 using PEMS.UI.Rendering;
-using PEMS.UI.TagHelpers;
 using PEMS.Web.Models;
 
 namespace PEMS.Tests.Web;
 
 /// <summary>
-/// SCRUM-337 Chart: <c>&lt;pems-chart spec="..."&gt;</c> is the one chart host (wave C1: the report pages, KPI, letter cartable report
+/// SCRUM-337 Chart: the <c>chart</c> component is the one chart host (wave C1: the report pages, KPI, letter cartable report
 /// and part catalogue reports). The host markup itself is covered by BkChartPagesTests.
 /// </summary>
 public class ChartComponentTests
 {
     private static readonly IPemsComponentRenderer ChartRenderer = new ServiceCollection().AddPemsUi().BuildServiceProvider().CreateScope().ServiceProvider.GetRequiredService<IPemsComponentRenderer>();
-    private static string ChartMarkup(BkChartSpec spec) => ChartRenderer.RenderAsync<PemsChart>(new Dictionary<string, object?> { ["Options"] = new ChartOptions { Spec = spec } }).GetAwaiter().GetResult();
-
-    private static readonly IPemsComponentRenderer Renderer = new ServiceCollection().AddPemsUi().BuildServiceProvider().CreateScope().ServiceProvider.GetRequiredService<IPemsComponentRenderer>();
-
-    private static string Run(BkChartSpec? spec)
-    {
-        var helper = new PemsChartTagHelper(Renderer) { Spec = spec };
-        var context = new TagHelperContext("pems-chart", new TagHelperAttributeList(), new Dictionary<object, object>(), "u1");
-        var output = new TagHelperOutput("pems-chart", new TagHelperAttributeList(), (_, _) => Task.FromResult<TagHelperContent>(new DefaultTagHelperContent()));
-        helper.ProcessAsync(context, output).GetAwaiter().GetResult();
-        using var w = new StringWriter();
-        output.WriteTo(w, HtmlEncoder.Default);
-        return w.ToString();
-    }
+    private static string ChartMarkup(BkChartSpec? spec) => ChartRenderer.RenderAsync<PemsChart>(new Dictionary<string, object?> { ["Options"] = new ChartOptions { Spec = spec } }).GetAwaiter().GetResult();
 
     [Fact]
-    public void Tag_WritesOnlyTheHostAndTheAccessibleCopy()
+    public void It_WritesOnlyTheHostAndTheAccessibleCopy()
     {
-        var html = Run(BkChartSpec.MonthlyBars("Letters", "none", new[] { "2026-01" }, BkSeries.Of("In", new[] { 3 })));
+        var html = ChartMarkup(BkChartSpec.MonthlyBars("Letters", "none", new[] { "2026-01" }, BkSeries.Of("In", new[] { 3 })));
         Assert.StartsWith("<div class=\"bk-scope bk-chart min-w-0\" data-bk-chart=", html);
-        Assert.DoesNotContain("pems-chart", html);
         Assert.Contains("<caption>Letters</caption>", html);
     }
 
     [Fact]
     public void Gauge_HasAScreenReaderLine_AndNoValueMeansNoLine()
     {
-        Assert.Contains("<span class=\"visually-hidden\">PM compliance: 97.5%</span>", Run(BkChartSpec.Gauge("PM compliance", "none", "PM", 97.5, "%", 1)));
-        Assert.DoesNotContain("visually-hidden", Run(BkChartSpec.Gauge("PM compliance", "none", "PM", null)));
+        Assert.Contains("<span class=\"visually-hidden\">PM compliance: 97.5%</span>", ChartMarkup(BkChartSpec.Gauge("PM compliance", "none", "PM", 97.5, "%", 1)));
+        Assert.DoesNotContain("visually-hidden", ChartMarkup(BkChartSpec.Gauge("PM compliance", "none", "PM", null)));
     }
 
     [Fact]
-    public void NoSpec_WritesNothing() => Assert.Equal("", Run(null));
+    public void NoSpec_WritesNothing() => Assert.Equal("", ChartMarkup(null));
 
     [Fact]
     public void Spec_LivesInTheComponentLibrary_AndThePartialIsGone()
@@ -85,7 +68,6 @@ public class ChartComponentTests
         var bundle = File.ReadAllText(Path.Combine(RepoRoot(), "PEMS.Web", "wwwroot", "dist", "dashboards", "dashboards.js"));
         Assert.Contains("case`line`:", bundle);   // the built (minified) bundle carries it: npm run build in frontend/dashboards
     }
-
 
     [Fact]
     public void Donut_WithoutPositiveValues_IsEmpty_AndKeepsItsLabels()

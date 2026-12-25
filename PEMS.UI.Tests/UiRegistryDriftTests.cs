@@ -8,8 +8,8 @@ using PEMS.UI.Rendering;
 namespace PEMS.UI.Tests;
 
 /// <summary>
-/// ADR-0013 (the UI component registry): every <c>pems-*</c> tag helper declares how it relates to the component registry, and the keys, the registry and the facades cannot drift apart.
-/// There is no facade kind for a tag helper that writes its own markup: every one renders a registered component or is a part of one.
+/// ADR-0013 (the UI component registry): every <c>pems-*</c> tag helper names the registered component it renders, and the keys, the registry and the facades cannot drift apart.
+/// No tag helper writes its own markup (owner decision 2026-11-05).
 /// </summary>
 public sealed class UiRegistryDriftTests
 {
@@ -29,7 +29,7 @@ public sealed class UiRegistryDriftTests
     public void Every_pems_tag_helper_declares_its_facade()
     {
         var missing = Facades().Where(t => t.GetCustomAttribute<PemsFacadeAttribute>() is null).Select(t => t.Name).OrderBy(n => n, StringComparer.Ordinal).ToList();
-        Assert.True(missing.Count == 0, "Add [PemsFacade(UiKeys.X)] (or FacadeKind.Part / Direct) to: " + string.Join(", ", missing));
+        Assert.True(missing.Count == 0, "Add [PemsFacade(UiKeys.X)] to: " + string.Join(", ", missing));
     }
 
     [Fact]
@@ -39,13 +39,12 @@ public sealed class UiRegistryDriftTests
         var registry = new PemsComponentRegistry();
         foreach (var t in Facades())
         {
-            var a = t.GetCustomAttribute<PemsFacadeAttribute>();
-            if (a is not { Kind: FacadeKind.Component }) continue;
-            Assert.Contains(a.Key!, registered);
-            // the facade must really render the component the key stands for (a typed RenderAsync<TComponent> call, or the list family's ListRender.Replace<TComponent>, in its file)
+            var key = t.GetCustomAttribute<PemsFacadeAttribute>()!.Key;
+            Assert.Contains(key, registered);
+            // the facade must really render the component the key stands for (a typed RenderAsync<TComponent> call or ListRender.Replace<TComponent>, in its file)
             var source = Directory.EnumerateFiles(Path.Combine(Root(), "PEMS.UI", "TagHelpers"), "*.cs").Select(File.ReadAllText).First(s => s.Contains("class " + t.Name));
-            var component = registry.Resolve(a.Key!).Name;
-            Assert.True((source.Contains($"RenderAsync<{component}>") || source.Contains($"ListRender.Replace<{component}>")), $"{t.Name} declares key '{a.Key}' but does not render {component}.");
+            var component = registry.Resolve(key).Name;
+            Assert.True((source.Contains($"RenderAsync<{component}>") || source.Contains($"ListRender.Replace<{component}>")), $"{t.Name} declares key '{key}' but does not render {component}.");
         }
     }
 
@@ -59,8 +58,4 @@ public sealed class UiRegistryDriftTests
     [Fact]
     public void The_registry_registers_with_the_constants_never_with_a_string()
         => Assert.DoesNotMatch(new Regex(@"Register\(""", RegexOptions.None), File.ReadAllText(Path.Combine(Root(), "PEMS.UI", "Rendering", "PemsComponentRegistry.cs")));
-
-    [Fact]
-    public void There_is_no_facade_kind_that_writes_its_own_markup()
-        => Assert.Equal(new[] { "Component", "Part" }, Enum.GetNames<FacadeKind>().OrderBy(name => name, StringComparer.Ordinal));    // owner decision 2026-11-05: no Native, no Direct; every tag helper renders a registered component
 }
