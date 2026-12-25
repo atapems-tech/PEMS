@@ -3,8 +3,10 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using PEMS.Application.Definitions;
 using PEMS.Domain.Entities.Definitions;
+using PEMS.Persistence.Initialization;
 using PEMS.UI.Abstractions;
 using DetailOutcome = PEMS.Application.Definitions.DefinitionOutcome<PEMS.Application.Definitions.DefinitionDetail>;
 
@@ -203,7 +205,7 @@ public sealed partial class DefinitionService
         if (!await SaveAsync(ct)) return DetailOutcome.Stale();
         if (evictKind != null) _store.Evict(evictKind);
         if (alsoEvict != null) _store.Evict(alsoEvict);   // SCRUM-1315: the container an old-key publish went into
-        if (evictKind != null && def.PublishedVersion is { } published)   // a publish or a rollback: SCRUM-1252, what follows it (each hook logs its own problems; the publish stands)
+        if (evictKind != null && def.PublishedVersion is { } published)   // a publish or a rollback: SCRUM-1252, what follows it
         {
             var targets = new List<(string Kind, string Key)> { (def.Kind, def.Key) };
             // SCRUM-1315: a container's head under another kind or key (a flow's workflow, a model's record type) is published with it, so what follows its publish follows too
@@ -211,10 +213,7 @@ public sealed partial class DefinitionService
                 targets.Add((head.Kind, head.Key));
             foreach (var (kind, key) in targets)
                 foreach (var hook in _published)
-                {
-                    try { await hook.PublishedAsync(kind, key, def.AppKey, published.PublishedBy ?? "system", ct); }
-                    catch (Exception ex) when (ex is not OperationCanceledException) { DefinitionPublishScope.Current?.Fail($"{kind} {key}: {ex.Message}"); }   // SCRUM-1257: inside a change set the set fails
-                }
+                    await FollowAsync($"{kind} {key}", token => hook.PublishedAsync(kind, key, def.AppKey, published.PublishedBy ?? "system", token), ct);
         }
         return DetailOutcome.Ok(Detail(def));
     }
@@ -231,11 +230,32 @@ public sealed partial class DefinitionService
             : [new ChangedDefinition(def.Kind, def.Key, beforeJson is null ? null : Itself(def, beforeJson), Itself(def, published.PayloadJson))];
         if (changed.Count == 0) return saved;
         foreach (var hook in _changed)
-        {
-            try { await hook.ChangedAsync(changed, actor, ct); }
-            catch (Exception ex) when (ex is not OperationCanceledException) { }   // each hook logs its own problems; the publish stands
-        }
+            await FollowAsync($"{def.Kind} {def.Key}", async token => { await hook.ChangedAsync(changed, actor, token); return []; }, ct);
         return saved;
+    }
+
+    /// <summary>
+    /// Runs one hook after a publish. What it could not do fails a change set as a whole (SCRUM-1257). Outside one the publish is final: a request that ended does not stop the hook, and a problem
+    /// opens the install again, so that the next start repeats it (SCRUM-1397).
+    /// </summary>
+    private async Task FollowAsync(string what, Func<CancellationToken, Task<IReadOnlyList<string>>> hook, CancellationToken ct)
+    {
+        var set = DefinitionPublishScope.Current;
+        string? failed;
+        try { failed = (await hook(set is null ? CancellationToken.None : ct)).FirstOrDefault(p => !InstallNote.Is(p)); }
+        catch (Exception ex) when (set is null || ex is not OperationCanceledException)
+        {
+            _log?.LogError(ex, "What follows the publish of {Definition} failed.", what);
+            failed = ex.GetBaseException().Message;
+        }
+        if (failed is null) return;
+        if (set is not null) { set.Fail($"{what}: {failed}"); return; }
+        try
+        {
+            _db.ChangeTracker.Clear();   // the hook may have left what it could not save
+            await InstallRecord.ReopenAsync(_db, $"{what} was published: {failed}", CancellationToken.None);
+        }
+        catch (Exception ex) { _log?.LogError(ex, "The next start could not be told to repeat what follows the publish of {Definition}: {Problem}", what, failed); }
     }
 
     /// <summary>SCRUM-1257: what follows a saved or discarded draft (each hook logs its own problems; the draft stands).</summary>

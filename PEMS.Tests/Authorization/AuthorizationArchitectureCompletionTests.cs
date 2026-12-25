@@ -55,6 +55,23 @@ public class AuthorizationArchitectureCompletionTests
         Assert.Equal(AccessDecisionReason.DeniedByRole, decision.Reason);
     }
 
+    /// <summary>What tools/TestAccountProvisioner and tools/LoadTestSeed do: rows written past the services, then the seeder.</summary>
+    [Fact]
+    public async Task SCRUM_1397_an_action_row_and_a_role_of_a_user_written_by_a_tool_are_rights_after_the_seeder()
+    {
+        var (ctx, access, _) = await SeedAsync(nameof(SCRUM_1397_an_action_row_and_a_role_of_a_user_written_by_a_tool_are_rights_after_the_seeder));
+        var role = new ApplicationRole("TEST.Requester") { NormalizedName = "TEST.REQUESTER" };
+        ctx.Roles.Add(role);
+        await ctx.SaveChangesAsync();
+        ctx.RoleModuleActions.Add(new() { RoleName = "TEST.Requester", Module = "PartCatalogue", Action = "Create", CreatedDate = DateTime.Now });
+        ctx.UserRoles.Add(new() { UserId = 4711, RoleId = role.Id });
+        await ctx.SaveChangesAsync();
+
+        await AccessControlSeeder.SeedFromLegacyAsync(new ServiceCollection().AddSingleton(ctx).BuildServiceProvider());
+        Assert.True((await access.AuthorizeForRolesAsync(new[] { "TEST.Requester" }, "PartCatalogue", "Create")).Allowed);
+        Assert.True(await ctx.RoleAssignments.AnyAsync(a => a.UserId == 4711 && a.RoleId == role.Id && a.IsActive));
+    }
+
     [Fact]
     public async Task Granting_a_permission_through_SetPermissionsAsync_takes_effect_immediately_without_a_restart()
     {

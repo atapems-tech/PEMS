@@ -23,11 +23,7 @@ public static class ModuleDataAppliers
         problems.AddRange(await PEMS.Persistence.Definitions.AdminDefinitionSync.SyncAsync(services, ct));
         // SCRUM-1270: the saved grid views of a converted module's old lists move to the lists of its models
         problems.AddRange(await ModelLegacyViews.ApplyAsync(services, ct));
-        // SCRUM-1260: the rollup fields of the models fill the rows that have no total yet (a rollup column the model applier just added)
-        problems.AddRange(await RecordRollups.HealModelsAsync(services, ct));
-        // SCRUM-1258: the permissions of the models (m.x.read, m.x.write, m.x.delete, m.x.{transition}) and of the module screens (m.s.read), additive only, none granted by default;
-        // SCRUM-1270: before the permission sets, so a set can grant them to its roles
-        problems.AddRange(await ModelPermissions.ApplyAsync(services, null, ct));
+        problems.AddRange(await OfModelsAsync(services, ct));   // SCRUM-1270: before the permission sets, so a set can grant the permissions to its roles
         // SCRUM-1000: the permission sets of the modules (permissions, roles, default grants), additive only; a grant an administrator switched off stays off
         problems.AddRange(await PermissionSetApplier.ApplyAsync(services, ct));
         // SCRUM-1001: value lists and sample rows of the modules into their record types (samples only where Definitions:Samples:Apply is true)
@@ -36,12 +32,19 @@ public static class ModuleDataAppliers
         problems.AddRange(await PEMS.Persistence.Workflow.WorkflowDefinitionApplier.ApplyAsync(services, ct));
         return problems;
     }
+
+    /// <summary>
+    /// What a model or a screen brings besides its table. SCRUM-1260: the rollup fields of the models fill the rows that have no total yet (a rollup column the model applier just added). SCRUM-1258:
+    /// the permissions of the models (m.x.read, m.x.write, m.x.delete, m.x.{transition}) and of the module screens (m.s.read), additive only, none granted by default.
+    /// </summary>
+    public static async Task<IReadOnlyList<string>> OfModelsAsync(IServiceProvider services, CancellationToken ct = default)
+        => [.. await RecordRollups.HealModelsAsync(services, ct), .. await ModelPermissions.ApplyAsync(services, ct)];
 }
 
 /// <summary>
 /// SCRUM-1272: what the migrator center did after it shipped definitions (SCRUM-767) follows the publish now, because an imported definition stays a draft until it is published: publishing or
 /// rolling back a menu runs the sidebar sync, and a permission set, a record type or reference data (help articles too) runs the module-data appliers, so it takes effect without a restart.
-/// SCRUM-1250: a workflow of the old engine is published as its next version.
+/// SCRUM-1250: a workflow of the old engine is published as its next version. SCRUM-1397: a model, its workflow or a screen gets its permissions and totals (<see cref="ModuleDataAppliers.OfModelsAsync"/>).
 /// SCRUM-767: also one that a container holds, when the publish changed it: once for everything a publish or a change set changed, after it is final. Never inside the transaction of a change set
 /// (the appliers open their own connection). Runs in its own scope; problems are logged and the publish stands.
 /// </summary>
@@ -80,11 +83,17 @@ public sealed class ModuleDataOnPublish(IServiceScopeFactory scopes, ILogger<Mod
                 if (changed.Any(c => c.Kind == "reference-data")) problems.AddRange(await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, ct));
                 return problems;
             });
+        else if (string.Join(", ", changed.Where(IsOfModel).Select(c => c.Kind + " " + c.Key)) is { Length: > 0 } models)   // the appliers above do this too
+            await FollowAsync(models, services => ModuleDataAppliers.OfModelsAsync(services, ct));
         // SCRUM-1250 (N8): a workflow of the old engine is published as its next version; after the data above, because its stages name roles and permissions
         var workflows = changed.Where(c => c.Kind == "workflow").Select(c => c.Key).ToList();
         if (workflows.Count > 0)
             await FollowAsync("workflow " + string.Join(", ", workflows), services => PEMS.Persistence.Workflow.WorkflowDefinitionApplier.PublishAsync(services, workflows, actor, ct));
     }
+
+    /// <summary>A model, its workflow or a screen of a module, by its key <c>m.x</c> (a workflow of the old engine has another key).</summary>
+    private static bool IsOfModel(PEMS.Application.Definitions.ChangedDefinition changed)
+        => changed.Kind is PEMS.Application.Definitions.SlugKinds.Model or PEMS.Application.Definitions.SlugKinds.Workflow or PEMS.Application.Definitions.SlugKinds.Screen && RecordSql.IsModelKey(changed.Key, out _, out _);
 
     /// <summary>Runs what follows in its own scope. A problem or a failure is logged, and the install of this version is opened again, so the next start repeats it (SCRUM-1397).</summary>
     private async Task FollowAsync(string what, Func<IServiceProvider, Task<IReadOnlyList<string>>> run)

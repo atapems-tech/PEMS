@@ -791,17 +791,17 @@ public static class ModelSchemaApplier
     }
 }
 
-/// <summary>When a module or a model is published, its module's schema and tables are applied at once (additive only; problems are logged and kept in the ledger).</summary>
+/// <summary>When a module or a model is published, its module's schema and tables are applied at once (additive only; problems are logged, kept in the ledger and returned).</summary>
 public sealed class ModelSchemaOnPublish(IServiceProvider services) : IDefinitionPublished
 {
-    public async Task PublishedAsync(string kind, string key, string appKey, string actor, CancellationToken ct = default)
+    public async Task<IReadOnlyList<string>> PublishedAsync(string kind, string key, string appKey, string actor, CancellationToken ct = default)
     {
-        if (appKey != "core") return;
-        if (DefinitionPublishScope.Current is not null) return;   // SCRUM-1257: a change set applies the schema of every module it touches once, after all its versions, and fails as a whole
+        if (appKey != "core") return [];
+        if (DefinitionPublishScope.Current is not null) return [];   // SCRUM-1257: a change set applies the schema of every module it touches once, after all its versions, and fails as a whole
         string module;
         if (kind == SlugKinds.Module && Slug.TryParseKey(kind, key, out var m, out _, out _)) module = m;
         else if (kind == SlugKinds.Model && Slug.TryParseKey(kind, key, out var mm, out _, out _)) module = mm;
-        else return;
-        await ModelSchemaApplier.ApplyModuleAsync(services, module, actor, ct);
+        else return [];
+        return await ModelSchemaApplier.ApplyModuleAsync(services, module, actor, ct);
     }
 }

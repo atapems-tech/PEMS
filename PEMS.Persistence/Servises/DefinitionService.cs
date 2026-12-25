@@ -1,6 +1,7 @@
 ﻿using System.Linq.Expressions;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using PEMS.Application.Definitions;
 using PEMS.Domain.Entities.Definitions;
 using PEMS.Persistence.Context;
@@ -27,6 +28,7 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
     private readonly IReadOnlyList<IDefinitionDrafted> _drafted;
     private readonly IReadOnlyList<IDefinitionKeyedCheck> _keyedChecks;
     private readonly IReadOnlyList<IDefinitionsChanged> _changed;
+    private readonly ILogger<DefinitionService>? _log;
 
     /// <param name="published">SCRUM-1252: what follows a publish (the schema of a module or a model); none in the tests that do not need it.</param>
     /// <param name="drafted">SCRUM-1257: what follows a saved or discarded draft (the change set of a module, model, screen or workflow); none in the tests that do not need it.</param>
@@ -34,7 +36,8 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
     /// validation, so the REST API, the migrator, the workbench and the change sets refuse the same drafts; none in the tests that do not need them.</param>
     /// <param name="changed">SCRUM-767: what follows a publish once, with every definition it changed (the module data); none in the tests that do not need it.</param>
     public DefinitionService(PEMSDbContext db, IEnumerable<IDefinitionKind> kinds, DefinitionLimits limits, DefinitionStore store, IEnumerable<IDefinitionPublished>? published = null,
-        IEnumerable<IDefinitionDrafted>? drafted = null, IEnumerable<IDefinitionKeyedCheck>? keyedChecks = null, IEnumerable<IDefinitionsChanged>? changed = null)
+        IEnumerable<IDefinitionDrafted>? drafted = null, IEnumerable<IDefinitionKeyedCheck>? keyedChecks = null, IEnumerable<IDefinitionsChanged>? changed = null,
+        ILogger<DefinitionService>? log = null)
     {
         _db = db;
         _kinds = kinds.ToDictionary(k => k.Key, StringComparer.Ordinal);
@@ -44,6 +47,7 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         _drafted = drafted?.ToList() ?? [];
         _keyedChecks = keyedChecks?.ToList() ?? [];
         _changed = changed?.ToList() ?? [];
+        _log = log;
     }
 
     // ------------------------------------------------------------------ reads

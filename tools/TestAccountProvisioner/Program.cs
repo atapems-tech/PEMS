@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
+using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 
 // «TEST-PCAT» - حساب‌های تست مجازی برای گردش‌کار درخواست کاتالوگ قطعه (Part Catalogue Request).
@@ -116,6 +117,7 @@ foreach (var r in testRoles)
             if (apply) { db.RoleModuleActions.Add(new RoleModuleAction { RoleName = r.Name, Module = "PartCatalogue", Action = a, CreatedDate = DateTime.Now }); await db.SaveChangesAsync(); }
         }
 }
+if (apply) await AccessControlSeeder.SeedFromLegacyAsync(scope.ServiceProvider);   // SCRUM-1397: the grants of these actions; a start of the application does not make them any more
 
 // ---------------------------------------------------------------- employees, positions, assignments, users, roles, pools
 var posIds = new Dictionary<string, int>();
