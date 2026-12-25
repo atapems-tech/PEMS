@@ -1330,16 +1330,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "MaintenanceRole",
-            "value": "MaintenanceRoleId",
-            "label": "{Name} ({Discipline.Name})",
-            "active": "IsActive",
-            "orderBy": [
-              "Name"
-            ]
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "maintenance.role", "label": "{name} ({discipline.name})", "order": "name" }
         }
       },
       "team-team-nodes": {
@@ -1354,16 +1346,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "Team",
-            "value": "TeamId",
-            "label": "{Name} ({NodeKind})",
-            "active": "IsActive",
-            "orderBy": [
-              "Name"
-            ]
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "organization.team", "label": "{name} ({node-kind})", "order": "name", "permission": "Team.View" }
         }
       }
     }

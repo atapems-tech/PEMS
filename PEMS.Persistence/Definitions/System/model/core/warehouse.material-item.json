@@ -77,7 +77,15 @@
     "access": {
       "everyone": ["read", "create", "edit"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
-      "rowAccess": { "default": "none", "rules": [{ "permission": "MaterialItem.View" }] }
+      "rowAccess": { "default": "none", "rules": [{ "permission": "MaterialItem.View" }] },
+      "grants": [
+        { "permission": "IRN.Create", "fields": ["material-code", "description", "is-stock-item", "is-active"] },
+        { "permission": "JobPlan.View", "fields": ["material-code", "description", "is-stock-item", "is-active"] },
+        { "permission": "Production.View", "fields": ["material-code", "description", "is-active"] },
+        { "permission": "StoreRequisition.View", "fields": ["material-code", "description", "is-stock-item", "is-active"] },
+        { "permission": "MrsImport.View", "fields": ["material-code"] },
+        { "permission": "WorkOrder.View", "fields": ["material-code", "description", "is-stock-item", "is-active"] }
+      ]
     },
     "import": {
       "mrs-import": {

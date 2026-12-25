@@ -1,0 +1,55 @@
+{
+  "kind": "model",
+  "key": "core.audit-log",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Audit log",
+    "fa": "گزارش ممیزی"
+  },
+  "description": {
+    "en": "Every change of a row, on the AuditLogs table; read only.",
+    "fa": "هر تغییر یک ردیف، روی جدول AuditLogs؛ فقط خواندنی."
+  },
+  "payload": {
+    "model": {
+      "module": "core",
+      "slug": "audit-log",
+      "titleField": "entity-name"
+    },
+    "storage": {
+      "adopt": {
+        "table": { "name": "AuditLogs", "key": "AuditLogId" },
+        "write": false,
+        "columns": {
+          "entity-name": "EntityName",
+          "entity-key-value": "EntityKeyValue",
+          "action": "Action",
+          "changed-fields-summary": "ChangedFieldsSummary",
+          "user-id": "UserId",
+          "user-name": "UserName",
+          "timestamp": "Timestamp",
+          "is-ai-assisted": "IsAIAssisted"
+        },
+        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
+      }
+    },
+    "fields": [
+      { "slug": "entity-name", "type": "text", "title": {"en": "Entity", "fa": "موجودیت"}, "multiline": true, "required": true },
+      { "slug": "entity-key-value", "type": "text", "title": {"en": "Record", "fa": "رکورد"}, "multiline": true, "required": true },
+      { "slug": "action", "type": "text", "title": {"en": "Action", "fa": "اقدام"}, "multiline": true, "required": true },
+      { "slug": "changed-fields-summary", "type": "text", "title": {"en": "Changes", "fa": "تغییرات"}, "multiline": true },
+      { "slug": "user-id", "type": "number", "title": {"en": "User number", "fa": "شماره کاربر"} },
+      { "slug": "user-name", "type": "text", "title": {"en": "User", "fa": "کاربر"}, "multiline": true },
+      { "slug": "timestamp", "type": "datetime", "title": {"en": "Time", "fa": "زمان"} },
+      { "slug": "is-ai-assisted", "type": "bool", "title": {"en": "AI assisted", "fa": "با کمک هوش مصنوعی"} }
+    ],
+    "access": {
+      "everyone": ["read"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "fixed": { "read": ["SystemAdmin"],
+        "owns": ["LicenseSeal", "LicenseEvent", "AppliedPackages", "DatabaseUpdateRuns", "WorkflowConfigAudits", "WorkflowHistories", "WorkflowInstances", "WorkflowInstanceStages",
+          "WorkflowInstanceStageCandidates", "WorkflowDefinitions", "WorkflowVersions", "WorkflowStages", "WorkflowTransitions"] }
+    }
+  }
+}

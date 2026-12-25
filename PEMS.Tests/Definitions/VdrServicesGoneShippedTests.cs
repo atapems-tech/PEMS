@@ -67,16 +67,16 @@ public sealed class VdrServicesGoneShippedTests
     {
         var steps = RiskSteps();
         var measure = steps[0]!.AsObject();
-        var update = steps[1]!.AsObject();
+        var update = steps[3]!.AsObject();
 
         Assert.Equal("record.measure", measure["handler"]!.GetValue<string>());
         Assert.Empty(new RecordMeasureAction(null!).ValidateParameters(measure["parameters"]!.AsObject()));
         Assert.Equal(new[] { "items", "overdue", "closed", "reviewed", "resub" }, new RecordMeasureAction(null!).ReturnedKeys(measure["parameters"]!.AsObject()));
         Assert.Equal("field:id", measure["values"]!["vendorId"]!.GetValue<string>());
-        Assert.Equal("entity.update", update["handler"]!.GetValue<string>());
-        Assert.Equal("Vendor", update["parameters"]!["entity"]!.GetValue<string>());
+        Assert.Equal("record.update", update["handler"]!.GetValue<string>());
+        Assert.Equal(("core.vendor", "Vendors.Edit"), (update["parameters"]!["recordType"]!.GetValue<string>(), update["parameters"]!["permission"]!.GetValue<string>()));
         // every count the formula reads is a value of the step before
-        foreach (var (name, source) in update["values"]!.AsObject()) Assert.Equal("step:m." + name, source!.GetValue<string>());
+        foreach (var (name, source) in steps[1]!["values"]!.AsObject()) Assert.Equal("step:m." + name, source!.GetValue<string>());
     }
 
     /// <summary>The risk the old service worked out from the counts: 0.4 overdue + 0.4 resubmission + 0.2 not closed, clamped and rounded to 4 digits; Low below 0.25, Medium below 0.55, else High; Unknown without items.</summary>
@@ -99,16 +99,15 @@ public sealed class VdrServicesGoneShippedTests
             score = Math.Round(Math.Clamp(0.4 * ((double)overdue / items) + 0.4 * resubRate + 0.2 * (1 - (double)closed / items), 0, 1), 4);
             level = score < 0.25 ? "Low" : score < 0.55 ? "Medium" : "High";
         }
-        var transform = RiskSteps()[1]!["parameters"]!["transform"]!.AsObject();
-        object? Run(string property, Dictionary<string, object?> row, Dictionary<string, string?> values)
-            => ExpressionCompiler.Compile(transform[property]![0]!["expression"]!.GetValue<string>(), ["row", "values", "user"]).Evaluate(new ExpressionContext(new Dictionary<string, object?>
-            { ["row"] = row, ["values"] = values.ToDictionary(v => v.Key, v => (object?)v.Value), ["user"] = new Dictionary<string, object?>() }, DateTime.Today));
-        var values = new Dictionary<string, string?> { ["items"] = items.ToString(), ["overdue"] = overdue.ToString(), ["closed"] = closed.ToString(), ["reviewed"] = reviewed.ToString(), ["resub"] = resub.ToString() };
+        object? Run(int step, Dictionary<string, object?> values)
+            => ExpressionCompiler.Compile(RiskSteps()[step]!["parameters"]!["values"]!["value"]!.GetValue<string>(), ["values"])
+                .Evaluate(new ExpressionContext(new Dictionary<string, object?> { ["values"] = values }, DateTime.Today));
+        var values = new Dictionary<string, object?> { ["items"] = items.ToString(), ["overdue"] = overdue.ToString(), ["closed"] = closed.ToString(), ["reviewed"] = reviewed.ToString(), ["resub"] = resub.ToString() };
 
-        var got = Run("RiskScore", new(), values);
+        var got = Run(1, values);
         if (score is null) Assert.Null(got);
         else Assert.Equal(Math.Round(score.Value, 4), Assert.IsType<double>(got), 6);
-        Assert.Equal(level, Run("RiskLevel", new() { ["RiskScore"] = got }, values));
+        Assert.Equal(level, Run(2, new() { ["score"] = got }));
     }
 
     [Fact]

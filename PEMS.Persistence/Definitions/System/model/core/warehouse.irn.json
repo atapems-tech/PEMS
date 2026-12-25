@@ -194,9 +194,9 @@
         "description": { "fa": "سفارش‌های خرید صادرشده", "en": "Issued purchase orders" },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
+          "provider": "record-options",
           "permission": "IRN.Create",
-          "parameters": { "entity": "PurchaseOrder", "value": "PoId", "label": "{PoNumber} - {Vendor.Name}", "active": "IsActive", "where": { "Status": "Issued" }, "orderBy": "-PoId" }
+          "parameters": { "recordType": "core.purchase-order", "label": "{po-number} - {vendor-id.Name}", "order": "-id", "where": { "state": "issued" } }
         }
       },
       "irn-stock-materials": {
@@ -205,15 +205,13 @@
         "description": { "fa": "متریال‌های انباری", "en": "Stock materials" },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
+          "provider": "record-options",
           "permission": "IRN.Create",
           "parameters": {
-            "entity": "MaterialItem",
-            "value": "MaterialItemId",
-            "label": "{MaterialCode} - {Description}",
-            "active": "IsActive",
-            "where": { "IsStockItem": true },
-            "orderBy": "MaterialCode"
+            "recordType": "warehouse.material-item",
+            "label": "{material-code} - {description}",
+            "order": "material-code",
+            "where": { "is-stock-item": true }
           }
         }
       }

@@ -52,8 +52,8 @@ public static class RecordPeriodWhere
 
     private static JsonObject Bounds(JsonObject period, Func<string, string?>? parameter, DateTime now)
     {
-        string? Read(string key) => EntityJson.Str(period[key]) is { } text && text.StartsWith(EntityFilters.ParamPrefix, StringComparison.Ordinal)
-            ? parameter?.Invoke(text[EntityFilters.ParamPrefix.Length..].TrimEnd('?')) : EntityJson.Str(period[key]);
+        string? Read(string key) => EntityJson.Str(period[key]) is { } text && text.StartsWith(WhereWords.ParamPrefix, StringComparison.Ordinal)
+            ? parameter?.Invoke(text[WhereWords.ParamPrefix.Length..].TrimEnd('?')) : EntityJson.Str(period[key]);
         static string Text(DateTime day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         return Period(Read("type"), Read("from"), Read("to"), now) is { } range
             ? new JsonObject { ["gte"] = Text(range.Start), ["lt"] = Text(range.End) }

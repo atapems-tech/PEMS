@@ -331,52 +331,45 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "Finding",
+            "recordType": "reliability.finding",
             "fields": [
-              "EquipmentId",
-              "ObservedAt",
-              "Condition",
-              "Description",
-              "RecommendedAction",
-              "Status",
-              "FailureModeId",
-              "FailureCauseId",
-              "ConditionReadingId",
-              "InspectionRecordId",
-              "WorkRequestId"
+              "equipment",
+              "observed-at",
+              "condition",
+              "description",
+              "recommended-action",
+              "status",
+              "failure-mode",
+              "failure-cause",
+              "condition-reading",
+              "inspection-record",
+              "work-request"
             ],
-            "where": {
-              "IsActive": true
+            "as": {
+              "equipment": "equipmentText",
+              "equipmentId": "equipment",
+              "observedAt": "observed-at",
+              "recommendedAction": "recommended-action",
+              "failureModeId": "failure-mode",
+              "failureCauseId": "failure-cause",
+              "conditionReadingId": "condition-reading",
+              "inspectionRecordId": "inspection-record",
+              "workRequestId": "work-request",
+              "findingId": "id"
             },
-            "sort": [
-              "-ObservedAt"
-            ],
+            "sort": ["-observed-at"],
+            "where": { "is-active": true },
             "lookups": [
-              {
-                "name": "equipment",
-                "entity": "Equipment",
-                "foreignKey": "EquipmentId",
-                "label": "TagNumber"
-              },
-              {
-                "name": "failureMode",
-                "entity": "FailureMode",
-                "foreignKey": "FailureModeId",
-                "label": "Name"
-              },
-              {
-                "name": "failureCause",
-                "entity": "FailureCause",
-                "foreignKey": "FailureCauseId",
-                "label": "Name"
-              }
+              { "name": "equipmentText", "field": "equipment", "label": "tag-number", "byGrant": true },
+              { "name": "failureMode", "field": "failure-mode", "label": "name" },
+              { "name": "failureCause", "field": "failure-cause", "label": "name" }
             ],
             "computed": [
               {
                 "name": "source",
-                "expression": "if(isEmpty(ConditionReadingId), if(isEmpty(InspectionRecordId), \"\", \"Inspection #\" + text(InspectionRecordId)), \"Reading #\" + text(ConditionReadingId))"
+                "expression": "if(isEmpty(row['condition-reading']), if(isEmpty(row['inspection-record']), \"\", \"Inspection #\" + text(row['inspection-record'])), \"Reading #\" + text(row['condition-reading']))"
               }
             ]
           }
@@ -396,23 +389,14 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.update",
+          "handler": "record.update",
           "parameters": {
-            "entity": "Finding",
-            "map": {
-              "status": "Status"
-            },
-            "required": [
-              "Status"
-            ],
+            "recordType": "reliability.finding",
+            "permission": "CMFinding.Create",
+            "map": { "status": "status" },
+            "required": ["status"],
             "deny": [
-              {
-                "when": "not (values.status == 'Closed')",
-                "message": {
-                  "en": "A finding can only be closed here.",
-                  "fa": "در این فرم فقط می‌توان یافته را بست."
-                }
-              }
+              { "when": "not (values.status == 'Closed')", "message": { "en": "A finding can only be closed here.", "fa": "در این فرم فقط می‌توان یافته را بست." } }
             ]
           },
           "success": {
@@ -440,57 +424,54 @@
             "steps": [
               {
                 "as": "f",
-                "handler": "entity.read",
+                "handler": "record.read",
+                "parameters": { "permission": "WorkRequest.Create", "recordType": "reliability.finding" },
+                "values": { "id": "field:findingId" }
+              },
+              {
+                "as": "fTexts",
+                "handler": "values.compute",
                 "parameters": {
-                  "entity": "Finding",
-                  "permission": "WorkRequest.Create",
-                  "deny": [
+                  "refuse": [
                     {
-                      "when": "row.WorkRequestId != null",
-                      "message": {
-                        "fa": "این یافته از قبل به یک Work Request متصل است.",
-                        "en": "This finding is already linked to a work request."
-                      }
+                      "when": "not isEmpty(values.workRequest)",
+                      "message": { "fa": "این یافته از قبل به یک Work Request متصل است.", "en": "This finding is already linked to a work request." }
                     },
-                    {
-                      "when": "isEmpty(values.employeeId)",
-                      "message": {
-                        "fa": "کارمند مرتبط با این کاربر پیدا نشد.",
-                        "en": "No employee is linked to this user."
-                      }
-                    }
+                    { "when": "isEmpty(values.employeeId)", "message": { "fa": "کارمند مرتبط با این کاربر پیدا نشد.", "en": "No employee is linked to this user." } }
                   ],
-                  "texts": {
-                    "title": "Finding - {Condition} - Equipment #{EquipmentId}",
-                    "reported": "یافته ({Condition}) در تاریخ {ObservedAt:yyyy-MM-dd}: {Description}",
-                    "source": "Finding#{id}"
+                  "values": {
+                    "title": "'Finding - ' + coalesce(values.condition, '') + ' - Equipment #' + coalesce(values.equipment, '')",
+                    "reported": "'یافته (' + coalesce(values.condition, '') + ') در تاریخ ' + left(values.observedAt, 10) + ': ' + coalesce(values.description, '')",
+                    "source": "'Finding#' + coalesce(values.id, '')"
                   }
                 },
                 "values": {
-                  "id": "field:findingId",
+                  "condition": "step:f.condition",
+                  "description": "step:f.description",
+                  "equipment": "step:f.equipment",
+                  "id": "step:f.id",
+                  "observedAt": "step:f.observed-at",
+                  "workRequest": "step:f.work-request",
                   "employeeId": "context:employeeId"
                 }
               },
               {
                 "as": "m",
-                "handler": "entity.read",
+                "handler": "record.read",
                 "parameters": {
-                  "entity": "ConditionPriorityMapping",
                   "permission": "WorkRequest.Create",
-                  "match": {
-                    "Condition": "condition"
-                  },
-                  "where": {
-                    "IsActive": true
-                  },
+                  "match": { "condition": "condition" },
+                  "where": { "is-active": true },
                   "optional": true,
-                  "defaults": {
-                    "Priority": "Medium"
-                  }
+                  "recordType": "maintenance.condition-priority"
                 },
-                "values": {
-                  "condition": "step:f.Condition"
-                }
+                "values": { "condition": "step:f.condition" }
+              },
+              {
+                "as": "mOr",
+                "handler": "values.compute",
+                "parameters": { "values": { "priority": "if(isEmpty(values.priority), 'Medium', values.priority)" } },
+                "values": { "priority": "step:m.priority" }
               },
               {
                 "as": "wr",
@@ -507,37 +488,24 @@
                     "sourceType": "source-type",
                     "sourceIdentifier": "source-identifier"
                   },
-                  "required": [
-                    "title"
-                  ]
+                  "required": ["title"]
                 },
                 "values": {
-                  "title": "step:f.title",
-                  "description": "step:f.reported",
+                  "title": "step:fTexts.title",
+                  "description": "step:fTexts.reported",
                   "requestedBy": "context:employeeId",
-                  "equipmentId": "step:f.EquipmentId",
-                  "reportedCondition": "step:f.reported",
-                  "requestedPriority": "step:m.Priority",
+                  "equipmentId": "step:f.equipment",
+                  "reportedCondition": "step:fTexts.reported",
+                  "requestedPriority": "step:mOr.priority",
                   "sourceType": "literal:Finding",
-                  "sourceIdentifier": "step:f.source"
+                  "sourceIdentifier": "step:fTexts.source"
                 }
               },
               {
                 "as": "link",
-                "handler": "entity.update",
-                "parameters": {
-                  "entity": "Finding",
-                  "permission": "WorkRequest.Create",
-                  "map": {
-                    "workRequestId": "WorkRequestId",
-                    "status": "Status"
-                  }
-                },
-                "values": {
-                  "id": "field:findingId",
-                  "workRequestId": "step:wr.id",
-                  "status": "literal:Linked"
-                }
+                "handler": "record.update",
+                "parameters": { "recordType": "reliability.finding", "permission": "WorkRequest.Create", "map": { "workRequestId": "work-request", "status": "status" } },
+                "values": { "id": "field:findingId", "workRequestId": "step:wr.id", "status": "literal:Linked" }
               }
             ]
           },

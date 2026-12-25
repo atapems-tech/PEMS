@@ -2877,20 +2877,13 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
+          "provider": "record-aggregate",
           "parameters": {
-            "entity": "Finding",
-            "where": {
-              "IsActive": true,
-              "Status": "Open"
-            },
-            "measures": [
-              {
-                "name": "openFindingCount",
-                "fn": "count"
-              }
-            ],
-            "groupBy": "EquipmentId"
+            "recordType": "reliability.finding",
+            "groupBy": "equipment",
+            "as": { "equipmentId": "equipment" },
+            "where": { "is-active": true, "status": "Open" },
+            "measures": [{ "name": "openFindingCount", "fn": "count" }]
           }
         }
       },

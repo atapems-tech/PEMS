@@ -119,7 +119,8 @@
             "permission": "MaintenanceMasterData.View"
           }
         ]
-      }
+      },
+      "grants": [{ "permission": "CMFinding.View" }, { "permission": "WorkOrder.View", "fields": ["code", "name", "display-order", "is-active"] }]
     }
   }
 }

@@ -87,7 +87,7 @@ public sealed class PurchaseOrderShippedTests
     [Fact]
     public void An_order_from_a_requisition_takes_each_free_item_as_a_line()
     {
-        Assert.Equal(["record.read", "values.compute", "entity.read", "record.create", "record.read", "record.createFrom", "access.record"], Handlers("po-create-from-mr"));
+        Assert.Equal(["record.read", "values.compute", "record.read", "record.create", "record.read", "record.createFrom", "access.record"], Handlers("po-create-from-mr"));
         Assert.Equal(["record.read", "record.read", "values.compute", "record.read", "record.createFrom", "record.update"], Handlers("po-add-lines"));
         foreach (var action in new[] { "po-create-from-mr", "po-add-lines" })
         {

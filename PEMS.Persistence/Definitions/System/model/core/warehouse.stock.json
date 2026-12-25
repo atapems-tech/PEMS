@@ -124,13 +124,11 @@
         "reads": {
           "material-item-warehouses": {
             "title": { "en": "Warehouses", "fa": "انبارها" },
-            "permission": "MaterialItem.View",
             "kind": "provider",
-            "provider": "entity-options",
-            "entity": "Warehouse",
-            "value": "WarehouseId",
-            "label": "Code",
-            "active": "IsActive"
+            "provider": "record-options",
+            "recordType": "warehouse.warehouse",
+            "permission": "MaterialItem.View",
+            "label": "code"
           }
         }
       },

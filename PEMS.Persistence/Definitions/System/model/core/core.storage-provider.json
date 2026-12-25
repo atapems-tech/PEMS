@@ -1,0 +1,71 @@
+{
+  "kind": "model",
+  "key": "core.storage-provider",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Storage provider",
+    "fa": "ارائه‌دهنده‌ی ذخیره‌سازی"
+  },
+  "description": {
+    "en": "Where files are kept, on the StorageProviders table; read only, never the password.",
+    "fa": "جایی که فایل‌ها نگه داشته می‌شود، روی جدول StorageProviders؛ فقط خواندنی و هرگز گذرواژه."
+  },
+  "payload": {
+    "model": {
+      "module": "core",
+      "slug": "storage-provider",
+      "titleField": "name"
+    },
+    "storage": {
+      "adopt": {
+        "table": { "name": "StorageProviders", "key": "StorageProviderId" },
+        "write": false,
+        "columns": {
+          "name": "Name",
+          "code": "Code",
+          "provider-type": "ProviderType",
+          "host": "Host",
+          "port": "Port",
+          "username": "Username",
+          "root-path": "RootPath",
+          "base-url": "BaseUrl",
+          "use-ssl": "UseSsl",
+          "use-passive-mode": "UsePassiveMode",
+          "allow-read": "AllowRead",
+          "allow-write": "AllowWrite",
+          "allow-delete": "AllowDelete",
+          "is-enabled": "IsEnabled",
+          "is-default": "IsDefault",
+          "last-health-status": "LastHealthStatus",
+          "last-health-check-at": "LastHealthCheckAt"
+        },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+      }
+    },
+    "fields": [
+      { "slug": "name", "type": "text", "title": {"en": "Name", "fa": "نام"}, "multiline": true, "required": true },
+      { "slug": "code", "type": "text", "title": {"en": "Code", "fa": "کد"}, "multiline": true, "required": true },
+      { "slug": "provider-type", "type": "text", "title": {"en": "Type", "fa": "نوع"}, "multiline": true, "required": true },
+      { "slug": "host", "type": "text", "title": {"en": "Host", "fa": "میزبان"}, "multiline": true },
+      { "slug": "port", "type": "number", "title": {"en": "Port", "fa": "درگاه"} },
+      { "slug": "username", "type": "text", "title": {"en": "User name", "fa": "نام کاربری"}, "multiline": true },
+      { "slug": "root-path", "type": "text", "title": {"en": "Root path", "fa": "مسیر ریشه"}, "multiline": true, "required": true },
+      { "slug": "base-url", "type": "text", "title": {"en": "Address", "fa": "نشانی"}, "multiline": true },
+      { "slug": "use-ssl", "type": "bool", "title": {"en": "Secure connection", "fa": "اتصال امن"} },
+      { "slug": "use-passive-mode", "type": "bool", "title": {"en": "Passive mode", "fa": "حالت غیرفعال FTP"} },
+      { "slug": "allow-read", "type": "bool", "title": {"en": "Reading allowed", "fa": "اجازه خواندن"} },
+      { "slug": "allow-write", "type": "bool", "title": {"en": "Writing allowed", "fa": "اجازه نوشتن"} },
+      { "slug": "allow-delete", "type": "bool", "title": {"en": "Deleting allowed", "fa": "اجازه حذف"} },
+      { "slug": "is-enabled", "type": "bool", "title": {"en": "Enabled", "fa": "فعال"} },
+      { "slug": "is-default", "type": "bool", "title": {"en": "Default", "fa": "پیش‌فرض"} },
+      { "slug": "last-health-status", "type": "text", "title": {"en": "Last check", "fa": "آخرین بررسی"}, "multiline": true, "required": true },
+      { "slug": "last-health-check-at", "type": "datetime", "title": {"en": "Last checked at", "fa": "زمان آخرین بررسی"} }
+    ],
+    "access": {
+      "everyone": ["read"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "fixed": { "read": ["SystemAdmin"] }
+    }
+  }
+}

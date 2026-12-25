@@ -87,9 +87,6 @@ public sealed class FakeRecordRows : IRecordRows, IRecordCreator
 
     public Task<int> CountAsync(string recordType, JsonObject? where = null, CancellationToken ct = default) => Task.FromResult(Of(recordType, where).Count());
 
-    public Task<Dictionary<int, int>> CountByAsync(string recordType, string field, IReadOnlyCollection<int> values, JsonObject? where = null, CancellationToken ct = default)
-        => Task.FromResult(values.Distinct().ToDictionary(v => v, v => Of(recordType, where).Count(r => r.GetValueOrDefault(field) is { } f && Convert.ToInt32(f, CultureInfo.InvariantCulture) == v)));
-
     public Task<string?> UpdateAsync(string recordType, int id, IReadOnlyDictionary<string, object?> changes, string? userName = null, CancellationToken ct = default)
     {
         Calls.Add((recordType, "update", id));

@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
+using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
@@ -11,7 +12,6 @@ internal static class EntityChecks
     public static DefinitionFieldError NotReadable(string at, string message) => new(at, "not-readable", "Def_Err_NotReadable", message);
     public static DefinitionFieldError NotExposed(string at, string message) => new(at, "not-exposed", "Def_Err_NotReadable", message);
     public static DefinitionFieldError NotWritable(string at, string message) => new(at, "not-writable", "Def_Err_NotWritable", message);
-    public static DefinitionFieldError OutOfRange(string at, string message) => new(at, "out-of-range", "Def_Err_Range", message);
     public static DefinitionFieldError UnknownField(string at, string message) => new(at, "unknown-field", "Def_Err_UnknownField", message);
     public static DefinitionFieldError UnknownEntity(string at, string message) => new(at, "unknown-entity", "Def_Err_UnknownEntity", message);
 
@@ -29,13 +29,6 @@ internal static class EntityChecks
         }
     }
 
-    /// <summary>Whether the node is a text that is not blank.</summary>
-    public static bool IsNamed(JsonNode? node) => !string.IsNullOrWhiteSpace(EntityJson.Str(node));
-
-    /// <summary>Whether the node is a readable property of the entity, with <c>-</c> before it for descending.</summary>
-    public static bool IsSort(JsonNode node, EntityRegistration entity) => EntityJson.Str(node) is { Length: > 0 } sort && entity.Readable.Contains(sort.TrimStart('-'));
-
-    /// <summary>The property of this name when a definition may set it: it exists and its type can be read from a text.</summary>
-    public static System.Reflection.PropertyInfo? Settable(EntityRegistration entity, string name)
-        => entity.ClrType.GetProperty(name) is { } property && EntityJson.Supported(property.PropertyType) ? property : null;
+    /// <summary>Whether a definition may set the property of this name: it exists, is no secret and its type can be read from a text.</summary>
+    public static bool Settable(EntityRegistration entity, string name) => entity.ClrType.GetProperty(name) is { } property && !property.IsSecret() && EntityJson.Supported(property.PropertyType);
 }

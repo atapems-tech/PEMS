@@ -94,7 +94,7 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
             var titles = await TitlesAsync(type, spec, ct);
             return rows.Select(row => Hit(spec, columns, titles, term, row, matched, meant)).OfType<GlobalSearchResultItemDto>().ToList();
         }
-        catch (Exception ex) when (ex is GridQueryException or System.Data.Common.DbException)
+        catch (Exception ex) when (ex is GridQueryException or ArgumentException or System.Data.Common.DbException)
         {
             return [];   // a record type whose table or fields are not set up yet answers nothing; the start-up log already names it
         }

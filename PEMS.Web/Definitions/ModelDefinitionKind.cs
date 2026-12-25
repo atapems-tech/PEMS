@@ -178,6 +178,7 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
                 .ToDictionary(g => g.Key, g => KindChecks.Str(g.First()["type"]), StringComparer.Ordinal), catalog ?? PlatformCatalog.Value, errors,
                 fields.OfType<JsonObject>().Where(f => Slug.IsValid(KindChecks.Str(f["slug"])) && ModelReferences.TargetsOf(f) is not null).GroupBy(f => KindChecks.Str(f["slug"])!, StringComparer.Ordinal)
                     .ToDictionary(g => g.Key, g => ModelReferences.TargetsOf(g.First())!, StringComparer.Ordinal));   // SCRUM-1302 (A8): the targets of a reference on two columns
+        AdoptedTables.Check(root["adopt"], catalog ?? PlatformCatalog.Value, RecordWhere.Model, errors);   // SCRUM-1398
         ModelSingletons.Validate(root, errors);   // SCRUM-1302 (A12)
         // SCRUM-1250 (T3): detailPage is a path of this site with {id} where the record id goes (the page My Work, the search and the reminders open for a record)
         if (root["detailPage"] is { } dp && (KindChecks.Str(dp) is not { } detailPath || !detailPath.StartsWith('/') || detailPath.StartsWith("//") || !detailPath.Contains(ModelAddresses.IdSlot, StringComparison.Ordinal)))
@@ -185,6 +186,8 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
         ModelRights.Validate(root, errors);   // SCRUM-1302 (G-CE)
         ModelOpenAccess.Validate(root, errors);   // SCRUM-1250 (E6)
         ModelDerivedOff.Validate(root, errors);   // SCRUM-1250 (E6c)
+        RecordFieldGrants.Validate(root, errors);   // SCRUM-1398
+        FixedAccess.Validate(root, errors);
         ModelAttachments.Validate(root[ModelAttachments.Property], errors);   // SCRUM-1250 (E7): the files of a record, a part of the model
         { var linkErrors = new List<DefinitionFieldError>(); ModelLinks.Validate(root[ModelLinks.Property], "/" + ModelLinks.Property, linkErrors); ModelLinks.ValidatePalette(root[ModelLinks.PaletteProperty], "/" + ModelLinks.PaletteProperty, linkErrors); errors.AddRange(linkErrors); }   // SCRUM-1250 (wave 3, E6): the page of a record by document type
         ModelSystemTables.Validate(root, errors);   // SCRUM-1302 (SCRUM-1292)

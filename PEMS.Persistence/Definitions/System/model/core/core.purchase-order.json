@@ -126,7 +126,8 @@
         "create": { "permission": "PurchaseOrder.Create", "message": { "en": "You do not have permission for this action.", "fa": "برای این کار مجوز ندارید." } },
         "edit": { "permission": "PurchaseOrder.Edit", "message": { "en": "You do not have permission for this action.", "fa": "برای این کار مجوز ندارید." } },
         "approve": { "permission": "PurchaseOrder.Approve", "message": { "en": "You do not have permission for this action.", "fa": "برای این کار مجوز ندارید." } }
-      }
+      },
+      "grants": [{ "permission": "Relationship.View", "fields": ["po-number"] }, { "permission": "IRN.Create", "fields": ["po-number", "vendor-id", "state", "is-active"] }]
     },
     "list": {
       "purchase-orders": {
@@ -278,13 +279,11 @@
           },
           "po-projects": {
             "title": { "en": "Projects", "fa": "پروژه‌ها" },
-            "permission": "PurchaseOrder.Create",
             "kind": "provider",
-            "provider": "entity-options",
-            "entity": "Project",
-            "value": "ProjectId",
-            "label": "ProjectName",
-            "active": "IsActive"
+            "provider": "record-options",
+            "recordType": "core.project",
+            "permission": "PurchaseOrder.Create",
+            "label": "project-name"
           }
         }
       }
@@ -547,13 +546,13 @@
               },
               {
                 "as": "vendor",
-                "handler": "entity.read",
+                "handler": "record.read",
                 "parameters": {
-                  "entity": "Vendor",
-                  "match": { "VendorId": "vendorId" },
-                  "where": { "IsActive": true },
+                  "match": { "id": "vendorId" },
+                  "where": { "is-active": true },
                   "missing": { "en": "Choose an active vendor.", "fa": "یک فروشنده‌ی فعال انتخاب کنید." },
-                  "permission": "PurchaseOrder.Create"
+                  "permission": "PurchaseOrder.Create",
+                  "recordType": "core.vendor"
                 }
               },
               {
@@ -825,13 +824,13 @@
               {
                 "as": "store",
                 "when": "!isEmpty(values.warehouseId)",
-                "handler": "entity.read",
+                "handler": "record.read",
                 "parameters": {
-                  "entity": "Warehouse",
-                  "match": { "WarehouseId": "warehouseId" },
-                  "where": { "IsActive": true },
+                  "match": { "id": "warehouseId" },
+                  "where": { "is-active": true },
                   "missing": { "en": "The selected warehouse was not found or is inactive.", "fa": "انبار انتخاب‌شده پیدا نشد یا غیرفعال است." },
-                  "permission": "PurchaseOrder.Edit"
+                  "permission": "PurchaseOrder.Edit",
+                  "recordType": "warehouse.warehouse"
                 }
               },
               {

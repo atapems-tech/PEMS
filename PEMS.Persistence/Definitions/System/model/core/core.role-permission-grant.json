@@ -1,0 +1,35 @@
+{
+  "kind": "model",
+  "key": "core.role-permission-grant",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Permission of a role",
+    "fa": "مجوز نقش"
+  },
+  "description": {
+    "en": "Which role holds which permission, on the RolePermissionGrants table; read only.",
+    "fa": "هر نقش چه مجوزی دارد، روی جدول RolePermissionGrants؛ فقط خواندنی."
+  },
+  "payload": {
+    "model": {
+      "module": "core",
+      "slug": "role-permission-grant",
+      "titleField": "role"
+    },
+    "storage": {
+      "adopt": {
+        "table": { "name": "RolePermissionGrants", "key": "RolePermissionGrantId" },
+        "write": false,
+        "columns": { "role": "RoleId" },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
+      }
+    },
+    "fields": [{"slug": "role", "type": "lookup", "title": {"en": "Role", "fa": "نقش"}, "target": "core.role", "required": true}],
+    "access": {
+      "everyone": ["read"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "fixed": { "read": ["SystemAdmin"] }
+    }
+  }
+}

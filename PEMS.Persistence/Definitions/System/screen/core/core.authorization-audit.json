@@ -223,37 +223,22 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "AuthorizationAuditLog",
-            "fields": [
-              "AuthorizationAuditLogId",
-              "Timestamp",
-              "ResourceName",
-              "ActionName",
-              "ResourceId",
-              "Decision",
-              "Reason",
-              "IpAddress",
-              "UserId"
-            ],
-            "search": [
-              "ResourceName",
-              "ActionName",
-              "ResourceId"
-            ],
-            "sort": [
-              "-Timestamp",
-              "-AuthorizationAuditLogId"
-            ],
-            "lookups": [
-              {
-                "name": "user",
-                "entity": "ApplicationUser",
-                "foreignKey": "UserId",
-                "label": "UserName"
-              }
-            ]
+            "recordType": "core.authorization-audit",
+            "fields": ["timestamp", "resource-name", "action-name", "resource-id", "decision", "reason", "ip-address", "user"],
+            "as": {
+              "user": "userText",
+              "resourceName": "resource-name",
+              "actionName": "action-name",
+              "resourceId": "resource-id",
+              "ipAddress": "ip-address",
+              "userId": "user",
+              "authorizationAuditLogId": "id"
+            },
+            "search": ["resource-name", "action-name", "resource-id"],
+            "sort": ["-timestamp", "-id"],
+            "lookups": [{ "name": "userText", "field": "user", "label": "user-name" }]
           }
         }
       }

@@ -93,9 +93,9 @@ public static class RecordTreeWhere
                 tree["of"] = held;
             }
             var of = EntityJson.Str(tree["of"]) ?? tree["of"]?.ToJsonString();
-            if (of is not null && of.StartsWith(EntityFilters.ParamPrefix, StringComparison.Ordinal))
+            if (of is not null && of.StartsWith(WhereWords.ParamPrefix, StringComparison.Ordinal))
             {
-                var asked = of[EntityFilters.ParamPrefix.Length..];
+                var asked = of[WhereWords.ParamPrefix.Length..];
                 var optional = asked.EndsWith('?');
                 of = parameter?.Invoke(asked.TrimEnd('?'))?.Trim();
                 if (string.IsNullOrEmpty(of))

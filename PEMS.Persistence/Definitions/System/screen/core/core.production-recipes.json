@@ -374,14 +374,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "ProductionProduct",
-            "value": "ProductionProductId",
-            "label": "{Code} - {Name}",
-            "active": "IsActive",
-            "orderBy": "Code"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "production.product", "label": "{code} - {name}", "order": "code" }
         }
       },
       "production-recipes": {
@@ -396,46 +390,25 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "ProductionRecipe",
-            "fields": [
-              "Code",
-              "Name",
-              "ProductCode",
-              "ProductName",
-              "VersionNumber",
-              "ManufacturingMode",
-              "BaseOutputQuantity",
-              "BaseOutputUnit",
-              "IsActive"
-            ],
-            "search": [
-              "Code",
-              "Name",
-              "ProductCode",
-              "ProductName"
-            ],
-            "sort": [
-              "Code",
-              "-VersionNumber"
-            ],
-            "where": {
-              "ManufacturingMode": "param:mode?"
+            "recordType": "production.recipe",
+            "fields": ["code", "name", "product-code", "product-name", "version-number", "manufacturing-mode", "base-output-quantity", "base-output-unit", "is-active"],
+            "as": {
+              "productCode": "product-code",
+              "productName": "product-name",
+              "versionNumber": "version-number",
+              "manufacturingMode": "manufacturing-mode",
+              "baseOutputQuantity": "base-output-quantity",
+              "baseOutputUnit": "base-output-unit",
+              "isActive": "is-active",
+              "productionRecipeId": "id"
             },
-            "counts": [
-              {
-                "name": "itemCount",
-                "entity": "ProductionRecipeItem",
-                "foreignKey": "ProductionRecipeId"
-              }
-            ],
-            "computed": [
-              {
-                "name": "status",
-                "expression": "if(IsActive == true, \"Active\", \"Inactive\")"
-              }
-            ]
+            "search": ["code", "name", "product-code", "product-name"],
+            "sort": ["code", "-version-number"],
+            "where": { "manufacturing-mode": "param:mode?" },
+            "counts": [{ "name": "itemCount", "recordType": "production.recipe-item", "parent": "production-recipe" }],
+            "computed": [{ "name": "status", "expression": "if(row['is-active'] == true, \"Active\", \"Inactive\")" }]
           }
         }
       }
@@ -453,80 +426,33 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "ProductionRecipe",
+            "recordType": "production.recipe",
+            "gate": "create",
             "map": {
-              "code": "Code",
-              "name": "Name",
-              "productionProductId": "ProductionProductId",
-              "productCode": "ProductCode",
-              "productName": "ProductName",
-              "versionNumber": "VersionNumber",
-              "manufacturingMode": "ManufacturingMode",
-              "baseOutputQuantity": "BaseOutputQuantity",
-              "baseOutputUnit": "BaseOutputUnit",
-              "notes": "Notes"
+              "code": "code",
+              "name": "name",
+              "productionProductId": "production-product",
+              "productCode": "product-code",
+              "productName": "product-name",
+              "versionNumber": "version-number",
+              "manufacturingMode": "manufacturing-mode",
+              "baseOutputQuantity": "base-output-quantity",
+              "baseOutputUnit": "base-output-unit",
+              "notes": "notes"
             },
-            "required": [
-              "Code",
-              "Name",
-              "BaseOutputQuantity"
+            "required": ["code", "name", "base-output-quantity"],
+            "unique": [
+              {
+                "fields": ["code", "version-number"],
+                "message": { "en": "A production recipe with this code and version already exists.", "fa": "فرمول تولید با این کد و نسخه از قبل وجود دارد." }
+              }
             ],
-            "transform": {
-              "VersionNumber": [
-                {
-                  "kind": "default",
-                  "value": 1,
-                  "blankBelow": 1
-                }
-              ],
-              "ManufacturingMode": [
-                {
-                  "kind": "default",
-                  "value": "Hybrid"
-                }
-              ],
-              "BaseOutputUnit": [
-                {
-                  "kind": "default",
-                  "value": "EA"
-                }
-              ]
-            },
-            "defaults": {
-              "IsActive": true
-            },
             "deny": [
               {
                 "when": "number(values.baseOutputQuantity) != null and number(values.baseOutputQuantity) <= 0",
-                "message": {
-                  "en": "Base output quantity must be greater than zero.",
-                  "fa": "مقدار پایه خروجی باید بیشتر از صفر باشد."
-                }
-              }
-            ],
-            "unique": [
-              {
-                "fields": [
-                  "Code",
-                  "VersionNumber"
-                ],
-                "message": {
-                  "en": "A production recipe with this code and version already exists.",
-                  "fa": "فرمول تولید با این کد و نسخه از قبل وجود دارد."
-                }
-              }
-            ],
-            "exists": [
-              {
-                "field": "ProductionProductId",
-                "entity": "ProductionProduct",
-                "active": "IsActive",
-                "message": {
-                  "en": "The selected production product is not active or valid.",
-                  "fa": "محصول تولیدی انتخاب‌شده فعال یا معتبر نیست."
-                }
+                "message": { "en": "Base output quantity must be greater than zero.", "fa": "مقدار پایه خروجی باید بیشتر از صفر باشد." }
               }
             ]
           },

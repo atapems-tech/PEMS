@@ -309,28 +309,20 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "AuditLog",
-            "fields": [
-              "AuditLogId",
-              "Timestamp",
-              "EntityName",
-              "EntityKeyValue",
-              "Action",
-              "ChangedFieldsSummary",
-              "UserName",
-              "IsAIAssisted"
-            ],
-            "search": [
-              "EntityName",
-              "EntityKeyValue",
-              "UserName"
-            ],
-            "sort": [
-              "-Timestamp",
-              "-AuditLogId"
-            ]
+            "recordType": "core.audit-log",
+            "fields": ["timestamp", "entity-name", "entity-key-value", "action", "changed-fields-summary", "user-name", "is-ai-assisted"],
+            "as": {
+              "entityName": "entity-name",
+              "entityKeyValue": "entity-key-value",
+              "changedFieldsSummary": "changed-fields-summary",
+              "userName": "user-name",
+              "isAIAssisted": "is-ai-assisted",
+              "auditLogId": "id"
+            },
+            "search": ["entity-name", "entity-key-value", "user-name"],
+            "sort": ["-timestamp", "-id"]
           }
         }
       }

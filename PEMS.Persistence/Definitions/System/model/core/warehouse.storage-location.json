@@ -1,0 +1,40 @@
+{
+  "kind": "model",
+  "key": "warehouse.storage-location",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Storage location",
+    "fa": "محل نگهداری"
+  },
+  "description": {
+    "en": "The places inside a warehouse, on the StorageLocations table.",
+    "fa": "جاهای درون یک انبار، روی جدول StorageLocations."
+  },
+  "payload": {
+    "model": {
+      "module": "warehouse",
+      "slug": "storage-location",
+      "titleField": "name"
+    },
+    "storage": {
+      "adopt": {
+        "table": { "name": "StorageLocations", "key": "StorageLocationId" },
+        "write": true,
+        "columns": { "code": "Code", "name": "Name", "warehouse": "WarehouseId", "parent-location": "ParentLocationId" },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+      }
+    },
+    "fields": [
+      { "slug": "code", "type": "text", "title": {"en": "Code", "fa": "کد"}, "maxLength": 30, "required": true },
+      { "slug": "name", "type": "text", "title": {"en": "Name", "fa": "نام"}, "maxLength": 150, "required": true },
+      { "slug": "warehouse", "type": "lookup", "title": {"en": "Warehouse", "fa": "انبار"}, "target": "warehouse.warehouse", "required": true },
+      { "slug": "parent-location", "type": "lookup", "title": {"en": "Parent location", "fa": "محل والد"}, "target": "warehouse.storage-location" }
+    ],
+    "access": {
+      "everyone": ["read", "create", "edit"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "gates": { "create": {"permission": "InventoryMasterData.Create"}, "edit": {"permission": "InventoryMasterData.Edit"} }
+    }
+  }
+}

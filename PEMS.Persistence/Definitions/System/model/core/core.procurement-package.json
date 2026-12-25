@@ -172,21 +172,29 @@
         "reads": {
           "procurement-packages-grid": {
             "title": { "fa": "بسته‌های تدارکات", "en": "Procurement packages" },
+            "provider": "record",
+            "recordType": "core.procurement-package",
             "permission": "ProcurementPackage.View",
-            "provider": "entity",
-            "entity": "ProcurementPackage",
-            "fields": ["PackageNumber", "ProjectId", "DisciplineId", "Title", "Stage", "Status", "CreatedDate", "IsActive"],
-            "lookups": [
-              { "name": "project", "entity": "Project", "foreignKey": "ProjectId", "label": "ProjectName" },
-              { "name": "discipline", "entity": "Discipline", "foreignKey": "DisciplineId", "label": "Name" }
-            ],
+            "fields": ["package-number", "project", "discipline", "title", "stage", "package-status", "created-at", "is-active"],
+            "as": {
+              "project": "projectText",
+              "discipline": "disciplineText",
+              "packageNumber": "package-number",
+              "projectId": "project",
+              "disciplineId": "discipline",
+              "status": "package-status",
+              "createdDate": "created-at",
+              "isActive": "is-active",
+              "procurementPackageId": "id"
+            },
+            "sort": ["-created-at"],
+            "where": { "is-active": true },
+            "lookups": [{ "name": "projectText", "field": "project", "label": "ProjectName" }, { "name": "disciplineText", "field": "discipline", "label": "Name" }],
             "counts": [
-              { "name": "mrs", "entity": "MaterialRequisition", "foreignKey": "ProcurementPackageId" },
-              { "name": "mrqs", "entity": "MaterialRequisitionQuotation", "foreignKey": "ProcurementPackageId" },
-              { "name": "openCommunications", "model": "core.procurement-communication", "foreignKey": "package", "where": { "action-status": { "ne": "Closed" } } }
-            ],
-            "where": { "IsActive": true },
-            "sort": ["-CreatedDate"]
+              { "name": "mrs", "recordType": "supply.material-requisition", "parent": "package" },
+              { "name": "mrqs", "recordType": "supply.mr-quotation", "parent": "package" },
+              { "name": "openCommunications", "recordType": "core.procurement-communication", "parent": "package", "where": { "action-status": { "ne": "Closed" } } }
+            ]
           }
         }
       }
@@ -227,23 +235,19 @@
         "reads": {
           "procurement-package-disciplines": {
             "title": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
-            "permission": "ProcurementPackage.Create",
             "kind": "provider",
-            "provider": "entity-options",
-            "entity": "Discipline",
-            "value": "DisciplineId",
-            "label": "Name",
-            "active": "IsActive"
+            "provider": "record-options",
+            "recordType": "organization.discipline",
+            "permission": "ProcurementPackage.Create",
+            "label": "name"
           },
           "procurement-package-projects": {
             "title": { "en": "Projects", "fa": "پروژه‌ها" },
-            "permission": "ProcurementPackage.Create",
             "kind": "provider",
-            "provider": "entity-options",
-            "entity": "Project",
-            "value": "ProjectId",
-            "label": "ProjectName",
-            "active": "IsActive"
+            "provider": "record-options",
+            "recordType": "core.project",
+            "permission": "ProcurementPackage.Create",
+            "label": "project-name"
           }
         }
       }
@@ -255,23 +259,31 @@
         "description": { "fa": "بسته‌ی تدارکات", "en": "Procurement package" },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "permission": "ProcurementPackage.View",
           "parameters": {
-            "entity": "ProcurementPackage",
-            "fields": ["PackageNumber", "ProjectId", "DisciplineId", "Title", "Stage", "Status", "CreatedDate", "IsActive"],
-            "lookups": [
-              { "name": "project", "entity": "Project", "foreignKey": "ProjectId", "label": "ProjectName" },
-              { "name": "discipline", "entity": "Discipline", "foreignKey": "DisciplineId", "label": "Name" }
-            ],
+            "recordType": "core.procurement-package",
+            "fields": ["package-number", "project", "discipline", "title", "stage", "package-status", "created-at", "is-active"],
+            "as": {
+              "project": "projectText",
+              "discipline": "disciplineText",
+              "packageNumber": "package-number",
+              "projectId": "project",
+              "disciplineId": "discipline",
+              "status": "package-status",
+              "createdDate": "created-at",
+              "isActive": "is-active",
+              "procurementPackageId": "id"
+            },
+            "lookups": [{ "name": "projectText", "field": "project", "label": "ProjectName" }, { "name": "disciplineText", "field": "discipline", "label": "Name" }],
             "counts": [
-              { "name": "mrs", "entity": "MaterialRequisition", "foreignKey": "ProcurementPackageId" },
-              { "name": "mrqs", "entity": "MaterialRequisitionQuotation", "foreignKey": "ProcurementPackageId" },
-              { "name": "openCommunications", "model": "core.procurement-communication", "foreignKey": "package", "where": { "action-status": { "ne": "Closed" } } }
+              { "name": "mrs", "recordType": "supply.material-requisition", "parent": "package" },
+              { "name": "mrqs", "recordType": "supply.mr-quotation", "parent": "package" },
+              { "name": "openCommunications", "recordType": "core.procurement-communication", "parent": "package", "where": { "action-status": { "ne": "Closed" } } }
             ],
             "computed": [
-              { "name": "isOpen", "expression": "Status != \"Closed\" and Status != \"Cancelled\"" },
-              { "name": "canCloseout", "expression": "Status != \"Closed\" and Status != \"Cancelled\" and Stage == \"Closeout\"" }
+              { "name": "isOpen", "expression": "row['package-status'] != \"Closed\" and row['package-status'] != \"Cancelled\"" },
+              { "name": "canCloseout", "expression": "row['package-status'] != \"Closed\" and row['package-status'] != \"Cancelled\" and row.stage == \"Closeout\"" }
             ]
           }
         }
@@ -298,12 +310,28 @@
         "description": { "fa": "MRهای بسته", "en": "Package MRs" },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "permission": "ProcurementPackage.View",
           "parameters": {
-            "entity": "MaterialRequisition",
-            "fields": ["MRNumber", "Description", "Status", "RequiredDate", "ProcurementPackageId"],
-            "where": { "ProcurementPackageId": "param:id" }
+            "recordType": "supply.material-requisition",
+            "fields": ["mr-number", "description", "state", "required-date", "package"],
+            "as": { "mRNumber": "mr-number", "requiredDate": "required-date", "procurementPackageId": "package", "mRId": "id" },
+            "where": { "package": "param:id" },
+            "computed": [
+              {
+                "name": "status",
+                "expression": "row.state",
+                "texts": {
+                  "draft": { "en": "Draft", "fa": "Draft" },
+                  "submitted": { "en": "Submitted", "fa": "Submitted" },
+                  "technical-review": { "en": "Under Technical Review", "fa": "Under Technical Review" },
+                  "approved": { "en": "Approved", "fa": "Approved" },
+                  "issued": { "en": "Issued to Procurement", "fa": "Issued to Procurement" },
+                  "closed": { "en": "Closed", "fa": "Closed" },
+                  "cancelled": { "en": "Cancelled", "fa": "Cancelled" }
+                }
+              }
+            ]
           }
         }
       },
@@ -313,13 +341,23 @@
         "description": { "fa": "استعلام‌های بسته", "en": "Package quotations" },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "permission": "ProcurementPackage.View",
           "parameters": {
-            "entity": "MaterialRequisitionQuotation",
-            "fields": ["MRQNumber", "MRId", "VendorName", "QuotedAmount", "QuotationStatus", "ApprovalStatus", "ProcurementPackageId"],
-            "where": { "ProcurementPackageId": "param:id" },
-            "lookups": [{ "name": "mrNumber", "entity": "MaterialRequisition", "foreignKey": "MRId", "label": "MRNumber" }]
+            "recordType": "supply.mr-quotation",
+            "fields": ["mrq-number", "requisition", "vendor-name", "quoted-amount", "quotation-status", "approval", "package"],
+            "as": {
+              "mRQNumber": "mrq-number",
+              "mRId": "requisition",
+              "vendorName": "vendor-name",
+              "quotedAmount": "quoted-amount",
+              "quotationStatus": "quotation-status",
+              "approvalStatus": "approval",
+              "procurementPackageId": "package",
+              "mRQId": "id"
+            },
+            "where": { "package": "param:id" },
+            "lookups": [{ "name": "mrNumber", "field": "requisition", "label": "mr-number" }]
           }
         }
       },
@@ -329,13 +367,22 @@
         "description": { "fa": "مناقصه‌های بسته", "en": "Package tenders" },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "permission": "ProcurementPackage.View",
           "parameters": {
-            "entity": "Tender",
-            "fields": ["TenderNumber", "Title", "Status", "AwardedBidId", "AwardedDate", "ContractId", "ProcurementPackageId"],
-            "where": { "ProcurementPackageId": "param:id" },
-            "lookups": [{ "name": "awardedBid", "entity": "Bid", "foreignKey": "AwardedBidId", "label": "BidNumber" }]
+            "recordType": "core.tender",
+            "fields": ["tender-number", "title", "tender-status", "awarded-bid", "awarded-date", "contract", "package"],
+            "as": {
+              "tenderNumber": "tender-number",
+              "status": "tender-status",
+              "awardedBidId": "awarded-bid",
+              "awardedDate": "awarded-date",
+              "contractId": "contract",
+              "procurementPackageId": "package",
+              "tenderId": "id"
+            },
+            "where": { "package": "param:id" },
+            "lookups": [{ "name": "awardedBid", "field": "awarded-bid", "label": "BidNumber" }]
           }
         }
       },
@@ -345,9 +392,9 @@
         "description": { "fa": "MRهای بدون بسته", "en": "MRs without a package" },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
+          "provider": "record-options",
           "permission": "ProcurementPackage.Edit",
-          "parameters": { "entity": "MaterialRequisition", "value": "MRId", "label": "MRNumber", "where": { "ProcurementPackageId": { "null": true } } }
+          "parameters": { "recordType": "supply.material-requisition", "label": "mr-number", "activeOnly": false, "where": { "package": { "null": true } } }
         }
       }
     },
@@ -457,8 +504,8 @@
                 "values": { "packageId": "field:packageId" }
               },
               {
-                "handler": "entity.update",
-                "parameters": { "entity": "MaterialRequisition", "permission": "ProcurementPackage.Edit", "map": { "packageId": "ProcurementPackageId" } },
+                "handler": "record.update",
+                "parameters": { "recordType": "supply.material-requisition", "permission": "ProcurementPackage.Edit", "map": { "packageId": "package" } },
                 "values": { "id": "field:mrId", "packageId": "field:packageId" }
               }
             ]

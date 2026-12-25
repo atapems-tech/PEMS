@@ -56,6 +56,16 @@ public sealed class RecordNearestTests
         Assert.Equal("/sourceCounts/0/column", Assert.Single(Count("""{ "name": "n", "source": "customer-orders" }""")).Pointer);
     }
 
+    /// <summary>SCRUM-1398: the counted rows name the row by its id, whatever its number type, or by a text as it is written.</summary>
+    [Fact]
+    public void A_source_count_matches_an_id_or_a_text()
+    {
+        object[] rows = [Row(7, "Planner"), Row(7L, "Planner"), Row("7", "planner"), Row(8m, null), Row(null, "")];
+        Assert.Equal(new Dictionary<string, long> { ["7"] = 3, ["8"] = 1 }, RecordSourceCounts.Tally(rows, "id", null, DateTime.Now));
+        Assert.Equal(new Dictionary<string, long> { ["Planner"] = 2, ["planner"] = 1 }, RecordSourceCounts.Tally(rows, "role", null, DateTime.Now));
+        static Dictionary<string, object?> Row(object? id, string? role) => new() { ["id"] = id, ["role"] = role };
+    }
+
     /// <summary>SCRUM-1133: the equipment drawn on a drawing: every record whose number fits the drawing number gives its text.</summary>
     [Fact]
     public void A_list_gives_the_texts_of_every_record_whose_number_fits_and_nothing_when_none_does()

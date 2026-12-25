@@ -345,33 +345,14 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "Department",
-            "fields": [
-              "Code",
-              "Name",
-              "Description",
-              "IsActive"
-            ],
-            "search": [
-              "Code",
-              "Name",
-              "Description"
-            ],
-            "sort": [
-              "Name"
-            ],
-            "counts": [
-              {
-                "name": "employees",
-                "entity": "Employee",
-                "foreignKey": "DepartmentId",
-                "where": {
-                  "IsActive": true
-                }
-              }
-            ]
+            "recordType": "organization.department",
+            "fields": ["code", "name", "description", "is-active"],
+            "as": { "isActive": "is-active", "departmentId": "id" },
+            "search": ["code", "name", "description"],
+            "sort": ["name"],
+            "counts": [{ "name": "employees", "recordType": "organization.employee", "parent": "department", "where": { "is-active": true } }]
           }
         }
       }
@@ -389,39 +370,17 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "Department",
-            "map": {
-              "code": "Code",
-              "name": "Name",
-              "description": "Description"
-            },
-            "required": [
-              "Name"
-            ],
-            "defaults": {
-              "IsActive": true,
-              "CreatedDate": "$now"
-            },
+            "recordType": "organization.department",
+            "gate": "create",
+            "map": { "code": "code", "name": "name", "description": "description" },
+            "required": ["name"],
             "unique": [
+              { "fields": ["name"], "message": { "en": "A department with this name already exists.", "fa": "دپارتمانی با همین نام از قبل وجود دارد." } },
               {
-                "fields": [
-                  "Name"
-                ],
-                "message": {
-                  "en": "A department with this name already exists.",
-                  "fa": "دپارتمانی با همین نام از قبل وجود دارد."
-                }
-              },
-              {
-                "fields": [
-                  "Code"
-                ],
-                "message": {
-                  "en": "A department with this code already exists.",
-                  "fa": "دپارتمانی با همین کد از قبل وجود دارد."
-                },
+                "fields": ["code"],
+                "message": { "en": "A department with this code already exists.", "fa": "دپارتمانی با همین کد از قبل وجود دارد." },
                 "ignoreEmpty": true
               }
             ]
@@ -445,35 +404,17 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.update",
+          "handler": "record.update",
           "parameters": {
-            "entity": "Department",
-            "map": {
-              "code": "Code",
-              "name": "Name",
-              "description": "Description"
-            },
-            "required": [
-              "Name"
-            ],
+            "recordType": "organization.department",
+            "gate": "edit",
+            "map": { "code": "code", "name": "name", "description": "description" },
+            "required": ["name"],
             "unique": [
+              { "fields": ["name"], "message": { "en": "A department with this name already exists.", "fa": "دپارتمانی با همین نام از قبل وجود دارد." } },
               {
-                "fields": [
-                  "Name"
-                ],
-                "message": {
-                  "en": "A department with this name already exists.",
-                  "fa": "دپارتمانی با همین نام از قبل وجود دارد."
-                }
-              },
-              {
-                "fields": [
-                  "Code"
-                ],
-                "message": {
-                  "en": "A department with this code already exists.",
-                  "fa": "دپارتمانی با همین کد از قبل وجود دارد."
-                },
+                "fields": ["code"],
+                "message": { "en": "A department with this code already exists.", "fa": "دپارتمانی با همین کد از قبل وجود دارد." },
                 "ignoreEmpty": true
               }
             ]
@@ -547,33 +488,15 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.import",
+          "handler": "record.import",
           "parameters": {
-            "entity": "Department",
-            "columns": [
-              "Code",
-              "Name",
-              "Description"
-            ],
-            "required": [
-              "Name"
-            ],
-            "defaults": {
-              "IsActive": true,
-              "CreatedDate": "$now"
-            },
-            "unique": [
-              {
-                "fields": [
-                  "Name"
-                ],
-                "message": {
-                  "en": "A department with this name already exists.",
-                  "fa": "دپارتمانی با همین نام از قبل وجود دارد."
-                }
-              }
-            ],
-            "redirect": "/p/departments"
+            "recordType": "organization.department",
+            "gate": "create",
+            "file": "file",
+            "columns": ["code", "name", "description"],
+            "required": ["name"],
+            "key": "name",
+            "existing": "keep"
           },
           "success": {
             "en": "Import finished.",
@@ -594,11 +517,8 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.toggle",
-          "parameters": {
-            "entity": "Department",
-            "property": "IsActive"
-          },
+          "handler": "record.toggle",
+          "parameters": { "recordType": "organization.department", "gate": "edit" },
           "success": {
             "en": "Status updated.",
             "fa": "وضعیت به‌روز شد."

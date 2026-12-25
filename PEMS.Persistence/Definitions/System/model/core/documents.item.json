@@ -264,7 +264,13 @@
           "message": { "fa": "فقط مدارک دیسیپلین خودتان را می‌توانید تأیید کنید.", "en": "You can only approve documents in your own discipline" }
         },
         "client-response": { "permission": "Document.RecordClientResponse", "message": { "fa": "شما مجاز به ثبت پاسخ کارفرما نیستید.", "en": "You may not record the client response." } }
-      }
+      },
+      "grants": [
+        { "permission": "Relationship.View", "fields": ["equipment", "is-active"] },
+        { "permission": "DisciplineMaster.View", "fields": ["discipline"] },
+        { "permission": "DisciplineWorkspace.View", "fields": ["discipline", "project", "document-no", "title", "status", "is-active", "created-at"] },
+        { "permission": "DCC.View", "fields": ["document-no", "title", "status", "is-active", "updated-at"] }
+      ]
     },
     "search": {
       "type": "EngineeringDocument",

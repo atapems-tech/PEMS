@@ -10,7 +10,7 @@ namespace PEMS.Web.Definitions;
 /// <summary>
 /// Aggregates of a record type for dashboards and reports: <c>{ "kind": "grid", "provider": "record-aggregate", "parameters": { "recordType": "tool-loans-loan", "groupBy": "status",
 /// "measures": [ { "name": "loans", "fn": "count" }, { "name": "items", "fn": "sum", "field": "quantity" } ], "where": { "isActive": true }, "maxRows": 50000 } }</c>. Same grouping (in the
-/// database, <see cref="RecordAggregateSql"/>; <c>maxRows</c> is the most groups), sorting and paging as <see cref="EntityAggregateProvider"/>. SCRUM-1009: <c>groupBy</c> may be a list of two fields (a likelihood by impact matrix in one read); a measure <c>{ "fn": "share", "of": "loans" }</c> is
+/// database, <see cref="RecordAggregateSql"/>; <c>maxRows</c> is the most groups), sorting and paging as <see cref="AggregateGroups"/>. SCRUM-1009: <c>groupBy</c> may be a list of two fields (a likelihood by impact matrix in one read); a measure <c>{ "fn": "share", "of": "loans" }</c> is
 /// a measure's part of its total over all groups (0 to 1) and <c>{ "fn": "ratio", "of": "weighted", "by": "weights" }</c> one measure divided by another (a weighted average); both name earlier
 /// measures and give null when they would divide by zero. SCRUM-1209: <c>{ "name": "score", "fn": "expr", "expr": "measures.weight * measures.rating" }</c> works out an expression (ADR-0015) per group
 /// over <c>measures</c> (the group's values and the measures before it) and, with <c>"settings": "x-settings"</c>, <c>settings</c> (the newest active row of that record type, as in a computed
@@ -83,7 +83,7 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
     /// <summary>SCRUM-1250 (E6): <c>"bucket": "month"</c> (and <c>"months": n</c>) of the parameters; null when the source does not bucket.</summary>
     private static MonthBucket? BucketOf(IReadOnlyDictionary<string, string?> parameters)
         => parameters.GetValueOrDefault("bucket") == "month"
-            ? new MonthBucket(int.TryParse(parameters.GetValueOrDefault("months"), CultureInfo.InvariantCulture, out var window) ? Math.Clamp(window, 1, EntityAggregateProvider.MaxMonths) : null,
+            ? new MonthBucket(int.TryParse(parameters.GetValueOrDefault("months"), CultureInfo.InvariantCulture, out var window) ? Math.Clamp(window, 1, AggregateGroups.MaxMonths) : null,
                 DateTime.Now, parameters.GetValueOrDefault("emptyMonths") == "true") : null;
 
     /// <summary>A measure worked out from other measures after the grouping: share of the total of <c>Of</c>, or <c>Of</c> divided by <c>By</c>.</summary>
@@ -99,12 +99,12 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
             // no groupBy: one row of totals over all the rows read (a count of 0 when there are none)
             const string all = "\u001Fall";
             var shiftedUp = measures.Select(m => m with { ValueIndex = m.ValueIndex + 1, FilterIndex = m.FilterIndex + 1 }).ToList();   // SCRUM-1250 (E13): a measure's where column too
-            result = EntityAggregateProvider.Aggregate(rows.Select(r => new object?[] { "" }.Concat(r).ToArray()), all, shiftedUp)
+            result = AggregateGroups.Aggregate(rows.Select(r => new object?[] { "" }.Concat(r).ToArray()), all, shiftedUp)
                 .Select(row => row.Where(kv => kv.Key != all).ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.Ordinal)).ToList();
             if (result.Count == 0) result.Add(measures.ToDictionary(m => m.Name, m => m.Function == "count" ? (object?)0 : null, StringComparer.Ordinal));
         }
         else if (groups.Count == 1)
-            result = bucket is null ? EntityAggregateProvider.Aggregate(rows, groups[0], measures) : EntityAggregateProvider.Months(rows, groups[0], measures, bucket.Months, bucket.Now, bucket.Empty);   // SCRUM-1250 (E6)
+            result = bucket is null ? AggregateGroups.Aggregate(rows, groups[0], measures) : AggregateGroups.Months(rows, groups[0], measures, bucket.Months, bucket.Now, bucket.Empty);   // SCRUM-1250 (E6)
         else
         {
             const string sep = "\u001F", key = "\u001Fgroup";
@@ -116,7 +116,7 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
                 return new object?[] { k }.Concat(r.Skip(2)).ToArray();
             }).ToList();
             var shifted = measures.Select(m => m with { ValueIndex = m.ValueIndex - 1, FilterIndex = m.FilterIndex - 1 }).ToList();   // SCRUM-1250 (E13): a measure's where column too
-            result = EntityAggregateProvider.Aggregate(keyed, key, shifted).Select(row =>
+            result = AggregateGroups.Aggregate(keyed, key, shifted).Select(row =>
             {
                 var (a, b) = originals[(string)row[key]!];
                 var shaped = new Dictionary<string, object?>(StringComparer.Ordinal) { [groups[0]] = a ?? "", [groups[1]] = b ?? "" };
@@ -186,10 +186,10 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
             errors.Add(new("/bucket", "wrong-type", "Def_Err_Type", "bucket is \"month\" and groups the one date field of groupBy by month (yyyy-MM)."));
         if (parameters?["emptyMonths"] is { } emptyNode && (parameters["bucket"] is null || parameters["months"] is not null || !(emptyNode is JsonValue ev && ev.TryGetValue<bool>(out _))))   // SCRUM-1087
             errors.Add(new("/emptyMonths", "wrong-type", "Def_Err_Type", "emptyMonths is true or false, with bucket \"month\" and without months: a month without rows between the first and the last one counts 0."));
-        if (parameters?["months"] is { } monthsNode && (parameters["bucket"] is null || !(monthsNode is JsonValue mo && mo.TryGetValue<int>(out var months) && months is >= 1 and <= EntityAggregateProvider.MaxMonths)))
-            errors.Add(new("/months", "range", "Def_Err_Range", $"months is a whole number from 1 to {EntityAggregateProvider.MaxMonths}, with bucket \"month\": the last months up to the current one, a month without rows counting 0."));
-        if (parameters?["maxRows"] is { } mr && !(mr is JsonValue mv && mv.TryGetValue<int>(out var max) && max is >= 1 and <= EntityAggregateProvider.AbsoluteMaxRows))
-            errors.Add(new("/maxRows", "range", "Def_Err_Range", $"maxRows is a whole number from 1 to {EntityAggregateProvider.AbsoluteMaxRows}."));
+        if (parameters?["months"] is { } monthsNode && (parameters["bucket"] is null || !(monthsNode is JsonValue mo && mo.TryGetValue<int>(out var months) && months is >= 1 and <= AggregateGroups.MaxMonths)))
+            errors.Add(new("/months", "range", "Def_Err_Range", $"months is a whole number from 1 to {AggregateGroups.MaxMonths}, with bucket \"month\": the last months up to the current one, a month without rows counting 0."));
+        if (parameters?["maxRows"] is { } mr && !(mr is JsonValue mv && mv.TryGetValue<int>(out var max) && max is >= 1 and <= AggregateGroups.AbsoluteMost))
+            errors.Add(new("/maxRows", "range", "Def_Err_Range", $"maxRows is a whole number from 1 to {AggregateGroups.AbsoluteMost}."));
         if (parameters?["measures"] is not JsonArray measures || measures.Count is 0 or > MaxMeasures) { errors.Add(new("/measures", "required", "Def_Err_Required", $"measures is a list of 1 to {MaxMeasures} aggregates.")); return errors; }
         var names = new HashSet<string>(groups, StringComparer.Ordinal);
         var measured = new HashSet<string>(StringComparer.Ordinal);   // the plain measures a share or ratio may name
@@ -221,12 +221,14 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
             errors.Add(new("/sort", "invalid-name", "Def_Err_Key", "sort is a list of up to 3 group or measure names, a leading - for descending: the order when the request asks for none."));
         if (parameters["filterable"] is { } fl && (fl is not JsonArray || EntityJson.Names(fl).Any(n => !RecordSql.IsName(n))))   // SCRUM-1204
             errors.Add(new("/filterable", "invalid-name", "Def_Err_Key", "filterable is a list of the field names a page may filter (f.{field})."));
+        errors.AddRange(AggregateMeasureRows.Validate(parameters));   // SCRUM-1398: the row of totals as a row per measure
+        errors.Expect(parameters["as"], n => n is JsonObject second && second.All(x => RecordLookups.Label.IsMatch(x.Key) && groups.Contains(EntityJson.Str(x.Value) ?? "")), "/as", "as maps a second column name (letters and digits) to a field of groupBy.");   // SCRUM-1398
         RecordLookups.Check(parameters, groups, "groupBy fields", errors);   // SCRUM-1028: the label of a lookup group
         return errors;
     }
 
     private static int MostGroups(IReadOnlyDictionary<string, string?> parameters)
-        => int.TryParse(parameters.GetValueOrDefault("maxRows"), CultureInfo.InvariantCulture, out var configured) ? Math.Clamp(configured, 1, EntityAggregateProvider.AbsoluteMaxRows) : EntityAggregateProvider.DefaultMaxRows;
+        => int.TryParse(parameters.GetValueOrDefault("maxRows"), CultureInfo.InvariantCulture, out var configured) ? Math.Clamp(configured, 1, AggregateGroups.AbsoluteMost) : AggregateGroups.DefaultMost;
 
     // a measure worked out from the ones before it: an expression (SCRUM-1209), a share or a ratio
     private static void CheckDerived(JsonObject m, string fn, string at, HashSet<string> measured, List<DefinitionFieldError> errors)
@@ -287,7 +289,7 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
         filter.Fixed(await RecordWhere.PrepareAsync(scope.ServiceProvider, filter, type, JsonNode.Parse(request.Parameters.GetValueOrDefault("where") ?? "{}") as JsonObject, Asked, ct), request.UserName);   // SCRUM-1250 (P8)
         // SCRUM-1204: the page filters (f.{field}) on the fields named in filterable, so a detail page totals the children of its own record; without filterable they are not applied
         if (RecordFields.Unknown(type, filterable) is { } notField) throw new GridQueryException($"'{notField}' is not a field of {type.Key}.");
-        if (filterable.Count > 0) foreach (var f in request.Grid.Filters) filter.Column(f, filterable);
+        if (filterable.Count > 0) foreach (var f in PageFilters(request)) filter.Column(f, filterable);
         if (ReadsHidden(type, request.Roles, reads)) throw new UnauthorizedAccessException();   // SCRUM-1263, SCRUM-1301: the check MayAsync asks
         if (RecordFields.Unknown(type, reads.Conditioned) is { } notTested) throw new GridQueryException($"'{notTested}' is not a field of {type.Key}.");   // SCRUM-1250 (E13)
         var columns = groups.Concat(valueFields).ToList();
@@ -304,27 +306,35 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
         var keys = groups.Select(g => bucket is not null ? RecordAggregateSql.GroupKey.Month : RecordFields.Of(type, g) is { Type: "date" or "datetime" } ? RecordAggregateSql.GroupKey.Second : RecordAggregateSql.GroupKey.Plain).ToList();
         var names = Enumerable.Range(0, groups.Count + measures.Count).Select(at => "v" + at.ToString(CultureInfo.InvariantCulture)).ToList();
         var rows = await RecordDb.RowsAsync(db, RecordAggregateSql.Of(selected, RecordSql.Quoted(type.Key) + filter.Sql, keys, asked), parameters, names, ct);
-        EntityGroups.Refuse(rows.Count, maxRows);
+        AggregateGroups.Refuse(rows.Count, maxRows);
         var settingsKeys = derived.Select(d => d.Settings).OfType<string>().Distinct(StringComparer.Ordinal).ToList();   // SCRUM-1209
         var settings = settingsKeys.Count == 0 ? null : await RecordRules.SettingsAsync(scope.ServiceProvider, db, settingsKeys, ct);
         var grouped = Compute(rows.Select(r => names.Select((n, at) => bucket is not null && at == 0 ? r[n] : RecordValues.Shown(r[n])).ToArray()), groups, measures, derived, settings, bucket);
         // SCRUM-1028: a group by a lookup field gets the label of the row it points to (lookups name group fields)
         await RecordLookups.ApplyAsync(scope.ServiceProvider, db, type, grouped, request.Parameters.GetValueOrDefault("lookups"), request.Roles, request.UserName, request.Culture, ct);
+        if (groups.Count == 0 && AggregateMeasureRows.Of(request.Parameters) is { } shape)   // SCRUM-1398
+            return AggregateMeasureRows.Page(AggregateMeasureRows.Rows(grouped[0], allNodes, shape, request.Culture), shape, request.Grid);
         return Shaped(grouped, request);
     }
+
+    // SCRUM-1398: with measureRows a filter on one of its two columns is a filter of those rows, not of the records
+    private static IEnumerable<GridFilter> PageFilters(GridDataRequest request)
+        => AggregateMeasureRows.Of(request.Parameters) is { } shape ? request.Grid.Filters.Where(f => !AggregateMeasureRows.IsColumn(shape, f.Field)) : request.Grid.Filters;
 
     // SCRUM-1250 (wave 2c): `sort` is the order when the request asks for none, `limit` keeps the first groups of the order
     private static (IReadOnlyList<object> Items, int Total) Shaped(List<Dictionary<string, object?>> grouped, GridDataRequest request)
     {
+        foreach (var (second, group) in request.Parameters.Json(RecordGridProvider.AliasParameter) as JsonObject ?? [])   // SCRUM-1398: "as", a second name of a group field, as in a grid
+            foreach (var row in grouped) row[second] = row.GetValueOrDefault(EntityJson.Str(group) ?? "");
         var sortRequest = request.Grid;
         if (sortRequest.Sort.Count == 0 && JsonNode.Parse(request.Parameters.GetValueOrDefault("sort") ?? "[]") is JsonArray defaultSort && defaultSort.Count > 0)
             sortRequest = sortRequest with { Sort = EntityJson.Names(defaultSort).Select(n => new GridSort(n.TrimStart('-'), n.StartsWith('-'))).ToList() };
         if (int.TryParse(request.Parameters.GetValueOrDefault("limit"), CultureInfo.InvariantCulture, out var keep) && keep > 0)
         {
-            var all = EntityAggregateProvider.Shape(grouped, sortRequest with { Page = 1, PageSize = Math.Max(1, keep) });
+            var all = AggregateGroups.Shape(grouped, sortRequest with { Page = 1, PageSize = Math.Max(1, keep) });
             grouped = all.Items.Cast<Dictionary<string, object?>>().ToList();
             sortRequest = sortRequest with { Page = request.Grid.Page, PageSize = request.Grid.PageSize };
         }
-        return EntityAggregateProvider.Shape(grouped, sortRequest);
+        return AggregateGroups.Shape(grouped, sortRequest);
     }
 }

@@ -2555,21 +2555,12 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "MaterialCategory",
-            "fields": [
-              "Code",
-              "Name",
-              "Description",
-              "ParentCategoryId",
-              "IsActive"
-            ],
-            "search": [
-              "Code",
-              "Name",
-              "Description"
-            ]
+            "recordType": "warehouse.material-category",
+            "fields": ["code", "name", "description", "parent-category", "is-active"],
+            "as": { "parentCategoryId": "parent-category", "isActive": "is-active", "materialCategoryId": "id" },
+            "search": ["code", "name", "description"]
           }
         }
       },
@@ -2585,13 +2576,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "MaterialCategory",
-            "value": "MaterialCategoryId",
-            "label": "Name",
-            "active": "IsActive"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "warehouse.material-category", "label": "name" }
         }
       },
       "material-item-categories": {
@@ -2606,13 +2592,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "MaterialCategory",
-            "value": "MaterialCategoryId",
-            "label": "Name",
-            "active": "IsActive"
-          },
+          "provider": "record-options",
+          "parameters": { "recordType": "warehouse.material-category", "label": "name" },
           "permission": "MaterialItem.View"
         }
       },
@@ -2628,14 +2609,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "Discipline",
-            "value": "DisciplineId",
-            "label": "Name",
-            "active": "IsActive",
-            "orderBy": "Name"
-          },
+          "provider": "record-options",
+          "parameters": { "recordType": "organization.discipline", "label": "name" },
           "permission": "MaterialItem.View"
         }
       },
@@ -2651,13 +2626,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "MaterialUOM",
-            "value": "MaterialUOMId",
-            "label": "Code",
-            "active": "IsActive"
-          },
+          "provider": "record-options",
+          "parameters": { "recordType": "warehouse.unit", "label": "code" },
           "permission": "MaterialItem.View"
         }
       },
@@ -2673,13 +2643,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "Vendor",
-            "value": "VendorId",
-            "label": "Name",
-            "orderBy": "Name"
-          },
+          "provider": "record-options",
+          "parameters": { "recordType": "core.vendor", "label": "name", "activeOnly": false },
           "permission": "MaterialItem.View"
         }
       },
@@ -2695,14 +2660,9 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
+          "provider": "record-options",
           "permission": "PurchaseOrder.Create",
-          "parameters": {
-            "entity": "Vendor",
-            "value": "VendorId",
-            "label": "Name",
-            "active": "IsActive"
-          }
+          "parameters": { "recordType": "core.vendor", "label": "name" }
         }
       },
       "uoms-grid": {
@@ -2717,21 +2677,12 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "MaterialUOM",
-            "fields": [
-              "Code",
-              "Name",
-              "Description",
-              "ConversionFactor",
-              "IsActive"
-            ],
-            "search": [
-              "Code",
-              "Name",
-              "Description"
-            ]
+            "recordType": "warehouse.unit",
+            "fields": ["code", "name", "description", "conversion-factor", "is-active"],
+            "as": { "conversionFactor": "conversion-factor", "isActive": "is-active", "materialUOMId": "id" },
+            "search": ["code", "name", "description"]
           }
         }
       }
@@ -2749,34 +2700,13 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "MaterialCategory",
-            "map": {
-              "code": "Code",
-              "name": "Name",
-              "parentCategoryId": "ParentCategoryId",
-              "description": "Description"
-            },
-            "required": [
-              "Code",
-              "Name"
-            ],
-            "defaults": {
-              "IsActive": true,
-              "CreatedDate": "$now"
-            },
-            "unique": [
-              {
-                "fields": [
-                  "Code"
-                ],
-                "message": {
-                  "en": "This code already exists.",
-                  "fa": "این کد از قبل وجود دارد."
-                }
-              }
-            ]
+            "recordType": "warehouse.material-category",
+            "gate": "create",
+            "map": { "code": "code", "name": "name", "parentCategoryId": "parent-category", "description": "description" },
+            "required": ["code", "name"],
+            "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد از قبل وجود دارد." } }]
           },
           "success": {
             "en": "Material category created.",
@@ -2797,28 +2727,13 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.update",
+          "handler": "record.update",
           "parameters": {
-            "entity": "MaterialCategory",
-            "map": {
-              "name": "Name",
-              "parentCategoryId": "ParentCategoryId",
-              "description": "Description"
-            },
-            "required": [
-              "Name"
-            ],
-            "unique": [
-              {
-                "fields": [
-                  "Code"
-                ],
-                "message": {
-                  "en": "This code already exists.",
-                  "fa": "این کد از قبل وجود دارد."
-                }
-              }
-            ]
+            "recordType": "warehouse.material-category",
+            "permission": "InventoryMasterData.Edit",
+            "map": { "name": "name", "parentCategoryId": "parent-category", "description": "description" },
+            "required": ["name"],
+            "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد از قبل وجود دارد." } }]
           },
           "success": {
             "en": "Material category saved.",
@@ -2839,11 +2754,8 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.toggle",
-          "parameters": {
-            "entity": "MaterialCategory",
-            "property": "IsActive"
-          },
+          "handler": "record.toggle",
+          "parameters": { "recordType": "warehouse.material-category", "permission": "InventoryMasterData.Edit" },
           "success": {
             "en": "Status updated.",
             "fa": "وضعیت به‌روز شد."
@@ -3021,33 +2933,13 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "MaterialUOM",
-            "map": {
-              "code": "Code",
-              "name": "Name",
-              "description": "Description"
-            },
-            "required": [
-              "Code",
-              "Name"
-            ],
-            "defaults": {
-              "IsActive": true,
-              "CreatedDate": "$now"
-            },
-            "unique": [
-              {
-                "fields": [
-                  "Code"
-                ],
-                "message": {
-                  "en": "This code already exists.",
-                  "fa": "این کد از قبل وجود دارد."
-                }
-              }
-            ]
+            "recordType": "warehouse.unit",
+            "gate": "create",
+            "map": { "code": "code", "name": "name", "description": "description" },
+            "required": ["code", "name"],
+            "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد از قبل وجود دارد." } }]
           },
           "success": {
             "en": "Unit of measure created.",
@@ -3068,27 +2960,13 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.update",
+          "handler": "record.update",
           "parameters": {
-            "entity": "MaterialUOM",
-            "map": {
-              "name": "Name",
-              "description": "Description"
-            },
-            "required": [
-              "Name"
-            ],
-            "unique": [
-              {
-                "fields": [
-                  "Code"
-                ],
-                "message": {
-                  "en": "This code already exists.",
-                  "fa": "این کد از قبل وجود دارد."
-                }
-              }
-            ]
+            "recordType": "warehouse.unit",
+            "permission": "InventoryMasterData.Edit",
+            "map": { "name": "name", "description": "description" },
+            "required": ["name"],
+            "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد از قبل وجود دارد." } }]
           },
           "success": {
             "en": "Unit of measure saved.",
@@ -3109,11 +2987,8 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.toggle",
-          "parameters": {
-            "entity": "MaterialUOM",
-            "property": "IsActive"
-          },
+          "handler": "record.toggle",
+          "parameters": { "recordType": "warehouse.unit", "permission": "InventoryMasterData.Edit" },
           "success": {
             "en": "Status updated.",
             "fa": "وضعیت به‌روز شد."
@@ -3133,35 +3008,20 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "Vendor",
+            "recordType": "core.vendor",
+            "gate": "create",
             "map": {
-              "name": "Name",
-              "vendorCode": "VendorCode",
-              "country": "Country",
-              "contactName": "ContactName",
-              "contactEmail": "ContactEmail",
-              "contactPhone": "ContactPhone"
+              "name": "name",
+              "vendorCode": "vendor-code",
+              "country": "country",
+              "contactName": "contact-name",
+              "contactEmail": "contact-email",
+              "contactPhone": "contact-phone"
             },
-            "required": [
-              "Name"
-            ],
-            "defaults": {
-              "IsActive": true,
-              "CreatedDate": "$now"
-            },
-            "unique": [
-              {
-                "fields": [
-                  "Name"
-                ],
-                "message": {
-                  "en": "A vendor with this name already exists.",
-                  "fa": "فروشنده‌ای با این نام وجود دارد."
-                }
-              }
-            ]
+            "required": ["name"],
+            "unique": [{ "fields": ["name"], "message": { "en": "A vendor with this name already exists.", "fa": "فروشنده‌ای با این نام وجود دارد." } }]
           },
           "success": {
             "en": "The vendor was created.",
@@ -3182,31 +3042,20 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.update",
+          "handler": "record.update",
           "parameters": {
-            "entity": "Vendor",
+            "recordType": "core.vendor",
+            "permission": "Vendors.Edit",
             "map": {
-              "name": "Name",
-              "vendorCode": "VendorCode",
-              "country": "Country",
-              "contactName": "ContactName",
-              "contactEmail": "ContactEmail",
-              "contactPhone": "ContactPhone"
+              "name": "name",
+              "vendorCode": "vendor-code",
+              "country": "country",
+              "contactName": "contact-name",
+              "contactEmail": "contact-email",
+              "contactPhone": "contact-phone"
             },
-            "required": [
-              "Name"
-            ],
-            "unique": [
-              {
-                "fields": [
-                  "Name"
-                ],
-                "message": {
-                  "en": "A vendor with this name already exists.",
-                  "fa": "فروشنده‌ای با این نام وجود دارد."
-                }
-              }
-            ]
+            "required": ["name"],
+            "unique": [{ "fields": ["name"], "message": { "en": "A vendor with this name already exists.", "fa": "فروشنده‌ای با این نام وجود دارد." } }]
           },
           "success": {
             "en": "The vendor was updated.",

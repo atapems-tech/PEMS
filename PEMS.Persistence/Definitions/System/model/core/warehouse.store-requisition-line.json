@@ -110,14 +110,12 @@
         "description": { "fa": "متریال‌های انباری", "en": "Stock materials" },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
+          "provider": "record-options",
           "parameters": {
-            "entity": "MaterialItem",
-            "value": "MaterialItemId",
-            "label": "{MaterialCode} - {Description}",
-            "active": "IsActive",
-            "where": { "IsStockItem": true },
-            "orderBy": "MaterialCode"
+            "recordType": "warehouse.material-item",
+            "label": "{material-code} - {description}",
+            "order": "material-code",
+            "where": { "is-stock-item": true }
           },
           "permission": "StoreRequisition.View"
         }

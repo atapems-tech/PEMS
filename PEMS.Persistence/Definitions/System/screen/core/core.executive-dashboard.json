@@ -1326,17 +1326,8 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
-          "parameters": {
-            "entity": "Equipment",
-            "measures": [
-              {
-                "name": "equipment",
-                "fn": "count"
-              }
-            ],
-            "openCounts": true
-          }
+          "provider": "record-aggregate",
+          "parameters": { "recordType": "assets.equipment", "openCounts": true, "measures": [{ "name": "equipment", "fn": "count" }] }
         }
       },
       "executive-letters": {

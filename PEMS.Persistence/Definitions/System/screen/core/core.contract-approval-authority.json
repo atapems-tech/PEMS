@@ -355,27 +355,20 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "ContractApprovalAuthorityRule",
-            "fields": [
-              "ContractApprovalAuthorityRuleId",
-              "Priority",
-              "MinValue",
-              "MaxValue",
-              "CriticalityClass",
-              "RequiredApproverRole",
-              "Description",
-              "IsActive"
-            ],
-            "search": [
-              "RequiredApproverRole",
-              "Description"
-            ],
-            "sort": [
-              "Priority",
-              "-ContractApprovalAuthorityRuleId"
-            ]
+            "recordType": "supply.contract-approval-rule",
+            "fields": ["priority", "min-value", "max-value", "criticality-class", "approver-role", "description", "is-active"],
+            "as": {
+              "minValue": "min-value",
+              "maxValue": "max-value",
+              "criticalityClass": "criticality-class",
+              "requiredApproverRole": "approver-role",
+              "isActive": "is-active",
+              "contractApprovalAuthorityRuleId": "id"
+            },
+            "search": ["approver-role", "description"],
+            "sort": ["priority", "-id"]
           }
         }
       },
@@ -391,12 +384,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "ApplicationRole",
-            "value": "Name",
-            "label": "Name"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "core.role", "value": "name", "label": "name", "activeOnly": false }
         }
       }
     },
@@ -475,11 +464,8 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.toggle",
-          "parameters": {
-            "entity": "ContractApprovalAuthorityRule",
-            "property": "IsActive"
-          },
+          "handler": "record.toggle",
+          "parameters": { "recordType": "supply.contract-approval-rule", "gate": "edit" },
           "success": {
             "en": "Status updated.",
             "fa": "وضعیت به‌روز شد."

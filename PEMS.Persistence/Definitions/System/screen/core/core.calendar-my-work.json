@@ -188,76 +188,44 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "WorkOrder",
-            "fields": [
-              "WorkOrderNumber",
-              "EquipmentId",
-              "WorkOrderType",
-              "Status",
-              "PlannedStart",
-              "PlannedFinish",
-              "AssignedTeamId",
-              "AssignedEmployeeId"
-            ],
-            "where": {
-              "IsActive": true,
-              "AssignedEmployeeId": "$user.employeeId",
-              "PlannedStart": {
-                "beforeDayEnd": "param:date?"
-              },
-              "PlannedFinish": {
-                "afterDayStart": "param:date?"
-              }
+            "recordType": "work.work-order",
+            "fields": ["work-order-number", "equipment", "work-order-type", "status", "planned-start", "planned-finish", "assigned-team", "assigned-employee"],
+            "as": {
+              "equipment": "equipmentText",
+              "workOrderNumber": "work-order-number",
+              "equipmentId": "equipment",
+              "workOrderType": "work-order-type",
+              "plannedStart": "planned-start",
+              "plannedFinish": "planned-finish",
+              "assignedTeamId": "assigned-team",
+              "assignedEmployeeId": "assigned-employee",
+              "workOrderId": "id"
             },
-            "sort": [
-              "PlannedStart"
-            ],
+            "sort": ["planned-start"],
+            "where": {
+              "is-active": true,
+              "assigned-employee": "$userEmployee",
+              "planned-start": { "beforeDayEnd": "param:date?" },
+              "planned-finish": { "afterDayStart": "param:date?" }
+            },
             "lookups": [
-              {
-                "name": "equipment",
-                "entity": "Equipment",
-                "foreignKey": "EquipmentId",
-                "label": "TagNumber",
-                "labelAccess": "grid"
-              },
-              {
-                "name": "description",
-                "entity": "Equipment",
-                "foreignKey": "EquipmentId",
-                "label": "Description",
-                "labelAccess": "grid"
-              },
-              {
-                "name": "team",
-                "entity": "Team",
-                "foreignKey": "AssignedTeamId",
-                "label": "Name",
-                "labelAccess": "grid"
-              }
+              { "name": "equipmentText", "field": "equipment", "label": "TagNumber", "labelAccess": "grid" },
+              { "name": "description", "field": "equipment", "label": "Description", "labelAccess": "grid" },
+              { "name": "team", "field": "assigned-team", "label": "Name", "labelAccess": "grid" }
             ],
             "overlaps": [
               {
                 "name": "inConflict",
-                "by": "AssignedEmployeeId",
-                "start": "PlannedStart",
-                "end": "PlannedFinish",
-                "except": {
-                  "Status": [
-                    "Cancelled",
-                    "Rejected"
-                  ]
-                },
+                "by": "assigned-employee",
+                "start": "planned-start",
+                "end": "planned-finish",
+                "except": { "status": ["Cancelled", "Rejected"] },
                 "over": "all"
               }
             ],
-            "computed": [
-              {
-                "name": "conflict",
-                "expression": "inConflict ? '!' : ''"
-              }
-            ]
+            "computed": [{ "name": "conflict", "expression": "row.inConflict ? '!' : ''" }]
           }
         }
       }

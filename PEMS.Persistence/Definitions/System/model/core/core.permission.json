@@ -1,0 +1,35 @@
+{
+  "kind": "model",
+  "key": "core.permission",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Permission",
+    "fa": "مجوز"
+  },
+  "description": {
+    "en": "The permissions of the system, on the Permissions table; read only.",
+    "fa": "مجوزهای سامانه، روی جدول Permissions؛ فقط خواندنی."
+  },
+  "payload": {
+    "model": {
+      "module": "core",
+      "slug": "permission",
+      "titleField": "name"
+    },
+    "storage": {
+      "adopt": {
+        "table": { "name": "Permissions", "key": "PermissionId" },
+        "write": false,
+        "columns": { "name": "Name" },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
+      }
+    },
+    "fields": [{"slug": "name", "type": "text", "title": {"en": "Name", "fa": "نام"}, "maxLength": 200, "required": true}],
+    "access": {
+      "everyone": ["read"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "fixed": { "read": ["SystemAdmin"] }
+    }
+  }
+}

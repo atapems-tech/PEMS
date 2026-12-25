@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Identity;
@@ -29,6 +30,30 @@ public class SecurityAuditLogTests
         Assert.Contains("PasswordHash: [changed]", logs[1].ChangedFieldsSummary);
         Assert.Contains("FullName: Alice -> Alice B", logs[1].ChangedFieldsSummary);          // قبل → بعد
         Assert.Contains("UserName=alice", logs[0].ChangedFieldsSummary);                     // مقدار ایجادشده (بدون راز)
+    }
+
+    /// <summary>SCRUM-1398: every property marked as a secret is masked, not only the password hash; who, when and that it changed stay.</summary>
+    [Fact]
+    public async Task A_changed_token_and_a_changed_storage_password_are_logged_without_a_value()
+    {
+        await using var ctx = PemsDbContextFactory.CreateInMemory("sec-audit3-" + Guid.NewGuid());
+        ctx.CurrentUserName = "admin";
+        var token = new IdentityUserToken<int> { UserId = 5, LoginProvider = "App", Name = "AuthenticatorKey", Value = "KEY-OLD" };
+        var storage = new StorageProvider { Name = "Files", Code = "F", RootPath = "/f", EncryptedPassword = "KEY-OLD" };
+        ctx.AddRange(token, storage);
+        await ctx.SaveChangesAsync();
+        token.Value = "KEY-NEW"; storage.EncryptedPassword = "KEY-NEW"; storage.RootPath = "/g";
+        await ctx.SaveChangesAsync();
+        ctx.RemoveRange(token, storage);
+        await ctx.SaveChangesAsync();
+
+        var logs = await ctx.AuditLogs.AsNoTracking().ToListAsync();
+        Assert.All(logs, l => { Assert.Equal("admin", l.UserName); Assert.DoesNotContain("KEY-", l.ChangedFieldsSummary ?? ""); });
+        Assert.Contains(logs, l => l.Action == "Update" && l.ChangedFieldsSummary == "Value: [changed]");
+        var changed = Assert.Single(logs, l => l.EntityName == "StorageProvider" && l.Action == "Update").ChangedFieldsSummary;
+        Assert.Contains("EncryptedPassword: [changed]", changed);
+        Assert.Contains("RootPath: /f -> /g", changed);
+        Assert.Equal(6, logs.Count);   // both rows: made, changed, deleted
     }
 
     [Fact]

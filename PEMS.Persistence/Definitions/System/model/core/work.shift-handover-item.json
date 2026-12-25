@@ -7,10 +7,7 @@
     "fa": "مورد تحویل شیفت",
     "en": "Item of a shift handover"
   },
-  "description": {
-    "fa": "بخش خواندنی موارد تحویل شیفت: آنچه هر مورد به آن اشاره می‌کند.",
-    "en": "The read side of the items of a handover: what each one points to."
-  },
+  "description": { "en": "The items of a shift handover: what each one points to.", "fa": "اقلام یک تحویل شیفت: هرکدام به چه چیزی اشاره دارد." },
   "payload": {
     "model": {
       "module": "work",
@@ -24,7 +21,7 @@
           "name": "ShiftHandoverItems",
           "key": "ShiftHandoverItemId"
         },
-        "write": false,
+        "write": true,
         "columns": {
           "handover": "ShiftHandoverId",
           "item-type": "ItemType",
@@ -58,7 +55,9 @@
         "title": {
           "fa": "نوع",
           "en": "Type"
-        }
+        },
+        "multiline": true,
+        "required": true
       },
       {
         "slug": "reference-type",
@@ -66,7 +65,8 @@
         "title": {
           "fa": "نوع مرجع",
           "en": "Reference type"
-        }
+        },
+        "multiline": true
       },
       {
         "slug": "reference",
@@ -83,12 +83,14 @@
           "fa": "شرح",
           "en": "Description"
         },
-        "multiline": true
+        "multiline": true,
+        "required": true
       }
     ],
     "access": {
       "everyone": [
-        "read"
+        "read",
+        "create"
       ],
       "derivedOff": [
         "create",
@@ -105,7 +107,8 @@
             "permission": "ShiftHandover.View"
           }
         ]
-      }
+      },
+      "gates": { "create": { "permission": "ShiftHandover.Prepare" } }
     }
   }
 }

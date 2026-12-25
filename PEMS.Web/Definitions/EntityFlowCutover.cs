@@ -377,7 +377,7 @@ public static class EntityFlowCutover
         var type = model.GetEntityTypes().FirstOrDefault(t => string.Equals(t.GetTableName(), map.Table, StringComparison.Ordinal));
         if (type is null) return (null, $"legacy.histories: '{map.Table}' is not a table of the EF model.");
         var store = StoreObjectIdentifier.Table(map.Table, type.GetSchema());
-        var columns = type.GetProperties().Select(p => p.GetColumnName(store)).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        var columns = type.GetProperties().Where(p => !p.IsSecret()).Select(p => p.GetColumnName(store)).OfType<string>().ToHashSet(StringComparer.Ordinal);
         var missing = new[] { map.Key, map.From, map.To, map.By, map.At, map.Comment }.OfType<string>().Where(c => !columns.Contains(c)).ToList();
         if (missing.Count > 0) return (null, $"legacy.histories: {map.Table} has no column {string.Join(", ", missing.Select(c => "'" + c + "'"))}.");
         static string Col(string? c) => c is null ? "NULL" : "[" + c.Replace("]", "]]") + "]";

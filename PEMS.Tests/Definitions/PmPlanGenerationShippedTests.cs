@@ -78,7 +78,7 @@ public sealed class PmPlanGenerationShippedTests
         Assert.Null(Parameters(Generate)["transaction"]);
         Assert.False((bool)Parameters(GenerateDue)["transaction"]!);
         // whatever reads or writes for the plan names the right of the page
-        foreach (var step in Parameters(Generate)["steps"]!.AsArray().OfType<JsonObject>().Where(s => (string?)s["handler"] is "record.read" or "entity.read" or "entity.createMany" or "workflow.start" or "record.update-where"))
+        foreach (var step in Parameters(Generate)["steps"]!.AsArray().OfType<JsonObject>().Where(s => (string?)s["handler"] is "record.read" or "record.createMany" or "workflow.start" or "record.update-where"))
             Assert.Equal(Edit, (string?)step["parameters"]!["permission"]);
     }
 

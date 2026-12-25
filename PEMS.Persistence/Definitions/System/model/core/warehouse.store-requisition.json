@@ -339,14 +339,12 @@
         "reads": {
           "warehouse-intake-warehouses": {
             "title": { "en": "Supplying warehouses", "fa": "انبارهای تأمین‌کننده" },
-            "permission": "StoreRequisition.View",
             "kind": "provider",
-            "provider": "entity-options",
-            "entity": "Warehouse",
-            "value": "WarehouseId",
-            "label": "{Code} - {Name}",
-            "active": "IsActive",
-            "orderBy": "Code"
+            "provider": "record-options",
+            "recordType": "warehouse.warehouse",
+            "permission": "StoreRequisition.View",
+            "label": "{code} - {name}",
+            "order": "code"
           }
         }
       },
@@ -897,8 +895,8 @@
         "description": { "fa": "انبارها", "en": "Warehouses" },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": { "entity": "Warehouse", "value": "WarehouseId", "label": "Code", "active": "IsActive" },
+          "provider": "record-options",
+          "parameters": { "recordType": "warehouse.warehouse", "label": "code" },
           "permission": "StoreRequisition.View"
         }
       },

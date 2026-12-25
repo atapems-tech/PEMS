@@ -3187,43 +3187,22 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "MaintenanceActivity",
-            "fields": [
-              "Code",
-              "Name",
-              "MaintenanceGroupId",
-              "MaintenanceTypeId",
-              "IsActive",
-              "DisplayOrder"
-            ],
-            "search": [
-              "Code",
-              "Name"
-            ],
-            "sort": [
-              "MaintenanceGroupId",
-              "DisplayOrder",
-              "Name"
-            ],
-            "where": {
-              "IsActive": true
+            "recordType": "maintenance.activity",
+            "fields": ["code", "name", "group", "maintenance-type", "is-active", "display-order"],
+            "as": {
+              "maintenanceGroupId": "group",
+              "maintenanceTypeId": "maintenance-type",
+              "isActive": "is-active",
+              "displayOrder": "display-order",
+              "maintenanceActivityId": "id"
             },
-            "lookups": [
-              {
-                "name": "maintenanceGroup",
-                "entity": "MaintenanceGroup",
-                "foreignKey": "MaintenanceGroupId",
-                "label": "Name"
-              },
-              {
-                "name": "maintenanceType",
-                "entity": "MaintenanceType",
-                "foreignKey": "MaintenanceTypeId",
-                "label": "Name"
-              }
-            ]
+            "search": ["code", "name"],
+            "sort": ["group", "display-order", "name"],
+            "where": { "is-active": true },
+            "lookups": [{ "name": "maintenanceGroup", "field": "group", "label": "Name" }, { "name": "maintenanceType", "field": "maintenance-type", "label": "name" }],
+            "asStored": true
           }
         }
       },
@@ -3239,31 +3218,15 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "Certification",
-            "fields": [
-              "Name",
-              "DisciplineId",
-              "IsActive"
-            ],
-            "search": [
-              "Name"
-            ],
-            "sort": [
-              "Name"
-            ],
-            "where": {
-              "IsActive": true
-            },
-            "lookups": [
-              {
-                "name": "detail",
-                "entity": "Discipline",
-                "foreignKey": "DisciplineId",
-                "label": "Name"
-              }
-            ]
+            "recordType": "maintenance.certification",
+            "fields": ["name", "discipline", "is-active"],
+            "as": { "disciplineId": "discipline", "isActive": "is-active", "certificationId": "id" },
+            "search": ["name"],
+            "sort": ["name"],
+            "where": { "is-active": true },
+            "lookups": [{ "name": "detail", "field": "discipline", "label": "name" }]
           }
         }
       },
@@ -3279,21 +3242,13 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "ConditionPriorityMapping",
-            "fields": [
-              "Condition",
-              "Priority",
-              "IsActive"
-            ],
-            "search": [
-              "Condition",
-              "Priority"
-            ],
-            "sort": [
-              "Condition"
-            ]
+            "recordType": "maintenance.condition-priority",
+            "fields": ["condition", "priority", "is-active"],
+            "as": { "isActive": "is-active", "conditionPriorityMappingId": "id" },
+            "search": ["condition", "priority"],
+            "sort": ["condition"]
           }
         }
       },
@@ -3309,13 +3264,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "Discipline",
-            "value": "DisciplineId",
-            "label": "Name",
-            "active": "IsActive"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "organization.discipline", "label": "name" }
         }
       },
       "mmd-equipment-classes": {
@@ -3330,28 +3280,15 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "EquipmentClass",
-            "fields": [
-              "Code",
-              "Name",
-              "NameFa",
-              "IsActive",
-              "DisplayOrder"
-            ],
-            "search": [
-              "Code",
-              "Name",
-              "NameFa"
-            ],
-            "sort": [
-              "DisplayOrder",
-              "Name"
-            ],
-            "where": {
-              "IsActive": true
-            }
+            "recordType": "assets.equipment-class",
+            "fields": ["code", "name", "name-fa", "is-active", "display-order"],
+            "as": { "nameFa": "name-fa", "isActive": "is-active", "displayOrder": "display-order", "equipmentClassId": "id" },
+            "search": ["code", "name", "name-fa"],
+            "sort": ["display-order", "name"],
+            "where": { "is-active": true },
+            "asStored": true
           }
         }
       },
@@ -3367,13 +3304,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "EquipmentClass",
-            "value": "EquipmentClassId",
-            "label": "Name",
-            "active": "IsActive"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "assets.equipment-class", "label": "name" }
         }
       },
       "mmd-evaluation-limits": {
@@ -3388,34 +3320,22 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "EvaluationLimit",
-            "fields": [
-              "EvaluationLimitId",
-              "EvaluationProfileId",
-              "Status",
-              "LowValue",
-              "HighValue",
-              "LowInclusive",
-              "HighInclusive",
-              "IsActive"
-            ],
-            "search": [
-              "Status"
-            ],
-            "sort": [
-              "EvaluationProfileId",
-              "EvaluationLimitId"
-            ],
-            "lookups": [
-              {
-                "name": "evaluationProfile",
-                "entity": "EvaluationProfile",
-                "foreignKey": "EvaluationProfileId",
-                "label": "Code"
-              }
-            ]
+            "recordType": "maintenance.evaluation-limit",
+            "fields": ["evaluation-profile", "status", "low-value", "high-value", "low-inclusive", "high-inclusive", "is-active"],
+            "as": {
+              "evaluationProfileId": "evaluation-profile",
+              "lowValue": "low-value",
+              "highValue": "high-value",
+              "lowInclusive": "low-inclusive",
+              "highInclusive": "high-inclusive",
+              "isActive": "is-active",
+              "evaluationLimitId": "id"
+            },
+            "search": ["status"],
+            "sort": ["evaluation-profile", "id"],
+            "lookups": [{ "name": "evaluationProfile", "field": "evaluation-profile", "label": "code" }]
           }
         }
       },
@@ -3431,47 +3351,25 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "EvaluationProfile",
-            "fields": [
-              "Code",
-              "Name",
-              "VariableType",
-              "StandardReferenceId",
-              "EquipmentClassId",
-              "IsActive"
-            ],
-            "search": [
-              "Code",
-              "Name",
-              "VariableType"
-            ],
-            "sort": [
-              "VariableType",
-              "Code"
-            ],
+            "recordType": "maintenance.evaluation-profile",
+            "fields": ["code", "name", "variable-type", "standard-reference", "equipment-class", "is-active"],
+            "as": {
+              "variableType": "variable-type",
+              "standardReferenceId": "standard-reference",
+              "equipmentClassId": "equipment-class",
+              "isActive": "is-active",
+              "evaluationProfileId": "id"
+            },
+            "search": ["code", "name", "variable-type"],
+            "sort": ["variable-type", "code"],
             "lookups": [
-              {
-                "name": "standardReference",
-                "entity": "StandardReference",
-                "foreignKey": "StandardReferenceId",
-                "label": "Code"
-              },
-              {
-                "name": "equipmentClass",
-                "entity": "EquipmentClass",
-                "foreignKey": "EquipmentClassId",
-                "label": "Name"
-              }
+              { "name": "standardReference", "field": "standard-reference", "label": "code" },
+              { "name": "equipmentClass", "field": "equipment-class", "label": "name" }
             ],
-            "counts": [
-              {
-                "name": "limitCount",
-                "entity": "EvaluationLimit",
-                "foreignKey": "EvaluationProfileId"
-              }
-            ]
+            "counts": [{ "name": "limitCount", "recordType": "maintenance.evaluation-limit", "parent": "evaluation-profile" }],
+            "asStored": true
           }
         }
       },
@@ -3561,33 +3459,16 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "MaintenanceGroup",
-            "fields": [
-              "Code",
-              "Name",
-              "DisciplineId",
-              "IsActive"
-            ],
-            "search": [
-              "Code",
-              "Name"
-            ],
-            "sort": [
-              "Name"
-            ],
-            "where": {
-              "IsActive": true
-            },
-            "lookups": [
-              {
-                "name": "detail",
-                "entity": "Discipline",
-                "foreignKey": "DisciplineId",
-                "label": "Name"
-              }
-            ]
+            "recordType": "organization.maintenance-group",
+            "fields": ["code", "name", "discipline", "is-active"],
+            "as": { "disciplineId": "discipline", "isActive": "is-active", "maintenanceGroupId": "id" },
+            "search": ["code", "name"],
+            "sort": ["name"],
+            "where": { "is-active": true },
+            "lookups": [{ "name": "detail", "field": "discipline", "label": "Name" }],
+            "permission": "MaintenanceMasterData.View"
           }
         }
       },
@@ -3603,13 +3484,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "MaintenanceGroup",
-            "value": "MaintenanceGroupId",
-            "label": "Name",
-            "active": "IsActive"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "organization.maintenance-group", "label": "name" }
         }
       },
       "mmd-maintenance-types": {
@@ -3624,28 +3500,15 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "MaintenanceType",
-            "fields": [
-              "Code",
-              "Name",
-              "NameFa",
-              "IsActive",
-              "DisplayOrder"
-            ],
-            "search": [
-              "Code",
-              "Name",
-              "NameFa"
-            ],
-            "sort": [
-              "DisplayOrder",
-              "Name"
-            ],
-            "where": {
-              "IsActive": true
-            }
+            "recordType": "maintenance.type",
+            "fields": ["code", "name", "name-fa", "is-active", "display-order"],
+            "as": { "nameFa": "name-fa", "isActive": "is-active", "displayOrder": "display-order", "maintenanceTypeId": "id" },
+            "search": ["code", "name", "name-fa"],
+            "sort": ["display-order", "name"],
+            "where": { "is-active": true },
+            "asStored": true
           }
         }
       },
@@ -3661,13 +3524,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "MaintenanceType",
-            "value": "MaintenanceTypeId",
-            "label": "Name",
-            "active": "IsActive"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "maintenance.type", "label": "name" }
         }
       },
       "mmd-pm-templates": {
@@ -3682,43 +3540,25 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "PMTemplate",
-            "fields": [
-              "Code",
-              "Name",
-              "EquipmentClassId",
-              "MaintenanceStrategyTypeId",
-              "IsActive",
-              "DisplayOrder"
-            ],
-            "search": [
-              "Code",
-              "Name"
-            ],
-            "sort": [
-              "EquipmentClassId",
-              "DisplayOrder",
-              "Name"
-            ],
-            "where": {
-              "IsActive": true
+            "recordType": "maintenance.pm-template",
+            "fields": ["code", "name", "equipment-class", "maintenance-strategy-type", "is-active", "display-order"],
+            "as": {
+              "equipmentClassId": "equipment-class",
+              "maintenanceStrategyTypeId": "maintenance-strategy-type",
+              "isActive": "is-active",
+              "displayOrder": "display-order",
+              "pMTemplateId": "id"
             },
+            "search": ["code", "name"],
+            "sort": ["equipment-class", "display-order", "name"],
+            "where": { "is-active": true },
             "lookups": [
-              {
-                "name": "equipmentClass",
-                "entity": "EquipmentClass",
-                "foreignKey": "EquipmentClassId",
-                "label": "Name"
-              },
-              {
-                "name": "maintenanceStrategyType",
-                "entity": "MaintenanceStrategyType",
-                "foreignKey": "MaintenanceStrategyTypeId",
-                "label": "Name"
-              }
-            ]
+              { "name": "equipmentClass", "field": "equipment-class", "label": "name" },
+              { "name": "maintenanceStrategyType", "field": "maintenance-strategy-type", "label": "name", "byGrant": true }
+            ],
+            "asStored": true
           }
         }
       },
@@ -3734,12 +3574,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "EvaluationProfile",
-            "value": "EvaluationProfileId",
-            "label": "Code"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "maintenance.evaluation-profile", "label": "code", "activeOnly": false }
         }
       },
       "mmd-qualifications": {
@@ -3754,31 +3590,15 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "Qualification",
-            "fields": [
-              "Name",
-              "DisciplineId",
-              "IsActive"
-            ],
-            "search": [
-              "Name"
-            ],
-            "sort": [
-              "Name"
-            ],
-            "where": {
-              "IsActive": true
-            },
-            "lookups": [
-              {
-                "name": "detail",
-                "entity": "Discipline",
-                "foreignKey": "DisciplineId",
-                "label": "Name"
-              }
-            ]
+            "recordType": "maintenance.qualification",
+            "fields": ["name", "discipline", "is-active"],
+            "as": { "disciplineId": "discipline", "isActive": "is-active", "qualificationId": "id" },
+            "search": ["name"],
+            "sort": ["name"],
+            "where": { "is-active": true },
+            "lookups": [{ "name": "detail", "field": "discipline", "label": "name" }]
           }
         }
       },
@@ -3794,31 +3614,15 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "Skill",
-            "fields": [
-              "Name",
-              "DisciplineId",
-              "IsActive"
-            ],
-            "search": [
-              "Name"
-            ],
-            "sort": [
-              "Name"
-            ],
-            "where": {
-              "IsActive": true
-            },
-            "lookups": [
-              {
-                "name": "detail",
-                "entity": "Discipline",
-                "foreignKey": "DisciplineId",
-                "label": "Name"
-              }
-            ]
+            "recordType": "maintenance.skill",
+            "fields": ["name", "discipline", "is-active"],
+            "as": { "disciplineId": "discipline", "isActive": "is-active", "skillId": "id" },
+            "search": ["name"],
+            "sort": ["name"],
+            "where": { "is-active": true },
+            "lookups": [{ "name": "detail", "field": "discipline", "label": "name" }]
           }
         }
       },
@@ -3834,29 +3638,15 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "StandardReference",
-            "fields": [
-              "Code",
-              "Title",
-              "Organization",
-              "StandardNumber",
-              "IsActive"
-            ],
-            "search": [
-              "Code",
-              "Title",
-              "Organization",
-              "StandardNumber"
-            ],
-            "sort": [
-              "Organization",
-              "StandardNumber"
-            ],
-            "where": {
-              "IsActive": true
-            }
+            "recordType": "maintenance.standard-reference",
+            "fields": ["code", "title", "organization", "standard-number", "is-active"],
+            "as": { "standardNumber": "standard-number", "isActive": "is-active", "standardReferenceId": "id" },
+            "search": ["code", "title", "organization", "standard-number"],
+            "sort": ["organization", "standard-number"],
+            "where": { "is-active": true },
+            "asStored": true
           }
         }
       },
@@ -3872,13 +3662,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "StandardReference",
-            "value": "StandardReferenceId",
-            "label": "Code",
-            "active": "IsActive"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "maintenance.standard-reference", "label": "code" }
         }
       },
       "mmd-strategy-types": {
@@ -3893,28 +3678,16 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "MaintenanceStrategyType",
-            "fields": [
-              "Code",
-              "Name",
-              "NameFa",
-              "IsActive",
-              "DisplayOrder"
-            ],
-            "search": [
-              "Code",
-              "Name",
-              "NameFa"
-            ],
-            "sort": [
-              "DisplayOrder",
-              "Name"
-            ],
-            "where": {
-              "IsActive": true
-            }
+            "recordType": "maintenance.strategy-type",
+            "fields": ["code", "name", "name-fa", "is-active", "display-order"],
+            "as": { "nameFa": "name-fa", "isActive": "is-active", "displayOrder": "display-order", "maintenanceStrategyTypeId": "id" },
+            "search": ["code", "name", "name-fa"],
+            "sort": ["display-order", "name"],
+            "where": { "is-active": true },
+            "asStored": true,
+            "permission": "MaintenanceMasterData.View"
           }
         }
       }
@@ -3932,47 +3705,26 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "EvaluationLimit",
+            "recordType": "maintenance.evaluation-limit",
+            "gate": "create",
             "map": {
-              "evaluationProfileId": "EvaluationProfileId",
-              "status": "Status",
-              "lowValue": "LowValue",
-              "highValue": "HighValue",
-              "lowInclusive": "LowInclusive",
-              "highInclusive": "HighInclusive"
+              "evaluationProfileId": "evaluation-profile",
+              "status": "status",
+              "lowValue": "low-value",
+              "highValue": "high-value",
+              "lowInclusive": "low-inclusive",
+              "highInclusive": "high-inclusive"
             },
-            "required": [
-              "EvaluationProfileId"
-            ],
+            "required": ["evaluation-profile"],
             "deny": [
-              {
-                "when": "isEmpty(trim(values.status))",
-                "message": {
-                  "en": "The status is required.",
-                  "fa": "وضعیت الزامی است."
-                }
-              },
+              { "when": "isEmpty(trim(values.status))", "message": { "en": "The status is required.", "fa": "وضعیت الزامی است." } },
               {
                 "when": "isEmpty(values.lowValue) and isEmpty(values.highValue)",
                 "message": {
                   "en": "Enter at least one of the low or high values; an empty or assumed threshold is not saved.",
                   "fa": "حداقل یکی از مقدار پایین یا بالا باید وارد شود؛ آستانه‌ی خالی یا فرضی ثبت نمی‌شود."
-                }
-              }
-            ],
-            "defaults": {
-              "IsActive": true,
-              "CreatedDate": "$now"
-            },
-            "exists": [
-              {
-                "field": "EvaluationProfileId",
-                "entity": "EvaluationProfile",
-                "message": {
-                  "en": "The evaluation profile is not valid.",
-                  "fa": "پروفایل ارزیابی معتبر نیست."
                 }
               }
             ]
@@ -3996,31 +3748,14 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "Certification",
-            "map": {
-              "name": "Name",
-              "disciplineId": "DisciplineId",
-              "description": "Description"
-            },
-            "required": [
-              "Name"
-            ],
-            "defaults": {
-              "IsActive": true,
-              "CreatedDate": "$now"
-            },
+            "recordType": "maintenance.certification",
+            "gate": "create",
+            "map": { "name": "name", "disciplineId": "discipline", "description": "description" },
+            "required": ["name"],
             "unique": [
-              {
-                "fields": [
-                  "Name"
-                ],
-                "message": {
-                  "en": "A certification with the same name already exists.",
-                  "fa": "گواهینامه‌ای با همین نام از قبل وجود دارد."
-                }
-              }
+              { "fields": ["name"], "message": { "en": "A certification with the same name already exists.", "fa": "گواهینامه‌ای با همین نام از قبل وجود دارد." } }
             ]
           },
           "success": {
@@ -4042,33 +3777,13 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "ConditionPriorityMapping",
-            "map": {
-              "condition": "Condition",
-              "priority": "Priority"
-            },
-            "required": [
-              "Condition",
-              "Priority"
-            ],
-            "defaults": {
-              "IsSystemDefault": false,
-              "IsActive": true,
-              "CreatedDate": "$now"
-            },
-            "unique": [
-              {
-                "fields": [
-                  "Condition"
-                ],
-                "message": {
-                  "en": "A mapping for this condition already exists.",
-                  "fa": "نگاشتی برای این وضعیت از قبل وجود دارد."
-                }
-              }
-            ]
+            "recordType": "maintenance.condition-priority",
+            "gate": "create",
+            "map": { "condition": "condition", "priority": "priority" },
+            "required": ["condition", "priority"],
+            "unique": [{ "fields": ["condition"], "message": { "en": "A mapping for this condition already exists.", "fa": "نگاشتی برای این وضعیت از قبل وجود دارد." } }]
           },
           "success": {
             "en": "Condition to priority mapping created.",
@@ -4089,34 +3804,14 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "EquipmentClass",
-            "map": {
-              "code": "Code",
-              "name": "Name",
-              "nameFa": "NameFa",
-              "description": "Description"
-            },
-            "required": [
-              "Code",
-              "Name"
-            ],
-            "defaults": {
-              "IsSystemDefault": false,
-              "IsActive": true,
-              "CreatedDate": "$now"
-            },
+            "recordType": "assets.equipment-class",
+            "gate": "create",
+            "map": { "code": "code", "name": "name", "nameFa": "name-fa", "description": "description" },
+            "required": ["code", "name"],
             "unique": [
-              {
-                "fields": [
-                  "Code"
-                ],
-                "message": {
-                  "en": "An equipment class with the same code already exists.",
-                  "fa": "کلاس تجهیزی با همین کد از قبل وجود دارد."
-                }
-              }
+              { "fields": ["code"], "message": { "en": "An equipment class with the same code already exists.", "fa": "کلاس تجهیزی با همین کد از قبل وجود دارد." } }
             ]
           },
           "success": {
@@ -4138,52 +3833,29 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "EvaluationProfile",
+            "recordType": "maintenance.evaluation-profile",
+            "gate": "create",
             "map": {
-              "code": "Code",
-              "name": "Name",
-              "nameFa": "NameFa",
-              "variableType": "VariableType",
-              "standardReferenceId": "StandardReferenceId",
-              "equipmentClassId": "EquipmentClassId",
-              "operatingCondition": "OperatingCondition",
-              "effectiveFrom": "EffectiveFrom"
+              "code": "code",
+              "name": "name",
+              "nameFa": "name-fa",
+              "variableType": "variable-type",
+              "standardReferenceId": "standard-reference",
+              "equipmentClassId": "equipment-class",
+              "operatingCondition": "operating-condition",
+              "effectiveFrom": "effective-from"
             },
+            "unique": [
+              { "fields": ["code"], "message": { "en": "An evaluation profile with this code already exists.", "fa": "پروفایل ارزیابی با همین کد از قبل وجود دارد." } }
+            ],
             "deny": [
               {
                 "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name)) or isEmpty(trim(values.variableType))",
-                "message": {
-                  "en": "The code, name and variable type are required.",
-                  "fa": "کد، نام و نوع متغیر الزامی هستند."
-                }
+                "message": { "en": "The code, name and variable type are required.", "fa": "کد، نام و نوع متغیر الزامی هستند." }
               }
-            ],
-            "defaults": {
-              "Version": 1,
-              "IsActive": true,
-              "CreatedDate": "$now"
-            },
-            "unique": [
-              {
-                "fields": [
-                  "Code"
-                ],
-                "message": {
-                  "en": "An evaluation profile with this code already exists.",
-                  "fa": "پروفایل ارزیابی با همین کد از قبل وجود دارد."
-                }
-              }
-            ],
-            "transform": {
-              "EffectiveFrom": [
-                {
-                  "kind": "default",
-                  "value": "$now"
-                }
-              ]
-            }
+            ]
           },
           "success": {
             "en": "Evaluation profile created. Now add its real limits from the Add evaluation limit button.",
@@ -4204,42 +3876,20 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "MaintenanceGroup",
-            "map": {
-              "code": "Code",
-              "name": "Name",
-              "disciplineId": "DisciplineId",
-              "description": "Description"
-            },
-            "required": [
-              "Code",
-              "Name",
-              "DisciplineId"
-            ],
-            "defaults": {
-              "IsActive": true,
-              "CreatedDate": "$now"
-            },
+            "recordType": "organization.maintenance-group",
+            "gate": "create",
+            "map": { "code": "code", "name": "name", "disciplineId": "discipline", "description": "description" },
+            "required": ["code", "name", "discipline"],
             "unique": [
               {
-                "fields": [
-                  "Code"
-                ],
-                "message": {
-                  "en": "A maintenance group with the same code or name already exists.",
-                  "fa": "گروه تعمیراتی با همین کد یا نام از قبل وجود دارد."
-                }
+                "fields": ["code"],
+                "message": { "en": "A maintenance group with the same code or name already exists.", "fa": "گروه تعمیراتی با همین کد یا نام از قبل وجود دارد." }
               },
               {
-                "fields": [
-                  "Name"
-                ],
-                "message": {
-                  "en": "A maintenance group with the same code or name already exists.",
-                  "fa": "گروه تعمیراتی با همین کد یا نام از قبل وجود دارد."
-                }
+                "fields": ["name"],
+                "message": { "en": "A maintenance group with the same code or name already exists.", "fa": "گروه تعمیراتی با همین کد یا نام از قبل وجود دارد." }
               }
             ]
           },
@@ -4262,54 +3912,26 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "MaintenanceActivity",
+            "recordType": "maintenance.activity",
+            "gate": "create",
             "map": {
-              "code": "Code",
-              "name": "Name",
-              "nameFa": "NameFa",
-              "maintenanceGroupId": "MaintenanceGroupId",
-              "maintenanceTypeId": "MaintenanceTypeId",
-              "description": "Description"
+              "code": "code",
+              "name": "name",
+              "nameFa": "name-fa",
+              "maintenanceGroupId": "group",
+              "maintenanceTypeId": "maintenance-type",
+              "description": "description"
             },
-            "required": [
-              "MaintenanceGroupId"
+            "required": ["group"],
+            "unique": [
+              { "fields": ["code"], "message": { "en": "A maintenance activity with this code already exists.", "fa": "فعالیت تعمیراتی با همین کد از قبل وجود دارد." } }
             ],
             "deny": [
               {
                 "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name))",
-                "message": {
-                  "en": "The maintenance activity code and name are required.",
-                  "fa": "کد و نام فعالیت تعمیراتی الزامی هستند."
-                }
-              }
-            ],
-            "defaults": {
-              "IsSystemDefault": false,
-              "IsActive": true,
-              "CreatedDate": "$now"
-            },
-            "exists": [
-              {
-                "field": "MaintenanceGroupId",
-                "entity": "MaintenanceGroup",
-                "active": "IsActive",
-                "message": {
-                  "en": "The selected maintenance group is not valid or not active.",
-                  "fa": "گروه تعمیراتی انتخاب‌شده معتبر یا فعال نیست."
-                }
-              }
-            ],
-            "unique": [
-              {
-                "fields": [
-                  "Code"
-                ],
-                "message": {
-                  "en": "A maintenance activity with this code already exists.",
-                  "fa": "فعالیت تعمیراتی با همین کد از قبل وجود دارد."
-                }
+                "message": { "en": "The maintenance activity code and name are required.", "fa": "کد و نام فعالیت تعمیراتی الزامی هستند." }
               }
             ]
           },
@@ -4332,34 +3954,14 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "MaintenanceStrategyType",
-            "map": {
-              "code": "Code",
-              "name": "Name",
-              "nameFa": "NameFa",
-              "description": "Description"
-            },
-            "required": [
-              "Code",
-              "Name"
-            ],
-            "defaults": {
-              "IsSystemDefault": false,
-              "IsActive": true,
-              "CreatedDate": "$now"
-            },
+            "recordType": "maintenance.strategy-type",
+            "gate": "create",
+            "map": { "code": "code", "name": "name", "nameFa": "name-fa", "description": "description" },
+            "required": ["code", "name"],
             "unique": [
-              {
-                "fields": [
-                  "Code"
-                ],
-                "message": {
-                  "en": "A strategy type with the same code already exists.",
-                  "fa": "نوع استراتژی با همین کد از قبل وجود دارد."
-                }
-              }
+              { "fields": ["code"], "message": { "en": "A strategy type with the same code already exists.", "fa": "نوع استراتژی با همین کد از قبل وجود دارد." } }
             ]
           },
           "success": {
@@ -4381,34 +3983,14 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "MaintenanceType",
-            "map": {
-              "code": "Code",
-              "name": "Name",
-              "nameFa": "NameFa",
-              "description": "Description"
-            },
-            "required": [
-              "Code",
-              "Name"
-            ],
-            "defaults": {
-              "IsSystemDefault": false,
-              "IsActive": true,
-              "CreatedDate": "$now"
-            },
+            "recordType": "maintenance.type",
+            "gate": "create",
+            "map": { "code": "code", "name": "name", "nameFa": "name-fa", "description": "description" },
+            "required": ["code", "name"],
             "unique": [
-              {
-                "fields": [
-                  "Code"
-                ],
-                "message": {
-                  "en": "A maintenance type with the same code already exists.",
-                  "fa": "نوع نگهداری با همین کد از قبل وجود دارد."
-                }
-              }
+              { "fields": ["code"], "message": { "en": "A maintenance type with the same code already exists.", "fa": "نوع نگهداری با همین کد از قبل وجود دارد." } }
             ]
           },
           "success": {
@@ -4430,32 +4012,13 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "Qualification",
-            "map": {
-              "name": "Name",
-              "disciplineId": "DisciplineId",
-              "description": "Description"
-            },
-            "required": [
-              "Name"
-            ],
-            "defaults": {
-              "IsActive": true,
-              "CreatedDate": "$now"
-            },
-            "unique": [
-              {
-                "fields": [
-                  "Name"
-                ],
-                "message": {
-                  "en": "A qualification with the same name already exists.",
-                  "fa": "صلاحیتی با همین نام از قبل وجود دارد."
-                }
-              }
-            ]
+            "recordType": "maintenance.qualification",
+            "gate": "create",
+            "map": { "name": "name", "disciplineId": "discipline", "description": "description" },
+            "required": ["name"],
+            "unique": [{ "fields": ["name"], "message": { "en": "A qualification with the same name already exists.", "fa": "صلاحیتی با همین نام از قبل وجود دارد." } }]
           },
           "success": {
             "en": "Qualification created.",
@@ -4476,32 +4039,13 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "Skill",
-            "map": {
-              "name": "Name",
-              "disciplineId": "DisciplineId",
-              "description": "Description"
-            },
-            "required": [
-              "Name"
-            ],
-            "defaults": {
-              "IsActive": true,
-              "CreatedDate": "$now"
-            },
-            "unique": [
-              {
-                "fields": [
-                  "Name"
-                ],
-                "message": {
-                  "en": "A skill with the same name already exists.",
-                  "fa": "مهارتی با همین نام از قبل وجود دارد."
-                }
-              }
-            ]
+            "recordType": "maintenance.skill",
+            "gate": "create",
+            "map": { "name": "name", "disciplineId": "discipline", "description": "description" },
+            "required": ["name"],
+            "unique": [{ "fields": ["name"], "message": { "en": "A skill with the same name already exists.", "fa": "مهارتی با همین نام از قبل وجود دارد." } }]
           },
           "success": {
             "en": "Skill created.",
@@ -4522,43 +4066,29 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "StandardReference",
+            "recordType": "maintenance.standard-reference",
+            "gate": "create",
             "map": {
-              "code": "Code",
-              "organization": "Organization",
-              "standardNumber": "StandardNumber",
-              "title": "Title",
-              "category": "Category",
-              "description": "Description"
+              "code": "code",
+              "organization": "organization",
+              "standardNumber": "standard-number",
+              "title": "title",
+              "category": "category",
+              "description": "description"
             },
-            "required": [
-              "Code",
-              "Organization",
-              "StandardNumber",
-              "Title"
-            ],
-            "defaults": {
-              "IsSystemDefault": false,
-              "IsActive": true,
-              "CreatedDate": "$now"
-            },
+            "required": ["code", "organization", "standard-number", "title"],
             "unique": [
               {
-                "fields": [
-                  "Code"
-                ],
+                "fields": ["code"],
                 "message": {
                   "en": "This standard (its code, or its organization and number) is already registered.",
                   "fa": "این استاندارد (کد یا ترکیب سازمان/شماره) از قبل ثبت شده است."
                 }
               },
               {
-                "fields": [
-                  "Organization",
-                  "StandardNumber"
-                ],
+                "fields": ["organization", "standard-number"],
                 "message": {
                   "en": "This standard (its code, or its organization and number) is already registered.",
                   "fa": "این استاندارد (کد یا ترکیب سازمان/شماره) از قبل ثبت شده است."
@@ -4585,69 +4115,26 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "MaintenanceGroup",
-            "map": {
-              "code": "Code",
-              "name": "Name",
-              "disciplineId": "DisciplineId",
-              "parentMaintenanceGroupId": "ParentMaintenanceGroupId",
-              "description": "Description"
-            },
-            "required": [
-              "DisciplineId",
-              "ParentMaintenanceGroupId"
+            "recordType": "organization.maintenance-group",
+            "gate": "create",
+            "map": { "code": "code", "name": "name", "disciplineId": "discipline", "parentMaintenanceGroupId": "parent-group", "description": "description" },
+            "required": ["discipline", "parent-group"],
+            "unique": [
+              {
+                "fields": ["name"],
+                "message": { "en": "A maintenance group with the same code or name already exists.", "fa": "گروه تعمیراتی با همین کد یا نام از قبل وجود دارد." }
+              },
+              {
+                "fields": ["code"],
+                "message": { "en": "A maintenance group with the same code or name already exists.", "fa": "گروه تعمیراتی با همین کد یا نام از قبل وجود دارد." }
+              }
             ],
             "deny": [
               {
                 "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name))",
-                "message": {
-                  "en": "The code and the name of the maintenance group are required.",
-                  "fa": "کد و نام گروه تعمیراتی الزامی هستند."
-                }
-              }
-            ],
-            "defaults": {
-              "IsActive": true,
-              "CreatedDate": "$now"
-            },
-            "exists": [
-              {
-                "field": "DisciplineId",
-                "entity": "Discipline",
-                "message": {
-                  "en": "The discipline was not found.",
-                  "fa": "دیسیپلین یافت نشد."
-                }
-              },
-              {
-                "field": "ParentMaintenanceGroupId",
-                "entity": "MaintenanceGroup",
-                "message": {
-                  "en": "The parent group was not found.",
-                  "fa": "گروه والد یافت نشد."
-                }
-              }
-            ],
-            "unique": [
-              {
-                "fields": [
-                  "Name"
-                ],
-                "message": {
-                  "en": "A maintenance group with the same code or name already exists.",
-                  "fa": "گروه تعمیراتی با همین کد یا نام از قبل وجود دارد."
-                }
-              },
-              {
-                "fields": [
-                  "Code"
-                ],
-                "message": {
-                  "en": "A maintenance group with the same code or name already exists.",
-                  "fa": "گروه تعمیراتی با همین کد یا نام از قبل وجود دارد."
-                }
+                "message": { "en": "The code and the name of the maintenance group are required.", "fa": "کد و نام گروه تعمیراتی الزامی هستند." }
               }
             ]
           },
@@ -4670,15 +4157,11 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.update",
+          "handler": "record.update",
           "parameters": {
-            "entity": "MaintenanceGroup",
-            "map": {
-              "newParentMaintenanceGroupId": "ParentMaintenanceGroupId"
-            },
-            "tree": {
-              "parent": "ParentMaintenanceGroupId"
-            }
+            "recordType": "organization.maintenance-group",
+            "permission": "MaintenanceMasterData.Edit",
+            "map": { "newParentMaintenanceGroupId": "parent-group" }
           },
           "success": {
             "en": "Maintenance group moved.",
@@ -4699,11 +4182,8 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.toggle",
-          "parameters": {
-            "entity": "Certification",
-            "property": "IsActive"
-          },
+          "handler": "record.toggle",
+          "parameters": { "recordType": "maintenance.certification", "permission": "MaintenanceMasterData.Edit" },
           "success": {
             "en": "Certification status updated.",
             "fa": "وضعیت گواهینامه به‌روزرسانی شد."
@@ -4723,11 +4203,8 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.toggle",
-          "parameters": {
-            "entity": "ConditionPriorityMapping",
-            "property": "IsActive"
-          },
+          "handler": "record.toggle",
+          "parameters": { "recordType": "maintenance.condition-priority", "permission": "MaintenanceMasterData.Edit" },
           "success": {
             "en": "Condition to priority mapping status updated.",
             "fa": "وضعیت نگاشت وضعیت به اولویت به‌روزرسانی شد."
@@ -4747,11 +4224,8 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.toggle",
-          "parameters": {
-            "entity": "EquipmentClass",
-            "property": "IsActive"
-          },
+          "handler": "record.toggle",
+          "parameters": { "recordType": "assets.equipment-class", "permission": "MaintenanceMasterData.Edit" },
           "success": {
             "en": "Equipment class status updated.",
             "fa": "وضعیت کلاس تجهیز به‌روزرسانی شد."
@@ -4771,11 +4245,8 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.toggle",
-          "parameters": {
-            "entity": "EvaluationLimit",
-            "property": "IsActive"
-          },
+          "handler": "record.toggle",
+          "parameters": { "recordType": "maintenance.evaluation-limit", "permission": "MaintenanceMasterData.Edit" },
           "success": {
             "en": "Evaluation limit status updated.",
             "fa": "وضعیت آستانه‌ی ارزیابی به‌روزرسانی شد."
@@ -4795,11 +4266,8 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.toggle",
-          "parameters": {
-            "entity": "EvaluationProfile",
-            "property": "IsActive"
-          },
+          "handler": "record.toggle",
+          "parameters": { "recordType": "maintenance.evaluation-profile", "permission": "MaintenanceMasterData.Edit" },
           "success": {
             "en": "Evaluation profile status updated.",
             "fa": "وضعیت پروفایل ارزیابی به‌روزرسانی شد."
@@ -4819,11 +4287,8 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.toggle",
-          "parameters": {
-            "entity": "FailureMode",
-            "property": "IsActive"
-          },
+          "handler": "record.toggle",
+          "parameters": { "recordType": "maintenance.failure-mode", "permission": "MaintenanceMasterData.Edit" },
           "success": {
             "en": "Failure mode status updated.",
             "fa": "وضعیت حالت خرابی به‌روزرسانی شد."
@@ -4843,11 +4308,8 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.toggle",
-          "parameters": {
-            "entity": "MaintenanceGroup",
-            "property": "IsActive"
-          },
+          "handler": "record.toggle",
+          "parameters": { "recordType": "organization.maintenance-group", "permission": "MaintenanceMasterData.Edit" },
           "success": {
             "en": "Maintenance group status updated.",
             "fa": "وضعیت گروه تعمیراتی به‌روزرسانی شد."
@@ -4867,11 +4329,8 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.toggle",
-          "parameters": {
-            "entity": "MaintenanceActivity",
-            "property": "IsActive"
-          },
+          "handler": "record.toggle",
+          "parameters": { "recordType": "maintenance.activity", "permission": "MaintenanceMasterData.Edit" },
           "success": {
             "en": "Maintenance activity status updated.",
             "fa": "وضعیت فعالیت تعمیراتی به‌روزرسانی شد."
@@ -4891,11 +4350,8 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.toggle",
-          "parameters": {
-            "entity": "MaintenanceStrategyType",
-            "property": "IsActive"
-          },
+          "handler": "record.toggle",
+          "parameters": { "recordType": "maintenance.strategy-type", "permission": "MaintenanceMasterData.Edit" },
           "success": {
             "en": "Maintenance strategy type status updated.",
             "fa": "وضعیت نوع استراتژی به‌روزرسانی شد."
@@ -4915,11 +4371,8 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.toggle",
-          "parameters": {
-            "entity": "MaintenanceType",
-            "property": "IsActive"
-          },
+          "handler": "record.toggle",
+          "parameters": { "recordType": "maintenance.type", "permission": "MaintenanceMasterData.Edit" },
           "success": {
             "en": "Maintenance type status updated.",
             "fa": "وضعیت نوع نگهداری به‌روزرسانی شد."
@@ -4939,11 +4392,8 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.toggle",
-          "parameters": {
-            "entity": "PMTemplate",
-            "property": "IsActive"
-          },
+          "handler": "record.toggle",
+          "parameters": { "recordType": "maintenance.pm-template", "permission": "MaintenanceMasterData.Edit" },
           "success": {
             "en": "PM template status updated.",
             "fa": "وضعیت قالب نگهداری پیشگیرانه به‌روزرسانی شد."
@@ -4963,11 +4413,8 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.toggle",
-          "parameters": {
-            "entity": "Qualification",
-            "property": "IsActive"
-          },
+          "handler": "record.toggle",
+          "parameters": { "recordType": "maintenance.qualification", "permission": "MaintenanceMasterData.Edit" },
           "success": {
             "en": "Qualification status updated.",
             "fa": "وضعیت صلاحیت به‌روزرسانی شد."
@@ -4987,11 +4434,8 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.toggle",
-          "parameters": {
-            "entity": "Skill",
-            "property": "IsActive"
-          },
+          "handler": "record.toggle",
+          "parameters": { "recordType": "maintenance.skill", "permission": "MaintenanceMasterData.Edit" },
           "success": {
             "en": "Skill status updated.",
             "fa": "وضعیت مهارت به‌روزرسانی شد."
@@ -5011,11 +4455,8 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.toggle",
-          "parameters": {
-            "entity": "StandardReference",
-            "property": "IsActive"
-          },
+          "handler": "record.toggle",
+          "parameters": { "recordType": "maintenance.standard-reference", "permission": "MaintenanceMasterData.Edit" },
           "success": {
             "en": "Standard reference status updated.",
             "fa": "وضعیت مرجع استاندارد به‌روزرسانی شد."
@@ -5035,15 +4476,12 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.update",
+          "handler": "record.update",
           "parameters": {
-            "entity": "ConditionPriorityMapping",
-            "map": {
-              "priority": "Priority"
-            },
-            "required": [
-              "Priority"
-            ]
+            "recordType": "maintenance.condition-priority",
+            "permission": "MaintenanceMasterData.Edit",
+            "map": { "priority": "priority" },
+            "required": ["priority"]
           },
           "success": {
             "en": "Condition to priority mapping updated.",

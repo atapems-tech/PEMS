@@ -121,26 +121,6 @@
         "payload": {
           "module": "DefinitionStudio",
           "entities": {
-            "DefinitionGrant": {
-              "key": "DefinitionGrantId",
-              "roles": {
-                "read": [
-                  "SystemAdmin"
-                ],
-                "write": [
-                  "SystemAdmin"
-                ]
-              },
-              "fields": {
-                "Kind": "read-write",
-                "DefinitionKey": "read-write",
-                "RoleName": "read-write",
-                "Effect": "read-write",
-                "Reason": "read-write",
-                "CreatedBy": "read",
-                "CreatedDate": "read"
-              }
-            },
             "DefinitionGrantSummary": {
               "key": "GrantKey",
               "roles": {

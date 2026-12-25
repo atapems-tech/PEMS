@@ -20,7 +20,6 @@ public class Wave2gVdrTests
         Assert.Equal(1, await rows.CountAsync("m.x", new JsonObject { ["a"] = 1 }));
         Assert.Equal(1, await rows.CountAsync("m.x", new JsonObject { ["b"] = new JsonObject { ["null"] = true } }));
         Assert.Equal(2, await rows.CountAsync("m.x", new JsonObject { ["$or"] = new JsonArray(new JsonObject { ["a"] = 1 }, new JsonObject { ["a"] = 2 }) }));
-        Assert.Equal(new Dictionary<int, int> { [1] = 1, [3] = 0 }, await rows.CountByAsync("m.x", "a", [1, 3]));
     }
 
     [Theory]

@@ -747,19 +747,8 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
-          "parameters": {
-            "entity": "Department",
-            "fields": [
-              "Name"
-            ],
-            "where": {
-              "IsActive": true
-            },
-            "sort": [
-              "Name"
-            ]
-          },
+          "provider": "record",
+          "parameters": { "recordType": "organization.department", "fields": ["name"], "as": { "departmentId": "id" }, "sort": ["name"], "where": { "is-active": true } },
           "roles": [
             "SystemAdmin"
           ]

@@ -196,11 +196,9 @@
           "tq-disciplines": {
             "title": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
             "kind": "provider",
-            "provider": "entity-options",
-            "entity": "Discipline",
-            "value": "DisciplineId",
-            "label": "Name",
-            "active": "IsActive",
+            "provider": "record-options",
+            "recordType": "organization.discipline",
+            "label": "name",
             "model": "documents.technical-query",
             "field": "discipline"
           }
