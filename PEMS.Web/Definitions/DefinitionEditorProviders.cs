@@ -29,6 +29,10 @@ public static class DefinitionEditorLinks
         return $"/f/{form}?ref={Uri.EscapeDataString(reference)}&pointer={Uri.EscapeDataString(pointer)}&back={Uri.EscapeDataString(back)}{typed}";
     }
 
+    /// <summary>SCRUM-1269: the definition as it will look, with sample rows; with <paramref name="set"/> every draft of that change set counts.</summary>
+    public static string Preview(string reference, int? set = null)
+        => $"/preview/definition?ref={Uri.EscapeDataString(reference)}{(set is null ? "" : $"&set={set}")}";
+
     /// <summary>The form that shows a part as the JSON it is stored as.</summary>
     public static string Json(string reference, string pointer, string back)
         => $"/f/designer-set-value?ref={Uri.EscapeDataString(reference)}&pointer={Uri.EscapeDataString(pointer)}&back={Uri.EscapeDataString(back)}";

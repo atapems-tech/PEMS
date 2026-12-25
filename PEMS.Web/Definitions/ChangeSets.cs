@@ -96,7 +96,7 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
         var drafts = items.Where(i => i.Status == ChangeSetItemStatus.Draft).ToList();
         var findings = new List<ChangeSetFinding>();
         if (drafts.Count == 0) findings.Add(new(ChangeSetSections.Validation, "", ChangeSetSeverities.Info, Nothing.Message));
-        var found = await CheckDraftsAsync(drafts, ct);
+        var found = await CheckDraftsAsync(drafts, ct, id);
         findings.AddRange(found.Findings);
 
         // 4. the planned SQL: the applier's plan for every module the set touches, nothing is run
@@ -116,7 +116,7 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
     /// SCRUM-767: the check of some drafts as one set, without the tables of the change sets and without the schema plan: validation, impact and preview. It asks the definition service what a
     /// publish of each draft would say (<see cref="IDefinitionService.CheckDraftAsync"/>), so a container is checked member by member and the check and the publish never disagree.
     /// </summary>
-    public async Task<DraftsCheck> CheckDraftsAsync(IReadOnlyList<ChangeSetItem> drafts, CancellationToken ct = default)
+    public async Task<DraftsCheck> CheckDraftsAsync(IReadOnlyList<ChangeSetItem> drafts, CancellationToken ct = default, int? set = null)
     {
         var findings = new List<ChangeSetFinding>();
         var members = drafts.Select(d => (d.Kind, d.Key)).ToHashSet();
@@ -170,9 +170,9 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
             if (users.Count > Listed)
                 findings.Add(new(ChangeSetSections.Impact, item, ChangeSetSeverities.Info, new($"And {users.Count - Listed} more users.", $"و {users.Count - Listed} مورد دیگر.")));
 
-            // 3. preview: the draft in the editor, and its address once published
-            findings.Add(new(ChangeSetSections.Preview, item, ChangeSetSeverities.Info, new("Open the draft in the editor.", "باز کردن پیش‌نویس در ویرایشگر."),
-                $"/p/definition-editor?ref={Uri.EscapeDataString(d.Reference)}&pointer=%2F"));
+            // 3. preview: the draft rendered with every draft of the set (SCRUM-1269), and its address once published
+            findings.Add(new(ChangeSetSections.Preview, item, ChangeSetSeverities.Info, new("See the draft as it will look, with sample rows.", "پیش‌نویس را همان‌گونه که خواهد شد، با ردیف‌های نمونه ببینید."),
+                DefinitionEditorLinks.Preview(d.Reference, set)));
             foreach (var address in Addresses(d, flat is not null, changed).Take(Listed))
                 findings.Add(new(ChangeSetSections.Preview, item, ChangeSetSeverities.Info, new($"Its address once published: {address}", $"نشانی آن پس از انتشار: {address}"), address));
 

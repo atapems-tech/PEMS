@@ -1762,3 +1762,11 @@ return await pages.ShowAsync(this, "change-password", new CodePageData { Values 
 - **A new model** is written in sections (`model`, `fields`) and gives no right, so nobody opens it until a role gets one.
 - **What a user may not read has no column and no label**: the `read` roles of a field take its column out of a list, its value out of a details view and its column out of an export (`HiddenFields.cs`). Nothing to write in the page.
 - Tests: `DefinitionPartFormTests.cs`, `HiddenFieldsTests.cs`, `KindDesignerTests.cs`.
+
+## SCRUM-1269: a draft is seen before it is published
+
+- **`/preview/definition?ref=<app:kind:key>`** shows a draft of a model, screen, module, flow, page or form as it will look, or what is published when there is no draft. `&version=<n>` shows an older version, `&set=<id>` every draft of a change set together, `&show=<kind:key>` one of the screens listed on top. `DefinitionEditorLinks.Preview` writes the address.
+- **Sample rows only** (`DraftPreview.cs`, `SampleData.cs`): the pages are derived from the drafts over the published definitions, and every row and choice is made from the type of the field. No table is read, so a field without a column yet is shown like any other. The document runs no script and can send no form.
+- **A flow is a picture** (`FlowPicture.cs`): one box per status, one arrow per step, drawn by `layered-diagram`.
+- A new component that reads its rows with a script shows nothing in a preview until `SampleComponentRenderer` draws it on the server.
+- Tests: `DraftPreviewTests.cs`, `DefinitionPreviewTests.cs`.

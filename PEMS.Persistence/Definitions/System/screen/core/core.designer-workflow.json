@@ -132,6 +132,20 @@
                 }
               },
               {
+                "id": "preview",
+                "component": "button",
+                "settings": {
+                  "tone": "neutral"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Preview",
+                    "fa": "پیش‌نمایش"
+                  },
+                  "href": "/preview/definition?ref=core:workflow:{{params.key|url}}"
+                }
+              },
+              {
                 "id": "editor",
                 "component": "button",
                 "settings": {

@@ -69,6 +69,20 @@
                 }
               },
               {
+                "id": "preview",
+                "component": "button",
+                "settings": {
+                  "tone": "neutral"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Preview",
+                    "fa": "پیش‌نمایش"
+                  },
+                  "href": "/preview/definition?ref={{params.ref|url}}"
+                }
+              },
+              {
                 "id": "publish",
                 "component": "action-button",
                 "settings": {

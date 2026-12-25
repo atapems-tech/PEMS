@@ -11,6 +11,7 @@ public static partial class EngineRegistrations
         services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.DefinitionUpstreamGridProvider>();   // SCRUM-1201
         services.AddSingleton<PEMS.Web.Definitions.IFormFieldsSource, PEMS.Web.Definitions.DefinitionPartFields>();   // SCRUM-1268: the inputs of the edited part of a definition
         services.AddScoped<PEMS.Application.Definitions.IDefinitionHydrator, PEMS.Web.Definitions.FormFieldsHydrator>();
+        services.AddScoped<PEMS.Web.Definitions.DraftPreviews>();   // SCRUM-1269: drafts as they will look, with sample rows
         services.AddScoped<PEMS.Web.Definitions.HiddenFields>();   // SCRUM-1268: a page and an export leave out what the user may not read
         services.AddScoped<PEMS.Application.Definitions.IDefinitionHydrator, PEMS.Web.Definitions.HiddenFieldsHydrator>();
     }
