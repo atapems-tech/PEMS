@@ -47,7 +47,9 @@
     "access": {
       "everyone": ["read"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
-      "fixed": { "read": ["SystemAdmin"], "owns": ["LicenseSeal", "LicenseEvent", "AppliedPackages", "DatabaseUpdateRuns", "WorkflowConfigAudits", "WorkflowHistories"] }
+      "fixed": { "read": ["SystemAdmin"],
+        "owns": ["LicenseSeal", "LicenseEvent", "AppliedPackages", "DatabaseUpdateRuns", "WorkflowConfigAudits", "WorkflowHistories", "WorkflowInstances", "WorkflowInstanceStages",
+          "WorkflowInstanceStageCandidates", "WorkflowDefinitions", "WorkflowVersions", "WorkflowStages", "WorkflowTransitions"] }
     }
   }
 }
