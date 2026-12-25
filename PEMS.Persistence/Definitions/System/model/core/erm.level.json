@@ -16,88 +16,22 @@
       "module": "erm",
       "slug": "level",
       "titleField": "title",
-      "legacy": {
-        "recordType": "erm-level"
-      },
-      "origin": {
-        "kind": "record-type",
-        "key": "erm-level",
-        "props": [
-          "titleField",
-          "fields",
-          "permissions"
-        ]
-      }
+      "legacy": { "recordType": "erm-level" },
+      "origin": { "kind": "record-type", "key": "erm-level", "props": ["titleField", "fields", "permissions"] }
     },
     "fields": [
-      {
-        "name": "code",
-        "type": "text",
-        "maxLength": 40,
-        "required": true,
-        "unique": true,
-        "title": {
-          "fa": "کد",
-          "en": "Code"
-        }
-      },
-      {
-        "name": "title",
-        "type": "text",
-        "maxLength": 200,
-        "required": true,
-        "title": {
-          "fa": "عنوان (انگلیسی)",
-          "en": "Title (English)"
-        }
-      },
-      {
-        "name": "titleFa",
-        "type": "text",
-        "maxLength": 200,
-        "required": true,
-        "title": {
-          "fa": "عنوان (فارسی)",
-          "en": "Title (Persian)"
-        }
-      },
-      {
-        "name": "displayOrder",
-        "type": "number",
-        "title": {
-          "fa": "ترتیب",
-          "en": "Order"
-        }
-      }
+      { "name": "code", "type": "text", "maxLength": 40, "required": true, "unique": true, "title": { "fa": "کد", "en": "Code" } },
+      { "name": "title", "type": "text", "maxLength": 200, "required": true, "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" } },
+      { "name": "titleFa", "type": "text", "maxLength": 200, "required": true, "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" } },
+      { "name": "displayOrder", "type": "number", "title": { "fa": "ترتیب", "en": "Order" } }
     ],
-    "access": {
-      "permissions": {
-        "read": "Erm.View",
-        "create": "Erm.Configure",
-        "edit": "Erm.Configure",
-        "delete": "Erm.Configure"
-      }
-    },
+    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Configure", "edit": "Erm.Configure", "delete": "Erm.Configure" } },
     "sources": {
       "erm-level-options": {
         "version": 1,
-        "title": {
-          "fa": "گزینه‌های سطح ریسک",
-          "en": "Risk levels options"
-        },
-        "description": {
-          "fa": "گزینه‌ها برای فیلدهای انتخابی.",
-          "en": "Options for choice fields."
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "record-options",
-          "parameters": {
-            "recordType": "erm-level",
-            "value": "code",
-            "label": "title"
-          }
-        }
+        "title": { "fa": "گزینه‌های سطح ریسک", "en": "Risk levels options" },
+        "description": { "fa": "گزینه‌ها برای فیلدهای انتخابی.", "en": "Options for choice fields." },
+        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "erm-level", "value": "code", "label": "title" } }
       }
     }
   }

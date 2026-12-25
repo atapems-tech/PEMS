@@ -29,152 +29,34 @@
           "accDinner": "acc-dinner",
           "mealsTotal": "meals-total"
         },
-        "views": [
-          {
-            "key": "services-meal-count-line"
-          }
-        ]
+        "views": [{ "key": "services-meal-count-line" }]
       },
-      "origin": {
-        "kind": "model",
-        "key": "services.meal-count-line",
-        "props": [
-          "titleField",
-          "fields",
-          "legacy"
-        ]
-      }
+      "origin": { "kind": "model", "key": "services.meal-count-line", "props": ["titleField", "fields", "legacy"] }
     },
     "fields": [
-      {
-        "slug": "count",
-        "type": "lookup",
-        "title": {
-          "fa": "آمار روزانه",
-          "en": "Daily meal count"
-        },
-        "required": true,
-        "target": "services.meal-count"
-      },
-      {
-        "slug": "unit",
-        "type": "text",
-        "title": {
-          "fa": "واحد",
-          "en": "Unit"
-        },
-        "maxLength": 100,
-        "required": true
-      },
-      {
-        "slug": "headcount",
-        "type": "number",
-        "title": {
-          "fa": "تعداد نفرات",
-          "en": "Headcount"
-        },
-        "min": 0
-      },
-      {
-        "slug": "site-breakfast",
-        "type": "number",
-        "title": {
-          "fa": "صبحانه‌ی سایت",
-          "en": "Site breakfast"
-        },
-        "default": 0,
-        "min": 0
-      },
-      {
-        "slug": "site-lunch",
-        "type": "number",
-        "title": {
-          "fa": "ناهار سایت",
-          "en": "Site lunch"
-        },
-        "default": 0,
-        "min": 0
-      },
-      {
-        "slug": "site-dinner",
-        "type": "number",
-        "title": {
-          "fa": "شام سایت",
-          "en": "Site dinner"
-        },
-        "default": 0,
-        "min": 0
-      },
-      {
-        "slug": "site-night",
-        "type": "number",
-        "title": {
-          "fa": "وعده‌ی شب سایت",
-          "en": "Site night meal"
-        },
-        "default": 0,
-        "min": 0
-      },
-      {
-        "slug": "acc-breakfast",
-        "type": "number",
-        "title": {
-          "fa": "صبحانه‌ی اسکان",
-          "en": "Accommodation breakfast"
-        },
-        "default": 0,
-        "min": 0
-      },
-      {
-        "slug": "acc-lunch",
-        "type": "number",
-        "title": {
-          "fa": "ناهار اسکان",
-          "en": "Accommodation lunch"
-        },
-        "default": 0,
-        "min": 0
-      },
-      {
-        "slug": "acc-dinner",
-        "type": "number",
-        "title": {
-          "fa": "شام اسکان",
-          "en": "Accommodation dinner"
-        },
-        "default": 0,
-        "min": 0
-      },
+      { "slug": "count", "type": "lookup", "title": { "fa": "آمار روزانه", "en": "Daily meal count" }, "required": true, "target": "services.meal-count" },
+      { "slug": "unit", "type": "text", "title": { "fa": "واحد", "en": "Unit" }, "maxLength": 100, "required": true },
+      { "slug": "headcount", "type": "number", "title": { "fa": "تعداد نفرات", "en": "Headcount" }, "min": 0 },
+      { "slug": "site-breakfast", "type": "number", "title": { "fa": "صبحانه‌ی سایت", "en": "Site breakfast" }, "default": 0, "min": 0 },
+      { "slug": "site-lunch", "type": "number", "title": { "fa": "ناهار سایت", "en": "Site lunch" }, "default": 0, "min": 0 },
+      { "slug": "site-dinner", "type": "number", "title": { "fa": "شام سایت", "en": "Site dinner" }, "default": 0, "min": 0 },
+      { "slug": "site-night", "type": "number", "title": { "fa": "وعده‌ی شب سایت", "en": "Site night meal" }, "default": 0, "min": 0 },
+      { "slug": "acc-breakfast", "type": "number", "title": { "fa": "صبحانه‌ی اسکان", "en": "Accommodation breakfast" }, "default": 0, "min": 0 },
+      { "slug": "acc-lunch", "type": "number", "title": { "fa": "ناهار اسکان", "en": "Accommodation lunch" }, "default": 0, "min": 0 },
+      { "slug": "acc-dinner", "type": "number", "title": { "fa": "شام اسکان", "en": "Accommodation dinner" }, "default": 0, "min": 0 },
       {
         "slug": "meals-total",
         "type": "number",
-        "title": {
-          "fa": "جمع وعده‌ها",
-          "en": "Meals in total"
-        },
+        "title": { "fa": "جمع وعده‌ها", "en": "Meals in total" },
         "formula": "coalesce(values['site-breakfast'], 0) + coalesce(values['site-lunch'], 0) + coalesce(values['site-dinner'], 0) + coalesce(values['site-night'], 0) + coalesce(values['acc-breakfast'], 0) + coalesce(values['acc-lunch'], 0) + coalesce(values['acc-dinner'], 0)"
       },
-      {
-        "slug": "note",
-        "type": "text",
-        "title": {
-          "fa": "توضیح",
-          "en": "Note"
-        },
-        "maxLength": 400
-      }
+      { "slug": "note", "type": "text", "title": { "fa": "توضیح", "en": "Note" }, "maxLength": 400 }
     ],
     "sources": {
       "services.meal-count-line.meal-count-totals": {
         "version": 1,
-        "title": {
-          "fa": "جمع آمار روزانه‌ی غذا",
-          "en": "Daily meal count totals"
-        },
-        "description": {
-          "fa": "جمع آمار روزانه‌ی غذا",
-          "en": "Daily meal count totals"
-        },
+        "title": { "fa": "جمع آمار روزانه‌ی غذا", "en": "Daily meal count totals" },
+        "description": { "fa": "جمع آمار روزانه‌ی غذا", "en": "Daily meal count totals" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -182,85 +64,32 @@
             "recordType": "services.meal-count-line",
             "groupBy": "count",
             "measures": [
-              {
-                "name": "units",
-                "fn": "count"
-              },
-              {
-                "name": "headcount",
-                "fn": "sum",
-                "field": "headcount"
-              },
-              {
-                "name": "siteBreakfast",
-                "fn": "sum",
-                "field": "site-breakfast"
-              },
-              {
-                "name": "siteLunch",
-                "fn": "sum",
-                "field": "site-lunch"
-              },
-              {
-                "name": "siteDinner",
-                "fn": "sum",
-                "field": "site-dinner"
-              },
-              {
-                "name": "siteNight",
-                "fn": "sum",
-                "field": "site-night"
-              },
-              {
-                "name": "accBreakfast",
-                "fn": "sum",
-                "field": "acc-breakfast"
-              },
-              {
-                "name": "accLunch",
-                "fn": "sum",
-                "field": "acc-lunch"
-              },
-              {
-                "name": "mealsTotal",
-                "fn": "sum",
-                "field": "meals-total"
-              }
+              { "name": "units", "fn": "count" },
+              { "name": "headcount", "fn": "sum", "field": "headcount" },
+              { "name": "siteBreakfast", "fn": "sum", "field": "site-breakfast" },
+              { "name": "siteLunch", "fn": "sum", "field": "site-lunch" },
+              { "name": "siteDinner", "fn": "sum", "field": "site-dinner" },
+              { "name": "siteNight", "fn": "sum", "field": "site-night" },
+              { "name": "accBreakfast", "fn": "sum", "field": "acc-breakfast" },
+              { "name": "accLunch", "fn": "sum", "field": "acc-lunch" },
+              { "name": "mealsTotal", "fn": "sum", "field": "meals-total" }
             ],
-            "filterable": [
-              "count"
-            ]
+            "filterable": ["count"]
           },
           "permission": "services.meal-count-line.read"
         }
       },
       "services.meal-count-line.meals-by-unit": {
         "version": 1,
-        "title": {
-          "fa": "وعده‌ها به تفکیک واحد",
-          "en": "Meals by unit"
-        },
-        "description": {
-          "fa": "وعده‌ها به تفکیک واحد",
-          "en": "Meals by unit"
-        },
+        "title": { "fa": "وعده‌ها به تفکیک واحد", "en": "Meals by unit" },
+        "description": { "fa": "وعده‌ها به تفکیک واحد", "en": "Meals by unit" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
           "parameters": {
             "recordType": "services.meal-count-line",
             "groupBy": "unit",
-            "measures": [
-              {
-                "name": "days",
-                "fn": "count"
-              },
-              {
-                "name": "mealsTotal",
-                "fn": "sum",
-                "field": "meals-total"
-              }
-            ]
+            "measures": [{ "name": "days", "fn": "count" }, { "name": "mealsTotal", "fn": "sum", "field": "meals-total" }]
           },
           "permission": "services.meal-count-line.read"
         }
@@ -269,52 +98,21 @@
     "actions": {
       "services.meal-count-line.create": {
         "version": 1,
-        "title": {
-          "fa": "افزودن ردیف: آمار غذای واحد",
-          "en": "Add a row: Meal count of a unit"
-        },
-        "description": {
-          "fa": "افزودن ردیف: آمار غذای واحد",
-          "en": "Add a row: Meal count of a unit"
-        },
-        "payload": {
-          "kind": "convention",
-          "redirectBack": true
-        }
+        "title": { "fa": "افزودن ردیف: آمار غذای واحد", "en": "Add a row: Meal count of a unit" },
+        "description": { "fa": "افزودن ردیف: آمار غذای واحد", "en": "Add a row: Meal count of a unit" },
+        "payload": { "kind": "convention", "redirectBack": true }
       },
       "services.meal-count-line.delete": {
         "version": 1,
-        "title": {
-          "fa": "حذف ردیف: آمار غذای واحد",
-          "en": "Delete a row: Meal count of a unit"
-        },
-        "description": {
-          "fa": "حذف ردیف: آمار غذای واحد",
-          "en": "Delete a row: Meal count of a unit"
-        },
-        "payload": {
-          "kind": "convention",
-          "confirm": {
-            "fa": "این ردیف حذف شود؟",
-            "en": "Delete this row?"
-          },
-          "redirectBack": true
-        }
+        "title": { "fa": "حذف ردیف: آمار غذای واحد", "en": "Delete a row: Meal count of a unit" },
+        "description": { "fa": "حذف ردیف: آمار غذای واحد", "en": "Delete a row: Meal count of a unit" },
+        "payload": { "kind": "convention", "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" }, "redirectBack": true }
       },
       "services.meal-count-line.edit": {
         "version": 1,
-        "title": {
-          "fa": "ویرایش ردیف: آمار غذای واحد",
-          "en": "Edit a row: Meal count of a unit"
-        },
-        "description": {
-          "fa": "ویرایش ردیف: آمار غذای واحد",
-          "en": "Edit a row: Meal count of a unit"
-        },
-        "payload": {
-          "kind": "convention",
-          "redirectBack": true
-        }
+        "title": { "fa": "ویرایش ردیف: آمار غذای واحد", "en": "Edit a row: Meal count of a unit" },
+        "description": { "fa": "ویرایش ردیف: آمار غذای واحد", "en": "Edit a row: Meal count of a unit" },
+        "payload": { "kind": "convention", "redirectBack": true }
       }
     }
   }

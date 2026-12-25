@@ -18,217 +18,63 @@
       "titleField": "note",
       "legacy": {
         "recordType": "services-quota-delivery-line",
-        "columns": {
-          "deliveryId": "delivery"
-        },
-        "choices": [
-          {
-            "column": "itemId",
-            "field": "item",
-            "recordType": "services-quota-item",
-            "value": "code"
-          }
-        ],
-        "views": [
-          {
-            "key": "services-quota-delivery-line",
-            "columns": {
-              "itemName": "item"
-            }
-          }
-        ]
+        "columns": { "deliveryId": "delivery" },
+        "choices": [{ "column": "itemId", "field": "item", "recordType": "services-quota-item", "value": "code" }],
+        "views": [{ "key": "services-quota-delivery-line", "columns": { "itemName": "item" } }]
       },
-      "origin": {
-        "kind": "model",
-        "key": "services.quota-delivery-line",
-        "props": [
-          "titleField",
-          "rights",
-          "fields",
-          "legacy"
-        ]
-      }
+      "origin": { "kind": "model", "key": "services.quota-delivery-line", "props": ["titleField", "rights", "fields", "legacy"] }
     },
     "fields": [
-      {
-        "slug": "delivery",
-        "type": "lookup",
-        "title": {
-          "fa": "تحویل سهمیه",
-          "en": "Quota delivery"
-        },
-        "required": true,
-        "target": "services.quota-delivery"
-      },
+      { "slug": "delivery", "type": "lookup", "title": { "fa": "تحویل سهمیه", "en": "Quota delivery" }, "required": true, "target": "services.quota-delivery" },
       {
         "slug": "item",
         "type": "choice",
-        "title": {
-          "fa": "قلم",
-          "en": "Item"
-        },
+        "title": { "fa": "قلم", "en": "Item" },
         "required": true,
         "choices": [
-          {
-            "slug": "shampoo",
-            "title": {
-              "fa": "شامپو",
-              "en": "Shampoo"
-            }
-          },
-          {
-            "slug": "body-wash",
-            "title": {
-              "fa": "شامپوی بدن",
-              "en": "Body wash"
-            }
-          },
-          {
-            "slug": "dish-liquid",
-            "title": {
-              "fa": "مایع ظرفشویی",
-              "en": "Dish liquid"
-            }
-          },
-          {
-            "slug": "laundry",
-            "title": {
-              "fa": "پودر لباسشویی",
-              "en": "Laundry powder"
-            }
-          },
-          {
-            "slug": "tissue",
-            "title": {
-              "fa": "دستمال کاغذی",
-              "en": "Tissues"
-            }
-          },
-          {
-            "slug": "toilet-paper",
-            "title": {
-              "fa": "دستمال توالت",
-              "en": "Toilet paper"
-            }
-          },
-          {
-            "slug": "tea",
-            "title": {
-              "fa": "چای",
-              "en": "Tea"
-            }
-          },
-          {
-            "slug": "sugar",
-            "title": {
-              "fa": "قند و شکر",
-              "en": "Sugar"
-            }
-          }
+          { "slug": "shampoo", "title": { "fa": "شامپو", "en": "Shampoo" } },
+          { "slug": "body-wash", "title": { "fa": "شامپوی بدن", "en": "Body wash" } },
+          { "slug": "dish-liquid", "title": { "fa": "مایع ظرفشویی", "en": "Dish liquid" } },
+          { "slug": "laundry", "title": { "fa": "پودر لباسشویی", "en": "Laundry powder" } },
+          { "slug": "tissue", "title": { "fa": "دستمال کاغذی", "en": "Tissues" } },
+          { "slug": "toilet-paper", "title": { "fa": "دستمال توالت", "en": "Toilet paper" } },
+          { "slug": "tea", "title": { "fa": "چای", "en": "Tea" } },
+          { "slug": "sugar", "title": { "fa": "قند و شکر", "en": "Sugar" } }
         ]
       },
-      {
-        "slug": "quantity",
-        "type": "number",
-        "title": {
-          "fa": "تعداد",
-          "en": "Quantity"
-        },
-        "required": true,
-        "min": 0
-      },
-      {
-        "slug": "confirmed",
-        "type": "bool",
-        "title": {
-          "fa": "تأیید تحویل‌گیرنده",
-          "en": "Confirmed by the receiver"
-        },
-        "default": false
-      },
-      {
-        "slug": "note",
-        "type": "text",
-        "title": {
-          "fa": "توضیح",
-          "en": "Note"
-        },
-        "maxLength": 400
-      }
+      { "slug": "quantity", "type": "number", "title": { "fa": "تعداد", "en": "Quantity" }, "required": true, "min": 0 },
+      { "slug": "confirmed", "type": "bool", "title": { "fa": "تأیید تحویل‌گیرنده", "en": "Confirmed by the receiver" }, "default": false },
+      { "slug": "note", "type": "text", "title": { "fa": "توضیح", "en": "Note" }, "maxLength": 400 }
     ],
-    "access": {
-      "rights": [
-        "create",
-        "edit"
-      ]
-    },
+    "access": { "rights": ["create", "edit"] },
     "sources": {
       "services.quota-delivery-line.quota-by-item": {
         "version": 1,
-        "title": {
-          "fa": "سهمیه‌ی تحویلی به تفکیک قلم",
-          "en": "Quota delivered by item"
-        },
-        "description": {
-          "fa": "سهمیه‌ی تحویلی به تفکیک قلم",
-          "en": "Quota delivered by item"
-        },
+        "title": { "fa": "سهمیه‌ی تحویلی به تفکیک قلم", "en": "Quota delivered by item" },
+        "description": { "fa": "سهمیه‌ی تحویلی به تفکیک قلم", "en": "Quota delivered by item" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
           "parameters": {
             "recordType": "services.quota-delivery-line",
             "groupBy": "item",
-            "measures": [
-              {
-                "name": "deliveries",
-                "fn": "count"
-              },
-              {
-                "name": "quantity",
-                "fn": "sum",
-                "field": "quantity"
-              }
-            ]
+            "measures": [{ "name": "deliveries", "fn": "count" }, { "name": "quantity", "fn": "sum", "field": "quantity" }]
           },
           "permission": "services.quota-delivery-line.read"
         }
       },
       "services.quota-delivery-line.quota-delivery-totals": {
         "version": 1,
-        "title": {
-          "fa": "جمع تحویل سهمیه",
-          "en": "Quota delivery totals"
-        },
-        "description": {
-          "fa": "جمع تحویل سهمیه",
-          "en": "Quota delivery totals"
-        },
+        "title": { "fa": "جمع تحویل سهمیه", "en": "Quota delivery totals" },
+        "description": { "fa": "جمع تحویل سهمیه", "en": "Quota delivery totals" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
           "parameters": {
             "recordType": "services.quota-delivery-line",
             "groupBy": "confirmed",
-            "measures": [
-              {
-                "name": "items",
-                "fn": "count"
-              },
-              {
-                "name": "quantity",
-                "fn": "sum",
-                "field": "quantity"
-              },
-              {
-                "name": "share",
-                "fn": "share",
-                "of": "items"
-              }
-            ],
-            "filterable": [
-              "delivery"
-            ]
+            "measures": [{ "name": "items", "fn": "count" }, { "name": "quantity", "fn": "sum", "field": "quantity" }, { "name": "share", "fn": "share", "of": "items" }],
+            "filterable": ["delivery"]
           },
           "permission": "services.quota-delivery-line.read"
         }
@@ -237,52 +83,21 @@
     "actions": {
       "services.quota-delivery-line.create": {
         "version": 1,
-        "title": {
-          "fa": "افزودن ردیف: قلم سهمیه‌ی تحویلی",
-          "en": "Add a row: Quota item delivered"
-        },
-        "description": {
-          "fa": "افزودن ردیف: قلم سهمیه‌ی تحویلی",
-          "en": "Add a row: Quota item delivered"
-        },
-        "payload": {
-          "kind": "convention",
-          "redirectBack": true
-        }
+        "title": { "fa": "افزودن ردیف: قلم سهمیه‌ی تحویلی", "en": "Add a row: Quota item delivered" },
+        "description": { "fa": "افزودن ردیف: قلم سهمیه‌ی تحویلی", "en": "Add a row: Quota item delivered" },
+        "payload": { "kind": "convention", "redirectBack": true }
       },
       "services.quota-delivery-line.delete": {
         "version": 1,
-        "title": {
-          "fa": "حذف ردیف: قلم سهمیه‌ی تحویلی",
-          "en": "Delete a row: Quota item delivered"
-        },
-        "description": {
-          "fa": "حذف ردیف: قلم سهمیه‌ی تحویلی",
-          "en": "Delete a row: Quota item delivered"
-        },
-        "payload": {
-          "kind": "convention",
-          "confirm": {
-            "fa": "این ردیف حذف شود؟",
-            "en": "Delete this row?"
-          },
-          "redirectBack": true
-        }
+        "title": { "fa": "حذف ردیف: قلم سهمیه‌ی تحویلی", "en": "Delete a row: Quota item delivered" },
+        "description": { "fa": "حذف ردیف: قلم سهمیه‌ی تحویلی", "en": "Delete a row: Quota item delivered" },
+        "payload": { "kind": "convention", "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" }, "redirectBack": true }
       },
       "services.quota-delivery-line.edit": {
         "version": 1,
-        "title": {
-          "fa": "ویرایش ردیف: قلم سهمیه‌ی تحویلی",
-          "en": "Edit a row: Quota item delivered"
-        },
-        "description": {
-          "fa": "ویرایش ردیف: قلم سهمیه‌ی تحویلی",
-          "en": "Edit a row: Quota item delivered"
-        },
-        "payload": {
-          "kind": "convention",
-          "redirectBack": true
-        }
+        "title": { "fa": "ویرایش ردیف: قلم سهمیه‌ی تحویلی", "en": "Edit a row: Quota item delivered" },
+        "description": { "fa": "ویرایش ردیف: قلم سهمیه‌ی تحویلی", "en": "Edit a row: Quota item delivered" },
+        "payload": { "kind": "convention", "redirectBack": true }
       }
     }
   }

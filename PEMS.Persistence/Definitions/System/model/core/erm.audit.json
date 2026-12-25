@@ -16,19 +16,8 @@
       "module": "erm",
       "slug": "audit",
       "titleField": "code",
-      "legacy": {
-        "recordType": "erm-audit"
-      },
-      "origin": {
-        "kind": "record-type",
-        "key": "erm-audit",
-        "props": [
-          "titleField",
-          "fields",
-          "permissions",
-          "unique"
-        ]
-      }
+      "legacy": { "recordType": "erm-audit" },
+      "origin": { "kind": "record-type", "key": "erm-audit", "props": ["titleField", "fields", "permissions", "unique"] }
     },
     "fields": [
       {
@@ -36,213 +25,53 @@
         "type": "text",
         "maxLength": 20,
         "unique": true,
-        "title": {
-          "fa": "کد",
-          "en": "Code"
-        },
+        "title": { "fa": "کد", "en": "Code" },
         "numbering": "AUD-{jyyyy}-{seq:3}",
         "searchable": true,
         "sortable": "asc"
       },
-      {
-        "name": "auditKind",
-        "type": "choice",
-        "list": "erm-audit-kind",
-        "title": {
-          "fa": "نوع",
-          "en": "Kind"
-        },
-        "required": true
-      },
-      {
-        "name": "unitId",
-        "type": "lookup",
-        "target": "erm-unit",
-        "title": {
-          "fa": "واحد ممیزی‌شونده",
-          "en": "Auditee unit"
-        }
-      },
-      {
-        "name": "auditor",
-        "type": "user",
-        "title": {
-          "fa": "ممیز",
-          "en": "Auditor"
-        }
-      },
-      {
-        "name": "auditedOn",
-        "type": "date",
-        "title": {
-          "fa": "تاریخ ممیزی",
-          "en": "Audit date"
-        }
-      },
-      {
-        "name": "criteria",
-        "type": "text",
-        "maxLength": 200,
-        "title": {
-          "fa": "معیار",
-          "en": "Criteria"
-        },
-        "searchable": true
-      },
-      {
-        "name": "score",
-        "type": "decimal",
-        "precision": 18,
-        "scale": 2,
-        "title": {
-          "fa": "امتیاز (۰ تا ۱۰۰)",
-          "en": "Score (0-100)"
-        },
-        "min": 0,
-        "max": 100
-      },
+      { "name": "auditKind", "type": "choice", "list": "erm-audit-kind", "title": { "fa": "نوع", "en": "Kind" }, "required": true },
+      { "name": "unitId", "type": "lookup", "target": "erm-unit", "title": { "fa": "واحد ممیزی‌شونده", "en": "Auditee unit" } },
+      { "name": "auditor", "type": "user", "title": { "fa": "ممیز", "en": "Auditor" } },
+      { "name": "auditedOn", "type": "date", "title": { "fa": "تاریخ ممیزی", "en": "Audit date" } },
+      { "name": "criteria", "type": "text", "maxLength": 200, "title": { "fa": "معیار", "en": "Criteria" }, "searchable": true },
+      { "name": "score", "type": "decimal", "precision": 18, "scale": 2, "title": { "fa": "امتیاز (۰ تا ۱۰۰)", "en": "Score (0-100)" }, "min": 0, "max": 100 },
       {
         "name": "result",
         "type": "choice",
         "list": "erm-audit-result",
-        "title": {
-          "fa": "نتیجه",
-          "en": "Result"
-        },
+        "title": { "fa": "نتیجه", "en": "Result" },
         "compute": "values.score >= 90 ? 'VERY_GOOD' : (values.score >= 80 ? 'GOOD' : (values.score >= 70 ? 'ACCEPTABLE' : (values.score >= 60 ? 'WEAK' : 'INEFFECTIVE')))"
       },
       {
         "name": "criticalFindings",
         "type": "number",
-        "title": {
-          "fa": "یافته‌های بحرانی",
-          "en": "Critical findings"
-        },
-        "rollup": {
-          "recordType": "erm-finding",
-          "parent": "auditId",
-          "measure": "count",
-          "where": {
-            "isActive": true,
-            "findingClass": "CRITICAL"
-          }
-        }
+        "title": { "fa": "یافته‌های بحرانی", "en": "Critical findings" },
+        "rollup": { "recordType": "erm-finding", "parent": "auditId", "measure": "count", "where": { "isActive": true, "findingClass": "CRITICAL" } }
       },
-      {
-        "name": "immediateAction",
-        "type": "bool",
-        "title": {
-          "fa": "نیاز به اقدام فوری",
-          "en": "Immediate action needed"
-        },
-        "compute": "values.criticalFindings > 0"
-      },
+      { "name": "immediateAction", "type": "bool", "title": { "fa": "نیاز به اقدام فوری", "en": "Immediate action needed" }, "compute": "values.criticalFindings > 0" },
       {
         "name": "checkAverage",
         "type": "decimal",
         "precision": 18,
         "scale": 2,
-        "title": {
-          "fa": "میانگین چک‌لیست (۰ تا ۴)",
-          "en": "Checklist average (0-4)"
-        },
-        "rollup": {
-          "recordType": "erm-audit-check",
-          "parent": "auditId",
-          "measure": "avg",
-          "field": "score",
-          "where": {
-            "isActive": true
-          }
-        }
+        "title": { "fa": "میانگین چک‌لیست (۰ تا ۴)", "en": "Checklist average (0-4)" },
+        "rollup": { "recordType": "erm-audit-check", "parent": "auditId", "measure": "avg", "field": "score", "where": { "isActive": true } }
       },
-      {
-        "name": "summary",
-        "type": "text",
-        "multiline": true,
-        "title": {
-          "fa": "خلاصه",
-          "en": "Summary"
-        },
-        "searchable": true
-      },
-      {
-        "name": "strengths",
-        "type": "text",
-        "multiline": true,
-        "title": {
-          "fa": "نقاط قوت",
-          "en": "Strengths"
-        }
-      },
-      {
-        "name": "weaknesses",
-        "type": "text",
-        "multiline": true,
-        "title": {
-          "fa": "نقاط ضعف",
-          "en": "Weaknesses"
-        }
-      },
-      {
-        "name": "recommendations",
-        "type": "text",
-        "multiline": true,
-        "title": {
-          "fa": "توصیه‌ها",
-          "en": "Recommendations"
-        }
-      },
-      {
-        "name": "reportFile",
-        "type": "file",
-        "title": {
-          "fa": "گزارش",
-          "en": "Report"
-        }
-      },
-      {
-        "name": "status",
-        "type": "status",
-        "workflow": "erm-audit",
-        "title": {
-          "fa": "وضعیت",
-          "en": "Status"
-        }
-      }
+      { "name": "summary", "type": "text", "multiline": true, "title": { "fa": "خلاصه", "en": "Summary" }, "searchable": true },
+      { "name": "strengths", "type": "text", "multiline": true, "title": { "fa": "نقاط قوت", "en": "Strengths" } },
+      { "name": "weaknesses", "type": "text", "multiline": true, "title": { "fa": "نقاط ضعف", "en": "Weaknesses" } },
+      { "name": "recommendations", "type": "text", "multiline": true, "title": { "fa": "توصیه‌ها", "en": "Recommendations" } },
+      { "name": "reportFile", "type": "file", "title": { "fa": "گزارش", "en": "Report" } },
+      { "name": "status", "type": "status", "workflow": "erm-audit", "title": { "fa": "وضعیت", "en": "Status" } }
     ],
-    "rules": {
-      "unique": [
-        {
-          "fields": [
-            "code"
-          ],
-          "message": {
-            "fa": "این کد قبلا ثبت شده است.",
-            "en": "This code already exists."
-          }
-        }
-      ]
-    },
-    "access": {
-      "permissions": {
-        "read": "Erm.View",
-        "create": "Erm.Audit",
-        "edit": "Erm.Audit",
-        "delete": "Erm.Manage"
-      }
-    },
+    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
+    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Audit", "edit": "Erm.Audit", "delete": "Erm.Manage" } },
     "sources": {
       "erm-audit-grid": {
         "version": 1,
-        "title": {
-          "fa": "فهرست ممیزی‌های ریسک",
-          "en": "Risk audits list"
-        },
-        "description": {
-          "fa": "خواندن فهرست برای صفحه.",
-          "en": "List read for the page."
-        },
+        "title": { "fa": "فهرست ممیزی‌های ریسک", "en": "Risk audits list" },
+        "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
         "payload": {
           "kind": "grid",
           "provider": "record",
@@ -267,21 +96,9 @@
               "status",
               "isActive"
             ],
-            "search": [
-              "code",
-              "criteria",
-              "summary"
-            ],
-            "sort": [
-              "code"
-            ],
-            "lookups": [
-              {
-                "name": "unitName",
-                "field": "unitId",
-                "label": "title"
-              }
-            ]
+            "search": ["code", "criteria", "summary"],
+            "sort": ["code"],
+            "lookups": [{ "name": "unitName", "field": "unitId", "label": "title" }]
           }
         }
       }

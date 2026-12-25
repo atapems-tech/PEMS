@@ -73,16 +73,11 @@
         "erm.identification"
       ],
       "screens": [
-        "erm.action",
-        "erm.appetite",
         "erm.audit",
         "erm.body",
-        "erm.criteria",
         "erm.dashboard",
         "erm.entry",
-        "erm.event",
         "erm.kri",
-        "erm.quarterly",
         "erm.report"
       ]
     },

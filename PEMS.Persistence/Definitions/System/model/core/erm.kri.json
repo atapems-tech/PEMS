@@ -16,19 +16,8 @@
       "module": "erm",
       "slug": "kri",
       "titleField": "title",
-      "legacy": {
-        "recordType": "erm-kri"
-      },
-      "origin": {
-        "kind": "record-type",
-        "key": "erm-kri",
-        "props": [
-          "titleField",
-          "fields",
-          "permissions",
-          "unique"
-        ]
-      }
+      "legacy": { "recordType": "erm-kri" },
+      "origin": { "kind": "record-type", "key": "erm-kri", "props": ["titleField", "fields", "permissions", "unique"] }
     },
     "fields": [
       {
@@ -36,347 +25,59 @@
         "type": "text",
         "maxLength": 20,
         "unique": true,
-        "title": {
-          "fa": "کد",
-          "en": "Code"
-        },
+        "title": { "fa": "کد", "en": "Code" },
         "numbering": "KRI-{seq:3}",
         "searchable": true,
         "sortable": "asc"
       },
-      {
-        "name": "title",
-        "type": "text",
-        "title": {
-          "fa": "عنوان (انگلیسی)",
-          "en": "Title (English)"
-        },
-        "maxLength": 200,
-        "required": true,
-        "searchable": true
-      },
-      {
-        "name": "titleFa",
-        "type": "text",
-        "title": {
-          "fa": "عنوان (فارسی)",
-          "en": "Title (Persian)"
-        },
-        "maxLength": 200,
-        "required": true,
-        "searchable": true
-      },
-      {
-        "name": "unitId",
-        "type": "lookup",
-        "target": "erm-unit",
-        "title": {
-          "fa": "واحد مالک",
-          "en": "Owner unit"
-        }
-      },
-      {
-        "name": "period",
-        "type": "choice",
-        "list": "erm-period",
-        "title": {
-          "fa": "دوره",
-          "en": "Period"
-        }
-      },
-      {
-        "name": "direction",
-        "type": "choice",
-        "list": "erm-direction",
-        "title": {
-          "fa": "جهت",
-          "en": "Direction"
-        }
-      },
-      {
-        "name": "target",
-        "type": "decimal",
-        "precision": 18,
-        "scale": 2,
-        "title": {
-          "fa": "هدف",
-          "en": "Target"
-        }
-      },
-      {
-        "name": "warning",
-        "type": "decimal",
-        "precision": 18,
-        "scale": 2,
-        "title": {
-          "fa": "حد هشدار",
-          "en": "Warning limit"
-        }
-      },
-      {
-        "name": "tolerance",
-        "type": "decimal",
-        "precision": 18,
-        "scale": 2,
-        "title": {
-          "fa": "حد تحمل",
-          "en": "Tolerance limit"
-        }
-      },
-      {
-        "name": "breach",
-        "type": "decimal",
-        "precision": 18,
-        "scale": 2,
-        "title": {
-          "fa": "حد نقض",
-          "en": "Breach limit"
-        }
-      },
-      {
-        "name": "entryId",
-        "type": "lookup",
-        "target": "erm-entry",
-        "title": {
-          "fa": "ریسک مرتبط",
-          "en": "Linked risk"
-        }
-      },
-      {
-        "name": "bankCode",
-        "type": "text",
-        "maxLength": 40,
-        "title": {
-          "fa": "کد در بانک شاخص",
-          "en": "Indicator bank code"
-        },
-        "searchable": true
-      },
+      { "name": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 200, "required": true, "searchable": true },
+      { "name": "titleFa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" }, "maxLength": 200, "required": true, "searchable": true },
+      { "name": "unitId", "type": "lookup", "target": "erm-unit", "title": { "fa": "واحد مالک", "en": "Owner unit" } },
+      { "name": "period", "type": "choice", "list": "erm-period", "title": { "fa": "دوره", "en": "Period" } },
+      { "name": "direction", "type": "choice", "list": "erm-direction", "title": { "fa": "جهت", "en": "Direction" } },
+      { "name": "target", "type": "decimal", "precision": 18, "scale": 2, "title": { "fa": "هدف", "en": "Target" } },
+      { "name": "warning", "type": "decimal", "precision": 18, "scale": 2, "title": { "fa": "حد هشدار", "en": "Warning limit" } },
+      { "name": "tolerance", "type": "decimal", "precision": 18, "scale": 2, "title": { "fa": "حد تحمل", "en": "Tolerance limit" } },
+      { "name": "breach", "type": "decimal", "precision": 18, "scale": 2, "title": { "fa": "حد نقض", "en": "Breach limit" } },
+      { "name": "entryId", "type": "lookup", "target": "erm-entry", "title": { "fa": "ریسک مرتبط", "en": "Linked risk" } },
+      { "name": "bankCode", "type": "text", "maxLength": 40, "title": { "fa": "کد در بانک شاخص", "en": "Indicator bank code" }, "searchable": true },
       {
         "name": "lastValue",
         "type": "decimal",
         "precision": 18,
         "scale": 2,
-        "title": {
-          "fa": "آخرین مقدار",
-          "en": "Latest value"
-        },
-        "rollup": {
-          "recordType": "erm-kri-value",
-          "parent": "kriId",
-          "measure": "latest",
-          "field": "value",
-          "order": "period",
-          "where": {
-            "isActive": true,
-            "verified": true
-          }
-        }
+        "title": { "fa": "آخرین مقدار", "en": "Latest value" },
+        "rollup": { "recordType": "erm-kri-value", "parent": "kriId", "measure": "latest", "field": "value", "order": "period", "where": { "isActive": true, "verified": true } }
       },
       {
         "name": "kriState",
         "type": "choice",
         "list": "erm-kri-state",
-        "title": {
-          "fa": "وضعیت",
-          "en": "State"
-        },
+        "title": { "fa": "وضعیت", "en": "State" },
         "compute": "values.lastValue == null ? 'NO_DATA' : (values.direction == 'UP_GOOD' ? (values.breach != null and values.lastValue <= values.breach ? 'BREACH' : (values.tolerance != null and values.lastValue <= values.tolerance ? 'TOLERANCE' : (values.warning != null and values.lastValue <= values.warning ? 'WARNING' : 'NORMAL'))) : (values.breach != null and values.lastValue >= values.breach ? 'BREACH' : (values.tolerance != null and values.lastValue >= values.tolerance ? 'TOLERANCE' : (values.warning != null and values.lastValue >= values.warning ? 'WARNING' : 'NORMAL'))))"
       },
-      {
-        "name": "indicatorId",
-        "type": "lookup",
-        "target": "indicators.indicator",
-        "title": {
-          "fa": "شاخص (بانک شاخص‌ها)",
-          "en": "Indicator (indicator bank)"
-        }
-      }
+      { "name": "indicatorId", "type": "lookup", "target": "indicators.indicator", "title": { "fa": "شاخص (بانک شاخص‌ها)", "en": "Indicator (indicator bank)" } }
     ],
-    "rules": {
-      "unique": [
-        {
-          "fields": [
-            "code"
-          ],
-          "message": {
-            "fa": "این کد قبلا ثبت شده است.",
-            "en": "This code already exists."
-          }
-        }
-      ]
-    },
-    "access": {
-      "permissions": {
-        "read": "Erm.View",
-        "create": "Erm.Manage",
-        "edit": "Erm.Manage",
-        "delete": "Erm.Manage"
-      }
-    },
-    "forms": {
+    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
+    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Manage", "edit": "Erm.Manage", "delete": "Erm.Manage" } },
+    "form": {
       "erm-kri": {
-        "version": 1,
-        "title": {
-          "fa": "جدید: شاخص‌های کلیدی ریسک",
-          "en": "New: Key risk indicators"
-        },
         "description": {
           "en": "New: Key risk indicators / Edit: Key risk indicators (one form, create and edit modes)",
           "fa": "جدید: شاخص‌های کلیدی ریسک / ویرایش: شاخص‌های کلیدی ریسک (یک فرم، حالت ایجاد و ویرایش)"
         },
-        "payload": {
-          "id": "erm-kri",
-          "openIn": "dialog",
-          "columns": 2,
-          "warnOnLeave": true,
-          "fields": [
-            {
-              "name": "code",
-              "label": {
-                "fa": "کد",
-                "en": "Code"
-              },
-              "kind": "text",
-              "maxLength": 20
-            },
-            {
-              "name": "title",
-              "label": {
-                "fa": "عنوان (انگلیسی)",
-                "en": "Title (English)"
-              },
-              "kind": "text",
-              "required": true,
-              "maxLength": 200
-            },
-            {
-              "name": "titleFa",
-              "label": {
-                "fa": "عنوان (فارسی)",
-                "en": "Title (Persian)"
-              },
-              "kind": "text",
-              "required": true,
-              "maxLength": 200
-            },
-            {
-              "name": "unitId",
-              "label": {
-                "fa": "واحد مالک",
-                "en": "Owner unit"
-              },
-              "kind": "select",
-              "optionsFrom": "erm-unit-options"
-            },
-            {
-              "name": "period",
-              "label": {
-                "fa": "دوره",
-                "en": "Period"
-              },
-              "kind": "select",
-              "optionsFrom": "erm-period-options"
-            },
-            {
-              "name": "direction",
-              "label": {
-                "fa": "جهت",
-                "en": "Direction"
-              },
-              "kind": "select",
-              "optionsFrom": "erm-direction-options"
-            },
-            {
-              "name": "target",
-              "label": {
-                "fa": "هدف",
-                "en": "Target"
-              },
-              "kind": "number"
-            },
-            {
-              "name": "warning",
-              "label": {
-                "fa": "حد هشدار",
-                "en": "Warning limit"
-              },
-              "kind": "number"
-            },
-            {
-              "name": "tolerance",
-              "label": {
-                "fa": "حد تحمل",
-                "en": "Tolerance limit"
-              },
-              "kind": "number"
-            },
-            {
-              "name": "breach",
-              "label": {
-                "fa": "حد نقض",
-                "en": "Breach limit"
-              },
-              "kind": "number"
-            },
-            {
-              "name": "entryId",
-              "label": {
-                "fa": "ریسک مرتبط",
-                "en": "Linked risk"
-              },
-              "kind": "select",
-              "optionsFrom": "erm-entry-options"
-            },
-            {
-              "name": "bankCode",
-              "label": {
-                "fa": "کد در بانک شاخص",
-                "en": "Indicator bank code"
-              },
-              "kind": "text",
-              "maxLength": 40
-            },
-            {
-              "name": "indicatorId",
-              "label": {
-                "fa": "شاخص (بانک شاخص‌ها)",
-                "en": "Indicator (indicator bank)"
-              },
-              "kind": "select",
-              "optionsFrom": "indicators.indicator.options"
-            }
-          ],
-          "modes": {
-            "create": {
-              "title": {
-                "fa": "جدید: شاخص‌های کلیدی ریسک",
-                "en": "New: Key risk indicators"
-              },
-              "actionKey": "erm-kri-create"
-            },
-            "edit": {
-              "title": {
-                "fa": "ویرایش: شاخص‌های کلیدی ریسک",
-                "en": "Edit: Key risk indicators"
-              },
-              "actionKey": "erm-kri-update"
-            }
-          }
-        }
+        "openIn": "dialog",
+        "warnOnLeave": true,
+        "create": { "title": { "fa": "جدید: شاخص‌های کلیدی ریسک", "en": "New: Key risk indicators" } },
+        "edit": { "title": { "fa": "ویرایش: شاخص‌های کلیدی ریسک", "en": "Edit: Key risk indicators" }, "actionKey": "erm-kri-update" },
+        "fields": ["code", "title", "titleFa", "unitId", "period", "direction", "target", "warning", "tolerance", "breach", "entryId", "bankCode", "indicatorId"]
       }
     },
     "sources": {
       "erm-kri-grid": {
         "version": 1,
-        "title": {
-          "fa": "فهرست شاخص‌های کلیدی ریسک",
-          "en": "Key risk indicators list"
-        },
-        "description": {
-          "fa": "خواندن فهرست برای صفحه.",
-          "en": "List read for the page."
-        },
+        "title": { "fa": "فهرست شاخص‌های کلیدی ریسک", "en": "Key risk indicators list" },
+        "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
         "payload": {
           "kind": "grid",
           "provider": "record",
@@ -400,31 +101,12 @@
               "indicatorId",
               "isActive"
             ],
-            "search": [
-              "code",
-              "title",
-              "bankCode",
-              "titleFa"
-            ],
-            "sort": [
-              "code"
-            ],
+            "search": ["code", "title", "bankCode", "titleFa"],
+            "sort": ["code"],
             "lookups": [
-              {
-                "name": "unitName",
-                "field": "unitId",
-                "label": "title"
-              },
-              {
-                "name": "entryCode",
-                "field": "entryId",
-                "label": "code"
-              },
-              {
-                "name": "indicatorName",
-                "field": "indicatorId",
-                "label": "name"
-              }
+              { "name": "unitName", "field": "unitId", "label": "title" },
+              { "name": "entryCode", "field": "entryId", "label": "code" },
+              { "name": "indicatorName", "field": "indicatorId", "label": "name" }
             ]
           }
         }

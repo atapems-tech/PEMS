@@ -18,237 +18,76 @@
       "titleField": "remarks",
       "legacy": {
         "recordType": "services-pantry-checklist-line",
-        "columns": {
-          "checklistId": "checklist",
-          "itemId": "item",
-          "itemOrder": "item-order"
-        },
-        "choices": [
-          {
-            "column": "frequencyId",
-            "field": "frequency",
-            "recordType": "services-frequency",
-            "value": "code"
-          }
-        ],
-        "views": [
-          {
-            "key": "services-pantry-checklist-line",
-            "columns": {
-              "itemName": "item",
-              "frequencyName": "frequency"
-            }
-          }
-        ]
+        "columns": { "checklistId": "checklist", "itemId": "item", "itemOrder": "item-order" },
+        "choices": [{ "column": "frequencyId", "field": "frequency", "recordType": "services-frequency", "value": "code" }],
+        "views": [{ "key": "services-pantry-checklist-line", "columns": { "itemName": "item", "frequencyName": "frequency" } }]
       },
-      "origin": {
-        "kind": "model",
-        "key": "services.pantry-checklist-line",
-        "props": [
-          "titleField",
-          "fields",
-          "legacy"
-        ]
-      }
+      "origin": { "kind": "model", "key": "services.pantry-checklist-line", "props": ["titleField", "fields", "legacy"] }
     },
     "fields": [
-      {
-        "slug": "checklist",
-        "type": "lookup",
-        "title": {
-          "fa": "چک‌لیست آبدارخانه",
-          "en": "Pantry checklist"
-        },
-        "required": true,
-        "target": "services.pantry-checklist"
-      },
-      {
-        "slug": "item",
-        "type": "lookup",
-        "title": {
-          "fa": "مورد خدمت",
-          "en": "Service item"
-        },
-        "required": true,
-        "target": "services.pantry-item"
-      },
+      { "slug": "checklist", "type": "lookup", "title": { "fa": "چک‌لیست آبدارخانه", "en": "Pantry checklist" }, "required": true, "target": "services.pantry-checklist" },
+      { "slug": "item", "type": "lookup", "title": { "fa": "مورد خدمت", "en": "Service item" }, "required": true, "target": "services.pantry-item" },
       {
         "slug": "frequency",
         "type": "choice",
-        "title": {
-          "fa": "تناوب",
-          "en": "Frequency"
-        },
+        "title": { "fa": "تناوب", "en": "Frequency" },
         "choices": [
-          {
-            "slug": "daily",
-            "title": {
-              "fa": "روزانه",
-              "en": "Daily"
-            }
-          },
-          {
-            "slug": "weekly",
-            "title": {
-              "fa": "هفتگی",
-              "en": "Weekly"
-            }
-          },
-          {
-            "slug": "monthly",
-            "title": {
-              "fa": "ماهانه",
-              "en": "Monthly"
-            }
-          },
-          {
-            "slug": "yearly",
-            "title": {
-              "fa": "سالانه",
-              "en": "Yearly"
-            }
-          },
-          {
-            "slug": "ad-hoc",
-            "title": {
-              "fa": "موردی",
-              "en": "Ad hoc"
-            }
-          }
+          { "slug": "daily", "title": { "fa": "روزانه", "en": "Daily" } },
+          { "slug": "weekly", "title": { "fa": "هفتگی", "en": "Weekly" } },
+          { "slug": "monthly", "title": { "fa": "ماهانه", "en": "Monthly" } },
+          { "slug": "yearly", "title": { "fa": "سالانه", "en": "Yearly" } },
+          { "slug": "ad-hoc", "title": { "fa": "موردی", "en": "Ad hoc" } }
         ]
       },
-      {
-        "slug": "rating",
-        "type": "number",
-        "title": {
-          "fa": "امتیاز (۱ ضعیف تا ۴ عالی)",
-          "en": "Rating (1 poor to 4 excellent)"
-        },
-        "min": 1,
-        "max": 4
-      },
-      {
-        "slug": "remarks",
-        "type": "text",
-        "title": {
-          "fa": "ملاحظات",
-          "en": "Remarks"
-        },
-        "maxLength": 400
-      },
-      {
-        "slug": "item-order",
-        "type": "number",
-        "title": {
-          "fa": "ترتیب در فهرست",
-          "en": "Order in the list"
-        }
-      }
+      { "slug": "rating", "type": "number", "title": { "fa": "امتیاز (۱ ضعیف تا ۴ عالی)", "en": "Rating (1 poor to 4 excellent)" }, "min": 1, "max": 4 },
+      { "slug": "remarks", "type": "text", "title": { "fa": "ملاحظات", "en": "Remarks" }, "maxLength": 400 },
+      { "slug": "item-order", "type": "number", "title": { "fa": "ترتیب در فهرست", "en": "Order in the list" } }
     ],
     "sources": {
       "services.pantry-checklist-line.pantry-by-item": {
         "version": 1,
-        "title": {
-          "fa": "امتیاز آبدارخانه به تفکیک مورد",
-          "en": "Pantry rating by item"
-        },
-        "description": {
-          "fa": "امتیاز آبدارخانه به تفکیک مورد",
-          "en": "Pantry rating by item"
-        },
+        "title": { "fa": "امتیاز آبدارخانه به تفکیک مورد", "en": "Pantry rating by item" },
+        "description": { "fa": "امتیاز آبدارخانه به تفکیک مورد", "en": "Pantry rating by item" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
           "parameters": {
             "recordType": "services.pantry-checklist-line",
             "groupBy": "item",
-            "measures": [
-              {
-                "name": "rows",
-                "fn": "count"
-              },
-              {
-                "name": "avgRating",
-                "fn": "avg",
-                "field": "rating"
-              }
-            ],
-            "lookups": [
-              {
-                "name": "itemName",
-                "field": "item",
-                "label": "title"
-              }
-            ]
+            "measures": [{ "name": "rows", "fn": "count" }, { "name": "avgRating", "fn": "avg", "field": "rating" }],
+            "lookups": [{ "name": "itemName", "field": "item", "label": "title" }]
           },
           "permission": "services.pantry-checklist-line.read"
         }
       },
       "services.pantry-checklist-line.pantry-checklist-totals": {
         "version": 1,
-        "title": {
-          "fa": "جمع چک‌لیست آبدارخانه",
-          "en": "Pantry checklist totals"
-        },
-        "description": {
-          "fa": "جمع چک‌لیست آبدارخانه",
-          "en": "Pantry checklist totals"
-        },
+        "title": { "fa": "جمع چک‌لیست آبدارخانه", "en": "Pantry checklist totals" },
+        "description": { "fa": "جمع چک‌لیست آبدارخانه", "en": "Pantry checklist totals" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
           "parameters": {
             "recordType": "services.pantry-checklist-line",
             "groupBy": "checklist",
-            "measures": [
-              {
-                "name": "items",
-                "fn": "count"
-              },
-              {
-                "name": "avgRating",
-                "fn": "avg",
-                "field": "rating"
-              },
-              {
-                "name": "minRating",
-                "fn": "min",
-                "field": "rating"
-              }
-            ],
-            "filterable": [
-              "checklist"
-            ]
+            "measures": [{ "name": "items", "fn": "count" }, { "name": "avgRating", "fn": "avg", "field": "rating" }, { "name": "minRating", "fn": "min", "field": "rating" }],
+            "filterable": ["checklist"]
           },
           "permission": "services.pantry-checklist-line.read"
         }
       },
       "services.pantry-checklist-line.total-pantry": {
         "version": 1,
-        "title": {
-          "fa": "امتیاز آبدارخانه (میانگین)",
-          "en": "Pantry rating (average)"
-        },
-        "description": {
-          "fa": "امتیاز آبدارخانه (میانگین)",
-          "en": "Pantry rating (average)"
-        },
+        "title": { "fa": "امتیاز آبدارخانه (میانگین)", "en": "Pantry rating (average)" },
+        "description": { "fa": "امتیاز آبدارخانه (میانگین)", "en": "Pantry rating (average)" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
           "parameters": {
             "recordType": "services.pantry-checklist-line",
             "groupBy": "is-active",
-            "measures": [
-              {
-                "name": "value",
-                "fn": "avg",
-                "field": "rating"
-              }
-            ],
-            "where": {
-              "is-active": true
-            }
+            "measures": [{ "name": "value", "fn": "avg", "field": "rating" }],
+            "where": { "is-active": true }
           },
           "permission": "services.pantry-checklist-line.read"
         }
@@ -257,64 +96,21 @@
     "actions": {
       "services.pantry-checklist-line.create": {
         "version": 1,
-        "title": {
-          "fa": "افزودن ردیف: مورد چک‌لیست آبدارخانه",
-          "en": "Add a row: Pantry checklist item"
-        },
-        "description": {
-          "fa": "افزودن ردیف: مورد چک‌لیست آبدارخانه",
-          "en": "Add a row: Pantry checklist item"
-        },
-        "payload": {
-          "kind": "convention",
-          "redirectBack": true,
-          "parameters": {
-            "required": [
-              "frequency",
-              "rating"
-            ]
-          }
-        }
+        "title": { "fa": "افزودن ردیف: مورد چک‌لیست آبدارخانه", "en": "Add a row: Pantry checklist item" },
+        "description": { "fa": "افزودن ردیف: مورد چک‌لیست آبدارخانه", "en": "Add a row: Pantry checklist item" },
+        "payload": { "kind": "convention", "redirectBack": true, "parameters": { "required": ["frequency", "rating"] } }
       },
       "services.pantry-checklist-line.delete": {
         "version": 1,
-        "title": {
-          "fa": "حذف ردیف: مورد چک‌لیست آبدارخانه",
-          "en": "Delete a row: Pantry checklist item"
-        },
-        "description": {
-          "fa": "حذف ردیف: مورد چک‌لیست آبدارخانه",
-          "en": "Delete a row: Pantry checklist item"
-        },
-        "payload": {
-          "kind": "convention",
-          "confirm": {
-            "fa": "این ردیف حذف شود؟",
-            "en": "Delete this row?"
-          },
-          "redirectBack": true
-        }
+        "title": { "fa": "حذف ردیف: مورد چک‌لیست آبدارخانه", "en": "Delete a row: Pantry checklist item" },
+        "description": { "fa": "حذف ردیف: مورد چک‌لیست آبدارخانه", "en": "Delete a row: Pantry checklist item" },
+        "payload": { "kind": "convention", "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" }, "redirectBack": true }
       },
       "services.pantry-checklist-line.edit": {
         "version": 1,
-        "title": {
-          "fa": "ویرایش ردیف: مورد چک‌لیست آبدارخانه",
-          "en": "Edit a row: Pantry checklist item"
-        },
-        "description": {
-          "fa": "ویرایش ردیف: مورد چک‌لیست آبدارخانه",
-          "en": "Edit a row: Pantry checklist item"
-        },
-        "payload": {
-          "kind": "convention",
-          "redirectBack": true,
-          "parameters": {
-            "required": [
-              "frequency",
-              "rating"
-            ]
-          }
-        }
+        "title": { "fa": "ویرایش ردیف: مورد چک‌لیست آبدارخانه", "en": "Edit a row: Pantry checklist item" },
+        "description": { "fa": "ویرایش ردیف: مورد چک‌لیست آبدارخانه", "en": "Edit a row: Pantry checklist item" },
+        "payload": { "kind": "convention", "redirectBack": true, "parameters": { "required": ["frequency", "rating"] } }
       }
     }
   }

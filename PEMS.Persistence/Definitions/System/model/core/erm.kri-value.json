@@ -16,273 +16,45 @@
       "module": "erm",
       "slug": "kri-value",
       "titleField": "period",
-      "legacy": {
-        "recordType": "erm-kri-value"
-      },
-      "origin": {
-        "kind": "record-type",
-        "key": "erm-kri-value",
-        "props": [
-          "titleField",
-          "fields",
-          "permissions"
-        ]
-      }
+      "legacy": { "recordType": "erm-kri-value" },
+      "origin": { "kind": "record-type", "key": "erm-kri-value", "props": ["titleField", "fields", "permissions"] }
     },
     "menu": { "in": "erm", "order": 11, "key": "erm-kri-value-link" },
     "fields": [
-      {
-        "name": "kriId",
-        "type": "lookup",
-        "target": "erm-kri",
-        "title": {
-          "fa": "شاخص",
-          "en": "KRI"
-        },
-        "required": true,
-        "sortable": "asc"
-      },
-      {
-        "name": "period",
-        "type": "text",
-        "maxLength": 20,
-        "title": {
-          "fa": "دوره (مثلا ۱۴۰۴-۰۱)",
-          "en": "Period (e.g. 1404-01)"
-        },
-        "required": true,
-        "searchable": true
-      },
-      {
-        "name": "value",
-        "type": "decimal",
-        "precision": 18,
-        "scale": 2,
-        "title": {
-          "fa": "مقدار",
-          "en": "Value"
-        },
-        "required": true
-      },
-      {
-        "name": "verified",
-        "type": "bool",
-        "title": {
-          "fa": "تأییدشده",
-          "en": "Verified"
-        },
-        "default": false
-      }
+      { "name": "kriId", "type": "lookup", "target": "erm-kri", "title": { "fa": "شاخص", "en": "KRI" }, "required": true, "sortable": "asc" },
+      { "name": "period", "type": "text", "maxLength": 20, "title": { "fa": "دوره (مثلا ۱۴۰۴-۰۱)", "en": "Period (e.g. 1404-01)" }, "required": true, "searchable": true },
+      { "name": "value", "type": "decimal", "precision": 18, "scale": 2, "title": { "fa": "مقدار", "en": "Value" }, "required": true },
+      { "name": "verified", "type": "bool", "title": { "fa": "تأییدشده", "en": "Verified" }, "default": false }
     ],
-    "access": {
-      "permissions": {
-        "read": "Erm.View",
-        "create": "Erm.Manage",
-        "edit": "Erm.Manage",
-        "delete": "Erm.Manage"
-      }
-    },
-    "pages": {
+    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Manage", "edit": "Erm.Manage", "delete": "Erm.Manage" } },
+    "list": {
       "erm-kri-value": {
-        "version": 1,
-        "title": {
-          "fa": "مقادیر شاخص‌ها",
-          "en": "KRI values"
-        },
-        "description": {
-          "fa": "مقادیر دوره‌ای یک شاخص.",
-          "en": "Periodic values of a KRI."
-        },
-        "payload": {
-          "layout": "list-page",
-          "route": "erm-kri-value",
-          "template": "entity-list",
-          "args": {
-            "url": "/d/erm-kri-value-grid",
-            "viewsKey": "erm-kri-value",
-            "columns": [
-              {
-                "key": "kriCode",
-                "header": {
-                  "fa": "شاخص",
-                  "en": "KRI"
-                },
-                "width": 140
-              },
-              {
-                "key": "period",
-                "header": {
-                  "fa": "دوره (مثلا ۱۴۰۴-۰۱)",
-                  "en": "Period (e.g. 1404-01)"
-                },
-                "width": 140
-              },
-              {
-                "key": "value",
-                "header": {
-                  "fa": "مقدار",
-                  "en": "Value"
-                },
-                "width": 140,
-                "type": "number"
-              },
-              {
-                "key": "verified",
-                "header": {
-                  "fa": "تأییدشده",
-                  "en": "Verified"
-                },
-                "width": 140,
-                "type": "bool"
-              },
-              {
-                "key": "_actions",
-                "type": "actions",
-                "width": 260,
-                "sortable": false,
-                "filterable": false,
-                "actions": [
-                  {
-                    "key": "edit",
-                    "url": "/f/erm-kri-value/{id}",
-                    "method": "get"
-                  },
-                  {
-                    "key": "toggle",
-                    "url": "/a/erm-kri-value-toggle",
-                    "method": "post",
-                    "confirm": {
-                      "fa": "وضعیت تغییر کند؟",
-                      "en": "Change the status?"
-                    }
-                  }
-                ]
-              }
-            ],
-            "newUrl": "/f/erm-kri-value",
-            "newLabel": {
-              "fa": "جدید: مقادیر شاخص‌ها",
-              "en": "New: KRI values"
-            },
-            "variant": "minimal",
-            "fit": "viewport",
-            "density": "compact"
-          }
+        "title": { "fa": "مقادیر شاخص‌ها", "en": "KRI values" },
+        "description": { "fa": "مقادیر دوره‌ای یک شاخص.", "en": "Periodic values of a KRI." },
+        "columns": ["kriCode", "period", "value", "verified"],
+        "width": 140,
+        "buttons": ["edit", "toggle"],
+        "new": { "fa": "جدید: مقادیر شاخص‌ها", "en": "New: KRI values" },
+        "rows": {
+          "title": { "fa": "فهرست مقادیر شاخص‌ها", "en": "KRI values list" },
+          "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
+          "search": ["period"],
+          "sort": ["kriId"],
+          "lookups": { "kriCode": "kriId.code" }
         }
       }
     },
-    "forms": {
+    "form": {
       "erm-kri-value": {
-        "version": 1,
-        "title": {
-          "fa": "جدید: مقادیر شاخص‌ها",
-          "en": "New: KRI values"
-        },
         "description": {
           "en": "New: KRI values / Edit: KRI values (one form, create and edit modes)",
           "fa": "جدید: مقادیر شاخص‌ها / ویرایش: مقادیر شاخص‌ها (یک فرم، حالت ایجاد و ویرایش)"
         },
-        "payload": {
-          "id": "erm-kri-value",
-          "openIn": "dialog",
-          "columns": 2,
-          "warnOnLeave": true,
-          "fields": [
-            {
-              "name": "kriId",
-              "label": {
-                "fa": "شاخص",
-                "en": "KRI"
-              },
-              "kind": "select",
-              "required": true,
-              "optionsFrom": "erm-kri-options"
-            },
-            {
-              "name": "period",
-              "label": {
-                "fa": "دوره (مثلا ۱۴۰۴-۰۱)",
-                "en": "Period (e.g. 1404-01)"
-              },
-              "kind": "text",
-              "required": true,
-              "maxLength": 20
-            },
-            {
-              "name": "value",
-              "label": {
-                "fa": "مقدار",
-                "en": "Value"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "verified",
-              "label": {
-                "fa": "تأییدشده",
-                "en": "Verified"
-              },
-              "kind": "checkbox"
-            }
-          ],
-          "modes": {
-            "create": {
-              "title": {
-                "fa": "جدید: مقادیر شاخص‌ها",
-                "en": "New: KRI values"
-              },
-              "actionKey": "erm-kri-value-create"
-            },
-            "edit": {
-              "title": {
-                "fa": "ویرایش: مقادیر شاخص‌ها",
-                "en": "Edit: KRI values"
-              },
-              "actionKey": "erm-kri-value-update"
-            }
-          }
-        }
-      }
-    },
-    "sources": {
-      "erm-kri-value-grid": {
-        "version": 1,
-        "title": {
-          "fa": "فهرست مقادیر شاخص‌ها",
-          "en": "KRI values list"
-        },
-        "description": {
-          "fa": "خواندن فهرست برای صفحه.",
-          "en": "List read for the page."
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "erm-kri-value",
-            "fields": [
-              "kriId",
-              "period",
-              "value",
-              "verified",
-              "isActive"
-            ],
-            "search": [
-              "period"
-            ],
-            "sort": [
-              "kriId"
-            ],
-            "lookups": [
-              {
-                "name": "kriCode",
-                "field": "kriId",
-                "label": "code"
-              }
-            ]
-          }
-        }
+        "openIn": "dialog",
+        "warnOnLeave": true,
+        "create": { "title": { "fa": "جدید: مقادیر شاخص‌ها", "en": "New: KRI values" } },
+        "edit": { "title": { "fa": "ویرایش: مقادیر شاخص‌ها", "en": "Edit: KRI values" }, "actionKey": "erm-kri-value-update" },
+        "fields": ["kriId", "period", "value", "verified"]
       }
     }
   }

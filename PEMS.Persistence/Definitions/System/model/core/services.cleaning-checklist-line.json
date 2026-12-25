@@ -18,272 +18,83 @@
       "titleField": "remarks",
       "legacy": {
         "recordType": "services-cleaning-checklist-line",
-        "columns": {
-          "checklistId": "checklist",
-          "itemId": "item",
-          "doneDays": "done-days",
-          "donePct": "done-pct",
-          "itemOrder": "item-order"
-        },
-        "views": [
-          {
-            "key": "services-cleaning-checklist-line",
-            "columns": {
-              "itemName": "item"
-            }
-          }
-        ]
+        "columns": { "checklistId": "checklist", "itemId": "item", "doneDays": "done-days", "donePct": "done-pct", "itemOrder": "item-order" },
+        "views": [{ "key": "services-cleaning-checklist-line", "columns": { "itemName": "item" } }]
       },
-      "origin": {
-        "kind": "model",
-        "key": "services.cleaning-checklist-line",
-        "props": [
-          "titleField",
-          "fields",
-          "legacy"
-        ]
-      }
+      "origin": { "kind": "model", "key": "services.cleaning-checklist-line", "props": ["titleField", "fields", "legacy"] }
     },
     "fields": [
-      {
-        "slug": "checklist",
-        "type": "lookup",
-        "title": {
-          "fa": "چک‌لیست نظافت",
-          "en": "Cleaning checklist"
-        },
-        "required": true,
-        "target": "services.cleaning-checklist"
-      },
-      {
-        "slug": "item",
-        "type": "lookup",
-        "title": {
-          "fa": "مورد خدمت",
-          "en": "Service item"
-        },
-        "required": true,
-        "target": "services.cleaning-item"
-      },
-      {
-        "slug": "sat",
-        "type": "bool",
-        "title": {
-          "fa": "شنبه",
-          "en": "Sat"
-        },
-        "default": false
-      },
-      {
-        "slug": "sun",
-        "type": "bool",
-        "title": {
-          "fa": "یکشنبه",
-          "en": "Sun"
-        },
-        "default": false
-      },
-      {
-        "slug": "mon",
-        "type": "bool",
-        "title": {
-          "fa": "دوشنبه",
-          "en": "Mon"
-        },
-        "default": false
-      },
-      {
-        "slug": "tue",
-        "type": "bool",
-        "title": {
-          "fa": "سه‌شنبه",
-          "en": "Tue"
-        },
-        "default": false
-      },
-      {
-        "slug": "wed",
-        "type": "bool",
-        "title": {
-          "fa": "چهارشنبه",
-          "en": "Wed"
-        },
-        "default": false
-      },
-      {
-        "slug": "thu",
-        "type": "bool",
-        "title": {
-          "fa": "پنجشنبه",
-          "en": "Thu"
-        },
-        "default": false
-      },
-      {
-        "slug": "fri",
-        "type": "bool",
-        "title": {
-          "fa": "جمعه",
-          "en": "Fri"
-        },
-        "default": false
-      },
+      { "slug": "checklist", "type": "lookup", "title": { "fa": "چک‌لیست نظافت", "en": "Cleaning checklist" }, "required": true, "target": "services.cleaning-checklist" },
+      { "slug": "item", "type": "lookup", "title": { "fa": "مورد خدمت", "en": "Service item" }, "required": true, "target": "services.cleaning-item" },
+      { "slug": "sat", "type": "bool", "title": { "fa": "شنبه", "en": "Sat" }, "default": false },
+      { "slug": "sun", "type": "bool", "title": { "fa": "یکشنبه", "en": "Sun" }, "default": false },
+      { "slug": "mon", "type": "bool", "title": { "fa": "دوشنبه", "en": "Mon" }, "default": false },
+      { "slug": "tue", "type": "bool", "title": { "fa": "سه‌شنبه", "en": "Tue" }, "default": false },
+      { "slug": "wed", "type": "bool", "title": { "fa": "چهارشنبه", "en": "Wed" }, "default": false },
+      { "slug": "thu", "type": "bool", "title": { "fa": "پنجشنبه", "en": "Thu" }, "default": false },
+      { "slug": "fri", "type": "bool", "title": { "fa": "جمعه", "en": "Fri" }, "default": false },
       {
         "slug": "done-days",
         "type": "number",
-        "title": {
-          "fa": "روزهای انجام‌شده",
-          "en": "Days done"
-        },
+        "title": { "fa": "روزهای انجام‌شده", "en": "Days done" },
         "formula": "if(values.sat == true, 1, 0) + if(values.sun == true, 1, 0) + if(values.mon == true, 1, 0) + if(values.tue == true, 1, 0) + if(values.wed == true, 1, 0) + if(values.thu == true, 1, 0) + if(values.fri == true, 1, 0)"
       },
       {
         "slug": "done-pct",
         "type": "decimal",
-        "title": {
-          "fa": "درصد انجام",
-          "en": "Done %"
-        },
+        "title": { "fa": "درصد انجام", "en": "Done %" },
         "precision": 5,
         "scale": 1,
         "formula": "round((if(values.sat == true, 1, 0) + if(values.sun == true, 1, 0) + if(values.mon == true, 1, 0) + if(values.tue == true, 1, 0) + if(values.wed == true, 1, 0) + if(values.thu == true, 1, 0) + if(values.fri == true, 1, 0)) * 100 / 7, 1)"
       },
-      {
-        "slug": "remarks",
-        "type": "text",
-        "title": {
-          "fa": "ملاحظات",
-          "en": "Remarks"
-        },
-        "maxLength": 400
-      },
-      {
-        "slug": "item-order",
-        "type": "number",
-        "title": {
-          "fa": "ترتیب در فهرست",
-          "en": "Order in the list"
-        }
-      }
+      { "slug": "remarks", "type": "text", "title": { "fa": "ملاحظات", "en": "Remarks" }, "maxLength": 400 },
+      { "slug": "item-order", "type": "number", "title": { "fa": "ترتیب در فهرست", "en": "Order in the list" } }
     ],
     "sources": {
       "services.cleaning-checklist-line.cleaning-by-item": {
         "version": 1,
-        "title": {
-          "fa": "انجام نظافت به تفکیک مورد",
-          "en": "Cleaning done by item"
-        },
-        "description": {
-          "fa": "انجام نظافت به تفکیک مورد",
-          "en": "Cleaning done by item"
-        },
+        "title": { "fa": "انجام نظافت به تفکیک مورد", "en": "Cleaning done by item" },
+        "description": { "fa": "انجام نظافت به تفکیک مورد", "en": "Cleaning done by item" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
           "parameters": {
             "recordType": "services.cleaning-checklist-line",
             "groupBy": "item",
-            "measures": [
-              {
-                "name": "weeks",
-                "fn": "count"
-              },
-              {
-                "name": "doneDays",
-                "fn": "sum",
-                "field": "done-days"
-              },
-              {
-                "name": "donePct",
-                "fn": "avg",
-                "field": "done-pct"
-              }
-            ],
-            "lookups": [
-              {
-                "name": "itemName",
-                "field": "item",
-                "label": "title"
-              }
-            ]
+            "measures": [{ "name": "weeks", "fn": "count" }, { "name": "doneDays", "fn": "sum", "field": "done-days" }, { "name": "donePct", "fn": "avg", "field": "done-pct" }],
+            "lookups": [{ "name": "itemName", "field": "item", "label": "title" }]
           },
           "permission": "services.cleaning-checklist-line.read"
         }
       },
       "services.cleaning-checklist-line.cleaning-checklist-totals": {
         "version": 1,
-        "title": {
-          "fa": "جمع چک‌لیست نظافت",
-          "en": "Cleaning checklist totals"
-        },
-        "description": {
-          "fa": "جمع چک‌لیست نظافت",
-          "en": "Cleaning checklist totals"
-        },
+        "title": { "fa": "جمع چک‌لیست نظافت", "en": "Cleaning checklist totals" },
+        "description": { "fa": "جمع چک‌لیست نظافت", "en": "Cleaning checklist totals" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
           "parameters": {
             "recordType": "services.cleaning-checklist-line",
             "groupBy": "checklist",
-            "measures": [
-              {
-                "name": "items",
-                "fn": "count"
-              },
-              {
-                "name": "doneDays",
-                "fn": "sum",
-                "field": "done-days"
-              },
-              {
-                "name": "donePct",
-                "fn": "avg",
-                "field": "done-pct"
-              }
-            ],
-            "filterable": [
-              "checklist"
-            ]
+            "measures": [{ "name": "items", "fn": "count" }, { "name": "doneDays", "fn": "sum", "field": "done-days" }, { "name": "donePct", "fn": "avg", "field": "done-pct" }],
+            "filterable": ["checklist"]
           },
           "permission": "services.cleaning-checklist-line.read"
         }
       },
       "services.cleaning-checklist-line.total-cleaning": {
         "version": 1,
-        "title": {
-          "fa": "چک‌لیست نظافت (کل)",
-          "en": "Cleaning checklists (total)"
-        },
-        "description": {
-          "fa": "چک‌لیست نظافت (کل)",
-          "en": "Cleaning checklists (total)"
-        },
+        "title": { "fa": "چک‌لیست نظافت (کل)", "en": "Cleaning checklists (total)" },
+        "description": { "fa": "چک‌لیست نظافت (کل)", "en": "Cleaning checklists (total)" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
           "parameters": {
             "recordType": "services.cleaning-checklist-line",
             "groupBy": "is-active",
-            "measures": [
-              {
-                "name": "items",
-                "fn": "count"
-              },
-              {
-                "name": "value",
-                "fn": "sum",
-                "field": "done-days"
-              },
-              {
-                "name": "donePct",
-                "fn": "avg",
-                "field": "done-pct"
-              }
-            ],
-            "where": {
-              "is-active": true
-            }
+            "measures": [{ "name": "items", "fn": "count" }, { "name": "value", "fn": "sum", "field": "done-days" }, { "name": "donePct", "fn": "avg", "field": "done-pct" }],
+            "where": { "is-active": true }
           },
           "permission": "services.cleaning-checklist-line.read"
         }
@@ -292,52 +103,21 @@
     "actions": {
       "services.cleaning-checklist-line.create": {
         "version": 1,
-        "title": {
-          "fa": "افزودن ردیف: مورد نظافت هفته",
-          "en": "Add a row: Cleaning item of the week"
-        },
-        "description": {
-          "fa": "افزودن ردیف: مورد نظافت هفته",
-          "en": "Add a row: Cleaning item of the week"
-        },
-        "payload": {
-          "kind": "convention",
-          "redirectBack": true
-        }
+        "title": { "fa": "افزودن ردیف: مورد نظافت هفته", "en": "Add a row: Cleaning item of the week" },
+        "description": { "fa": "افزودن ردیف: مورد نظافت هفته", "en": "Add a row: Cleaning item of the week" },
+        "payload": { "kind": "convention", "redirectBack": true }
       },
       "services.cleaning-checklist-line.delete": {
         "version": 1,
-        "title": {
-          "fa": "حذف ردیف: مورد نظافت هفته",
-          "en": "Delete a row: Cleaning item of the week"
-        },
-        "description": {
-          "fa": "حذف ردیف: مورد نظافت هفته",
-          "en": "Delete a row: Cleaning item of the week"
-        },
-        "payload": {
-          "kind": "convention",
-          "confirm": {
-            "fa": "این ردیف حذف شود؟",
-            "en": "Delete this row?"
-          },
-          "redirectBack": true
-        }
+        "title": { "fa": "حذف ردیف: مورد نظافت هفته", "en": "Delete a row: Cleaning item of the week" },
+        "description": { "fa": "حذف ردیف: مورد نظافت هفته", "en": "Delete a row: Cleaning item of the week" },
+        "payload": { "kind": "convention", "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" }, "redirectBack": true }
       },
       "services.cleaning-checklist-line.edit": {
         "version": 1,
-        "title": {
-          "fa": "ویرایش ردیف: مورد نظافت هفته",
-          "en": "Edit a row: Cleaning item of the week"
-        },
-        "description": {
-          "fa": "ویرایش ردیف: مورد نظافت هفته",
-          "en": "Edit a row: Cleaning item of the week"
-        },
-        "payload": {
-          "kind": "convention",
-          "redirectBack": true
-        }
+        "title": { "fa": "ویرایش ردیف: مورد نظافت هفته", "en": "Edit a row: Cleaning item of the week" },
+        "description": { "fa": "ویرایش ردیف: مورد نظافت هفته", "en": "Edit a row: Cleaning item of the week" },
+        "payload": { "kind": "convention", "redirectBack": true }
       }
     }
   }

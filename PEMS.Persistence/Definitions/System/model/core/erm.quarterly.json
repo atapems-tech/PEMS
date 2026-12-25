@@ -16,140 +16,84 @@
       "module": "erm",
       "slug": "quarterly",
       "titleField": "quarter",
-      "legacy": {
-        "recordType": "erm-quarterly"
-      },
-      "origin": {
-        "kind": "record-type",
-        "key": "erm-quarterly",
-        "props": [
-          "titleField",
-          "fields",
-          "permissions"
-        ]
-      }
+      "legacy": { "recordType": "erm-quarterly" },
+      "origin": { "kind": "record-type", "key": "erm-quarterly", "props": ["titleField", "fields", "permissions"] }
     },
+    "menu": { "in": "erm", "order": 15, "key": "erm-quarterly-link" },
     "fields": [
       {
         "name": "quarter",
         "type": "text",
         "maxLength": 20,
-        "title": {
-          "fa": "فصل (مثلا ۱۴۰۴-۱)",
-          "en": "Quarter (e.g. 1404-Q1)"
-        },
+        "title": { "fa": "فصل (مثلا ۱۴۰۴-۱)", "en": "Quarter (e.g. 1404-Q1)" },
         "required": true,
         "searchable": true,
         "sortable": "asc"
       },
-      {
-        "name": "unitId",
-        "type": "lookup",
-        "target": "erm-unit",
-        "title": {
-          "fa": "حوزه‌ی تخصصی",
-          "en": "Specialist area"
-        },
-        "required": true
-      },
-      {
-        "name": "reporter",
-        "type": "user",
-        "title": {
-          "fa": "گزارش‌دهنده",
-          "en": "Reporter"
-        }
-      },
-      {
-        "name": "highRisks",
-        "type": "text",
-        "multiline": true,
-        "title": {
-          "fa": "ریسک‌های بالا",
-          "en": "High risks"
-        },
-        "searchable": true
-      },
-      {
-        "name": "openActions",
-        "type": "text",
-        "multiline": true,
-        "title": {
-          "fa": "اقدام‌های باز",
-          "en": "Open actions"
-        },
-        "searchable": true
-      },
-      {
-        "name": "notes",
-        "type": "text",
-        "multiline": true,
-        "title": {
-          "fa": "رخدادها و نکات",
-          "en": "Events and notes"
-        }
-      },
-      {
-        "name": "status",
-        "type": "status",
-        "workflow": "erm-approval",
-        "title": {
-          "fa": "وضعیت",
-          "en": "Status"
-        }
-      }
+      { "name": "unitId", "type": "lookup", "target": "erm-unit", "title": { "fa": "حوزه‌ی تخصصی", "en": "Specialist area" }, "required": true },
+      { "name": "reporter", "type": "user", "title": { "fa": "گزارش‌دهنده", "en": "Reporter" } },
+      { "name": "highRisks", "type": "text", "multiline": true, "title": { "fa": "ریسک‌های بالا", "en": "High risks" }, "searchable": true },
+      { "name": "openActions", "type": "text", "multiline": true, "title": { "fa": "اقدام‌های باز", "en": "Open actions" }, "searchable": true },
+      { "name": "notes", "type": "text", "multiline": true, "title": { "fa": "رخدادها و نکات", "en": "Events and notes" } },
+      { "name": "status", "type": "status", "workflow": "erm-approval", "title": { "fa": "وضعیت", "en": "Status" } }
     ],
-    "access": {
-      "permissions": {
-        "read": "Erm.View",
-        "create": "Erm.Identify",
-        "edit": "Erm.Identify",
-        "delete": "Erm.Manage"
+    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Identify", "edit": "Erm.Identify", "delete": "Erm.Manage" } },
+    "list": {
+      "erm-quarterly": {
+        "title": { "fa": "گزارش‌های فصلی تخصصی", "en": "Specialist quarterly reports" },
+        "description": { "fa": "ریسک‌های بالا، اقدام‌های باز و رخدادهای یک حوزه‌ی تخصصی در هر فصل.", "en": "High risks, open actions and events of a specialist area per quarter." },
+        "columns": ["quarter", { "key": "unitName", "header": { "fa": "واحد", "en": "Unit" } }, "reporter", { "key": "status", "header": null }],
+        "width": 140,
+        "buttons": ["edit", "toggle"],
+        "new": { "fa": "جدید: گزارش‌های فصلی تخصصی", "en": "New: Specialist quarterly reports" },
+        "rows": {
+          "title": { "fa": "فهرست گزارش‌های فصلی تخصصی", "en": "Specialist quarterly reports list" },
+          "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
+          "search": ["quarter", "highRisks", "openActions"],
+          "sort": ["quarter"],
+          "lookups": { "unitName": "unitId.title" }
+        }
       }
     },
-    "sources": {
-      "erm-quarterly-grid": {
-        "version": 1,
-        "title": {
-          "fa": "فهرست گزارش‌های فصلی تخصصی",
-          "en": "Specialist quarterly reports list"
-        },
+    "form": {
+      "erm-quarterly": {
         "description": {
-          "fa": "خواندن فهرست برای صفحه.",
-          "en": "List read for the page."
+          "en": "New: Specialist quarterly reports / Edit: Specialist quarterly reports (one form, create and edit modes)",
+          "fa": "جدید: گزارش‌های فصلی تخصصی / ویرایش: گزارش‌های فصلی تخصصی (یک فرم، حالت ایجاد و ویرایش)"
         },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "erm-quarterly",
-            "fields": [
-              "quarter",
-              "unitId",
-              "reporter",
-              "highRisks",
-              "openActions",
-              "notes",
-              "status",
-              "isActive"
-            ],
-            "search": [
-              "quarter",
-              "highRisks",
-              "openActions"
-            ],
-            "sort": [
-              "quarter"
-            ],
-            "lookups": [
+        "openIn": "dialog",
+        "warnOnLeave": true,
+        "create": {
+          "title": { "fa": "جدید: گزارش‌های فصلی تخصصی", "en": "New: Specialist quarterly reports" },
+          "save": {
+            "title": { "fa": "ثبت: گزارش‌های فصلی تخصصی", "en": "Create: Specialist quarterly reports" },
+            "description": { "fa": "یک ردیف ثبت می‌کند.", "en": "Creates a row." },
+            "success": { "fa": "ذخیره شد.", "en": "Saved." },
+            "redirect": "/p/erm-quarterly",
+            "steps": [
               {
-                "name": "unitName",
-                "field": "unitId",
-                "label": "title"
-              }
+                "handler": "record.create",
+                "as": "row",
+                "parameters": {
+                  "recordType": "erm-quarterly",
+                  "map": { "quarter": "quarter", "unitId": "unitId", "reporter": "reporter", "highRisks": "highRisks", "openActions": "openActions", "notes": "notes" },
+                  "required": ["quarter", "unitId"],
+                  "unique": []
+                }
+              },
+              { "handler": "workflow.start", "values": { "recordId": "step:row.id" }, "parameters": { "workflow": "erm-approval", "recordType": "erm-quarterly" } }
             ]
           }
-        }
+        },
+        "edit": { "title": { "fa": "ویرایش: گزارش‌های فصلی تخصصی", "en": "Edit: Specialist quarterly reports" }, "actionKey": "erm-quarterly-update" },
+        "fields": [
+          "quarter",
+          "unitId",
+          { "name": "reporter", "optionsFrom": "erm-user-options" },
+          { "name": "highRisks", "kind": "textArea" },
+          { "name": "openActions", "kind": "textArea" },
+          { "name": "notes", "kind": "textArea" }
+        ]
       }
     }
   }
