@@ -1758,3 +1758,16 @@ A role of a `permission-set` takes four more inputs. The base roles of the platf
 - **`domain`**, **`category`** (`Platform`, `Domain`, `Functional`, `ReadOnly`), **`sortOrder`**: how the role list groups and sorts. Without `category` a role is `Functional`.
 - The sets are applied in one pass: the default access rows, then the roles of every set, the permissions, the grants. So a set may grant to a role of another set, and a grant to a role nobody declares is a problem of the install.
 - Tests: `BaseRoles` (`PEMS.Tests/TestSupport`) gives the shipped roles and applies them.
+
+## SCRUM-1267: the key of a row that a list writes into a model
+
+A list of the section `seed` (a value list or `"sample": true` rows) names its model with `recordType: "module.model"`. The `key` of each row must find the row again at the next version, so the model needs one of these, in this order:
+
+1. **`keyField`** of the list: the field that holds the key. The field must be unique (`unique` of the field, or a `unique` rule of the model with this one field).
+2. **No `keyField`**: the only unique field of the model. With two unique fields the list has to name one.
+3. **`"keyField": "record-key"`**: the system column of every model, for a model without a unique field. The key is stored there and shown nowhere.
+
+- A list whose rows have no key by this rule is a problem of the install and writes nothing. `addMissing` needs no key: it only adds rows.
+- `values` never repeats the key field; the key fills it. A lookup value is the key of the target row, by the same rule for the target model; `key:10850` marks a key that is a number.
+- A row the customer changed is kept, a row that left the list is switched off, and sample rows go in only where `Definitions:Samples:Apply` is on.
+- Tests: `RecordReferenceDataTests` (every shipped list has a key), `ModelReferenceDataSqlTests` (on SQL Server).

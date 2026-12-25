@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Definitions;
 using PEMS.Persistence.Context;
@@ -43,14 +44,15 @@ public sealed class ModelReferenceDataSqlTests
               "rows": [ { "key": "N-1", "values": { "text": "Call back", "ticket": "T-1" } } ] } ] }
         """;
 
-    private static async Task<IReadOnlyList<string>> ApplyAsync(PEMSDbContext db, string lists)
+    private static async Task<IReadOnlyList<string>> ApplyAsync(PEMSDbContext db, string lists, bool samples = false)
     {
         var store = new StubDefinitionStore(
             new PublishedDefinition(SlugKinds.Model, "desk.category", "core", 1, Category, "c"),
             new PublishedDefinition(SlugKinds.Model, "desk.ticket", "core", 1, Ticket, "t"),
             new PublishedDefinition(SlugKinds.Model, "desk.note", "core", 1, Note, "n"),
             new PublishedDefinition("reference-data", "desk-seed", "core", 1, lists, "l"));
-        var services = new ServiceCollection().AddSingleton(db).AddSingleton<IDefinitionStore>(store).BuildServiceProvider();
+        var settings = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { [RecordReferenceDataApplier.SamplesSetting] = samples ? "true" : "false" }).Build();
+        var services = new ServiceCollection().AddSingleton<IConfiguration>(settings).AddSingleton(db).AddSingleton<IDefinitionStore>(store).BuildServiceProvider();
         return await RecordReferenceDataApplier.ApplyAsync(services);
     }
 
@@ -81,6 +83,20 @@ public sealed class ModelReferenceDataSqlTests
         Assert.Equal(1, await sql.ScalarIntAsync(   // a model with no unique field: keyed by its system record-key
             "SELECT COUNT(*) FROM [desk].[note] n JOIN [desk].[ticket] t ON t.[id] = n.[ticket] WHERE n.[record-key] = N'N-1' AND n.[text] = N'Call back' AND t.[code] = N'T-1'"));
         Assert.Equal(4, await sql.ScalarIntAsync("SELECT COUNT(*) FROM [ReferenceDataRowStates] WHERE [ListKey] LIKE N'desk-%'"));
+    }
+
+    [Fact]
+    public async Task Sample_rows_go_into_a_model_only_where_samples_are_switched_on()   // SCRUM-1267
+    {
+        await using var sql = await DisposableSqlDatabase.CreateAsync();
+        await using var db = sql.NewContext();
+        await CreateTablesAsync(db);
+        var lists = Lists.Replace("\"recordType\": \"desk.note\",", "\"recordType\": \"desk.note\", \"sample\": true,");
+
+        Assert.Empty(await ApplyAsync(db, lists));
+        Assert.Equal((1, 0), (await sql.ScalarIntAsync("SELECT COUNT(*) FROM [desk].[ticket]"), await sql.ScalarIntAsync("SELECT COUNT(*) FROM [desk].[note]")));
+        Assert.Empty(await ApplyAsync(db, lists, samples: true));
+        Assert.Equal(1, await sql.ScalarIntAsync("SELECT COUNT(*) FROM [desk].[note] WHERE [record-key] = N'N-1'"));
     }
 
     [Fact]
