@@ -1770,3 +1770,9 @@ return await pages.ShowAsync(this, "change-password", new CodePageData { Values 
 - **A flow is a picture** (`FlowPicture.cs`): one box per status, one arrow per step, drawn by `layered-diagram`.
 - A new component that reads its rows with a script shows nothing in a preview until `SampleComponentRenderer` draws it on the server.
 - Tests: `DraftPreviewTests.cs`, `DefinitionPreviewTests.cs`.
+
+## SCRUM-81: who may do what, on the module page
+
+- **The rights of a module** (`/p/designer-module`, `KindDesigner.Rights.cs`): one row for every right of its models (see, add and change, delete, own `rights`), of the steps of its flows and of its pages, with the roles that get it. A right without a role is nobody's, so a new module is closed.
+- **Choose roles** writes the grant in the draft of the module, in the permission set that has it already, else in `<module>-rights`. It counts when the module is published. Taking a role out gives the right to nobody new; who has it already keeps it until it is taken back on the page of roles.
+- Test: `KindDesignerRightsTests.cs`.
