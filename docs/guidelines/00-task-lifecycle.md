@@ -23,8 +23,8 @@ One word, one meaning, from the biggest unit to the smallest. Use these words, a
 | **stream** | a set of files that only one agent edits (redesign: A model, B flow, C platform, D imports, E components, F cut-over). One agent, one branch, one commit per item, one PR and one Jira Task per stream per train ([chapter 12](12-redesign-working-method.md)) | a branch and a Task | stream B = flow |
 | **merge train** | one integration worktree that merges all ready stream or slice branches, builds once, runs the light tiers once, then the PRs merge in order by the main session ([chapter 12](12-redesign-working-method.md)) | a branch `train/<n>` | train 3 |
 | **wave** | a set of **pages** migrated together to the page templates; only for the page migration issues (SCRUM-342 to 346: W1 to W5). Never a name for a group of tasks or components | one issue per wave | W1 pilot: Admin area |
-| **family** | a group of related components or tag helpers converted or documented together | a UI component chapter | the list family (`pems-list-*`) |
-| **part** | a child tag of a component that has no meaning outside it (`FacadeKind.Part`, e.g. `pems-list-chip` in `pems-list-chips`). Not a piece of an issue (that is a slice) | the registry | `pems-related-add` |
+| **family** | a group of related components or tag helpers converted or documented together | a UI component chapter | the text family (`heading`, `text`, `link`) |
+| **part** | a child tag of a component that has no meaning outside it (e.g. `tab-pane` in `tab-content`). Not a piece of an issue (that is a slice) | the registry | `tab-pane` |
 | **pattern** | one kind of hand-written markup the adoption ratchet counts and a component replaces | `AdoptionRatchetTests` | `flex`, `icon`, `content-card` |
 | **step** | one ordered action inside a procedure, a checklist or a slice | guidelines, plans | "step 3 of section 2" |
 | **phase** | a stage inside a design document or specification (an ADR, an RBAC spec). Not used to group tasks | ADRs, specs | "RBAC phase 3" |
