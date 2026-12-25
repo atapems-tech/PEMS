@@ -116,6 +116,19 @@ public sealed class PermissionSetTests
         Assert.True(db.RolePermissionGrants.Any(g => g.RoleId == admin && g.IsActive));
     }
 
+    [Fact]
+    public async Task SCRUM_1397_new_default_rows_are_rights_at_once_and_one_that_is_switched_off_stays_off()
+    {
+        await using var db = await WithAdminAsync("permission-set-default-rows");
+        var set = Sample.Replace("\"grants\":", "\"matrix\": [ { \"role\": \"Admin\", \"module\": \"LoanDesk\", \"edit\": true } ], \"grants\":");
+        Assert.Empty(Check(set));
+        await ApplyAsync(db, set);
+        Assert.Equal(["LoanDesk.Edit", "LoanDesk.View"], (await db.RolePermissionGrants.Where(g => g.IsActive).Join(db.Permissions, g => g.PermissionId, p => p.PermissionId, (g, p) => p.Name).ToListAsync()).Where(n => n.StartsWith("LoanDesk.")).Order());
+        await SwitchOffAsync(db, "LoanDesk.Edit");
+        await ApplyAsync(db, set);
+        Assert.False((await db.RolePermissionGrants.SingleAsync(g => g.PermissionId == db.Permissions.Single(p => p.Name == "LoanDesk.Edit").PermissionId)).IsActive);
+    }
+
     private static async Task<PEMSDbContext> WithAdminAsync(string name)
     {
         var db = PemsDbContextFactory.CreateInMemory(name);

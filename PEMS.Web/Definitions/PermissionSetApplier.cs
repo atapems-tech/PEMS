@@ -38,6 +38,7 @@ public static class PermissionSetApplier
         var ids = await IdsAsync(db.Permissions.Select(p => new KeyValuePair<string, int>(p.Name, p.PermissionId)), ct);
         var (added, reactivated) = await GrantAsync(db, sets, ids, problems, ct);
         var policies = await SeparateAsync(db, sets, ids, problems, ct);
+        if (matrix > 0) await PEMS.Persistence.Seed.AccessControlSeeder.SeedFromLegacyAsync(services);   // SCRUM-1397: new default rows are rights at once; a start no longer does it after a publish
         log?.LogInformation("Permission sets: {Permissions} permissions, {Roles} roles and {Grants} grants added, {Reactivated} grants switched on again, {Policies} separation-of-duties policies and {Matrix} default access rows added.", permissions, roles, carried + added, reactivated, policies, matrix);
         foreach (var p in problems) log?.LogWarning("Permission set problem: {Problem}", p);
         return problems;
