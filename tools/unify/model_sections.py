@@ -225,7 +225,7 @@ def form(m: Model, key: str, e: dict) -> list[tuple[str, str, dict]]:
         out |= save({k: e[k] for k in ("save", "actionKey") if k in e}, key)
     out["fields"] = [line(f, m.form_field, "name") for f in e["fields"]]
     title = e.get("name") or form_title(out)
-    return [("forms", key, member({**e, "title": title}, out, title)), *(("actions", k, member(a, action(m, a), title)) for k, a in saves), *attached(m, key, e, title)]
+    return [("forms", key, member({**e, "title": title}, out, title)), *(("actions", k, member(a, action(m, a, m.names(key, e.get("rows"))), title)) for k, a in saves), *attached(m, key, e, title)]
 
 
 def form_title(payload: dict):
