@@ -18,7 +18,7 @@ public static class RecordDateRange
         => operand is JsonObject o && o.All(p => CatalogInputs.Of("where.range").Contains(p.Key)) && Param(o["from"]) is not null && Param(o["to"]) is not null
             && new[] { "days", "max" }.All(k => o[k] is null || o[k] is JsonValue v && v.TryGetValue<int>(out var n) && n is >= 1 and <= 3660);
 
-    private static string? Param(JsonNode? node) => EntityJson.Str(node) is { } text && text.StartsWith(EntityFilters.ParamPrefix, StringComparison.Ordinal) ? text[EntityFilters.ParamPrefix.Length..].TrimEnd('?') : null;
+    private static string? Param(JsonNode? node) => EntityJson.Str(node) is { } text && text.StartsWith(WhereWords.ParamPrefix, StringComparison.Ordinal) ? text[WhereWords.ParamPrefix.Length..].TrimEnd('?') : null;
 
     /// <summary>The first and the last day of the period. Pure.</summary>
     public static (DateTime From, DateTime To) Period(string? from, string? to, int days, int? max, DateTime today)

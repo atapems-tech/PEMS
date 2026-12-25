@@ -83,80 +83,8 @@
             },
             "Letter": {
               "key": "LetterId",
-              "rows": {
-                "any": [
-                  {
-                    "owner": "RegisteredById"
-                  },
-                  {
-                    "member": "LetterApprovalStep",
-                    "on": "LetterId",
-                    "user": "ApproverUserId"
-                  },
-                  {
-                    "all": [
-                      {
-                        "where": {
-                          "Status": {
-                            "notIn": [
-                              "Draft",
-                              "PendingApproval",
-                              "ReturnedForRevision",
-                              "Approved",
-                              "Rejected"
-                            ]
-                          }
-                        }
-                      },
-                      {
-                        "any": [
-                          {
-                            "where": {
-                              "ConfidentialityLevel": {
-                                "in": [
-                                  "Public",
-                                  "Internal"
-                                ]
-                              }
-                            }
-                          },
-                          {
-                            "member": "LetterReferral",
-                            "on": "LetterId",
-                            "employee": "ReferredToEmployeeId"
-                          },
-                          {
-                            "member": "LetterRecipient",
-                            "on": "LetterId",
-                            "employee": "EmployeeId"
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                ],
-                "bypass": [
-                  "Correspondence.Approve"
-                ]
-              },
               "permissions": {
                 "read": "Correspondence.View"
-              },
-              "fields": {
-                "LetterNumber": "read",
-                "LetterType": "read",
-                "LetterDate": "read",
-                "Subject": "read",
-                "Status": "read",
-                "ConfidentialityLevel": "read",
-                "Priority": "read",
-                "Sender": "read",
-                "ProjectId": "read",
-                "DisciplineId": "read",
-                "ParentLetterId": "read",
-                "ResponseRequired": "read",
-                "ResponseDueDate": "read",
-                "IsActive": "read"
               }
             }
           }

@@ -11,7 +11,7 @@ namespace PEMS.Web.Definitions;
 
 // SCRUM-1250 (wave 2, P8): what a record where says beyond "field: value" and the operator form (RecordFilter.Fixed, RecordFilter.Operators), in the words the entity grid and the row
 // access already use. Every part is optional: a where without them reads exactly as before.
-//   "work-space": "param:id"            the request's parameter, bound on the server as the entity grid binds it (EntityFilters.BindParams): a missing required one reads no row,
+//   "work-space": "param:id"            the request's parameter, bound on the server as the entity grid binds it (WhereWords.BindParams): a missing required one reads no row,
 //   "sprint": "param:sprintId?"         a missing optional one drops only its condition
 //   "id": { "in": "param:ids" }         a list the request gives as one text (RecordWhereLists.cs)
 //   "due-date": { "lt": "$today" }      the day of the read ("$now": its time, as before)
@@ -138,7 +138,7 @@ public static class RecordWhere
             else if (IsCandidate(name, value)) continue;   // SCRUM-1069: no field
             else if (name == RecordWhereWhen.Key) { foreach (var n in RecordWhereWhen.FieldNames(value)) yield return n; }   // SCRUM-1250 (ERP round 1)
             else if (name == RecordWhereGroups.AllKey) { foreach (var group in RecordWhereGroups.Groups(value)) foreach (var inner in FieldNames(group)) yield return inner; }   // SCRUM-1082
-            else if (name == EntityFilters.OrKey) { foreach (var branch in (value as JsonArray ?? []).OfType<JsonObject>()) foreach (var inner in FieldNames(branch)) yield return inner; }
+            else if (name == WhereWords.OrKey) { foreach (var branch in (value as JsonArray ?? []).OfType<JsonObject>()) foreach (var inner in FieldNames(branch)) yield return inner; }
             else if (name is Exists or NotExists) { foreach (var own in ((value as JsonObject)?["match"] as JsonObject ?? []).Select(m => EntityJson.Str(m.Value)).OfType<string>()) yield return own; }
             else yield return name.Split('.')[0];
         }
@@ -155,7 +155,7 @@ public static class RecordWhere
             if (name == ExprKey) { if (ExprNames(EntityJson.Str(value)) is null) return false; continue; }   // SCRUM-1250 (G6)
             if (name == RecordWhereWhen.Key) { if (inOr || !RecordWhereWhen.Shape(value, where)) return false; continue; }   // SCRUM-1250 (ERP round 1)
             if (name == RecordWhereGroups.AllKey) { if (!RecordWhereGroups.AllShape(value)) return false; continue; }   // SCRUM-1082
-            if (name == EntityFilters.OrKey)
+            if (name == WhereWords.OrKey)
             {
                 if (inOr || value is not JsonArray { Count: >= 2 and <= MaxOr } branches || branches.Any(b => !IsWhere(b, requireEntry: true, inOr: true))) return false;
                 continue;
@@ -188,7 +188,7 @@ public static class RecordWhere
                 var fits = op switch
                 {
                     "in" or "notIn" => operand is JsonArray list && list.Count is >= 1 and <= 50 && list.All(Plain) || RecordWhereLists.IsShape(operand),   // SCRUM-1374: or a list of the request
-                    EntityFilters.IsNull => operand is JsonValue b && b.TryGetValue<bool>(out _),
+                    WhereWords.IsNull => operand is JsonValue b && b.TryGetValue<bool>(out _),
                     RecordThreads.Key => !inOr && ops.Count == 1 && RecordThreads.IsShape(operand),   // SCRUM-1082
                     RecordDateRange.Key => !inOr && ops.Count == 1 && RecordDateRange.IsShape(operand),   // SCRUM-1082
                     LinkedFrom or LinkedTo => ops.Count == 1 && operand is JsonObject link && RecordSql.IsModelKey(EntityJson.Str(link["model"]), out _, out _) && Slug.IsValid(EntityJson.Str(link["field"]))
@@ -219,7 +219,7 @@ public static class RecordWhere
         where = RecordDateRange.Resolve(await RecordThreads.ResolveAsync(services, type, where, parameter, ct), parameter, DateTime.Today);   // SCRUM-1082
         if (where is not null) where = await RecordRowsIn.ResolveAsync(services, filter, RecordPeriodWhere.Resolve(where, parameter, DateTime.Now), parameter, ct);   // SCRUM-1087: before the parameters are bound, both read their own
         if (where is not null && RecordWhereLists.Has(where)) where = RecordWhereLists.Resolve(where, parameter);   // SCRUM-1374: before the parameters are bound, a list reads its own
-        if (where is null || EntityFilters.HasParam(where) && (where = EntityFilters.BindParams(where, parameter ?? (_ => null))) is null)
+        if (where is null || WhereWords.HasParam(where) && (where = WhereWords.BindParams(where, parameter ?? (_ => null))) is null)
         {
             filter.Add("1 = 0");
             return null;
@@ -227,7 +227,7 @@ public static class RecordWhere
         if (RecordWhereDays.Has(where) && (where = RecordWhereDays.Resolve(where, DateTime.Today)) is null) { filter.Add("1 = 0"); return null; }   // SCRUM-1398: a text that is no day keeps no row
         if (RecordEndlessWhere.Has(where)) where = await RecordEndlessWhere.ResolveAsync(services, type, where, ct);   // SCRUM-1111 (ERP finish B3)
         if (RecordOwnTreeWhere.Has(where)) where = await RecordOwnTreeWhere.ResolveAsync(services, type, where, ct);   // SCRUM-1086 (ERP finish B3)
-        static IEnumerable<string> Keys(JsonObject w) => w.Select(e => e.Key).Concat((w[EntityFilters.OrKey] as JsonArray ?? []).OfType<JsonObject>().SelectMany(b => b.Select(e => e.Key)));
+        static IEnumerable<string> Keys(JsonObject w) => w.Select(e => e.Key).Concat((w[WhereWords.OrKey] as JsonArray ?? []).OfType<JsonObject>().SelectMany(b => b.Select(e => e.Key)));
         var paths = Keys(where).Concat(RecordWhereGroups.Groups(where[RecordWhereGroups.AllKey]).SelectMany(Keys)).Where(k => k.Contains('.')).ToList();   // SCRUM-1082: the groups of $all too
         if (paths.Count == 0) return where;
         var targets = new Dictionary<string, RecordType>(StringComparer.Ordinal);
@@ -264,7 +264,7 @@ public static class RecordWhere
         }
         if (IsCandidate(name, value)) { filter.Add(RecordRowAccess.CandidateCondition(type, userName, filter.Param)); return true; }   // SCRUM-1069
         if (name == RecordWhereWhen.Key) { filter.Add("1 = 0"); return true; }   // SCRUM-1250 (ERP round 1): a read that did not prepare its where keeps no row (never a wider read)
-        if (name == EntityFilters.OrKey)
+        if (name == WhereWords.OrKey)
         {
             var groups = (value as JsonArray ?? []).OfType<JsonObject>().Select(branch =>
             {
@@ -487,7 +487,7 @@ public static class RecordWhere
                 conditions.Add($"{alias}.{whereCol} IN (SELECT w_s.{pickColumn} FROM {source.Table} w_s WHERE {string.Join(" AND ", inner)})");
                 continue;
             }
-            var value = given is JsonObject { Count: 1 } bound && bound.ContainsKey("eq") ? bound["eq"] : given;   // a request parameter arrives bound as { "eq": value } (EntityFilters.BindParams)
+            var value = given is JsonObject { Count: 1 } bound && bound.ContainsKey("eq") ? bound["eq"] : given;   // a request parameter arrives bound as { "eq": value } (WhereWords.BindParams)
             if (value is JsonObject or JsonArray) return null;
             object? plain = value is JsonValue v ? (v.TryGetValue<bool>(out var b) ? b : v.TryGetValue<decimal>(out var d) ? d : EntityJson.Str(v)) : null;
             conditions.Add(plain is null ? $"{alias}.{whereCol} IS NULL" : $"{alias}.{whereCol} = {param(plain)}");

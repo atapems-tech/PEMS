@@ -7,7 +7,7 @@ using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>The pieces of a query over a registered entity, whose type is known at run time only: each is built here once, for the grid, the options, the row rules and the writes.</summary>
+/// <summary>The pieces of a query over a registered entity, whose type is known at run time only: each is built here once, for the grid, the options and the writes.</summary>
 internal static class EntityExpressions
 {
     /// <summary>The type under Nullable.</summary>
@@ -18,9 +18,6 @@ internal static class EntityExpressions
 
     /// <summary>Both conditions; <paramref name="left"/> is null for the first one.</summary>
     public static Expression And(Expression? left, Expression right) => left is null ? right : Expression.AndAlso(left, right);
-
-    /// <summary>Either condition; <paramref name="left"/> is null for the first one.</summary>
-    public static Expression Or(Expression? left, Expression right) => left is null ? right : Expression.OrElse(left, right);
 
     /// <summary><c>x.Property == value</c>.</summary>
     public static Expression Same(Expression x, PropertyInfo property, object? value)

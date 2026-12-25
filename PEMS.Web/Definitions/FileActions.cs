@@ -202,7 +202,7 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
         if (row is not null)
         {
         var user = await EntityUser.OfAsync(db, invocation.UserName, ct);
-        var id = user.Of(EntityJson.Str(row["user"]) == "user" ? EntityUserKey.UserId : EntityUserKey.EmployeeId);
+        var id = EntityJson.Str(row["user"]) == "user" ? user.UserId : user.EmployeeId;
         target = id is null ? null : await (Task<object?>)typeof(ImageSaveAction).GetMethod(nameof(OwnRowAsync), BindingFlags.NonPublic | BindingFlags.Static)!
             .MakeGenericMethod(entity!.ClrType).Invoke(null, [db, EntityJson.Str(row["owner"])!, id.Value, ct])!;
         if (target is null)

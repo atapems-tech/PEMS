@@ -40,7 +40,7 @@ public static class RecordAccess
 
     /// <summary>
     /// SCRUM-1364: <c>"permission": "Module.Action"</c> on a part that reads the rows of a model for another module (a step, a data source, the source of record.createFrom, a lookup): who holds
-    /// that permission reads, through this part only, every row its own conditions keep; the model's read right and row access are not asked (the twin of <c>permission</c> of entity.read). So the
+    /// that permission reads, through this part only, every row its own conditions keep; the model's read right and row access are not asked. So the
     /// model keeps its own readers and no rule for the other module, whose users find nothing through the model's derived parts, lists, options or search. Field roles still hold.
     /// </summary>
     public const string Permission = "permission";
@@ -78,7 +78,7 @@ public static class RecordAccess
     {
         if (parameters?["allRows"] is not { } node) return;
         if (!IsYesNo(node)) errors.WrongType("/allRows", "allRows is true or false.");
-        else if (On(node) && !(parameters["where"] is JsonObject where && (EntityFilters.HasParam(where) || where.Any(w => EntityJson.Str(w.Value) is { } text && text.StartsWith("$user", StringComparison.Ordinal)))))
+        else if (On(node) && !(parameters["where"] is JsonObject where && (WhereWords.HasParam(where) || where.Any(w => EntityJson.Str(w.Value) is { } text && text.StartsWith("$user", StringComparison.Ordinal)))))
             errors.Required("/allRows", "A source that reads every row names a where with a request parameter (param:name) or a user value ($userEmployee): it never reads the whole model.");
     }
 
@@ -213,8 +213,8 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
     internal static void CheckWhere(JsonObject? parameters, List<DefinitionFieldError> errors)
         => errors.Expect(parameters?["where"], w => w is JsonObject && IsWhere(w), "/where", parameters?["where"] is JsonObject ? WhereShape : "where is an object: field to value.");
 
-    /// <summary>SCRUM-1250 (E13): the operators the object form of a fixed <c>where</c> entry may name (the grammar of <see cref="EntityFilters"/>, without paths, lookups and user values).</summary>
-    public static readonly IReadOnlySet<string> WhereOperators = new HashSet<string>(StringComparer.Ordinal) { "eq", "ne", "gt", "gte", "lt", "lte", "in", "notIn", "contains", EntityFilters.IsNull, RecordCodeKey.Equal, RecordCodeKey.Has };   // SCRUM-1250 (ERP round 1): codeEq, codeHas (RecordCodeKey)
+    /// <summary>SCRUM-1250 (E13): the operators the object form of a fixed <c>where</c> entry may name (the grammar of <see cref="WhereWords"/>, without paths, lookups and user values).</summary>
+    public static readonly IReadOnlySet<string> WhereOperators = new HashSet<string>(StringComparer.Ordinal) { "eq", "ne", "gt", "gte", "lt", "lte", "in", "notIn", "contains", WhereWords.IsNull, RecordCodeKey.Equal, RecordCodeKey.Has };   // SCRUM-1250 (ERP round 1): codeEq, codeHas (RecordCodeKey)
 
     /// <summary>The most values of one <c>in</c> list (a statement takes about two thousand parameters).</summary>
     public const int MaxListed = 1000;
@@ -223,7 +223,7 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
     public string Condition => _conditions.Count == 0 ? "1 = 1" : string.Join(" AND ", _conditions);
 
     /// <summary>
-    /// SCRUM-1250 (E13 of the MOC pilot): the object form of a fixed <c>where</c> entry, in the grammar the entity providers already speak (<see cref="EntityFilters.FromWhere"/>):
+    /// SCRUM-1250 (E13 of the MOC pilot): the object form of a fixed <c>where</c> entry, in the shared words of a where (<see cref="WhereWords.Filters"/>):
     /// <c>"status": { "notIn": ["closed", "rejected"] }</c>, <c>{ "ne": "low" }</c>, <c>{ "in": [...] }</c>, <c>gt</c>, <c>gte</c>, <c>lt</c>, <c>lte</c> (<c>"$now"</c> is the time of the read) and
     /// <c>{ "null": true }</c>. Each operator becomes the grid filter of the same name on the field (<see cref="Column"/>); <c>notIn</c> is one <c>ne</c> per value.
     /// </summary>
@@ -232,7 +232,7 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
         foreach (var (op, value) in operators)
         {
             if (!WhereOperators.Contains(op)) throw new GridQueryException($"'{op}' is not an operator of a where.");
-            if (op == EntityFilters.IsNull)
+            if (op == WhereWords.IsNull)
             {
                 Add(RecordSql.Column(type, name) + (IsYesNo(value) && !On(value) ? " IS NOT NULL" : " IS NULL"));
                 continue;
@@ -243,7 +243,7 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
                 Add(RecordCodeKey.Condition(op, RecordSql.Column(type, name), value, Param));
                 continue;
             }
-            foreach (var filter in EntityFilters.FromWhere(new JsonObject { [name] = new JsonObject { [op] = value?.DeepClone() } }))
+            foreach (var filter in WhereWords.Filters(name, op, value))
                 Column(filter, [name]);
         }
     }

@@ -11,9 +11,9 @@ namespace PEMS.Web.Definitions;
 public static class RecordWhereDays
 {
     public static bool IsShape(string op, JsonNode? operand)
-        => EntityFilterDays.Is(op) && EntityJson.Str(operand) is { Length: > 0 } text && (text.StartsWith(EntityFilters.ParamPrefix, StringComparison.Ordinal) || EntityFilterDays.Day(text, DateTime.Today) is not null);
+        => WhereDays.Is(op) && EntityJson.Str(operand) is { Length: > 0 } text && (text.StartsWith(WhereWords.ParamPrefix, StringComparison.Ordinal) || WhereDays.Day(text, DateTime.Today) is not null);
 
-    private static bool IsEntry(JsonNode? value) => value is JsonObject entry && entry.Any(p => EntityFilterDays.Is(p.Key));
+    private static bool IsEntry(JsonNode? value) => value is JsonObject entry && entry.Any(p => WhereDays.Is(p.Key));
     private static IEnumerable<JsonObject> Groups(JsonNode? node) => (node as JsonArray ?? []).OfType<JsonObject>();
     public static bool Has(JsonObject where) => where.Any(e => IsEntry(e.Value) || e.Key.StartsWith('$') && Groups(e.Value).Any(Has));
 
@@ -34,8 +34,8 @@ public static class RecordWhereDays
                 var compared = new JsonObject();
                 foreach (var (op, operand) in (JsonObject)value!)
                 {
-                    if (!EntityFilterDays.Is(op)) { compared[op] = operand?.DeepClone(); continue; }
-                    if (EntityFilterDays.Filter(name, op, EntityJson.Str(operand), today) is not { } filter) return null;
+                    if (!WhereDays.Is(op)) { compared[op] = operand?.DeepClone(); continue; }
+                    if (WhereDays.Filter(name, op, EntityJson.Str(operand), today) is not { } filter) return null;
                     compared[filter.Op] = filter.Value;
                 }
                 resolved[name] = compared;

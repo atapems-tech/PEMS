@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Linq.Expressions;
-using System.Reflection;
 using System.Runtime.CompilerServices;
 using PEMS.Application.Definitions;
 using PEMS.UI.Abstractions;
@@ -52,8 +51,8 @@ public sealed record OptionSearch(string? Text, int Page = 1, IReadOnlyCollectio
         return Rows;
     }
 
-    /// <summary>The same over the rows of an entity; <paramref name="shown"/> are the related properties the label reads.</summary>
-    public IQueryable<T> Narrow<T>(IQueryable<T> query, string value, string label, IReadOnlyDictionary<string, (PropertyInfo Navigation, PropertyInfo Property)> shown)
+    /// <summary>The same over the rows of a table.</summary>
+    public IQueryable<T> Narrow<T>(IQueryable<T> query, string value, string label)
     {
         var x = Expression.Parameter(typeof(T), "x");
         Expression One(IEnumerable<Expression> any) => any.Aggregate((Expression)Expression.Constant(false), Expression.OrElse);
@@ -63,8 +62,7 @@ public sealed record OptionSearch(string? Text, int Page = 1, IReadOnlyCollectio
             var property = Expression.Property(x, value);
             return Where(One(Values.Select(v => EntityJson.Convert(property.Type, v)).Where(v => v is not (null or EntityJson.NotConvertible)).Select(v => Expression.Equal(property, Expression.Constant(v, property.Type)))));
         }
-        var read = EntityLabel.Fields(label).Where(f => !EntityLabel.IsRelated(f)).Select(f => Expression.Property(x, f))
-            .Concat(shown.Values.Select(s => Expression.Property(Expression.Property(x, s.Navigation), s.Property))).Where(p => p.Type == typeof(string)).ToList();
+        var read = EntityLabel.Fields(label).Select(f => Expression.Property(x, f)).Where(p => p.Type == typeof(string)).ToList();
         foreach (var word in Words) query = Where(One(read.Select(p => Expression.Call(p, nameof(string.Contains), null, Expression.Field(Expression.Constant(new StrongBox<string>(word)), "Value")))));
         return query;
     }

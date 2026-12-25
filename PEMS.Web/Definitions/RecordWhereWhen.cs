@@ -76,7 +76,7 @@ public static class RecordWhereWhen
             if (inner.Any(p => applied.ContainsKey(p.Key)))
             {
                 // bound here: an optional parameter without a value drops its own condition only, never the whole list of groups; a missing required one stays, and the read then keeps no row
-                var bound = EntityFilters.BindParams(inner, parameter ?? (_ => null)) ?? inner;
+                var bound = WhereWords.BindParams(inner, parameter ?? (_ => null)) ?? inner;
                 if (bound.Count > 0) joined.Add(bound.DeepClone());
             }
             else foreach (var (name, value) in inner) applied[name] = value?.DeepClone();

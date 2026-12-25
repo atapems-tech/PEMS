@@ -28,7 +28,7 @@ public static class RecordWhereGroups
         "eq" or "ne" => p.Value is null or JsonValue,
         "gt" or "gte" or "lt" or "lte" => p.Value is JsonValue,
         "in" or "notIn" => p.Value is JsonArray { Count: > 0 } list && list.All(v => v is JsonValue),
-        EntityFilters.IsNull => p.Value is JsonValue on && on.TryGetValue<bool>(out _),
+        WhereWords.IsNull => p.Value is JsonValue on && on.TryGetValue<bool>(out _),
         _ => false,
     });
 
@@ -43,7 +43,7 @@ public static class RecordWhereGroups
             "ne" => p.Value is null ? $"{column} IS NOT NULL" : $"({column} IS NULL OR {column} <> {param(Plain(p.Value))})",
             "in" => $"{column} IN ({List(p.Value)})",
             "notIn" => $"({column} IS NULL OR {column} NOT IN ({List(p.Value)}))",
-            EntityFilters.IsNull => p.Value!.GetValue<bool>() ? $"{column} IS NULL" : $"{column} IS NOT NULL",
+            WhereWords.IsNull => p.Value!.GetValue<bool>() ? $"{column} IS NULL" : $"{column} IS NOT NULL",
             _ => $"{column} {Compare[p.Key]} {param(Plain(p.Value))}",
         }));
     }
@@ -56,7 +56,7 @@ public static class RecordWhereGroups
     {
         JsonObject o => o.Any(p => HasOptional(p.Value)),
         JsonArray a => a.Any(HasOptional),
-        _ => node is JsonValue && EntityJson.Str(node) is { } text && text.StartsWith(EntityFilters.ParamPrefix, StringComparison.Ordinal) && text.EndsWith(EntityFilters.OptionalParamSuffix, StringComparison.Ordinal),
+        _ => node is JsonValue && EntityJson.Str(node) is { } text && text.StartsWith(WhereWords.ParamPrefix, StringComparison.Ordinal) && text.EndsWith(WhereWords.OptionalParamSuffix, StringComparison.Ordinal),
     };
 
     public static IEnumerable<JsonObject> Groups(JsonNode? node) => (node as JsonArray ?? []).OfType<JsonObject>();

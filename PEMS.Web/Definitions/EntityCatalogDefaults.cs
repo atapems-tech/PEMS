@@ -11,7 +11,7 @@ namespace PEMS.Web.Definitions;
 
 /// <summary>
 /// SCRUM-1348: the entities a source, lookup or action may use, from the <c>entities</c> of the shipped permission sets (section <c>permissions</c> of a module): the key, the permissions and roles, each
-/// field as <c>read</c>, <c>write</c> or <c>read-write</c>, narrow read <c>grants</c> and the <c>rows</c> a user sees. Read from the package of the application and never from a stored definition, so a
+/// field as <c>read</c>, <c>write</c> or <c>read-write</c>, and narrow read <c>grants</c>. Read from the package of the application and never from a stored definition, so a
 /// change in the studio opens no data. A wrong row stops the start, as a wrong registration in code does.
 /// </summary>
 internal static class EntityCatalogDefaults
@@ -82,33 +82,9 @@ internal static class EntityCatalogDefaults
             if ((holders is null) == (grant["permission"] is null)) throw new InvalidOperationException($"{typeof(T).Name}: a grant names a permission or roles.");
             if (holders is null) e.ReadFields(Need(grant, "permission"), fields); else e.ReadFieldsForRoles(holders, fields);
         }
-        if (row["rows"] is { } rows)
-        {
-            var scope = Known(rows, CatalogInputs.Of("permission-set.entity.rows"));
-            e.Rows(s => { AddRules(s, scope["any"]); s.Bypass(Names(scope, "bypass") ?? []); });
-        }
         // the identity framework finds a role by its normalized name: a new role needs it whatever the form sends
         if (typeof(T) == typeof(ApplicationRole)) e.BeforeCreate(x => { var role = (ApplicationRole)(object)x; role.NormalizedName = role.Name?.ToUpperInvariant(); role.ConcurrencyStamp = Guid.NewGuid().ToString(); });
     });
-
-    /// <summary>The rules of a row scope: <c>owner</c> (the field holds the user's id), <c>member</c> (a row of that entity with the same <c>on</c> holds the user or employee), <c>where</c>, <c>any</c>, <c>all</c>.</summary>
-    private static void AddRules(EntityRowScopeBuilder scope, JsonNode? rules)
-    {
-        if (rules is not JsonArray { Count: > 0 } list) throw new InvalidOperationException("The rows of an entity are a list of rules.");
-        foreach (var item in list)
-        {
-            var rule = Known(item, CatalogInputs.Of("permission-set.entity.rule"));
-            if (rule["any"] is { } any) scope.Any(g => AddRules(g, any));
-            else if (rule["all"] is { } all) scope.All(g => AddRules(g, all));
-            else if (rule["where"] is { } where) scope.Where(where.ToJsonString());
-            else if (rule["owner"] is not null) scope.Owner(Need(rule, "owner"));
-            else
-            {
-                var (on, user) = (Need(rule, "on"), EntityJson.Str(rule["user"]));
-                scope.Rule(new EntityMemberRule(on, TypeOf(Need(rule, "member")), on, user ?? Need(rule, "employee"), user is null ? EntityUserKey.EmployeeId : EntityUserKey.UserId));
-            }
-        }
-    }
 
     private static Type TypeOf(string name) => Types.GetValueOrDefault(name) ?? throw new InvalidOperationException($"'{name}' is not a table of the application.");
 

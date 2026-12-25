@@ -11,7 +11,6 @@ internal static class EntityChecks
     public static DefinitionFieldError NotReadable(string at, string message) => new(at, "not-readable", "Def_Err_NotReadable", message);
     public static DefinitionFieldError NotExposed(string at, string message) => new(at, "not-exposed", "Def_Err_NotReadable", message);
     public static DefinitionFieldError NotWritable(string at, string message) => new(at, "not-writable", "Def_Err_NotWritable", message);
-    public static DefinitionFieldError OutOfRange(string at, string message) => new(at, "out-of-range", "Def_Err_Range", message);
     public static DefinitionFieldError UnknownField(string at, string message) => new(at, "unknown-field", "Def_Err_UnknownField", message);
     public static DefinitionFieldError UnknownEntity(string at, string message) => new(at, "unknown-entity", "Def_Err_UnknownEntity", message);
 
@@ -32,8 +31,13 @@ internal static class EntityChecks
     /// <summary>Whether the node is a text that is not blank.</summary>
     public static bool IsNamed(JsonNode? node) => !string.IsNullOrWhiteSpace(EntityJson.Str(node));
 
-    /// <summary>Whether the node is a readable property of the entity, with <c>-</c> before it for descending.</summary>
-    public static bool IsSort(JsonNode node, EntityRegistration entity) => EntityJson.Str(node) is { Length: > 0 } sort && entity.Readable.Contains(sort.TrimStart('-'));
+    /// <summary>The errors of a <c>where</c> of equal values: each a readable property of the entity and a value of its type.</summary>
+    public static void CheckSame(JsonNode? where, string at, EntityRegistration entity, List<DefinitionFieldError> errors)
+    {
+        if (where is not (null or JsonObject)) errors.Add(Wrong(at, "where is an object: property to value."));
+        foreach (var (name, value) in where as JsonObject ?? [])
+            if (!entity.Readable.Contains(name) || EntityJson.Convert(entity.ClrType.GetProperty(name)!.PropertyType, value) is EntityJson.NotConvertible) errors.Add(NotReadable($"{at}/{name}", $"'{name}' is a readable property of {entity.Name} with a value of its type."));
+    }
 
     /// <summary>The property of this name when a definition may set it: it exists and its type can be read from a text.</summary>
     public static System.Reflection.PropertyInfo? Settable(EntityRegistration entity, string name)

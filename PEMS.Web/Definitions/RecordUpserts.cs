@@ -25,7 +25,7 @@ namespace PEMS.Web.Definitions;
 // record.read (a step):   { "recordType": "shop.review", "match": { "order": "id" }, "where": { "is-active": true }, "order": "revision-no", "desc": true }
 //   Loads one row under the read right and row access and returns its readable fields, so a later step reads step:{as}.{field}. Without match the posted id names the row; with it
 //   the first row whose fields hold the named step values, in the order. No row refuses ("The record no longer exists."; the text of "missing": { fa, en } when given, with or without a match).
-//   "permission": "Module.Action" (ERP round 1; the word of entity.read): the step reads under that permission IN PLACE of the model's read right and row access, for an action of another module
+//   "permission": "Module.Action" (ERP round 1): the step reads under that permission IN PLACE of the model's read right and row access, for an action of another module
 //   whose user may not open the model itself. The read roles of a field still count, and nothing else of the model opens.
 
 public static class RecordUpserts
