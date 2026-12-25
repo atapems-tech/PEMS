@@ -16,7 +16,7 @@ public static class PermissionSetApplier
     private sealed record PermissionSet(string Key, JsonObject Root)
     {
         public string? Module { get; } = EntityJson.Str(Root["module"]);
-        public HashSet<string> Declared { get; } = Rows(Root, "permissions").Select(p => EntityJson.Str(p["name"])).OfType<string>().Where(PermissionSetKind.Name.IsMatch).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        public HashSet<string> Declared { get; } = Rows(Root, "permissions").Select(p => EntityJson.Str(p["name"])).OfType<string>().Where(n => PermissionSetKind.Name.IsMatch(n)).ToHashSet(StringComparer.OrdinalIgnoreCase);
         public bool Gives(string? permission) => permission is not null && (Declared.Contains(permission) || PermissionSetKind.IsDerived(Module, permission));   // SCRUM-1270: or a model of the module derives it
         public IEnumerable<JsonObject> Of(string section) => Rows(Root, section);
     }
