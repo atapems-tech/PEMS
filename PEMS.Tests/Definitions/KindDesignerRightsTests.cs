@@ -1,0 +1,66 @@
+using System.Text.Json.Nodes;
+using PEMS.Application.Definitions;
+using PEMS.Persistence.Services;
+using PEMS.Web.Definitions;
+
+namespace PEMS.Tests.Definitions;
+
+/// <summary>SCRUM-81: the module page lists every right of a module and gives it to roles in the draft of the module; what no role has is closed.</summary>
+public sealed class KindDesignerRightsTests
+{
+    private const string User = "tester";
+    private const string Model = """{ "rights": ["create"], "fields": [ { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" } } ] }""";
+    private const string Flow = """{ "statuses": [], "transitions": [ { "slug": "approve", "title": { "en": "Approve", "fa": "تأیید" } } ] }""";
+    private static readonly string[] Everything = ["help-desk.ticket.read", "help-desk.ticket.write", "help-desk.ticket.delete", "help-desk.ticket.create", "help-desk.ticket.approve", "help-desk.board.read"];
+
+    private static async Task<(KindDesigner Designer, DefinitionService Service)> WorldAsync(string module)
+    {
+        var (designer, service, _) = await KindDesignerTests.WorldAsync(("module", "help-desk", module), ("model", "help-desk.ticket", Model), ("workflow", "help-desk.ticket", Flow),
+            ("screen", "help-desk.board", """{ "purpose": "page" }"""), ("model", "shop.order", Model));
+        return (designer, service);
+    }
+
+    private static async Task<JsonObject> DraftAsync(DefinitionService service)
+    {
+        var item = (await service.ListAsync(new DefinitionListQuery("module", "core", "help-desk", null, [], 1, 20))).Items.Single(d => d.Key == "help-desk");
+        return (JsonObject)JsonNode.Parse((await service.GetDraftAsync(item.Id)).Value!.PayloadJson)!;
+    }
+
+    [Fact]
+    public async Task A_new_module_gives_nothing_to_anybody()
+    {
+        var (designer, _) = await WorldAsync("""{ "enabled": true }""");
+        var rows = await designer.ModuleRightsAsync("help-desk", culture: "en");
+        Assert.Equal(Everything, rows.Select(r => r.Permission));
+        Assert.All(rows, r => Assert.Equal("", r.Roles));
+        Assert.Empty(await designer.ModuleRightsAsync("nowhere"));
+    }
+
+    [Fact]
+    public async Task A_right_is_given_changed_and_taken_out_in_the_draft_and_the_settings_stay()
+    {
+        var (designer, service) = await WorldAsync("""{ "enabled": true, "order": 7 }""");
+        Assert.True((await designer.SaveRightAsync("help-desk", "help-desk.ticket.read", "Agent, Lead", User)).Success);
+        Assert.True((await designer.SaveRightAsync("help-desk", "help-desk.ticket.approve", "Lead", User)).Success);
+        Assert.Equal("Agent, Lead", Assert.Single(await designer.ModuleRightsAsync("help-desk", "help-desk.ticket.read")).Roles);
+
+        var draft = await DraftAsync(service);
+        Assert.Equal(7, (int)draft["module"]!["order"]!);
+        var set = draft["permissions"]!["help-desk-rights"]!["payload"]!;
+        Assert.Equal("HelpDesk", (string?)set["module"]);
+        Assert.Empty(new PermissionSetKind().Validate(set.ToJsonString(), new DefinitionLimits()));
+
+        Assert.True((await designer.SaveRightAsync("help-desk", "help-desk.ticket.read", "Lead", User)).Success);
+        Assert.Equal(2, ((JsonArray)(await DraftAsync(service))["permissions"]!["help-desk-rights"]!["payload"]!["grants"]!).Count);   // changed where it is, not written twice
+        foreach (var right in new[] { "help-desk.ticket.read", "help-desk.ticket.approve" }) Assert.True((await designer.SaveRightAsync("help-desk", right, "", User)).Success);
+        Assert.False((await DraftAsync(service)).ContainsKey("permissions"));
+    }
+
+    [Fact]
+    public async Task A_right_the_module_does_not_have_is_refused()
+    {
+        var (designer, _) = await WorldAsync("""{ "enabled": true }""");
+        foreach (var other in new[] { "shop.order.read", "help-desk.ticket.fly", "", "Users.Edit" })
+            Assert.False((await designer.SaveRightAsync("help-desk", other, "Agent", User)).Success);
+    }
+}

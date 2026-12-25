@@ -210,6 +210,88 @@
             }
           ]
         }
+      },
+      "designer-part": {
+        "version": 1,
+        "title": {
+          "en": "Edit a part",
+          "fa": "ویرایش یک بخش"
+        },
+        "description": {
+          "en": "The inputs of one part of a definition, from the definition catalog",
+          "fa": "ورودی‌های یک بخش از تعریف، از کاتالوگ تعریف‌ها"
+        },
+        "payload": {
+          "id": "designer-part",
+          "title": {
+            "en": "Edit a part",
+            "fa": "ویرایش یک بخش"
+          },
+          "submitLabel": {
+            "en": "Save in the draft",
+            "fa": "ذخیره در پیش‌نویس"
+          },
+          "actionKey": "designer-part",
+          "permission": "Definitions.Edit",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "ref",
+              "label": {
+                "en": "Definition",
+                "fa": "تعریف"
+              },
+              "kind": "text",
+              "required": true,
+              "hidden": true,
+              "maxLength": 300
+            },
+            {
+              "name": "pointer",
+              "label": {
+                "en": "Pointer",
+                "fa": "نشانی"
+              },
+              "kind": "text",
+              "hidden": true,
+              "maxLength": 300,
+              "default": "/"
+            },
+            {
+              "name": "back",
+              "label": {
+                "en": "Back to",
+                "fa": "بازگشت به"
+              },
+              "kind": "text",
+              "hidden": true,
+              "maxLength": 300,
+              "default": "/"
+            }
+          ],
+          "fieldsFrom": {
+            "source": "definition-part",
+            "names": {
+              "fields": "designer-field-options",
+              "models": "designer-model-options",
+              "statuses": "designer-status-options",
+              "permissions": "navigation-menu-permissions"
+            },
+            "nameArgs": {
+              "ref": "ref"
+            }
+          },
+          "links": [
+            {
+              "label": {
+                "en": "As JSON",
+                "fa": "به شکل JSON"
+              },
+              "href": "/f/designer-set-value?ref={ref}&pointer={pointer}&back={back}"
+            }
+          ]
+        }
       }
     },
     "actions": {
@@ -238,6 +320,36 @@
               "reference": "field:ref",
               "pointer": "field:pointer",
               "valueJson": "field:value",
+              "actor": "context:userName"
+            }
+          }
+        }
+      },
+      "designer-part": {
+        "version": 1,
+        "title": {
+          "en": "Save the inputs of a part",
+          "fa": "ذخیره ورودی‌های یک بخش"
+        },
+        "description": {
+          "en": "Save the inputs of a part",
+          "fa": "ذخیره ورودی‌های یک بخش"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "success": {
+            "en": "The part was saved in the draft.",
+            "fa": "بخش در پیش‌نویس ذخیره شد."
+          },
+          "redirect": "/p/definition-editor?ref={ref}&pointer={back}",
+          "parameters": {
+            "model": "Designer",
+            "action": "SavePart",
+            "args": {
+              "reference": "field:ref",
+              "pointer": "field:pointer",
+              "valuesJson": "fields:part-",
               "actor": "context:userName"
             }
           }

@@ -1796,3 +1796,48 @@ Every approval runs on the flow of its model. The old workflow runtime, its hand
 - **`legacy.keepsStatus: true`**: the record had this approval in its own status already, beside the old run (`warehouse.irn`). Only the history moves: the status is not written, nobody is told, and a run that is still open ends with the row "Goes on in the record". A record that has no open task yet gets the one of its own status, by which My Work lists it.
 - **`legacy.follows`** of a flow beside a record: `{ where, votes: { recordType, match, voter, voters, decision, approve, reject, at } }`. The record and its review rows say where the approval stands, not the old run: a record that fits `where` runs after the move, also without an old run, with the votes its review rows hold; for any other record an open run ends. For approvals that went on without their run (`CutoverFollows`).
 - Tests: `ShippedApprovalFlowsTests` (stages, people and steps as before), `LegacyFlowChangesTests`, `ModelFlowCutoverTests`, `ModelFlowBesideSqlTests`, `FlowVotesTests`, `ModelFlowVoteTests`.
+
+## SCRUM-1268: every part of a definition is edited with its own inputs
+
+- **One form for any part**: `designer-part` (`/f/designer-part?ref=&pointer=&back=[&add=yes]`). Its fields are the inputs of the part: what the catalog declares there, and what the published definitions of the kind use there. A new engine input shows in it as soon as its line is in `definition-catalog.json`; no form is edited. The definition editor and the designers of a model, a flow and a module open it. The JSON of a part stays behind its own button.
+- **`"short": "<property>"` on a list in the catalog**: an item may be written as a plain text that stands for this property (`columns`, `buttons`, `record`: `key`; `fields` of a form: `name`). The form shows such an item as a part and writes it short again while it says nothing else.
+- **`"of": "fields" | "models" | "statuses" | "roles" | "permissions"` on a line of the catalog**: the value is the name of one of these, so the form suggests them. Add it to a new line whose value is a name.
+- **`fieldsFrom` of a form** `{ source, names, nameArgs }`: more fields, worked out by a named source (`IFormFieldsSource`) each time the form is opened or posted. `names` gives the data source of the choices for each `of`, `nameArgs` its arguments as `optionsArgs`.
+- **`fields:<prefix>` as a source of an argument** of `operation.invoke`: every posted field whose name starts so, as one JSON object of texts.
+- **A text field with options** suggests them; any other text may be typed.
+- **A new model** is written in sections (`model`, `fields`) and gives no right, so nobody opens it until a role gets one.
+- **What a user may not read has no column and no label**: the `read` roles of a field take its column out of a list, its value out of a details view and its column out of an export (`HiddenFields.cs`). Nothing to write in the page.
+- Tests: `DefinitionPartFormTests.cs`, `HiddenFieldsTests.cs`, `KindDesignerTests.cs`.
+
+## SCRUM-1269: a draft is seen before it is published
+
+- **`/preview/definition?ref=<app:kind:key>`** shows a draft of a model, screen, module, flow, page or form as it will look, or what is published when there is no draft. `&version=<n>` shows an older version, `&set=<id>` every draft of a change set together, `&show=<kind:key>` one of the screens listed on top. `DefinitionEditorLinks.Preview` writes the address.
+- **Sample rows only** (`DraftPreview.cs`, `SampleData.cs`): the pages are derived from the drafts over the published definitions, and every row and choice is made from the type of the field. No table is read, so a field without a column yet is shown like any other. The document runs no script and can send no form.
+- **A flow is a picture** (`FlowPicture.cs`): one box per status, one arrow per step, drawn by `layered-diagram`.
+- A new component that reads its rows with a script shows nothing in a preview until `SampleComponentRenderer` draws it on the server.
+- Tests: `DraftPreviewTests.cs`, `DefinitionPreviewTests.cs`.
+
+## SCRUM-81: who may do what, on the module page
+
+- **The rights of a module** (`/p/designer-module`, `KindDesigner.Rights.cs`): one row for every right of its models (see, add and change, delete, own `rights`), of the steps of its flows and of its pages, with the roles that get it. A right without a role is nobody's, so a new module is closed.
+- **Choose roles** writes the grant in the draft of the module, in the permission set that has it already, else in `<module>-rights`. It counts when the module is published. Taking a role out gives the right to nobody new; who has it already keeps it until it is taken back on the page of roles.
+- Test: `KindDesignerRightsTests.cs`.
+
+## SCRUM-65 and SCRUM-78: the look of a form and of a list, without JSON
+
+- **`form`** in the catalog holds what a form says of its look: `title`, `submitLabel`, `columns`, `openIn`, `warnOnLeave`, `permission`, `rules` and `sections` (each with `key`, `title`, `presentation`, `columns`, `fields`). A form of a model includes it, so the form of a part offers them. `tab` sections one after the other are one row of tabs.
+- **Rows typed in a form**: `itemRows` of a field, with a `columns` list (`text`, `number` or `lookup` with its source).
+- A field or column written by its name alone becomes an object by itself when a part is written under it (`DefinitionParts.Grow`).
+- The input of a field (`kind`) and the side of a column (`align`) are chosen from a list. Order is changed with up and down; nothing is dragged.
+- Test: `DefinitionPartFormTests.cs`.
+
+## SCRUM-88: votes, responsible, gates and time limits of a flow, without JSON
+
+- **All its inputs** on a row of the statuses, the steps and the fields opens that row in the form of a part: the vote, the responsible, the time limit, the gate, the comment and so on, each with its description.
+- `core:workflow:<key>@stored` opens the flow that holds the workflow with all its sections; a workflow made on the designer, which has a row of its own, opens as it is. So the parts of a flow (timers, facts) are found on the page of the flow in both cases.
+- The picture of the flow is the preview of the draft (SCRUM-1269).
+- Test: `DefinitionCatalogTests.A_container_is_shown_and_changed_as_it_is_stored_under_the_stored_mark`.
+
+## The old editor forms are gone (SCRUM-1268)
+
+`designer-edit-form-field`, `designer-form-layout`, `designer-form-rule`, `designer-action-guard`, `designer-phase-guard` and `definition-save-draft` had no page that opened them. The form of a part writes the same places (a field, the look and the rules of a form, `guard` and `phaseGuard` of an operation action), so they, their operations and the source `designer-field-kinds` are deleted. The JSON of a whole part is still saved by `definition-edit-json`.

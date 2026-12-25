@@ -41,6 +41,7 @@ public sealed class DefinitionEditorPageTests
     [InlineData("designer-set-text", "Designer", "SetText")]
     [InlineData("designer-set-scalar", "Designer", "SetScalar")]
     [InlineData("designer-set-value", "Designer", "SetValue")]
+    [InlineData("designer-part", "Designer", "SavePart")]
     public void Each_action_runs_an_operation_of_the_catalog_and_returns_to_the_editor(string action, string model, string operation)
     {
         var payload = Read("action", action)["payload"]!;
@@ -59,14 +60,14 @@ public sealed class DefinitionEditorPageTests
             Assert.True(Exists("action", (string)i.Opts()["action"]!), (string)i.Opts()["action"]!);
         foreach (var href in Instances().Where(i => (string)i["component"]! == "button").Select(i => (string)i.Opts()["href"]!).Where(h => h.StartsWith("/f/")))
             Assert.True(Exists("form", href[3..].Split('?')[0]), href);
-        foreach (var form in new[] { "definition-edit-json", "designer-set-text", "designer-set-scalar", "designer-set-value" })
+        foreach (var form in new[] { "definition-edit-json", "designer-set-text", "designer-set-scalar", "designer-set-value", "designer-part" })
             Assert.Equal(form, (string)Read("form", form)["payload"]!["actionKey"]!);
     }
 
     [Fact]
     public void Every_text_of_the_editor_is_in_english_and_persian()
     {
-        var files = new[] { ("page", "definition-editor"), ("form", "definition-edit-json"), ("form", "designer-set-text"), ("form", "designer-set-scalar"), ("action", "definition-reset-shipped"),
+        var files = new[] { ("page", "definition-editor"), ("form", "definition-edit-json"), ("form", "designer-set-text"), ("form", "designer-set-scalar"), ("form", "designer-part"), ("action", "designer-part"), ("action", "definition-reset-shipped"),
             ("action", "designer-set-text"), ("action", "designer-set-scalar"), ("action", "definition-edit-json") };
         foreach (var (kind, key) in files)
             Walk(Read(kind, key), key);

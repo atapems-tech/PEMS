@@ -138,6 +138,7 @@ public sealed class FormDefinitionKind(OperationReader? reader = null) : IDefini
             var refs = form.Fields.Where(f => !string.IsNullOrEmpty(f.OptionsFrom)).Select(f => new DefinitionRef("data-source", f.OptionsFrom!, "options")).ToList();
             if (!string.IsNullOrEmpty(form.ActionKey)) refs.Add(new DefinitionRef("action", form.ActionKey, "submits"));
             foreach (var other in form.SubmitActions ?? []) refs.Add(new DefinitionRef("action", other.ActionKey, "submits"));
+            foreach (var source in form.FieldsFrom?.Names?.Values ?? []) refs.Add(new DefinitionRef("data-source", source, "options"));   // SCRUM-1268
             return refs;
         }
         catch (JsonException) { return Array.Empty<DefinitionRef>(); }

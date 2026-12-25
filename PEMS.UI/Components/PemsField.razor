@@ -255,6 +255,15 @@ else
                 break;
         }
     }
+    @if (HasSuggestions)
+    {
+        <datalist id="@(state.Id + "-list")">
+            @foreach (var o in Descriptor.Options!)
+            {
+                <option value="@o.Value">@Locale.Text(o.Label)</option>
+            }
+        </datalist>
+    }
     @if (help.Length > 0)
     {
         <div class="pems-field__help" id="@state.HelpId">@help</div>
@@ -357,8 +366,11 @@ else
     private RenderFragment DefaultInput(FieldState state, string? placeholderAttr, string? watchAttr, string? slugAttr) =>
         @<input type="@InputType" id="@state.Id" name="@Descriptor.Name" class="@state.InputCss" value="@Written"
                inputmode="@(Descriptor.InputMode ?? (Descriptor.Kind == FieldKind.Money ? "decimal" : (Descriptor.Mask is not null && FieldMask.IsAllDigits(Descriptor.Mask) ? "numeric" : null)))" data-pems-mask="@Descriptor.Mask" dir="@(Descriptor.Dir ?? (Descriptor.Kind == FieldKind.Money || Descriptor.Mask is not null || IsSlug ? "ltr" : null))" autocomplete="@(Descriptor.AutoComplete ?? (Descriptor.Kind == FieldKind.Password ? "new-password" : null))" autofocus="@Descriptor.AutoFocus" spellcheck="@SpellCheckAttr" data-pems-tags="@(Descriptor.Kind == FieldKind.Tags ? "," : null)" data-pems-watch="@watchAttr" data-pems-slug="@slugAttr"
-               maxlength="@Descriptor.MaxLength" step="@Descriptor.Step" placeholder="@placeholderAttr" required="@Descriptor.Required" readonly="@(Descriptor.ReadOnly || IsSlug)"
+               maxlength="@Descriptor.MaxLength" step="@Descriptor.Step" placeholder="@placeholderAttr" required="@Descriptor.Required" readonly="@(Descriptor.ReadOnly || IsSlug)" list="@(HasSuggestions ? state.Id + "-list" : null)"
                aria-describedby="@state.DescribedBy" aria-invalid="@(state.Invalid ? "true" : null)" />;
+
+    /// <summary>SCRUM-1268: a text field with options suggests them; any other text may still be typed.</summary>
+    private bool HasSuggestions => Descriptor.Kind == FieldKind.Text && Descriptor.Options is { Count: > 0 };
 
     private bool IsTree => Descriptor.Kind == FieldKind.Select && Descriptor.Tree is not null;
     /// <summary>SCRUM-1251: a slug field is read-only (the slug is made, never typed) and left to right.</summary>
