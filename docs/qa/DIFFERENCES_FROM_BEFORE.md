@@ -383,3 +383,36 @@ Entries, places, order, titles fa and en, icons and targets are the same (316 be
 |---|---|---|---|---|
 | RD1 | Improvement | A page or form an administrator had changed was lost for the user when the product moved it into another container (83 screens moved into their model) | The change moves along and stays the administrator's (`CarryMovedAsync`). What does not fit is named in the log with the reason, and stays in the history | Change a page of Tags or Tenders on the old version, update, open the page |
 | RD2 | Limitation | Eight actions could be called by address, though no page of the product had a button for them: letter-toggle-star, letter-save-draft, and the toggles of km exit item, interview answer, key knowledge, lesson score, suggestion score and transfer step | They are deleted. A page a customer made in the database that calls one gets no answer from it. For letters use letter-row-star and letter-compose-save; the km toggles have no replacement | Only on a database with own pages: a button or link to /a/ and one of these names |
+
+## Definitions in the database (SCRUM-1397, 1151, 1223, 1224, 1273, 1267; trains 12 and 14)
+
+| Id | Type | Before | Now | Next |
+|---|---|---|---|---|
+| DB1 | Improvement | Every start went through all definitions, tables, roles, lists and menus again | A start with the same version asks one record and goes on | - |
+| DB2 | Improvement | The database update page and an install or update package brought the tables only; the definitions came with the next start | They bring the definitions, roles, lists and menus too, without a restart | - |
+| DB3 | Limitation | A shipped list row, or a role of a module, that was deleted came back at the next start | It comes back with the next version, or at once with the button "Install the definitions again" on the database update page | Delete a shipped list row, press the button: the row is back and the page shows the result |
+| DB4 | Improvement | A definition imported again kept its old title; a title that changed without its content did not ship with a new version | The title and description come with the draft or the version and apply when it is published; a title an administrator gave stays until the product changes its own | Browser tab title of a page after an import and publish |
+| DB5 | Improvement | A definition of a vendor package counted as the customer's after it was published, so the next version left it alone | It is the product's; the next version updates it. The customer's parts of a changed screen or form are kept in the draft | Import a signed package, publish, then update |
+| DB6 | Improvement | The same package imported twice was refused, or made the same drafts again | What is here already is skipped and counted in the message | Import the same package twice |
+| DB7 | Improvement | A rollback left the newest title | The version comes back with the title it was served with (versions from now on) | Roll back after a title change |
+| DB8 | Improvement | A new version of the product stopped at a definition the customer had an open draft of | The version ships and the draft stays | Update while a draft is open |
+| DB9 | Improvement | A shipped list row that was deleted could not be put back: it was remembered twice, which the database refuses, and the start could stop | It comes back and is remembered once | Same as DB3 |
+| DB10 | Improvement | A new rollup field of a published model, or the permission of a new screen, came with the next start | Both come at once with the publish | Publish a model with a new rollup field: existing rows show the total. Publish a new screen: its permission can be granted |
+| DB11 | Improvement | What failed after a publish was only written to the log | The next start repeats it, and the database update page shows the reason | - |
+| DB12 | Limitation | A change set was published although the responsible persons of a flow in it could not be written | It is refused as a whole, with the reason | - |
+
+## Lost links (SCRUM-1400; train 14)
+
+| Id | Type | Before | Now | Next |
+|---|---|---|---|---|
+| LL1 | Improvement | The author of a letter returned for revision had no button to correct it and send it again | "Edit & resubmit" on the letter opens a form with subject and body; saving sends it back to approval, as on the old page. The old page also showed the previous version beside it; the form links to the letter's versions | Letter details, form letter-resubmit |
+| LL2 | Improvement | The trash of the letters could not be emptied | "Empty trash" shows in the Trash folder while it holds letters, and asks first. It removes only the reader's own rows in the trash | Letters, folder Trash |
+| LL3 | Improvement | The article page showed no title, text or date | It shows them again | Help, article |
+| LL4 | Improvement | Four figures about employees and users were empty | They are filled again | Organization issues, Organization readiness |
+| LL5 | Improvement | Rows of an MRS import could not be left out or taken back | "Include" and "Exclude" work as in the other imports. They ask for MrsImport.Create, the old right for rejecting rows; the other imports ask for no extra right | Import review of MRS |
+| LL6 | Improvement | A saved draft said nothing about its recipients any more | Under "Please note" the draft shows, as before: 50 recipients or more, the author among the recipients, and recipients with overdue referrals or tasks (name and number). The old page also showed it at each automatic save; now it shows when the draft is opened or saved by hand | Compose a letter |
+| LL7 | Limitation | The same notes named the recipients outside the organisation | Not shown. It needs the personnel type and the vendor of an employee, and the employee model gives those only to two roles. The question before sending still asks to check recipients outside the organisation. A decision about the right is needed to give it back | Compose a letter |
+| LL8 | Improvement | The form of a part request had lost the search of existing parts | Typing an existing part number (2 characters or more) lists the parts that match, read only | Part request, edit |
+| LL9 | Improvement | A file or an equipment line of a part request could not be removed | A remove button on each row, which asks first; only for the author, while the request is a draft or returned. The buttons stand on the request page (before: on the edit form) | Part request |
+| LL10 | Limitation | The document register kept saved filters, one of them as the default | The saved views of the list do this (columns, sorting, filters, search). Filters saved in the old way are not carried over, and there is no default view | Document register |
+| LL11 | Improvement | An old bookmark of a file of a part request led nowhere | It opens the request, where the file can be downloaded | Part request |

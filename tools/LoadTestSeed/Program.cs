@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
+using PEMS.Persistence.Seed;
 
 // طبق دستورالعمل P0 Authenticated Load & Concurrency Baseline بند ۲.۱۳: هیچ رمزی حدس زده
 // نشد. تنها کاربر واقعی موجود (admin@pems.local) رمزش نامشخص است، پس طبق مجوز صریح همان بند
@@ -101,6 +102,8 @@ for (var i = 1; i <= GeneralUserCount; i++)
 
 for (var i = 1; i <= AdminUserCount; i++)
     await EnsureUserAsync($"loadtestadmin{i:00}", SystemRoles.SystemAdmin);
+
+await AccessControlSeeder.SeedFromLegacyAsync(scope.ServiceProvider);   // SCRUM-1397: the role assignments of these users; a start of the application does not make them any more
 
 Console.WriteLine($"تمام شد. ساخته‌شده: {created}, از قبل موجود: {alreadyExisted}");
 Console.WriteLine($"کاربران عمومی: loadtest001..loadtest{GeneralUserCount:000} (نقش {SystemRoles.EngineeringManager})");

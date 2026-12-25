@@ -3,7 +3,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using PEMS.Application.Definitions;
+using PEMS.Domain.Entities;
 using PEMS.Persistence.Definitions;
+using PEMS.Persistence.Initialization;
+using PEMS.Persistence.Services;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
@@ -154,5 +157,82 @@ public sealed class SetPublishFollowTests
 
         using (DefinitionPublishScope.Begin(3)) await new ModuleDataOnPublish(scopes, scopes).ChangedAsync(changed, User);   // never inside the transaction of a set
         Assert.Equal(runs * 2, scopes.Made);
+    }
+
+    [Theory]
+    [InlineData(2, "model desk.task")]                                 // the sidebar, then the totals and permissions of the models
+    [InlineData(2, "screen desk.view")]
+    [InlineData(2, "workflow desk.task")]                              // no sidebar, but the publish of the workflow
+    [InlineData(1, "workflow permit")]                                 // the old engine: it has no model
+    [InlineData(2, "model desk.task", "permission-set desk")]          // the appliers do the models too: not twice
+    public async Task SCRUM_1397_a_model_its_workflow_and_a_screen_run_what_they_bring_once(int runs, params string[] definitions)
+    {
+        var scopes = new CountedScopes();
+        await new ModuleDataOnPublish(scopes, scopes).ChangedAsync(definitions.Select(d => d.Split(' ')).Select(d => new ChangedDefinition(d[0], d[1], null, null)).ToList(), User);
+        Assert.Equal(runs * 2, scopes.Made);
+    }
+
+    [Fact]
+    public async Task SCRUM_1397_a_published_screen_gets_its_permission_at_once_and_no_role_gains_a_right()
+    {
+        var world = await HeldMemberWorld.ShippedAsync();
+        var r = world.New();
+        var follow = new ModuleDataOnPublish(new ServiceCollection().AddSingleton(r.Db).AddSingleton<IDefinitionStore>(r.Store).BuildServiceProvider().GetRequiredService<IServiceScopeFactory>());
+        await follow.ChangedAsync([new ChangedDefinition("workflow", "desk.task", null, null)], User);
+        var permissions = await r.Db.Permissions.ToDictionaryAsync(p => p.Name, p => p.PermissionId);
+        Assert.Contains("desk.task.delete", permissions.Keys);
+        Assert.Empty(await r.Db.RolePermissionGrants.ToListAsync());   // none is granted by default
+
+        // role 5 writes and an administrator switched its delete off; role 6 writes and never had delete
+        r.Db.RolePermissionGrants.AddRange(
+            new RolePermissionGrant { RoleId = 5, PermissionId = permissions["desk.task.write"], IsActive = true }, new RolePermissionGrant { RoleId = 5, PermissionId = permissions["desk.task.delete"], IsActive = false },
+            new RolePermissionGrant { RoleId = 6, PermissionId = permissions["desk.task.write"], IsActive = true });
+        await r.Db.SaveChangesAsync();
+        Assert.True((await r.Definitions.ShipAsync([new ShippedDefinition("screen", "desk.view", "core", """{"en":"View","fa":"نما"}""", null, "{}")], "system")).Ok);
+        await follow.ChangedAsync([new ChangedDefinition("screen", "desk.view", null, null)], User);
+        Assert.True(await r.Db.Permissions.AnyAsync(p => p.Name == "desk.view.read"));
+        Assert.Equal(new[] { (5, "write", true), (5, "delete", false), (6, "write", true) },
+            (await r.Db.RolePermissionGrants.OrderBy(g => g.RoleId).ThenBy(g => g.PermissionId).ToListAsync())
+                .Select(g => (g.RoleId, permissions.Single(p => p.Value == g.PermissionId).Key.Split('.')[^1], g.IsActive)));
+    }
+
+    private sealed class Follows(Func<IReadOnlyList<string>> told) : IDefinitionPublished
+    {
+        public Task<IReadOnlyList<string>> PublishedAsync(string kind, string key, string appKey, string actor, CancellationToken ct = default) => Task.FromResult(told());
+    }
+
+    [Theory]
+    [InlineData("the table waits for the next start.", true)]
+    [InlineData(null, true)]                                           // it throws
+    [InlineData("a note", false)]                                      // something of the customer that stays: running it again tells the same
+    public async Task SCRUM_1397_what_did_not_follow_a_publish_opens_the_install_and_inside_a_set_fails_it(string? problem, bool repeats)
+    {
+        var world = await HeldMemberWorld.ShippedAsync();
+        var db = world.New().Db;
+        db.AppliedPackages.Add(new AppliedPackage { Kind = InstallRecord.Kind, PackageHash = "x", Succeeded = true });
+        await db.SaveChangesAsync();
+        IReadOnlyList<string> Told()
+        {
+            if (problem is null) throw new InvalidOperationException("broken");
+            return [repeats ? problem : InstallNote.Kept(problem)];
+        }
+        async Task<AppliedPackage> PublishAsync(string text)   // the publish stands, whatever follows it
+        {
+            var r = world.New();
+            Assert.True((await r.Designer.SetTextAsync(NewForm, Label, text, "من", User)).Success);
+            var definitions = new DefinitionService(r.Db, HeldMemberWorld.Kinds, new DefinitionLimits(), r.Store, [new Follows(Told)]);
+            Assert.True((await new DefinitionWorkbench(definitions, r.Impact).PublishAsync(NewForm, User)).Success);
+            Assert.Contains(text, (await world.New().Store.GetPublishedAsync("form", "desk.new"))!.PayloadJson);
+            return (await InstallRecord.NewestAsync(world.New().Db))!;
+        }
+
+        using (var set = DefinitionPublishScope.Begin(7))
+        {
+            Assert.True((await PublishAsync("Mine")).Succeeded);   // the set answers for itself
+            Assert.Equal(repeats, set.Problems.Count > 0);
+        }
+        var record = await PublishAsync("Other");
+        Assert.Equal(!repeats, record.Succeeded);
+        if (repeats) Assert.Contains(problem ?? "broken", record.Summary);
     }
 }

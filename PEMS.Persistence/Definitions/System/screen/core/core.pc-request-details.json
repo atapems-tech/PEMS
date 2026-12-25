@@ -816,6 +816,29 @@
                       },
                       "width": 130,
                       "type": "number"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 100,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "remove",
+                          "label": {
+                            "en": "Remove",
+                            "fa": "حذف"
+                          },
+                          "url": "/a/pc-request-remove-equipment",
+                          "method": "post",
+                          "confirm": {
+                            "en": "Remove this equipment line?",
+                            "fa": "این ردیف تجهیز حذف شود؟"
+                          },
+                          "showWhen": "row.canRemove == true"
+                        }
+                      ]
                     }
                   ],
                   "texts": {
@@ -912,6 +935,20 @@
                           },
                           "url": "/a/pc-request-attachment?key={storageKey}&fileName={fileName}",
                           "method": "get"
+                        },
+                        {
+                          "key": "remove",
+                          "label": {
+                            "en": "Remove",
+                            "fa": "حذف"
+                          },
+                          "url": "/a/pc-request-remove-attachment",
+                          "method": "post",
+                          "confirm": {
+                            "en": "Remove this attachment?",
+                            "fa": "این پیوست حذف شود؟"
+                          },
+                          "showWhen": "row.canRemove == true"
                         }
                       ]
                     }
@@ -1608,6 +1645,12 @@
                 "label": "{FirstName} {LastName}"
               }
             ],
+            "computed": [
+              {
+                "name": "canRemove",
+                "gate": "edit"
+              }
+            ],
             "as": {
               "fileName": "file-name",
               "fileSize": "file-size",
@@ -1696,6 +1739,10 @@
               {
                 "name": "text",
                 "expression": "if(row.equipment != null, row.tag, row['equipment-text'])"
+              },
+              {
+                "name": "canRemove",
+                "gate": "edit"
               }
             ],
             "as": {

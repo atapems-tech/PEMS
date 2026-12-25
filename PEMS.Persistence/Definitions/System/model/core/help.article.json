@@ -1071,7 +1071,8 @@
                   { "key": "content", "label": { "en": "Article", "fa": "مقاله" }, "type": "html" },
                   { "key": "modified", "label": { "en": "Last updated", "fa": "آخرین به‌روزرسانی" }, "type": "date" }
                 ]
-              }
+              },
+              "bindings": { "record": { "source": "/d/help-article-row?f.code={{params.code|url}}", "first": true } }
             },
             {
               "id": "h-related",

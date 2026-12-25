@@ -10,7 +10,7 @@ namespace PEMS.Tests.Definitions;
 
 /// <summary>
 /// SCRUM-1250 (wave 2g, Task Manager): the generic inputs this wave added and the shipped definitions that use them. The permission-set <c>matrix</c> (the Task role seed that left
-/// PermissionService), the module setting group <c>linkTargets</c> (the link switch that left WorkflowTaskLinks), the count of an <c>allRows</c> source (the overdue tasks of an employee). No database is needed except the in-memory one.
+/// PermissionService), the module setting group <c>linkTargets</c> (the link switch that left WorkflowTaskLinks). No database is needed except the in-memory one.
 /// </summary>
 public sealed class TasksWave2gTests
 {
@@ -74,18 +74,5 @@ public sealed class TasksWave2gTests
         Assert.Null(WorkflowTaskLinks.TryGetPath("Permit", 0, targets));
         Assert.Null(WorkflowTaskLinks.TryGetPath("Permit", 7, null));
         foreach (var address in targets.Values) Assert.Equal(1, address.Split("{id}").Length - 1);
-    }
-
-    [Fact]
-    public void The_shipped_overdue_count_is_unscoped_but_bound_by_the_employee_and_needs_the_task_permission()
-    {
-        var source = ShippedDefinitions.Payload("data-source", "task-overdue-count");
-        Assert.Equal("Task.View", source["permission"]!.GetValue<string>());   // a signed-in user without it cannot ask another employee's count
-        var parameters = source["parameters"]!.AsObject();
-        Assert.True(parameters["allRows"]!.GetValue<bool>());
-        Assert.Equal("param:employee", parameters["where"]!["assigned-to"]!.GetValue<string>());
-        var errors = new List<DefinitionFieldError>();
-        RecordAccess.CheckAllRows(parameters, errors);
-        Assert.Empty(errors);
     }
 }

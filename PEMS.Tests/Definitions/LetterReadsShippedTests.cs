@@ -33,7 +33,7 @@ public sealed class LetterReadsShippedTests
 
     [Theory]
     [InlineData("Draft", "Outgoing", true, false, "canEdit canSubmit canSign canResponse canAudit")]
-    [InlineData("ReturnedForRevision", "Outgoing", true, false, "canEdit canReplyRefer canSign canResponse canAudit")]
+    [InlineData("ReturnedForRevision", "Outgoing", true, false, "canEdit canResubmit canReplyRefer canSign canResponse canAudit")]
     [InlineData("Approved", "Internal", true, false, "canSend canReplyRefer canSign canResponse canAudit")]
     [InlineData("Approved", "Outgoing", false, true, "canIssue canReplyRefer canSign canResponse canAudit")]
     [InlineData("Approved", "Internal", false, true, "canReplyRefer canSign canResponse canAudit")]

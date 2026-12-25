@@ -69,19 +69,17 @@ public static class ModelPermissions
     }
 
     /// <summary>
-    /// Writes the permissions of every published model (or only <paramref name="onlyModel"/>) into the permission table. Runs at start after the permission sets, and when a model or its workflow is
-    /// published. Returns the problems (a model whose key is longer than the table keeps).
+    /// Writes the permissions of every published model and module screen into the permission table. A part of the module data (<see cref="ModuleDataAppliers"/>), which also follows the publish of a
+    /// model, its workflow or a screen. Returns the problems (a model whose key is longer than the table keeps).
     /// </summary>
-    public static async Task<IReadOnlyList<string>> ApplyAsync(IServiceProvider services, string? onlyModel = null, CancellationToken ct = default)
+    public static async Task<IReadOnlyList<string>> ApplyAsync(IServiceProvider services, CancellationToken ct = default)
     {
         var log = services.GetService<ILoggerFactory>()?.CreateLogger("ModelPermissions");
         var store = services.GetRequiredService<IDefinitionStore>();
         var db = services.GetRequiredService<PEMSDbContext>();
         var problems = new List<string>();
         var added = 0;
-        IReadOnlyList<PublishedDefinition> models;
-        if (onlyModel is null) models = await store.ListPublishedAsync(SlugKinds.Model, "core", ct);
-        else models = await store.GetPublishedAsync(SlugKinds.Model, onlyModel, "core", ct) is { } one ? new[] { one } : Array.Empty<PublishedDefinition>();
+        var models = await store.ListPublishedAsync(SlugKinds.Model, "core", ct);
         var entries = new List<Entry>();
         foreach (var model in models)
         {
@@ -91,16 +89,14 @@ public static class ModelPermissions
             entries.AddRange(Of(model.Key, TitleEn(model.TitleJson), workflow?.PayloadJson, model.PayloadJson));
         }
         // SCRUM-1270: a module screen m.s (not a model) is opened with m.s.read
-        if (onlyModel is null)
-        {
-            var modelKeys = models.Select(m => m.Key).ToHashSet(StringComparer.Ordinal);
-            foreach (var screen in await store.ListPublishedAsync(SlugKinds.Screen, "core", ct))
-                if (!modelKeys.Contains(screen.Key) && screen.Key.Length <= MaxResource && OfScreen(screen.Key, TitleEn(screen.TitleJson)) is { } entry) entries.Add(entry);
-        }
+        var modelKeys = models.Select(m => m.Key).ToHashSet(StringComparer.Ordinal);
+        foreach (var screen in await store.ListPublishedAsync(SlugKinds.Screen, "core", ct))
+            if (!modelKeys.Contains(screen.Key) && screen.Key.Length <= MaxResource && OfScreen(screen.Key, TitleEn(screen.TitleJson)) is { } entry) entries.Add(entry);
         var copies = new List<(Permission Delete, string Write)>();
+        var known = (await db.Permissions.Select(x => x.Name).ToListAsync(ct)).ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var entry in entries)
         {
-            if (await db.Permissions.AnyAsync(x => x.Name == entry.Name, ct)) continue;
+            if (!known.Add(entry.Name)) continue;
             var row = new Permission
             {
                 Name = entry.Name, ResourceName = entry.Resource, ActionName = entry.Action, IsActive = true, CreatedDate = DateTime.Now,
@@ -128,19 +124,5 @@ public static class ModelPermissions
         log?.LogInformation("Model permissions: {Added} added, {Copied} grants of write given to delete.", added, copied);
         foreach (var p in problems) log?.LogWarning("Model permission problem: {Problem}", p);
         return problems;
-    }
-}
-
-/// <summary>SCRUM-1258: publishing a model or its workflow adds the permissions it names (<see cref="ModelPermissions"/>); problems are logged, the publish stands.</summary>
-public sealed class ModelPermissionsOnPublish(IServiceProvider services) : IDefinitionPublished
-{
-    public async Task PublishedAsync(string kind, string key, string appKey, string actor, CancellationToken ct = default)
-    {
-        if (appKey != "core" || kind is not (SlugKinds.Model or SlugKinds.Workflow) || !RecordSql.IsModelKey(key, out _, out _)) return;
-        try { await ModelPermissions.ApplyAsync(services, key, ct); }
-        catch (Exception ex) when (ex is DbUpdateException or InvalidOperationException or System.Data.Common.DbException)
-        {
-            services.GetService<ILoggerFactory>()?.CreateLogger("ModelPermissions").LogWarning(ex, "The permissions of {Key} were not added.", key);
-        }
     }
 }

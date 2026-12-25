@@ -309,39 +309,6 @@
             }
           }
         }
-      },
-      "contract-kickoff-status": {
-        "version": 1,
-        "title": {
-          "fa": "جلسه‌های Kick-off یک قرارداد",
-          "en": "Kick-off meetings of a contract"
-        },
-        "description": {
-          "fa": "جلسه‌های Kick-off یک قرارداد برای سرویس‌های زنجیره‌ی روابط و گزارش خرید (بدون مجوز جداگانه، مانند خواندن مستقیم قبلی).",
-          "en": "The kick-off meetings of a contract, for the relationship explorer and the procurement report (no permission of its own, as the direct read before)."
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "tasks.meeting",
-            "fields": [
-              "title",
-              "status",
-              {
-                "name": "meeting-date",
-                "hidden": true
-              }
-            ],
-            "where": {
-              "contract": "param:contract",
-              "meeting-type": "KickOff"
-            },
-            "sort": [
-              "-meeting-date"
-            ]
-          }
-        }
       }
     },
     "actions": {
@@ -378,42 +345,6 @@
             "fa": "جلسه برنامه‌ریزی شد."
           },
           "redirect": "/p/meetings"
-        }
-      },
-      "contract-kickoff-schedule": {
-        "version": 1,
-        "title": {
-          "fa": "برنامه‌ریزی جلسه‌ی Kick-off قرارداد",
-          "en": "Schedule the kick-off meeting of a contract"
-        },
-        "description": {
-          "fa": "یک جلسه از نوع Kick-off برای قرارداد می‌نویسد؛ شرط وضعیت قرارداد را سرویس قرارداد پیش از آن بررسی می‌کند.",
-          "en": "Writes a kick-off meeting for a contract; the contract state is checked by the contract service before it."
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "record.create",
-          "parameters": {
-            "recordType": "tasks.meeting",
-            "map": {
-              "title": "title",
-              "meetingDate": "meeting-date",
-              "location": "location",
-              "organizerName": "organizer-name",
-              "projectId": "project",
-              "contractId": "contract",
-              "agenda": "agenda"
-            },
-            "required": [
-              "title",
-              "meeting-date",
-              "contract"
-            ],
-            "defaults": {
-              "meeting-type": "KickOff",
-              "status": "Scheduled"
-            }
-          }
         }
       }
     }
