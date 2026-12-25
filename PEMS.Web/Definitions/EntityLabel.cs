@@ -24,16 +24,8 @@ public static class EntityLabel
     /// <summary>Whether a label is well formed and reads only properties <paramref name="may"/> allows.</summary>
     public static bool Reads(string? label, Func<string, bool> may) => IsWellFormed(label) && Fields(label).All(may);
 
-    /// <summary>
-    /// The text of a label; <paramref name="text"/> gives the text of a property of the row. A blank result falls back to <paramref name="fallback"/> (a property), when given.
-    /// </summary>
-    public static string Format(string label, Func<string, string?> text, string? fallback = null)
-    {
-        var shown = Compose(label, text);
-        return string.IsNullOrWhiteSpace(shown) && !string.IsNullOrEmpty(fallback) ? text(fallback) ?? "" : shown;
-    }
-
-    private static string Compose(string label, Func<string, string?> text)
+    /// <summary>The text of a label; <paramref name="text"/> gives the text of a property of the row.</summary>
+    public static string Format(string label, Func<string, string?> text)
     {
         if (!IsTemplate(label)) return text(label) ?? "";
         var matches = Placeholder.Matches(label);

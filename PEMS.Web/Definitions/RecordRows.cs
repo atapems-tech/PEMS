@@ -63,25 +63,6 @@ public sealed class RecordRows(IServiceProvider services) : IRecordRows
         return Convert.ToInt32(await RecordDb.ScalarAsync(services.GetRequiredService<PEMSDbContext>(), "SELECT COUNT(*)" + from + ";", parameters, ct), CultureInfo.InvariantCulture);
     }
 
-    public async Task<Dictionary<int, int>> CountByAsync(string recordType, string field, IReadOnlyCollection<int> values, JsonObject? where = null, CancellationToken ct = default)
-    {
-        var type = await TypeAsync(recordType, ct);
-        if (RecordFields.Unknown(type, [field]) is { } unknown) throw new InvalidOperationException($"'{unknown}' is not a field of {type.Key}.");
-        var result = values.Distinct().ToDictionary(v => v, _ => 0);
-        var db = services.GetRequiredService<PEMSDbContext>();
-        foreach (var chunk in result.Keys.Chunk(MaxIn))
-        {
-            var (from, parameters) = await FromAsync(type, where, ct);
-            var column = RecordSql.Column(type, field);
-            var marks = chunk.Select(v => { parameters.Add(v); return "@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture); });
-            var glue = from.Contains(" WHERE ", StringComparison.Ordinal) ? " AND " : " WHERE ";
-            var sql = $"SELECT {column}, COUNT(*){from}{glue}{column} IN ({string.Join(", ", marks)}) GROUP BY {column};";
-            foreach (var row in await RecordDb.RowsAsync(db, sql, parameters, ["value", "count"], ct))
-                result[Convert.ToInt32(row["value"], CultureInfo.InvariantCulture)] = Convert.ToInt32(row["count"], CultureInfo.InvariantCulture);
-        }
-        return result;
-    }
-
     public async Task<string?> UpdateAsync(string recordType, int id, IReadOnlyDictionary<string, object?> changes, string? userName = null, CancellationToken ct = default)
     {
         var type = await TypeAsync(recordType, ct);

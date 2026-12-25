@@ -76,41 +76,6 @@ public sealed class RowsOfAnAssignmentTests
         public Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default) => Task.FromResult(permission == held);
     }
 
-    [Fact]
-    public async Task An_entity_source_with_a_permission_opens_its_columns_to_the_holders_only()
-    {
-        var name = "entity-permission-" + Guid.NewGuid();
-        using (var seed = PemsDbContextFactory.CreateInMemory(name))
-        {
-            seed.MaterialUOMs.AddRange(new MaterialUOM { Code = "KG", Name = "Kilogram", IsActive = true }, new MaterialUOM { Code = "OLD", Name = "Old", IsActive = false });
-            seed.SaveChanges();
-        }
-        var catalog = new EntityCatalog().Add<MaterialUOM>("MaterialUOMId", e => e.Read("Units.View").Readable("Code", "Name", "IsActive"));
-        IServiceScopeFactory As(string held) => new ServiceCollection().AddScoped(_ => PemsDbContextFactory.CreateInMemory(name)).AddSingleton<IDefinitionAccess>(new Holds(held)).BuildServiceProvider().GetRequiredService<IServiceScopeFactory>();
-        GridDataRequest Asked(string? permission, bool totals = false)
-        {
-            var parameters = new Dictionary<string, string?> { ["entity"] = "MaterialUOM", ["where"] = """{"IsActive":true}""" };
-            if (totals) { parameters["groupBy"] = "Code"; parameters["measures"] = """[{"name":"rows","fn":"count"}]"""; } else parameters["fields"] = """["Code"]""";
-            if (permission is not null) parameters["permission"] = permission;
-            return new(GridRequest.FromQuery([]), "en", ["R"], "sara", parameters);
-        }
-
-        var (rows, total) = await new EntityGridProvider(As("Shop.Edit"), catalog).QueryAsync(Asked("Shop.Edit"), default);
-        Assert.Equal(1, total);
-        Assert.Equal(["code", "materialUOMId", "id"], ((Dictionary<string, object?>)rows[0]).Keys);
-        Assert.Equal(1, (await new EntityAggregateProvider(As("Shop.Edit"), catalog).QueryAsync(Asked("Shop.Edit", totals: true), default)).Total);
-        Assert.Equal(1, (await new EntityGridProvider(As("Units.View"), catalog).QueryAsync(Asked("Shop.Edit"), default)).Total);   // the entity's own readers keep reading
-
-        foreach (var (held, permission) in new[] { ("Shop.Edit", (string?)null), ("Other.View", "Shop.Edit") })
-        {
-            await Assert.ThrowsAsync<UnauthorizedAccessException>(() => new EntityGridProvider(As(held), catalog).QueryAsync(Asked(permission), default));
-            Assert.False(await new EntityGridProvider(As(held), catalog).MayAsync(Asked(permission), default));
-            await Assert.ThrowsAsync<UnauthorizedAccessException>(() => new EntityAggregateProvider(As(held), catalog).QueryAsync(Asked(permission, totals: true), default));
-        }
-        Assert.Contains(new EntityGridProvider(null!, catalog).ValidateParameters(Obj("""{ "entity": "MaterialUOM", "fields": ["Code"], "permission": "shop" }""")), e => e.Pointer == "/permission");
-        Assert.Contains(new EntityAggregateProvider(null!, catalog).ValidateParameters(Obj("""{ "entity": "MaterialUOM", "measures": [ { "name": "n", "fn": "count" } ], "permission": "shop" }""")), e => e.Pointer == "/permission");
-    }
-
     /// <summary>Who assigned before assigns now: every source of the page and the action ask the approve right, and the new row stands behind a gate of its model.</summary>
     [Fact]
     public void The_assignment_asks_the_approve_right_everywhere()

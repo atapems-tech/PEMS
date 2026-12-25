@@ -1,5 +1,5 @@
 {
-  "note": "Baseline of PEMS.Tests/Definitions/DefinitionRatchetTests (SCRUM-611): every Razor view and the action count of every controller. Only lower it by converting to definitions; raise it with PEMS_WRITE_RATCHET=1 and a reason in the pull request.",
+  "note": "Baseline of PEMS.Tests/Definitions/DefinitionRatchetTests (SCRUM-611): every Razor view and the action count of every controller. Only lower it by converting to definitions; raise it with PEMS_WRITE_RATCHET=1 and a reason in the pull request. entityEngine (SCRUM-1398): the platform tables without a model that definitions still read or write through the entity handlers; the list only gets shorter.",
   "views": [
     "PEMS.Web/Views/PageHost/Index.cshtml",
     "PEMS.Web/Views/Shared/Error.cshtml",
@@ -32,5 +32,30 @@
     "PEMS.Web.Controllers.SearchApiController": 4,
     "PEMS.Web.Controllers.ThemeController": 1,
     "PEMS.Web.Controllers.WebAuthnController": 3
-  }
+  },
+  "entityEngine": [
+    "entity ApplicationRole navigation-visibility-roles",
+    "entity ApplicationRole permission-matrix-roles",
+    "entity ApplicationRole roles-grid",
+    "entity AuditLog audit-log-grid",
+    "entity AuthorizationAuditLog authorization-audit-grid",
+    "entity DefinitionGrant definition-grants-grid",
+    "entity DefinitionGrantSummary definition-grant-summary-grid",
+    "entity SecurityEvent security-events-grid",
+    "entity SoDPolicy sod-policies-grid",
+    "entity StorageProvider storage-providers-grid",
+    "entity StorageRoute storage-routing-grid",
+    "entity-aggregate RolePermission setup-grants",
+    "entity-options ApplicationRole contract-approval-authority-required-approver-role-options",
+    "entity-options Permission sod-policies-permission-aid-options",
+    "entity-options StorageProvider storage-routing-storage-provider-id-options",
+    "entity.create ApplicationRole roles-create",
+    "entity.create DefinitionGrant definition-grant-create",
+    "entity.create SoDPolicy sod-policies-create",
+    "entity.delete ApplicationRole roles-delete",
+    "entity.delete DefinitionGrant definition-grant-delete",
+    "entity.toggle SoDPolicy sod-policies-toggle",
+    "load StorageProvider storage-providers-edit",
+    "load StorageRoute storage-routing-edit"
+  ]
 }

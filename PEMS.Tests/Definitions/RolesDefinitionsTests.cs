@@ -14,7 +14,7 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
-/// <summary>The W1 pilot pages (Departments, Roles, Security events) run on the generic entity layer with the parameters of their shipped definition files: no handler or provider of their own.</summary>
+/// <summary>The pages of roles and security events run on the generic entity layer with the parameters of their shipped definition files: no handler or provider of their own.</summary>
 public sealed class RolesDefinitionsTests
 {
     private static readonly EntityCatalog Catalog = EntityCatalog.Default();
@@ -112,6 +112,19 @@ public sealed class RolesDefinitionsTests
         Assert.Equal(["Reviewer", "SystemAdmin"], after.Roles.Select(r => r.Name!).OrderBy(x => x).ToList());
     }
 
+    [Fact]
+    public async Task The_form_of_a_table_without_a_model_loads_its_row_under_the_rights_of_the_table()
+    {
+        var (scopes, name) = Setup();
+        using (var db = PemsDbContextFactory.CreateInMemory(name)) { db.Roles.Add(new ApplicationRole("Planner") { NormalizedName = "PLANNER", Id = 2 }); db.SaveChanges(); }
+        var loader = new EntityRecordLoader(scopes, Catalog);
+        var form = JsonNode.Parse("""{ "load": { "entity": "ApplicationRole", "map": { "name": "Name" } } }""")!.AsObject();
+        Assert.Equal("Planner", (await loader.LoadAsync(form, "2", ["SystemAdmin"], CancellationToken.None))!["name"]);
+        Assert.Null(await loader.LoadAsync(form, "999", ["SystemAdmin"], CancellationToken.None));
+        Assert.Null(await loader.LoadAsync(form, "x", ["SystemAdmin"], CancellationToken.None));     // no key of the table
+        Assert.Null(await loader.LoadAsync(form, "2", ["Viewer"], CancellationToken.None));          // the catalog's roles
+    }
+
     // ---- security events
 
     [Fact]
@@ -133,72 +146,13 @@ public sealed class RolesDefinitionsTests
     // ---- departments: create, edit (the form loads the row), toggle
 
     [Fact]
-    public async Task Departments_create_edit_and_toggle_run_on_the_generic_handlers_with_the_shipped_parameters()
-    {
-        var (scopes, name) = Setup();
-        var create = new EntityCreateAction(scopes, Catalog);
-        Assert.True((await create.ExecuteAsync(Invoke("departments-create", ("code", "ENG"), ("name", "Engineering"), ("description", "d")), CancellationToken.None)).Ok);
-        Assert.True((await create.ExecuteAsync(Invoke("departments-create", ("code", ""), ("name", "Maintenance")), CancellationToken.None)).Ok);          // an empty code is allowed
-        Assert.True((await create.ExecuteAsync(Invoke("departments-create", ("code", ""), ("name", "Operations")), CancellationToken.None)).Ok);          // and is not a duplicate of the other empty one
-        var sameName = await create.ExecuteAsync(Invoke("departments-create", ("name", "engineering")), CancellationToken.None);
-        Assert.Equal("A department with this name already exists.", En(sameName.FieldErrors!["name"]));
-        var sameCode = await create.ExecuteAsync(Invoke("departments-create", ("code", "eng"), ("name", "Other")), CancellationToken.None);
-        Assert.Equal("A department with this code already exists.", En(sameCode.FieldErrors!["code"]));
-
-        int id;
-        using (var db = PemsDbContextFactory.CreateInMemory(name)) { var row = await db.Departments.SingleAsync(d => d.Name == "Engineering"); id = row.DepartmentId; Assert.True(row.IsActive); }
-
-        // the edit form loads the row through the action's own map
-        var loader = new EntityRecordLoader(scopes, Catalog);
-        var edit = Shipped("action", "departments-edit")["parameters"]!.AsObject();
-        var values = await loader.LoadAsync(edit, id.ToString(), ["SystemAdmin"], CancellationToken.None);
-        Assert.Equal(("ENG", "Engineering", "d"), (values!["code"], values["name"], values["description"]));
-        Assert.Null(await loader.LoadAsync(edit, "999", ["SystemAdmin"], CancellationToken.None));
-        Assert.Null(await loader.LoadAsync(edit, id.ToString(), ["Viewer"], CancellationToken.None));                           // the catalog's roles
-
-        var update = new EntityUpdateAction(scopes, Catalog);
-        Assert.True((await update.ExecuteAsync(Invoke("departments-edit", ("id", id.ToString()), ("code", "ENG"), ("name", "Engineering dept"), ("description", "new")), CancellationToken.None)).Ok);   // not a duplicate of itself
-        var clash = await update.ExecuteAsync(Invoke("departments-edit", ("id", id.ToString()), ("name", "Maintenance")), CancellationToken.None);
-        Assert.Contains("name", clash.FieldErrors!.Keys);
-        Assert.False((await update.ExecuteAsync(Invoke("departments-edit", ("id", "999"), ("name", "X")), CancellationToken.None)).Ok);
-        using (var db = PemsDbContextFactory.CreateInMemory(name))
-        {
-            var row = await db.Departments.SingleAsync(d => d.DepartmentId == id);
-            Assert.Equal(("Engineering dept", "new"), (row.Name, row.Description));
-        }
-
-        var toggle = new EntityToggleAction(scopes, Catalog);
-        Assert.True((await toggle.ExecuteAsync(Invoke("departments-toggle", ("id", id.ToString())), CancellationToken.None)).Ok);
-        using (var db = PemsDbContextFactory.CreateInMemory(name)) Assert.False((await db.Departments.SingleAsync(d => d.DepartmentId == id)).IsActive);
-        Assert.True((await toggle.ExecuteAsync(Invoke("departments-toggle", ("id", id.ToString())), CancellationToken.None)).Ok);
-        using (var db = PemsDbContextFactory.CreateInMemory(name)) Assert.True((await db.Departments.SingleAsync(d => d.DepartmentId == id)).IsActive);
-    }
-
-    [Fact]
-    public async Task The_departments_grid_counts_the_active_employees_of_each_row()
-    {
-        var (scopes, name) = Setup();
-        int a;
-        using (var db = PemsDbContextFactory.CreateInMemory(name))
-        {
-            var d1 = new Department { Code = "A", Name = "Alpha", IsActive = true }; var d2 = new Department { Code = "B", Name = "Beta", IsActive = true };
-            db.Departments.AddRange(d1, d2); db.SaveChanges(); a = d1.DepartmentId;
-            db.Employees.AddRange(new Employee { DepartmentId = a, IsActive = true, FirstName = "x", LastName = "y" }, new Employee { DepartmentId = a, IsActive = true, FirstName = "x", LastName = "z" }, new Employee { DepartmentId = a, IsActive = false, FirstName = "x", LastName = "w" });
-            db.SaveChanges();
-        }
-        var rows = (await new EntityGridProvider(scopes, Catalog).QueryAsync(Grid("departments-grid"), CancellationToken.None)).Items.Cast<Dictionary<string, object?>>().ToList();
-        Assert.Equal(["Alpha", "Beta"], rows.Select(r => (string)r["name"]!));      // default sort: Name
-        Assert.Equal((2, 0), (rows[0]["employees"], rows[1]["employees"]));
-    }
-
-    [Fact]
     public async Task The_catalog_roles_are_enforced_by_the_code_not_by_the_definition()
     {
         var (scopes, db) = Setup();
-        var refused = await new EntityCreateAction(scopes, Catalog).ExecuteAsync(Invoke("departments-create", ("name", "Sneaky")) with { Roles = ["Viewer"] }, CancellationToken.None);   // not an organization role
+        var refused = await new EntityCreateAction(scopes, Catalog).ExecuteAsync(Invoke("roles-create", ("name", "Sneaky")) with { Roles = ["Viewer"] }, CancellationToken.None);
         Assert.False(refused.Ok);
         using var ctx = PemsDbContextFactory.CreateInMemory(db);
-        Assert.Empty(await ctx.Departments.ToListAsync());
+        Assert.Empty(await ctx.Roles.ToListAsync());
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => new EntityGridProvider(scopes, Catalog).QueryAsync(Grid("roles-grid") with { Roles = ["Viewer"] }, CancellationToken.None));
     }
 }

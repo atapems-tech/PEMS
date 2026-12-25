@@ -36,7 +36,7 @@ internal static class EntityChecks
     {
         if (where is not (null or JsonObject)) errors.Add(Wrong(at, "where is an object: property to value."));
         foreach (var (name, value) in where as JsonObject ?? [])
-            if (!entity.Readable.Contains(name) || EntityJson.Convert(entity.ClrType.GetProperty(name)!.PropertyType, value) is EntityJson.NotConvertible) errors.Add(NotReadable($"{at}/{name}", $"'{name}' is a readable property of {entity.Name} with a value of its type."));
+            if (value is JsonObject or JsonArray || !entity.Readable.Contains(name) || EntityJson.Convert(entity.ClrType.GetProperty(name)!.PropertyType, value) is EntityJson.NotConvertible) errors.Add(NotReadable($"{at}/{name}", $"'{name}' is a readable property of {entity.Name} with a value of its type."));
     }
 
     /// <summary>The property of this name when a definition may set it: it exists and its type can be read from a text.</summary>

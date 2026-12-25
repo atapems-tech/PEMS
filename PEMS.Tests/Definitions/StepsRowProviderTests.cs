@@ -44,7 +44,7 @@ public sealed class StepsRowProviderTests
     [Theory]
     [InlineData("record.create")]
     [InlineData("record.update-where")]
-    [InlineData("entity.update")]
+    [InlineData("record.createMany")]
     public void A_step_that_writes_is_refused(string handler)
         => Assert.Contains(Provider().ValidateParameters(Parameters(handler)), e => e.Pointer == "/steps/0/handler" && e.Code == "not-allowed");
 
@@ -87,30 +87,6 @@ public sealed class StepsRowProviderTests
         var refused = await Provider().QueryAsync(Request(Parameters(), ("id", "5")), default);   // no code: the step refuses
         Assert.Empty(refused.Items);
         Assert.Equal(0, refused.Total);
-    }
-
-    [Fact]
-    public void A_chained_lookup_names_an_earlier_lookup_in_place_of_a_foreign_key()
-    {
-        JsonObject Grid(params JsonObject[] lookups) => new()
-        {
-            ["entity"] = "ConditionMonitoringPoint", ["fields"] = new JsonArray("EquipmentId"), ["lookups"] = new JsonArray(lookups)
-        };
-        JsonObject Key() => new() { ["name"] = "equipmentClassId", ["entity"] = "Equipment", ["foreignKey"] = "EquipmentId", ["label"] = "EquipmentClassId" };
-        JsonObject Chained() => new() { ["name"] = "equipmentClass", ["entity"] = "EquipmentClass", ["from"] = "equipmentClassId", ["label"] = "Name" };
-        var grid = ShippedKinds.GridProviders().Single(p => p.Key == "entity");
-
-        Assert.Empty(grid.ValidateParameters(Grid(Key(), Chained())));
-        // a later lookup, and from together with a foreign key, are refused
-        Assert.Contains(grid.ValidateParameters(Grid(Chained(), Key())), e => e.Pointer == "/lookups/0/from");
-        var both = Chained(); both["foreignKey"] = "EquipmentId";
-        Assert.Contains(grid.ValidateParameters(Grid(Key(), both)), e => e.Pointer == "/lookups/1/from");
-
-        // only a text that reads as a key of the looked-up entity is looked up
-        var target = EntityCatalog.Default().Get("EquipmentClass")!;
-        Assert.True(EntityGridProvider.FitsKey(target, "12"));
-        Assert.False(EntityGridProvider.FitsKey(target, ""));
-        Assert.False(EntityGridProvider.FitsKey(target, "Seal leakage"));
     }
 
     [Fact]

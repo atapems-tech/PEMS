@@ -25,9 +25,9 @@ public sealed class AggregateInDatabaseTests
     public void One_row_per_group_gives_the_measures_as_they_are_and_a_month_without_rows_counts_0()
     {
         AggregateMeasure[] measures = [Measure("count", 1), Measure("sum", 2), Measure("avg", 3), Measure("countDistinct", 4)];
-        var row = Assert.Single(EntityAggregateProvider.Aggregate([["Open", 120000, 7.5m, 2.12345678d, 3]], "status", measures));
+        var row = Assert.Single(AggregateGroups.Aggregate([["Open", 120000, 7.5m, 2.12345678d, 3]], "status", measures));
         Assert.Equal(((object)120000, (object)7.5m, (object)2.123457m, (object)3), (row["count"]!, row["sum"]!, row["avg"]!, row["countDistinct"]!));
-        var months = EntityAggregateProvider.Months([[new DateTime(2026, 1, 1), 5, 1m, 1d, 1]], "month", measures, 2, new DateTime(2026, 2, 3));
+        var months = AggregateGroups.Months([[new DateTime(2026, 1, 1), 5, 1m, 1d, 1]], "month", measures, 2, new DateTime(2026, 2, 3));
         Assert.Equal([5, 0], months.Select(m => (int)m["count"]!));
         Assert.Null(months[1]["sum"]);
     }
@@ -35,23 +35,9 @@ public sealed class AggregateInDatabaseTests
     private static AggregateMeasure Measure(string function, int index) => AggregateMeasure.Grouped(new() { ["name"] = function, ["fn"] = function }, index);
 
     [Fact]
-    public void An_entity_aggregate_is_one_grouped_query_over_the_rows_of_the_scope()
-    {
-        using var db = new PEMSDbContext(new DbContextOptionsBuilder<PEMSDbContext>().UseSqlServer("Server=none;Database=none").Options);
-        Expression<Func<WorkOrder, bool>> open = w => w.Status == "Open";
-        var sql = EntityGroups.Query(db.Set<WorkOrder>().Where(w => w.AssignedTeamId == 7), "Priority", false,
-            [new("count", null, null, null), new("count", null, null, open), new("sum", "DowntimeHours", null, open), new("avg", "CompletionDate", "CreatedDate", null)]).ToQueryString();
-        Assert.Contains("GROUP BY", sql, StringComparison.Ordinal);
-        Assert.Contains("[AssignedTeamId] = 7", sql, StringComparison.Ordinal);
-        Assert.Contains("SUM(CASE", sql, StringComparison.Ordinal);
-        Assert.Contains("DATEDIFF(minute", sql, StringComparison.Ordinal);
-        Assert.Contains("DATEPART(month", EntityGroups.Query(db.Set<WorkOrder>(), "CreatedDate", true, [new("count", null, null, null)]).ToQueryString(), StringComparison.Ordinal);
-    }
-
-    [Fact]
     public void More_groups_than_maxRows_are_refused()
     {
-        EntityGroups.Refuse(5, 5);
-        Assert.Throws<GridQueryException>(() => EntityGroups.Refuse(6, 5));
+        AggregateGroups.Refuse(5, 5);
+        Assert.Throws<GridQueryException>(() => AggregateGroups.Refuse(6, 5));
     }
 }

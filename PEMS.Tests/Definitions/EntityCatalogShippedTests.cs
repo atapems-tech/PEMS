@@ -64,7 +64,7 @@ public sealed class EntityCatalogShippedTests
         JobPlan JobPlanId | JobPlan.View - - - | - - | 11 0 | MaintenanceMasterData.View=5, MaintenancePlan.Create=4
         JobPlanRequiredMaterial JobPlanRequiredMaterialId | JobPlan.View JobPlan.Edit JobPlan.Edit JobPlan.Edit | - - | 6 3 |
         JobPlanRequiredSkill JobPlanRequiredSkillId | JobPlan.View JobPlan.Edit JobPlan.Edit JobPlan.Edit | - - | 6 4 |
-        Letter LetterId | Correspondence.View - - - | - - | 15 0 |
+        Letter LetterId | Correspondence.View - - - | - - | 1 0 |
         MOC MOCId | - - - - | SystemAdmin - | 1 0 |
         MaintenanceActivity MaintenanceActivityId | MaintenanceMasterData.View MaintenanceMasterData.Create MaintenanceMasterData.Edit - | - - | 11 9 |
         MaintenanceGroup MaintenanceGroupId | MaintenanceMasterData.View MaintenanceMasterData.Create MaintenanceMasterData.Edit - | - - | 9 7 | Team.View=4
@@ -132,7 +132,7 @@ public sealed class EntityCatalogShippedTests
         """;
 
     /// <summary>The names of all fields, readable, writable and per grant (see <see cref="Fields"/>), as the C# list had them. A wanted change of the access changes the lines above and this value together.</summary>
-    private const string FieldsBefore = "67f199182694e971055c243d094e5d657cb64ab82e3aba20739301db721dcba3";
+    private const string FieldsBefore = "1be87de248b5e3461fb0d5dbe9ebba04aa0e488bce6375f0901dcdb72edf4a3b";
 
     private static IEnumerable<EntityRegistration> Entities(EntityCatalog catalog) => catalog.Names.Order(StringComparer.Ordinal).Select(n => catalog.Get(n)!);
 
@@ -158,23 +158,7 @@ public sealed class EntityCatalogShippedTests
         Assert.Equal(Before.ReplaceLineEndings("\n").Split('\n'), Entities(catalog).Select(Line));
         var fields = string.Join("\n", Entities(catalog).Select(Fields));
         Assert.Equal(FieldsBefore, Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(fields))));
-        Assert.Equal(["Letter"], Entities(catalog).Where(e => e.RowScope is not null).Select(e => e.Name));
         Assert.Equal(["ApplicationRole"], Entities(catalog).Where(e => e.BeforeCreate is not null).Select(e => e.Name));
-    }
-
-    [Fact]
-    public void The_rows_of_a_letter_keep_their_rules()
-    {
-        var scope = EntityCatalog.Default().Get("Letter")!.RowScope!;
-        Assert.Equal(["Correspondence.Approve"], scope.Bypass);
-        Assert.Equal(new EntityOwnerRule("RegisteredById"), scope.Rules[0]);
-        Assert.Equal(new EntityMemberRule("LetterId", typeof(PEMS.Domain.Entities.LetterApprovalStep), "LetterId", "ApproverUserId", EntityUserKey.UserId), scope.Rules[1]);
-        var all = Assert.IsType<EntityAllRule>(scope.Rules[2]);
-        Assert.Equal(["Draft", "PendingApproval", "ReturnedForRevision", "Approved", "Rejected"], Assert.IsType<EntityWhereRule>(all.Rules[0]).Where["Status"]!["notIn"]!.AsArray().Select(s => (string)s!));
-        var any = Assert.IsType<EntityAnyRule>(all.Rules[1]);
-        Assert.Equal(["Public", "Internal"], Assert.IsType<EntityWhereRule>(any.Rules[0]).Where["ConfidentialityLevel"]!["in"]!.AsArray().Select(s => (string)s!));
-        Assert.Equal(new EntityMemberRule("LetterId", typeof(PEMS.Domain.Entities.LetterReferral), "LetterId", "ReferredToEmployeeId"), any.Rules[1]);
-        Assert.Equal(new EntityMemberRule("LetterId", typeof(PEMS.Domain.Entities.LetterRecipient), "LetterId", "EmployeeId"), any.Rules[2]);
     }
 
     [Theory]

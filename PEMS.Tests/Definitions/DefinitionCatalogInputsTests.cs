@@ -17,7 +17,7 @@ public sealed partial class DefinitionCatalogInputsTests
     // The lists that stay in the engines: lists of VALUES an input may take (types, operators, measures, tags, folders), not of input names. "File.cs:Name".
     private static readonly HashSet<string> Stays = new(StringComparer.Ordinal)
     {
-        "EntityAggregate.cs:Functions", "EntityFilters.cs:Operators", "FileActions.cs:Folders", "OperationDefinitions.cs:ContextNames",
+        "EntityAggregate.cs:Functions", "WhereWords.cs:Operators", "FileActions.cs:Folders", "OperationDefinitions.cs:ContextNames",
         "LayoutDefinitionKind.cs:Tags", "ModelAttachments.cs:NotLinks", "ModelDefinitionKind.cs:Types", "ModelOpenAccess.cs:None", "ModuleDataAppliers.cs:ApplierKinds",
         "ModuleDataAppliers.cs:SidebarKinds", "RecordData.cs:WhereOperators", "RecordAggregate.cs:Functions", "RecordAggregate.cs:Derived", "RecordRanks.cs:WhereOperators",
         "RecordReadColumns.cs:Measures", "RecordRollups.cs:Measures", "RecordShownColumns.cs:Measures", "RecordTypes.cs:FieldTypes", "RecordWorkflowRead.cs:Parts", "StepsRowProvider.cs:ReadHandlers", "RowsPipelineStages.cs:Names", "RowsPipelineStages.cs:ComputeFunctions", "RowsPipelineStages.cs:MeasureFunctions",
