@@ -12,197 +12,64 @@
     "en": "Who watches a task, on the WorkItemWatchers table: a watcher sees the task and is told about its changes."
   },
   "payload": {
-    "model": {
-      "module": "tasks",
-      "slug": "watcher"
-    },
+    "model": { "module": "tasks", "slug": "watcher" },
     "storage": {
       "adopt": {
         "entity": "WorkItemWatcher",
         "table": { "name": "WorkItemWatchers", "key": "WorkItemWatcherId" },
-        "columns": {
-          "item": "TaskItemId",
-          "employee": "EmployeeId"
-        },
-        "system": {
-          "is-active": null,
-          "created-at": "CreatedDate",
-          "created-by": null,
-          "updated-at": null,
-          "updated-by": null
-        },
+        "columns": { "item": "TaskItemId", "employee": "EmployeeId" },
+        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
     },
     "fields": [
-      {
-        "slug": "item",
-        "type": "lookup",
-        "title": {
-          "fa": "وظیفه",
-          "en": "Task"
-        },
-        "target": "tasks.item",
-        "required": true
-      },
+      { "slug": "item", "type": "lookup", "title": { "fa": "وظیفه", "en": "Task" }, "target": "tasks.item", "required": true },
       {
         "type": "lookup",
         "target": "entity:Employee",
         "targetLabel": "{FirstName} {LastName}",
         "labelWith": "model",
         "slug": "employee",
-        "title": {
-          "fa": "کارمند",
-          "en": "Employee"
-        },
+        "title": { "fa": "کارمند", "en": "Employee" },
         "required": true
       }
     ],
     "access": {
-      "everyone": [
-        "read",
-        "create",
-        "delete"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "permission": "Task.View",
-            "where": {
-              "employee": "$userEmployee"
-            }
-          }
-        ]
-      },
-      "gates": {
-        "watch": {
-          "permission": "Task.Edit",
-          "message": {
-            "fa": "شما مجاز به انجام این کار نیستید.",
-            "en": "You are not allowed to do this."
-          }
-        }
-      }
+      "everyone": ["read", "create", "delete"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": { "default": "none", "rules": [{ "permission": "Task.View", "where": { "employee": "$userEmployee" } }] },
+      "gates": { "watch": { "permission": "Task.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } } }
     },
-    "forms": {
+    "form": {
       "tm-watch": {
-        "version": 1,
-        "title": {
-          "en": "Watch or stop watching",
-          "fa": "پیگیری یا توقف پیگیری"
-        },
-        "description": {
-          "en": "Watch or stop watching",
-          "fa": "پیگیری یا توقف پیگیری"
-        },
-        "payload": {
-          "id": "tm-watch",
-          "title": {
-            "en": "Watch or stop watching",
-            "fa": "پیگیری یا توقف پیگیری"
-          },
-          "submitLabel": {
-            "en": "Watch or stop watching",
-            "fa": "پیگیری یا توقف پیگیری"
-          },
-          "actionKey": "tm-watch",
-          "columns": 2,
-          "fields": [
+        "title": { "en": "Watch or stop watching", "fa": "پیگیری یا توقف پیگیری" },
+        "submitLabel": { "en": "Watch or stop watching", "fa": "پیگیری یا توقف پیگیری" },
+        "save": {
+          "title": { "en": "Watch or unwatch a task", "fa": "دنبال‌کردن وظیفه" },
+          "success": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." },
+          "redirect": "/p/task-details?id={id}",
+          "redirectBack": true,
+          "steps": [
+            { "as": "item", "handler": "record.read", "parameters": { "recordType": "tasks.item" } },
             {
-              "name": "id",
-              "label": {
-                "en": "Task id",
-                "fa": "شناسه وظیفه"
+              "handler": "record.save",
+              "parameters": {
+                "recordType": "tasks.watcher",
+                "gate": "watch",
+                "key": ["item", "employee"],
+                "onExisting": "keep",
+                "remove": "values.watch == 'false'",
+                "map": { "itemId": "item", "employeeId": "employee" },
+                "deny": [{ "when": "isEmpty(values.employeeId)", "message": { "fa": "حساب شما به کارمندی متصل نیست.", "en": "Your account is not linked to an employee." } }]
               },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "watch",
-              "label": {
-                "en": "Watch (true) or stop (false)",
-                "fa": "پیگیری (true) یا توقف (false)"
-              },
-              "kind": "text",
-              "required": true
+              "values": { "itemId": "field:id", "watch": "field:watch", "id": "literal:", "employeeId": "context:employeeId" }
             }
           ]
-        }
-      }
-    },
-    "actions": {
-      "tm-watch": {
-        "version": 1,
-        "title": {
-          "en": "Watch or unwatch a task",
-          "fa": "دنبال‌کردن وظیفه"
         },
-        "description": {
-          "en": "Watch or unwatch a task",
-          "fa": "دنبال‌کردن وظیفه"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              {
-                "as": "item",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "tasks.item"
-                }
-              },
-              {
-                "handler": "record.save",
-                "parameters": {
-                  "recordType": "tasks.watcher",
-                  "gate": "watch",
-                  "key": [
-                    "item",
-                    "employee"
-                  ],
-                  "onExisting": "keep",
-                  "remove": "values.watch == 'false'",
-                  "map": {
-                    "itemId": "item",
-                    "employeeId": "employee"
-                  },
-                  "deny": [
-                    {
-                      "when": "isEmpty(values.employeeId)",
-                      "message": {
-                        "fa": "حساب شما به کارمندی متصل نیست.",
-                        "en": "Your account is not linked to an employee."
-                      }
-                    }
-                  ]
-                },
-                "values": {
-                  "itemId": "field:id",
-                  "watch": "field:watch",
-                  "id": "literal:",
-                  "employeeId": "context:employeeId"
-                }
-              }
-            ]
-          },
-          "success": {
-            "en": "The change was saved.",
-            "fa": "تغییر ذخیره شد."
-          },
-          "redirect": "/p/task-details?id={id}",
-          "redirectBack": true
-        }
+        "fields": [
+          { "name": "id", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "kind": "number", "required": true },
+          { "name": "watch", "label": { "en": "Watch (true) or stop (false)", "fa": "پیگیری (true) یا توقف (false)" }, "required": true }
+        ]
       }
     }
   }

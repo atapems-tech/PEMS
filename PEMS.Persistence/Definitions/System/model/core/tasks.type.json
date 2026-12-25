@@ -12,487 +12,126 @@
     "en": "The types of the tasks of a space on the WorkItemTypes table: a name in two languages, an icon and whether it is a subtask type."
   },
   "payload": {
-    "model": {
-      "module": "tasks",
-      "slug": "type",
-      "titleField": "name"
-    },
+    "model": { "module": "tasks", "slug": "type", "titleField": "name" },
     "storage": {
       "adopt": {
         "entity": "WorkItemType",
         "table": { "name": "WorkItemTypes", "key": "WorkItemTypeId" },
-        "columns": {
-          "work-space": "WorkSpaceId",
-          "name": "Name",
-          "name-fa": "NameFa",
-          "icon": "Icon",
-          "is-subtask": "IsSubtask",
-          "sort-order": "SortOrder"
-        },
-        "system": {
-          "is-active": "IsActive",
-          "created-at": null,
-          "created-by": "CreatedBy",
-          "updated-at": null,
-          "updated-by": "ModifiedBy"
-        },
+        "columns": { "work-space": "WorkSpaceId", "name": "Name", "name-fa": "NameFa", "icon": "Icon", "is-subtask": "IsSubtask", "sort-order": "SortOrder" },
+        "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }
     },
     "fields": [
-      {
-        "slug": "work-space",
-        "type": "lookup",
-        "title": {
-          "fa": "فضا",
-          "en": "Space"
-        },
-        "target": "tasks.work-space",
-        "required": true
-      },
-      {
-        "slug": "name",
-        "type": "text",
-        "title": {
-          "fa": "نام",
-          "en": "Name"
-        },
-        "maxLength": 100,
-        "normalize": [
-          "trim"
-        ],
-        "twin": "name-fa"
-      },
-      {
-        "slug": "name-fa",
-        "type": "text",
-        "title": {
-          "fa": "نام فارسی",
-          "en": "Persian name"
-        },
-        "maxLength": 100,
-        "normalize": [
-          "trim",
-          "emptyNull"
-        ]
-      },
-      {
-        "slug": "icon",
-        "type": "text",
-        "title": {
-          "fa": "آیکن (کلاس Bootstrap Icons)",
-          "en": "Icon (Bootstrap Icons class)"
-        },
-        "maxLength": 50,
-        "normalize": [
-          "trim"
-        ]
-      },
-      {
-        "slug": "is-subtask",
-        "type": "bool",
-        "title": {
-          "fa": "زیروظیفه",
-          "en": "Subtask"
-        }
-      },
-      {
-        "slug": "sort-order",
-        "type": "number",
-        "title": {
-          "fa": "ترتیب",
-          "en": "Order"
-        },
-        "default": {
-          "next": {
-            "scope": [
-              "work-space"
-            ]
-          }
-        }
-      }
+      { "slug": "work-space", "type": "lookup", "title": { "fa": "فضا", "en": "Space" }, "target": "tasks.work-space", "required": true },
+      { "slug": "name", "type": "text", "title": { "fa": "نام", "en": "Name" }, "maxLength": 100, "normalize": ["trim"], "twin": "name-fa" },
+      { "slug": "name-fa", "type": "text", "title": { "fa": "نام فارسی", "en": "Persian name" }, "maxLength": 100, "normalize": ["trim", "emptyNull"] },
+      { "slug": "icon", "type": "text", "title": { "fa": "آیکن (کلاس Bootstrap Icons)", "en": "Icon (Bootstrap Icons class)" }, "maxLength": 50, "normalize": ["trim"] },
+      { "slug": "is-subtask", "type": "bool", "title": { "fa": "زیروظیفه", "en": "Subtask" } },
+      { "slug": "sort-order", "type": "number", "title": { "fa": "ترتیب", "en": "Order" }, "default": { "next": { "scope": ["work-space"] } } }
     ],
-    "access": {
-      "everyone": [
-        "read"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "roles": [
-              "SystemAdmin"
-            ]
-          },
-          {
-            "permission": "Task.View",
-            "where": {
-              "work-space.is-active": true,
-              "exists": {
-                "model": "tasks.member",
-                "match": {
-                  "work-space": "work-space"
-                },
-                "employee": "employee",
-                "where": {
-                  "is-active": true
-                },
-                "activeEmployee": true
-              }
-            }
-          },
-          {
-            "permission": "Task.View",
-            "where": {
-              "work-space.is-active": true,
-              "work-space.owner-department": "$userDepartment",
-              "activeEmployee": true
-            }
-          },
-          {
-            "permission": "Task.View",
-            "where": {
-              "exists": {
-                "model": "tasks.item",
-                "match": {
-                  "type": "id"
-                },
-                "employee": "assigned-to"
-              }
-            }
-          },
-          {
-            "permission": "Task.View",
-            "where": {
-              "exists": {
-                "model": "tasks.item",
-                "match": {
-                  "type": "id"
-                },
-                "employee": "reporter"
-              }
-            }
-          },
-          {
-            "permission": "Task.View",
-            "where": {
-              "exists": {
-                "model": "tasks.item",
-                "match": {
-                  "type": "id"
-                },
-                "userId": "assigned-by-user"
-              }
-            }
-          }
-        ]
-      }
-    },
     "rules": {
       "validation": [
         {
           "on": "update",
           "when": "values['is-active'] == false and row['is-subtask'] != true and counts.others == 0",
-          "message": {
-            "fa": "حداقل یک نوع فعال غیر زیروظیفه لازم است.",
-            "en": "At least one active non-subtask type is required."
-          },
-          "counts": {
-            "others": {
-              "recordType": "tasks.type",
-              "match": {
-                "work-space": "work-space"
-              },
-              "where": {
-                "is-active": true,
-                "is-subtask": false
-              }
-            }
-          }
+          "message": { "fa": "حداقل یک نوع فعال غیر زیروظیفه لازم است.", "en": "At least one active non-subtask type is required." },
+          "counts": { "others": { "recordType": "tasks.type", "match": { "work-space": "work-space" }, "where": { "is-active": true, "is-subtask": false } } }
         }
       ]
     },
-    "forms": {
-      "tm-add-type": {
-        "version": 1,
-        "title": {
-          "en": "Add a type",
-          "fa": "افزودن نوع"
-        },
-        "description": {
-          "en": "Add a type",
-          "fa": "افزودن نوع"
-        },
-        "payload": {
-          "id": "tm-add-type",
-          "title": {
-            "en": "Add a type",
-            "fa": "افزودن نوع"
-          },
-          "submitLabel": {
-            "en": "Add a type",
-            "fa": "افزودن نوع"
-          },
-          "actionKey": "tm-add-type",
-          "columns": 2,
-          "fields": [
-            {
-              "name": "workSpaceId",
-              "label": {
-                "en": "Space id",
-                "fa": "شناسه فضا"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "name",
-              "label": {
-                "en": "Name",
-                "fa": "نام"
-              },
-              "kind": "text",
-              "required": true,
-              "maxLength": 100
-            },
-            {
-              "name": "nameFa",
-              "label": {
-                "en": "Name (Persian)",
-                "fa": "نام (فارسی)"
-              },
-              "kind": "text",
-              "maxLength": 100
-            },
-            {
-              "name": "icon",
-              "label": {
-                "en": "Icon",
-                "fa": "آیکون"
-              },
-              "kind": "text",
-              "required": true,
-              "default": "bi-check2-square",
-              "pattern": "^bi-[a-z0-9-]+$"
-            },
-            {
-              "name": "isSubtask",
-              "label": {
-                "en": "Subtask",
-                "fa": "زیروظیفه"
-              },
-              "kind": "checkbox"
+    "access": {
+      "everyone": ["read"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          { "roles": ["SystemAdmin"] },
+          {
+            "permission": "Task.View",
+            "where": {
+              "work-space.is-active": true,
+              "exists": { "model": "tasks.member", "match": { "work-space": "work-space" }, "employee": "employee", "where": { "is-active": true }, "activeEmployee": true }
             }
-          ]
-        }
+          },
+          { "permission": "Task.View", "where": { "work-space.is-active": true, "work-space.owner-department": "$userDepartment", "activeEmployee": true } },
+          { "permission": "Task.View", "where": { "exists": { "model": "tasks.item", "match": { "type": "id" }, "employee": "assigned-to" } } },
+          { "permission": "Task.View", "where": { "exists": { "model": "tasks.item", "match": { "type": "id" }, "employee": "reporter" } } },
+          { "permission": "Task.View", "where": { "exists": { "model": "tasks.item", "match": { "type": "id" }, "userId": "assigned-by-user" } } }
+        ]
+      }
+    },
+    "form": {
+      "tm-add-type": {
+        "title": { "en": "Add a type", "fa": "افزودن نوع" },
+        "submitLabel": { "en": "Add a type", "fa": "افزودن نوع" },
+        "save": {
+          "title": { "en": "Add a task type", "fa": "افزودن نوع وظیفه" },
+          "success": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." },
+          "redirect": "/TaskManager/AdminSpace/{workSpaceId}",
+          "handler": "record.create",
+          "map": { "workSpaceId": "work-space", "name": "name", "nameFa": "name-fa", "icon": "icon", "isSubtask": "is-subtask" },
+          "deny": [
+            { "when": "isEmpty(values.name)", "message": { "fa": "نام الزامی است (حداکثر ۱۵۰).", "en": "Name is required (max 150)." } },
+            {
+              "when": "len(trim(values.name)) > 100 or len(values.nameFa) > 100",
+              "message": { "fa": "یکی از مقادیر بیش از حد طولانی است.", "en": "A value is too long." }
+            },
+            {
+              "when": "isEmpty(values.icon) or not matches(trim(values.icon), '^bi-[a-z0-9-]{1,40}$')",
+              "message": { "fa": "آیکن باید کلاس Bootstrap Icons باشد، مثلاً bi-bug.", "en": "Icon must be a Bootstrap Icons class such as bi-bug." }
+            }
+          ],
+          "unique": [{ "fields": ["work-space", "name"], "message": { "fa": "این نام در فضا وجود دارد.", "en": "This name already exists in the space." } }]
+        },
+        "fields": [
+          { "name": "workSpaceId", "label": { "en": "Space id", "fa": "شناسه فضا" }, "kind": "number", "required": true },
+          { "name": "name", "required": true },
+          { "name": "nameFa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" }, "maxLength": 100 },
+          { "name": "icon", "label": { "en": "Icon", "fa": "آیکون" }, "required": true, "default": "bi-check2-square", "pattern": "^bi-[a-z0-9-]+$", "maxLength": null },
+          { "name": "isSubtask", "label": { "en": "Subtask", "fa": "زیروظیفه" }, "kind": "checkbox" }
+        ]
       },
       "tm-set-type-active": {
-        "version": 1,
-        "title": {
-          "en": "Activate or deactivate the type",
-          "fa": "فعال یا غیرفعال کردن نوع"
-        },
-        "description": {
-          "en": "Activate or deactivate the type",
-          "fa": "فعال یا غیرفعال کردن نوع"
-        },
-        "payload": {
-          "id": "tm-set-type-active",
-          "title": {
-            "en": "Activate or deactivate the type",
-            "fa": "فعال یا غیرفعال کردن نوع"
-          },
-          "submitLabel": {
-            "en": "Activate or deactivate the type",
-            "fa": "فعال یا غیرفعال کردن نوع"
-          },
-          "actionKey": "tm-set-type-active",
-          "columns": 2,
-          "fields": [
+        "title": { "en": "Activate or deactivate the type", "fa": "فعال یا غیرفعال کردن نوع" },
+        "submitLabel": { "en": "Activate or deactivate the type", "fa": "فعال یا غیرفعال کردن نوع" },
+        "save": {
+          "title": { "en": "Enable or disable a task type", "fa": "فعال یا غیرفعال‌کردن نوع وظیفه" },
+          "success": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." },
+          "redirect": "/TaskManager/AdminSpace/{workSpaceId}",
+          "steps": [
             {
-              "name": "workSpaceId",
-              "label": {
-                "en": "Space id",
-                "fa": "شناسه فضا"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "typeId",
-              "label": {
-                "en": "Type id",
-                "fa": "شناسه نوع"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "isActive",
-              "label": {
-                "en": "Active",
-                "fa": "فعال"
-              },
-              "kind": "checkbox"
+              "as": "type",
+              "handler": "record.update",
+              "parameters": { "recordType": "tasks.type", "map": { "isActive": "is-active" } },
+              "values": { "id": "field:typeId", "isActive": "field:isActive" }
             }
           ]
-        }
+        },
+        "fields": [
+          { "name": "workSpaceId", "label": { "en": "Space id", "fa": "شناسه فضا" }, "kind": "number", "required": true },
+          { "name": "typeId", "label": { "en": "Type id", "fa": "شناسه نوع" }, "kind": "number", "required": true },
+          { "name": "isActive", "label": { "en": "Active", "fa": "فعال" }, "kind": "checkbox" }
+        ]
       }
     },
     "sources": {
       "task-admin-types": {
         "version": 1,
-        "title": {
-          "en": "Types of a space",
-          "fa": "انواع فضا"
-        },
-        "description": {
-          "en": "Types of a space",
-          "fa": "انواع فضا"
-        },
+        "title": { "en": "Types of a space", "fa": "انواع فضا" },
+        "description": { "en": "Types of a space", "fa": "انواع فضا" },
         "payload": {
           "kind": "grid",
           "provider": "record",
           "permission": "tasks.work-space.write",
           "parameters": {
             "recordType": "tasks.type",
-            "fields": [
-              "name",
-              "icon",
-              "is-subtask",
-              "is-active",
-              "sort-order"
-            ],
-            "where": {
-              "work-space": "param:id"
-            },
-            "sort": [
-              "sort-order"
-            ],
-            "computed": [
-              {
-                "name": "nextActive",
-                "expression": "row['is-active'] != true"
-              }
-            ],
-            "as": {
-              "subtask": "is-subtask",
-              "active": "is-active"
-            }
+            "fields": ["name", "icon", "is-subtask", "is-active", "sort-order"],
+            "where": { "work-space": "param:id" },
+            "sort": ["sort-order"],
+            "computed": [{ "name": "nextActive", "expression": "row['is-active'] != true" }],
+            "as": { "subtask": "is-subtask", "active": "is-active" }
           }
-        }
-      }
-    },
-    "actions": {
-      "tm-add-type": {
-        "version": 1,
-        "title": {
-          "en": "Add a task type",
-          "fa": "افزودن نوع وظیفه"
-        },
-        "description": {
-          "en": "Add a task type",
-          "fa": "افزودن نوع وظیفه"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "record.create",
-          "parameters": {
-            "recordType": "tasks.type",
-            "map": {
-              "workSpaceId": "work-space",
-              "name": "name",
-              "nameFa": "name-fa",
-              "icon": "icon",
-              "isSubtask": "is-subtask"
-            },
-            "deny": [
-              {
-                "when": "isEmpty(values.name)",
-                "message": {
-                  "fa": "نام الزامی است (حداکثر ۱۵۰).",
-                  "en": "Name is required (max 150)."
-                }
-              },
-              {
-                "when": "len(trim(values.name)) > 100 or len(values.nameFa) > 100",
-                "message": {
-                  "fa": "یکی از مقادیر بیش از حد طولانی است.",
-                  "en": "A value is too long."
-                }
-              },
-              {
-                "when": "isEmpty(values.icon) or not matches(trim(values.icon), '^bi-[a-z0-9-]{1,40}$')",
-                "message": {
-                  "fa": "آیکن باید کلاس Bootstrap Icons باشد، مثلاً bi-bug.",
-                  "en": "Icon must be a Bootstrap Icons class such as bi-bug."
-                }
-              }
-            ],
-            "unique": [
-              {
-                "fields": [
-                  "work-space",
-                  "name"
-                ],
-                "message": {
-                  "fa": "این نام در فضا وجود دارد.",
-                  "en": "This name already exists in the space."
-                }
-              }
-            ]
-          },
-          "success": {
-            "en": "The change was saved.",
-            "fa": "تغییر ذخیره شد."
-          },
-          "redirect": "/TaskManager/AdminSpace/{workSpaceId}"
-        }
-      },
-      "tm-set-type-active": {
-        "version": 1,
-        "title": {
-          "en": "Enable or disable a task type",
-          "fa": "فعال یا غیرفعال‌کردن نوع وظیفه"
-        },
-        "description": {
-          "en": "Enable or disable a task type",
-          "fa": "فعال یا غیرفعال‌کردن نوع وظیفه"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              {
-                "as": "type",
-                "handler": "record.update",
-                "parameters": {
-                  "recordType": "tasks.type",
-                  "map": {
-                    "isActive": "is-active"
-                  }
-                },
-                "values": {
-                  "id": "field:typeId",
-                  "isActive": "field:isActive"
-                }
-              }
-            ]
-          },
-          "success": {
-            "en": "The change was saved.",
-            "fa": "تغییر ذخیره شد."
-          },
-          "redirect": "/TaskManager/AdminSpace/{workSpaceId}"
         }
       }
     }

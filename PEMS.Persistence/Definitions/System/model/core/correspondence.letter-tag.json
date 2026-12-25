@@ -12,134 +12,47 @@
     "en": "The link of a letter and a tag (the LetterTags table); whoever sees the letter sees its links."
   },
   "payload": {
-    "model": {
-      "module": "correspondence",
-      "slug": "letter-tag"
-    },
+    "model": { "module": "correspondence", "slug": "letter-tag" },
     "storage": {
       "adopt": {
         "entity": "LetterTag",
-        "table": {
-          "name": "LetterTags",
-          "key": "LetterTagId"
-        },
-        "columns": {
-          "letter": "LetterId",
-          "tag": "TagId"
-        },
-        "system": {
-          "is-active": null,
-          "created-at": "CreatedDate",
-          "created-by": null,
-          "updated-at": null,
-          "updated-by": null
-        },
+        "table": { "name": "LetterTags", "key": "LetterTagId" },
+        "columns": { "letter": "LetterId", "tag": "TagId" },
+        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
     },
     "fields": [
-      {
-        "slug": "letter",
-        "type": "lookup",
-        "title": {
-          "fa": "نامه",
-          "en": "Letter"
-        },
-        "target": "correspondence.letter",
-        "required": true
-      },
-      {
-        "slug": "tag",
-        "type": "lookup",
-        "title": {
-          "fa": "برچسب",
-          "en": "Tag"
-        },
-        "target": "correspondence.tag",
-        "required": true
-      }
+      { "slug": "letter", "type": "lookup", "title": { "fa": "نامه", "en": "Letter" }, "target": "correspondence.letter", "required": true },
+      { "slug": "tag", "type": "lookup", "title": { "fa": "برچسب", "en": "Tag" }, "target": "correspondence.tag", "required": true }
     ],
     "access": {
-      "everyone": [
-        "read",
-        "create",
-        "delete"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "everyone": true,
-            "from": "letter"
-          }
-        ]
-      }
+      "everyone": ["read", "create", "delete"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": { "default": "none", "rules": [{ "everyone": true, "from": "letter" }] }
     },
     "sources": {
       "letter-tags": {
         "version": 1,
-        "title": {
-          "fa": "برچسب‌های نامه",
-          "en": "Letter tags"
-        },
-        "description": {
-          "fa": "برچسب‌های نامه",
-          "en": "Letter tags"
-        },
+        "title": { "fa": "برچسب‌های نامه", "en": "Letter tags" },
+        "description": { "fa": "برچسب‌های نامه", "en": "Letter tags" },
         "payload": {
           "kind": "grid",
           "provider": "record",
           "parameters": {
             "recordType": "correspondence.letter-tag",
-            "fields": [
-              "id",
-              "letter",
-              "tag"
-            ],
-            "where": {
-              "letter": "param:id",
-              "tag.is-active": true,
-              "$or": [
-                {
-                  "tag.owner": null
-                },
-                {
-                  "tag.owner": "$userId"
-                }
-              ]
-            },
-            "lookups": [
-              {
-                "name": "name",
-                "field": "tag",
-                "label": "name"
-              }
-            ],
-            "as": {
-              "tagId": "tag"
-            }
+            "fields": ["id", "letter", "tag"],
+            "where": { "letter": "param:id", "tag.is-active": true, "$or": [{ "tag.owner": null }, { "tag.owner": "$userId" }] },
+            "lookups": [{ "name": "name", "field": "tag", "label": "name" }],
+            "as": { "tagId": "tag" }
           },
           "permission": "Correspondence.View"
         }
       },
       "report-correspondence-top-tags-counts": {
         "version": 1,
-        "title": {
-          "en": "Top Tags",
-          "fa": "برچسب‌های پرکاربرد"
-        },
-        "description": {
-          "en": "Top Tags",
-          "fa": "برچسب‌های پرکاربرد"
-        },
+        "title": { "en": "Top Tags", "fa": "برچسب‌های پرکاربرد" },
+        "description": { "en": "Top Tags", "fa": "برچسب‌های پرکاربرد" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -150,65 +63,25 @@
               "letter.is-active": true,
               "letter.project": "param:projectId?",
               "letter.discipline": "param:disciplineId?",
-              "letter.letter-date": {
-                "gte": "param:fromDate?",
-                "lte": "param:toDate?"
-              }
+              "letter.letter-date": { "gte": "param:fromDate?", "lte": "param:toDate?" }
             },
             "groupBy": "tag",
-            "lookups": [
-              {
-                "name": "tagName",
-                "field": "tag",
-                "label": "name"
-              }
-            ],
-            "measures": [
-              {
-                "name": "count",
-                "fn": "count"
-              }
-            ]
+            "lookups": [{ "name": "tagName", "field": "tag", "label": "name" }],
+            "measures": [{ "name": "count", "fn": "count" }]
           }
         }
       },
       "report-correspondence-top-tags": {
         "version": 1,
-        "title": {
-          "en": "Top Tags",
-          "fa": "برچسب‌های پرکاربرد"
-        },
-        "description": {
-          "en": "Top Tags",
-          "fa": "برچسب‌های پرکاربرد"
-        },
+        "title": { "en": "Top Tags", "fa": "برچسب‌های پرکاربرد" },
+        "description": { "en": "Top Tags", "fa": "برچسب‌های پرکاربرد" },
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
           "parameters": {
             "source": "report-correspondence-top-tags-counts",
-            "args": {
-              "projectId": "param:projectId?",
-              "disciplineId": "param:disciplineId?",
-              "fromDate": "param:fromDate?",
-              "toDate": "param:toDate?"
-            },
-            "stages": [
-              {
-                "sort": [
-                  "-count"
-                ]
-              },
-              {
-                "limit": 10
-              },
-              {
-                "select": {
-                  "name": "tagName",
-                  "number": "count"
-                }
-              }
-            ]
+            "args": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
+            "stages": [{ "sort": ["-count"] }, { "limit": 10 }, { "select": { "name": "tagName", "number": "count" } }]
           }
         }
       }

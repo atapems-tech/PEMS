@@ -12,185 +12,61 @@
     "en": "Who has seen a letter, how often and when (the LetterViewLogs table)."
   },
   "payload": {
-    "model": {
-      "module": "correspondence",
-      "slug": "letter-view"
-    },
+    "model": { "module": "correspondence", "slug": "letter-view" },
     "storage": {
       "adopt": {
         "entity": "LetterViewLog",
-        "table": {
-          "name": "LetterViewLogs",
-          "key": "LetterViewLogId"
-        },
-        "columns": {
-          "letter": "LetterId",
-          "user": "UserId",
-          "user-name": "UserName",
-          "first-viewed": "FirstViewedDate",
-          "last-viewed": "LastViewedDate",
-          "view-count": "ViewCount"
-        },
-        "system": {
-          "is-active": null,
-          "created-at": null,
-          "created-by": null,
-          "updated-at": null,
-          "updated-by": null
-        },
+        "table": { "name": "LetterViewLogs", "key": "LetterViewLogId" },
+        "columns": { "letter": "LetterId", "user": "UserId", "user-name": "UserName", "first-viewed": "FirstViewedDate", "last-viewed": "LastViewedDate", "view-count": "ViewCount" },
+        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
     },
     "fields": [
-      {
-        "slug": "letter",
-        "type": "lookup",
-        "title": {
-          "fa": "نامه",
-          "en": "Letter"
-        },
-        "target": "correspondence.letter",
-        "required": true
-      },
+      { "slug": "letter", "type": "lookup", "title": { "fa": "نامه", "en": "Letter" }, "target": "correspondence.letter", "required": true },
       {
         "slug": "user",
         "type": "lookup",
-        "title": {
-          "fa": "کاربر",
-          "en": "User"
-        },
+        "title": { "fa": "کاربر", "en": "User" },
         "target": "entity:ApplicationUser",
         "targetLabel": "FullName",
         "labelWith": "model",
         "required": true
       },
-      {
-        "slug": "user-name",
-        "type": "text",
-        "title": {
-          "fa": "نام کاربر",
-          "en": "User name"
-        },
-        "maxLength": 200
-      },
-      {
-        "slug": "first-viewed",
-        "type": "datetime",
-        "title": {
-          "fa": "اولین مشاهده",
-          "en": "First viewed"
-        }
-      },
-      {
-        "slug": "last-viewed",
-        "type": "datetime",
-        "title": {
-          "fa": "آخرین مشاهده",
-          "en": "Last viewed"
-        }
-      },
-      {
-        "slug": "view-count",
-        "type": "number",
-        "title": {
-          "fa": "تعداد مشاهده",
-          "en": "Views"
-        },
-        "default": 0
-      }
+      { "slug": "user-name", "type": "text", "title": { "fa": "نام کاربر", "en": "User name" }, "maxLength": 200 },
+      { "slug": "first-viewed", "type": "datetime", "title": { "fa": "اولین مشاهده", "en": "First viewed" } },
+      { "slug": "last-viewed", "type": "datetime", "title": { "fa": "آخرین مشاهده", "en": "Last viewed" } },
+      { "slug": "view-count", "type": "number", "title": { "fa": "تعداد مشاهده", "en": "Views" }, "default": 0 }
     ],
     "access": {
-      "everyone": [
-        "read",
-        "create",
-        "edit"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
+      "everyone": ["read", "create", "edit"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
       "rowAccess": {
         "default": "none",
         "rules": [
-          {
-            "everyone": true,
-            "where": {
-              "user": "$userId"
-            }
-          },
-          {
-            "roles": [
-              "SystemAdmin"
-            ],
-            "from": "letter"
-          },
-          {
-            "permission": "Correspondence.Approve",
-            "from": "letter"
-          },
-          {
-            "everyone": true,
-            "from": "letter",
-            "where": {
-              "letter.registered-by": "$userId"
-            }
-          }
+          { "everyone": true, "where": { "user": "$userId" } },
+          { "roles": ["SystemAdmin"], "from": "letter" },
+          { "permission": "Correspondence.Approve", "from": "letter" },
+          { "everyone": true, "from": "letter", "where": { "letter.registered-by": "$userId" } }
         ]
       }
     },
     "sources": {
       "letter-history-viewed": {
         "version": 1,
-        "title": {
-          "fa": "مشاهده‌کنندگان نامه",
-          "en": "Who viewed the letter"
-        },
-        "description": {
-          "fa": "مشاهده‌کنندگان نامه",
-          "en": "Who viewed the letter"
-        },
+        "title": { "fa": "مشاهده‌کنندگان نامه", "en": "Who viewed the letter" },
+        "description": { "fa": "مشاهده‌کنندگان نامه", "en": "Who viewed the letter" },
         "payload": {
           "kind": "grid",
           "provider": "record",
           "parameters": {
             "recordType": "correspondence.letter-view",
-            "fields": [
-              "id",
-              "letter",
-              "user",
-              "user-name",
-              "first-viewed",
-              "last-viewed",
-              "view-count"
-            ],
-            "where": {
-              "letter": "param:id"
-            },
-            "sort": [
-              "-last-viewed"
-            ],
-            "lookups": [
-              {
-                "name": "fullName",
-                "field": "user",
-                "label": "{FullName}"
-              }
-            ],
-            "computed": [
-              {
-                "name": "userName",
-                "expression": "if(isEmpty(row.fullName), row['user-name'], row.fullName)"
-              }
-            ],
-            "as": {
-              "firstViewed": "first-viewed",
-              "lastViewed": "last-viewed",
-              "viewCount": "view-count"
-            }
+            "fields": ["id", "letter", "user", "user-name", "first-viewed", "last-viewed", "view-count"],
+            "where": { "letter": "param:id" },
+            "sort": ["-last-viewed"],
+            "lookups": [{ "name": "fullName", "field": "user", "label": "{FullName}" }],
+            "computed": [{ "name": "userName", "expression": "if(isEmpty(row.fullName), row['user-name'], row.fullName)" }],
+            "as": { "firstViewed": "first-viewed", "lastViewed": "last-viewed", "viewCount": "view-count" }
           },
           "permission": "Correspondence.View"
         }
