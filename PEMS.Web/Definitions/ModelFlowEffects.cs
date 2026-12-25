@@ -70,13 +70,7 @@ public static partial class ModelFlows
         // SCRUM-1250 (E5): "employee" for a number or lookup field is the actor's employee id (none clears it, as the old services stored a missing actor)
         if (text == ActorEmployee && field.Type is "number" or "lookup")
             text = (await ModelFlowActors.EmployeeOfAsync(db, invocation.UserName, ct))?.ToString(CultureInfo.InvariantCulture);
-        text = (text, field.Type) switch
-        {
-            ("now", "date" or "datetime") => "$now",
-            ("user", "user" or "text") => "$user",
-            _ => text,
-        };
-        var value = RecordValues.Convert(field, text, invocation.UserName);
+        var value = RecordValues.Convert(field, SetText(field, text), invocation.UserName);
         if (value is EntityJson.NotConvertible) return NotSetUp();
         // SCRUM-1304 (E1-B4): through the update pipeline (computed fields, rules, unique, rollups), as a form's save
         var changes = new Dictionary<string, object?>(StringComparer.Ordinal) { [field.Name] = value };
@@ -84,6 +78,14 @@ public static partial class ModelFlows
         foreach (var (name, changed) in changes) row[name] = changed;
         return null;
     }
+
+    /// <summary>The text a set-field effect writes into <paramref name="field"/>: "now" for a date and "user" for a user or text field are the moment and the actor.</summary>
+    internal static string? SetText(RecordField field, string? text) => (text, field.Type) switch
+    {
+        ("now", "date" or "datetime") => "$now",
+        ("user", "user" or "text") => "$user",
+        _ => text,
+    };
 
     /// <summary>SCRUM-1080: whether the condition of an effect holds over the record, the user, the posted values and the step; one that cannot be worked out does not hold.</summary>
     private static async Task<bool> EffectHoldsAsync(PEMSDbContext db, string when, IReadOnlyDictionary<string, object?> row, IReadOnlyDictionary<string, object?> step, ActionInvocation invocation, CancellationToken ct)
