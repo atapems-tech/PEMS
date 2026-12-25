@@ -318,7 +318,7 @@ public sealed class PmPlanCreateShippedTests
         Assert.Equal(("id", "equipment", "strategy"), ((string?)second["maintenanceStrategyAssignmentId"], (string?)second["equipmentId"], (string?)second["maintenanceStrategyId"]));
 
         // the page binds the names the source gives, and opens the form of the picked assignment
-        var page = JsonNode.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(ShippedDefinitions.Folder, "screen", "core", "core.maintenance-plan-assignments.json")))!["payload"]!["pages"]!["maintenance-plan-assignments"]!["payload"]!["args"]!;
+        var page = ShippedDefinitions.Payload("page", "maintenance-plan-assignments")["args"]!;
         Assert.Equal("/d/maintenance-plan-assignments", (string?)page["url"]);
         Assert.Equal("maintenanceStrategyAssignmentId", (string?)page["idField"]);
         foreach (var column in page["columns"]!.AsArray().OfType<JsonObject>().Select(c => (string)c["key"]!).Where(k => !k.StartsWith('_')))
