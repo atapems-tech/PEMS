@@ -4,7 +4,7 @@ PEMS.Application/Definitions/ChangeSets.cs | clean | d1e279d74b |  |
 PEMS.Application/Definitions/ConvertedKeys.cs | clean | 5db50cdaad |  | 
 PEMS.Application/Definitions/DefinitionCaches.cs | clean | 6c019e46d3 |  | 
 PEMS.Application/Definitions/DefinitionCatalog.cs | clean | 3cca8b3ff8 |  | 
-PEMS.Application/Definitions/DefinitionContracts.cs | clean | a5c6db6400 |  | 
+PEMS.Application/Definitions/DefinitionContracts.cs | clean | e18934b6fd |  | 
 PEMS.Application/Definitions/DefinitionGrants.cs | clean | f346d840d7 |  | 
 PEMS.Application/Definitions/DefinitionImpact.cs | clean | 0651f8d433 |  | 
 PEMS.Application/Definitions/DefinitionMembers.cs | ok | 3df12e0104 |  | SCRUM-1398
@@ -21,14 +21,14 @@ PEMS.Application/Definitions/MenuSection.cs | ok | 6b0d9923b5 |  | SCRUM-1398
 PEMS.Application/Definitions/ModelFieldLines.cs | ok | f6e892fe9a |  | SCRUM-1398
 PEMS.Application/Definitions/ModelImportSection.cs | clean | f87c5b25d8 |  | 
 PEMS.Application/Definitions/ModelSections.cs | ok | da4f6855c5 |  | SCRUM-1398
-PEMS.Application/Definitions/ModuleSettings.cs | clean | 35186ddd5c |  | 
+PEMS.Application/Definitions/ModuleSettings.cs | clean | 8e1be25850 |  | 
 PEMS.Application/Definitions/ModuleSwitch.cs | clean | a6555d9f2d |  | 
 PEMS.Application/Definitions/MovedMembers.cs | clean | 7740bb049c |  | 
 PEMS.Application/Definitions/PageDetails.cs | clean | f29321ed7e |  | 
 PEMS.Application/Definitions/PipelineDiagnostics.cs | clean | 0c4b991e0d |  | 
 PEMS.Application/Definitions/ReferenceData.cs | clean | 2827f953f5 |  | 
 PEMS.Application/Definitions/ReferenceTable.cs | clean | 83fdee7d5e |  | 
-PEMS.Application/Definitions/RegisteredDefinitions.Data.cs | clean | e7e192e732 |  | 
+PEMS.Application/Definitions/RegisteredDefinitions.Data.cs | clean | c06c2908c2 |  | 
 PEMS.Application/Definitions/RegisteredDefinitions.cs | clean | 3bfd8960b2 |  | 
 PEMS.Application/Definitions/ScreenFields.cs | clean | 429f597fe5 |  | 
 PEMS.Application/Definitions/ServedDefinitions.cs | fix | 753678542c | module-names 1 | 

@@ -1,5 +1,0 @@
-# path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
-PEMS.WorkflowPlatform/Interfaces/IWorkflowDbContext.cs | clean | 102d0f60d5 |  | 
-PEMS.WorkflowPlatform/Interfaces/IWorkflowRuntime.cs | clean | 99ffa90249 |  | 
-PEMS.WorkflowPlatform/Interfaces/WorkflowModuleContracts.cs | clean | b452666a48 |  | 
-PEMS.WorkflowPlatform/Interfaces/WorkflowPlatformContracts.cs | clean | e96582ffa9 |  | 

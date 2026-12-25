@@ -177,7 +177,7 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         var (id, revision) = await ShippedPackageWorld.OpenAsync(e, "flow", flow.Key, c => c["transitions"] = "nonsense");
         var answer = await e.Definitions.CheckDraftAsync(id);
         Assert.False(answer.Success);
-        Assert.Contains(answer.Errors!, x => x.Pointer.Contains("transitions", StringComparison.Ordinal) || x.Message.Contains("$.transitions", StringComparison.Ordinal));   // the old workflow reader names the place in its message
+        Assert.Contains(answer.Errors!, x => x.Pointer.Contains("transitions", StringComparison.Ordinal) || x.Message.Contains("$.transitions", StringComparison.Ordinal));   // the place stands in the pointer or in the message
         Assert.Equal(DefinitionFailure.Invalid, (await e.Definitions.PublishAsync(id, revision, ShippedPackageWorld.User)).Failure);   // a flow is published directly, and the publish says the same
         await ShippedPackageWorld.DiscardAsync(e, id);
     }

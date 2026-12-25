@@ -1779,7 +1779,7 @@ Every approval runs on the flow of its model. The old workflow runtime, its hand
 ```json
 "flow": { "of": "supply.contract", "slug": "contract-finalization" },
 "statuses": [ { "slug": "discipline-review", "title": {}, "initial": true, "vote": { "participants": { "given": true }, "strategy": "all", "empty": "approve", "approve": "approve-discipline-review", "reject": "reject-discipline-review" } } ],
-"transitions": [ { "slug": "approve-discipline-review", "title": {}, "from": [ "discipline-review" ], "to": "final-approval", "action": "Approve", "permission": "Contracts.Approve" } ]
+"transitions": [ { "slug": "approve-discipline-review", "title": {}, "from": [ "discipline-review" ], "to": "final-approval", "action": "Approve" } ]
 ```
 
 - **Steps**: `workflow.start`, `workflow.transition`, `workflow.cancel` with `recordType` and, for a flow beside, `flow` (its key). `start` of `record.create-rows` takes `flow` too. The record is named by `recordId`, a step by its slug or by its `action`.
