@@ -9,8 +9,8 @@ using PEMS.Web.Resources;
 namespace PEMS.Web.Api.V1;
 
 /// <summary>
-/// Pilot resource of the REST API (SCRUM-435, ADR-0009): discipline master data. The same service as the Discipline pages does the work;
-/// this controller only maps HTTP to it (no business rules here).
+/// Pilot resource of the REST API (SCRUM-435, ADR-0009): discipline master data; the service does the work, this controller only maps HTTP to it.
+/// It names its model on purpose: the address is published (guideline 08). A new resource needs no controller, <c>ModelApiController</c> serves every model.
 /// </summary>
 [Route(Prefix + "/disciplines")]
 public sealed class DisciplinesApiController : ApiControllerBase

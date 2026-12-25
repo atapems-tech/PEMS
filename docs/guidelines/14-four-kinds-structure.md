@@ -187,7 +187,7 @@ A page owned by no model heads its own screen: `screen.origin` is `{ "kind": "pa
 | `menu` | the submenus of the module, each once (SCRUM-1387): `order`, `title`, `icon`, `badge`, `hidden` of its own submenu, `items` for further subheadings and links (`key`, `parent`, `kind`, `order`, `title`, `icon`, `page`, `form`, `model`, `screen`, `url`, `newTab`, `badge`, `hidden`, `permission`, `roles`), `menuTitle`, `servedAs`. Served as the menu definition `<slug>-menu`. A model or a screen writes its place in its own section `menu`: `{ "in": "<submenu>", "order": 10 }`, or `{ "links": [ places ] }`; who sees it is worked out (guideline 15). A menu row an administrator changed keeps winning. `titleKey`, `rule`, `linkSuffix`, `activeControllers`, `activeArea` are read for a customized menu only |
 | `permissions` | old permission-set payloads, by old key (permissions, roles, grants, separationOfDuties, replaces) |
 | `help` | old help-article payloads, by old key |
-| `settings` | module settings (SCRUM-1250 wave 2f: groups `context` and `topbarLinks`, read by the layout and the command palette; other groups stay unread, see guideline 15) |
+| `settings` | module settings (SCRUM-1250 wave 2f: the groups and what reads them stand in `ModuleSettings.cs`: `context`, `topbarLinks`, `linkTargets`, `codeMatchers`, `numberingTypes`, `permissionMatrix`, `documentTargets` and others, see guideline 15) |
 | `routes` | old route payloads, by old key, plus legacy redirects |
 | `seed` | old reference-data whose targets are not one model, by old key |
 | `pages`, `forms`, `sources`, `actions` | old payloads shared across models of the module, by old key |

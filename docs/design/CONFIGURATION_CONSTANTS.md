@@ -64,7 +64,7 @@ upper-case or symbols; do not expire passwords on a schedule):
 | Where | Literal | Trigger / owner |
 |---|---|---|
 | 8 `[RequestSizeLimit(...)]` attributes (5 MB to 110 MB): `MyProfileController` (2), `MOCController`, `TechnicalQueryController`, `PartCatalogueAdminController`, `PartCatalogueRequestController`, `StrategyImportController`, `DCCController` | upload request caps | Attributes need compile-time constants; per-field limits belong to the upload pipeline (#183) and file field validation (#358) |
-| `MemoryCacheService`, `RedisCacheService` | default expiry 10 minutes; `NavigationMenuService` 10 minutes; `LetterComposeService` 5 minutes | A customer reports stale menus or cache pressure; add `Cache__*` settings with the service constructor change and its tests |
+| `NavigationMenuService` | menu cache, 10 minutes | A customer reports stale menus or cache pressure; add a `Cache__*` setting with its test |
 | `FtpStorageProviderClient` (10 s connect, 30 s read), `SftpStorageProviderClient` (10 s) | storage provider timeouts | Per-provider setting on the storage provider record when a customer's FTP is slower |
 | `DatabaseInitializer` connect timeout minimum 15 s | start-up probe | A customer database that needs longer to wake up |
 | `DocumentRegisterController.MaxExportRows=20000` | export cap | Reporting engine rows (export parity, #371) |

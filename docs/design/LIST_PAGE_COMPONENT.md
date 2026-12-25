@@ -1,5 +1,7 @@
 # List page component (SCRUM-337)
 
+> **Not used by a page any more (SCRUM-766).** Every list is the `list` section of a model, drawn by the list engine ([chapter 14](../guidelines/14-four-kinds-structure.md)). The tags stay registered in the library; do not build a new page with them.
+
 Status: 2026-10-31, waves 0, 1, 2, 2b, 3, 4a and 4b. The look comes from the correspondence list and the Engineering Documents list (SCRUM-408).
 It lives in `PEMS.UI` (ADR-0007: Tag Helper facade for MVC pages). Texts are inputs (SCRUM-416).
 
@@ -34,7 +36,7 @@ A tool that the page does not render does not appear.
 @using PEMS.Web.Helpers
 @section Styles { <link rel="stylesheet" href="~/_content/PEMS.UI/pems-list.css" asp-append-version="true" /> }
 
-<pems-list-page texts="@ListPageTexts.From(Localizer)">
+<pems-list-page texts="@listTexts">
     @* optional module sub-navigation (vs-subnav) *@
     <pems-list-panel>
         <pems-list-toolbar heading="@Localizer["..."]" heading-title="optional tooltip" total="@Model.TotalCount">

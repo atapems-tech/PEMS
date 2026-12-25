@@ -56,15 +56,11 @@ public class ThemeSystemTests
     }
 
     [Fact]
-    public void Inline_style_attributes_of_the_views_only_go_down_and_the_generated_classes_are_linked()
+    public void The_views_hold_no_inline_style_and_link_the_generated_classes()
     {
-        // SCRUM-347 (strict Content-Security-Policy): 198 static style attributes became generated classes (pems-inline-styles.css); the rest stay until each is checked in a browser.
-        // Lower this number when you remove one; never raise it: a new style goes in a component or a stylesheet.
-        const int allowed = 587;
+        // SCRUM-347 (strict Content-Security-Policy): a style goes in a component or a stylesheet; the static ones became generated classes (pems-inline-styles.css).
         var root = Path.Combine(Root(), "PEMS.Web");
-        var count = SourceTree.Files(Path.Combine(root, "Views"), "*.cshtml")
-            .Sum(f => System.Text.RegularExpressions.Regex.Matches(SourceTree.Text(f), "\\sstyle=\"").Count);
-        Assert.True(count <= allowed, $"{count} inline style attributes in the views, the limit is {allowed}: use a component, a class or a stylesheet.");
+        Assert.Empty(SourceTree.Files(Path.Combine(root, "Views"), "*.cshtml").Where(f => System.Text.RegularExpressions.Regex.IsMatch(SourceTree.Text(f), "\\sstyle=\"")));
         foreach (var layout in new[] { "_Layout.cshtml", "_LayoutEmbed.cshtml", "_AuthLayout.cshtml" })
             Assert.Contains("~/css/pems-inline-styles.css", SourceTree.Text(Path.Combine(root, "Views", "Shared", layout)));
     }
