@@ -104,7 +104,7 @@ public sealed class MigratorCenter(PEMSDbContext db, ILogger<MigratorCenter> log
             if (read.Definitions.Count > 0)
             {
                 // SCRUM-1272: the definitions of any package become drafts in the runner's open change set (before, they were shipped and published at once); the check and the admin publish follow
-                var imported = await packages.ImportAsync(read.Definitions, actor);
+                var imported = await packages.ImportAsync(read, actor);
                 if (!imported.Ok) return await RecordAsync(hash, manifest, actor, backup, false, Join(en, imported.Message.En), Join(fa, imported.Message.Fa));
                 en = Join(en, imported.Message.En);
                 fa = Join(fa, imported.Message.Fa);

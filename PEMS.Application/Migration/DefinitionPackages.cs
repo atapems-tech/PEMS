@@ -33,6 +33,9 @@ public sealed record DefinitionPackageFile(PackageManifest? Manifest, string? Pa
 {
     public bool Ok => Problem is null;
 
+    /// <summary>SCRUM-1273: true for a package signed with a trusted key of the vendor (a signature that does not match is refused when the file is read).</summary>
+    public bool IsOfVendor => Ok && Manifest is { IsSigned: true };
+
     public static DefinitionPackageFile Refused(string en, string fa) => new(null, null, new Dictionary<string, byte[]>(), [], new PackageText(en, fa));
 }
 
@@ -58,8 +61,8 @@ public interface IDefinitionPackages
     DefinitionPackageFile Read(byte[] package);
 
     /// <summary>
-    /// Imports <paramref name="definitions"/> as drafts for <paramref name="actor"/> (kind, key, payload and content hash checked; nothing is published). A draft of a module, model, screen or
-    /// workflow joins the actor's open change set.
+    /// Imports the definitions of <paramref name="package"/> as drafts for <paramref name="actor"/> (kind, key, payload and content hash checked; nothing is published). A draft of a module, model,
+    /// screen or workflow joins the actor's open change set. The definitions of a vendor's package stay the product's when they are published (SCRUM-1273).
     /// </summary>
-    Task<DefinitionPackageImport> ImportAsync(IReadOnlyList<DefinitionPackageItem> definitions, string actor, CancellationToken ct = default);
+    Task<DefinitionPackageImport> ImportAsync(DefinitionPackageFile package, string actor, CancellationToken ct = default);
 }

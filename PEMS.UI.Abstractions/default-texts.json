@@ -170,6 +170,14 @@
       "en": "Imported as drafts: {0} new, {1} with a new draft; nothing is published.",
       "fa": "به‌صورت پیش‌نویس وارد شد: {0} تازه، {1} با پیش‌نویس تازه؛ چیزی منتشر نشده است."
     },
+    "package.unchanged": {
+      "en": "{0} were already here as in the package.",
+      "fa": "{0} تعریف از پیش همان‌گونه که در بسته است موجود بود."
+    },
+    "package.nothingNew": {
+      "en": "Every definition of the package is already here; there is nothing to import.",
+      "fa": "همهٔ تعریف‌های بسته از پیش موجودند؛ چیزی برای وارد کردن نیست."
+    },
     "package.checkChangeSet": {
       "en": "Check and publish change set {0} (/p/change-set?id={0}).",
       "fa": "بستهٔ تغییر {0} را بررسی و منتشر کنید (/p/change-set?id={0})."

@@ -73,7 +73,7 @@ public sealed class DefinitionImportAction(IServiceScopeFactory scopes) : IActio
         if (read.Manifest is { Kind: not PackageKind.Definitions } other)
             return ActionOutcome.Refused("package", TranslatableText.Of(("en", $"This migrator package ({other.Kind.ToString().ToLowerInvariant()}) runs in the migrator center, not here."),
                 ("fa", "این بستهٔ نصب، به‌روزرسانی یا تغذیهٔ مهاجرت است: آن را در مرکز مهاجرت اجرا کنید.")));
-        var imported = await packages.ImportAsync(read.Definitions, invocation.UserName ?? "unknown", ct);
+        var imported = await packages.ImportAsync(read, invocation.UserName ?? "unknown", ct);
         return imported.Ok
             ? ActionOutcome.Done(DefinitionPackages.Text(imported.Message), imported.ChangeSet is { } set ? $"/p/change-set?id={set}" : null)
             : ActionOutcome.Refused("package", DefinitionPackages.Text(imported.Message));

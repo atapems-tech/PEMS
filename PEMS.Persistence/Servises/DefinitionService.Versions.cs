@@ -37,6 +37,16 @@ public sealed partial class DefinitionService
 
     private static DefinitionVersion? ShippedOf(Definition def) => def.Versions.FirstOrDefault(v => v.DefinitionVersionId == def.ShippedVersionId);
 
+    /// <summary>
+    /// SCRUM-1273: the product's version that <paramref name="version"/> brings: itself, or the one it was merged from. Null for a customer's version and for one that is not newer than the
+    /// shipped version the definition already has.
+    /// </summary>
+    private static DefinitionVersion? ProductOf(Definition def, DefinitionVersion version)
+    {
+        var product = version.IsShipped ? version : def.Versions.FirstOrDefault(v => v.IsShipped && v.DefinitionVersionId == version.ClonedFromVersionId);
+        return product != null && product.VersionNumber > (ShippedOf(def)?.VersionNumber ?? 0) ? product : null;
+    }
+
     // ------------------------------------------------------------------ checks
 
     /// <summary>SCRUM-1315: a kind the store accepts: a registered kind, or one of the four container kinds (a flow has no handler of its own; what it holds is checked by its old kind).</summary>
@@ -63,6 +73,7 @@ public sealed partial class DefinitionService
             Kind = d.Kind, Key = d.Key, AppKey = d.AppKey, Origin = origin, TitleJson = d.TitleJson, DescriptionJson = d.DescriptionJson, CreatedAtUtc = now, CreatedBy = actor,
         };
         var first = NewVersion(1, d.PayloadJson, summary, now, actor, null);
+        (first.TitleJson, first.DescriptionJson) = (d.TitleJson, d.DescriptionJson);
         def.Versions.Add(first);
         _db.Definitions.Add(def);
         return (def, first);
@@ -110,8 +121,8 @@ public sealed partial class DefinitionService
         MarkValidated(version, actor);
         await ReplaceReferencesAsync(version, def.Kind, ct);
         var before = def.PublishedVersion?.PayloadJson;
+        if (fold != null && !await ApplyFoldAsync(fold, def, version, actor, ct)) return DetailOutcome.Stale();
         await PublishVersionAsync(def, version, actor, ct, envelopeAlreadyTouched);
-        if (fold != null) await ApplyFoldAsync(fold, def, version, actor, ct);
         return await ChangedAsync(def, before, await SaveDetailAsync(def, ct, evictKind: def.Kind, alsoEvict: fold?.Container.Kind), actor, ct);
     }
 
@@ -122,12 +133,16 @@ public sealed partial class DefinitionService
         {
             old.Status = DefinitionStatus.Retired;
             old.RetiredAtUtc = now;
+            // SCRUM-1223: a rollback to a version brings back the title it was served with; a shipped version keeps the title of the product
+            if (!old.IsShipped && (next.TitleJson ?? old.TitleJson) != null) (old.TitleJson, old.DescriptionJson) = (def.TitleJson, def.DescriptionJson);
         }
+        if (next.TitleJson is { } title) (def.TitleJson, def.DescriptionJson) = (title, next.DescriptionJson);
         next.Status = DefinitionStatus.Published;
         next.PublishedAtUtc = now;
         next.PublishedBy = actor;
         def.PublishedVersion = next;
         if (!envelopeAlreadyTouched) Touch(def, def.Revision);
+        if (ProductOf(def, next) is { } product) (def.Origin, def.ShippedVersionId) = (DefinitionOrigin.System, product.DefinitionVersionId);
         if (def.Origin == DefinitionOrigin.System && def.ShippedVersionId is { } shipped)
         {
             var shippedHash = def.Versions.FirstOrDefault(v => v.DefinitionVersionId == shipped)?.ContentHash;
@@ -175,6 +190,13 @@ public sealed partial class DefinitionService
     {
         try { await _db.SaveChangesAsync(ct); return true; }
         catch (DbUpdateException) { _db.ChangeTracker.Clear(); return false; }   // also a row someone else changed meanwhile
+    }
+
+    /// <summary>Saves a new version before it is published, since the definition points at its id: retired, so that it stands beside an open draft of the customer (one is allowed).</summary>
+    private Task<bool> SaveApartAsync(DefinitionVersion version, CancellationToken ct)
+    {
+        version.Status = DefinitionStatus.Retired;
+        return SaveAsync(ct);
     }
 
     private async Task<DetailOutcome> SaveDetailAsync(Definition def, CancellationToken ct, string? evictKind = null, string? alsoEvict = null)
@@ -253,7 +275,7 @@ public sealed partial class DefinitionService
     {
         var seen = new HashSet<int>();
         for (var v = from; v != null && seen.Add(v.DefinitionVersionId); v = v.ClonedFromVersionId is { } id ? def.Versions.FirstOrDefault(x => x.DefinitionVersionId == id) : null)
-            if (v.ChangeSummary?.StartsWith(ShippedSummary, StringComparison.Ordinal) == true) return v.VersionNumber;
+            if (v.IsShipped || v.ChangeSummary?.StartsWith(ShippedSummary, StringComparison.Ordinal) == true) return v.VersionNumber;   // the summary: a version of before SCRUM-1273
         return null;
     }
 

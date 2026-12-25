@@ -67,7 +67,8 @@ public sealed record DefinitionPackage(string Format, DateTime ExportedAtUtc, IR
     public const string CurrentFormat = "pems.definitions/1";
 }
 
-public sealed record DefinitionImportResult(int Created, int Updated, IReadOnlyList<int> DefinitionIds);
+/// <param name="Unchanged">SCRUM-1273: the items this site already serves or has as an open draft; nothing was written for them.</param>
+public sealed record DefinitionImportResult(int Created, int Updated, IReadOnlyList<int> DefinitionIds, int Unchanged = 0);
 
 /// <summary>One difference between the customer's published payload and the shipped one (SCRUM-448): a JSON Pointer, what happened to it, and both values (null where absent).</summary>
 public sealed record DefinitionDiffEntry(string Pointer, string Change, string? Published, string? Shipped);
@@ -115,7 +116,15 @@ public interface IDefinitionService
 
     /// <summary>Exports the published version, or <paramref name="version"/> when given.</summary>
     Task<DefinitionOutcome<DefinitionPackage>> ExportAsync(int id, int? version, CancellationToken ct = default);
-    Task<DefinitionOutcome<DefinitionImportResult>> ImportAsync(DefinitionPackage package, string actor, CancellationToken ct = default);
+    /// <summary>
+    /// The items of a package as drafts; nothing is published. A draft brings the title and description of its item, and its publish applies them (SCRUM-1223). An item this site already serves or
+    /// has as an open draft is counted and left; another open draft of an item refuses the whole package.
+    /// </summary>
+    /// <param name="shipped">
+    /// SCRUM-1273: true for the package of the vendor, its signature verified. Its publish is then a product update: the version becomes the shipped one and the definition the product's. The
+    /// ownership preflight comes first, and the draft of a definition the customer changed keeps the customer's parts, as at an update.
+    /// </param>
+    Task<DefinitionOutcome<DefinitionImportResult>> ImportAsync(DefinitionPackage package, string actor, bool shipped = false, CancellationToken ct = default);
 
     /// <summary>
     /// SCRUM-1315: the stored container (model, flow, screen or module) that holds the old definition (<paramref name="kind"/>, <paramref name="key"/>), or null when none does; the designers
