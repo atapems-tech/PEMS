@@ -52,21 +52,6 @@ public sealed class RecordLookupsTests
     }
 
     [Fact]
-    public void A_status_shows_its_stage_name_in_the_readers_language()   // SCRUM-1203
-    {
-        const string workflow = """{ "stages": [ { "key": "charter-review", "name": "Charter review", "nameFa": "بررسی منشور" }, { "key": "running", "name": "In progress", "businessStatus": "active" } ] }""";
-        var en = RecordLookups.StageLabels(workflow, false);
-        Assert.Equal("Charter review", en["charter-review"]);
-        Assert.Equal("In progress", en["active"]);
-        Assert.Equal("Completed", en["completed"]);
-        var fa = RecordLookups.StageLabels(workflow, true);
-        Assert.Equal("بررسی منشور", fa["charter-review"]);
-        Assert.Equal("In progress", fa["running"]);                                  // no Persian name: the English one
-        Assert.Equal("ردشده", fa["rejected"]);
-        Assert.Equal("Rejected", RecordLookups.StageLabels(null, false)["rejected"]);   // no workflow: the end values only
-    }
-
-    [Fact]
     public void A_shared_option_type_is_narrowed_by_the_list_name_of_its_rows()   // SCRUM-1203
     {
         Assert.Equal("efqm-criterion", RecordLookups.ListName("""{ "rows": [ { "key": "A", "values": { "list": "efqm-criterion", "code": "C1" } }, { "key": "B", "values": { "list": "efqm-criterion", "code": "C2" } } ] }"""));

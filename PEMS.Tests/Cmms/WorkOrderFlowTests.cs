@@ -8,7 +8,6 @@ using PEMS.Persistence.Identity;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
-using PEMS.WorkflowPlatform.Entities;
 
 namespace PEMS.Tests.Cmms;
 

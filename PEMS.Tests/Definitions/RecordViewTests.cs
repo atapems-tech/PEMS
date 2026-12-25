@@ -33,23 +33,23 @@ public sealed class RecordViewTests : IDisposable
         }
     }
 
-    /// <summary>SCRUM-1012: the rows of record-workflow for record 7: a running instance at Review with an approve and a reject, one history step.</summary>
+    /// <summary>SCRUM-1012: the rows of record-workflow for record 7: a running flow at Review with an approve and a reject, one history step.</summary>
     private sealed class FakeWorkflow : IGridDataProvider
     {
         public string Key => "fake-wf";
         public IReadOnlyCollection<string>? AllowedRoles => null;
-        public string Status { get; set; } = "Running";
+        public string Status { get; set; } = "review";
         public Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
         {
             if (request.Grid.Filters.FirstOrDefault(f => f.Field == "id")?.Value != "7") return Task.FromResult(((IReadOnlyList<object>)[], 0));
-            var view = new PEMS.WorkflowPlatform.Interfaces.WorkflowRuntimeViewModel
-            {
-                WorkflowInstanceId = 42, Status = Status, CurrentStageId = 2, CurrentStageName = "Review",
-                Stages = [new() { StageId = 1, Name = "Draft", Order = 1, Status = "Completed" }, new() { StageId = 2, Name = "Review", Order = 2, Status = "Current" }, new() { StageId = 3, Name = "Approved", Order = 3 }],
-                AvailableActions = [new() { ActionType = "Approve", Label = "Approve", ToStageId = 3, IsAllowed = true }, new() { ActionType = "Reject", Label = "Reject", IsAllowed = false, DeniedReason = "Not yours" }],
-                HistorySummary = [new() { ActionDate = new DateTime(2026, 11, 10), ActionType = "Submit", FromStageName = "Draft", ToStageName = "Review", UserId = 5, Comment = "<i>ready</i>" }],
-            };
-            IReadOnlyList<object> rows = RecordWorkflowProvider.Rows(view, false, request.Grid.Filters.FirstOrDefault(f => f.Field == "part")?.Value, new Dictionary<int, string> { [5] = "Sara Ahmadi" });
+            var flow = ModelFlow.Parse("shop.thing", """
+                { "slug": "thing", "statuses": [ { "slug": "draft", "initial": true, "title": { "en": "Draft", "fa": "پیش‌نویس" } }, { "slug": "review", "title": { "en": "Review", "fa": "بررسی" } }, { "slug": "approved", "final": true, "title": { "en": "Approved", "fa": "تأییدشده" } } ],
+                  "transitions": [ { "slug": "submit", "from": ["draft"], "to": "review", "action": "Submit", "title": { "en": "Submit", "fa": "ارسال" } }, { "slug": "approve", "from": ["review"], "to": "approved", "action": "Approve", "title": { "en": "Approve", "fa": "تأیید" } },
+                                   { "slug": "reject", "from": ["review"], "to": "draft", "action": "Reject", "title": { "en": "Reject", "fa": "رد" } } ] }
+                """)!;
+            var checks = flow.Leaving(Status).Select(t => (t, t.Slug == "approve" ? new FlowCheck(true, true, null) : new FlowCheck(false, true, TranslatableText.Of(("en", "Not yours"), ("fa", "از آن شما نیست"))))).ToList();
+            var submitted = new Dictionary<string, object?> { ["transition"] = "submit", ["from-status"] = "draft", ["to-status"] = "review", ["created-by"] = "sara", ["created-at"] = new DateTime(2026, 11, 10), ["comment"] = "<i>ready</i>" };
+            IReadOnlyList<object> rows = ModelWorkflowProvider.Rows(flow, 7, Status, "en", request.Grid.Filters.FirstOrDefault(f => f.Field == "part")?.Value, checks, [submitted], new Dictionary<string, string> { ["sara"] = "Sara Ahmadi" });
             return Task.FromResult((rows, rows.Count));
         }
     }
@@ -450,9 +450,9 @@ public sealed class RecordViewTests : IDisposable
         var html = System.Net.WebUtility.HtmlDecode(result.Html);
         Assert.Contains("Review", html);                                           // the stepper
         Assert.Contains("action=\"/a/thing-workflow-execute\"", html);
-        Assert.Contains("name=\"instanceId\" value=\"42\"", html);
+        Assert.Contains("name=\"instanceId\" value=\"7\"", html);
         Assert.Contains("name=\"returnUrl\" value=\"/p/thing-details?id=7\"", html);
-        Assert.Contains("value=\"Approve\"", html);
+        Assert.Contains("value=\"approve\"", html);
         Assert.Contains("Not yours", html);                                        // a denied action says why
         Assert.Contains("Submitted", html);                                        // the history
         Assert.Contains("Sara Ahmadi", html);
@@ -463,10 +463,10 @@ public sealed class RecordViewTests : IDisposable
     public async Task A_finished_workflow_offers_no_button_and_a_record_without_one_shows_no_stage()   // SCRUM-1012
     {
         Ship("entity-workflow");
-        _workflow.Status = "Completed";
+        _workflow.Status = "approved";
         var done = await _renderer.RenderAsync(Page(WorkflowPage), Request("7"), En);
         Assert.Empty(done.Problems);
-        Assert.DoesNotContain("value=\"Approve\"", done.Html);
+        Assert.DoesNotContain("value=\"approve\"", done.Html);
         Assert.Contains("No action is waiting for you", done.Html);
         var none = await _renderer.RenderAsync(Page(WorkflowPage), Request("8"), En);
         Assert.Empty(none.Problems);

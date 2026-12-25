@@ -8,7 +8,6 @@ using PEMS.Application.Expressions;
 using PEMS.Persistence.Context;
 using PEMS.UI.Abstractions;
 using PEMS.Web.Definitions;
-using PEMS.WorkflowPlatform.Interfaces;
 
 namespace PEMS.Tests.TestSupport;
 
@@ -29,7 +28,7 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
         => [new InMemoryRecordSteps(scopes, "record.read"), new InMemoryRecordSteps(scopes, "record.create"), new InMemoryRecordSteps(scopes, "record.post"),
             new InMemoryRecordSteps(scopes, "record.update"), new InMemoryRecordSteps(scopes, "record.update-where"), new InMemoryRecordSteps(scopes, "view.move"), new InMemoryRecordSteps(scopes, "workflow.start"),
             new InMemoryRecordSteps(scopes, "workflow.transition"), new InMemoryRecordSteps(scopes, "record.measure"), new InMemoryRecordSteps(scopes, "record.save"),
-            new InMemoryRecordSteps(scopes, "record.create-rows"), new InMemoryRecordSteps(scopes, "workflow.cancel"), new InMemoryRecordSteps(scopes, "workflow.execute"), new InMemoryRecordSteps(scopes, "rows.read"),
+            new InMemoryRecordSteps(scopes, "record.create-rows"), new InMemoryRecordSteps(scopes, "workflow.cancel"), new InMemoryRecordSteps(scopes, "rows.read"),
             new InMemoryRecordSteps(scopes, "record.delete")];
 
     /// <summary>A shipped model and the entity type of its table.</summary>
@@ -138,14 +137,14 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
         var p = invocation.Parameters!;
         if ((string?)p["permission"] is { } permission && !await scope.ServiceProvider.GetRequiredService<IDefinitionAccess>().CanOpenAsync(permission, invocation.Roles, ct))
             return ActionOutcome.Refused(TranslatableText.Of(("en", "You may not do this."), ("fa", "اجازه‌ی انجام این کار را ندارید.")));
-        if (handler is "workflow.start" or "workflow.execute" && scope.ServiceProvider.GetService<IWorkflowRuntime>() is { } runtime) return await OnRuntimeAsync(runtime, db, p, invocation, handler == "workflow.start");
         if (handler == "workflow.start") return await StartAsync(db, p, invocation);
         if (handler == "rows.read")
             return ActionOutcome.Done(null, null, RowsReadStep.Returned(p, p["lines"] is JsonObject lines ? RowsOfLines.Read(lines, invocation.Values) : RowsPipelineProvider.Filters(p["args"] as JsonObject, invocation.Values) is { } filters
                 ? Rows(db, (string)p["source"]!, filters.ToDictionary(f => f.Key[2..], f => f.Value, StringComparer.OrdinalIgnoreCase)) : [], invocation.Values));
         if (handler == "record.create-rows") return await CreateRowsAsync(db, p, invocation, ct);
+        if (handler == "workflow.transition" && p[FlowStep.Flow] is not null) return await MoveBesideAsync(db, p, invocation, ct);
         if (handler == "workflow.transition") return await MoveAsync(scope.ServiceProvider, db, p, invocation, ct);
-        if (handler == "workflow.cancel") return await CancelAsync(db, p, invocation, ct);
+        if (handler == "workflow.cancel") return await CancelAsync(db, p, invocation);
         if (handler == "record.delete") return await DeleteAsync(scope.ServiceProvider, db, p, invocation, ct);
         return handler switch { "record.read" => Read(db, p, invocation), "record.measure" => Measure(db, p, invocation), "record.save" => await SaveAsync(db, p, invocation, ct),
             "record.create" => await CreateAsync(scope.ServiceProvider, db, p, invocation, ct),
@@ -192,31 +191,6 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
             returned[name] = rows.Where(r => reads.All(n => r[n] is not null)).Sum(Of).ToString("0.######", CultureInfo.InvariantCulture);
         }
         return ActionOutcome.Done(null, null, returned);
-    }
-
-    /// <summary>workflow.start on the platform's own runtime: the record's right to be seen is the engine's.</summary>
-    private static async Task<ActionOutcome> StartAsync(PEMSDbContext db, JsonObject p, ActionInvocation invocation)
-    {
-        var employee = await db.Users.Where(u => u.UserName == invocation.UserName).Select(u => u.EmployeeId).FirstOrDefaultAsync();
-        var (module, context) = (string?)p["workflow"] is { } definition ? WorkflowDefinitionKind.Identity(ShippedDefinitions.Payload("workflow", definition).ToJsonString()) : ((string?)p["module"], (string?)p["context"]);
-        try
-        {
-            if (await WorkflowStartAction.UnboundAsync(new PEMS.WorkflowPlatform.Services.WorkflowBindingService(db), p, WorkflowStartAction.ObjectTypeOf(p, (string)p["recordType"]!), CancellationToken.None) is { } unbound) return unbound;
-            var id = await new PEMS.WorkflowPlatform.Services.WorkflowRuntimeService(db).StartInstanceAsync(module!, WorkflowStartAction.ObjectTypeOf(p, (string)p["recordType"]!),
-                int.Parse(invocation.Values["recordId"]!, CultureInfo.InvariantCulture), context!, null, employee, WorkflowStartAction.ParticipantsOf(invocation.Values.GetValueOrDefault(WorkflowStartAction.Participants)));
-            return ActionOutcome.Done(null, null, new Dictionary<string, string?> { ["instanceId"] = id.ToString(CultureInfo.InvariantCulture) });
-        }
-        catch (InvalidOperationException e) { return ActionOutcome.Refused(TranslatableText.Literal(e.Message)); }
-    }
-
-    /// <summary>workflow.cancel on the platform's own runtime; a record without a running instance is left as it is.</summary>
-    private static async Task<ActionOutcome> CancelAsync(PEMSDbContext db, JsonObject p, ActionInvocation invocation, CancellationToken ct)
-    {
-        var employee = await db.Users.Where(u => u.UserName == invocation.UserName).Select(u => u.EmployeeId).FirstOrDefaultAsync(ct);
-        var runtime = new PEMS.WorkflowPlatform.Services.WorkflowRuntimeService(db);
-        var instance = await runtime.GetInstanceAsync(WorkflowStartAction.ObjectTypeOf(p, (string)p["recordType"]!), int.Parse(invocation.Values["recordId"]!, CultureInfo.InvariantCulture));
-        var cancelled = instance is { Status: "Running" } && await runtime.CancelInstanceAsync(instance.WorkflowInstanceId, employee, invocation.Values.GetValueOrDefault("reason"), ct);
-        return ActionOutcome.Done(null, null, new Dictionary<string, string?> { ["cancelled"] = cancelled ? "true" : "false" });
     }
 
     private static ModelFlow Flow(string key) => InMemoryFlowBook.Flow(key);

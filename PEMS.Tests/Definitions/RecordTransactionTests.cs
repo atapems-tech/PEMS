@@ -12,7 +12,7 @@ public sealed class RecordTransactionTests
     public void Every_file_of_the_product_that_opens_a_transaction_runs_it_in_the_execution_strategy()
     {
         var root = SupportedReleases.RepoRoot();
-        var wrong = new[] { "PEMS.Web", "PEMS.Persistence", "PEMS.WorkflowPlatform" }
+        var wrong = new[] { "PEMS.Web", "PEMS.Persistence" }
             .SelectMany(p => Directory.EnumerateFiles(Path.Combine(root, p), "*.cs", SearchOption.AllDirectories))
             .Select(f => (Name: Path.GetRelativePath(root, f).Replace('\\', '/'), File: f))
             .Where(f => !f.Name.Contains("/obj/") && !f.Name.Contains("/bin/"))

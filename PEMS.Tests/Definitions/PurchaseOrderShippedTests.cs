@@ -144,7 +144,7 @@ public sealed class PurchaseOrderShippedTests
         // no rule: the order is submitted and waits (responsible not set); a rule: its role is the participant of the approval task
         var start = Step("po-submit", "task");
         Assert.Equal("steps.rule.found == 'true'", (string)start["when"]!);
-        Assert.Equal(("supply-purchase-order-approval", "PurchaseOrder", "step:rule.approver-role"), ((string)start["parameters"]!["workflow"]!, (string)start["parameters"]!["objectType"]!, (string)start["values"]!["participants"]!));
+        Assert.Equal((ShippedFlows.PurchaseOrderApproval, "step:rule.approver-role"), ((string)start["parameters"]!["flow"]!, (string)start["values"]!["participants"]!));
 
         var submit = Transition("submit");
         Assert.Equal(("edit", "submitted"), ((string)submit["gate"]!, (string)submit["to"]!));
@@ -163,7 +163,7 @@ public sealed class PurchaseOrderShippedTests
     [Fact]
     public void Only_the_routed_role_approves_and_never_the_one_who_created_or_submitted_the_order()
     {
-        Assert.Equal(["record.read", "values.compute", "workflow.transition", "workflow.execute"], Handlers("po-approve"));
+        Assert.Equal(["record.read", "values.compute", "workflow.transition", "workflow.transition"], Handlers("po-approve"));
         var check = Step("po-approve", "c");
         Assert.Equal(4, Refusals(check).Length);
         Assert.Equal("The PO is not waiting for approval (current status: {state}).", Refusals(check)[0]);
@@ -192,7 +192,7 @@ public sealed class PurchaseOrderShippedTests
     [Fact]
     public void A_return_is_the_role_s_reject_or_the_buyer_s_take_back_of_an_order_without_a_valid_route()
     {
-        Assert.Equal(["values.compute", "record.read", "record.read", "values.compute", "workflow.transition", "workflow.execute", "workflow.cancel"], Handlers("po-reject"));
+        Assert.Equal(["values.compute", "record.read", "record.read", "values.compute", "workflow.transition", "workflow.transition", "workflow.cancel"], Handlers("po-reject"));
         Assert.Equal(["A reason is required."], Refusals(Step("po-reject", "ask")));
         Assert.Equal("!isEmpty(values.role) && hasRole(values.role) ? 'reject' : 'take-back'", (string)Step("po-reject", "c")["parameters"]!["values"]!["transition"]!);
         Assert.Equal(("draft", "param:reason"), ((string)Transition("reject")["to"]!, (string)Transition("reject")["effects"]![0]!["value"]!));

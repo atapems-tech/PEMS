@@ -6,7 +6,6 @@ using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Definitions;
 using PEMS.Persistence.Context;
 using PEMS.Web.Definitions;
-using PEMS.WorkflowPlatform.Interfaces;
 
 namespace PEMS.Tests.TestSupport;
 
@@ -41,15 +40,9 @@ public static class ShippedSteps
     }
 
     public static async Task<ActionOutcome> RunAsync(PEMSDbContext db, JsonObject action, string userName, IReadOnlyCollection<string> roles, params (string Name, object? Value)[] values)
-        => await RunAsync(db, null, action, userName, roles, values);
-
-    /// <summary>The same with the workflow runtime workflow.start and workflow.execute run on (null: the platform's own).</summary>
-    public static async Task<ActionOutcome> RunAsync(PEMSDbContext db, IWorkflowRuntime? runtime, JsonObject action, string userName, IReadOnlyCollection<string> roles, params (string Name, object? Value)[] values)
     {
         var parameters = (JsonObject)action["parameters"]!.DeepClone();
-        var given = new ServiceCollection();
-        if (runtime is not null) given.AddSingleton(runtime);
-        var services = given.AddSingleton(db).AddSingleton<IDefinitionAccess>(new Allowed())
+        var services = new ServiceCollection().AddSingleton(db).AddSingleton<IDefinitionAccess>(new Allowed())
             .AddSingleton<IEnumerable<IActionHandler>>(sp =>
             {
                 var scopes = sp.GetRequiredService<IServiceScopeFactory>();

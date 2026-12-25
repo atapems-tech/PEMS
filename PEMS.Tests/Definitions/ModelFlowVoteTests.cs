@@ -5,7 +5,7 @@ namespace PEMS.Tests.Definitions;
 
 /// <summary>
 /// SCRUM-1304 (E1-B11 of SCRUM-1250): a status's parallel vote: one pending vote per participant at entry, a participant votes once by taking the vote's approve or reject step, and the votes
-/// take the step the old rule decides (ApprovalOutcome.Decide). Pure parts; synthetic slugs only.
+/// take the step the old rule decides (FlowVotes.Decide). Pure parts; synthetic slugs only.
 /// </summary>
 public sealed class ModelFlowVoteTests
 {

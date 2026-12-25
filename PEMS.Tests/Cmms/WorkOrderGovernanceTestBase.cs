@@ -8,10 +8,8 @@ using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
 using PEMS.Persistence.Services;
-using PEMS.Persistence.Workflow;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Controllers;
-using PEMS.WorkflowPlatform.Services;
 
 namespace PEMS.Tests.Cmms;
 
@@ -56,7 +54,6 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
             Ctx.Roles.Add(new ApplicationRole { Name = r, NormalizedName = r.ToUpperInvariant() });
         Ctx.SaveChanges();
         ShippedPermissionSets.ApplyAsync(Ctx, AccessSet).GetAwaiter().GetResult();
-        ShippedFlows.ShipAsync(new ServiceCollection().AddSingleton(Ctx).BuildServiceProvider(), ShippedFlows.WorkOrderReview).GetAwaiter().GetResult();
 
         // سازمان‌ها/بازیگران
         Creator = Actor(DeptMaint, Mech, "MNT.PlanningExpert");
@@ -266,9 +263,6 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
         var services = new ServiceCollection()
             .AddSingleton(Ctx)
             .AddSingleton<IDefinitionAccess>(new PEMS.Persistence.Definitions.PermissionDefinitionAccess(new PermissionService(Ctx, AccessControl)))
-            // the discipline review still runs on the workflow platform
-            .AddSingleton<PEMS.WorkflowPlatform.Interfaces.IWorkflowRuntime>(new WorkflowRuntimeService(Ctx, actionRegistry: PemsWorkflowContracts.CreateActionRegistry()))
-            .AddSingleton<PEMS.WorkflowPlatform.Interfaces.IWorkflowReadModelService>(new WorkflowReadModelService(Ctx, registry: PemsWorkflowContracts.CreateActionRegistry()))
             .AddSingleton(PhaseAccess)
             .AddSingleton(Book)
             // SCRUM-1250: a child write that is steps of the page (the phase steps around the record steps) runs on the same database and phase access
@@ -277,8 +271,7 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
                 var scopes = sp.GetRequiredService<IServiceScopeFactory>();
                 return [new PEMS.Web.Definitions.PhaseCheckStep(scopes), new PEMS.Web.Definitions.PhaseRecordStep(scopes),
                     new PEMS.Web.Definitions.ValuesComputeStep(null, scopes), new PEMS.Web.Definitions.PersonReadStep(scopes),
-                    // the real step on the real runtime, in place of the stand-in of the same key
-                    new PEMS.Web.Definitions.WorkflowExecuteAction(scopes), .. PEMS.Tests.TestSupport.InMemoryRecordSteps.All(scopes).Where(h => h.Key != "workflow.execute")];
+                    .. PEMS.Tests.TestSupport.InMemoryRecordSteps.All(scopes)];
             })
             .BuildServiceProvider();
         PEMS.Web.Definitions.IActionHandler handler = (string?)payload["handler"] == "action.steps"

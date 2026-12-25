@@ -75,7 +75,7 @@ public sealed class CutoverReport(string model)
         $"{Model}: {Records} records, {Changed} statuses written, {Started} started, {History} history rows ({HistoryWithoutUser} without a user), {Tasks} open tasks, {Closed} instances migrated, {Unknown.Count} unknown");
 }
 
-/// <summary>SCRUM-1303 (C2): what the cut-over writes on the model side, so that <see cref="ModelFlowCutover.RunAsync"/> is tested over a fake (the old tables are read through EF).</summary>
+/// <summary>SCRUM-1303 (C2): what the cut-over writes on the model side, so that <see cref="ModelFlowCutoverRun.RunAsync"/> is tested over a fake (the old tables are read through EF).</summary>
 public interface ICutoverTarget
 {
     /// <summary>Whether this model's cut-over already ran (its ledger row).</summary>

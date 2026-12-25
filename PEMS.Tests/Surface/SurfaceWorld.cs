@@ -122,7 +122,7 @@ internal sealed class SurfaceWorld : IDisposable
         ("ModelPermissions", null),
         ("PermissionSetApplier", null),
         ("RecordReferenceDataApplier", "writes rows into record tables: needs SQL Server"),
-        ("WorkflowDefinitionApplier", null),
+        ("ResponsibilityRows", null),
         ("AccessControlSeeder", null),
         ("SidebarMenuSync", null),
         ("IdentitySeeder", "makes the first administrator through the Identity managers; the roles come from the permission sets"),
@@ -147,7 +147,7 @@ internal sealed class SurfaceWorld : IDisposable
         var problems = new List<string>();
         await Step("ModelPermissions", async () => problems.AddRange(await ModelPermissions.ApplyAsync(s)));
         await Step("PermissionSetApplier", async () => problems.AddRange(await PermissionSetApplier.ApplyAsync(s)));
-        await Step("WorkflowDefinitionApplier", async () => problems.AddRange(await PEMS.Persistence.Workflow.WorkflowDefinitionApplier.ApplyAsync(s)));
+        await Step("ResponsibilityRows", () => PEMS.Persistence.Workflow.ResponsibilityRows.ApplyAsync(s));
         await Step("AccessControlSeeder", () => PEMS.Persistence.Seed.AccessControlSeeder.SeedFromLegacyAsync(s));
         await Step("SidebarMenuSync", () => PEMS.Web.Navigation.SidebarMenuSync.ApplyAsync(s));
         world.Problems = problems.Distinct().ToList();

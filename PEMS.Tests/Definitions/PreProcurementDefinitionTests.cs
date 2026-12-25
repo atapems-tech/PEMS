@@ -8,7 +8,7 @@ namespace PEMS.Tests.Definitions;
 /// <summary>
 /// SCRUM-1250 (ERP round 1): the buyer's queue, its details and the decisions (accept an engineering requisition, add a demand to a Draft or a new requisition, dismiss or return) are the model
 /// supply.demand; the page operations and the read and decision methods of the pre-procurement service are gone. Spec tests on the shipped definitions and on the generic input they add:
-/// <c>workflow.execute</c> names the instance by its record (<c>objectType</c> + <c>recordId</c>) and leaves a record without a running instance alone (<c>idle: skip</c>).
+/// <c>workflow.transition</c> names the instance by its record (<c>objectType</c> + <c>recordId</c>) and leaves a record without a running instance alone (<c>idle: skip</c>).
 /// </summary>
 public sealed class PreProcurementDefinitionTests
 {
@@ -98,8 +98,8 @@ public sealed class PreProcurementDefinitionTests
         Assert.Equal(("record.update", Demand, "decide"), ((string)decision["handler"]!, (string)decision["parameters"]!["recordType"]!, (string)decision["parameters"]!["gate"]!));
         Assert.Equal(("step:c.now", "context:employeeId", "step:c.user"), ((string)decision["values"]!["decidedAt"]!, (string)decision["values"]!["decidedByEmployee"]!, (string)decision["values"]!["decidedByUser"]!));
         var review = steps[^1];
-        Assert.Equal(("workflow.execute", "ProcurementDemand", "skip", "field:id"),
-            ((string)review["handler"]!, (string)review["parameters"]!["objectType"]!, (string)review["parameters"]!["idle"]!, (string)review["values"]!["recordId"]!));
+        Assert.Equal(("workflow.transition", ShippedFlows.PreProcurement, "skip", "field:id"),
+            ((string)review["handler"]!, (string)review["parameters"]!["flow"]!, (string)review["parameters"]!["idle"]!, (string)review["values"]!["recordId"]!));
         Assert.True(steps.IndexOf(decision) < steps.IndexOf(review));
     }
 
@@ -160,18 +160,5 @@ public sealed class PreProcurementDefinitionTests
         var guard = (JsonObject)move["guards"]![0]!;
         Assert.Equal("counts.live > 0", (string)guard["when"]!);
         Assert.Equal(Demand, (string)guard["counts"]!["live"]!["recordType"]!);
-    }
-
-    // ---------------------------------------------------------------- the generic input
-
-    [Fact]
-    public void Workflow_execute_may_name_the_instance_by_its_record_and_skip_an_idle_one()
-    {
-        var action = new WorkflowExecuteAction(null!);
-        Assert.Empty(action.ValidateParameters(new JsonObject { ["objectTypes"] = new JsonArray("A", "B") }));
-        Assert.Empty(action.ValidateParameters(new JsonObject { ["objectTypes"] = new JsonArray("A", "B"), ["objectType"] = "B", ["idle"] = "skip" }));
-        Assert.Equal(["/objectType"], action.ValidateParameters(new JsonObject { ["objectTypes"] = new JsonArray("A"), ["objectType"] = "C" }).Select(e => e.Pointer).ToArray());
-        Assert.Equal(["/idle"], action.ValidateParameters(new JsonObject { ["objectTypes"] = new JsonArray("A"), ["idle"] = "refuse" }).Select(e => e.Pointer).ToArray());
-        Assert.NotEmpty(action.ValidateParameters(new JsonObject { ["objectType"] = "A" }));   // objectTypes stays required
     }
 }

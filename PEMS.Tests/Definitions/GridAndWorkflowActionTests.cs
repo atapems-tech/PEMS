@@ -12,9 +12,6 @@ using PEMS.Tests.TestSupport;
 using PEMS.UI.Abstractions;
 using PEMS.Web.Controllers;
 using PEMS.Web.Definitions;
-using PEMS.WorkflowPlatform.Dtos;
-using PEMS.WorkflowPlatform.Entities;
-using PEMS.WorkflowPlatform.Interfaces;
 
 namespace PEMS.Tests.Definitions;
 
@@ -137,115 +134,16 @@ public sealed class GridAndWorkflowActionTests
 
     // ---- the workflow action
 
-    private sealed class Runtime(WorkflowInstanceDto? instance) : IWorkflowRuntime
-    {
-        public (int Id, string Action, int? Employee, string? Comment)? Executed;
-        public IReadOnlyList<string>? Next;
-        public Exception? Throws;
-        public Task<int> StartInstanceAsync(string module, string businessObjectType, int businessObjectId, string workflowCategory, int? projectId, int? initiatedByEmployeeId, IReadOnlyList<string>? firstStageParticipantRoles = null) => throw new NotSupportedException();
-        public Task ExecuteActionAsync(int workflowInstanceId, string actionType, int? actorEmployeeId, IReadOnlyList<string> actorRoles, string? comment, string? ipAddress, string? userAgent, IReadOnlyList<string>? nextStageParticipantRoles = null)
-        {
-            if (Throws is not null) throw Throws;
-            Executed = (workflowInstanceId, actionType, actorEmployeeId, comment);
-            Next = nextStageParticipantRoles;
-            return Task.CompletedTask;
-        }
-        public Task<WorkflowInstanceDto?> GetInstanceAsync(string businessObjectType, int businessObjectId) => Task.FromResult(instance);
-        public Task<WorkflowInstanceDto?> GetInstanceByIdAsync(int workflowInstanceId) => Task.FromResult(instance);
-        public Task<IReadOnlyList<WorkflowHistoryDto>> GetHistoryAsync(int workflowInstanceId) => Task.FromResult<IReadOnlyList<WorkflowHistoryDto>>([]);
-        public Task<IReadOnlyList<PendingTaskDto>> GetPendingTasksAsync(int employeeId, IReadOnlyList<string> actorRoles) => Task.FromResult<IReadOnlyList<PendingTaskDto>>([]);
-    }
-
-    private sealed class ReadModel(params WorkflowAvailableAction[] actions) : IWorkflowReadModelService
-    {
-        public Task<WorkflowRuntimeViewModel?> GetRuntimeViewAsync(int workflowInstanceId, WorkflowUserContext user, CancellationToken ct = default) => Task.FromResult<WorkflowRuntimeViewModel?>(null);
-        public Task<IReadOnlyList<WorkflowAvailableAction>> GetAvailableActionsAsync(int workflowInstanceId, WorkflowUserContext user, CancellationToken ct = default) => Task.FromResult<IReadOnlyList<WorkflowAvailableAction>>(actions);
-        public Task<IReadOnlyList<WorkflowInstance>> FindInstancesForEntityAsync(string module, string businessObjectType, int businessObjectId, CancellationToken ct = default) => Task.FromResult<IReadOnlyList<WorkflowInstance>>([]);
-        public Task<WorkflowInstance?> GetCurrentInstanceForEntityAsync(string module, string businessObjectType, int businessObjectId, CancellationToken ct = default) => Task.FromResult<WorkflowInstance?>(null);
-        public Task<WorkflowRuntimeViewModel?> GetRuntimeViewForEntityAsync(string module, string businessObjectType, int businessObjectId, WorkflowUserContext user, CancellationToken ct = default) => Task.FromResult<WorkflowRuntimeViewModel?>(null);
-    }
-
-    private static WorkflowExecuteAction Handler(Runtime runtime, ReadModel readModel, string db = "wf")
-    {
-        var services = new ServiceCollection().AddSingleton<IWorkflowRuntime>(runtime).AddSingleton<IWorkflowReadModelService>(readModel).AddScoped(_ => PemsDbContextFactory.CreateInMemory(db)).BuildServiceProvider();
-        return new WorkflowExecuteAction(services.GetRequiredService<IServiceScopeFactory>());
-    }
-
-    private static ActionInvocation Invoke(params (string, string?)[] values)
-        => new(values.ToDictionary(v => v.Item1, v => v.Item2), "en", ["Reviewer"], "nobody", JsonNode.Parse("""{"objectTypes":["Permit"]}""")!.AsObject());
-
-    private static WorkflowInstanceDto Instance(string type = "Permit", string status = "Running") => new() { WorkflowInstanceId = 5, BusinessObjectType = type, Status = status };
-    private static WorkflowAvailableAction Approve(bool allowed = true) => new() { ActionType = "Approve", IsAllowed = allowed, DeniedReason = "Not your stage" };
-
     [Fact]
-    public void The_handler_needs_the_business_object_types_it_may_act_on()
+    public void A_step_names_the_model_and_the_flow_beside_it_and_may_leave_itself_out()
     {
-        var handler = Handler(new Runtime(null), new ReadModel());
+        var handler = new WorkflowTransitionAction(null!);
+        IEnumerable<string> Pointers(string json) => handler.ValidateParameters(JsonNode.Parse(json)!.AsObject()).Select(e => e.Pointer);
         Assert.NotEmpty(handler.ValidateParameters(null));
-        Assert.NotEmpty(handler.ValidateParameters(JsonNode.Parse("""{"objectTypes":[]}""")!.AsObject()));
-        Assert.NotEmpty(handler.ValidateParameters(JsonNode.Parse("""{"objectTypes":[1]}""")!.AsObject()));
-        Assert.Empty(handler.ValidateParameters(JsonNode.Parse("""{"objectTypes":["Permit"]}""")!.AsObject()));
-        var kind = new ActionDefinitionKind([handler]);
-        Assert.Contains("required", kind.Validate("""{"kind":"handler","handler":"workflow.execute"}""", new DefinitionLimits()).Select(e => e.Code));
-        Assert.Empty(kind.Validate("""{"kind":"handler","handler":"workflow.execute","parameters":{"objectTypes":["Permit"]}}""", new DefinitionLimits()));
-    }
-
-    /// <summary>SCRUM-1360: "unavailable": "skip" leaves an action out that the workflow does not offer to this user or does not allow; without it the step refuses as before.</summary>
-    [Fact]
-    public async Task An_action_that_is_not_the_users_is_left_out_only_when_the_step_says_skip()
-    {
-        foreach (var offered in new[] { new ReadModel(), new ReadModel(Approve(allowed: false)) })
-        {
-            var runtime = new Runtime(Instance());
-            var invocation = Invoke(("instanceId", "5"), ("actionType", "Approve"));
-            Assert.False((await Handler(runtime, offered).ExecuteAsync(invocation, CancellationToken.None)).Ok);
-            var skip = invocation with { Parameters = JsonNode.Parse("""{"objectTypes":["Permit"],"unavailable":"skip"}""")!.AsObject() };
-            Assert.Empty(Handler(runtime, offered).ValidateParameters(skip.Parameters));
-            var outcome = await Handler(runtime, offered).ExecuteAsync(skip, CancellationToken.None);
-            Assert.True(outcome.Ok);
-            Assert.NotNull(outcome.Message);
-            Assert.Null(runtime.Executed);
-        }
-        Assert.NotEmpty(Handler(new Runtime(null), new ReadModel()).ValidateParameters(JsonNode.Parse("""{"objectTypes":["Permit"],"unavailable":"no"}""")!.AsObject()));
-    }
-
-    [Fact]
-    public async Task An_action_the_engine_offers_is_run_through_the_runtime_with_the_comment()
-    {
-        var runtime = new Runtime(Instance());
-        var outcome = await Handler(runtime, new ReadModel(Approve())).ExecuteAsync(Invoke(("instanceId", "5"), ("actionType", "Approve"), ("comment", "  fine  ")), CancellationToken.None);
-        Assert.True(outcome.Ok);
-        Assert.Equal((5, "Approve", (int?)null, "fine"), runtime.Executed!.Value);
-        Assert.Null(runtime.Next);   // no participants: the next stage keeps its own setting
-    }
-
-    [Fact]
-    public async Task SCRUM_1118_the_value_participants_names_the_roles_of_the_next_stage()
-    {
-        var runtime = new Runtime(Instance());
-        Assert.True((await Handler(runtime, new ReadModel(Approve())).ExecuteAsync(Invoke(("instanceId", "5"), ("actionType", "Approve"), ("participants", "Unit:3, Unit:4,unit:3")), CancellationToken.None)).Ok);
-        Assert.Equal(["Unit:3", "Unit:4"], runtime.Next);
-    }
-
-    [Fact]
-    public async Task Everything_the_engine_or_the_definition_does_not_allow_is_refused_and_nothing_runs()
-    {
-        var runtime = new Runtime(Instance());
-        Task<ActionOutcome> Run(Runtime r, ReadModel m, params (string, string?)[] v) => Handler(r, m).ExecuteAsync(Invoke(v), CancellationToken.None);
-
-        Assert.False((await Run(runtime, new ReadModel(Approve()), ("actionType", "Approve"))).Ok);                                   // no instance
-        Assert.False((await Run(runtime, new ReadModel(Approve()), ("instanceId", "5"))).Ok);                                         // no action
-        Assert.False((await Run(runtime, new ReadModel(Approve()), ("instanceId", "5"), ("actionType", "Reject"), ("comment", ""))).Ok);   // a reject needs a reason
-        Assert.False((await Run(runtime, new ReadModel(Approve(false)), ("instanceId", "5"), ("actionType", "Approve"))).Ok);         // denied for this user
-        Assert.False((await Run(runtime, new ReadModel(), ("instanceId", "5"), ("actionType", "Approve"))).Ok);                        // not offered at this stage
-        Assert.False((await Run(new Runtime(Instance("Contract")), new ReadModel(Approve()), ("instanceId", "5"), ("actionType", "Approve"))).Ok);   // object type not listed
-        Assert.False((await Run(new Runtime(Instance(status: "Completed")), new ReadModel(Approve()), ("instanceId", "5"), ("actionType", "Approve"))).Ok);
-        Assert.False((await Run(new Runtime(null), new ReadModel(Approve()), ("instanceId", "5"), ("actionType", "Approve"))).Ok);
-        Assert.Null(runtime.Executed);
-
-        var throwing = new Runtime(Instance()) { Throws = new UnauthorizedAccessException("Segregation of duties.") };
-        var refused = await Run(throwing, new ReadModel(Approve()), ("instanceId", "5"), ("actionType", "Approve"));
-        Assert.False(refused.Ok);
-        Assert.Equal("Segregation of duties.", refused.FormError!.Resolve(new System.Globalization.CultureInfo("en")));
+        Assert.Empty(Pointers("""{ "recordType": "shop.order", "flow": "shop.order-approval", "idle": "skip", "unavailable": "skip", "actAs": "Unit:{discipline}" }"""));
+        Assert.Contains("/flow", Pointers("""{ "recordType": "shop.order", "flow": "order approval" }"""));
+        Assert.Contains("/idle", Pointers("""{ "recordType": "shop.order", "idle": "no" }"""));
+        Assert.Contains("/unavailable", Pointers("""{ "recordType": "shop.order", "unavailable": "no" }"""));
+        Assert.Contains("/actAs", Pointers("""{ "recordType": "shop.order", "actAs": "Unit:3" }"""));
     }
 }

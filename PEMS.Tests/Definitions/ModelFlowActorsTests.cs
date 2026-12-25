@@ -9,7 +9,6 @@ using PEMS.Persistence.Context;
 using PEMS.Persistence.Workflow;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
-using PEMS.WorkflowPlatform.Interfaces;
 
 namespace PEMS.Tests.Definitions;
 
@@ -110,13 +109,13 @@ public sealed class ModelFlowActorsTests
 
     // ---- who may act
 
-    private static IServiceProvider Services(PEMSDbContext db, IWorkflowActorResolutionHook? hook = null)
+    private static IServiceProvider Services(PEMSDbContext db, IEnterpriseActorResolver? resolver = null)
     {
         var services = new ServiceCollection()
             .AddSingleton(db)
             .AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition("workflow", "desk.request", "core", 1, Workflow, "w1")))
             .AddSingleton<IDefinitionAccess>(new OpenDefinitionAccess());
-        if (hook is not null) services.AddSingleton(hook);
+        if (resolver is not null) services.AddSingleton(resolver);
         return services.BuildServiceProvider();
     }
 
@@ -281,7 +280,7 @@ public sealed class ModelFlowActorsTests
         Assert.Null(entry.Opened.Single());
     }
 
-    // ---- the resolver, through the old hook
+    // ---- the resolver
 
     private sealed class FakeResolver(Func<ActorResolutionRequest, ActorResolutionResult> answer) : IEnterpriseActorResolver
     {
@@ -297,7 +296,7 @@ public sealed class ModelFlowActorsTests
     {
         await using var db = PemsDbContextFactory.CreateInMemory("flow-actors-" + Guid.NewGuid().ToString("N"));
         var resolver = new FakeResolver(r => new ActorResolutionResult { ResponsibilityKey = r.ResponsibilityKey, State = ActorResolutionStates.NoEligibleActor });
-        var services = Services(db, new ActorResolutionWorkflowHook(resolver));
+        var services = Services(db, resolver);
         var row = new Dictionary<string, object?> { ["id"] = 3, ["title"] = "Taxi", ["stage"] = "manager-approval", ["receiver"] = "receiver.login" };
         // the record was created by another user than the initiator: the initiator's employee (5) is the requester, not created-by
         var refused = await ModelFlows.EnterAsync(services, db, Flow(), Type(), row, null, "manager-approval", 5, As("clerk.login"), default);
@@ -311,7 +310,7 @@ public sealed class ModelFlowActorsTests
     {
         await using var db = PemsDbContextFactory.CreateInMemory("flow-actors-" + Guid.NewGuid().ToString("N"));
         var resolver = new FakeResolver(r => new ActorResolutionResult { ResponsibilityKey = r.ResponsibilityKey, State = ActorResolutionStates.NoEligibleActor });
-        var services = Services(db, new ActorResolutionWorkflowHook(resolver));
+        var services = Services(db, resolver);
         var row = new Dictionary<string, object?> { ["id"] = 3, ["title"] = "Taxi", ["stage"] = "receipt", ["receiver"] = "receiver.login" };
         await ModelFlows.EnterAsync(services, db, Flow(), Type(), row, null, "receipt", 5, As("clerk.login"), default);
         var request = Assert.Single(resolver.Requests);
@@ -321,27 +320,21 @@ public sealed class ModelFlowActorsTests
     }
 
     [Fact]
-    public async Task The_old_hook_maps_not_applicable_to_skipped_and_every_other_unusable_state_to_failed()
+    public void Not_applicable_is_skipped_and_every_other_unusable_state_fails()
     {
-        static async Task<FlowResolution> Through(ActorResolutionResult result)
-        {
-            var hook = new ActorResolutionWorkflowHook(new FakeResolver(_ => result));
-            var outcome = await hook.ResolveAsync(new WorkflowActorResolutionContext(new PEMS.WorkflowPlatform.Entities.WorkflowInstance(),
-                new PEMS.WorkflowPlatform.Entities.WorkflowStage { Name = "manager-approval", ResponsibilityKey = "requester-manager-1" }, new Dictionary<string, string?>(), 5));
-            return ModelFlowActors.From(outcome, "approve");
-        }
-        var skipped = await Through(new ActorResolutionResult { State = ActorResolutionStates.NotApplicable, SkipReason = "RequesterIsCEO" });
+        static FlowResolution Through(ActorResolutionResult result) => ModelFlowActors.From(result, "approve");
+        var skipped = Through(new ActorResolutionResult { State = ActorResolutionStates.NotApplicable, SkipReason = "RequesterIsCEO" });
         Assert.Equal((FlowResolutionKind.Skipped, "RequesterIsCEO", "approve"), (skipped.Kind, skipped.SkipReason, skipped.Skip));
-        Assert.Equal(FlowResolutionKind.Failed, (await Through(new ActorResolutionResult { State = ActorResolutionStates.NoEligibleActor })).Kind);
-        Assert.Equal(FlowResolutionKind.Failed, (await Through(new ActorResolutionResult { State = ActorResolutionStates.OrganizationResolutionRequired })).Kind);
+        Assert.Equal(FlowResolutionKind.Failed, Through(new ActorResolutionResult { State = ActorResolutionStates.NoEligibleActor }).Kind);
+        Assert.Equal(FlowResolutionKind.Failed, Through(new ActorResolutionResult { State = ActorResolutionStates.OrganizationResolutionRequired }).Kind);
         var ok = new ActorResolutionResult { State = ActorResolutionStates.Resolved };
         ok.Candidates.Add(new ActorCandidate(7, "Manager", "RequesterManager"));
         ok.Candidates.Add(new ActorCandidate(9, "Deputy", "RequesterManager"));
         ok.SelectedEmployeeIds.Add(7);
-        var resolved = await Through(ok);
+        var resolved = Through(ok);
         Assert.Equal(FlowResolutionKind.Resolved, resolved.Kind);
         Assert.Equal([(7, true), (9, false)], resolved.Candidates.Select(c => (c.Employee, c.Selected)).ToList());
-        Assert.NotNull(resolved.Details);   // the old snapshot details (JSON) are kept on the task
+        Assert.NotNull(resolved.Details);   // the snapshot details (JSON) are kept on the task
     }
 
     [Fact]
@@ -376,9 +369,9 @@ public sealed class ModelFlowActorsTests
     }
 
     [Fact]
-    public void Old_workflows_still_get_their_responsibility_rows()
+    public void An_owner_names_its_responsibility_by_its_kind()
     {
-        // the old shape keeps its keys and checks; a slug field (requested-by) is accepted too now, so a model field can be named
+        // a slug field (requested-by) is accepted too now, so a model field can be named
         Assert.Null(new ShippedResponsible { Kind = ShippedResponsible.RecordField, Field = "receiver" }.Problem());
         Assert.Null(new ShippedResponsible { Kind = ShippedResponsible.RecordField, Field = "requestedBy" }.Problem());
         Assert.Null(new ShippedResponsible { Kind = ShippedResponsible.RecordField, Field = "requested-by" }.Problem());

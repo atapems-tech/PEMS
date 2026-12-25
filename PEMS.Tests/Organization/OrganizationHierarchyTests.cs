@@ -150,12 +150,12 @@ public class OrganizationHierarchyTests
     }
 
     [Fact]
-    public async Task Hook_Snapshot_ContainsPathPositionsAndIssue()
+    public async Task The_snapshot_ContainsPathPositionsAndIssue()
     {
         var db = NewDb(); await Employees(db, 1, 2);
         await OrgSeed.ChainAsync(db, 1, 2);
         var r = await ResolveManager(db, 1);
-        var json = PEMS.Persistence.Workflow.ActorResolutionWorkflowHook.ToJson(r);
+        var json = r.ToJson();
         Assert.Contains("ResolutionPath", json); Assert.Contains("RequesterPositionId", json); Assert.Contains("ResolvedPositionId", json); Assert.Contains("ResolvedAt", json);
     }
 

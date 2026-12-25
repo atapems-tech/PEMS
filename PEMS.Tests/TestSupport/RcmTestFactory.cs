@@ -22,7 +22,6 @@ public sealed class RcmEnv
     public PEMSDbContext Ctx { get; init; } = null!;
     public PermissionService Permissions { get; init; } = null!;
     public FakeCurrentUserService User { get; init; } = null!;
-    public FakeWorkflowRuntime Runtime { get; init; } = new();
 
     /// <summary>Assigns a strategy to tags as the bulk page does: the shipped action strategy-assign with the ids of the chosen rows.</summary>
     public async Task<StrategyAssigned> AssignAsync(int strategyId, IEnumerable<int> equipmentIds, StrategyActor actor)
@@ -49,7 +48,7 @@ public sealed class RcmEnv
         if (user is null) Ctx.Users.Add(user = new ApplicationUser { UserName = actor.UserName });
         user.EmployeeId = actor.EmployeeId;
         await Ctx.SaveChangesAsync();
-        return await ShippedSteps.RunAsync(Ctx, Runtime, ShippedDefinitions.Payload("action", action), actor.UserName!, actor.Roles, values);
+        return await ShippedSteps.RunAsync(Ctx, ShippedDefinitions.Payload("action", action), actor.UserName!, actor.Roles, values);
     }
 
     /// <summary>Runs a shipped action that ends on the page of a strategy: the refusal, or the id its redirect names.</summary>

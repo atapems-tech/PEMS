@@ -7,7 +7,6 @@ using PEMS.Application.Definitions;
 using PEMS.Persistence.Workflow;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
-using PEMS.WorkflowPlatform.Interfaces;
 
 namespace PEMS.Tests.Definitions;
 
@@ -67,7 +66,7 @@ public sealed class ModelFlowActorChainSqlTests
             .AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition("workflow", "buy.order", "core", 1, Workflow, "w1")))
             .AddSingleton<IDefinitionAccess>(new OpenDefinitionAccess())
             .AddSingleton(sp => new RecordTypeRegistry(sp.GetRequiredService<IDefinitionStore>()))   // SCRUM-1304 (B4): a move refreshes the rollups
-            .AddSingleton<IWorkflowActorResolutionHook>(new ActorResolutionWorkflowHook(new Resolver()))
+            .AddSingleton<IEnterpriseActorResolver>(new Resolver())
             .BuildServiceProvider();
         var type = ModelRecords.Parse("buy", "order", ModelPayload);
         var invocation = new ActionInvocation(new Dictionary<string, string?>(), "en", ["Buy.Clerk"], "buy.clerk");

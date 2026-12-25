@@ -1,14 +1,11 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Numbering;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
-using PEMS.Persistence.Workflow;
 using PEMS.Tests.TestSupport;
 using PEMS.UI.Abstractions;
 using PEMS.Web.Definitions;
-using PEMS.WorkflowPlatform.Services;
 
 namespace PEMS.Tests.Definitions;
 
@@ -32,12 +29,11 @@ public sealed class TechnicalQueryShippedTests
         }
         db.Users.Add(new ApplicationUser { UserName = NoEmployee, NormalizedUserName = NoEmployee.ToUpperInvariant() });
         await db.SaveChangesAsync();
-        await ShippedFlows.ShipAsync(new ServiceCollection().AddSingleton(db).BuildServiceProvider(), ShippedFlows.TechnicalQuery);
         return db;
     }
 
     private static Task<ActionOutcome> Run(PEMSDbContext db, string user, string action, params (string Name, object? Value)[] values)
-        => ShippedSteps.RunAsync(db, new WorkflowRuntimeService(db, actionRegistry: PemsWorkflowContracts.CreateActionRegistry()), ShippedDefinitions.Payload("action", action), user, ["Engineer"], values);
+        => ShippedSteps.RunAsync(db, ShippedDefinitions.Payload("action", action), user, ["Engineer"], values);
 
     private static async Task<TechnicalQuery> RaisedAsync(PEMSDbContext db, string user = Raiser)
     {
@@ -46,8 +42,8 @@ public sealed class TechnicalQueryShippedTests
         return await db.TechnicalQueries.AsNoTracking().OrderBy(q => q.TechnicalQueryId).LastAsync();
     }
 
-    private static async Task<string?> WaitsForAsync(PEMSDbContext db)
-        => (await db.WorkflowInstanceStages.AsNoTracking().SingleAsync(s => s.Status == "Pending")).AssignedToRole;
+    private static string? WaitsFor(PEMSDbContext db, int query)
+        => InMemoryFlowBook.For(db).Votes(ShippedFlows.TechnicalQuery, query).Single(v => v.Decision == "Pending").Participant;
 
     [Fact]
     public async Task A_raised_query_is_open_and_waits_for_the_responsible_discipline()
@@ -56,7 +52,7 @@ public sealed class TechnicalQueryShippedTests
         var query = await RaisedAsync(db);
 
         Assert.Equal(("TQ", "Nozzle size", 5, 2, "High", "Open", (int?)11, true), (query.QueryType, query.Subject, query.ProjectId, query.DisciplineId, query.Priority, query.Status, query.RaisedById, query.IsActive));
-        Assert.Equal("Discipline:2", await WaitsForAsync(db));
+        Assert.Equal("role:Discipline:2", WaitsFor(db, query.TechnicalQueryId));
     }
 
     [Theory]
@@ -95,7 +91,7 @@ public sealed class TechnicalQueryShippedTests
         var query = await db.TechnicalQueries.AsNoTracking().SingleAsync();
         Assert.Equal(("PendingConfirmation", "DN 50", (int?)12), (query.Status, query.ResponseText, query.RespondedById));
         Assert.NotNull(query.RespondedDate);
-        Assert.Equal("Discipline:1", await WaitsForAsync(db));
+        Assert.Equal("role:Discipline:1", WaitsFor(db, id));
     }
 
     /// <summary>Confirm and reopen ask for the plain roles of the user, as the old service did: nobody gains the right by the conversion.</summary>
@@ -111,7 +107,7 @@ public sealed class TechnicalQueryShippedTests
         Assert.False((await Run(db, Raiser, action, ("technicalQueryId", id), ("reason", "Not clear"))).Ok);
         Assert.Equal("PendingConfirmation", (await db.TechnicalQueries.AsNoTracking().SingleAsync()).Status);
         var step = ShippedDefinitions.Payload("action", action)["parameters"]!["steps"]![0]!;
-        Assert.Null(step["parameters"]![WorkflowExecuteAction.ActAs]);
+        Assert.Null(step["parameters"]![WorkflowTransitionAction.ActAs]);
     }
 
     [Fact]

@@ -48,13 +48,8 @@ internal static class SurfaceFacts
         var flows = new SortedDictionary<string, JsonNode?>(StringComparer.Ordinal);
         foreach (var d in (await world.Store.ListPublishedAsync(SlugKinds.Workflow, SurfaceWorld.AppKey, ct)).Where(d => mine(d.Key)))
         {
-            if (WorkflowDefinitionApplier.IsModelWorkflow(d.PayloadJson))
-            {
-                // the key of a model's workflow is the model key m.x (as the surface's workflows section reads it)
-                if (Parse(d.PayloadJson) is { } root && ModelFlow.Parse(d.Key, d.PayloadJson) is { } flow) Put(flows, ModelFlowFacts(d.Key, flow, root));
-                continue;
-            }
-            if (ShippedWorkflow.Parse(d.PayloadJson).Workflow is { } shipped) Put(flows, PlatformFlowFacts(d.Key, shipped));
+            // the key of a model's workflow is the model key m.x (as the surface's workflows section reads it)
+            if (Parse(d.PayloadJson) is { } root && ModelFlow.Parse(d.Key, d.PayloadJson) is { } flow) Put(flows, ModelFlowFacts(d.Key, flow, root));
         }
         return new JsonObject { ["records"] = Obj(records), ["flows"] = Obj(flows) };
     }
@@ -163,40 +158,6 @@ internal static class SurfaceFacts
 
     // ------------------------------------------------------------------ flow facts
 
-    /// <summary>The flow facts of a platform workflow, keyed by its key: stages by their keys, transitions from and to the stage keys or the ends.</summary>
-    public static (string Key, JsonObject Facts) PlatformFlowFacts(string key, ShippedWorkflow workflow)
-    {
-        string To(ShippedTransition t) => t.To ?? t.Action switch { "Reject" => Rejected, "Return" => Start, "Cancel" => Cancelled, _ => Completed };
-        var stages = workflow.Stages.ToDictionary(s => s.Key, StringComparer.Ordinal);
-        var statuses = new SortedDictionary<string, JsonNode?>(StringComparer.Ordinal);
-        foreach (var s in workflow.Stages)
-        {
-            JsonObject actors;
-            if (s.Responsible is not null || !string.IsNullOrWhiteSpace(s.ResponsibilityKey))
-            {
-                var skip = workflow.Transitions.FirstOrDefault(t => t.From == s.Key && t.Action == "Approve");
-                actors = Responsibility(s.Responsible?.Key ?? s.ResponsibilityKey!, false, skip is null ? null : To(skip));
-            }
-            else
-            {
-                var stageRoles = new List<string>();
-                if (s.ResponsibleRole is { } stageRole) stageRoles.Add(stageRole);
-                actors = new JsonObject { ["roles"] = Strings(stageRoles) };
-            }
-            statuses[s.Key] = new JsonObject { ["actors"] = actors, ["sla"] = Sla(s.TimeoutHours, s.EscalationRole) };
-        }
-        var transitions = new SortedDictionary<string, JsonNode?>(StringComparer.Ordinal);
-        foreach (var t in workflow.Transitions)
-        {
-            // the old engine lets the stage's role take every transition leaving a role stage; a responsibility stage and the start name no role
-            var roles = new List<string>();
-            if (t.From is not null && stages.TryGetValue(t.From, out var leaves) && leaves.Responsible is null && string.IsNullOrWhiteSpace(leaves.ResponsibilityKey) && leaves.ResponsibleRole is { } role)
-                roles.Add(role);
-            Add(transitions, t.From ?? Start, To(t), roles, t.Permission is not null, t.ForbidInitiator);
-        }
-        return (key, Flow(statuses, transitions));
-    }
-
     /// <summary>
     /// The flow facts of a model flow, keyed by its <c>legacy.workflow</c> (else its key). With <c>legacy</c>, a status is named by its old stage key (<c>legacy.stages</c>) or its end;
     /// the B2 and B3 properties (<c>responsible</c>, <c>slaHours</c>, <c>escalationRole</c>, <c>requirePermission</c>) are read from the payload <paramref name="root"/>.
@@ -253,7 +214,7 @@ internal static class SurfaceFacts
         foreach (var t in live)
         {
             var raw = rawTransitions.GetValueOrDefault(t.Slug);
-            var permission = raw?["requirePermission"] is JsonValue pv && pv.TryGetValue<bool>(out var p) && p;
+            var permission = t.Permission is not null || raw?["requirePermission"] is JsonValue pv && pv.TryGetValue<bool>(out var p) && p;
             foreach (var from in t.From) Add(transitions, Name(from), Name(t.To), t.Roles, permission, t.ForbidInitiator);
         }
         return (SurfaceExtractor.Str(legacy?["workflow"]) ?? key, Flow(statuses, transitions));

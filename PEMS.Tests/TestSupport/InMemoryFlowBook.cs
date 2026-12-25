@@ -1,4 +1,6 @@
 using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
+using PEMS.Persistence.Context;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.TestSupport;
@@ -14,7 +16,12 @@ public sealed class InMemoryFlowBook : IRecordFlowPosition
     public sealed record Entry(string Model, int Record, string? Step, string? From, string To, int? Employee, string? Comment);
 
     private static readonly ConcurrentDictionary<string, ModelFlow> Flows = new(StringComparer.Ordinal);
+    private static readonly ConditionalWeakTable<PEMSDbContext, InMemoryFlowBook> Books = new();
     private readonly List<Entry> _entries = [];
+    private readonly Dictionary<(string Model, int Record), List<VoteSlot>> _votes = [];
+
+    /// <summary>SCRUM-1399: the book of the flows beside the records of a test database, by the address of the flow.</summary>
+    public static InMemoryFlowBook For(PEMSDbContext db) => Books.GetValue(db, _ => new InMemoryFlowBook());
 
     /// <summary>The shipped flow of a model.</summary>
     public static ModelFlow Flow(string model)
@@ -32,6 +39,11 @@ public sealed class InMemoryFlowBook : IRecordFlowPosition
     public void Start(string model, int record, string status, int? employee) => _entries.Add(new Entry(model, record, null, null, status, employee, null));
 
     public void Take(string model, int record, string step, string? from, string to, int? employee, string? comment) => _entries.Add(new Entry(model, record, step, from, to, employee, comment));
+
+    /// <summary>SCRUM-1399: the votes of the status a record stands in, one per role; <see cref="Ask"/> opens them anew and <see cref="Cast"/> writes one.</summary>
+    public IReadOnlyList<VoteSlot> Votes(string model, int record) => _votes.GetValueOrDefault((model, record)) ?? [];
+    public void Ask(string model, int record, IReadOnlyList<string> roles) => _votes[(model, record)] = roles.Select((r, i) => new VoteSlot(i + 1, "role:" + r, "Pending", null, null)).ToList();
+    public void Cast(string model, int record, VoteSlot vote) => _votes[(model, record)][vote.Id - 1] = vote;
 
     /// <summary>The position as the engine reads it (<see cref="RecordFlowPosition"/>): the open step with its English name, whether the record started, and whether it is still under way.</summary>
     public Task<RecordPosition?> ReadAsync(RecordType type, int id, CancellationToken ct)

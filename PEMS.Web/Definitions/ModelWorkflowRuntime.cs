@@ -311,6 +311,7 @@ public static partial class ModelFlows
         var db = services.GetRequiredService<PEMSDbContext>();
         return await RecordTransaction.RunAsync<ActionOutcome?>(db, async () =>
         {
+            await FlowPlace.HoldAsync(db, type, id, ct);
             if (await FlowPlace.RowAsync(db, type, id, ct) is not { } row) return type.NotFound();
             var ended = row.GetValueOrDefault(FlowPlace.Name) as string;
             if (!flow.Idle(ended)) return ActionOutcome.Refused(Msg("The workflow of this record is already running.", "گردش‌کار این رکورد در جریان است."));

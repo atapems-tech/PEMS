@@ -29,6 +29,10 @@ public static class FlowPlace
         return row;
     }
 
+    /// <summary>Holds the record for the caller's transaction, so of two starts of one flow at the same moment the second waits and finds it running.</summary>
+    public static Task HoldAsync(PEMSDbContext db, RecordType type, int id, CancellationToken ct)
+        => RecordDb.ScalarAsync(db, $"SELECT {RecordSql.Sys(type, "id")} FROM {RecordSql.Quoted(type.Key)} WITH (UPDLOCK) WHERE {RecordSql.Sys(type, "id")} = @p0;", [id], ct);
+
     /// <summary>
     /// Moves the record from <paramref name="stored"/>, the place that was read (null: none yet), to <paramref name="to"/>; false when it left that place meanwhile. Beside the record the open task is
     /// held for the caller's transaction, whose entry closes it.

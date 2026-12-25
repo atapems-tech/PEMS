@@ -1,43 +1,41 @@
-using PEMS.WorkflowPlatform.Services;
+using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1304 (E1-B11 of SCRUM-1250): ApprovalOutcome.Decide, the old WorkflowRuntimeService.DetermineStageOutcome extracted unchanged: every case of the old method, as a table.
+/// SCRUM-1304, SCRUM-1399: <see cref="FlowVotes.Decide"/>: what the votes of a status decide, every case of the old rule as a table.
 /// </summary>
-public sealed class ApprovalOutcomeTests
+public sealed class FlowVotesTests
 {
     private static readonly DateTime T0 = new(2026, 12, 1, 9, 0, 0, DateTimeKind.Utc);
 
-    private static List<ApprovalVote> Votes(string statuses)
-        => statuses.Split(',', StringSplitOptions.RemoveEmptyEntries).Select((s, i) => new ApprovalVote(s, s == "Pending" ? null : T0.AddMinutes(i))).ToList();
+    private static List<VoteSlot> Votes(string decisions)
+        => decisions.Split(',', StringSplitOptions.RemoveEmptyEntries).Select((d, i) => new VoteSlot(i + 1, "role:" + i, d, d == "Pending" ? null : "u" + i, d == "Pending" ? null : T0.AddMinutes(i))).ToList();
 
     [Theory]
-    // a stage that is not parallel (or has one participant): pending waits, else the last action
-    [InlineData(false, "AllApprovalsRequired", null, "Pending", null)]
-    [InlineData(false, "AllApprovalsRequired", null, "Approve", "Approve")]
-    [InlineData(false, "AllApprovalsRequired", null, "Return", "Return")]
-    [InlineData(false, "FirstResponse", null, "Approve,Reject", "Reject")]
-    [InlineData(false, "FirstResponse", null, "Approve,Pending", null)]
-    [InlineData(true, "FirstResponse", null, "Skip", "Skip")]
-    // FirstResponse: a reject wins, then any approval or comment
-    [InlineData(true, "FirstResponse", null, "Pending,Pending", null)]
-    [InlineData(true, "FirstResponse", null, "Comment,Pending", "Approve")]
-    [InlineData(true, "FirstResponse", null, "Approve,Reject", "Reject")]
-    // MinimumCount: a reject blocks; enough approvals approve; all voted and too few rejects
-    [InlineData(true, "MinimumCount", 2, "Approve,Pending,Pending", null)]
-    [InlineData(true, "MinimumCount", 2, "Approve,Comment,Pending", "Approve")]
-    [InlineData(true, "MinimumCount", 2, "Approve,Reject,Pending", "Reject")]
-    [InlineData(true, "MinimumCount", 3, "Approve,Approve,Skip", "Reject")]
-    [InlineData(true, "MinimumCount", null, "Approve,Approve,Pending", null)]
-    [InlineData(true, "MinimumCount", null, "Approve,Approve,Approve", "Approve")]
-    // AllApprovalsRequired, MandatoryRolesOnly (the same) and an unknown strategy: wait for all, then a reject blocks
-    [InlineData(true, "AllApprovalsRequired", null, "Approve,Pending", null)]
-    [InlineData(true, "AllApprovalsRequired", null, "Approve,Comment", "Approve")]
-    [InlineData(true, "AllApprovalsRequired", null, "Approve,Reject", "Reject")]
-    [InlineData(true, "MandatoryRolesOnly", null, "Approve,Reject", "Reject")]
-    [InlineData(true, "MandatoryRolesOnly", null, "Approve,Approve", "Approve")]
-    [InlineData(true, null, null, "Comment,Comment", "Approve")]
-    public void Decide_ports_every_case_of_the_old_method(bool parallel, string? strategy, int? minimum, string statuses, string? expected)
-        => Assert.Equal(expected, ApprovalOutcome.Decide(parallel, strategy, minimum, Votes(statuses)));
+    // last (the old sequential stage): a pending vote waits, else the last act decides
+    [InlineData("last", null, "Pending", null)]
+    [InlineData("last", null, "Approve", "Approve")]
+    [InlineData("last", null, "Return", "Return")]
+    [InlineData("last", null, "Approve,Reject", "Reject")]
+    [InlineData("last", null, "Approve,Pending", null)]
+    [InlineData("any", null, "Return", "Return")]
+    // any: a reject wins, then any approval or comment
+    [InlineData("any", null, "Pending,Pending", null)]
+    [InlineData("any", null, "Comment,Pending", "Approve")]
+    [InlineData("any", null, "Approve,Reject", "Reject")]
+    // minimum: a reject blocks; enough approvals approve; all voted and too few rejects
+    [InlineData("minimum", 2, "Approve,Pending,Pending", null)]
+    [InlineData("minimum", 2, "Approve,Comment,Pending", "Approve")]
+    [InlineData("minimum", 2, "Approve,Reject,Pending", "Reject")]
+    [InlineData("minimum", 3, "Approve,Approve,Skip", "Reject")]
+    [InlineData("minimum", null, "Approve,Approve,Pending", null)]
+    [InlineData("minimum", null, "Approve,Approve,Approve", "Approve")]
+    // all, and none named: wait for all, then a reject blocks
+    [InlineData("all", null, "Approve,Pending", null)]
+    [InlineData("all", null, "Approve,Comment", "Approve")]
+    [InlineData("all", null, "Approve,Reject", "Reject")]
+    [InlineData(null, null, "Comment,Comment", "Approve")]
+    public void Decide_keeps_every_case_of_the_old_rule(string? strategy, int? minimum, string statuses, string? expected)
+        => Assert.Equal(expected, FlowVotes.Decide(strategy, minimum, Votes(statuses)));
 }

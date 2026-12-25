@@ -139,14 +139,12 @@ public sealed class OptionInputsTests
     }
 
     [Fact]
-    public void Flow_options_offer_the_one_flow_of_a_module_then_the_old_workflow_rows()
+    public void Flow_options_offer_every_flow_by_its_module_and_name()
     {
-        var options = FlowOptionsProvider.Options(
-            ["moc.change", "tasks.item", "tasks.sprint", "not a model key", "hr.leave"],
-            [("HR", "Leave", "Leave request"), ("Procurement", "PO", "Purchase order"), ("Procurement", "MR", "Material request"), ("", "x", "y"), ("Procurement", "PO", "Duplicate")]);
-        Assert.Equal(new[] { "hr|leave", "moc|change", "Procurement|MR", "Procurement|PO" }, options.Select(o => o.Value));   // tasks has two flows: the old tables answer for it; HR is drawn from its flow
-        Assert.Equal(new[] { "hr / leave", "moc / change", "Procurement / MR (Material request)", "Procurement / PO (Purchase order)" }, options.Select(o => o.Label.Resolve(CultureInfo.InvariantCulture)));
-        Assert.Empty(FlowOptionsProvider.Options([], []));
+        var options = FlowOptionsProvider.Options(["moc.change", "tasks.item", "tasks.sprint", "not a model key", "hr.leave"]);
+        Assert.Equal(new[] { "hr|leave", "moc|change", "tasks|item", "tasks|sprint" }, options.Select(o => o.Value));
+        Assert.Equal(new[] { "hr / leave", "moc / change", "tasks / item", "tasks / sprint" }, options.Select(o => o.Label.Resolve(CultureInfo.InvariantCulture)));
+        Assert.Empty(FlowOptionsProvider.Options([]));
         var provider = new FlowOptionsProvider(null!);
         Assert.Equal("flow-options", provider.Key);
         Assert.Empty(provider.ValidateParameters(null));

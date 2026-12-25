@@ -206,7 +206,6 @@ public class WorkOrderPhaseAccessShippedMatrixTests
         Assert.Equal("WorkOrder.CorrectActuals", Shipped.CorrectPermission);
         var reopen = Assert.Single(Shipped.Flags);
         Assert.Equal(("canReopen", "WorkOrder.Reopen", "Closed"), (reopen.Key, reopen.Value.Permission, Assert.Single(reopen.Value.Phases)));
-        Assert.Null(Shipped.InstanceKey);   // the phase is the step of the flow, no workflow instance is asked
         // the order itself changes in one way only: a closed one is opened again, by the holder of the reopening right
         Assert.Equal("WorkOrder.Reopen", Part("WorkOrder").Permission);
         Assert.All(WorkOrderMatrix.Phases, p => Assert.Equal(p == "Closed" ? PhaseLevel.Edit : PhaseLevel.Read, Part("WorkOrder").In(p)));

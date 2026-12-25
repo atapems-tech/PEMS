@@ -2,7 +2,7 @@ using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Persistence.Context;
 using PEMS.Web.Definitions;
-using PEMS.WorkflowPlatform.Entities;
+using PEMS.Domain.Entities;
 
 namespace PEMS.Tests.Definitions;
 
@@ -293,12 +293,12 @@ public sealed class EntityFlowCutoverTests
         Assert.Equal("Closure", EntityFlowCutover.StageKey(legacy, null, "Closure"));                   // else the stage name
         var local = new DateTime(2026, 1, 5, 8, 0, 0, DateTimeKind.Unspecified);
         var utc = DateTime.SpecifyKind(local, DateTimeKind.Local).ToUniversalTime();
-        var stageKeys = new Dictionary<int, string> { [1] = "RiskAssessment", [2] = "Approval", [3] = "SeniorApproval" };
+        var statuses = new Dictionary<int, string> { [1] = "pending-risk-assessment", [2] = "pending-approval", [3] = "pending-senior-approval" };
         var users = new Dictionary<int, string> { [5] = "desk.agent", [6] = "desk.lead" };
         var owner = new WorkflowInstance { WorkflowInstanceId = 90, BusinessObjectType = "MOC", BusinessObjectId = 41, InitiatedById = 5 };
         EntityHistoryInsert Step(string action, int? from, int? to, int? user, string? comment = null)
             => EntityFlowCutover.InstanceHistory(Flow(), legacy, new WorkflowHistory { WorkflowInstanceId = 90, ActionType = action, FromStageId = from, ToStageId = to, UserId = user, Comment = comment, Role = "MOC.Role", ActionDate = local },
-                owner, stageKeys, users);
+                owner, statuses, users);
 
         Assert.Equal(new EntityHistoryInsert(41, null, null, "pending-risk-assessment", null, "MOC.Role", "desk.agent", 5, Legacy: false, "Start", utc), Step("Start", null, 1, 9));   // the initiator, not the row's user
 

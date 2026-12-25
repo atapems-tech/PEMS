@@ -10,7 +10,6 @@ using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
-using PEMS.WorkflowPlatform.Entities;
 
 namespace PEMS.Tests.Definitions;
 
@@ -28,10 +27,9 @@ public sealed class RecordPhaseAccessTests
           "titleField": "title",
           "fields": [
             { "slug": "title", "type": "text", "maxLength": 200, "title": { "fa": "عنوان", "en": "Title" } },
-            { "slug": "status", "type": "text", "title": { "fa": "وضعیت", "en": "Status" } } ],
+            { "slug": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } } ],
           "phaseAccess": {
             "status": "status",
-            "stage": { "instanceKey": "Desk|TicketLife|{id}" },
             "phases": [
               { "key": "Draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "status": "New", "default": true },
               { "key": "Working", "title": { "fa": "در دست کار", "en": "In work" }, "stage": "In work", "status": "Open" },
@@ -99,17 +97,14 @@ public sealed class RecordPhaseAccessTests
         return db;
     }
 
-    private static void Stage(PEMSDbContext db, int id, string? stage, DateTime started)
+    /// <summary>Where the flow has the records that are in it: the status and the stage of each.</summary>
+    private sealed class Positions(params (int Id, string Status, string Stage)[] records) : IRecordFlowPosition
     {
-        db.WorkflowInstances.Add(new WorkflowInstance
-        {
-            Module = "Desk", BusinessObjectType = "TicketLife", BusinessObjectId = id, EntityKey = "Desk|TicketLife|" + id, StartDate = started,
-            CurrentStage = stage is null ? null : new WorkflowStage { Name = stage },
-        });
-        db.SaveChanges();
+        public Task<RecordPosition?> ReadAsync(RecordType type, int id, CancellationToken ct)
+            => Task.FromResult(records.Where(r => r.Id == id).Select(r => new RecordPosition(r.Status, r.Stage, true, true)).FirstOrDefault());
     }
 
-    private static RecordPhaseAccessService Service(PEMSDbContext db, Rights rights, JsonObject? payload = null) => new(db, rights, Types(payload), Catalog);
+    private static RecordPhaseAccessService Service(PEMSDbContext db, Rights rights, JsonObject? payload = null, IRecordFlowPosition? positions = null) => new(db, rights, Types(payload), Catalog, positions);
 
     // ---- the definition
 
@@ -123,7 +118,7 @@ public sealed class RecordPhaseAccessTests
         var access = type.PhaseAccess!;
         Assert.Equal(["Draft", "Working", "Ready", "Checked", "Done"], access.Phases.Select(p => p.Key));
         Assert.Equal(["Lines", "Hours"], access.Parts.Keys);
-        Assert.Equal(("status", "Desk|TicketLife|{id}", "Desk.Correct"), (access.Status, access.InstanceKey, access.CorrectPermission));
+        Assert.Equal(("status", "Desk.Correct"), (access.Status, access.CorrectPermission));
         Assert.Equal(typeof(WorkOrderChangeLog), access.Log!.Entity);
         Assert.Equal("Ticket", access.Denial!.Resource);
         Assert.Equal(PhaseLevel.Edit, access.Parts["Lines"].In("Draft"));
@@ -141,10 +136,10 @@ public sealed class RecordPhaseAccessTests
     }
 
     [Fact]
-    public void The_stage_the_correction_the_flags_the_log_and_the_denial_are_optional()
+    public void The_correction_the_flags_the_log_and_the_denial_are_optional()
         => Assert.Empty(Check(Payload(p =>
         {
-            foreach (var name in new[] { "stage", "correct", "flags", "log", "denial" }) p.Remove(name);
+            foreach (var name in new[] { "correct", "flags", "log", "denial" }) p.Remove(name);
             var phases = p["phases"]!.AsArray();
             phases[1]!.AsObject().Remove("stage");
             phases.RemoveAt(3); phases.RemoveAt(2);      // the two phases that only a stage names
@@ -156,10 +151,7 @@ public sealed class RecordPhaseAccessTests
         // the path of the changed value, the new value (JSON; "-" removes it), the pointer and the code of the error
         { "colour", "1", "/phaseAccess/colour", "unknown-property" },
         { "status", "\"nothing\"", "/phaseAccess/status", "unknown-field" },
-        { "stage", "\"x\"", "/phaseAccess/stage", "wrong-type" },
-        { "stage/instanceKey", "\"Desk|TicketLife\"", "/phaseAccess/stage/instanceKey", "required" },
-        { "stage/instanceKey", "\"Desk|{id}|{name}\"", "/phaseAccess/stage/instanceKey", "unknown-placeholder" },
-        { "stage/more", "1", "/phaseAccess/stage/more", "unknown-property" },
+        { "stage", "\"x\"", "/phaseAccess/stage", "unknown-property" },      // the stage is the one of the flow of the model
         { "phases", "[]", "/phaseAccess/phases", "required" },
         { "phases/0/default", "-", "/phaseAccess/phases", "required" },
         { "phases/1/default", "true", "/phaseAccess/phases", "required" },
@@ -270,13 +262,10 @@ public sealed class RecordPhaseAccessTests
     // ---- a record of the database
 
     [Fact]
-    public async Task The_phase_of_a_record_is_read_from_its_status_and_the_newest_instance_of_its_workflow()
+    public async Task The_phase_of_a_record_is_read_from_its_status_and_the_stage_its_flow_has_it_in()
     {
         using var db = Db((1, "New"), (2, "Open"), (3, "Done"));
-        Stage(db, 1, "Checked", new DateTime(2026, 1, 1));
-        Stage(db, 1, "In work", new DateTime(2026, 2, 1));      // the newest instance
-        Stage(db, 3, "In work", new DateTime(2026, 1, 1));
-        var service = Service(db, new Rights());
+        var service = Service(db, new Rights(), null, new Positions((1, "New", "In work"), (3, "Done", "In work")));
         async Task<string> Phase(int id) { var page = await service.PageAsync(Model, id, ["Clerk"]); return $"{page!.Phase.Key}|{page.Status}|{page.Stage}"; }
         Assert.Equal("Working|New|In work", await Phase(1));
         Assert.Equal("Working|Open|", await Phase(2));
@@ -360,10 +349,10 @@ public sealed class RecordPhaseAccessTests
     public async Task The_page_of_a_record_tells_the_access_the_controls_and_the_flags_of_the_user()
     {
         using var db = Db((1, "New"), (2, "Open"), (3, "Done"));
-        Stage(db, 2, "Checked", new DateTime(2026, 1, 1));
+        var positions = new Positions((2, "Open", "Checked"));
         async Task<string> Show(int id, params string[] held)
         {
-            var page = (await Service(db, new Rights(held)).PageAsync(Model, id, ["Clerk"]))!;
+            var page = (await Service(db, new Rights(held), null, positions).PageAsync(Model, id, ["Clerk"]))!;
             return $"{page.LevelOf("Lines")} {page.Shows("Lines")} {page.LevelOf("Hours")} {page.Shows("Hours")} {page.Flag("canReopen")} {page.CanCorrect}";
         }
         Assert.Equal("Edit True Hidden False False False", await Show(1, "Desk.Edit", "Desk.Log", "Desk.Reopen"));

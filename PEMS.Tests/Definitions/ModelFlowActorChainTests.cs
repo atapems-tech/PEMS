@@ -5,7 +5,6 @@ using PEMS.Application.Interfaces;
 using PEMS.Persistence.Workflow;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
-using PEMS.WorkflowPlatform.Interfaces;
 
 namespace PEMS.Tests.Definitions;
 
@@ -53,7 +52,7 @@ public sealed class ModelFlowActorChainTests
     private static async Task<(FlowResolution Resolution, FakeResolver Resolver)> ResolveAsync(string status, decimal amount)
     {
         var resolver = new FakeResolver();
-        var collection = new ServiceCollection().AddSingleton<IWorkflowActorResolutionHook>(new ActorResolutionWorkflowHook(resolver));
+        var collection = new ServiceCollection().AddSingleton<IEnterpriseActorResolver>(resolver);
         var services = collection.BuildServiceProvider();
         await using var db = PemsDbContextFactory.CreateInMemory("flow-chain-" + Guid.NewGuid().ToString("N"));
         var row = new Dictionary<string, object?> { ["id"] = 8, ["title"] = "Pumps", ["amount"] = amount, ["stage"] = status };

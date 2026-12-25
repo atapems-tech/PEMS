@@ -189,13 +189,14 @@ public sealed class ErpRound1PurchaseInputsTests
     }
 
     [Fact]
-    public void A_cancel_step_names_a_record_type_and_at_most_the_object_type()
+    public void A_cancel_step_names_a_record_type_its_flow_and_the_step_that_ends_it()
     {
         var cancel = new WorkflowCancelAction(null!);
         Assert.Equal("workflow.cancel", cancel.Key);
-        Assert.Empty(cancel.ValidateParameters(Obj("""{ "recordType": "wq.line", "objectType": "Line" }""")));
-        Assert.Contains("/objectType", Pointers(cancel.ValidateParameters(Obj("""{ "recordType": "wq.line", "objectType": "1 x" }"""))));
-        Assert.Contains("/workflow", Pointers(cancel.ValidateParameters(Obj("""{ "recordType": "wq.line", "workflow": "x" }"""))));
+        Assert.Empty(cancel.ValidateParameters(Obj("""{ "recordType": "wq.line", "flow": "wq.line-check", "transition": "cancel" }""")));
+        Assert.Contains("/flow", Pointers(cancel.ValidateParameters(Obj("""{ "recordType": "wq.line", "transition": "cancel" }"""))));
+        Assert.Contains("/transition", Pointers(cancel.ValidateParameters(Obj("""{ "recordType": "wq.line", "flow": "wq.line-check" }"""))));
+        Assert.Contains("/objectType", Pointers(cancel.ValidateParameters(Obj("""{ "recordType": "wq.line", "flow": "wq.line-check", "transition": "cancel", "objectType": "Line" }"""))));
         Assert.NotEmpty(cancel.ValidateParameters(Obj("""{ }""")));
         Assert.Equal(new[] { "cancelled" }, cancel.ReturnedKeys(null)!);
     }
