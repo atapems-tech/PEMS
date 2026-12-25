@@ -19,7 +19,7 @@ public sealed class FixedAccessTests
 
     /// <summary>A model over <paramref name="table"/>; <paramref name="more"/> is what stands beside its fields.</summary>
     private static string Model(string table, string more = "") => $$"""
-        { "adopt": { "table": { "name": "{{table}}", "key": "Id" }, "write": false, "columns": { "name": "Name" }, "system": {} },
+        { "adopt": { "table": { "name": "{{table}}", "key": "Id" }, "write": false, "columns": { "name": "Name" }, "system": { "is-active": "IsActive", "created-at": "CreatedDate" } },
           "titleField": "name", "fields": [ { "slug": "name", "type": "text", "maxLength": 200, "title": { "fa": "نام", "en": "Name" } } ]{{more}} }
         """;
 

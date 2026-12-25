@@ -162,7 +162,7 @@ PEMS.Web/Definitions/RecordComputedSql.cs | clean | 74416e7e3c |  |
 PEMS.Web/Definitions/RecordCountThrough.cs | clean | 5df71db073 |  | 
 PEMS.Web/Definitions/RecordCreateFromValues.cs | clean | eeb85310cb |  | 
 PEMS.Web/Definitions/RecordCreateMany.cs | ok | 52f20c22f0 |  | SCRUM-1398
-PEMS.Web/Definitions/RecordCreateManySources.cs | clean | f1f50e599e |  | 
+PEMS.Web/Definitions/RecordCreateManySources.cs | ok | f1f50e599e |  | SCRUM-1398
 PEMS.Web/Definitions/RecordCreateRows.cs | clean | 11feb6525f |  | 
 PEMS.Web/Definitions/RecordCreator.cs | ok | a92809b538 |  | SCRUM-1133
 PEMS.Web/Definitions/RecordData.cs | ok | 167c18b398 |  | SCRUM-1398
@@ -321,7 +321,7 @@ PEMS.Web/Definitions/StepsRowProvider.cs | ok | 3d10fe4c10 |  | SCRUM-1398
 PEMS.Web/Definitions/ValidationMessages.cs | clean | 5aa196b55d |  | 
 PEMS.Web/Definitions/ValuesComputeStep.cs | clean | 85e8871f73 |  | 
 PEMS.Web/Definitions/ValuesIdsStep.cs | clean | 5a5b944ad7 |  | 
-PEMS.Web/Definitions/WhereDays.cs | clean | 013fb5e008 |  | 
+PEMS.Web/Definitions/WhereDays.cs | ok | 013fb5e008 |  | SCRUM-1398
 PEMS.Web/Definitions/WhereWords.cs | ok | 60da81ccc8 |  | SCRUM-1398
 PEMS.Web/Definitions/WorkbookSource.cs | clean | f89342807b |  | 
 PEMS.Web/Definitions/WorkflowAndGridHandlers.cs | clean | 2c464e3dea |  | 
