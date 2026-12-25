@@ -15,8 +15,10 @@ public static class InstallRecord
 
     public const string Running = "Not finished: the install was started and did not end. The next start takes it up.";
 
-    public static Task<AppliedPackage?> NewestAsync(PEMSDbContext db, CancellationToken ct = default)
-        => db.AppliedPackages.Where(p => p.Kind == Kind).OrderByDescending(p => p.AppliedPackageId).FirstOrDefaultAsync(ct);
+    /// <summary>The records, the newest first.</summary>
+    public static IQueryable<AppliedPackage> Rows(PEMSDbContext db) => db.AppliedPackages.Where(p => p.Kind == Kind).OrderByDescending(p => p.AppliedPackageId);
+
+    public static Task<AppliedPackage?> NewestAsync(PEMSDbContext db, CancellationToken ct = default) => Rows(db).FirstOrDefaultAsync(ct);
 
     public static async Task<bool> IsInstalledAsync(PEMSDbContext db, string hash, CancellationToken ct = default)
         => await NewestAsync(db, ct) is { Succeeded: true } newest && newest.PackageHash == hash;
@@ -41,7 +43,7 @@ public static class InstallRecord
     }
 
     /// <summary>
-    /// The installed content does not hold any more, because what follows a publish did not take effect (<paramref name="reason"/>): the next start installs again. Nothing to do when the record is
+    /// The installed content does not hold any more (<paramref name="reason"/>: what follows a publish did not take effect, or an administrator asks for it): the next run installs again. Nothing to do when the record is
     /// open already, or there is none.
     /// </summary>
     public static async Task ReopenAsync(PEMSDbContext db, string reason, CancellationToken ct = default)

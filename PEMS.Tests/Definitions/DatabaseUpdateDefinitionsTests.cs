@@ -6,6 +6,7 @@ using PEMS.Application.Definitions;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Seed;
 using PEMS.Tests.TestSupport;
+using PEMS.UI.Abstractions;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
@@ -24,11 +25,13 @@ public sealed class DatabaseUpdateDefinitionsTests
     private sealed class Updates : IDatabaseUpdateService
     {
         public int Applied;
-        public bool Again;
+        public string? ReinstalledBy;
         public Task<DatabaseUpdateStatusDto> GetStatusAsync(CancellationToken ct = default)
             => Task.FromResult(new DatabaseUpdateStatusDto { PendingMigrations = ["20261101_A", "20261102_B"], RecentRuns = [new DatabaseUpdateRunDto { Trigger = "Admin", Succeeded = true }] });
-        public Task<DatabaseUpdateResultDto> ApplyAsync(string trigger, string? performedBy, bool again = false, CancellationToken ct = default)
-        { Applied++; Again = again; return Task.FromResult(new DatabaseUpdateResultDto { Succeeded = true, Message = "Applied 2 migrations." }); }
+        public Task<DatabaseUpdateResultDto> ApplyAsync(string trigger, string? performedBy, CancellationToken ct = default)
+        { Applied++; return Task.FromResult(new DatabaseUpdateResultDto { Succeeded = true, Message = "Applied 2 migrations." }); }
+        public Task<OperationAnswer> ReinstallAsync(string? performedBy, CancellationToken ct = default)
+        { ReinstalledBy = performedBy; return Task.FromResult(new OperationAnswer(true, "Installed.", "نصب شد.")); }
     }
 
     private sealed class Entitlement(bool entitled) : IBuildEntitlementService
@@ -58,7 +61,7 @@ public sealed class DatabaseUpdateDefinitionsTests
 
         var done = await ops.ExecuteAsync(Run(("backupConfirmed", "true")), CancellationToken.None);
         Assert.True(done.Ok, done.FormError?.ToString());
-        Assert.Equal((1, true), (updates.Applied, updates.Again));                      // SCRUM-1397: the page installs this version again, also when it is installed
+        Assert.Equal(1, updates.Applied);
         Assert.Contains("Applied 2 migrations.", done.Message!.ToString());           // the result message of the service is shown
 
         var (notEntitled, other) = Setup(entitled: false);
@@ -66,6 +69,24 @@ public sealed class DatabaseUpdateDefinitionsTests
         Assert.False(refused.Ok);
         Assert.Contains("Not covered by the licence.", refused.FormError!.ToString());
         Assert.Equal(0, other.Applied);
+    }
+
+    [Fact]
+    public async Task The_button_installs_the_definitions_again_with_the_right_of_the_update_and_tells_the_result_in_both_languages()   // SCRUM-1397
+    {
+        ActionInvocation Press(params string[] roles) => new(new Dictionary<string, string?>(), "fa", roles, "hamid", Params("database-update-reinstall"));
+        var (scopes, updates) = Setup(entitled: true);
+        Assert.False((await new OperationInvokeAction(scopes, Operations).ExecuteAsync(Press("Viewer"), CancellationToken.None)).Ok);
+        Assert.Null(updates.ReinstalledBy);
+
+        var done = await new OperationInvokeAction(scopes, Operations).ExecuteAsync(Press([.. Admin]), CancellationToken.None);
+        Assert.True(done.Ok, done.FormError?.ToString());
+        Assert.Equal("hamid", updates.ReinstalledBy);
+        Assert.Equal(("Installed.", "نصب شد."), (DefaultTexts.In(done.Message!, "en"), DefaultTexts.In(done.Message!, "fa")));
+
+        var (notEntitled, other) = Setup(entitled: false);
+        Assert.False((await new OperationInvokeAction(notEntitled, Operations).ExecuteAsync(Press([.. Admin]), CancellationToken.None)).Ok);
+        Assert.Null(other.ReinstalledBy);
     }
 
     [Fact]

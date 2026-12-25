@@ -2,11 +2,13 @@ using System.Data;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using PEMS.Application.Common;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Initialization;
+using PEMS.UI.Abstractions;
 
 namespace PEMS.Persistence.Services;
 
@@ -72,17 +74,19 @@ public class DatabaseUpdateService : IDatabaseUpdateService
 
         if (applied.Count > 0)
             dto.RecentRuns = await LoadRecentRunsAsync(ct);
+        if (dto.State == DatabaseSetupState.UpToDate && await InstallRecord.Rows(_db).AsNoTracking().FirstOrDefaultAsync(ct) is { } install)
+            (dto.InstalledAtUtc, dto.InstallSucceeded, dto.InstallSummary) = (install.AppliedAtUtc, install.Succeeded, install.Summary);
 
         return dto;
     }
 
-    public async Task<DatabaseUpdateResultDto> ApplyAsync(string trigger, string? performedBy, bool again = false, CancellationToken ct = default)
+    public async Task<DatabaseUpdateResultDto> ApplyAsync(string trigger, string? performedBy, CancellationToken ct = default)
     {
         await Gate.WaitAsync(ct);
         try
         {
             var result = await MigrateAsync(trigger, performedBy, ct);
-            if (result.Succeeded && _install is not null) await InstallAsync(_install, result, performedBy, again, ct);
+            if (result.Succeeded && _install is not null) await InstallAsync(_install, result, performedBy, ct);
             return result;
         }
         finally
@@ -91,12 +95,38 @@ public class DatabaseUpdateService : IDatabaseUpdateService
         }
     }
 
+    public async Task<OperationAnswer> ReinstallAsync(string? performedBy, CancellationToken ct = default)
+    {
+        await Gate.WaitAsync(ct);
+        try
+        {
+            var status = await GetStatusAsync(ct);
+            if (status.State != DatabaseSetupState.UpToDate || _install is null) return Told(false, "database.reinstall.notNow", status.State);
+            // the record is opened first: a run that stops half-way is taken up by the next start
+            await InstallRecord.ReopenAsync(_db, "an administrator asked for it on the database update page.", ct);
+            var result = new DatabaseUpdateResultDto { Succeeded = true };
+            await InstallAsync(_install, result, performedBy, ct);
+            var ended = result.Succeeded && await InstallRecord.Rows(_db).AsNoTracking().Select(r => r.Succeeded).FirstOrDefaultAsync(ct);
+            return Told(result.Succeeded, ended ? "database.reinstall.done" : result.Succeeded ? "database.reinstall.problems" : "database.reinstall.failed");
+        }
+        finally
+        {
+            Gate.Release();
+        }
+    }
+
+    private static OperationAnswer Told(bool success, string text, params object[] values)
+    {
+        var told = DefaultTexts.Format(text, values);
+        return new OperationAnswer(success, DefaultTexts.In(told, "en"), DefaultTexts.In(told, "fa"));
+    }
+
     /// <summary>SCRUM-1397: what this version ships follows the schema, in the same call for the start, the update page and a package. A failure makes the result a failure; the next run takes it up.</summary>
-    private async Task InstallAsync(DefinitionInstall install, DatabaseUpdateResultDto result, string? performedBy, bool again, CancellationToken ct)
+    private async Task InstallAsync(DefinitionInstall install, DatabaseUpdateResultDto result, string? performedBy, CancellationToken ct)
     {
         try
         {
-            var done = await install.RunAsync(performedBy, again, ct);
+            var done = await install.RunAsync(performedBy, ct);
             if (done == DefinitionInstall.Unchanged) return;
             result.NothingToDo = false;
             result.Message += " " + done;

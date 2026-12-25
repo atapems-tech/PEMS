@@ -76,16 +76,6 @@ public sealed class DefinitionInstallTests : IDisposable
     }
 
     [Fact]
-    public async Task An_administrator_can_install_the_same_content_again()
-    {
-        await Install(Part("one")).RunAsync(null);
-        Assert.Contains("one applied", await Install(Part("one")).RunAsync("admin", again: true));
-        Assert.Equal(["one", "one"], _ran);
-        Assert.Equal(["system", "admin"], (await RecordsAsync()).Where(r => r.Succeeded).Select(r => r.AppliedBy));
-        Assert.Equal(DefinitionInstall.Unchanged, await Install(Part("one")).RunAsync(null));
-    }
-
-    [Fact]
     public async Task A_run_that_stopped_is_taken_up_by_the_next_one()
     {
         var broken = true;

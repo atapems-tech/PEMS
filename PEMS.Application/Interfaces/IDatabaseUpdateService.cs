@@ -19,7 +19,13 @@ public interface IDatabaseUpdateService
     /// </summary>
     /// <param name="trigger">"Startup" or "Admin".</param>
     /// <param name="performedBy">User name for admin runs.</param>
-    /// <param name="again">SCRUM-1397: installs the definitions of this version also when they are installed, which puts back what is missing. Only the Database Update page asks for it.</param>
     [PEMS.Application.Common.PemsOperation("DatabaseUpdate", "Apply", Roles = "SystemAdmin")]
-    Task<DatabaseUpdateResultDto> ApplyAsync(string trigger, string? performedBy, bool again = false, CancellationToken ct = default);
+    Task<DatabaseUpdateResultDto> ApplyAsync(string trigger, string? performedBy, CancellationToken ct = default);
+
+    /// <summary>
+    /// SCRUM-1397: installs what this version ships again although it is installed, which puts back what is missing in the database (a start with the same version does not look). Refused while
+    /// migrations are pending: applying them installs too.
+    /// </summary>
+    [PEMS.Application.Common.PemsOperation("DatabaseUpdate", "Reinstall", Roles = "SystemAdmin")]
+    Task<PEMS.Application.Common.OperationAnswer> ReinstallAsync(string? performedBy, CancellationToken ct = default);
 }
