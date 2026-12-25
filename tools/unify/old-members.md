@@ -5,7 +5,7 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | Section | Reason | Count |
 |---|---|---|
 | actions | named by another container | 259 |
-| actions | no definition names it | 10 |
+| actions | no definition names it | 2 |
 | sources | named by another container | 658 |
 | sources | no definition names it | 2 |
 
@@ -308,12 +308,10 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | correspondence.letter | actions | `letter-close` | named by another container: page letter-details |
 | correspondence.letter | actions | `letter-send` | named by another container: page letter-details |
 | correspondence.letter | actions | `letter-archive` | named by another container: page letter-details |
-| correspondence.letter | actions | `letter-save-draft` | no definition names it |
 | correspondence.letter | actions | `letter-resubmit` | kept: the only action that runs the flow step resubmit of a returned letter; the letter page has no button for it |
 | correspondence.letter | actions | `letter-sign` | named by another container: form letter-sign |
 | correspondence.letter | actions | `letter-response-due` | named by another container: form letter-response-due |
 | correspondence.letter | actions | `letter-discard` | named by another container: page letter-details |
-| correspondence.letter | actions | `letter-toggle-star` | no definition names it |
 | correspondence.letter | actions | `letter-row-star` | named by another container: page letters |
 | correspondence.letter | actions | `letter-add-recipient` | named by another container: form letter-add-recipient |
 | correspondence.letter | actions | `letter-mark-recipient-read` | named by another container: page letter-details |
@@ -452,29 +450,23 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | km.critical-item | sources | `km-critical-by-unit` | named by another container: page km-dashboard |
 | km.critical-item | sources | `km-total-critical` | named by another container: page km-dashboard |
 | km.exit-item | sources | `km-exit-item-grid` | named by another container: page km-key-employee-view |
-| km.exit-item | actions | `km-exit-item-toggle` | no definition names it |
 | km.interview-answer | sources | `km-interview-answer-grid` | named by another container: page km-interview-view |
-| km.interview-answer | actions | `km-interview-answer-toggle` | no definition names it |
 | km.interview | sources | `km-interview-workflow` | named by another container: page km-interview-view |
 | km.interview | actions | `km-interview-edit` | named by another container: form km-interview |
 | km.key-employee | sources | `km-transfer-by-status` | named by another container: page km-dashboard |
 | km.key-knowledge | sources | `km-key-knowledge-grid` | named by another container: page km-key-employee-view |
-| km.key-knowledge | actions | `km-key-knowledge-toggle` | no definition names it |
 | km.lesson-score | sources | `km-lesson-score-grid` | named by another container: page km-lesson-view |
-| km.lesson-score | actions | `km-lesson-score-toggle` | no definition names it |
 | km.lesson | sources | `km-lesson-workflow` | named by another container: page km-lesson-view |
 | km.lesson | sources | `km-lessons-by-status` | named by another container: page km-dashboard |
 | km.lesson | sources | `km-total-lessons` | named by another container: page km-dashboard |
 | km.lesson | actions | `km-lesson-edit` | named by another container: form km-lesson |
 | km.round | actions | `km-round-edit` | named by another container: form km-round |
 | km.suggestion-score | sources | `km-suggestion-score-grid` | named by another container: page km-suggestion-view |
-| km.suggestion-score | actions | `km-suggestion-score-toggle` | no definition names it |
 | km.suggestion | sources | `km-suggestion-workflow` | named by another container: page km-suggestion-view |
 | km.suggestion | sources | `km-suggestions-by-status` | named by another container: page km-dashboard |
 | km.suggestion | sources | `km-total-suggestions` | named by another container: page km-dashboard |
 | km.suggestion | actions | `km-suggestion-edit` | named by another container: form km-suggestion |
 | km.transfer-step | sources | `km-transfer-step-grid` | named by another container: page km-transfer-plan-view |
-| km.transfer-step | actions | `km-transfer-step-toggle` | no definition names it |
 | maintenance.strategy-assignment | sources | `strategy-target` | named by another container: source strategy-assign-plan, source strategy-tag-fit |
 | maintenance.strategy-assignment | sources | `strategy-usable` | named by another container: source strategy-strategies-opts |
 | maintenance.strategy-assignment | sources | `strategy-usable-codes` | named by another container: model/core/maintenance.strategy-assignment.json |
