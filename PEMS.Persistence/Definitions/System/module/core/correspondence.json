@@ -252,6 +252,7 @@
               "columns": 1,
               "presentation": "card",
               "fields": [
+                "recipientNotes",
                 "toEmployeeIds",
                 "ccEmployeeIds",
                 "externalReceiver",
@@ -619,6 +620,17 @@
                 "en": "The letter this reply or referral answers; it opens from its own page.",
                 "fa": "نامه‌ای که این پاسخ یا ارجاع به آن است؛ از صفحه‌ی خودش باز می‌شود."
               }
+            },
+            {
+              "name": "recipientNotes",
+              "label": {
+                "en": "Please note",
+                "fa": "توجه"
+              },
+              "kind": "textArea",
+              "readOnly": true,
+              "span": 2,
+              "visible": "isEmpty(values.recipientNotes) == false"
             },
             {
               "name": "toEmployeeIds",

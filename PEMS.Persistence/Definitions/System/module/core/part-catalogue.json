@@ -246,6 +246,24 @@
               "helpText": {
                 "en": "Enter the existing part number and load its data.",
                 "fa": "شماره قطعه موجود را وارد و اطلاعات آن را بارگذاری کنید."
+              },
+              "check": {
+                "source": "/d/pc-existing-parts?q={value}",
+                "columns": [
+                  "partNumber",
+                  "description",
+                  "manufacturerName",
+                  "manufacturerPartNumber",
+                  "unit"
+                ],
+                "found": {
+                  "en": "{0} existing parts match:",
+                  "fa": "{0} قطعه‌ی موجود پیدا شد:"
+                },
+                "empty": {
+                  "en": "No existing part found (type at least 2 characters).",
+                  "fa": "قطعه‌ی موجودی پیدا نشد (دست‌کم ۲ نویسه بنویسید)."
+                }
               }
             },
             {
@@ -750,98 +768,6 @@
                 "wantedReceiptDate",
                 "storageVolume"
               ]
-            }
-          ]
-        }
-      },
-      "pc-request-remove-attachment": {
-        "version": 1,
-        "title": {
-          "en": "Remove the attachment",
-          "fa": "حذف پیوست"
-        },
-        "description": {
-          "en": "Remove the attachment",
-          "fa": "حذف پیوست"
-        },
-        "payload": {
-          "id": "pc-request-remove-attachment",
-          "title": {
-            "en": "Remove the attachment",
-            "fa": "حذف پیوست"
-          },
-          "submitLabel": {
-            "en": "Remove the attachment",
-            "fa": "حذف پیوست"
-          },
-          "actionKey": "pc-request-remove-attachment",
-          "columns": 2,
-          "fields": [
-            {
-              "name": "id",
-              "label": {
-                "en": "Request",
-                "fa": "درخواست"
-              },
-              "kind": "number",
-              "required": true,
-              "hidden": true
-            },
-            {
-              "name": "attachmentId",
-              "label": {
-                "en": "Attachment",
-                "fa": "پیوست"
-              },
-              "kind": "number",
-              "required": true,
-              "hidden": true
-            }
-          ]
-        }
-      },
-      "pc-request-remove-equipment": {
-        "version": 1,
-        "title": {
-          "en": "Remove the equipment line",
-          "fa": "حذف خط تجهیز"
-        },
-        "description": {
-          "en": "Remove the equipment line",
-          "fa": "حذف خط تجهیز"
-        },
-        "payload": {
-          "id": "pc-request-remove-equipment",
-          "title": {
-            "en": "Remove the equipment line",
-            "fa": "حذف خط تجهیز"
-          },
-          "submitLabel": {
-            "en": "Remove the equipment line",
-            "fa": "حذف خط تجهیز"
-          },
-          "actionKey": "pc-request-remove-equipment",
-          "columns": 2,
-          "fields": [
-            {
-              "name": "id",
-              "label": {
-                "en": "Request",
-                "fa": "درخواست"
-              },
-              "kind": "number",
-              "required": true,
-              "hidden": true
-            },
-            {
-              "name": "lineId",
-              "label": {
-                "en": "Line",
-                "fa": "خط"
-              },
-              "kind": "number",
-              "required": true,
-              "hidden": true
             }
           ]
         }
@@ -3356,7 +3282,7 @@
                   "deactivate": true
                 },
                 "values": {
-                  "id": "field:attachmentId"
+                  "id": "field:id"
                 }
               }
             ]
@@ -3364,8 +3290,7 @@
           "success": {
             "en": "Removed.",
             "fa": "حذف شد."
-          },
-          "redirect": "/f/pc-request-edit?id={id}"
+          }
         }
       },
       "pc-request-remove-equipment": {
@@ -3392,7 +3317,7 @@
                   "gate": "edit"
                 },
                 "values": {
-                  "id": "field:lineId"
+                  "id": "field:id"
                 }
               }
             ]
@@ -3400,8 +3325,7 @@
           "success": {
             "en": "Removed.",
             "fa": "حذف شد."
-          },
-          "redirect": "/f/pc-request-edit?id={id}"
+          }
         }
       }
     },
