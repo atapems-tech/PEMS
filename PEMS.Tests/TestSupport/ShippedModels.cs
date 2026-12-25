@@ -10,6 +10,7 @@ public static class ShippedModels
         using var db = PemsDbContextFactory.CreateInMemory("shipped-models-" + Guid.NewGuid());
         var parts = key.Split('.');
         var type = ModelRecords.Parse(parts[0], parts[1], ShippedDefinitions.Payload("model", key));
+        RecordWhere.UseModel(db.Model);
         if (type.Adopt is not null) Assert.Empty(ModelAdoptions.Register(type, EntityCatalog.Default(), db.Model));
         return type;
     }

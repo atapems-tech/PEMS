@@ -881,7 +881,7 @@
           "parameters": {
             "recordType": "assets.equipment",
             "fields": ["id", "tag-number", "name"],
-            "where": { "parent": "param:id", "is-active": true },
+            "where": { "parent-equipment": "param:id", "is-active": true },
             "sort": ["tag-number"],
             "as": { "equipmentId": "id", "tagNumber": "tag-number" }
           }
