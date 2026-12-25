@@ -139,9 +139,7 @@
                     <pems-icon name="bi-palette-fill" css="fs-5" />
                 </pems-link>
                 <pems-dropdown-menu end="true">
-                    @* طبق «PEMS Global Three-Theme Design System»: محصول دقیقاً سه تم قابل‌انتخاب دارد -
-                       ocean/warm/midnight از این منو حذف شدند (نه از CSS - همان‌جا دست‌نخورده مانده تا
-                       چیزی نشکند)؛ turquoise (فیروزه‌ای ایرانی) امضای بصری اختصاصی PEMS است. *@
+                    @* طبق «PEMS Global Three-Theme Design System»: محصول دقیقاً سه تم قابل‌انتخاب دارد *@
                     @foreach (var (themeValue, icon, label) in new[] {
                         ("light", "bi-sun", Localizer["Theme_Light"].Value), ("dark", "bi-moon-stars", Localizer["Theme_Dark"].Value),
                         ("turquoise", "bi-gem", Localizer["Theme_Turquoise"].Value)
@@ -334,7 +332,6 @@
             data-keys="@Localizer["Palette_Keys"]" data-min-chars="@Localizer["Palette_MinChars"]" data-show-all="@Localizer["Palette_ShowAll"]"
             data-count="@Localizer["Palette_Count"]"></script>
     <script src="~/js/pems-loading.js" asp-append-version="true"></script>
-    <script src="~/js/admin.js" asp-append-version="true"></script>
     <script src="~/lib/signalr/signalr-8.0.7.min.js"></script>
     <script src="~/js/notifications-hub.js" asp-append-version="true"></script>
 

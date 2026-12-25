@@ -312,7 +312,6 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Security/TemporaryPasswordGeneratorTests.cs | TemporaryPasswordGeneratorTests | 2 |
 | free | Surface/SurfaceFactsTests.cs | SurfaceFactsTests | 10 |
 | free | Surface/SurfaceProofTests.cs | SurfaceProofTests | 7 |
-| free | UnitTest1.cs | UnitTest1 | 1 |
 | free | Web/AntiforgeryHeaderAliasTests.cs | AntiforgeryHeaderAliasTests | 3 |
 | free | Web/HomeAttentionLinksTests.cs | HomeAttentionLinksTests | 1 |
 | free | Workflow/WorkflowActorResolutionRuntimeTests.cs | WorkflowActorResolutionRuntimeTests | 12 |
@@ -322,7 +321,6 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | host | Api/OpenApiDocumentTests.cs | OpenApiDocumentTests | 3 |
 | host | Security/FileSecurityHttpTests.cs | FileSecurityHttpTests | 4 |
 | host | Ui/SharedPartialsGoldenTests.cs | SharedPartialsGoldenTests | 2 |
-| host | Web/AdminBaseDataListPagesTests.cs | AdminBaseDataListPagesTests | 1 |
 | host | Web/BkChartPagesTests.cs | BkChartPagesTests | 6 |
 | host | Web/RelatedListComponentTests.cs | RelatedListComponentTests | 5 |
 | in-memory | Authorization/AIPipelineAuthorizationTests.cs | AIPipelineAuthorizationTests | 1 |

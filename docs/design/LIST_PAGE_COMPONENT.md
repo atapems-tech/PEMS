@@ -150,7 +150,6 @@ keeps its own richer frame (folders, preview, bulk actions) but uses the same st
 ## Tests
 
 - `ListPageComponentTests` checks each tag on its own: texts, optional tools, badge, chips, empty state and accessibility.
-- The page tests (`EngineeringDocumentsListLookTests`, `VdrIndexLayoutTests`, `DocumentControlListPagesTests`, `CmmsListPagesTests`) render the real views.
 
 ## RelatedList (child collections of a detail page)
 

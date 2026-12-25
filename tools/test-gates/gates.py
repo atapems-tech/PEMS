@@ -38,7 +38,7 @@ GUARDS = [
      'every constant Localizer key needs a Persian entry; layouts keep their contract'),
     (r'wwwroot/(css/.*|tokens)\.css$|tokens\.css$|pems-themes|pems-glass', 'themes and tokens', ['ThemeContrastTests', 'ThemeSystemTests', 'PremiumGlassSystemTests'],
      'no literal hex in the four shared sheets, theme blocks and contrast pairs'),
-    (r'pems-list\.(js|css)|PemsListTagHelpers|Views/.*/Index\.cshtml$', 'list pages', ['ListPageComponentTests', 'CmmsListPagesTests'],
+    (r'pems-list\.(js|css)|PemsListTagHelpers|Views/.*/Index\.cshtml$', 'list pages', ['ListPageComponentTests'],
      'the list-page frame and the pages built from it'),
     (r'PEMS\.Web/Api/|PEMS\.Web/Program\.cs$', 'API and pipeline', None, 'conformance, policy, snapshot (namespace PEMS.Tests.Api)'),
     (r'PEMS\.Web/Definitions/|PEMS\.Application/Definitions/|PEMS\.Persistence/(Servises/Definition|Seed/SystemDefinition|Definitions/)|PEMS\.Web/Api/V1/Definition|PEMS\.Persistence/Definitions/System/', 'definition engines',

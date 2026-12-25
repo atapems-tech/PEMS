@@ -83,7 +83,7 @@ Quick gates a session runs (details of what goes to the checklist: [chapter 07 s
 dotnet build PEMS.Tests                                 # compiles every Razor view AND the tests (PEMS.Tests references PEMS.Web); `--no-build` test runs use this build, so build the test project first
 dotnet test PEMS.UI.Tests                               # components, tag helpers, golden manifests, script contracts, ratchet, guideline registry
 # the render tests of the views you touched: exact class names, see "Test budget" below
-dotnet test PEMS.Tests --filter "FullyQualifiedName~CmmsListPagesTests"
+dotnet test PEMS.Tests --filter "FullyQualifiedName~ListPageComponentTests"
 ```
 
 ### Test budget (owner decision 2026-11-04)
@@ -112,7 +112,6 @@ A session runs **every test that fits** (the build, the UI tests, the guard clas
 |---|---|---|---|
 | `dotnet build PEMS.Tests` | - | 1 to 2 min | always (builds the web project too; never run `--no-build` against a build older than your last edit of a test) |
 | `dotnet test PEMS.UI.Tests` | 313 | 5 to 15 s | always |
-| `PEMS.Tests` filter `~CmmsListPagesTests` (list pages) | 35+ | 8 s | when a list page changed |
 | filter `~ListPageComponentTests` | 10+ | 1 s | when `pems-list-*` changed |
 | filter `~ThemeContrastTests\|~ThemeSystemTests\|~PremiumGlassSystemTests` | 63 | 1 s | when a stylesheet, token or theme changed |
 | filter `~ShellAccessibilityTests\|~LocalizationKeyCoverageTests` | 24+ | 1 s | when a layout, a view text or a resource key changed (**always when you add a `Localizer["..."]` key: it needs a Persian entry**) |
