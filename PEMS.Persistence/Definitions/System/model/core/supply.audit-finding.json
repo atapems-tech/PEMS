@@ -12,335 +12,58 @@
       "module": "supply",
       "slug": "audit-finding",
       "titleField": "finding",
-      "legacy": {
-        "recordType": "supply-audit-finding"
-      },
-      "origin": {
-        "kind": "record-type",
-        "key": "supply-audit-finding",
-        "props": [
-          "titleField",
-          "fields",
-          "permissions",
-          "listPage"
-        ]
-      }
+      "legacy": { "recordType": "supply-audit-finding" },
+      "origin": { "kind": "record-type", "key": "supply-audit-finding", "props": ["titleField", "fields", "permissions", "listPage"] }
     },
     "menu": { "in": "supply", "order": 12 },
     "fields": [
-      {
-        "name": "auditId",
-        "type": "lookup",
-        "title": {
-          "fa": "ممیزی",
-          "en": "Audit"
-        },
-        "target": "supply-supplier-audit",
-        "required": true
-      },
-      {
-        "name": "finding",
-        "type": "text",
-        "title": {
-          "fa": "یافته",
-          "en": "Finding"
-        },
-        "multiline": true,
-        "required": true
-      },
-      {
-        "name": "severityId",
-        "type": "lookup",
-        "title": {
-          "fa": "شدت",
-          "en": "Severity"
-        },
-        "target": "supply-code",
-        "required": true
-      },
-      {
-        "name": "action",
-        "type": "text",
-        "title": {
-          "fa": "اقدام اصلاحی",
-          "en": "Corrective action"
-        },
-        "multiline": true
-      },
-      {
-        "name": "actionOwner",
-        "type": "user",
-        "title": {
-          "fa": "مسئول اقدام",
-          "en": "Action owner"
-        }
-      },
-      {
-        "name": "dueDate",
-        "type": "date",
-        "title": {
-          "fa": "مهلت",
-          "en": "Due date"
-        }
-      },
-      {
-        "name": "closed",
-        "type": "bool",
-        "title": {
-          "fa": "بسته‌شده",
-          "en": "Closed"
-        },
-        "default": false
-      }
+      { "name": "auditId", "type": "lookup", "title": { "fa": "ممیزی", "en": "Audit" }, "target": "supply-supplier-audit", "required": true },
+      { "name": "finding", "type": "text", "title": { "fa": "یافته", "en": "Finding" }, "multiline": true, "required": true },
+      { "name": "severityId", "type": "lookup", "title": { "fa": "شدت", "en": "Severity" }, "target": "supply-code", "required": true },
+      { "name": "action", "type": "text", "title": { "fa": "اقدام اصلاحی", "en": "Corrective action" }, "multiline": true },
+      { "name": "actionOwner", "type": "user", "title": { "fa": "مسئول اقدام", "en": "Action owner" } },
+      { "name": "dueDate", "type": "date", "title": { "fa": "مهلت", "en": "Due date" } },
+      { "name": "closed", "type": "bool", "title": { "fa": "بسته‌شده", "en": "Closed" }, "default": false }
     ],
-    "access": {
-      "permissions": {
-        "read": "Supply.View",
-        "create": "Supply.Suppliers",
-        "edit": "Supply.Suppliers",
-        "delete": "Supply.Suppliers"
-      }
-    },
+    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Suppliers", "edit": "Supply.Suppliers", "delete": "Supply.Suppliers" } },
     "list": {
-      "page": "/p/supply-audit-findings"
-    },
-    "pages": {
+      "page": "/p/supply-audit-findings",
       "supply-audit-findings": {
-        "version": 1,
-        "title": {
-          "fa": "یافته‌های ممیزی",
-          "en": "Audit findings"
-        },
-        "payload": {
-          "layout": "list-page",
-          "route": "supply-audit-findings",
-          "permission": "Supply.View",
-          "template": "entity-list",
-          "args": {
-            "url": "/d/supply-audit-finding-grid",
-            "viewsKey": "supply-audit-findings",
-            "columns": [
-              {
-                "key": "auditIdName",
-                "header": {
-                  "fa": "ممیزی",
-                  "en": "Audit"
-                },
-                "width": 200
-              },
-              {
-                "key": "severityIdName",
-                "header": {
-                  "fa": "شدت",
-                  "en": "Severity"
-                },
-                "width": 200
-              },
-              {
-                "key": "actionOwner",
-                "header": {
-                  "fa": "مسئول اقدام",
-                  "en": "Action owner"
-                },
-                "width": 200
-              },
-              {
-                "key": "dueDate",
-                "header": {
-                  "fa": "مهلت",
-                  "en": "Due date"
-                },
-                "width": 160,
-                "type": "date"
-              },
-              {
-                "key": "closed",
-                "header": {
-                  "fa": "بسته‌شده",
-                  "en": "Closed"
-                },
-                "width": 160,
-                "type": "bool"
-              },
-              {
-                "key": "isActive",
-                "width": 90,
-                "type": "bool"
-              },
-              {
-                "key": "_actions",
-                "type": "actions",
-                "width": 240,
-                "sortable": false,
-                "filterable": false,
-                "actions": [
-                  {
-                    "key": "edit",
-                    "url": "/f/supply-audit-finding/{id}",
-                    "method": "get"
-                  },
-                  {
-                    "key": "toggle",
-                    "url": "/a/supply-audit-finding-toggle",
-                    "method": "post",
-                    "confirm": {
-                      "fa": "وضعیت تغییر کند؟",
-                      "en": "Change the status?"
-                    }
-                  }
-                ]
-              }
-            ],
-            "newUrl": "/f/supply-audit-finding",
-            "newLabel": {
-              "fa": "جدید",
-              "en": "New"
-            },
-            "variant": "minimal",
-            "fit": "viewport",
-            "density": "compact"
-          }
+        "title": { "fa": "یافته‌های ممیزی", "en": "Audit findings" },
+        "description": null,
+        "permission": "Supply.View",
+        "columns": ["auditIdName", "severityIdName", "actionOwner", { "key": "dueDate", "width": 160 }, { "key": "closed", "width": 160 }, { "key": "isActive", "width": 90 }],
+        "width": 200,
+        "buttons": [{ "key": "edit", "url": "/f/supply-audit-finding/{id}" }, { "key": "toggle", "url": "/a/supply-audit-finding-toggle" }],
+        "buttonsWidth": 240,
+        "args": { "newUrl": "/f/supply-audit-finding", "newLabel": { "fa": "جدید", "en": "New" } },
+        "rows": {
+          "key": "supply-audit-finding-grid",
+          "title": { "fa": "فهرست یافته‌ی ممیزی تأمین‌کننده", "en": "Supplier audit finding list" },
+          "description": null,
+          "fields": ["auditId", "severityId", "actionOwner", "dueDate", "closed", "isActive"],
+          "lookups": { "auditIdName": "auditId.code", "severityIdName": "severityId.title" }
         }
       }
     },
-    "forms": {
+    "form": {
       "supply-audit-finding": {
-        "version": 1,
-        "title": {
-          "fa": "یافته‌ی ممیزی تأمین‌کننده جدید",
-          "en": "New supplier audit finding"
-        },
         "description": {
           "en": "New supplier audit finding / Edit supplier audit finding (one form, create and edit modes)",
           "fa": "یافته‌ی ممیزی تأمین‌کننده جدید / ویرایش یافته‌ی ممیزی تأمین‌کننده (یک فرم، حالت ایجاد و ویرایش)"
         },
-        "payload": {
-          "id": "supply-audit-finding",
-          "openIn": "dialog",
-          "columns": 2,
-          "fields": [
-            {
-              "name": "auditId",
-              "label": {
-                "fa": "ممیزی",
-                "en": "Audit"
-              },
-              "kind": "select",
-              "optionsFrom": "supply-supplier-audit-options",
-              "required": true
-            },
-            {
-              "name": "finding",
-              "label": {
-                "fa": "یافته",
-                "en": "Finding"
-              },
-              "kind": "textArea",
-              "span": 2,
-              "required": true
-            },
-            {
-              "name": "severityId",
-              "label": {
-                "fa": "شدت",
-                "en": "Severity"
-              },
-              "kind": "select",
-              "optionsFrom": "supply-code-finding-severity-options",
-              "required": true
-            },
-            {
-              "name": "action",
-              "label": {
-                "fa": "اقدام اصلاحی",
-                "en": "Corrective action"
-              },
-              "kind": "textArea",
-              "span": 2
-            },
-            {
-              "name": "actionOwner",
-              "label": {
-                "fa": "مسئول اقدام",
-                "en": "Action owner"
-              },
-              "kind": "text"
-            },
-            {
-              "name": "dueDate",
-              "label": {
-                "fa": "مهلت",
-                "en": "Due date"
-              },
-              "kind": "date"
-            },
-            {
-              "name": "closed",
-              "label": {
-                "fa": "بسته‌شده",
-                "en": "Closed"
-              },
-              "kind": "checkbox"
-            }
-          ],
-          "modes": {
-            "create": {
-              "title": {
-                "fa": "یافته‌ی ممیزی تأمین‌کننده جدید",
-                "en": "New supplier audit finding"
-              },
-              "submitLabel": {
-                "fa": "ثبت",
-                "en": "Save"
-              },
-              "actionKey": "supply-audit-finding-create"
-            },
-            "edit": {
-              "title": {
-                "fa": "ویرایش یافته‌ی ممیزی تأمین‌کننده",
-                "en": "Edit supplier audit finding"
-              },
-              "actionKey": "supply-audit-finding-edit",
-              "warnOnLeave": true
-            }
-          }
-        }
-      }
-    },
-    "sources": {
-      "supply-audit-finding-grid": {
-        "version": 1,
-        "title": {
-          "fa": "فهرست یافته‌ی ممیزی تأمین‌کننده",
-          "en": "Supplier audit finding list"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "supply-audit-finding",
-            "fields": [
-              "auditId",
-              "severityId",
-              "actionOwner",
-              "dueDate",
-              "closed",
-              "isActive"
-            ],
-            "lookups": [
-              {
-                "name": "auditIdName",
-                "field": "auditId",
-                "label": "code"
-              },
-              {
-                "name": "severityIdName",
-                "field": "severityId",
-                "label": "title"
-              }
-            ]
-          }
-        }
+        "openIn": "dialog",
+        "create": { "title": { "fa": "یافته‌ی ممیزی تأمین‌کننده جدید", "en": "New supplier audit finding" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
+        "edit": { "title": { "fa": "ویرایش یافته‌ی ممیزی تأمین‌کننده", "en": "Edit supplier audit finding" }, "warnOnLeave": true },
+        "fields": [
+          "auditId",
+          { "name": "finding", "kind": "textArea" },
+          { "name": "severityId", "optionsFrom": "supply-code-finding-severity-options" },
+          { "name": "action", "kind": "textArea" },
+          { "name": "actionOwner", "kind": "text" },
+          "dueDate",
+          "closed"
+        ]
       }
     }
   }

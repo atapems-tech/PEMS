@@ -12,186 +12,122 @@
       "module": "supply",
       "slug": "award",
       "titleField": "code",
-      "legacy": {
-        "recordType": "supply-award"
-      },
-      "origin": {
-        "kind": "record-type",
-        "key": "supply-award",
-        "props": [
-          "titleField",
-          "fields",
-          "permissions",
-          "listPage"
-        ]
-      }
+      "legacy": { "recordType": "supply-award" },
+      "origin": { "kind": "record-type", "key": "supply-award", "props": ["titleField", "fields", "permissions", "listPage"] }
     },
+    "menu": { "in": "supply", "order": 5 },
     "fields": [
       {
         "name": "code",
         "type": "text",
-        "title": {
-          "fa": "شماره",
-          "en": "Number"
-        },
+        "title": { "fa": "شماره", "en": "Number" },
         "maxLength": 30,
         "unique": true,
         "numbering": "AW-{jyyyy}-{seq:4}",
         "searchable": true,
         "sortable": "desc"
       },
-      {
-        "name": "routeId",
-        "type": "lookup",
-        "title": {
-          "fa": "مسیر خرید",
-          "en": "Purchase route"
-        },
-        "target": "supply-purchase-route"
-      },
-      {
-        "name": "minutesId",
-        "type": "lookup",
-        "title": {
-          "fa": "صورتجلسه‌ی بازگشایی",
-          "en": "Opening minutes"
-        },
-        "target": "supply-opening-minutes"
-      },
-      {
-        "name": "committeeDate",
-        "type": "date",
-        "title": {
-          "fa": "تاریخ کمیسیون",
-          "en": "Committee date"
-        },
-        "required": true
-      },
-      {
-        "name": "decisionId",
-        "type": "lookup",
-        "title": {
-          "fa": "تصمیم کمیسیون",
-          "en": "Committee decision"
-        },
-        "target": "supply-code",
-        "required": true
-      },
-      {
-        "name": "winnerVendorId",
-        "type": "number",
-        "title": {
-          "fa": "برنده",
-          "en": "Winner"
-        }
-      },
-      {
-        "name": "awardAmount",
-        "type": "decimal",
-        "title": {
-          "fa": "مبلغ قرارداد/سفارش",
-          "en": "Award amount"
-        },
-        "precision": 18,
-        "scale": 2,
-        "min": 0
-      },
-      {
-        "name": "reasons",
-        "type": "text",
-        "title": {
-          "fa": "دلایل",
-          "en": "Reasons"
-        },
-        "multiline": true,
-        "required": true
-      },
-      {
-        "name": "letterDate",
-        "type": "date",
-        "title": {
-          "fa": "تاریخ ابلاغ برنده",
-          "en": "Award letter date"
-        }
-      },
-      {
-        "name": "signedLetter",
-        "type": "file",
-        "title": {
-          "fa": "نامه‌ی ابلاغ امضاشده",
-          "en": "Signed award letter"
-        }
-      },
-      {
-        "name": "status",
-        "type": "status",
-        "title": {
-          "fa": "وضعیت",
-          "en": "Status"
-        },
-        "workflow": "supply-award-approval"
-      }
+      { "name": "routeId", "type": "lookup", "title": { "fa": "مسیر خرید", "en": "Purchase route" }, "target": "supply-purchase-route" },
+      { "name": "minutesId", "type": "lookup", "title": { "fa": "صورتجلسه‌ی بازگشایی", "en": "Opening minutes" }, "target": "supply-opening-minutes" },
+      { "name": "committeeDate", "type": "date", "title": { "fa": "تاریخ کمیسیون", "en": "Committee date" }, "required": true },
+      { "name": "decisionId", "type": "lookup", "title": { "fa": "تصمیم کمیسیون", "en": "Committee decision" }, "target": "supply-code", "required": true },
+      { "name": "winnerVendorId", "type": "number", "title": { "fa": "برنده", "en": "Winner" } },
+      { "name": "awardAmount", "type": "decimal", "title": { "fa": "مبلغ قرارداد/سفارش", "en": "Award amount" }, "precision": 18, "scale": 2, "min": 0 },
+      { "name": "reasons", "type": "text", "title": { "fa": "دلایل", "en": "Reasons" }, "multiline": true, "required": true },
+      { "name": "letterDate", "type": "date", "title": { "fa": "تاریخ ابلاغ برنده", "en": "Award letter date" } },
+      { "name": "signedLetter", "type": "file", "title": { "fa": "نامه‌ی ابلاغ امضاشده", "en": "Signed award letter" } },
+      { "name": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" }, "workflow": "supply-award-approval" }
     ],
-    "access": {
-      "permissions": {
-        "read": "Supply.View",
-        "create": "Supply.Tender",
-        "edit": "Supply.Tender",
-        "delete": "Supply.Approve"
+    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Tender", "edit": "Supply.Tender", "delete": "Supply.Approve" } },
+    "list": {
+      "page": "/p/supply-awards",
+      "supply-awards": {
+        "title": { "fa": "تصمیم‌های انتخاب برنده", "en": "Award decisions" },
+        "description": null,
+        "permission": "Supply.View",
+        "columns": [
+          "code",
+          "routeIdName",
+          "minutesIdName",
+          { "key": "committeeDate", "width": 160 },
+          "decisionIdName",
+          { "key": "winnerVendorId", "width": 160 },
+          { "key": "awardAmount", "width": 160 },
+          { "key": "letterDate", "width": 160 },
+          { "key": "status", "header": null },
+          { "key": "isActive", "width": 90 }
+        ],
+        "width": 200,
+        "buttons": [{ "key": "edit", "url": "/f/supply-award/{id}" }, { "key": "toggle", "url": "/a/supply-award-toggle" }],
+        "buttonsWidth": 240,
+        "args": { "newUrl": "/f/supply-award", "newLabel": { "fa": "جدید", "en": "New" } },
+        "rows": {
+          "key": "supply-award-grid",
+          "title": { "fa": "فهرست تصمیم انتخاب برنده", "en": "Award decision list" },
+          "description": null,
+          "fields": ["code", "routeId", "minutesId", "committeeDate", "decisionId", "winnerVendorId", "awardAmount", "letterDate", "status", "isActive"],
+          "search": ["code"],
+          "sort": ["-code"],
+          "lookups": { "routeIdName": "routeId.code", "minutesIdName": "minutesId.code", "decisionIdName": "decisionId.title" }
+        }
       }
     },
-    "list": {
-      "page": "/p/supply-awards"
-    },
-    "sources": {
-      "supply-award-grid": {
-        "version": 1,
-        "title": {
-          "fa": "فهرست تصمیم انتخاب برنده",
-          "en": "Award decision list"
+    "form": {
+      "supply-award": {
+        "description": {
+          "en": "New award decision / Edit award decision (one form, create and edit modes)",
+          "fa": "تصمیم انتخاب برنده جدید / ویرایش تصمیم انتخاب برنده (یک فرم، حالت ایجاد و ویرایش)"
         },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "supply-award",
-            "fields": [
-              "code",
-              "routeId",
-              "minutesId",
-              "committeeDate",
-              "decisionId",
-              "winnerVendorId",
-              "awardAmount",
-              "letterDate",
-              "status",
-              "isActive"
-            ],
-            "search": [
-              "code"
-            ],
-            "sort": [
-              "-code"
-            ],
-            "lookups": [
+        "openIn": "dialog",
+        "create": {
+          "title": { "fa": "تصمیم انتخاب برنده جدید", "en": "New award decision" },
+          "submitLabel": { "fa": "ثبت", "en": "Save" },
+          "save": {
+            "description": null,
+            "success": { "fa": "تصمیم انتخاب برنده ثبت شد.", "en": "Award decision saved." },
+            "redirect": "/p/supply-awards",
+            "steps": [
+              { "handler": "file.upload", "as": "signedLetter", "parameters": { "field": "signedLetter", "profile": "attachment", "folder": "supply-award" } },
               {
-                "name": "routeIdName",
-                "field": "routeId",
-                "label": "code"
+                "handler": "record.create",
+                "as": "rec",
+                "parameters": {
+                  "recordType": "supply-award",
+                  "map": {
+                    "routeId": "routeId",
+                    "minutesId": "minutesId",
+                    "committeeDate": "committeeDate",
+                    "decisionId": "decisionId",
+                    "winnerVendorId": "winnerVendorId",
+                    "awardAmount": "awardAmount",
+                    "reasons": "reasons",
+                    "letterDate": "letterDate",
+                    "signedLetterKey": "signedLetter"
+                  },
+                  "required": ["committeeDate", "decisionId", "reasons"]
+                },
+                "values": { "signedLetterKey": "step:signedLetter.key" }
               },
               {
-                "name": "minutesIdName",
-                "field": "minutesId",
-                "label": "code"
-              },
-              {
-                "name": "decisionIdName",
-                "field": "decisionId",
-                "label": "title"
+                "handler": "workflow.start",
+                "values": { "recordId": "step:rec.id" },
+                "parameters": { "workflow": "supply-award-approval", "recordType": "supply-award" }
               }
             ]
           }
-        }
+        },
+        "edit": { "title": { "fa": "ویرایش تصمیم انتخاب برنده", "en": "Edit award decision" }, "warnOnLeave": true, "fields": { "signedLetter": null } },
+        "fields": [
+          "routeId",
+          "minutesId",
+          "committeeDate",
+          { "name": "decisionId", "optionsFrom": "supply-code-committee-decision-options" },
+          { "name": "winnerVendorId", "kind": "select", "optionsFrom": "po-vendors", "searched": true },
+          "awardAmount",
+          { "name": "reasons", "kind": "textArea" },
+          "letterDate",
+          { "name": "signedLetter", "kind": "file", "span": 2 }
+        ]
       }
     }
   }

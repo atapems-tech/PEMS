@@ -12,18 +12,11 @@
     "en": "One line of a goods receipt on the table IrnReceiptLines: the lines of a receipt and adding a line while the receipt is a Draft. The accepted, rejected and hold quantities are still written by the lifecycle service."
   },
   "payload": {
-    "model": {
-      "module": "warehouse",
-      "slug": "irn-line",
-      "titleField": "material-item"
-    },
+    "model": { "module": "warehouse", "slug": "irn-line", "titleField": "material-item" },
     "storage": {
       "adopt": {
         "entity": "IrnReceiptLine",
-        "table": {
-          "name": "IrnReceiptLines",
-          "key": "IrnReceiptLineId"
-        },
+        "table": { "name": "IrnReceiptLines", "key": "IrnReceiptLineId" },
         "write": true,
         "columns": {
           "irn": "IrnReceiptId",
@@ -45,208 +38,55 @@
           "rejection-decided-at": "RejectionDecidedAt",
           "rejection-decided-by": "RejectionDecidedByUserName"
         },
-        "system": {
-          "is-active": "IsActive",
-          "created-at": "CreatedDate",
-          "created-by": "CreatedBy",
-          "updated-at": null,
-          "updated-by": "ModifiedBy"
-        }
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
     },
     "fields": [
-      {
-        "slug": "irn",
-        "type": "lookup",
-        "title": {
-          "fa": "رسید ورودی",
-          "en": "Incoming receipt"
-        },
-        "target": "warehouse.irn",
-        "required": true
-      },
+      { "slug": "irn", "type": "lookup", "title": { "fa": "رسید ورودی", "en": "Incoming receipt" }, "target": "warehouse.irn", "required": true },
       {
         "slug": "material-item",
         "type": "lookup",
-        "title": {
-          "fa": "متریال",
-          "en": "Material"
-        },
+        "title": { "fa": "متریال", "en": "Material" },
         "target": "entity:MaterialItem",
         "targetLabel": "{MaterialCode} - {Description}",
         "labelWith": "model",
         "required": true
       },
-      {
-        "slug": "received-quantity",
-        "type": "decimal",
-        "title": {
-          "fa": "مقدار دریافتی",
-          "en": "Received quantity"
-        },
-        "precision": 18,
-        "scale": 3,
-        "required": true
-      },
-      {
-        "slug": "accepted-quantity",
-        "type": "decimal",
-        "title": {
-          "fa": "پذیرفته",
-          "en": "Accepted"
-        },
-        "precision": 18,
-        "scale": 3
-      },
-      {
-        "slug": "rejected-quantity",
-        "type": "decimal",
-        "title": {
-          "fa": "ردشده",
-          "en": "Rejected"
-        },
-        "precision": 18,
-        "scale": 3
-      },
-      {
-        "slug": "hold-quantity",
-        "type": "decimal",
-        "title": {
-          "fa": "معلق",
-          "en": "Hold"
-        },
-        "precision": 18,
-        "scale": 3
-      },
-      {
-        "slug": "uom",
-        "type": "lookup",
-        "title": {
-          "fa": "واحد",
-          "en": "Unit"
-        },
-        "target": "entity:MaterialUOM",
-        "targetLabel": "Code",
-        "labelWith": "model"
-      },
-      {
-        "slug": "notes",
-        "type": "text",
-        "title": {
-          "fa": "یادداشت",
-          "en": "Notes"
-        },
-        "multiline": true
-      },
-      {
-        "slug": "rejection-action",
-        "type": "text",
-        "title": {
-          "fa": "تصمیم رد",
-          "en": "Rejection action"
-        },
-        "maxLength": 20
-      },
-      {
-        "slug": "hold-accepted-quantity",
-        "type": "decimal",
-        "title": {
-          "fa": "پذیرفته از معلق",
-          "en": "Accepted from hold"
-        },
-        "precision": 18,
-        "scale": 3
-      },
-      {
-        "slug": "hold-rejected-quantity",
-        "type": "decimal",
-        "title": {
-          "fa": "ردشده از معلق",
-          "en": "Rejected from hold"
-        },
-        "precision": 18,
-        "scale": 3
-      },
-      {
-        "slug": "hold-resolved-at",
-        "type": "datetime",
-        "title": {
-          "fa": "زمان رفع تعلیق",
-          "en": "Hold resolved at"
-        }
-      },
+      { "slug": "received-quantity", "type": "decimal", "title": { "fa": "مقدار دریافتی", "en": "Received quantity" }, "precision": 18, "scale": 3, "required": true },
+      { "slug": "accepted-quantity", "type": "decimal", "title": { "fa": "پذیرفته", "en": "Accepted" }, "precision": 18, "scale": 3 },
+      { "slug": "rejected-quantity", "type": "decimal", "title": { "fa": "ردشده", "en": "Rejected" }, "precision": 18, "scale": 3 },
+      { "slug": "hold-quantity", "type": "decimal", "title": { "fa": "معلق", "en": "Hold" }, "precision": 18, "scale": 3 },
+      { "slug": "uom", "type": "lookup", "title": { "fa": "واحد", "en": "Unit" }, "target": "entity:MaterialUOM", "targetLabel": "Code", "labelWith": "model" },
+      { "slug": "notes", "type": "text", "title": { "fa": "یادداشت", "en": "Notes" }, "multiline": true },
+      { "slug": "rejection-action", "type": "text", "title": { "fa": "تصمیم رد", "en": "Rejection action" }, "maxLength": 20 },
+      { "slug": "hold-accepted-quantity", "type": "decimal", "title": { "fa": "پذیرفته از معلق", "en": "Accepted from hold" }, "precision": 18, "scale": 3 },
+      { "slug": "hold-rejected-quantity", "type": "decimal", "title": { "fa": "ردشده از معلق", "en": "Rejected from hold" }, "precision": 18, "scale": 3 },
+      { "slug": "hold-resolved-at", "type": "datetime", "title": { "fa": "زمان رفع تعلیق", "en": "Hold resolved at" } },
       {
         "slug": "storage-location",
         "type": "lookup",
-        "title": {
-          "fa": "محل نگهداری",
-          "en": "Storage location"
-        },
+        "title": { "fa": "محل نگهداری", "en": "Storage location" },
         "target": "entity:StorageLocation",
         "targetLabel": "Code",
         "labelWith": "model"
       },
-      {
-        "slug": "hold-resolved-by",
-        "type": "text",
-        "title": {
-          "fa": "رفع‌کننده‌ی تعلیق",
-          "en": "Hold resolved by"
-        },
-        "maxLength": 256
-      },
-      {
-        "slug": "hold-resolution-notes",
-        "type": "text",
-        "title": {
-          "fa": "یادداشت رفع تعلیق",
-          "en": "Hold resolution notes"
-        },
-        "maxLength": 1000
-      },
-      {
-        "slug": "order-line",
-        "type": "lookup",
-        "title": {
-          "en": "Order line",
-          "fa": "ردیف سفارش"
-        },
-        "target": "warehouse.order-line"
-      },
-      {
-        "slug": "rejection-decided-at",
-        "type": "datetime",
-        "title": {
-          "en": "Rejection decided at",
-          "fa": "زمان تصمیم درباره‌ی ردشده"
-        }
-      },
-      {
-        "slug": "rejection-decided-by",
-        "type": "text",
-        "title": {
-          "en": "Rejection decided by",
-          "fa": "تصمیم‌گیرنده درباره‌ی ردشده"
-        },
-        "maxLength": 256
-      }
+      { "slug": "hold-resolved-by", "type": "text", "title": { "fa": "رفع‌کننده‌ی تعلیق", "en": "Hold resolved by" }, "maxLength": 256 },
+      { "slug": "hold-resolution-notes", "type": "text", "title": { "fa": "یادداشت رفع تعلیق", "en": "Hold resolution notes" }, "maxLength": 1000 },
+      { "slug": "order-line", "type": "lookup", "title": { "en": "Order line", "fa": "ردیف سفارش" }, "target": "warehouse.order-line" },
+      { "slug": "rejection-decided-at", "type": "datetime", "title": { "en": "Rejection decided at", "fa": "زمان تصمیم درباره‌ی ردشده" } },
+      { "slug": "rejection-decided-by", "type": "text", "title": { "en": "Rejection decided by", "fa": "تصمیم‌گیرنده درباره‌ی ردشده" }, "maxLength": 256 }
     ],
     "rules": {
       "validation": [
         {
           "when": "values['received-quantity'] <= 0",
           "field": "received-quantity",
-          "message": {
-            "fa": "مقدار دریافتی باید بیشتر از صفر باشد.",
-            "en": "Received quantity must be greater than zero."
-          }
+          "message": { "fa": "مقدار دریافتی باید بیشتر از صفر باشد.", "en": "Received quantity must be greater than zero." }
         },
         {
           "on": "create",
           "when": "lookups.receipt.state != 'draft'",
-          "lookups": {
-            "receipt": "irn"
-          },
+          "lookups": { "receipt": "irn" },
           "field": "irn",
           "message": {
             "fa": "قلم فقط در وضعیت پیش‌نویس IRN افزوده می‌شود (وضعیت فعلی: {= lookups.receipt.state}).",
@@ -257,10 +97,7 @@
           "on": "update",
           "when": "coalesce(values['accepted-quantity'], 0) < 0 or coalesce(values['rejected-quantity'], 0) < 0 or coalesce(values['hold-quantity'], 0) < 0",
           "field": "accepted-quantity",
-          "message": {
-            "fa": "مقادیر Disposition نمی‌توانند منفی باشند.",
-            "en": "Disposition quantities cannot be negative."
-          }
+          "message": { "fa": "مقادیر Disposition نمی‌توانند منفی باشند.", "en": "Disposition quantities cannot be negative." }
         },
         {
           "on": "update",
@@ -275,418 +112,20 @@
           "on": "update",
           "when": "coalesce(values['hold-accepted-quantity'], 0) < 0 or coalesce(values['hold-rejected-quantity'], 0) < 0",
           "field": "hold-accepted-quantity",
-          "message": {
-            "fa": "مقدار نمی‌تواند منفی باشد.",
-            "en": "Quantities cannot be negative."
-          }
+          "message": { "fa": "مقدار نمی‌تواند منفی باشد.", "en": "Quantities cannot be negative." }
         }
       ]
     },
     "access": {
-      "everyone": [
-        "read",
-        "create",
-        "edit"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "permission": "IRN.View"
-          }
-        ]
-      }
-    },
-    "actions": {
-      "irn-add-line": {
-        "version": 1,
-        "title": {
-          "fa": "افزودن قلم",
-          "en": "Add a line"
-        },
-        "description": {
-          "fa": "افزودن قلم",
-          "en": "Add a line"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "record.create",
-          "permission": "IRN.Create",
-          "parameters": {
-            "recordType": "warehouse.irn-line",
-            "map": {
-              "irnReceiptId": "irn",
-              "materialItemId": "material-item",
-              "receivedQuantity": "received-quantity"
-            }
-          },
-          "success": {
-            "fa": "قلم افزوده شد.",
-            "en": "The line was added."
-          },
-          "redirect": "/p/irn-details?id={irnReceiptId}"
-        }
-      },
-      "irn-receive-from-po": {
-        "version": 1,
-        "title": {
-          "en": "Receive against an order line",
-          "fa": "دریافت از خط سفارش"
-        },
-        "description": {
-          "en": "Receive against an order line",
-          "fa": "دریافت از خط سفارش"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "permission": "IRN.Create",
-          "parameters": {
-            "steps": [
-              {
-                "as": "irn",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "warehouse.irn",
-                  "match": {
-                    "id": "irnKey"
-                  },
-                  "missing": {
-                    "en": "Not found.",
-                    "fa": "پیدا نشد."
-                  }
-                },
-                "values": {
-                  "irnKey": "field:id"
-                }
-              },
-              {
-                "as": "head",
-                "handler": "values.compute",
-                "parameters": {
-                  "refuse": [
-                    {
-                      "when": "values.state != 'draft'",
-                      "message": {
-                        "en": "Lines can only be added while the receipt is in Draft (current status: {state}).",
-                        "fa": "ردیف فقط در وضعیت پیش‌نویس رسید اضافه می‌شود (وضعیت فعلی: {state})."
-                      }
-                    },
-                    {
-                      "when": "isEmpty(values.order)",
-                      "message": {
-                        "en": "This receipt is not linked to a purchase order.",
-                        "fa": "این رسید به سفارش خرید وصل نیست."
-                      }
-                    },
-                    {
-                      "when": "coalesce(number(values.quantity), 0) == 0",
-                      "message": {
-                        "en": "Enter a quantity for at least one line.",
-                        "fa": "حداقل برای یک ردیف مقدار وارد کنید."
-                      }
-                    },
-                    {
-                      "when": "number(values.quantity) < 0",
-                      "message": {
-                        "en": "Quantities cannot be negative.",
-                        "fa": "مقدار نمی‌تواند منفی باشد."
-                      }
-                    }
-                  ],
-                  "values": {
-                    "ok": "'yes'"
-                  }
-                },
-                "values": {
-                  "state": "step:irn.state",
-                  "order": "step:irn.purchase-order",
-                  "quantity": "field:quantity"
-                }
-              },
-              {
-                "as": "po",
-                "handler": "entity.read",
-                "parameters": {
-                  "entity": "PurchaseOrder",
-                  "match": {
-                    "PoId": "orderId"
-                  },
-                  "missing": {
-                    "en": "Not found.",
-                    "fa": "پیدا نشد."
-                  },
-                  "permission": "IRN.Create"
-                },
-                "values": {
-                  "orderId": "step:irn.purchase-order"
-                }
-              },
-              {
-                "as": "order",
-                "handler": "values.compute",
-                "parameters": {
-                  "refuse": [
-                    {
-                      "when": "values.status != 'Issued'",
-                      "message": {
-                        "en": "The purchase order is not issued (current status: {status}).",
-                        "fa": "سفارش خرید صادر نشده است (وضعیت فعلی: {status})."
-                      }
-                    },
-                    {
-                      "when": "text(values.orderVendor) != text(values.vendor)",
-                      "message": {
-                        "en": "The receipt vendor differs from the PO vendor.",
-                        "fa": "فروشنده‌ی رسید با فروشنده‌ی PO یکی نیست."
-                      }
-                    }
-                  ],
-                  "values": {
-                    "ok": "'yes'"
-                  }
-                },
-                "values": {
-                  "status": "step:po.Status",
-                  "orderVendor": "step:po.VendorId",
-                  "vendor": "step:irn.vendor"
-                }
-              },
-              {
-                "as": "line",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "warehouse.order-line",
-                  "match": {
-                    "id": "lineKey",
-                    "order": "orderKey"
-                  },
-                  "missing": {
-                    "en": "A line does not belong to the PO of this receipt.",
-                    "fa": "یکی از ردیف‌ها متعلق به PO این رسید نیست."
-                  }
-                },
-                "values": {
-                  "lineKey": "field:purchaseOrderLineId",
-                  "orderKey": "step:irn.purchase-order"
-                }
-              },
-              {
-                "as": "item",
-                "handler": "values.compute",
-                "parameters": {
-                  "refuse": [
-                    {
-                      "when": "isEmpty(values.material)",
-                      "message": {
-                        "en": "A non-catalogued PO line cannot be received into stock.",
-                        "fa": "ردیف PO بدون کد کالا را نمی‌توان به انبار وارد کرد."
-                      }
-                    }
-                  ],
-                  "values": {
-                    "ok": "'yes'"
-                  }
-                },
-                "values": {
-                  "material": "step:line.material-item"
-                }
-              },
-              {
-                "as": "material",
-                "handler": "entity.read",
-                "parameters": {
-                  "entity": "MaterialItem",
-                  "match": {
-                    "MaterialItemId": "materialId"
-                  },
-                  "missing": {
-                    "en": "A non-catalogued PO line cannot be received into stock.",
-                    "fa": "ردیف PO بدون کد کالا را نمی‌توان به انبار وارد کرد."
-                  },
-                  "permission": "IRN.Create"
-                },
-                "values": {
-                  "materialId": "step:line.material-item"
-                }
-              },
-              {
-                "as": "made",
-                "handler": "record.create",
-                "parameters": {
-                  "recordType": "warehouse.irn-line",
-                  "map": {
-                    "irnKey": "irn",
-                    "lineKey": "order-line",
-                    "materialId": "material-item",
-                    "quantity": "received-quantity",
-                    "uomId": "uom"
-                  }
-                },
-                "values": {
-                  "irnKey": "field:id",
-                  "lineKey": "step:line.id",
-                  "materialId": "step:line.material-item",
-                  "quantity": "field:quantity",
-                  "uomId": "step:material.UomId"
-                }
-              }
-            ]
-          },
-          "success": {
-            "en": "The line was received.",
-            "fa": "قلم دریافت شد."
-          },
-          "redirect": "/p/irn-details?id={id}"
-        }
-      },
-      "irn-decide-rejection": {
-        "version": 1,
-        "title": {
-          "en": "The buyer's decision on a rejected line",
-          "fa": "تصمیم خریدار درباره‌ی قلم ردشده"
-        },
-        "description": {
-          "en": "The buyer's decision on a rejected line",
-          "fa": "تصمیم خریدار درباره‌ی قلم ردشده"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "permission": "PurchaseOrder.Edit",
-          "parameters": {
-            "steps": [
-              {
-                "as": "line",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "warehouse.irn-line",
-                  "match": {
-                    "id": "lineKey"
-                  },
-                  "missing": {
-                    "en": "Not found.",
-                    "fa": "پیدا نشد."
-                  },
-                  "permission": "PurchaseOrder.Edit"
-                },
-                "values": {
-                  "lineKey": "field:lineId"
-                }
-              },
-              {
-                "as": "irn",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "warehouse.irn",
-                  "match": {
-                    "id": "irnKey"
-                  },
-                  "missing": {
-                    "en": "Not found.",
-                    "fa": "پیدا نشد."
-                  },
-                  "permission": "PurchaseOrder.Edit"
-                },
-                "values": {
-                  "irnKey": "step:line.irn"
-                }
-              },
-              {
-                "as": "c",
-                "handler": "values.compute",
-                "parameters": {
-                  "refuse": [
-                    {
-                      "when": "values.decision != 'Replace' and values.decision != 'CloseShort'",
-                      "message": {
-                        "en": "Unknown decision.",
-                        "fa": "تصمیم نامعتبر است."
-                      }
-                    },
-                    {
-                      "when": "isEmpty(values.orderLine)",
-                      "message": {
-                        "en": "This receipt line is not linked to a PO line.",
-                        "fa": "این ردیف رسید به ردیف PO وصل نیست."
-                      }
-                    },
-                    {
-                      "when": "values.state != 'closed'",
-                      "message": {
-                        "en": "The decision is possible after the disposition is approved (current status: {state}).",
-                        "fa": "تصمیم پس از تأیید نتیجه‌ی بازرسی ممکن است (وضعیت فعلی: {state})."
-                      }
-                    },
-                    {
-                      "when": "coalesce(number(values.rejected), 0) + coalesce(number(values.held), 0) <= 0",
-                      "message": {
-                        "en": "Nothing was rejected on this line.",
-                        "fa": "در این ردیف مقداری رد نشده است."
-                      }
-                    }
-                  ],
-                  "values": {
-                    "by": "user.name"
-                  }
-                },
-                "values": {
-                  "decision": "field:action",
-                  "orderLine": "step:line.order-line",
-                  "state": "step:irn.state",
-                  "rejected": "step:line.rejected-quantity",
-                  "held": "step:line.hold-rejected-quantity"
-                }
-              },
-              {
-                "handler": "record.update-where",
-                "parameters": {
-                  "recordType": "warehouse.irn-line",
-                  "where": {
-                    "id": "param:lineKey"
-                  },
-                  "set": {
-                    "rejection-action": "values.decision",
-                    "rejection-decided-at": "now()",
-                    "rejection-decided-by": "values.by"
-                  },
-                  "permission": "PurchaseOrder.Edit"
-                },
-                "values": {
-                  "lineKey": "step:line.id",
-                  "decision": "field:action",
-                  "by": "step:c.by"
-                }
-              }
-            ]
-          },
-          "success": {
-            "en": "The decision was recorded.",
-            "fa": "تصمیم ثبت شد."
-          },
-          "redirect": "/p/irn-details?id={id}"
-        }
-      }
+      "everyone": ["read", "create", "edit"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": { "default": "none", "rules": [{ "permission": "IRN.View" }] }
     },
     "sources": {
       "irn-lines": {
         "version": 1,
-        "title": {
-          "fa": "اقلام رسید ورودی",
-          "en": "Incoming receipt lines"
-        },
-        "description": {
-          "fa": "اقلام رسید ورودی",
-          "en": "Incoming receipt lines"
-        },
+        "title": { "fa": "اقلام رسید ورودی", "en": "Incoming receipt lines" },
+        "description": { "fa": "اقلام رسید ورودی", "en": "Incoming receipt lines" },
         "payload": {
           "kind": "grid",
           "provider": "record",
@@ -701,46 +140,15 @@
               "hold-quantity",
               "rejection-action",
               "notes",
-              {
-                "name": "material-item",
-                "hidden": true
-              },
-              {
-                "name": "uom",
-                "hidden": true
-              },
-              {
-                "name": "hold-accepted-quantity",
-                "hidden": true
-              },
-              {
-                "name": "hold-rejected-quantity",
-                "hidden": true
-              },
-              {
-                "name": "hold-resolved-at",
-                "hidden": true
-              }
+              { "name": "material-item", "hidden": true },
+              { "name": "uom", "hidden": true },
+              { "name": "hold-accepted-quantity", "hidden": true },
+              { "name": "hold-rejected-quantity", "hidden": true },
+              { "name": "hold-resolved-at", "hidden": true }
             ],
-            "where": {
-              "irn": "param:id",
-              "is-active": true
-            },
-            "sort": [
-              "id"
-            ],
-            "lookups": [
-              {
-                "name": "material",
-                "field": "material-item",
-                "label": "{MaterialCode} - {Description}"
-              },
-              {
-                "name": "unit",
-                "field": "uom",
-                "label": "Code"
-              }
-            ],
+            "where": { "irn": "param:id", "is-active": true },
+            "sort": ["id"],
+            "lookups": [{ "name": "material", "field": "material-item", "label": "{MaterialCode} - {Description}" }, { "name": "unit", "field": "uom", "label": "Code" }],
             "computed": [
               {
                 "name": "holdResolution",
@@ -760,14 +168,8 @@
       },
       "irn-osd": {
         "version": 1,
-        "title": {
-          "en": "Over, short and damaged report of a receipt",
-          "fa": "گزارش مازاد، کسری و آسیب‌دیده‌ی رسید"
-        },
-        "description": {
-          "en": "Over, short and damaged report of a receipt",
-          "fa": "گزارش مازاد، کسری و آسیب‌دیده‌ی رسید"
-        },
+        "title": { "en": "Over, short and damaged report of a receipt", "fa": "گزارش مازاد، کسری و آسیب‌دیده‌ی رسید" },
+        "description": { "en": "Over, short and damaged report of a receipt", "fa": "گزارش مازاد، کسری و آسیب‌دیده‌ی رسید" },
         "payload": {
           "kind": "grid",
           "provider": "record",
@@ -779,61 +181,20 @@
               "received-quantity",
               "notes",
               "rejection-action",
-              {
-                "name": "order-line",
-                "hidden": true
-              },
-              {
-                "name": "material-item",
-                "hidden": true
-              },
-              {
-                "name": "accepted-quantity",
-                "hidden": true
-              },
-              {
-                "name": "rejected-quantity",
-                "hidden": true
-              },
-              {
-                "name": "hold-quantity",
-                "hidden": true
-              },
-              {
-                "name": "hold-accepted-quantity",
-                "hidden": true
-              },
-              {
-                "name": "hold-rejected-quantity",
-                "hidden": true
-              },
-              {
-                "name": "hold-resolved-at",
-                "hidden": true
-              }
+              { "name": "order-line", "hidden": true },
+              { "name": "material-item", "hidden": true },
+              { "name": "accepted-quantity", "hidden": true },
+              { "name": "rejected-quantity", "hidden": true },
+              { "name": "hold-quantity", "hidden": true },
+              { "name": "hold-accepted-quantity", "hidden": true },
+              { "name": "hold-rejected-quantity", "hidden": true },
+              { "name": "hold-resolved-at", "hidden": true }
             ],
-            "where": {
-              "irn": "param:id",
-              "is-active": true
-            },
-            "sort": [
-              "id"
-            ],
+            "where": { "irn": "param:id", "is-active": true },
+            "sort": ["id"],
             "lookups": [
-              {
-                "name": "material",
-                "field": "material-item",
-                "label": "MaterialCode"
-              },
-              {
-                "name": "orderLineText",
-                "field": "order-line",
-                "label": "description",
-                "columns": {
-                  "poLineNo": "line-no",
-                  "orderQuantity": "quantity"
-                }
-              }
+              { "name": "material", "field": "material-item", "label": "MaterialCode" },
+              { "name": "orderLineText", "field": "order-line", "label": "description", "columns": { "poLineNo": "line-no", "orderQuantity": "quantity" } }
             ],
             "counts": [
               {
@@ -842,20 +203,7 @@
                 "parent": "order-line",
                 "measure": "sum",
                 "field": "received-quantity",
-                "where": {
-                  "is-active": true,
-                  "irn.is-active": true,
-                  "irn.state": {
-                    "in": [
-                      "submitted",
-                      "pending-approval",
-                      "closed"
-                    ]
-                  },
-                  "irn": {
-                    "lt": "param:id"
-                  }
-                },
+                "where": { "is-active": true, "irn.is-active": true, "irn.state": { "in": ["submitted", "pending-approval", "closed"] }, "irn": { "lt": "param:id" } },
                 "everyRow": true,
                 "on": "order-line"
               },
@@ -865,14 +213,7 @@
                 "parent": "order-line",
                 "measure": "sum",
                 "expr": "(row['rejection-action'] == 'CloseShort' ? 0 : coalesce(row['rejected-quantity'], 0) + (row['hold-resolved-at'] != null ? coalesce(row['hold-rejected-quantity'], 0) : 0))",
-                "where": {
-                  "is-active": true,
-                  "irn.is-active": true,
-                  "irn.state": "closed",
-                  "irn": {
-                    "lt": "param:id"
-                  }
-                },
+                "where": { "is-active": true, "irn.is-active": true, "irn.state": "closed", "irn": { "lt": "param:id" } },
                 "everyRow": true,
                 "on": "order-line"
               },
@@ -883,49 +224,230 @@
                 "on": "order-line",
                 "measure": "running",
                 "field": "received-quantity",
-                "where": {
-                  "irn": "param:id",
-                  "is-active": true
-                },
+                "where": { "irn": "param:id", "is-active": true },
                 "everyRow": true
               }
             ],
             "computed": [
-              {
-                "name": "ordered",
-                "expression": "coalesce(row.orderQuantity, 0)"
-              },
+              { "name": "ordered", "expression": "coalesce(row.orderQuantity, 0)" },
               {
                 "name": "openBefore",
                 "expression": "row['order-line'] == null ? 0 : max(0, max(0, row.ordered - row.receivedBefore + row.replacedBefore) - row.earlierOnThisReceipt)"
               },
-              {
-                "name": "over",
-                "expression": "row['order-line'] == null ? 0 : max(0, row['received-quantity'] - row.openBefore)"
-              },
-              {
-                "name": "short",
-                "expression": "row['order-line'] == null ? 0 : max(0, row.openBefore - row['received-quantity'])"
-              },
-              {
-                "name": "accepted",
-                "expression": "row['accepted-quantity'] == null ? null : row['accepted-quantity'] + coalesce(row['hold-accepted-quantity'], 0)"
-              },
+              { "name": "over", "expression": "row['order-line'] == null ? 0 : max(0, row['received-quantity'] - row.openBefore)" },
+              { "name": "short", "expression": "row['order-line'] == null ? 0 : max(0, row.openBefore - row['received-quantity'])" },
+              { "name": "accepted", "expression": "row['accepted-quantity'] == null ? null : row['accepted-quantity'] + coalesce(row['hold-accepted-quantity'], 0)" },
               {
                 "name": "rejected",
                 "expression": "coalesce(row['rejected-quantity'], 0) + (row['hold-resolved-at'] != null ? coalesce(row['hold-rejected-quantity'], 0) : 0)"
               },
-              {
-                "name": "hold",
-                "expression": "row['hold-resolved-at'] == null ? coalesce(row['hold-quantity'], 0) : 0"
-              }
+              { "name": "hold", "expression": "row['hold-resolved-at'] == null ? coalesce(row['hold-quantity'], 0) : 0" }
             ],
-            "as": {
-              "irnReceiptLineId": "id",
-              "thisReceipt": "received-quantity",
-              "action": "rejection-action"
-            }
+            "as": { "irnReceiptLineId": "id", "thisReceipt": "received-quantity", "action": "rejection-action" }
           }
+        }
+      }
+    },
+    "actions": {
+      "irn-add-line": {
+        "version": 1,
+        "title": { "fa": "افزودن قلم", "en": "Add a line" },
+        "description": { "fa": "افزودن قلم", "en": "Add a line" },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.create",
+          "permission": "IRN.Create",
+          "parameters": { "recordType": "warehouse.irn-line", "map": { "irnReceiptId": "irn", "materialItemId": "material-item", "receivedQuantity": "received-quantity" } },
+          "success": { "fa": "قلم افزوده شد.", "en": "The line was added." },
+          "redirect": "/p/irn-details?id={irnReceiptId}"
+        }
+      },
+      "irn-receive-from-po": {
+        "version": 1,
+        "title": { "en": "Receive against an order line", "fa": "دریافت از خط سفارش" },
+        "description": { "en": "Receive against an order line", "fa": "دریافت از خط سفارش" },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "IRN.Create",
+          "parameters": {
+            "steps": [
+              {
+                "as": "irn",
+                "handler": "record.read",
+                "parameters": { "recordType": "warehouse.irn", "match": { "id": "irnKey" }, "missing": { "en": "Not found.", "fa": "پیدا نشد." } },
+                "values": { "irnKey": "field:id" }
+              },
+              {
+                "as": "head",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "values.state != 'draft'",
+                      "message": {
+                        "en": "Lines can only be added while the receipt is in Draft (current status: {state}).",
+                        "fa": "ردیف فقط در وضعیت پیش‌نویس رسید اضافه می‌شود (وضعیت فعلی: {state})."
+                      }
+                    },
+                    { "when": "isEmpty(values.order)", "message": { "en": "This receipt is not linked to a purchase order.", "fa": "این رسید به سفارش خرید وصل نیست." } },
+                    {
+                      "when": "coalesce(number(values.quantity), 0) == 0",
+                      "message": { "en": "Enter a quantity for at least one line.", "fa": "حداقل برای یک ردیف مقدار وارد کنید." }
+                    },
+                    { "when": "number(values.quantity) < 0", "message": { "en": "Quantities cannot be negative.", "fa": "مقدار نمی‌تواند منفی باشد." } }
+                  ],
+                  "values": { "ok": "'yes'" }
+                },
+                "values": { "state": "step:irn.state", "order": "step:irn.purchase-order", "quantity": "field:quantity" }
+              },
+              {
+                "as": "po",
+                "handler": "entity.read",
+                "parameters": { "entity": "PurchaseOrder", "match": { "PoId": "orderId" }, "missing": { "en": "Not found.", "fa": "پیدا نشد." }, "permission": "IRN.Create" },
+                "values": { "orderId": "step:irn.purchase-order" }
+              },
+              {
+                "as": "order",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "values.status != 'Issued'",
+                      "message": { "en": "The purchase order is not issued (current status: {status}).", "fa": "سفارش خرید صادر نشده است (وضعیت فعلی: {status})." }
+                    },
+                    {
+                      "when": "text(values.orderVendor) != text(values.vendor)",
+                      "message": { "en": "The receipt vendor differs from the PO vendor.", "fa": "فروشنده‌ی رسید با فروشنده‌ی PO یکی نیست." }
+                    }
+                  ],
+                  "values": { "ok": "'yes'" }
+                },
+                "values": { "status": "step:po.Status", "orderVendor": "step:po.VendorId", "vendor": "step:irn.vendor" }
+              },
+              {
+                "as": "line",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "warehouse.order-line",
+                  "match": { "id": "lineKey", "order": "orderKey" },
+                  "missing": { "en": "A line does not belong to the PO of this receipt.", "fa": "یکی از ردیف‌ها متعلق به PO این رسید نیست." }
+                },
+                "values": { "lineKey": "field:purchaseOrderLineId", "orderKey": "step:irn.purchase-order" }
+              },
+              {
+                "as": "item",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "isEmpty(values.material)",
+                      "message": { "en": "A non-catalogued PO line cannot be received into stock.", "fa": "ردیف PO بدون کد کالا را نمی‌توان به انبار وارد کرد." }
+                    }
+                  ],
+                  "values": { "ok": "'yes'" }
+                },
+                "values": { "material": "step:line.material-item" }
+              },
+              {
+                "as": "material",
+                "handler": "entity.read",
+                "parameters": {
+                  "entity": "MaterialItem",
+                  "match": { "MaterialItemId": "materialId" },
+                  "missing": { "en": "A non-catalogued PO line cannot be received into stock.", "fa": "ردیف PO بدون کد کالا را نمی‌توان به انبار وارد کرد." },
+                  "permission": "IRN.Create"
+                },
+                "values": { "materialId": "step:line.material-item" }
+              },
+              {
+                "as": "made",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "warehouse.irn-line",
+                  "map": { "irnKey": "irn", "lineKey": "order-line", "materialId": "material-item", "quantity": "received-quantity", "uomId": "uom" }
+                },
+                "values": { "irnKey": "field:id", "lineKey": "step:line.id", "materialId": "step:line.material-item", "quantity": "field:quantity", "uomId": "step:material.UomId" }
+              }
+            ]
+          },
+          "success": { "en": "The line was received.", "fa": "قلم دریافت شد." },
+          "redirect": "/p/irn-details?id={id}"
+        }
+      },
+      "irn-decide-rejection": {
+        "version": 1,
+        "title": { "en": "The buyer's decision on a rejected line", "fa": "تصمیم خریدار درباره‌ی قلم ردشده" },
+        "description": { "en": "The buyer's decision on a rejected line", "fa": "تصمیم خریدار درباره‌ی قلم ردشده" },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "PurchaseOrder.Edit",
+          "parameters": {
+            "steps": [
+              {
+                "as": "line",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "warehouse.irn-line",
+                  "match": { "id": "lineKey" },
+                  "missing": { "en": "Not found.", "fa": "پیدا نشد." },
+                  "permission": "PurchaseOrder.Edit"
+                },
+                "values": { "lineKey": "field:lineId" }
+              },
+              {
+                "as": "irn",
+                "handler": "record.read",
+                "parameters": { "recordType": "warehouse.irn", "match": { "id": "irnKey" }, "missing": { "en": "Not found.", "fa": "پیدا نشد." }, "permission": "PurchaseOrder.Edit" },
+                "values": { "irnKey": "step:line.irn" }
+              },
+              {
+                "as": "c",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    { "when": "values.decision != 'Replace' and values.decision != 'CloseShort'", "message": { "en": "Unknown decision.", "fa": "تصمیم نامعتبر است." } },
+                    {
+                      "when": "isEmpty(values.orderLine)",
+                      "message": { "en": "This receipt line is not linked to a PO line.", "fa": "این ردیف رسید به ردیف PO وصل نیست." }
+                    },
+                    {
+                      "when": "values.state != 'closed'",
+                      "message": {
+                        "en": "The decision is possible after the disposition is approved (current status: {state}).",
+                        "fa": "تصمیم پس از تأیید نتیجه‌ی بازرسی ممکن است (وضعیت فعلی: {state})."
+                      }
+                    },
+                    {
+                      "when": "coalesce(number(values.rejected), 0) + coalesce(number(values.held), 0) <= 0",
+                      "message": { "en": "Nothing was rejected on this line.", "fa": "در این ردیف مقداری رد نشده است." }
+                    }
+                  ],
+                  "values": { "by": "user.name" }
+                },
+                "values": {
+                  "decision": "field:action",
+                  "orderLine": "step:line.order-line",
+                  "state": "step:irn.state",
+                  "rejected": "step:line.rejected-quantity",
+                  "held": "step:line.hold-rejected-quantity"
+                }
+              },
+              {
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "warehouse.irn-line",
+                  "where": { "id": "param:lineKey" },
+                  "set": { "rejection-action": "values.decision", "rejection-decided-at": "now()", "rejection-decided-by": "values.by" },
+                  "permission": "PurchaseOrder.Edit"
+                },
+                "values": { "lineKey": "step:line.id", "decision": "field:action", "by": "step:c.by" }
+              }
+            ]
+          },
+          "success": { "en": "The decision was recorded.", "fa": "تصمیم ثبت شد." },
+          "redirect": "/p/irn-details?id={id}"
         }
       }
     }

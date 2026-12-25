@@ -12,18 +12,11 @@
     "en": "One material of a store requisition on the table StoreRequisitionLines: requested, approved and issued quantities. A line is added while the requisition is a draft."
   },
   "payload": {
-    "model": {
-      "module": "warehouse",
-      "slug": "store-requisition-line",
-      "titleField": "material-item"
-    },
+    "model": { "module": "warehouse", "slug": "store-requisition-line", "titleField": "material-item" },
     "storage": {
       "adopt": {
         "entity": "StoreRequisitionLine",
-        "table": {
-          "name": "StoreRequisitionLines",
-          "key": "StoreRequisitionLineId"
-        },
+        "table": { "name": "StoreRequisitionLines", "key": "StoreRequisitionLineId" },
         "write": true,
         "columns": {
           "store-requisition": "StoreRequisitionId",
@@ -34,247 +27,87 @@
           "uom": "UomId",
           "work-order-material": "WorkOrderMaterialId"
         },
-        "system": {
-          "is-active": "IsActive",
-          "created-at": "CreatedDate",
-          "created-by": "CreatedBy",
-          "updated-at": null,
-          "updated-by": "ModifiedBy"
-        }
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
     },
     "fields": [
       {
         "slug": "store-requisition",
         "type": "lookup",
-        "title": {
-          "fa": "درخواست کالا",
-          "en": "Store requisition"
-        },
+        "title": { "fa": "درخواست کالا", "en": "Store requisition" },
         "target": "warehouse.store-requisition",
         "required": true
       },
       {
         "slug": "material-item",
         "type": "lookup",
-        "title": {
-          "fa": "متریال",
-          "en": "Material"
-        },
+        "title": { "fa": "متریال", "en": "Material" },
         "required": true,
         "target": "entity:MaterialItem",
         "targetLabel": "{MaterialCode} - {Description}",
         "labelWith": "model"
       },
-      {
-        "slug": "requested-quantity",
-        "type": "decimal",
-        "title": {
-          "fa": "مقدار درخواستی",
-          "en": "Requested quantity"
-        },
-        "precision": 18,
-        "scale": 3,
-        "required": true
-      },
-      {
-        "slug": "approved-quantity",
-        "type": "decimal",
-        "title": {
-          "fa": "مقدار تأییدشده",
-          "en": "Approved quantity"
-        },
-        "precision": 18,
-        "scale": 3
-      },
-      {
-        "slug": "issued-quantity",
-        "type": "decimal",
-        "title": {
-          "fa": "مقدار تحویل‌شده",
-          "en": "Issued quantity"
-        },
-        "precision": 18,
-        "scale": 3,
-        "default": 0
-      },
-      {
-        "slug": "uom",
-        "type": "number",
-        "title": {
-          "fa": "واحد",
-          "en": "Unit of measure"
-        }
-      },
-      {
-        "slug": "work-order-material",
-        "type": "number",
-        "title": {
-          "fa": "متریال دستور کار",
-          "en": "Work order material"
-        }
-      }
+      { "slug": "requested-quantity", "type": "decimal", "title": { "fa": "مقدار درخواستی", "en": "Requested quantity" }, "precision": 18, "scale": 3, "required": true },
+      { "slug": "approved-quantity", "type": "decimal", "title": { "fa": "مقدار تأییدشده", "en": "Approved quantity" }, "precision": 18, "scale": 3 },
+      { "slug": "issued-quantity", "type": "decimal", "title": { "fa": "مقدار تحویل‌شده", "en": "Issued quantity" }, "precision": 18, "scale": 3, "default": 0 },
+      { "slug": "uom", "type": "number", "title": { "fa": "واحد", "en": "Unit of measure" } },
+      { "slug": "work-order-material", "type": "number", "title": { "fa": "متریال دستور کار", "en": "Work order material" } }
     ],
     "rules": {
       "validation": [
         {
           "when": "values['requested-quantity'] <= 0",
           "field": "requested-quantity",
-          "message": {
-            "fa": "مقدار درخواستی باید بیشتر از صفر باشد.",
-            "en": "The requested quantity must be greater than zero."
-          }
+          "message": { "fa": "مقدار درخواستی باید بیشتر از صفر باشد.", "en": "The requested quantity must be greater than zero." }
         },
         {
           "when": "not isEmpty(values['approved-quantity']) and (values['approved-quantity'] < 0 or values['approved-quantity'] > values['requested-quantity'])",
           "field": "approved-quantity",
-          "message": {
-            "fa": "مقدار تأییدشده باید بین ۰ و مقدار درخواستی باشد.",
-            "en": "The approved quantity must be between 0 and the requested quantity."
-          }
+          "message": { "fa": "مقدار تأییدشده باید بین ۰ و مقدار درخواستی باشد.", "en": "The approved quantity must be between 0 and the requested quantity." }
         },
         {
           "when": "not isEmpty(values['approved-quantity']) and values['issued-quantity'] > values['approved-quantity']",
           "field": "approved-quantity",
-          "message": {
-            "fa": "مقدار تأییدشده نمی‌تواند از مقدار تحویل‌شده کمتر باشد.",
-            "en": "The approved quantity cannot be less than the issued quantity."
-          }
+          "message": { "fa": "مقدار تأییدشده نمی‌تواند از مقدار تحویل‌شده کمتر باشد.", "en": "The approved quantity cannot be less than the issued quantity." }
         },
         {
           "on": "create",
           "when": "lookups.requisition.state != 'draft'",
-          "lookups": {
-            "requisition": "store-requisition"
-          },
+          "lookups": { "requisition": "store-requisition" },
           "field": "store-requisition",
-          "message": {
-            "fa": "ردیف فقط در وضعیت پیش‌نویس درخواست افزوده می‌شود.",
-            "en": "A line can only be added while the requisition is a Draft."
-          }
+          "message": { "fa": "ردیف فقط در وضعیت پیش‌نویس درخواست افزوده می‌شود.", "en": "A line can only be added while the requisition is a Draft." }
         }
       ]
     },
     "access": {
-      "everyone": [
-        "read",
-        "create",
-        "edit",
-        "steps"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "permission": "StoreRequisition.View"
-          }
-        ]
-      }
-    },
-    "actions": {
-      "store-requisition-add-line": {
-        "version": 1,
-        "title": {
-          "fa": "افزودن ردیف",
-          "en": "Add a line"
-        },
-        "description": {
-          "fa": "افزودن ردیف",
-          "en": "Add a line"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "record.create",
-          "permission": "StoreRequisition.Create",
-          "parameters": {
-            "recordType": "warehouse.store-requisition-line",
-            "map": {
-              "storeRequisitionId": "store-requisition",
-              "materialItemId": "material-item",
-              "requestedQuantity": "requested-quantity"
-            }
-          },
-          "success": {
-            "fa": "ردیف افزوده شد.",
-            "en": "The line was added."
-          },
-          "redirect": "/p/store-requisition-details?id={storeRequisitionId}"
-        }
-      }
+      "everyone": ["read", "create", "edit", "steps"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": { "default": "none", "rules": [{ "permission": "StoreRequisition.View" }] }
     },
     "sources": {
       "store-requisition-lines": {
         "version": 1,
-        "title": {
-          "fa": "ردیف‌های درخواست کالا",
-          "en": "Store requisition lines"
-        },
-        "description": {
-          "fa": "ردیف‌های درخواست کالا",
-          "en": "Store requisition lines"
-        },
+        "title": { "fa": "ردیف‌های درخواست کالا", "en": "Store requisition lines" },
+        "description": { "fa": "ردیف‌های درخواست کالا", "en": "Store requisition lines" },
         "payload": {
           "kind": "grid",
           "provider": "record",
           "parameters": {
             "recordType": "warehouse.store-requisition-line",
-            "fields": [
-              "id",
-              "requested-quantity",
-              "approved-quantity",
-              "issued-quantity",
-              {
-                "name": "material-item",
-                "hidden": true
-              }
-            ],
-            "where": {
-              "store-requisition": "param:id",
-              "is-active": true
-            },
-            "sort": [
-              "id"
-            ],
-            "lookups": [
-              {
-                "name": "material",
-                "field": "material-item",
-                "label": "{MaterialCode} - {Description}"
-              }
-            ],
-            "computed": [
-              {
-                "name": "remaining",
-                "expression": "max(0, coalesce(row['approved-quantity'], row['requested-quantity']) - row['issued-quantity'])"
-              }
-            ],
-            "as": {
-              "requested": "requested-quantity",
-              "approved": "approved-quantity",
-              "issued": "issued-quantity"
-            }
+            "fields": ["id", "requested-quantity", "approved-quantity", "issued-quantity", { "name": "material-item", "hidden": true }],
+            "where": { "store-requisition": "param:id", "is-active": true },
+            "sort": ["id"],
+            "lookups": [{ "name": "material", "field": "material-item", "label": "{MaterialCode} - {Description}" }],
+            "computed": [{ "name": "remaining", "expression": "max(0, coalesce(row['approved-quantity'], row['requested-quantity']) - row['issued-quantity'])" }],
+            "as": { "requested": "requested-quantity", "approved": "approved-quantity", "issued": "issued-quantity" }
           },
           "permission": "StoreRequisition.View"
         }
       },
       "store-requisition-materials": {
         "version": 1,
-        "title": {
-          "fa": "متریال‌های انباری",
-          "en": "Stock materials"
-        },
-        "description": {
-          "fa": "متریال‌های انباری",
-          "en": "Stock materials"
-        },
+        "title": { "fa": "متریال‌های انباری", "en": "Stock materials" },
+        "description": { "fa": "متریال‌های انباری", "en": "Stock materials" },
         "payload": {
           "kind": "provider",
           "provider": "entity-options",
@@ -283,12 +116,28 @@
             "value": "MaterialItemId",
             "label": "{MaterialCode} - {Description}",
             "active": "IsActive",
-            "where": {
-              "IsStockItem": true
-            },
+            "where": { "IsStockItem": true },
             "orderBy": "MaterialCode"
           },
           "permission": "StoreRequisition.View"
+        }
+      }
+    },
+    "actions": {
+      "store-requisition-add-line": {
+        "version": 1,
+        "title": { "fa": "افزودن ردیف", "en": "Add a line" },
+        "description": { "fa": "افزودن ردیف", "en": "Add a line" },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.create",
+          "permission": "StoreRequisition.Create",
+          "parameters": {
+            "recordType": "warehouse.store-requisition-line",
+            "map": { "storeRequisitionId": "store-requisition", "materialItemId": "material-item", "requestedQuantity": "requested-quantity" }
+          },
+          "success": { "fa": "ردیف افزوده شد.", "en": "The line was added." },
+          "redirect": "/p/store-requisition-details?id={storeRequisitionId}"
         }
       }
     }
