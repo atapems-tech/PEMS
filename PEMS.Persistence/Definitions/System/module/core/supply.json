@@ -58,7 +58,7 @@
         "supply.material-requisition",
         "supply.opening-signoff",
         "supply.plan-approval",
-        "supply.route-approval"
+        "supply.purchase-route"
       ],
       "screens": [
         "supply.audit",

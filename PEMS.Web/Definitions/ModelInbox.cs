@@ -107,7 +107,7 @@ public static class ModelInbox
                 DueDate = due,
                 IsOverdue = ModelFlow.Overdue(due, now),
                 IsPersonal = status.Responsible,
-                RecordPath = type.Beside is null ? type.DetailOf(id) : null,   // SCRUM-1250 (T3): the page the model names as its detail page
+                RecordPath = type.StepsByRole ? null : type.DetailOf(id),   // SCRUM-1250 (T3): the page the model names as its detail page
             });
         }
         return items;

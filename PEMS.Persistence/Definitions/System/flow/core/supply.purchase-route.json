@@ -1,0 +1,98 @@
+{
+  "kind": "flow",
+  "key": "supply.purchase-route",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بررسی مسیر خرید",
+    "en": "Purchase route review"
+  },
+  "payload": {
+    "flow": {
+      "slug": "approval",
+      "model": "purchase-route",
+      "origin": {
+        "kind": "workflow",
+        "key": "supply.purchase-route",
+        "props": [
+          "slug",
+          "model",
+          "legacy",
+          "statuses",
+          "transitions"
+        ]
+      }
+    },
+    "statuses": [
+      {
+        "slug": "review",
+        "title": {
+          "fa": "بررسی مسیر",
+          "en": "Route review"
+        },
+        "initial": true
+      },
+      {
+        "slug": "completed",
+        "title": {
+          "fa": "تکمیل‌شده",
+          "en": "Completed"
+        },
+        "final": true,
+        "aside": true
+      },
+      {
+        "slug": "rejected",
+        "title": {
+          "fa": "ردشده",
+          "en": "Rejected"
+        },
+        "final": true,
+        "aside": true
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "approve",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approve"
+        },
+        "from": [
+          "review"
+        ],
+        "to": "completed",
+        "action": "Approve",
+        "roles": [
+          "Supply.Manager"
+        ]
+      },
+      {
+        "slug": "reject",
+        "title": {
+          "fa": "رد",
+          "en": "Reject"
+        },
+        "from": [
+          "review"
+        ],
+        "to": "rejected",
+        "action": "Reject",
+        "roles": [
+          "Supply.Manager"
+        ]
+      }
+    ],
+    "legacy": {
+      "workflow": "supply-route-approval",
+      "recordType": "supply-purchase-route",
+      "stages": {
+        "review": "review"
+      },
+      "completed": "completed",
+      "rejected": "rejected",
+      "returned": "review",
+      "cancelled": "rejected"
+    }
+  }
+}
