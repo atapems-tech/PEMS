@@ -1689,7 +1689,7 @@
       "description": { "description": { "en": "A description, in fa and en where it is shown.", "fa": "توضیح؛ اگر نشان داده شود به فارسی و انگلیسی." } },
       "stages": { "type": "array", "items": { "$ref": "#/inputs/workflow.stage" }, "description": { "en": "The stages of the old workflow.", "fa": "مرحله‌های گردش‌کار قدیمی." } },
       "transitions": { "type": "array", "items": { "$ref": "#/inputs/workflow.transition" }, "description": { "en": "The moves between statuses or stages.", "fa": "جابه‌جایی‌ها میان وضعیت‌ها یا مرحله‌ها." } },
-      "contract": { "$ref": "#/inputs/workflow.contract" }
+      "contract": { "$ref": "#/inputs/workflow.contract", "description": { "en": "What the definitions of the module rely on in the workflow: a version that breaks it is not published.", "fa": "آنچه تعریف‌های ماژول در گردش‌کار به آن تکیه دارند: نسخه‌ای که آن را بشکند منتشر نمی‌شود." } }
     } },
     "workflow.contract": { "type": "object", "description": { "en": "What the definitions of the module rely on in the workflow; a version that breaks it cannot be published.", "fa": "آنچه تعریف‌های ماژول در گردش‌کار به آن تکیه دارند؛ نسخه‌ای که آن را بشکند منتشر نمی‌شود." }, "properties": {
       "objectType": { "description": { "en": "The object type the workflow is started for (the binding key).", "fa": "نوع شیئی که گردش‌کار برای آن آغاز می‌شود (کلید اتصال)." } },

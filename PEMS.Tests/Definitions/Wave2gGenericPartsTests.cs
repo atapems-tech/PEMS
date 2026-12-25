@@ -111,7 +111,7 @@ public sealed class Wave2gGenericPartsTests
     public void The_shipped_modules_that_hold_the_new_settings_validate()
     {
         Assert.Empty(new ModuleDefinitionKind().Validate(ShippedDefinitions.Payload("module", "core").ToJsonString(), new DefinitionLimits()));
-        Assert.Empty(Check(ShippedDefinitions.Payload("module", "vdr")["settings"]!.ToJsonString()));
+        foreach (var module in new[] { "admin", "supply" }) Assert.Empty(Check(ShippedDefinitions.Payload("module", module)["settings"]!.ToJsonString()));
     }
 
     // ---- resolve with create (createWhenMissing) and a seeded child row that carries a posted value

@@ -3,8 +3,6 @@ PEMS.Application/DTOs/AccessControlDtos.cs | clean | b621f5d1d8 |  |
 PEMS.Application/DTOs/AdminResetDtos.cs | clean | f167d09c75 |  | 
 PEMS.Application/DTOs/BreakGlassDtos.cs | clean | 791e9e653b |  | 
 PEMS.Application/DTOs/DatabaseUpdateDtos.cs | clean | 9a6ac84f43 |  | 
-PEMS.Application/DTOs/DocumentAttachmentDto.cs | clean | 88e53101c4 |  | 
-PEMS.Application/DTOs/DocumentRevisionDto.cs | clean | af1e08e903 |  | 
 PEMS.Application/DTOs/GlobalSearchDtos.cs | clean | b841b1891e |  | 
 PEMS.Application/DTOs/KnowledgeBaseDtos.cs | ok | 40570658fd |  | SCRUM-1342
 PEMS.Application/DTOs/MyWorkDtos.cs | clean | 4e5cc2b3a6 |  | 
@@ -12,14 +10,10 @@ PEMS.Application/DTOs/NavigationMenuDtos.cs | clean | d24a23418a |  |
 PEMS.Application/DTOs/NavigationVisibilityDtos.cs | clean | 07bac735fc |  | 
 PEMS.Application/DTOs/NotificationDto.cs | clean | ff2a7780e3 |  | 
 PEMS.Application/DTOs/PagedResult.cs | clean | 00de22fcfb |  | 
-PEMS.Application/DTOs/PermissionMatrixEditDtos.cs | clean | f3b5c7b82d |  | 
 PEMS.Application/DTOs/RecoveryCodeDtos.cs | clean | 6a5ee33e8d |  | 
-PEMS.Application/DTOs/RecoveryEventDtos.cs | clean | 6cb17ae4bd |  | 
-PEMS.Application/DTOs/RolePermissionAdminDtos.cs | clean | 1c4f82f582 |  | 
+PEMS.Application/DTOs/RecoveryEventDtos.cs | clean | aca5fdf491 |  | 
 PEMS.Application/DTOs/RolePermissionDto.cs | clean | 110c134bc5 |  | 
-PEMS.Application/DTOs/SavedFilterDto.cs | clean | cea43f73ad |  | 
-PEMS.Application/DTOs/SearchAccessRule.cs | clean | 513dd63166 |  | 
+PEMS.Application/DTOs/SearchAccessRule.cs | clean | c88b1f7ae6 |  | 
 PEMS.Application/DTOs/StorageProviderDto.cs | clean | 694f323879 |  | 
-PEMS.Application/DTOs/ThreadMessageDto.cs | clean | e8396be7b7 |  | 
 PEMS.Application/DTOs/UserAuthorizationSummaryDtos.cs | clean | f379256d09 |  | 
 PEMS.Application/DTOs/WorkflowAdministrationDtos.cs | clean | d16b2bf3ea |  | 

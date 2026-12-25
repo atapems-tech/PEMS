@@ -71,7 +71,7 @@ public sealed class DefinitionCatalogTests
         Assert.Superset(new HashSet<string> { "url", "title", "permission" }, Names(At("model", "/palette")));
         Assert.Superset(new HashSet<string> { "adopt", "attachments" }, Names(At("model", "/storage")));
         // a module, a screen and a flow
-        Assert.Superset(new HashSet<string> { "roles", "context", "topbarLinks", "linkTargets", "documentTargets", "codeMatchers" }, Names(At("module", "/settings")));
+        Assert.Superset(new HashSet<string> { "context", "topbarLinks", "linkTargets", "documentTargets", "codeMatchers", "numberingTypes", "permissionMatrix" }, Names(At("module", "/settings")));
         Assert.Contains("replaces", Names(At("screen", "/screen")));
         Assert.Superset(new HashSet<string> { "effects", "gate", "forbidInitiator" }, Names(At("flow", "/transitions/0")));
         Assert.Superset(new HashSet<string> { "kind", "field", "model" }, Names(At("flow", "/transitions/0/effects/0")));
@@ -100,7 +100,7 @@ public sealed class DefinitionCatalogTests
         Assert.Contains("numberingScope", Names(At("record-type", "/fields/0")));
         Assert.Contains("effects", Names(At("workflow", "/transitions/0")));
         Assert.Contains("vote", Names(At("workflow", "/stages/0")));
-        Assert.Contains("roles", Names(At("module", "/settings")));
+        Assert.Contains("numberingTypes", Names(At("module", "/settings")));
         Assert.Contains("replaces", Names(At("screen", "/")));
         Assert.Null(DefinitionCatalog.HeadSchema("form"));
 
