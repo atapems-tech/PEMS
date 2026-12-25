@@ -353,40 +353,18 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "Discipline",
-            "fields": [
-              "Code",
-              "Name",
-              "Description",
-              "ImportAliases",
-              "TransmittalCode",
-              "IsActive"
-            ],
-            "search": [
-              "Code",
-              "Name",
-              "Description",
-              "ImportAliases"
-            ],
-            "sort": [
-              "-IsActive",
-              "Name",
-              "Code"
-            ],
+            "recordType": "organization.discipline",
+            "fields": ["code", "name", "description", "import-aliases", "transmittal-code", "is-active"],
+            "as": { "importAliases": "import-aliases", "transmittalCode": "transmittal-code", "isActive": "is-active", "disciplineId": "id" },
+            "search": ["code", "name", "description", "import-aliases"],
+            "sort": ["-is-active", "name", "code"],
             "counts": [
-              {
-                "name": "employeeCount",
-                "entity": "Employee",
-                "foreignKey": "DisciplineId"
-              },
-              {
-                "name": "documentCount",
-                "entity": "EngineeringDocument",
-                "foreignKey": "DisciplineId"
-              }
-            ]
+              { "name": "employeeCount", "recordType": "organization.employee", "parent": "discipline" },
+              { "name": "documentCount", "recordType": "documents.item", "parent": "discipline" }
+            ],
+            "permission": "DisciplineMaster.View"
           }
         }
       }

@@ -532,21 +532,14 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "permission": "MaintenanceStrategy.View",
           "parameters": {
-            "entity": "Equipment",
+            "recordType": "assets.equipment",
             "permission": "MaintenanceStrategy.View",
-            "fields": [
-              "TagNumber",
-              "Name",
-              "EquipmentClassId",
-              "FunctionalLocationId",
-              "Area"
-            ],
-            "where": {
-              "EquipmentId": "param:equipmentId"
-            }
+            "fields": ["tag-number", "name", "equipment-class", "functional-location", "area"],
+            "as": { "tagNumber": "tag-number", "equipmentClassId": "equipment-class", "functionalLocationId": "functional-location", "equipmentId": "id" },
+            "where": { "id": "param:equipmentId" }
           }
         }
       },

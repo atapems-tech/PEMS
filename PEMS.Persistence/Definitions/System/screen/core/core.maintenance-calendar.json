@@ -573,26 +573,14 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "Employee",
-            "fields": [
-              "FirstName",
-              "LastName"
-            ],
-            "sort": [
-              "FirstName",
-              "LastName"
-            ],
-            "where": {
-              "IsActive": true
-            },
-            "labels": [
-              {
-                "name": "fullName",
-                "template": "{FirstName} {LastName}"
-              }
-            ]
+            "recordType": "organization.employee",
+            "fields": ["first-name", "last-name"],
+            "as": { "firstName": "first-name", "lastName": "last-name", "employeeId": "id" },
+            "sort": ["first-name", "last-name"],
+            "where": { "is-active": true },
+            "labels": [{ "name": "fullName", "template": "{first-name} {last-name}" }]
           }
         }
       },
@@ -608,19 +596,8 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
-          "parameters": {
-            "entity": "Team",
-            "fields": [
-              "Name"
-            ],
-            "sort": [
-              "Name"
-            ],
-            "where": {
-              "IsActive": true
-            }
-          }
+          "provider": "record",
+          "parameters": { "recordType": "organization.team", "fields": ["name"], "as": { "teamId": "id" }, "sort": ["name"], "where": { "is-active": true } }
         }
       },
       "maintenance-calendar-items": {
@@ -635,108 +612,61 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "WorkOrder",
-            "fields": [
-              "WorkOrderNumber",
-              "EquipmentId",
-              "WorkOrderType",
-              "Priority",
-              "Status",
-              "PlannedStart",
-              "PlannedFinish",
-              "AssignedTeamId",
-              "AssignedEmployeeId"
-            ],
-            "where": {
-              "IsActive": true,
-              "PlannedStart": {
-                "beforeDayEnd": "$today+364d"
-              },
-              "PlannedFinish": {
-                "afterDayStart": "$today-90d"
-              },
-              "AssignedTeamId": "param:teamId?",
-              "AssignedEmployeeId": "param:employeeId?",
-              "Status": "param:status?",
-              "WorkOrderType": "param:workOrderType?",
-              "Priority": "param:priority?"
+            "recordType": "work.work-order",
+            "fields": ["work-order-number", "equipment", "work-order-type", "priority", "status", "planned-start", "planned-finish", "assigned-team", "assigned-employee"],
+            "as": {
+              "workOrderNumber": "work-order-number",
+              "equipmentId": "equipment",
+              "workOrderType": "work-order-type",
+              "plannedStart": "planned-start",
+              "plannedFinish": "planned-finish",
+              "assignedTeamId": "assigned-team",
+              "assignedEmployeeId": "assigned-employee",
+              "workOrderId": "id"
             },
-            "sort": [
-              "PlannedStart"
-            ],
+            "sort": ["planned-start"],
+            "where": {
+              "is-active": true,
+              "planned-start": { "beforeDayEnd": "$today+364d" },
+              "planned-finish": { "afterDayStart": "$today-90d" },
+              "assigned-team": "param:teamId?",
+              "assigned-employee": "param:employeeId?",
+              "status": "param:status?",
+              "work-order-type": "param:workOrderType?",
+              "priority": "param:priority?"
+            },
             "lookups": [
-              {
-                "name": "tag",
-                "entity": "Equipment",
-                "foreignKey": "EquipmentId",
-                "label": "TagNumber",
-                "labelAccess": "grid"
-              },
-              {
-                "name": "team",
-                "entity": "Team",
-                "foreignKey": "AssignedTeamId",
-                "label": "Name",
-                "labelAccess": "grid"
-              },
-              {
-                "name": "employee",
-                "entity": "Employee",
-                "foreignKey": "AssignedEmployeeId",
-                "label": "{FirstName} {LastName}",
-                "labelAccess": "grid"
-              }
+              { "name": "tag", "field": "equipment", "label": "TagNumber", "labelAccess": "grid" },
+              { "name": "team", "field": "assigned-team", "label": "Name", "labelAccess": "grid" },
+              { "name": "employee", "field": "assigned-employee", "label": "{FirstName} {LastName}", "labelAccess": "grid" }
             ],
             "counts": [
               {
                 "name": "overdueCount",
-                "entity": "WorkOrder",
-                "foreignKey": "WorkOrderId",
-                "where": {
-                  "Status": {
-                    "in": [
-                      "Open",
-                      "Assigned",
-                      "InProgress",
-                      "OnHold"
-                    ]
-                  },
-                  "PlannedFinish": {
-                    "lt": "$now"
-                  }
-                }
+                "recordType": "work.work-order",
+                "parent": "id",
+                "where": { "status": { "in": ["Open", "Assigned", "InProgress", "OnHold"] }, "planned-finish": { "lt": "$now" } }
               }
             ],
             "overlaps": [
               {
                 "name": "inConflict",
-                "by": "AssignedEmployeeId",
-                "start": "PlannedStart",
-                "end": "PlannedFinish",
-                "except": {
-                  "Status": [
-                    "Cancelled",
-                    "Rejected"
-                  ]
-                },
+                "by": "assigned-employee",
+                "start": "planned-start",
+                "end": "planned-finish",
+                "except": { "status": ["Cancelled", "Rejected"] },
                 "over": "all"
               }
             ],
             "computed": [
-              {
-                "name": "title",
-                "expression": "isEmpty(tag) ? WorkOrderNumber : WorkOrderNumber + ' - ' + tag"
-              },
+              { "name": "title", "expression": "isEmpty(row.tag) ? row['work-order-number'] : row['work-order-number'] + ' - ' + row.tag" },
               {
                 "name": "subtitle",
-                "expression": "isEmpty(team) ? coalesce(employee, '') : (isEmpty(employee) ? team : team + ' - ' + employee)"
+                "expression": "isEmpty(row.team) ? coalesce(row.employee, '') : (isEmpty(row.employee) ? row.team : row.team + ' - ' + row.employee)"
               },
-              {
-                "name": "flags",
-                "expression": "overdueCount > 0 ? (inConflict ? 'overdue,conflict' : 'overdue') : (inConflict ? 'conflict' : '')"
-              }
+              { "name": "flags", "expression": "row.overdueCount > 0 ? (row.inConflict ? 'overdue,conflict' : 'overdue') : (row.inConflict ? 'conflict' : '')" }
             ]
           }
         }
@@ -753,58 +683,36 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "WorkOrder",
-            "fields": [
-              "WorkOrderNumber",
-              "EquipmentId",
-              "Priority",
-              "WorkOrderType",
-              "AssignedTeamId",
-              "CreatedDate"
-            ],
-            "where": {
-              "IsActive": true,
-              "Status": "Assigned",
-              "PlannedStart": {
-                "null": true
-              },
-              "ResponsibleDisciplineId": {
-                "null": false
-              },
-              "AssignedTeamId": "param:teamId?",
-              "AssignedEmployeeId": "param:employeeId?",
-              "WorkOrderType": "param:workOrderType?",
-              "Priority": "param:priority?"
+            "recordType": "work.work-order",
+            "fields": ["work-order-number", "equipment", "priority", "work-order-type", "assigned-team", "created-at"],
+            "as": {
+              "equipment": "equipmentText",
+              "workOrderNumber": "work-order-number",
+              "equipmentId": "equipment",
+              "workOrderType": "work-order-type",
+              "assignedTeamId": "assigned-team",
+              "createdDate": "created-at",
+              "workOrderId": "id"
             },
-            "computed": [
-              {
-                "name": "criticalFirst",
-                "expression": "Priority == 'Critical'",
-                "sortable": true
-              }
-            ],
-            "sort": [
-              "-criticalFirst",
-              "CreatedDate"
-            ],
+            "orderBy": [{ "expression": "row.priority == 'Critical'", "desc": true }],
+            "sort": ["created-at"],
+            "where": {
+              "is-active": true,
+              "status": "Assigned",
+              "planned-start": { "null": true },
+              "responsible-discipline": { "null": false },
+              "assigned-team": "param:teamId?",
+              "assigned-employee": "param:employeeId?",
+              "work-order-type": "param:workOrderType?",
+              "priority": "param:priority?"
+            },
             "lookups": [
-              {
-                "name": "equipment",
-                "entity": "Equipment",
-                "foreignKey": "EquipmentId",
-                "label": "TagNumber",
-                "labelAccess": "grid"
-              },
-              {
-                "name": "team",
-                "entity": "Team",
-                "foreignKey": "AssignedTeamId",
-                "label": "Name",
-                "labelAccess": "grid"
-              }
-            ]
+              { "name": "equipmentText", "field": "equipment", "label": "TagNumber", "labelAccess": "grid" },
+              { "name": "team", "field": "assigned-team", "label": "Name", "labelAccess": "grid" }
+            ],
+            "computed": [{ "name": "criticalFirst", "expression": "row.priority == 'Critical'" }]
           }
         }
       }

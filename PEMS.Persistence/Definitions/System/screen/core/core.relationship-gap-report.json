@@ -188,22 +188,13 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
+          "provider": "record-aggregate",
           "parameters": {
-            "entity": "EngineeringDocument",
-            "where": {
-              "IsActive": true,
-              "EquipmentId": {
-                "null": false
-              }
-            },
-            "groupBy": "EquipmentId",
-            "measures": [
-              {
-                "name": "count",
-                "fn": "count"
-              }
-            ]
+            "recordType": "documents.item",
+            "groupBy": "equipment",
+            "as": { "equipmentId": "equipment" },
+            "where": { "is-active": true, "equipment": { "null": false } },
+            "measures": [{ "name": "count", "fn": "count" }]
           }
         }
       },
@@ -252,21 +243,13 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
+          "provider": "record-aggregate",
           "parameters": {
-            "entity": "MaterialRequisition",
-            "where": {
-              "EquipmentTagNumber": {
-                "null": false
-              }
-            },
-            "groupBy": "EquipmentTagNumber",
-            "measures": [
-              {
-                "name": "count",
-                "fn": "count"
-              }
-            ]
+            "recordType": "supply.material-requisition",
+            "groupBy": "equipment-tag",
+            "as": { "equipmentTagNumber": "equipment-tag" },
+            "where": { "equipment-tag": { "null": false } },
+            "measures": [{ "name": "count", "fn": "count" }]
           }
         }
       },
@@ -282,16 +265,12 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
+          "provider": "record-aggregate",
           "parameters": {
-            "entity": "WorkOrder",
-            "groupBy": "EquipmentId",
-            "measures": [
-              {
-                "name": "count",
-                "fn": "count"
-              }
-            ]
+            "recordType": "work.work-order",
+            "groupBy": "equipment",
+            "as": { "equipmentId": "equipment" },
+            "measures": [{ "name": "count", "fn": "count" }]
           }
         }
       },

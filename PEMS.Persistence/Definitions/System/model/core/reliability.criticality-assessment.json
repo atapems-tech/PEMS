@@ -84,13 +84,13 @@
           "steps": [
             {
               "as": "q",
-              "handler": "entity.read",
+              "handler": "record.read",
               "parameters": {
-                "entity": "Equipment",
-                "match": { "EquipmentId": "id" },
-                "where": { "IsActive": true },
+                "match": { "id": "id" },
+                "where": { "is-active": true },
                 "missing": { "en": "The equipment was not found or is not active.", "fa": "تجهیز یافت نشد یا فعال نیست." },
-                "permission": "CriticalityAssessment.Create"
+                "permission": "CriticalityAssessment.Create",
+                "recordType": "assets.equipment"
               },
               "values": { "id": "field:equipmentId" }
             },
@@ -874,9 +874,9 @@
         "description": { "en": "Active equipment", "fa": "تجهیزهای فعال" },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
+          "provider": "record-aggregate",
           "permission": "CriticalityAssessment.View",
-          "parameters": { "entity": "Equipment", "where": { "IsActive": true }, "measures": [{ "name": "total", "fn": "count" }] }
+          "parameters": { "recordType": "assets.equipment", "byGrant": true, "where": { "is-active": true }, "measures": [{ "name": "total", "fn": "count" }] }
         }
       },
       "criticality-assessment-published": {

@@ -755,23 +755,13 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "EngineeringDocument",
-            "fields": [
-              "DocumentNo",
-              "Title",
-              "Status",
-              "CreatedDate"
-            ],
-            "where": {
-              "IsActive": true,
-              "DisciplineId": "param:disciplineId",
-              "ProjectId": "param:projectId?"
-            },
-            "sort": [
-              "-CreatedDate"
-            ]
+            "recordType": "documents.item",
+            "fields": ["document-no", "title", "status", "created-at"],
+            "as": { "documentNo": "document-no", "createdDate": "created-at", "documentId": "id" },
+            "sort": ["-created-at"],
+            "where": { "is-active": true, "discipline": "param:disciplineId", "project": "param:projectId?" }
           }
         }
       },
@@ -787,21 +777,14 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "Equipment",
-            "fields": [
-              "DisciplineId",
-              "ProjectId",
-              "TagNumber",
-              "Name"
-            ],
-            "where": {
-              "IsActive": true
-            },
-            "sort": [
-              "TagNumber"
-            ]
+            "recordType": "assets.equipment",
+            "byGrant": true,
+            "fields": ["discipline", "project", "tag-number", "name"],
+            "as": { "disciplineId": "discipline", "projectId": "project", "tagNumber": "tag-number", "equipmentId": "id" },
+            "sort": ["tag-number"],
+            "where": { "is-active": true }
           }
         }
       },
@@ -817,17 +800,27 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "MaterialRequisition",
-            "fields": [
-              "MRNumber",
-              "Status"
-            ],
-            "where": {
-              "DisciplineId": "param:disciplineId",
-              "ProjectId": "param:projectId?"
-            }
+            "recordType": "supply.material-requisition",
+            "fields": ["mr-number", "state"],
+            "as": { "mRNumber": "mr-number", "mRId": "id" },
+            "where": { "discipline-id": "param:disciplineId", "project-id": "param:projectId?" },
+            "computed": [
+              {
+                "name": "status",
+                "expression": "row.state",
+                "texts": {
+                  "draft": { "en": "Draft", "fa": "Draft" },
+                  "submitted": { "en": "Submitted", "fa": "Submitted" },
+                  "technical-review": { "en": "Under Technical Review", "fa": "Under Technical Review" },
+                  "approved": { "en": "Approved", "fa": "Approved" },
+                  "issued": { "en": "Issued to Procurement", "fa": "Issued to Procurement" },
+                  "closed": { "en": "Closed", "fa": "Closed" },
+                  "cancelled": { "en": "Cancelled", "fa": "Cancelled" }
+                }
+              }
+            ]
           }
         }
       },
@@ -879,44 +872,25 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "DisciplineTask",
-            "fields": [
-              "DisciplineId",
-              "ProjectId",
-              "Type",
-              "Title",
-              "ResponsibleEmployeeId",
-              "DueDate",
-              "Status"
-            ],
-            "where": {
-              "IsActive": true
+            "recordType": "workspace.discipline-task",
+            "fields": ["discipline", "project", "type", "title", "responsible-employee", "due-date", "status"],
+            "as": {
+              "project": "projectText",
+              "disciplineId": "discipline",
+              "projectId": "project",
+              "responsibleEmployeeId": "responsible-employee",
+              "dueDate": "due-date",
+              "disciplineTaskId": "id"
             },
-            "sort": [
-              "DueDate"
-            ],
+            "sort": ["due-date"],
+            "where": { "is-active": true },
             "lookups": [
-              {
-                "name": "project",
-                "entity": "Project",
-                "foreignKey": "ProjectId",
-                "label": "ProjectName"
-              },
-              {
-                "name": "responsible",
-                "entity": "Employee",
-                "foreignKey": "ResponsibleEmployeeId",
-                "label": "{FirstName} {LastName}"
-              }
+              { "name": "projectText", "field": "project", "label": "project-name" },
+              { "name": "responsible", "field": "responsible-employee", "label": "{first-name} {last-name}" }
             ],
-            "computed": [
-              {
-                "name": "overdue",
-                "expression": "if(Status != \"Completed\" and diffDays(DueDate, today()) <= 0, \"Yes\", \"\")"
-              }
-            ]
+            "computed": [{ "name": "overdue", "expression": "if(row.status != \"Completed\" and diffDays(row['due-date'], today()) <= 0, \"Yes\", \"\")" }]
           }
         }
       },

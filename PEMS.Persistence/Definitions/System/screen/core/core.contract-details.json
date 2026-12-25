@@ -757,23 +757,20 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "permission": "Contracts.View",
           "parameters": {
-            "entity": "ContractDocument",
-            "fields": [
-              "ContractId",
-              "DocumentNo",
-              "Title",
-              "DocumentType",
-              "ClauseReference",
-              "Status",
-              "CreatedDate"
-            ],
-            "search": [],
-            "sort": [
-              "-CreatedDate"
-            ]
+            "recordType": "supply.contract-document",
+            "fields": ["contract", "document-no", "title", "document-type", "clause-reference", "status", "created-at"],
+            "as": {
+              "contractId": "contract",
+              "documentNo": "document-no",
+              "documentType": "document-type",
+              "clauseReference": "clause-reference",
+              "createdDate": "created-at",
+              "documentId": "id"
+            },
+            "sort": ["-created-at"]
           }
         }
       },
@@ -789,114 +786,71 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "permission": "Contracts.View",
           "parameters": {
-            "entity": "Contract",
+            "recordType": "supply.contract",
             "fields": [
-              "ContractNo",
-              "ProjectId",
-              "VendorId",
-              "ScopeOfWork",
-              "ContractValue",
-              "Currency",
-              "StartDate",
-              "EndDate",
-              "Status",
-              "RequiresInspection",
-              "CreatedDate"
+              "contract-no",
+              "project",
+              "vendor",
+              "scope-of-work",
+              "contract-value",
+              "currency",
+              "start-date",
+              "end-date",
+              "state",
+              "requires-inspection",
+              "created-at"
             ],
-            "search": [],
+            "as": {
+              "project": "projectText",
+              "vendor": "vendorText",
+              "contractNo": "contract-no",
+              "projectId": "project",
+              "vendorId": "vendor",
+              "scopeOfWork": "scope-of-work",
+              "contractValue": "contract-value",
+              "startDate": "start-date",
+              "endDate": "end-date",
+              "requiresInspection": "requires-inspection",
+              "createdDate": "created-at",
+              "contractId": "id"
+            },
             "lookups": [
-              {
-                "name": "project",
-                "entity": "Project",
-                "foreignKey": "ProjectId",
-                "label": "ProjectName",
-                "labelAccess": "grid"
-              },
-              {
-                "name": "vendor",
-                "entity": "Vendor",
-                "foreignKey": "VendorId",
-                "label": "Name",
-                "labelAccess": "grid"
-              }
+              { "name": "projectText", "field": "project", "label": "ProjectName", "labelAccess": "grid" },
+              { "name": "vendorText", "field": "vendor", "label": "Name", "labelAccess": "grid" }
             ],
             "counts": [
-              {
-                "name": "purchaseOrdersCount",
-                "entity": "PurchaseOrder",
-                "foreignKey": "ContractId"
-              }
-            ],
-            "joins": [
-              {
-                "name": "tenderId",
-                "entity": "Tender",
-                "foreignKey": "ContractId",
-                "text": "{TenderId}",
-                "limit": 1
-              },
-              {
-                "name": "tenderNumber",
-                "entity": "Tender",
-                "foreignKey": "ContractId",
-                "text": "TenderNumber",
-                "limit": 1
-              },
-              {
-                "name": "packageId",
-                "entity": "Tender",
-                "foreignKey": "ContractId",
-                "text": "{ProcurementPackageId}",
-                "limit": 1
-              },
-              {
-                "name": "packageNumber",
-                "entity": "Tender",
-                "foreignKey": "ContractId",
-                "text": "{package}",
-                "limit": 1,
-                "lookups": [
-                  {
-                    "name": "package",
-                    "entity": "ProcurementPackage",
-                    "foreignKey": "ProcurementPackageId",
-                    "label": "PackageNumber"
-                  }
-                ]
-              }
+              { "name": "purchaseOrdersCount", "recordType": "core.purchase-order", "parent": "contract-id", "permission": "PurchaseOrder.View" },
+              { "name": "tenderId", "recordType": "core.tender", "parent": "contract", "measure": "latest", "field": "id" },
+              { "name": "tenderNumber", "recordType": "core.tender", "parent": "contract", "measure": "latest", "field": "tender-number" },
+              { "name": "packageId", "recordType": "core.tender", "parent": "contract", "measure": "latest", "field": "package" },
+              { "name": "packageNumber", "recordType": "core.tender", "parent": "contract", "measure": "list", "text": "{package.package-number}" }
             ],
             "computed": [
               {
-                "name": "canSubmit",
-                "expression": "Status == 'Draft' or Status == 'Rejected'"
+                "name": "status",
+                "expression": "row.state",
+                "texts": {
+                  "draft": { "en": "Draft", "fa": "Draft" },
+                  "under-review": { "en": "UnderReview", "fa": "UnderReview" },
+                  "approved": { "en": "Approved", "fa": "Approved" },
+                  "signed": { "en": "Signed", "fa": "Signed" },
+                  "effective": { "en": "Effective", "fa": "Effective" },
+                  "completed": { "en": "Completed", "fa": "Completed" },
+                  "terminated": { "en": "Terminated", "fa": "Terminated" },
+                  "rejected": { "en": "Rejected", "fa": "Rejected" },
+                  "active": { "en": "Active", "fa": "Active" }
+                }
               },
-              {
-                "name": "canDecide",
-                "expression": "Status == 'UnderReview'"
-              },
-              {
-                "name": "canSign",
-                "expression": "Status == 'Approved'"
-              },
-              {
-                "name": "canMarkEffective",
-                "expression": "Status == 'Signed'"
-              },
-              {
-                "name": "canComplete",
-                "expression": "Status == 'Effective'"
-              },
-              {
-                "name": "canTerminate",
-                "expression": "Status != 'Completed' and Status != 'Terminated'"
-              },
-              {
-                "name": "canExecute",
-                "expression": "Status == 'Signed' or Status == 'Effective'"
-              }
+              { "name": "canSubmit", "expression": "row.status == 'Draft' or row.status == 'Rejected'" },
+              { "name": "canDecide", "expression": "row.status == 'UnderReview'" },
+              { "name": "canSign", "expression": "row.status == 'Approved'" },
+              { "name": "canMarkEffective", "expression": "row.status == 'Signed'" },
+              { "name": "canComplete", "expression": "row.status == 'Effective'" },
+              { "name": "canTerminate", "expression": "row.status != 'Completed' and row.status != 'Terminated'" },
+              { "name": "canExecute", "expression": "row.status == 'Signed' or row.status == 'Effective'" }
             ]
           }
         }
@@ -976,21 +930,19 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "permission": "Contracts.View",
           "parameters": {
-            "entity": "ContractNTP",
-            "fields": [
-              "ContractId",
-              "NTPNumber",
-              "IssuedDate",
-              "EffectiveStartDate",
-              "Status"
-            ],
-            "search": [],
-            "sort": [
-              "-IssuedDate"
-            ]
+            "recordType": "supply.contract-ntp",
+            "fields": ["contract", "ntp-number", "issued-date", "effective-start-date", "status"],
+            "as": {
+              "contractId": "contract",
+              "nTPNumber": "ntp-number",
+              "issuedDate": "issued-date",
+              "effectiveStartDate": "effective-start-date",
+              "contractNTPId": "id"
+            },
+            "sort": ["-issued-date"]
           }
         }
       }

@@ -140,20 +140,8 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
-          "parameters": {
-            "entity": "Project",
-            "where": {
-              "IsActive": true
-            },
-            "measures": [
-              {
-                "name": "number",
-                "fn": "count"
-              }
-            ],
-            "openCounts": true
-          }
+          "provider": "record-aggregate",
+          "parameters": { "recordType": "core.project", "openCounts": true, "where": { "is-active": true }, "measures": [{ "name": "number", "fn": "count" }] }
         }
       },
       "setup-departments": {
@@ -168,20 +156,8 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
-          "parameters": {
-            "entity": "Department",
-            "where": {
-              "IsActive": true
-            },
-            "measures": [
-              {
-                "name": "number",
-                "fn": "count"
-              }
-            ],
-            "openCounts": true
-          }
+          "provider": "record-aggregate",
+          "parameters": { "recordType": "organization.department", "openCounts": true, "where": { "is-active": true }, "measures": [{ "name": "number", "fn": "count" }] }
         }
       },
       "setup-disciplines": {
@@ -196,20 +172,8 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
-          "parameters": {
-            "entity": "Discipline",
-            "where": {
-              "IsActive": true
-            },
-            "measures": [
-              {
-                "name": "number",
-                "fn": "count"
-              }
-            ],
-            "openCounts": true
-          }
+          "provider": "record-aggregate",
+          "parameters": { "recordType": "organization.discipline", "openCounts": true, "where": { "is-active": true }, "measures": [{ "name": "number", "fn": "count" }] }
         }
       },
       "setup-employees": {
@@ -224,20 +188,8 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
-          "parameters": {
-            "entity": "Employee",
-            "where": {
-              "IsActive": true
-            },
-            "measures": [
-              {
-                "name": "number",
-                "fn": "count"
-              }
-            ],
-            "openCounts": true
-          }
+          "provider": "record-aggregate",
+          "parameters": { "recordType": "organization.employee", "openCounts": true, "where": { "is-active": true }, "measures": [{ "name": "number", "fn": "count" }] }
         }
       },
       "setup-groups": {
@@ -252,19 +204,12 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
+          "provider": "record-aggregate",
           "parameters": {
-            "entity": "MaintenanceGroup",
-            "where": {
-              "IsActive": true
-            },
-            "measures": [
-              {
-                "name": "number",
-                "fn": "count"
-              }
-            ],
-            "openCounts": true
+            "recordType": "organization.maintenance-group",
+            "openCounts": true,
+            "where": { "is-active": true },
+            "measures": [{ "name": "number", "fn": "count" }]
           }
         }
       },
@@ -280,20 +225,8 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
-          "parameters": {
-            "entity": "Team",
-            "where": {
-              "IsActive": true
-            },
-            "measures": [
-              {
-                "name": "number",
-                "fn": "count"
-              }
-            ],
-            "openCounts": true
-          }
+          "provider": "record-aggregate",
+          "parameters": { "recordType": "organization.team", "openCounts": true, "where": { "is-active": true }, "measures": [{ "name": "number", "fn": "count" }] }
         }
       },
       "setup-equipment": {
@@ -308,20 +241,8 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
-          "parameters": {
-            "entity": "Equipment",
-            "where": {
-              "IsActive": true
-            },
-            "measures": [
-              {
-                "name": "number",
-                "fn": "count"
-              }
-            ],
-            "openCounts": true
-          }
+          "provider": "record-aggregate",
+          "parameters": { "recordType": "assets.equipment", "openCounts": true, "where": { "is-active": true }, "measures": [{ "name": "number", "fn": "count" }] }
         }
       },
       "setup-categories": {
@@ -336,19 +257,12 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
+          "provider": "record-aggregate",
           "parameters": {
-            "entity": "MaterialCategory",
-            "where": {
-              "IsActive": true
-            },
-            "measures": [
-              {
-                "name": "number",
-                "fn": "count"
-              }
-            ],
-            "openCounts": true
+            "recordType": "warehouse.material-category",
+            "openCounts": true,
+            "where": { "is-active": true },
+            "measures": [{ "name": "number", "fn": "count" }]
           }
         }
       },
@@ -364,20 +278,8 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
-          "parameters": {
-            "entity": "MaterialUOM",
-            "where": {
-              "IsActive": true
-            },
-            "measures": [
-              {
-                "name": "number",
-                "fn": "count"
-              }
-            ],
-            "openCounts": true
-          }
+          "provider": "record-aggregate",
+          "parameters": { "recordType": "warehouse.unit", "openCounts": true, "where": { "is-active": true }, "measures": [{ "name": "number", "fn": "count" }] }
         }
       },
       "setup-items": {
@@ -392,20 +294,8 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
-          "parameters": {
-            "entity": "MaterialItem",
-            "where": {
-              "IsActive": true
-            },
-            "measures": [
-              {
-                "name": "number",
-                "fn": "count"
-              }
-            ],
-            "openCounts": true
-          }
+          "provider": "record-aggregate",
+          "parameters": { "recordType": "warehouse.material-item", "openCounts": true, "where": { "is-active": true }, "measures": [{ "name": "number", "fn": "count" }] }
         }
       },
       "setup-grants": {

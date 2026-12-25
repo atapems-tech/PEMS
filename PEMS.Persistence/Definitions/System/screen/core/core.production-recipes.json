@@ -374,14 +374,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "ProductionProduct",
-            "value": "ProductionProductId",
-            "label": "{Code} - {Name}",
-            "active": "IsActive",
-            "orderBy": "Code"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "production.product", "label": "{code} - {name}", "order": "code" }
         }
       },
       "production-recipes": {
@@ -396,46 +390,25 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "ProductionRecipe",
-            "fields": [
-              "Code",
-              "Name",
-              "ProductCode",
-              "ProductName",
-              "VersionNumber",
-              "ManufacturingMode",
-              "BaseOutputQuantity",
-              "BaseOutputUnit",
-              "IsActive"
-            ],
-            "search": [
-              "Code",
-              "Name",
-              "ProductCode",
-              "ProductName"
-            ],
-            "sort": [
-              "Code",
-              "-VersionNumber"
-            ],
-            "where": {
-              "ManufacturingMode": "param:mode?"
+            "recordType": "production.recipe",
+            "fields": ["code", "name", "product-code", "product-name", "version-number", "manufacturing-mode", "base-output-quantity", "base-output-unit", "is-active"],
+            "as": {
+              "productCode": "product-code",
+              "productName": "product-name",
+              "versionNumber": "version-number",
+              "manufacturingMode": "manufacturing-mode",
+              "baseOutputQuantity": "base-output-quantity",
+              "baseOutputUnit": "base-output-unit",
+              "isActive": "is-active",
+              "productionRecipeId": "id"
             },
-            "counts": [
-              {
-                "name": "itemCount",
-                "entity": "ProductionRecipeItem",
-                "foreignKey": "ProductionRecipeId"
-              }
-            ],
-            "computed": [
-              {
-                "name": "status",
-                "expression": "if(IsActive == true, \"Active\", \"Inactive\")"
-              }
-            ]
+            "search": ["code", "name", "product-code", "product-name"],
+            "sort": ["code", "-version-number"],
+            "where": { "manufacturing-mode": "param:mode?" },
+            "counts": [{ "name": "itemCount", "recordType": "production.recipe-item", "parent": "production-recipe" }],
+            "computed": [{ "name": "status", "expression": "if(row['is-active'] == true, \"Active\", \"Inactive\")" }]
           }
         }
       }

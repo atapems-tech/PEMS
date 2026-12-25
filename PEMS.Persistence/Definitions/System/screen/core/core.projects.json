@@ -447,32 +447,21 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "Project",
-            "fields": [
-              "ProjectCode",
-              "ProjectName",
-              "ClientName",
-              "Location",
-              "StartDate",
-              "EndDate",
-              "Status",
-              "IsActive"
-            ],
-            "search": [
-              "ProjectCode",
-              "ProjectName",
-              "ClientName",
-              "Location"
-            ],
-            "counts": [
-              {
-                "name": "documentsCount",
-                "entity": "EngineeringDocument",
-                "foreignKey": "ProjectId"
-              }
-            ]
+            "recordType": "core.project",
+            "fields": ["project-code", "project-name", "client-name", "location", "start-date", "end-date", "status", "is-active"],
+            "as": {
+              "projectCode": "project-code",
+              "projectName": "project-name",
+              "clientName": "client-name",
+              "startDate": "start-date",
+              "endDate": "end-date",
+              "isActive": "is-active",
+              "projectId": "id"
+            },
+            "search": ["project-code", "project-name", "client-name", "location"],
+            "counts": [{ "name": "documentsCount", "recordType": "documents.item", "parent": "project" }]
           }
         }
       }

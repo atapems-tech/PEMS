@@ -3187,43 +3187,22 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "MaintenanceActivity",
-            "fields": [
-              "Code",
-              "Name",
-              "MaintenanceGroupId",
-              "MaintenanceTypeId",
-              "IsActive",
-              "DisplayOrder"
-            ],
-            "search": [
-              "Code",
-              "Name"
-            ],
-            "sort": [
-              "MaintenanceGroupId",
-              "DisplayOrder",
-              "Name"
-            ],
-            "where": {
-              "IsActive": true
+            "recordType": "maintenance.activity",
+            "fields": ["code", "name", "group", "maintenance-type", "is-active", "display-order"],
+            "as": {
+              "maintenanceGroupId": "group",
+              "maintenanceTypeId": "maintenance-type",
+              "isActive": "is-active",
+              "displayOrder": "display-order",
+              "maintenanceActivityId": "id"
             },
-            "lookups": [
-              {
-                "name": "maintenanceGroup",
-                "entity": "MaintenanceGroup",
-                "foreignKey": "MaintenanceGroupId",
-                "label": "Name"
-              },
-              {
-                "name": "maintenanceType",
-                "entity": "MaintenanceType",
-                "foreignKey": "MaintenanceTypeId",
-                "label": "Name"
-              }
-            ]
+            "search": ["code", "name"],
+            "sort": ["group", "display-order", "name"],
+            "where": { "is-active": true },
+            "lookups": [{ "name": "maintenanceGroup", "field": "group", "label": "Name" }, { "name": "maintenanceType", "field": "maintenance-type", "label": "name" }],
+            "asStored": true
           }
         }
       },
@@ -3239,31 +3218,15 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "Certification",
-            "fields": [
-              "Name",
-              "DisciplineId",
-              "IsActive"
-            ],
-            "search": [
-              "Name"
-            ],
-            "sort": [
-              "Name"
-            ],
-            "where": {
-              "IsActive": true
-            },
-            "lookups": [
-              {
-                "name": "detail",
-                "entity": "Discipline",
-                "foreignKey": "DisciplineId",
-                "label": "Name"
-              }
-            ]
+            "recordType": "maintenance.certification",
+            "fields": ["name", "discipline", "is-active"],
+            "as": { "disciplineId": "discipline", "isActive": "is-active", "certificationId": "id" },
+            "search": ["name"],
+            "sort": ["name"],
+            "where": { "is-active": true },
+            "lookups": [{ "name": "detail", "field": "discipline", "label": "name" }]
           }
         }
       },
@@ -3279,21 +3242,13 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "ConditionPriorityMapping",
-            "fields": [
-              "Condition",
-              "Priority",
-              "IsActive"
-            ],
-            "search": [
-              "Condition",
-              "Priority"
-            ],
-            "sort": [
-              "Condition"
-            ]
+            "recordType": "maintenance.condition-priority",
+            "fields": ["condition", "priority", "is-active"],
+            "as": { "isActive": "is-active", "conditionPriorityMappingId": "id" },
+            "search": ["condition", "priority"],
+            "sort": ["condition"]
           }
         }
       },
@@ -3309,13 +3264,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "Discipline",
-            "value": "DisciplineId",
-            "label": "Name",
-            "active": "IsActive"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "organization.discipline", "label": "name" }
         }
       },
       "mmd-equipment-classes": {
@@ -3330,28 +3280,15 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "EquipmentClass",
-            "fields": [
-              "Code",
-              "Name",
-              "NameFa",
-              "IsActive",
-              "DisplayOrder"
-            ],
-            "search": [
-              "Code",
-              "Name",
-              "NameFa"
-            ],
-            "sort": [
-              "DisplayOrder",
-              "Name"
-            ],
-            "where": {
-              "IsActive": true
-            }
+            "recordType": "assets.equipment-class",
+            "fields": ["code", "name", "name-fa", "is-active", "display-order"],
+            "as": { "nameFa": "name-fa", "isActive": "is-active", "displayOrder": "display-order", "equipmentClassId": "id" },
+            "search": ["code", "name", "name-fa"],
+            "sort": ["display-order", "name"],
+            "where": { "is-active": true },
+            "asStored": true
           }
         }
       },
@@ -3367,13 +3304,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "EquipmentClass",
-            "value": "EquipmentClassId",
-            "label": "Name",
-            "active": "IsActive"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "assets.equipment-class", "label": "name" }
         }
       },
       "mmd-evaluation-limits": {
@@ -3388,34 +3320,22 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "EvaluationLimit",
-            "fields": [
-              "EvaluationLimitId",
-              "EvaluationProfileId",
-              "Status",
-              "LowValue",
-              "HighValue",
-              "LowInclusive",
-              "HighInclusive",
-              "IsActive"
-            ],
-            "search": [
-              "Status"
-            ],
-            "sort": [
-              "EvaluationProfileId",
-              "EvaluationLimitId"
-            ],
-            "lookups": [
-              {
-                "name": "evaluationProfile",
-                "entity": "EvaluationProfile",
-                "foreignKey": "EvaluationProfileId",
-                "label": "Code"
-              }
-            ]
+            "recordType": "maintenance.evaluation-limit",
+            "fields": ["evaluation-profile", "status", "low-value", "high-value", "low-inclusive", "high-inclusive", "is-active"],
+            "as": {
+              "evaluationProfileId": "evaluation-profile",
+              "lowValue": "low-value",
+              "highValue": "high-value",
+              "lowInclusive": "low-inclusive",
+              "highInclusive": "high-inclusive",
+              "isActive": "is-active",
+              "evaluationLimitId": "id"
+            },
+            "search": ["status"],
+            "sort": ["evaluation-profile", "id"],
+            "lookups": [{ "name": "evaluationProfile", "field": "evaluation-profile", "label": "code" }]
           }
         }
       },
@@ -3431,47 +3351,25 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "EvaluationProfile",
-            "fields": [
-              "Code",
-              "Name",
-              "VariableType",
-              "StandardReferenceId",
-              "EquipmentClassId",
-              "IsActive"
-            ],
-            "search": [
-              "Code",
-              "Name",
-              "VariableType"
-            ],
-            "sort": [
-              "VariableType",
-              "Code"
-            ],
+            "recordType": "maintenance.evaluation-profile",
+            "fields": ["code", "name", "variable-type", "standard-reference", "equipment-class", "is-active"],
+            "as": {
+              "variableType": "variable-type",
+              "standardReferenceId": "standard-reference",
+              "equipmentClassId": "equipment-class",
+              "isActive": "is-active",
+              "evaluationProfileId": "id"
+            },
+            "search": ["code", "name", "variable-type"],
+            "sort": ["variable-type", "code"],
             "lookups": [
-              {
-                "name": "standardReference",
-                "entity": "StandardReference",
-                "foreignKey": "StandardReferenceId",
-                "label": "Code"
-              },
-              {
-                "name": "equipmentClass",
-                "entity": "EquipmentClass",
-                "foreignKey": "EquipmentClassId",
-                "label": "Name"
-              }
+              { "name": "standardReference", "field": "standard-reference", "label": "code" },
+              { "name": "equipmentClass", "field": "equipment-class", "label": "name" }
             ],
-            "counts": [
-              {
-                "name": "limitCount",
-                "entity": "EvaluationLimit",
-                "foreignKey": "EvaluationProfileId"
-              }
-            ]
+            "counts": [{ "name": "limitCount", "recordType": "maintenance.evaluation-limit", "parent": "evaluation-profile" }],
+            "asStored": true
           }
         }
       },
@@ -3561,33 +3459,16 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "MaintenanceGroup",
-            "fields": [
-              "Code",
-              "Name",
-              "DisciplineId",
-              "IsActive"
-            ],
-            "search": [
-              "Code",
-              "Name"
-            ],
-            "sort": [
-              "Name"
-            ],
-            "where": {
-              "IsActive": true
-            },
-            "lookups": [
-              {
-                "name": "detail",
-                "entity": "Discipline",
-                "foreignKey": "DisciplineId",
-                "label": "Name"
-              }
-            ]
+            "recordType": "organization.maintenance-group",
+            "fields": ["code", "name", "discipline", "is-active"],
+            "as": { "disciplineId": "discipline", "isActive": "is-active", "maintenanceGroupId": "id" },
+            "search": ["code", "name"],
+            "sort": ["name"],
+            "where": { "is-active": true },
+            "lookups": [{ "name": "detail", "field": "discipline", "label": "Name" }],
+            "permission": "MaintenanceMasterData.View"
           }
         }
       },
@@ -3603,13 +3484,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "MaintenanceGroup",
-            "value": "MaintenanceGroupId",
-            "label": "Name",
-            "active": "IsActive"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "organization.maintenance-group", "label": "name" }
         }
       },
       "mmd-maintenance-types": {
@@ -3624,28 +3500,15 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "MaintenanceType",
-            "fields": [
-              "Code",
-              "Name",
-              "NameFa",
-              "IsActive",
-              "DisplayOrder"
-            ],
-            "search": [
-              "Code",
-              "Name",
-              "NameFa"
-            ],
-            "sort": [
-              "DisplayOrder",
-              "Name"
-            ],
-            "where": {
-              "IsActive": true
-            }
+            "recordType": "maintenance.type",
+            "fields": ["code", "name", "name-fa", "is-active", "display-order"],
+            "as": { "nameFa": "name-fa", "isActive": "is-active", "displayOrder": "display-order", "maintenanceTypeId": "id" },
+            "search": ["code", "name", "name-fa"],
+            "sort": ["display-order", "name"],
+            "where": { "is-active": true },
+            "asStored": true
           }
         }
       },
@@ -3661,13 +3524,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "MaintenanceType",
-            "value": "MaintenanceTypeId",
-            "label": "Name",
-            "active": "IsActive"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "maintenance.type", "label": "name" }
         }
       },
       "mmd-pm-templates": {
@@ -3682,43 +3540,25 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "PMTemplate",
-            "fields": [
-              "Code",
-              "Name",
-              "EquipmentClassId",
-              "MaintenanceStrategyTypeId",
-              "IsActive",
-              "DisplayOrder"
-            ],
-            "search": [
-              "Code",
-              "Name"
-            ],
-            "sort": [
-              "EquipmentClassId",
-              "DisplayOrder",
-              "Name"
-            ],
-            "where": {
-              "IsActive": true
+            "recordType": "maintenance.pm-template",
+            "fields": ["code", "name", "equipment-class", "maintenance-strategy-type", "is-active", "display-order"],
+            "as": {
+              "equipmentClassId": "equipment-class",
+              "maintenanceStrategyTypeId": "maintenance-strategy-type",
+              "isActive": "is-active",
+              "displayOrder": "display-order",
+              "pMTemplateId": "id"
             },
+            "search": ["code", "name"],
+            "sort": ["equipment-class", "display-order", "name"],
+            "where": { "is-active": true },
             "lookups": [
-              {
-                "name": "equipmentClass",
-                "entity": "EquipmentClass",
-                "foreignKey": "EquipmentClassId",
-                "label": "Name"
-              },
-              {
-                "name": "maintenanceStrategyType",
-                "entity": "MaintenanceStrategyType",
-                "foreignKey": "MaintenanceStrategyTypeId",
-                "label": "Name"
-              }
-            ]
+              { "name": "equipmentClass", "field": "equipment-class", "label": "name" },
+              { "name": "maintenanceStrategyType", "field": "maintenance-strategy-type", "label": "name", "byGrant": true }
+            ],
+            "asStored": true
           }
         }
       },
@@ -3734,12 +3574,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "EvaluationProfile",
-            "value": "EvaluationProfileId",
-            "label": "Code"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "maintenance.evaluation-profile", "label": "code", "activeOnly": false }
         }
       },
       "mmd-qualifications": {
@@ -3754,31 +3590,15 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "Qualification",
-            "fields": [
-              "Name",
-              "DisciplineId",
-              "IsActive"
-            ],
-            "search": [
-              "Name"
-            ],
-            "sort": [
-              "Name"
-            ],
-            "where": {
-              "IsActive": true
-            },
-            "lookups": [
-              {
-                "name": "detail",
-                "entity": "Discipline",
-                "foreignKey": "DisciplineId",
-                "label": "Name"
-              }
-            ]
+            "recordType": "maintenance.qualification",
+            "fields": ["name", "discipline", "is-active"],
+            "as": { "disciplineId": "discipline", "isActive": "is-active", "qualificationId": "id" },
+            "search": ["name"],
+            "sort": ["name"],
+            "where": { "is-active": true },
+            "lookups": [{ "name": "detail", "field": "discipline", "label": "name" }]
           }
         }
       },
@@ -3794,31 +3614,15 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "Skill",
-            "fields": [
-              "Name",
-              "DisciplineId",
-              "IsActive"
-            ],
-            "search": [
-              "Name"
-            ],
-            "sort": [
-              "Name"
-            ],
-            "where": {
-              "IsActive": true
-            },
-            "lookups": [
-              {
-                "name": "detail",
-                "entity": "Discipline",
-                "foreignKey": "DisciplineId",
-                "label": "Name"
-              }
-            ]
+            "recordType": "maintenance.skill",
+            "fields": ["name", "discipline", "is-active"],
+            "as": { "disciplineId": "discipline", "isActive": "is-active", "skillId": "id" },
+            "search": ["name"],
+            "sort": ["name"],
+            "where": { "is-active": true },
+            "lookups": [{ "name": "detail", "field": "discipline", "label": "name" }]
           }
         }
       },
@@ -3834,29 +3638,15 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "StandardReference",
-            "fields": [
-              "Code",
-              "Title",
-              "Organization",
-              "StandardNumber",
-              "IsActive"
-            ],
-            "search": [
-              "Code",
-              "Title",
-              "Organization",
-              "StandardNumber"
-            ],
-            "sort": [
-              "Organization",
-              "StandardNumber"
-            ],
-            "where": {
-              "IsActive": true
-            }
+            "recordType": "maintenance.standard-reference",
+            "fields": ["code", "title", "organization", "standard-number", "is-active"],
+            "as": { "standardNumber": "standard-number", "isActive": "is-active", "standardReferenceId": "id" },
+            "search": ["code", "title", "organization", "standard-number"],
+            "sort": ["organization", "standard-number"],
+            "where": { "is-active": true },
+            "asStored": true
           }
         }
       },
@@ -3872,13 +3662,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "StandardReference",
-            "value": "StandardReferenceId",
-            "label": "Code",
-            "active": "IsActive"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "maintenance.standard-reference", "label": "code" }
         }
       },
       "mmd-strategy-types": {
@@ -3893,28 +3678,16 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "MaintenanceStrategyType",
-            "fields": [
-              "Code",
-              "Name",
-              "NameFa",
-              "IsActive",
-              "DisplayOrder"
-            ],
-            "search": [
-              "Code",
-              "Name",
-              "NameFa"
-            ],
-            "sort": [
-              "DisplayOrder",
-              "Name"
-            ],
-            "where": {
-              "IsActive": true
-            }
+            "recordType": "maintenance.strategy-type",
+            "fields": ["code", "name", "name-fa", "is-active", "display-order"],
+            "as": { "nameFa": "name-fa", "isActive": "is-active", "displayOrder": "display-order", "maintenanceStrategyTypeId": "id" },
+            "search": ["code", "name", "name-fa"],
+            "sort": ["display-order", "name"],
+            "where": { "is-active": true },
+            "asStored": true,
+            "permission": "MaintenanceMasterData.View"
           }
         }
       }

@@ -246,27 +246,13 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "Skill",
-            "fields": [
-              "Name",
-              "Description",
-              "IsActive",
-              "DisciplineId"
-            ],
-            "search": [
-              "Name",
-              "Description"
-            ],
-            "lookups": [
-              {
-                "name": "discipline",
-                "entity": "Discipline",
-                "foreignKey": "DisciplineId",
-                "label": "Name"
-              }
-            ]
+            "recordType": "maintenance.skill",
+            "fields": ["name", "description", "is-active", "discipline"],
+            "as": { "discipline": "disciplineText", "isActive": "is-active", "disciplineId": "discipline", "skillId": "id" },
+            "search": ["name", "description"],
+            "lookups": [{ "name": "disciplineText", "field": "discipline", "label": "name" }]
           }
         }
       }

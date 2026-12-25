@@ -1654,15 +1654,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "Discipline",
-            "value": "DisciplineId",
-            "label": "Name",
-            "active": "IsActive",
-            "model": "assets.equipment",
-            "field": "discipline"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "organization.discipline", "label": "name", "model": "assets.equipment", "field": "discipline" }
         }
       },
       "equipment-options": {
@@ -1677,12 +1670,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "Equipment",
-            "value": "EquipmentId",
-            "label": "TagNumber"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "assets.equipment", "byGrant": true, "label": "tag-number", "activeOnly": false }
         }
       },
       "equipment-project-options": {
@@ -1697,15 +1686,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "Project",
-            "value": "ProjectId",
-            "label": "ProjectName",
-            "active": "IsActive",
-            "model": "assets.equipment",
-            "field": "project"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "core.project", "label": "project-name", "model": "assets.equipment", "field": "project" }
         }
       }
     },

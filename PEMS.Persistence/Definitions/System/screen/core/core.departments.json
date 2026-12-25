@@ -345,33 +345,14 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "Department",
-            "fields": [
-              "Code",
-              "Name",
-              "Description",
-              "IsActive"
-            ],
-            "search": [
-              "Code",
-              "Name",
-              "Description"
-            ],
-            "sort": [
-              "Name"
-            ],
-            "counts": [
-              {
-                "name": "employees",
-                "entity": "Employee",
-                "foreignKey": "DepartmentId",
-                "where": {
-                  "IsActive": true
-                }
-              }
-            ]
+            "recordType": "organization.department",
+            "fields": ["code", "name", "description", "is-active"],
+            "as": { "isActive": "is-active", "departmentId": "id" },
+            "search": ["code", "name", "description"],
+            "sort": ["name"],
+            "counts": [{ "name": "employees", "recordType": "organization.employee", "parent": "department", "where": { "is-active": true } }]
           }
         }
       }

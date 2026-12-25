@@ -5643,14 +5643,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "EquipmentClass",
-            "value": "EquipmentClassId",
-            "label": "{Name} ({Code})",
-            "active": "IsActive",
-            "orderBy": "Name"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "assets.equipment-class", "label": "{name} ({code})", "order": "name" }
         }
       },
       "strategy-form-causes": {

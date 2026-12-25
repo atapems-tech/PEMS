@@ -314,14 +314,9 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
+          "provider": "record-options",
           "permission": "IRN.Create",
-          "parameters": {
-            "entity": "Warehouse",
-            "value": "WarehouseId",
-            "label": "Code",
-            "active": "IsActive"
-          }
+          "parameters": { "recordType": "warehouse.warehouse", "label": "code" }
         }
       }
     }

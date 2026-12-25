@@ -179,49 +179,46 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "permission": "Contracts.View",
           "parameters": {
-            "entity": "Contract",
-            "fields": [
-              "ContractNo",
-              "ProjectId",
-              "VendorId",
-              "ContractValue",
-              "Currency",
-              "StartDate",
-              "EndDate",
-              "Status",
-              "RequiresInspection",
-              "CreatedDate"
-            ],
-            "search": [
-              "ContractNo"
-            ],
-            "sort": [
-              "-CreatedDate"
-            ],
+            "recordType": "supply.contract",
+            "fields": ["contract-no", "project", "vendor", "contract-value", "currency", "start-date", "end-date", "state", "requires-inspection", "created-at"],
+            "as": {
+              "project": "projectText",
+              "vendor": "vendorText",
+              "contractNo": "contract-no",
+              "projectId": "project",
+              "vendorId": "vendor",
+              "contractValue": "contract-value",
+              "startDate": "start-date",
+              "endDate": "end-date",
+              "requiresInspection": "requires-inspection",
+              "createdDate": "created-at",
+              "contractId": "id"
+            },
+            "search": ["contract-no"],
+            "sort": ["-created-at"],
             "lookups": [
-              {
-                "name": "project",
-                "entity": "Project",
-                "foreignKey": "ProjectId",
-                "label": "ProjectName",
-                "labelAccess": "grid"
-              },
-              {
-                "name": "vendor",
-                "entity": "Vendor",
-                "foreignKey": "VendorId",
-                "label": "Name",
-                "labelAccess": "grid"
-              }
+              { "name": "projectText", "field": "project", "label": "ProjectName", "labelAccess": "grid" },
+              { "name": "vendorText", "field": "vendor", "label": "Name", "labelAccess": "grid" }
             ],
-            "counts": [
+            "counts": [{ "name": "purchaseOrdersCount", "recordType": "core.purchase-order", "parent": "contract-id", "permission": "PurchaseOrder.View" }],
+            "computed": [
               {
-                "name": "purchaseOrdersCount",
-                "entity": "PurchaseOrder",
-                "foreignKey": "ContractId"
+                "name": "status",
+                "expression": "row.state",
+                "texts": {
+                  "draft": { "en": "Draft", "fa": "Draft" },
+                  "under-review": { "en": "UnderReview", "fa": "UnderReview" },
+                  "approved": { "en": "Approved", "fa": "Approved" },
+                  "signed": { "en": "Signed", "fa": "Signed" },
+                  "effective": { "en": "Effective", "fa": "Effective" },
+                  "completed": { "en": "Completed", "fa": "Completed" },
+                  "terminated": { "en": "Terminated", "fa": "Terminated" },
+                  "rejected": { "en": "Rejected", "fa": "Rejected" },
+                  "active": { "en": "Active", "fa": "Active" }
+                }
               }
             ]
           }

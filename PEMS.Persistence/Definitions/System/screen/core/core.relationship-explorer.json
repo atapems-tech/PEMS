@@ -4448,30 +4448,21 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "Equipment",
-            "fields": [
-              "TagNumber",
-              "Name",
-              "Area",
-              "RelatedMRId",
-              "MRNumberRaw",
-              "PONumberRaw"
-            ],
-            "lookups": [
-              {
-                "name": "disciplineName",
-                "entity": "Discipline",
-                "foreignKey": "DisciplineId",
-                "label": "Name"
-              }
-            ],
-            "where": {
-              "IsActive": true,
-              "ProjectId": "param:projectId?",
-              "EquipmentId": "param:equipmentId?"
-            }
+            "recordType": "assets.equipment",
+            "byGrant": true,
+            "fields": ["tag-number", "name", "area", "related-mr", "mr-number-raw", "po-number-raw", "discipline"],
+            "as": {
+              "tagNumber": "tag-number",
+              "relatedMRId": "related-mr",
+              "mRNumberRaw": "mr-number-raw",
+              "pONumberRaw": "po-number-raw",
+              "disciplineId": "discipline",
+              "equipmentId": "id"
+            },
+            "where": { "is-active": true, "project": "param:projectId?", "id": "param:equipmentId?" },
+            "lookups": [{ "name": "disciplineName", "field": "discipline", "label": "Name" }]
           }
         }
       },
@@ -4487,13 +4478,11 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "MaterialRequisition",
-            "fields": [
-              "MRNumber",
-              "EquipmentTagNumber"
-            ]
+            "recordType": "supply.material-requisition",
+            "fields": ["mr-number", "equipment-tag"],
+            "as": { "mRNumber": "mr-number", "equipmentTagNumber": "equipment-tag", "mRId": "id" }
           }
         }
       },
@@ -4509,13 +4498,8 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
-          "parameters": {
-            "entity": "PurchaseOrder",
-            "fields": [
-              "PoNumber"
-            ]
-          }
+          "provider": "record",
+          "parameters": { "recordType": "core.purchase-order", "fields": ["po-number"], "as": { "poNumber": "po-number", "poId": "id" } }
         }
       },
       "relationship-free-document-rows": {
@@ -6592,12 +6576,13 @@
               },
               {
                 "as": "mr",
-                "handler": "entity.read",
+                "handler": "record.read",
                 "when": "steps.found.count == '0' and not isEmpty(steps.unit['related-mr'])",
                 "parameters": {
-                  "entity": "MaterialRequisition",
                   "optional": true,
-                  "permission": "Relationship.Approve"
+                  "permission": "Relationship.Approve",
+                  "recordType": "supply.material-requisition",
+                  "match": { "id": "id" }
                 },
                 "values": {
                   "id": "step:unit.related-mr"
@@ -6655,7 +6640,7 @@
                   "found": "step:found.count",
                   "document": "step:ref.document",
                   "tag": "step:unit.tag-number",
-                  "requisition": "step:mr.MRNumber",
+                  "requisition": "step:mr.mr-number",
                   "number": "step:vdr.document-number"
                 }
               },

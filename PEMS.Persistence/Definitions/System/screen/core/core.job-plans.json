@@ -174,50 +174,27 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "JobPlan",
-            "fields": [
-              "JobPlanNumber",
-              "Title",
-              "EquipmentClassId",
-              "EstimatedDurationHours",
-              "PermitRequired",
-              "LOTORequired",
-              "IsActive"
-            ],
-            "sort": [
-              "JobPlanNumber"
-            ],
-            "where": {
-              "IsActive": true
+            "recordType": "work.job-plan",
+            "fields": ["job-plan-number", "title", "equipment-class", "estimated-duration-hours", "permit-required", "loto-required", "is-active"],
+            "as": {
+              "jobPlanNumber": "job-plan-number",
+              "equipmentClassId": "equipment-class",
+              "estimatedDurationHours": "estimated-duration-hours",
+              "permitRequired": "permit-required",
+              "lOTORequired": "loto-required",
+              "isActive": "is-active",
+              "jobPlanId": "id"
             },
-            "lookups": [
-              {
-                "name": "equipmentClass",
-                "entity": "EquipmentClass",
-                "foreignKey": "EquipmentClassId",
-                "label": "Name"
-              }
-            ],
+            "sort": ["job-plan-number"],
+            "where": { "is-active": true },
+            "lookups": [{ "name": "equipmentClass", "field": "equipment-class", "label": "Name" }],
             "counts": [
-              {
-                "name": "taskCount",
-                "entity": "MaintenanceTask",
-                "foreignKey": "JobPlanId",
-                "where": {
-                  "IsActive": true
-                }
-              },
-              {
-                "name": "planUsageCount",
-                "entity": "MaintenancePlan",
-                "foreignKey": "JobPlanId",
-                "where": {
-                  "IsActive": true
-                }
-              }
-            ]
+              { "name": "taskCount", "recordType": "work.job-plan-task", "parent": "job-plan", "where": { "is-active": true } },
+              { "name": "planUsageCount", "recordType": "work.pm-plan", "parent": "job-plan", "where": { "is-active": true } }
+            ],
+            "permission": "JobPlan.View"
           }
         }
       }

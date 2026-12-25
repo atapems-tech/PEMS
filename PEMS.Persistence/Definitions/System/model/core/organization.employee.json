@@ -496,11 +496,9 @@
           "employee-vendors": {
             "title": { "en": "Vendors", "fa": "فروشندگان" },
             "kind": "provider",
-            "provider": "entity-options",
-            "entity": "Vendor",
-            "value": "VendorId",
-            "label": "Name",
-            "active": "IsActive"
+            "provider": "record-options",
+            "recordType": "core.vendor",
+            "label": "name"
           }
         }
       }

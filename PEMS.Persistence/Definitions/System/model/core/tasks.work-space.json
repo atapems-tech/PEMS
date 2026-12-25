@@ -375,13 +375,12 @@
             "kind": "select",
             "optionsSource": {
               "kind": "provider",
-              "provider": "entity-options",
+              "provider": "record-options",
               "permission": "tasks.work-space.write",
               "parameters": {
-                "entity": "Department",
-                "value": "DepartmentId",
-                "label": "Name",
-                "order": "Name",
+                "recordType": "organization.department",
+                "label": "name",
+                "activeOnly": false,
                 "first": [{ "value": "", "label": { "fa": "بدون واحد مالک", "en": "No owner department" } }]
               }
             },
@@ -426,13 +425,12 @@
             "kind": "select",
             "optionsSource": {
               "kind": "provider",
-              "provider": "entity-options",
+              "provider": "record-options",
               "permission": "tasks.work-space.write",
               "parameters": {
-                "entity": "Department",
-                "value": "DepartmentId",
-                "label": "Name",
-                "order": "Name",
+                "recordType": "organization.department",
+                "label": "name",
+                "activeOnly": false,
                 "first": [{ "value": "", "label": { "fa": "بدون واحد مالک", "en": "No owner department" } }]
               }
             },

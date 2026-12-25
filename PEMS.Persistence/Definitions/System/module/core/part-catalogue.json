@@ -1488,16 +1488,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "MaterialUOM",
-            "value": "MaterialUOMId",
-            "label": "Code",
-            "active": "IsActive",
-            "orderBy": [
-              "Code"
-            ]
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "warehouse.unit", "label": "code" }
         }
       },
       "pc-manufacturer-matches": {

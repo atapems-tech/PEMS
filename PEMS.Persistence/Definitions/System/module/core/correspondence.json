@@ -1171,13 +1171,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "Contract",
-            "value": "ContractId",
-            "label": "ContractNo",
-            "orderBy": "-ContractId"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "supply.contract", "label": "contract-no", "activeOnly": false, "order": "-id" }
         }
       },
       "letter-compose-disciplines-opts": {
@@ -1192,14 +1187,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "Discipline",
-            "value": "DisciplineId",
-            "label": "Name",
-            "active": "IsActive",
-            "orderBy": "Name"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "organization.discipline", "label": "name" }
         }
       },
       "letter-compose-employees-opts": {
@@ -1214,18 +1203,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "Employee",
-            "value": "EmployeeId",
-            "label": "{FirstName} {LastName}",
-            "active": "IsActive",
-            "orderBy": [
-              "LastName",
-              "FirstName"
-            ],
-            "limit": 3000
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "organization.employee", "label": "{first-name} {last-name}", "order": ["last-name", "first-name"], "maxRows": 3000 }
         }
       },
       "letter-compose-projects-opts": {
@@ -1240,14 +1219,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "Project",
-            "value": "ProjectId",
-            "label": "ProjectName",
-            "active": "IsActive",
-            "orderBy": "ProjectName"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "core.project", "label": "project-name" }
         }
       },
       "letter-pdf": {

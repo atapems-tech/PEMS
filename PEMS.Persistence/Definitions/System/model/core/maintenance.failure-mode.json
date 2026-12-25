@@ -148,12 +148,14 @@
         "reads": {
           "failure-mode-class-filter": {
             "title": { "en": "failure-mode-class-filter", "fa": "failure-mode-class-filter" },
-            "provider": "entity",
-            "entity": "EquipmentClass",
-            "fields": ["Name", "Code"],
-            "sort": ["Name"],
-            "where": { "IsActive": true },
-            "labels": [{ "name": "label", "template": "{Name} ({Code})" }]
+            "provider": "record",
+            "recordType": "assets.equipment-class",
+            "fields": ["name", "code"],
+            "as": { "equipmentClassId": "id" },
+            "sort": ["name"],
+            "where": { "is-active": true },
+            "labels": [{ "name": "label", "template": "{name} ({code})" }],
+            "asStored": true
           },
           "failure-mode-grid": {
             "permission": "MaintenanceMasterData.View",
@@ -251,12 +253,9 @@
           "failure-mode-cause-options": {
             "title": { "en": "failure-mode-cause-options", "fa": "failure-mode-cause-options" },
             "kind": "provider",
-            "provider": "entity-options",
-            "entity": "FailureCause",
-            "value": "FailureCauseId",
-            "label": "Name",
-            "active": "IsActive",
-            "orderBy": "Name"
+            "provider": "record-options",
+            "recordType": "maintenance.failure-cause",
+            "label": "name"
           }
         }
       }

@@ -3103,39 +3103,25 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "WorkOrderLabor",
-            "fields": [
-              "WorkOrderId",
-              "EmployeeId",
-              "TeamId",
-              "WorkDate",
-              "RegularHours",
-              "OvertimeHours",
-              "LaborCost",
-              "Notes"
-            ],
-            "where": {
-              "IsActive": true
+            "recordType": "work.work-order-labor",
+            "fields": ["work-order", "employee", "team", "work-date", "regular-hours", "overtime-hours", "labor-cost", "notes"],
+            "as": {
+              "employee": "employeeText",
+              "team": "teamText",
+              "workOrderId": "work-order",
+              "employeeId": "employee",
+              "teamId": "team",
+              "workDate": "work-date",
+              "regularHours": "regular-hours",
+              "overtimeHours": "overtime-hours",
+              "laborCost": "labor-cost",
+              "workOrderLaborId": "id"
             },
-            "sort": [
-              "-WorkDate"
-            ],
-            "lookups": [
-              {
-                "name": "employee",
-                "entity": "Employee",
-                "foreignKey": "EmployeeId",
-                "label": "{FirstName} {LastName}"
-              },
-              {
-                "name": "team",
-                "entity": "Team",
-                "foreignKey": "TeamId",
-                "label": "Name"
-              }
-            ]
+            "sort": ["-work-date"],
+            "where": { "is-active": true },
+            "lookups": [{ "name": "employeeText", "field": "employee", "label": "{FirstName} {LastName}" }, { "name": "teamText", "field": "team", "label": "Name" }]
           }
         }
       },
@@ -3151,16 +3137,12 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
+          "provider": "record-options",
           "parameters": {
-            "entity": "MaterialItem",
-            "value": "MaterialItemId",
-            "label": "{MaterialCode} - {Description}",
-            "active": "IsActive",
-            "where": {
-              "IsStockItem": true
-            },
-            "orderBy": "MaterialCode"
+            "recordType": "warehouse.material-item",
+            "label": "{material-code} - {description}",
+            "order": "material-code",
+            "where": { "is-stock-item": true }
           }
         }
       },
@@ -3241,14 +3223,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "Skill",
-            "value": "SkillId",
-            "label": "Name",
-            "active": "IsActive",
-            "orderBy": "Name"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "maintenance.skill", "label": "name" }
         }
       },
       "work-order-skills": {
@@ -3315,47 +3291,25 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "MaintenanceSpareUsage",
-            "fields": [
-              "WorkOrderId",
-              "MaterialItemId",
-              "Quantity",
-              "UnitCost",
-              "TotalCost",
-              "ReturnedQuantity",
-              "UsageDate"
-            ],
-            "where": {
-              "WorkOrderId": "param:workOrderId",
-              "IsActive": true
+            "recordType": "work.spare-usage",
+            "fields": ["work-order", "material-item", "quantity", "unit-cost", "total-cost", "returned-quantity", "usage-date"],
+            "as": {
+              "workOrderId": "work-order",
+              "materialItemId": "material-item",
+              "unitCost": "unit-cost",
+              "totalCost": "total-cost",
+              "returnedQuantity": "returned-quantity",
+              "usageDate": "usage-date",
+              "maintenanceSpareUsageId": "id"
             },
-            "lookups": [
-              {
-                "name": "material",
-                "entity": "MaterialItem",
-                "foreignKey": "MaterialItemId",
-                "label": "{MaterialCode} - {Description}"
-              }
-            ],
-            "phase": {
-              "recordType": "work.work-order",
-              "record": "WorkOrderId",
-              "columns": {
-                "canIssue": "controls:SpareParts"
-              }
-            },
+            "where": { "work-order": "param:workOrderId", "is-active": true },
+            "lookups": [{ "name": "material", "field": "material-item", "label": "{MaterialCode} - {Description}" }],
+            "phase": { "recordType": "work.work-order", "record": "work-order", "columns": { "canIssue": "controls:SpareParts" } },
             "computed": [
-              {
-                "name": "returned",
-                "expression": "coalesce(ReturnedQuantity, 0)",
-                "sortable": true
-              },
-              {
-                "name": "canReturn",
-                "expression": "canIssue && coalesce(ReturnedQuantity, 0) < Quantity"
-              }
+              { "name": "returned", "expression": "coalesce(row['returned-quantity'], 0)" },
+              { "name": "canReturn", "expression": "row.canIssue && coalesce(row['returned-quantity'], 0) < row.quantity" }
             ]
           }
         }
@@ -4022,20 +3976,16 @@
               },
               {
                 "as": "item",
-                "handler": "entity.read",
+                "handler": "record.read",
                 "parameters": {
-                  "entity": "MaterialItem",
                   "permission": "WorkOrder.Edit",
-                  "match": {
-                    "MaterialItemId": "materialItemId"
-                  },
-                  "where": {
-                    "IsActive": true
-                  },
+                  "match": { "id": "materialItemId" },
+                  "where": { "is-active": true },
                   "missing": {
                     "fa": "قلم کالا پیدا نشد یا غیرفعال است.",
                     "en": "The material item was not found or is inactive."
-                  }
+                  },
+                  "recordType": "warehouse.material-item"
                 },
                 "values": {
                   "materialItemId": "field:materialItemId"
@@ -4238,14 +4188,15 @@
               },
               {
                 "as": "item",
-                "handler": "entity.read",
+                "handler": "record.read",
                 "parameters": {
-                  "entity": "MaterialItem",
                   "permission": "WorkOrder.Edit",
                   "missing": {
                     "en": "The material item was not found or is inactive.",
                     "fa": "قلم کالا پیدا نشد یا غیرفعال است."
-                  }
+                  },
+                  "recordType": "warehouse.material-item",
+                  "match": { "id": "id" }
                 },
                 "values": {
                   "id": "field:materialItemId"
@@ -4271,7 +4222,7 @@
                   }
                 },
                 "values": {
-                  "description": "step:item.Description"
+                  "description": "step:item.description"
                 }
               },
               {
@@ -4320,7 +4271,7 @@
                 },
                 "values": {
                   "material": "field:materialItemId",
-                  "description": "step:item.Description",
+                  "description": "step:item.description",
                   "warehouse": "step:stock.warehouse",
                   "location": "step:stock.storage-location"
                 }
@@ -5602,20 +5553,14 @@
                 }
               },
               {
-                "handler": "entity.read",
+                "handler": "record.read",
                 "as": "discipline",
                 "parameters": {
-                  "entity": "Discipline",
                   "permission": "WorkOrder.View",
-                  "deny": [
-                    {
-                      "when": "row.IsActive != true",
-                      "message": {
-                        "fa": "دیسیپلین نامعتبر است.",
-                        "en": "Invalid discipline."
-                      }
-                    }
-                  ]
+                  "recordType": "organization.discipline",
+                  "match": { "id": "id" },
+                  "where": { "is-active": true },
+                  "missing": { "fa": "دیسیپلین نامعتبر است.", "en": "Invalid discipline." }
                 },
                 "values": {
                   "id": "field:responsibleDisciplineId"

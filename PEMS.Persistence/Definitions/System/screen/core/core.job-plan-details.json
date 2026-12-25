@@ -560,28 +560,32 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "JobPlan",
+            "recordType": "work.job-plan",
             "fields": [
-              "JobPlanNumber",
-              "Title",
-              "Scope",
-              "EstimatedDurationHours",
-              "SafetyRequirements",
-              "EquipmentClassId",
-              "PermitRequired",
-              "LOTORequired",
-              "IsActive"
+              "job-plan-number",
+              "title",
+              "scope",
+              "estimated-duration-hours",
+              "safety-requirements",
+              "equipment-class",
+              "permit-required",
+              "loto-required",
+              "is-active"
             ],
-            "lookups": [
-              {
-                "name": "equipmentClass",
-                "entity": "EquipmentClass",
-                "foreignKey": "EquipmentClassId",
-                "label": "Name"
-              }
-            ]
+            "as": {
+              "jobPlanNumber": "job-plan-number",
+              "estimatedDurationHours": "estimated-duration-hours",
+              "safetyRequirements": "safety-requirements",
+              "equipmentClassId": "equipment-class",
+              "permitRequired": "permit-required",
+              "lOTORequired": "loto-required",
+              "isActive": "is-active",
+              "jobPlanId": "id"
+            },
+            "lookups": [{ "name": "equipmentClass", "field": "equipment-class", "label": "Name" }],
+            "permission": "JobPlan.View"
           }
         }
       },
@@ -597,16 +601,12 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
+          "provider": "record-options",
           "parameters": {
-            "entity": "MaterialItem",
-            "value": "MaterialItemId",
-            "label": "{MaterialCode} {Description}",
-            "active": "IsActive",
-            "where": {
-              "IsStockItem": true
-            },
-            "orderBy": "MaterialCode"
+            "recordType": "warehouse.material-item",
+            "label": "{material-code} {description}",
+            "order": "material-code",
+            "where": { "is-stock-item": true }
           }
         }
       },
@@ -622,27 +622,14 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "JobPlanRequiredMaterial",
-            "fields": [
-              "JobPlanId",
-              "MaterialItemId",
-              "RequiredQuantity"
-            ],
+            "recordType": "work.job-plan-material",
+            "fields": ["job-plan", "material-item", "required-quantity"],
+            "as": { "jobPlanId": "job-plan", "materialItemId": "material-item", "requiredQuantity": "required-quantity", "jobPlanRequiredMaterialId": "id" },
             "lookups": [
-              {
-                "name": "materialCode",
-                "entity": "MaterialItem",
-                "foreignKey": "MaterialItemId",
-                "label": "MaterialCode"
-              },
-              {
-                "name": "description",
-                "entity": "MaterialItem",
-                "foreignKey": "MaterialItemId",
-                "label": "Description"
-              }
+              { "name": "materialCode", "field": "material-item", "label": "MaterialCode" },
+              { "name": "description", "field": "material-item", "label": "Description" }
             ]
           }
         }
@@ -659,23 +646,19 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "JobPlanRequiredSkill",
-            "fields": [
-              "JobPlanId",
-              "SkillId",
-              "MinimumProficiencyLevel",
-              "PlannedHours"
-            ],
-            "lookups": [
-              {
-                "name": "skill",
-                "entity": "Skill",
-                "foreignKey": "SkillId",
-                "label": "Name"
-              }
-            ]
+            "recordType": "work.job-plan-skill",
+            "fields": ["job-plan", "skill", "minimum-level", "planned-hours"],
+            "as": {
+              "skill": "skillText",
+              "jobPlanId": "job-plan",
+              "skillId": "skill",
+              "minimumProficiencyLevel": "minimum-level",
+              "plannedHours": "planned-hours",
+              "jobPlanRequiredSkillId": "id"
+            },
+            "lookups": [{ "name": "skillText", "field": "skill", "label": "Name" }]
           }
         }
       },
@@ -691,22 +674,13 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "MaintenanceTask",
-            "fields": [
-              "JobPlanId",
-              "TaskNumber",
-              "Title",
-              "Description",
-              "EstimatedDurationMinutes"
-            ],
-            "sort": [
-              "TaskNumber"
-            ],
-            "where": {
-              "IsActive": true
-            }
+            "recordType": "work.job-plan-task",
+            "fields": ["job-plan", "task-number", "title", "description", "estimated-duration-minutes"],
+            "as": { "jobPlanId": "job-plan", "taskNumber": "task-number", "estimatedDurationMinutes": "estimated-duration-minutes", "maintenanceTaskId": "id" },
+            "sort": ["task-number"],
+            "where": { "is-active": true }
           }
         }
       }

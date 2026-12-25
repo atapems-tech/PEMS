@@ -563,13 +563,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "Discipline",
-            "value": "Code",
-            "label": "Name",
-            "active": "IsActive"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "organization.discipline", "value": "code", "label": "name", "byGrant": true }
         }
       },
       "intake-file": {

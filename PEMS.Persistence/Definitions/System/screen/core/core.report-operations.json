@@ -833,18 +833,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "ProductionWorkCenter",
-            "value": "ProductionWorkCenterId",
-            "label": "{Code} {Name}",
-            "active": "IsActive",
-            "orderBy": [
-              "Code"
-            ],
-            "model": "production.target",
-            "field": "work-center"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "production.work-center", "label": "{code} {name}", "model": "production.target", "field": "work-center", "order": "code" }
         }
       },
       "report-material-items": {
@@ -859,15 +849,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "MaterialItem",
-            "value": "MaterialItemId",
-            "label": "MaterialCode",
-            "active": "IsActive",
-            "model": "production.output",
-            "field": "material"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "warehouse.material-item", "label": "material-code", "model": "production.output", "field": "material" }
         }
       },
       "report-operations-period": {

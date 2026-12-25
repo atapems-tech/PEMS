@@ -913,16 +913,13 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
+          "provider": "record-options",
           "parameters": {
-            "entity": "Equipment",
-            "value": "EquipmentId",
-            "label": "{TagNumber} - {Name}",
-            "active": "IsActive",
-            "orderBy": "TagNumber",
-            "where": {
-              "EquipmentClassId": "param:equipmentClassId"
-            }
+            "recordType": "assets.equipment",
+            "byGrant": true,
+            "label": "{tag-number} - {name}",
+            "order": "tag-number",
+            "where": { "equipment-class": "param:equipmentClassId" }
           }
         }
       },
@@ -938,17 +935,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "FailureMode",
-            "value": "FailureModeId",
-            "label": "Name",
-            "active": "IsActive",
-            "orderBy": "Name",
-            "where": {
-              "EquipmentClassId": "param:equipmentClassId"
-            }
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "maintenance.failure-mode", "label": "name", "where": { "equipment-class": "param:equipmentClassId" } }
         }
       },
       "rcm-fmea-functional-failures": {
@@ -963,30 +951,14 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "FunctionalFailure",
-            "fields": [
-              "FunctionalRequirementId",
-              "Code",
-              "Title",
-              "FailureDefinition"
-            ],
-            "where": {
-              "IsActive": true,
-              "FunctionalRequirement.EquipmentClassId": "param:id"
-            },
-            "sort": [
-              "Title"
-            ],
-            "lookups": [
-              {
-                "name": "requirementCode",
-                "entity": "FunctionalRequirement",
-                "foreignKey": "FunctionalRequirementId",
-                "label": "Code"
-              }
-            ]
+            "recordType": "reliability.functional-failure",
+            "fields": ["functional-requirement", "code", "title", "failure-definition"],
+            "as": { "functionalRequirementId": "functional-requirement", "failureDefinition": "failure-definition", "functionalFailureId": "id" },
+            "sort": ["title"],
+            "where": { "is-active": true, "functional-requirement.equipment-class": "param:id" },
+            "lookups": [{ "name": "requirementCode", "field": "functional-requirement", "label": "code" }]
           }
         }
       },
@@ -1002,26 +974,14 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "FunctionalRequirement",
-            "fields": [
-              "Code",
-              "Title"
-            ],
-            "where": {
-              "IsActive": true,
-              "EquipmentClassId": "param:id"
-            },
-            "sort": [
-              "Code"
-            ],
-            "computed": [
-              {
-                "name": "label",
-                "expression": "Code + \" - \" + Title"
-              }
-            ]
+            "recordType": "reliability.functional-requirement",
+            "fields": ["code", "title"],
+            "as": { "functionalRequirementId": "id" },
+            "sort": ["code"],
+            "where": { "is-active": true, "equipment-class": "param:id" },
+            "computed": [{ "name": "label", "expression": "row.code + \" - \" + row.title" }]
           }
         }
       },
@@ -1037,16 +997,11 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
+          "provider": "record-options",
           "parameters": {
-            "entity": "FunctionalFailure",
-            "value": "FunctionalFailureId",
-            "label": "Title",
-            "active": "IsActive",
-            "orderBy": "Title",
-            "where": {
-              "FunctionalRequirement.EquipmentClassId": "param:equipmentClassId"
-            }
+            "recordType": "reliability.functional-failure",
+            "label": "title",
+            "where": { "functional-requirement.equipment-class": "param:equipmentClassId" }
           }
         }
       },
@@ -1062,16 +1017,12 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
+          "provider": "record-options",
           "parameters": {
-            "entity": "FunctionalRequirement",
-            "value": "FunctionalRequirementId",
-            "label": "{Code} - {Title}",
-            "active": "IsActive",
-            "orderBy": "Code",
-            "where": {
-              "EquipmentClassId": "param:equipmentClassId"
-            }
+            "recordType": "reliability.functional-requirement",
+            "label": "{code} - {title}",
+            "order": "code",
+            "where": { "equipment-class": "param:equipmentClassId" }
           }
         }
       },
@@ -1087,17 +1038,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "PMTemplate",
-            "value": "PMTemplateId",
-            "label": "Name",
-            "active": "IsActive",
-            "orderBy": "Name",
-            "where": {
-              "EquipmentClassId": "param:equipmentClassId"
-            }
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "maintenance.pm-template", "label": "name", "where": { "equipment-class": "param:equipmentClassId" } }
         }
       },
       "rcm-strategy-type-options": {
@@ -1112,14 +1054,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "MaintenanceStrategyType",
-            "value": "MaintenanceStrategyTypeId",
-            "label": "Name",
-            "active": "IsActive",
-            "orderBy": "Name"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "maintenance.strategy-type", "label": "name", "byGrant": true }
         }
       }
     },

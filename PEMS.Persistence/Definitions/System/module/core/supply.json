@@ -2555,21 +2555,12 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "MaterialCategory",
-            "fields": [
-              "Code",
-              "Name",
-              "Description",
-              "ParentCategoryId",
-              "IsActive"
-            ],
-            "search": [
-              "Code",
-              "Name",
-              "Description"
-            ]
+            "recordType": "warehouse.material-category",
+            "fields": ["code", "name", "description", "parent-category", "is-active"],
+            "as": { "parentCategoryId": "parent-category", "isActive": "is-active", "materialCategoryId": "id" },
+            "search": ["code", "name", "description"]
           }
         }
       },
@@ -2585,13 +2576,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "MaterialCategory",
-            "value": "MaterialCategoryId",
-            "label": "Name",
-            "active": "IsActive"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "warehouse.material-category", "label": "name" }
         }
       },
       "material-item-categories": {
@@ -2606,13 +2592,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "MaterialCategory",
-            "value": "MaterialCategoryId",
-            "label": "Name",
-            "active": "IsActive"
-          },
+          "provider": "record-options",
+          "parameters": { "recordType": "warehouse.material-category", "label": "name" },
           "permission": "MaterialItem.View"
         }
       },
@@ -2628,14 +2609,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "Discipline",
-            "value": "DisciplineId",
-            "label": "Name",
-            "active": "IsActive",
-            "orderBy": "Name"
-          },
+          "provider": "record-options",
+          "parameters": { "recordType": "organization.discipline", "label": "name" },
           "permission": "MaterialItem.View"
         }
       },
@@ -2651,13 +2626,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "MaterialUOM",
-            "value": "MaterialUOMId",
-            "label": "Code",
-            "active": "IsActive"
-          },
+          "provider": "record-options",
+          "parameters": { "recordType": "warehouse.unit", "label": "code" },
           "permission": "MaterialItem.View"
         }
       },
@@ -2673,13 +2643,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "Vendor",
-            "value": "VendorId",
-            "label": "Name",
-            "orderBy": "Name"
-          },
+          "provider": "record-options",
+          "parameters": { "recordType": "core.vendor", "label": "name", "activeOnly": false },
           "permission": "MaterialItem.View"
         }
       },
@@ -2695,14 +2660,9 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
+          "provider": "record-options",
           "permission": "PurchaseOrder.Create",
-          "parameters": {
-            "entity": "Vendor",
-            "value": "VendorId",
-            "label": "Name",
-            "active": "IsActive"
-          }
+          "parameters": { "recordType": "core.vendor", "label": "name" }
         }
       },
       "uoms-grid": {
@@ -2717,21 +2677,12 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "MaterialUOM",
-            "fields": [
-              "Code",
-              "Name",
-              "Description",
-              "ConversionFactor",
-              "IsActive"
-            ],
-            "search": [
-              "Code",
-              "Name",
-              "Description"
-            ]
+            "recordType": "warehouse.unit",
+            "fields": ["code", "name", "description", "conversion-factor", "is-active"],
+            "as": { "conversionFactor": "conversion-factor", "isActive": "is-active", "materialUOMId": "id" },
+            "search": ["code", "name", "description"]
           }
         }
       }

@@ -254,12 +254,14 @@
         "description": { "en": "PM templates per class", "fa": "قالب‌های PM هر کلاس" },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "PMTemplate",
+            "recordType": "maintenance.pm-template",
             "permission": "Reliability.View",
-            "fields": ["EquipmentClassId", "Code", "Name", "TriggerType", "IntervalDays"],
-            "where": { "IsActive": true, "EquipmentClassId": { "null": false } }
+            "fields": ["equipment-class", "code", "name", "trigger-type", "interval-days"],
+            "as": { "equipmentClassId": "equipment-class", "triggerType": "trigger-type", "intervalDays": "interval-days", "pMTemplateId": "id" },
+            "where": { "is-active": true, "equipment-class": { "null": false } },
+            "asStored": true
           }
         }
       },
@@ -283,12 +285,13 @@
         "description": { "en": "Job plans per class", "fa": "برنامه‌های کار هر کلاس" },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "JobPlan",
+            "recordType": "work.job-plan",
             "permission": "Reliability.View",
-            "fields": ["EquipmentClassId", "JobPlanNumber", "Title"],
-            "where": { "IsActive": true, "EquipmentClassId": { "null": false } }
+            "fields": ["equipment-class", "job-plan-number", "title"],
+            "as": { "equipmentClassId": "equipment-class", "jobPlanNumber": "job-plan-number", "jobPlanId": "id" },
+            "where": { "is-active": true, "equipment-class": { "null": false } }
           }
         }
       },
@@ -434,7 +437,11 @@
         "version": 1,
         "title": { "en": "Standard references", "fa": "مراجع استاندارد" },
         "description": { "en": "Standard references", "fa": "مراجع استاندارد" },
-        "payload": { "kind": "grid", "provider": "entity", "parameters": { "entity": "StandardReference", "fields": ["Code", "Title"] } }
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": { "recordType": "maintenance.standard-reference", "fields": ["code", "title"], "as": { "standardReferenceId": "id" }, "asStored": true }
+        }
       },
       "equipment-maintenance-intelligence": {
         "version": 1,

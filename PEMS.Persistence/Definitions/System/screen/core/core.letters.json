@@ -1775,14 +1775,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "Document",
-            "value": "DocumentId",
-            "label": "{DocumentNo} - {Title}",
-            "active": "IsActive",
-            "orderBy": "-CreatedDate"
-          },
+          "provider": "record-options",
+          "parameters": { "recordType": "documents.document", "label": "{document-no} - {title}", "order": "-created-at" },
           "permission": "Correspondence.Create"
         }
       },
@@ -1798,13 +1792,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "MaterialRequisition",
-            "value": "MRId",
-            "label": "MRNumber",
-            "orderBy": "-CreatedDate"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "supply.material-requisition", "label": "mr-number", "activeOnly": false, "order": "-created-at" }
         }
       }
     }

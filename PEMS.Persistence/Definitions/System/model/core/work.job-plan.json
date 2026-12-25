@@ -136,12 +136,10 @@
           "job-plan-equipment-classes": {
             "title": { "en": "Equipment classes", "fa": "کلاس‌های تجهیز" },
             "kind": "provider",
-            "provider": "entity-options",
-            "entity": "EquipmentClass",
-            "value": "EquipmentClassId",
-            "label": "{Code} {Name}",
-            "active": "IsActive",
-            "orderBy": "Name"
+            "provider": "record-options",
+            "recordType": "assets.equipment-class",
+            "label": "{code} {name}",
+            "order": "name"
           },
           "job-plan-form": {
             "title": { "fa": "طرح کار", "en": "Job plan" },

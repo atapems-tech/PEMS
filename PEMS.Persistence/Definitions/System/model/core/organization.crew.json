@@ -92,13 +92,11 @@
           "crew-work-orders": {
             "title": { "en": "Open work orders", "fa": "دستورکارهای باز" },
             "kind": "provider",
-            "provider": "entity-options",
-            "entity": "WorkOrder",
-            "value": "WorkOrderId",
-            "label": "WorkOrderNumber",
-            "active": "IsActive",
-            "where": { "Status": { "notIn": ["Closed"] } },
-            "orderBy": "-CreatedDate"
+            "provider": "record-options",
+            "recordType": "work.work-order",
+            "label": "work-order-number",
+            "order": "-created-at",
+            "where": { "status": { "notIn": ["Closed"] } }
           }
         }
       }

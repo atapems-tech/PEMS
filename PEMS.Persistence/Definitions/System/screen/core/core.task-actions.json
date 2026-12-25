@@ -431,19 +431,14 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
+          "provider": "record-options",
           "permission": "Task.Create",
           "parameters": {
-            "entity": "Employee",
-            "value": "EmployeeId",
-            "label": "{FirstName} {LastName}",
-            "active": "IsActive",
-            "orderBy": [
-              "FirstName",
-              "LastName"
-            ],
+            "recordType": "organization.employee",
+            "label": "{first-name} {last-name}",
             "model": "tasks.item",
-            "field": "assigned-to"
+            "field": "assigned-to",
+            "order": ["first-name", "last-name"]
           }
         }
       },

@@ -189,57 +189,32 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "permission": "Vendors.View",
           "parameters": {
-            "entity": "Vendor",
-            "fields": [
-              "Name",
-              "VendorCode",
-              "Country",
-              "ContactName",
-              "RiskLevel",
-              "RiskScore",
-              "IsActive"
-            ],
-            "search": [
-              "Name",
-              "VendorCode",
-              "Country",
-              "ContactName",
-              "RiskLevel"
-            ],
-            "sort": [
-              "Name"
-            ],
+            "recordType": "core.vendor",
+            "fields": ["name", "vendor-code", "country", "contact-name", "risk-level", "risk-score", "is-active"],
+            "as": {
+              "vendorCode": "vendor-code",
+              "contactName": "contact-name",
+              "riskLevel": "risk-level",
+              "riskScore": "risk-score",
+              "isActive": "is-active",
+              "vendorId": "id"
+            },
+            "search": ["name", "vendor-code", "country", "contact-name", "risk-level"],
+            "sort": ["name"],
             "counts": [
-              {
-                "name": "contracts",
-                "entity": "Contract",
-                "foreignKey": "VendorId"
-              },
-              {
-                "name": "vdrItems",
-                "model": "vdr.item",
-                "foreignKey": "vendor"
-              },
+              { "name": "contracts", "recordType": "supply.contract", "parent": "vendor" },
+              { "name": "vdrItems", "recordType": "vdr.item", "parent": "vendor" },
               {
                 "name": "overdueVdrItems",
-                "model": "vdr.item",
-                "foreignKey": "vendor",
+                "recordType": "vdr.item",
+                "parent": "vendor",
                 "where": {
-                  "workflow-status": {
-                    "ne": "Closed"
-                  },
-                  "planned-first-issue-date": {
-                    "lt": "$now"
-                  },
-                  "notExists": {
-                    "model": "vdr.submission",
-                    "match": {
-                      "vdr-item": "id"
-                    }
-                  }
+                  "workflow-status": { "ne": "Closed" },
+                  "planned-first-issue-date": { "lt": "$now" },
+                  "notExists": { "model": "vdr.submission", "match": { "vdr-item": "id" } }
                 }
               }
             ]

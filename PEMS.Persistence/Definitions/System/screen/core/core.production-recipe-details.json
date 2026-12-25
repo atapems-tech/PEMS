@@ -416,40 +416,35 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "ProductionRecipe",
+            "recordType": "production.recipe",
             "fields": [
-              "Code",
-              "Name",
-              "ProductionProductId",
-              "ProductCode",
-              "ProductName",
-              "VersionNumber",
-              "ManufacturingMode",
-              "BaseOutputQuantity",
-              "BaseOutputUnit",
-              "IsActive",
-              "Notes"
+              "code",
+              "name",
+              "production-product",
+              "product-code",
+              "product-name",
+              "version-number",
+              "manufacturing-mode",
+              "base-output-quantity",
+              "base-output-unit",
+              "is-active",
+              "notes"
             ],
-            "lookups": [
-              {
-                "name": "catalogProduct",
-                "entity": "ProductionProduct",
-                "foreignKey": "ProductionProductId",
-                "label": "{Code} - {Name}"
-              }
-            ],
-            "computed": [
-              {
-                "name": "status",
-                "expression": "if(IsActive == true, \"Active\", \"Inactive\")"
-              },
-              {
-                "name": "createdDate",
-                "expression": "today()"
-              }
-            ]
+            "as": {
+              "productionProductId": "production-product",
+              "productCode": "product-code",
+              "productName": "product-name",
+              "versionNumber": "version-number",
+              "manufacturingMode": "manufacturing-mode",
+              "baseOutputQuantity": "base-output-quantity",
+              "baseOutputUnit": "base-output-unit",
+              "isActive": "is-active",
+              "productionRecipeId": "id"
+            },
+            "lookups": [{ "name": "catalogProduct", "field": "production-product", "label": "{code} - {name}" }],
+            "computed": [{ "name": "status", "expression": "if(row['is-active'] == true, \"Active\", \"Inactive\")" }, { "name": "createdDate", "expression": "today()" }]
           }
         }
       },
@@ -465,28 +460,34 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "ProductionRecipeItem",
+            "recordType": "production.recipe-item",
             "fields": [
-              "ProductionRecipeId",
-              "SequenceNo",
-              "MaterialCode",
-              "MaterialName",
-              "ItemType",
-              "StandardQuantityPerBase",
-              "Unit",
-              "ScrapAllowancePercent",
-              "IsCritical",
-              "Notes"
+              "production-recipe",
+              "sequence-no",
+              "material-code",
+              "material-name",
+              "item-type",
+              "standard-quantity-per-base",
+              "unit",
+              "scrap-allowance-percent",
+              "is-critical",
+              "notes"
             ],
-            "search": [
-              "MaterialCode",
-              "MaterialName"
-            ],
-            "sort": [
-              "SequenceNo"
-            ]
+            "as": {
+              "productionRecipeId": "production-recipe",
+              "sequenceNo": "sequence-no",
+              "materialCode": "material-code",
+              "materialName": "material-name",
+              "itemType": "item-type",
+              "standardQuantityPerBase": "standard-quantity-per-base",
+              "scrapAllowancePercent": "scrap-allowance-percent",
+              "isCritical": "is-critical",
+              "productionRecipeItemId": "id"
+            },
+            "search": ["material-code", "material-name"],
+            "sort": ["sequence-no"]
           }
         }
       }

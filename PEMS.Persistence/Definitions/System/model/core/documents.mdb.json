@@ -193,19 +193,21 @@
           },
           "mdb-projects": {
             "title": { "en": "Projects", "fa": "پروژه‌ها" },
+            "provider": "record",
+            "recordType": "core.project",
             "permission": "MDB.View",
-            "provider": "entity",
-            "entity": "Project",
-            "fields": ["ProjectName"],
-            "where": { "IsActive": true }
+            "fields": ["project-name"],
+            "as": { "projectName": "project-name", "projectId": "id" },
+            "where": { "is-active": true }
           },
           "mdb-vendors": {
             "title": { "en": "Vendors", "fa": "فروشندگان" },
+            "provider": "record",
+            "recordType": "core.vendor",
             "permission": "MDB.View",
-            "provider": "entity",
-            "entity": "Vendor",
-            "fields": ["Name"],
-            "where": { "IsActive": true }
+            "fields": ["name"],
+            "as": { "vendorId": "id" },
+            "where": { "is-active": true }
           }
         }
       }
@@ -371,12 +373,12 @@
           "mdb-po-options": {
             "title": { "en": "MDB purchase orders", "fa": "سفارش‌های خرید MDB" },
             "kind": "provider",
-            "provider": "entity-options",
-            "entity": "PurchaseOrder",
-            "value": "PoId",
-            "label": "PoNumber",
+            "provider": "record-options",
+            "recordType": "core.purchase-order",
+            "label": "po-number",
             "model": "documents.mdb",
-            "field": "po-id"
+            "field": "po-id",
+            "activeOnly": false
           }
         }
       },
@@ -770,8 +772,8 @@
         "description": { "en": "MDB equipment", "fa": "تجهیزات MDB" },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": { "entity": "Equipment", "value": "EquipmentId", "label": "TagNumber", "active": "IsActive", "model": "documents.mdb", "field": "equipment-id" }
+          "provider": "record-options",
+          "parameters": { "recordType": "assets.equipment", "label": "tag-number", "model": "documents.mdb", "field": "equipment-id" }
         }
       },
       "mdb-vendor-options": {
@@ -780,8 +782,8 @@
         "description": { "en": "MDB vendors", "fa": "وندورهای MDB" },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": { "entity": "Vendor", "value": "VendorId", "label": "Name", "active": "IsActive", "model": "documents.mdb", "field": "vendor-id" }
+          "provider": "record-options",
+          "parameters": { "recordType": "core.vendor", "label": "name", "model": "documents.mdb", "field": "vendor-id" }
         }
       }
     }

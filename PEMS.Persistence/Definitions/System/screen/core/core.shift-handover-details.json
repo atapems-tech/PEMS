@@ -388,33 +388,33 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "ShiftHandover",
+            "recordType": "work.shift-handover",
             "fields": [
-              "OutgoingEmployeeId",
-              "IncomingEmployeeId",
-              "ShiftLabel",
-              "HandoverDate",
-              "Status",
-              "Notes",
-              "PreparedDate",
-              "AcknowledgedDate",
-              "CompletedDate"
+              "outgoing-employee",
+              "incoming-employee",
+              "shift-label",
+              "handover-date",
+              "status",
+              "notes",
+              "prepared-date",
+              "acknowledged-date",
+              "completed-date"
             ],
+            "as": {
+              "outgoingEmployeeId": "outgoing-employee",
+              "incomingEmployeeId": "incoming-employee",
+              "shiftLabel": "shift-label",
+              "handoverDate": "handover-date",
+              "preparedDate": "prepared-date",
+              "acknowledgedDate": "acknowledged-date",
+              "completedDate": "completed-date",
+              "shiftHandoverId": "id"
+            },
             "lookups": [
-              {
-                "name": "outgoing",
-                "entity": "Employee",
-                "foreignKey": "OutgoingEmployeeId",
-                "label": "{FirstName} {LastName}"
-              },
-              {
-                "name": "incoming",
-                "entity": "Employee",
-                "foreignKey": "IncomingEmployeeId",
-                "label": "{FirstName} {LastName}"
-              }
+              { "name": "outgoing", "field": "outgoing-employee", "label": "{first-name} {last-name}" },
+              { "name": "incoming", "field": "incoming-employee", "label": "{first-name} {last-name}" }
             ]
           }
         }
@@ -431,28 +431,20 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "ShiftHandoverStatusHistory",
-            "fields": [
-              "ShiftHandoverId",
-              "FromStatus",
-              "ToStatus",
-              "ChangedById",
-              "ChangedDate",
-              "Reason"
-            ],
-            "sort": [
-              "-ChangedDate"
-            ],
-            "lookups": [
-              {
-                "name": "changedBy",
-                "entity": "Employee",
-                "foreignKey": "ChangedById",
-                "label": "{FirstName} {LastName}"
-              }
-            ]
+            "recordType": "work.shift-handover-history",
+            "fields": ["shift-handover", "from-status", "to-status", "changed-by", "changed-date", "reason"],
+            "as": {
+              "shiftHandoverId": "shift-handover",
+              "fromStatus": "from-status",
+              "toStatus": "to-status",
+              "changedById": "changed-by",
+              "changedDate": "changed-date",
+              "shiftHandoverStatusHistoryId": "id"
+            },
+            "sort": ["-changed-date"],
+            "lookups": [{ "name": "changedBy", "field": "changed-by", "label": "{first-name} {last-name}" }]
           }
         }
       },
@@ -468,16 +460,11 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "ShiftHandoverItem",
-            "fields": [
-              "ShiftHandoverId",
-              "ItemType",
-              "ReferenceType",
-              "ReferenceId",
-              "Description"
-            ]
+            "recordType": "work.shift-handover-item",
+            "fields": ["handover", "item-type", "reference-type", "reference", "description"],
+            "as": { "shiftHandoverId": "handover", "itemType": "item-type", "referenceType": "reference-type", "referenceId": "reference", "shiftHandoverItemId": "id" }
           }
         }
       }

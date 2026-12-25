@@ -286,29 +286,14 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "MaintenanceGroup",
-            "fields": [
-              "Code",
-              "Name",
-              "Description",
-              "IsActive",
-              "DisciplineId"
-            ],
-            "search": [
-              "Code",
-              "Name",
-              "Description"
-            ],
-            "lookups": [
-              {
-                "name": "discipline",
-                "entity": "Discipline",
-                "foreignKey": "DisciplineId",
-                "label": "Name"
-              }
-            ]
+            "recordType": "organization.maintenance-group",
+            "fields": ["code", "name", "description", "is-active", "discipline"],
+            "as": { "discipline": "disciplineText", "isActive": "is-active", "disciplineId": "discipline", "maintenanceGroupId": "id" },
+            "search": ["code", "name", "description"],
+            "lookups": [{ "name": "disciplineText", "field": "discipline", "label": "Name" }],
+            "permission": "MaintenanceMasterData.View"
           }
         }
       }

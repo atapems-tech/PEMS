@@ -287,46 +287,27 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "ShiftHandover",
-            "fields": [
-              "OutgoingEmployeeId",
-              "IncomingEmployeeId",
-              "ShiftLabel",
-              "HandoverDate",
-              "Status",
-              "PreparedDate",
-              "AcknowledgedDate",
-              "CompletedDate"
-            ],
-            "sort": [
-              "-HandoverDate"
-            ],
-            "where": {
-              "IsActive": true
+            "recordType": "work.shift-handover",
+            "fields": ["outgoing-employee", "incoming-employee", "shift-label", "handover-date", "status", "prepared-date", "acknowledged-date", "completed-date"],
+            "as": {
+              "outgoingEmployeeId": "outgoing-employee",
+              "incomingEmployeeId": "incoming-employee",
+              "shiftLabel": "shift-label",
+              "handoverDate": "handover-date",
+              "preparedDate": "prepared-date",
+              "acknowledgedDate": "acknowledged-date",
+              "completedDate": "completed-date",
+              "shiftHandoverId": "id"
             },
+            "sort": ["-handover-date"],
+            "where": { "is-active": true },
             "lookups": [
-              {
-                "name": "outgoing",
-                "entity": "Employee",
-                "foreignKey": "OutgoingEmployeeId",
-                "label": "{FirstName} {LastName}"
-              },
-              {
-                "name": "incoming",
-                "entity": "Employee",
-                "foreignKey": "IncomingEmployeeId",
-                "label": "{FirstName} {LastName}"
-              }
+              { "name": "outgoing", "field": "outgoing-employee", "label": "{first-name} {last-name}" },
+              { "name": "incoming", "field": "incoming-employee", "label": "{first-name} {last-name}" }
             ],
-            "counts": [
-              {
-                "name": "itemCount",
-                "entity": "ShiftHandoverItem",
-                "foreignKey": "ShiftHandoverId"
-              }
-            ]
+            "counts": [{ "name": "itemCount", "recordType": "work.shift-handover-item", "parent": "handover" }]
           }
         }
       }

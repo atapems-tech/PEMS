@@ -397,14 +397,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "Employee",
-            "value": "EmployeeId",
-            "label": "{FirstName} {LastName}",
-            "active": "IsActive",
-            "orderBy": "FirstName"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "organization.employee", "label": "{first-name} {last-name}", "order": "first-name" }
         }
       },
       "production-functional-locations": {
@@ -419,13 +413,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "FunctionalLocation",
-            "value": "FunctionalLocationId",
-            "label": "{Code} - {Name}",
-            "orderBy": "Code"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "assets.functional-location", "byGrant": true, "label": "{code} - {name}", "activeOnly": false, "order": "code" }
         }
       },
       "production-work-centers": {
@@ -440,14 +429,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "ProductionWorkCenter",
-            "value": "ProductionWorkCenterId",
-            "label": "{Code} {Name}",
-            "active": "IsActive",
-            "orderBy": "Code"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "production.work-center", "label": "{code} {name}", "order": "code" }
         }
       }
     },
