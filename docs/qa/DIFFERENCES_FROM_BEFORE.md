@@ -361,3 +361,12 @@ Entries, places, order, titles fa and en, icons and targets are the same (316 be
 |---|---|---|---|---|
 | DT1 | Improvement | A publish of an old key into a container of its own kind was refused as "changed by someone else" | It is published | - |
 | DT2 | Improvement | A joined text of an entity list failed when its condition holds `$or` (full read) | The condition is applied | - |
+
+## The final cutover (SCRUM-766; train 10)
+
+| Id | Type | Before | Now | Next |
+|---|---|---|---|---|
+| CO1 | Limitation | The workflow designer offered the effect "Call a named function"; no function exists any more, so such a step always answered "not set up" | The choice is gone; set a field, create a record and notify stay | - |
+| CO2 | Improvement | At each start the department called "Operations" got the domain Operations again, also after an administrator had chosen another one | Only an empty domain is filled; a chosen one stays | - |
+| CO3 | Improvement | When the counter of a numbering scheme was behind, a new work order, work request or job plan got a number that another record already had | A number a record already has is skipped, as for the six procurement types before | - |
+| CO4 | Improvement | A module an administrator had only switched off kept its old settings at a product update | It stays off and gets the settings of the new version | - |
