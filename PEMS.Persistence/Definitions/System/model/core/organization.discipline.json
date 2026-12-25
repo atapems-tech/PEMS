@@ -77,7 +77,25 @@
           }
         ]
       },
-      "gates": { "create": { "permission": "DisciplineMaster.Create" }, "edit": { "permission": "DisciplineMaster.Edit" } }
+      "gates": { "create": { "permission": "DisciplineMaster.Create" }, "edit": { "permission": "DisciplineMaster.Edit" } },
+      "grants": [
+        { "permission": "DisciplineMaster.View" },
+        { "permission": "PreProcurement.View", "fields": ["code", "name", "is-active"] },
+        { "permission": "ProcurementPackage.Create", "fields": ["name", "is-active"] },
+        { "permission": "ProcurementPackage.View", "fields": ["name"] },
+        { "permission": "EngineeringDocuments.View", "fields": ["name", "is-active"] },
+        { "permission": "VDR.View", "fields": ["name", "is-active"] },
+        { "permission": "Correspondence.Create", "fields": ["name", "is-active"] },
+        { "permission": "Correspondence.View", "fields": ["name", "is-active"] },
+        { "permission": "MaterialItem.View", "fields": ["name", "is-active"] },
+        { "permission": "MaterialRequisition.Create", "fields": ["name", "is-active"] },
+        { "permission": "MaintenanceStrategy.View", "fields": ["name", "is-active"] },
+        { "permission": "MaintenanceMasterData.View", "fields": ["name", "is-active"] },
+        { "permission": "WorkOrder.View", "fields": ["name", "is-active"] },
+        { "permission": "Team.View", "fields": ["name"] },
+        { "roles": ["SystemAdmin", "EngineeringManager"], "fields": ["name", "is-active"] },
+        { "permission": "Relationship.View", "fields": ["name"] }
+      ]
     },
     "search": {
       "type": "Discipline",

@@ -101,6 +101,7 @@ public static class ModelRecords
             RowAccess = RecordRowAccess.Parse(root["rowAccess"]),
             RowAccessDefaultAll = RecordRowAccess.DefaultAll(root["rowAccess"]),
             RowGrant = RecordRowAccess.ParseGrant(root["rowAccess"]),   // SCRUM-1310
+            Grants = RecordFieldGrants.Parse(root[RecordFieldGrants.Property]),   // SCRUM-1398
             Gates = RecordGates.Parse(root["gates"], root["conditions"]),   // SCRUM-1250 (wave 2, P19)
             PhaseAccess = RecordPhaseAccess.Parse(root[RecordPhaseAccess.Property]),   // SCRUM-1250 (ERP round 1)
             Rules = WithSingletonRule(WithFilterRules(RecordRules.Parse(root["rules"]), fields, titles), root, Slug.Address(module, model)),   // SCRUM-1302: the rules of the cascading lookups after the model's own; A12: the singleton's

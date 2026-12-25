@@ -65,7 +65,11 @@
       { "slug": "next-inspection-date", "type": "datetime", "title": { "fa": "بازرسی بعدی", "en": "Next inspection" } },
       { "slug": "description", "type": "text", "title": { "fa": "توضیحات", "en": "Description" }, "maxLength": 2000, "multiline": true }
     ],
-    "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
+    "access": {
+      "everyone": ["read", "create", "edit"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "grants": [{ "permission": "Inspection.View" }, { "permission": "CMFinding.Create", "fields": ["equipment", "inspection-date", "condition", "result"] }]
+    },
     "form": {
       "inspection-create": {
         "title": { "en": "New inspection", "fa": "بازرسی جدید" },

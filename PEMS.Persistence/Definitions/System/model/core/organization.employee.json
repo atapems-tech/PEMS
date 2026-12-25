@@ -165,7 +165,21 @@
             "fa": "فقط نقش‌هایی که این ایمپورت را در مرکز ورود اطلاعات می‌بینند می‌توانند آن را اجرا کنند."
           }
         }
-      }
+      },
+      "grants": [
+        { "permission": "WorkOrder.View", "fields": ["first-name", "last-name", "is-active"] },
+        { "permission": "Crew.View", "fields": ["first-name", "last-name", "is-active"] },
+        { "permission": "ShiftHandover.View", "fields": ["first-name", "last-name", "is-active"] },
+        { "permission": "Team.View", "fields": ["first-name", "last-name", "is-active"] },
+        { "permission": "DisciplineWorkspace.View", "fields": ["first-name", "last-name", "is-active"] },
+        { "permission": "Production.View", "fields": ["first-name", "last-name", "is-active"] },
+        { "permission": "MaterialRequisition.Create", "fields": ["first-name", "last-name", "is-active"] },
+        { "permission": "Correspondence.Create", "fields": ["first-name", "last-name", "is-active"] },
+        { "permission": "DisciplineMaster.View", "fields": ["discipline"] },
+        { "permission": "Permit.View", "fields": ["first-name", "last-name"] },
+        { "permission": "MaterialItem.View", "fields": ["first-name", "last-name"] },
+        { "permission": "PartCatalogue.Admin", "fields": ["first-name", "last-name", "personnel-code", "is-active"] }
+      ]
     },
     "list": {
       "organization-legacy-positions": {

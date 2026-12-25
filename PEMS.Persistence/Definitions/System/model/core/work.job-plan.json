@@ -59,7 +59,11 @@
       "everyone": ["read", "create", "edit"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
       "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "JobPlan.View" }, { "permission": "JobPlan.Edit" }] },
-      "gates": { "create": { "permission": "JobPlan.Create" }, "edit": { "permission": "JobPlan.Edit" } }
+      "gates": { "create": { "permission": "JobPlan.Create" }, "edit": { "permission": "JobPlan.Edit" } },
+      "grants": [
+        { "permission": "MaintenancePlan.Create", "fields": ["job-plan-number", "title", "is-active"] },
+        { "permission": "MaintenanceMasterData.View", "fields": ["equipment-class", "job-plan-number", "title", "is-active"] }
+      ]
     },
     "form": {
       "job-plan": {

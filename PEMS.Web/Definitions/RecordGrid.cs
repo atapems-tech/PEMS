@@ -14,7 +14,7 @@ namespace PEMS.Web.Definitions;
 /// </summary>
 public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataProvider, IAccessGate<GridDataRequest>, IReadsUnderPermission
 {
-    public Task<bool> MayAsync(GridDataRequest request, CancellationToken ct) => RecordAccess.MayReadAsync(scopes, request.Parameters, request.Roles, ct);   // SCRUM-1283
+    public Task<bool> MayAsync(GridDataRequest request, CancellationToken ct) => RecordFieldGrants.MayReadAsync(scopes, request.Parameters, request.Roles, ct);   // SCRUM-1283, SCRUM-1398
 
     public string Key => "record";
     public IReadOnlyCollection<string>? AllowedRoles => null;
@@ -170,7 +170,7 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);
-        var (type, may) = await RecordAccess.ReadGateAsync(scope.ServiceProvider, request.Parameters, request.Roles, ct);   // SCRUM-1283: the gate MayAsync asks
+        var (type, may) = await RecordFieldGrants.GateAsync(scope.ServiceProvider, request.Parameters, request.Roles, ct);   // SCRUM-1283: the gate MayAsync asks
         if (type is null) throw new GridQueryException("unknown record type");
         if (!may) throw new UnauthorizedAccessException();
         return await new RecordGridRead(scope.ServiceProvider, type, request, ct).RunAsync();

@@ -56,7 +56,8 @@
         "scope": { "anyOf": ["all-disciplines", "own-discipline"], "message": { "en": "You may not do this.", "fa": "اجازه‌ی انجام این کار را ندارید." } },
         "create": { "permission": "MaintenanceMasterData.Create" },
         "edit": { "permission": "MaintenanceMasterData.Edit" }
-      }
+      },
+      "grants": [{ "permission": "MaintenanceMasterData.View" }]
     },
     "sources": {
       "team-chart-groups": {

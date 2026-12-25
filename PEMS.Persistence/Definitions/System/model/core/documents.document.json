@@ -32,7 +32,8 @@
     "access": {
       "everyone": ["read"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
-      "rowAccess": { "default": "none", "rules": [{"roles": ["SystemAdmin"]}] }
+      "rowAccess": { "default": "none", "rules": [{"roles": ["SystemAdmin"]}] },
+      "grants": [{ "permission": "Correspondence.Create", "fields": ["document-no", "title", "is-active", "created-at"] }]
     }
   }
 }

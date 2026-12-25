@@ -64,7 +64,11 @@
       "everyone": ["read", "edit"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
       "rowAccess": { "default": "none", "rules": [{"permission": "MaintenanceMasterData.View"}] },
-      "gates": { "edit": {"permission": "MaintenanceMasterData.Edit"} }
+      "gates": { "edit": {"permission": "MaintenanceMasterData.Edit"} },
+      "grants": [
+        { "permission": "RCMFMEA.View", "fields": ["name", "is-active", "equipment-class"] },
+        { "permission": "Equipment.View", "fields": ["equipment-class", "code", "name", "trigger-type", "interval-days", "is-active"] }
+      ]
     }
   }
 }

@@ -509,13 +509,21 @@
             {
               "as": "reading",
               "handler": "record.read",
-              "parameters": { "recordType": "reliability.condition-reading", "missing": { "en": "The related record was not found.", "fa": "رکورد مرتبط پیدا نشد." } },
+              "parameters": {
+                "recordType": "reliability.condition-reading",
+                "missing": { "en": "The related record was not found.", "fa": "رکورد مرتبط پیدا نشد." },
+                "permission": "CMFinding.Create"
+              },
               "values": { "id": "field:conditionReadingId" }
             },
             {
               "as": "point",
               "handler": "record.read",
-              "parameters": { "recordType": "reliability.condition-point", "missing": { "en": "The related record was not found.", "fa": "رکورد مرتبط پیدا نشد." } },
+              "parameters": {
+                "recordType": "reliability.condition-point",
+                "missing": { "en": "The related record was not found.", "fa": "رکورد مرتبط پیدا نشد." },
+                "permission": "CMFinding.Create"
+              },
               "values": { "id": "step:reading.point" }
             },
             {

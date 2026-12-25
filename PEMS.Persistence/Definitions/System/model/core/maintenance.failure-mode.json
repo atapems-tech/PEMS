@@ -63,7 +63,11 @@
       "everyone": ["read", "create", "edit"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
       "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
-      "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } }
+      "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } },
+      "grants": [
+        { "permission": "CMFinding.View", "fields": ["name", "is-active"] },
+        { "permission": "RCMFMEA.View", "fields": ["name", "is-active", "equipment-class"] }
+      ]
     },
     "list": {
       "failure-mode-catalog": {

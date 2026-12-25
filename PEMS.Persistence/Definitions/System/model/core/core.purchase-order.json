@@ -126,7 +126,11 @@
         "create": { "permission": "PurchaseOrder.Create", "message": { "en": "You do not have permission for this action.", "fa": "برای این کار مجوز ندارید." } },
         "edit": { "permission": "PurchaseOrder.Edit", "message": { "en": "You do not have permission for this action.", "fa": "برای این کار مجوز ندارید." } },
         "approve": { "permission": "PurchaseOrder.Approve", "message": { "en": "You do not have permission for this action.", "fa": "برای این کار مجوز ندارید." } }
-      }
+      },
+      "grants": [
+        { "permission": "Relationship.View", "fields": ["po-number"] },
+        { "permission": "IRN.Create", "fields": ["po-number", "vendor-id", "state", "is-active"] }
+      ]
     },
     "list": {
       "purchase-orders": {

@@ -69,6 +69,7 @@
             "rowAccess": { "description": { "en": "Which rows a reader sees.", "fa": "خواننده کدام ردیف‌ها را می‌بیند." } },
             "everyone": { "description": { "en": "Rights every signed-in user has.", "fa": "حق‌هایی که هر کاربر واردشده دارد." } },
             "derivedOff": { "description": { "en": "The derived screens and addresses this model does not give.", "fa": "صفحه‌ها و نشانی‌های مشتق‌شده‌ای که این مدل نمی‌دهد." } },
+            "grants": { "type": "array", "items": { "$ref": "#/inputs/model.grant" }, "description": { "en": "Who may read a few named fields without the read right, in lists, choices, totals, labels and counts that read nothing else.", "fa": "چه کسی بدون حق خواندن چند فیلد نام‌برده را در فهرست‌ها، گزینه‌ها، جمع‌ها، برچسب‌ها و شمارش‌هایی می‌خواند که چیز دیگری نمی‌خوانند." } },
             "gates": { "type": "object", "description": { "en": "Named row gates: a write right by permission, membership or a condition on the row.", "fa": "دروازه‌های ردیفیِ نام‌دار: حق نوشتن بر پایه مجوز، عضویت یا شرطی روی ردیف." }, "additionalProperties": { "$ref": "#/inputs/gate" } },
             "conditions": { "type": "object", "description": { "en": "Named conditions the gates refer to.", "fa": "شرط‌های نام‌داری که دروازه‌ها به آن‌ها اشاره می‌کنند." }, "additionalProperties": { "type": "object" } },
             "phaseAccess": { "$ref": "#/inputs/model.phaseAccess", "description": { "en": "What each phase of a record lets a user do with each part of it: hidden, read, edit or correct, by permission.", "fa": "در هر مرحله از رکورد، کاربر با هر بخش آن چه می‌تواند بکند: پنهان، خواندن، ویرایش یا اصلاح، بر پایه مجوز." } }
@@ -770,6 +771,7 @@
       "conditions": { "description": { "en": "Named conditions the gates refer to.", "fa": "شرط‌های نام‌داری که دروازه‌ها به آن‌ها اشاره می‌کنند." } },
       "everyone": { "description": { "en": "Rights every signed-in user has.", "fa": "حق‌هایی که هر کاربر واردشده دارد." } },
       "derivedOff": { "description": { "en": "The derived screens and addresses this model does not give.", "fa": "صفحه‌ها و نشانی‌های مشتق‌شده‌ای که این مدل نمی‌دهد." } },
+      "grants": { "type": "array", "items": { "$ref": "#/inputs/model.grant" }, "description": { "en": "Who may read a few named fields without the read right, in lists, choices, totals, labels and counts that read nothing else.", "fa": "چه کسی بدون حق خواندن چند فیلد نام‌برده را در فهرست‌ها، گزینه‌ها، جمع‌ها، برچسب‌ها و شمارش‌هایی می‌خواند که چیز دیگری نمی‌خوانند." } },
       "attachments": { "$ref": "#/inputs/model.attachments", "description": { "en": "The files of a record: link, folder, profile, maxFileMb.", "fa": "فایل‌های رکورد: link، folder، profile، maxFileMb." } },
       "link": { "description": { "en": "The link: the address opened, or the column that ties a file to its record.", "fa": "پیوند: نشانی‌ای که باز می‌شود، یا ستونی که فایل را به رکوردش می‌بندد." } },
       "palette": { "type": "array", "items": { "$ref": "#/inputs/model.palette.action" }, "description": { "en": "The command palette actions of the model.", "fa": "کنش‌های پالت فرمان مدل." } },
@@ -1444,6 +1446,7 @@
       "thread": { "type": "boolean", "description": { "en": "Counts the thread of the row.", "fa": "رشته‌ی گفتگوی ردیف را می‌شمارد." } }
     } },
     "count": { "type": "object", "description": { "en": "The inputs of count.", "fa": "ورودی‌های count." }, "properties": {
+      "byGrant": { "type": "boolean", "description": { "en": "Only a grant of the model (access.grants) opens this part, also when every signed-in user has its read right.", "fa": "فقط یک اعطای مدل (access.grants) این بخش را باز می‌کند، حتی وقتی همه کاربران واردشده حق خواندن آن را دارند." } },
       "permission": { "type": "string", "description": { "en": "The permission (Module.Action) the rows are read under in place of the read right and row access of the model.", "fa": "مجوزی (Module.Action) که ردیف‌ها به‌جای حق خواندن و دسترسی ردیفی مدل با آن خوانده می‌شوند." } },
       "name": { "description": { "en": "The name of the part.", "fa": "نام این بخش." } },
       "recordType": { "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
@@ -1466,6 +1469,7 @@
         "thread": {"description": {"en": "Counts the rows of the thread of the row (parent names the row it answers) the reader may see.", "fa": "ردیف‌های رشته‌ی گفتگوی ردیف را که خواننده می‌بیند می‌شمارد (parent ردیفی را نام می‌برد که این ردیف پاسخ آن است)."}}
       } },
     "lookup": { "type": "object", "description": { "en": "A lookup of a record source: the label and more columns of a related row.", "fa": "یک جست‌وجوی منبع رکورد: برچسب و ستون‌های دیگرِ ردیف مرتبط." }, "properties": {
+      "byGrant": { "type": "boolean", "description": { "en": "Only a grant of the model (access.grants) opens this part, also when every signed-in user has its read right.", "fa": "فقط یک اعطای مدل (access.grants) این بخش را باز می‌کند، حتی وقتی همه کاربران واردشده حق خواندن آن را دارند." } },
       "name": { "type": "string", "description": { "en": "The column the label is given in.", "fa": "ستونی که برچسب در آن داده می‌شود." } },
       "field": { "type": "string", "description": { "en": "The lookup, choice or status field of the row the label belongs to.", "fa": "فیلد ارجاعی، انتخابی یا وضعیتِ ردیف که برچسب مال آن است." } },
       "via": { "type": "string", "description": { "en": "A lookup field of the row to a model: field is then a field of that model's row, so the label is two steps away.", "fa": "یک فیلد ارجاعی ردیف به یک مدل: آنگاه field فیلدی از ردیف همان مدل است و برچسب دو گام دورتر است." } },
@@ -1516,6 +1520,36 @@
       "field": { "description": { "en": "The field this part reads or writes.", "fa": "فیلدی که این بخش می‌خواند یا می‌نویسد." } },
       "where": { "description": { "en": "A condition on the rows: field to value or operator.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر." } },
       "order": { "description": { "en": "The order: a number, or the field rows are ordered by.", "fa": "ترتیب: یک عدد، یا فیلدی که ردیف‌ها با آن مرتب می‌شوند." } }
+    } },
+    "model.grant": { "type": "object", "description": { "en": "One entry of access.grants: who reads which fields.", "fa": "یک مورد از access.grants: چه کسی کدام فیلدها را می‌خواند." }, "properties": {
+      "permission": { "description": { "en": "The permission (Module.Action) whose holders read the fields; or roles.", "fa": "مجوز (Module.Action) که دارندگانش فیلدها را می‌خوانند؛ یا roles." } },
+      "roles": { "description": { "en": "The roles that read the fields; or permission.", "fa": "نقش‌هایی که فیلدها را می‌خوانند؛ یا permission." } },
+      "fields": { "description": { "en": "The fields of the model they read; every field when left out.", "fa": "فیلدهایی از مدل که می‌خوانند؛ بدون آن همه فیلدها." } }
+    } },
+    "model.grant.sources": { "type": "object", "description": { "en": "The inputs of a source a grant opens; with any other input the read right is asked.", "fa": "ورودی‌های منبعی که یک اعطا باز می‌کند؛ با هر ورودی دیگر حق خواندن پرسیده می‌شود." }, "properties": {
+      "byGrant": { "type": "boolean", "description": { "en": "Only a grant of the model (access.grants) opens this part, also when every signed-in user has its read right.", "fa": "فقط یک اعطای مدل (access.grants) این بخش را باز می‌کند، حتی وقتی همه کاربران واردشده حق خواندن آن را دارند." } },
+      "recordType": { "description": { "en": "The input recordType of the source.", "fa": "ورودی recordType منبع." } },
+      "fields": { "description": { "en": "The input fields of the source.", "fa": "ورودی fields منبع." } },
+      "search": { "description": { "en": "The input search of the source.", "fa": "ورودی search منبع." } },
+      "sort": { "description": { "en": "The input sort of the source.", "fa": "ورودی sort منبع." } },
+      "where": { "description": { "en": "The input where of the source.", "fa": "ورودی where منبع." } },
+      "as": { "description": { "en": "The input as of the source.", "fa": "ورودی as منبع." } },
+      "lookups": { "description": { "en": "The input lookups of the source.", "fa": "ورودی lookups منبع." } },
+      "counts": { "description": { "en": "The input counts of the source.", "fa": "ورودی counts منبع." } },
+      "labels": { "description": { "en": "The input labels of the source.", "fa": "ورودی labels منبع." } },
+      "computed": { "description": { "en": "The input computed of the source.", "fa": "ورودی computed منبع." } },
+      "limit": { "description": { "en": "The input limit of the source.", "fa": "ورودی limit منبع." } },
+      "value": { "description": { "en": "The input value of the source.", "fa": "ورودی value منبع." } },
+      "label": { "description": { "en": "The input label of the source.", "fa": "ورودی label منبع." } },
+      "order": { "description": { "en": "The input order of the source.", "fa": "ورودی order منبع." } },
+      "activeOnly": { "description": { "en": "The input activeOnly of the source.", "fa": "ورودی activeOnly منبع." } },
+      "first": { "description": { "en": "The input first of the source.", "fa": "ورودی first منبع." } },
+      "measures": { "description": { "en": "The input measures of the source.", "fa": "ورودی measures منبع." } },
+      "groupBy": { "description": { "en": "The input groupBy of the source.", "fa": "ورودی groupBy منبع." } },
+      "maxRows": { "description": { "en": "The input maxRows of the source.", "fa": "ورودی maxRows منبع." } },
+      "measureRows": { "description": { "en": "The input measureRows of the source.", "fa": "ورودی measureRows منبع." } },
+      "overlaps": { "description": { "en": "The input overlaps of the source.", "fa": "ورودی overlaps منبع." } },
+      "keepCurrent": { "description": { "en": "The input keepCurrent of the source.", "fa": "ورودی keepCurrent منبع." } }
     } },
     "rowAccess": { "type": "object", "description": { "en": "The inputs of rowAccess.", "fa": "ورودی‌های rowAccess." }, "properties": {
       "default": { "description": { "en": "The value used when none is given.", "fa": "مقداری که هنگام نبودن مقدار به‌کار می‌رود." } },
@@ -2784,6 +2818,7 @@
       "separator": { "type": "string", "description": { "en": "The text between two names.", "fa": "متن میان دو نام." } }
     } },
     "source:record": { "type": "object", "description": { "en": "The parameters of the data provider record.", "fa": "پارامترهای فراهم‌کننده داده record." }, "properties": {
+      "byGrant": { "type": "boolean", "description": { "en": "Only a grant of the model (access.grants) opens this part, also when every signed-in user has its read right.", "fa": "فقط یک اعطای مدل (access.grants) این بخش را باز می‌کند، حتی وقتی همه کاربران واردشده حق خواندن آن را دارند." } },
       "overlaps": { "type": "array", "items": { "$ref": "#/inputs/grid.overlap" }, "description": { "en": "Yes/no columns: the row's span overlaps another row of the same owner.", "fa": "ستون‌های بله/خیر: بازه ردیف با ردیف دیگری از همان مالک هم‌پوشانی دارد." } },
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
       "permission": { "type": "string", "description": { "en": "The permission (Module.Action) the rows are read under in place of the read right and row access of the model.", "fa": "مجوزی (Module.Action) که ردیف‌ها به‌جای حق خواندن و دسترسی ردیفی مدل با آن خوانده می‌شوند." } },
@@ -2817,6 +2852,7 @@
       "rootsOnly": { "$ref": "#/inputs/source:record.rootsOnly", "description": { "en": "On request, only the rows whose parent row is not in the list: parent, param, equals.", "fa": "به درخواست، فقط ردیف‌هایی که ردیف والدشان در فهرست نیست: parent، param، equals." } }
     } },
     "source:record-aggregate": { "type": "object", "description": { "en": "The parameters of the data provider record-aggregate.", "fa": "پارامترهای فراهم‌کننده داده record-aggregate." }, "properties": {
+      "byGrant": { "type": "boolean", "description": { "en": "Only a grant of the model (access.grants) opens this part, also when every signed-in user has its read right.", "fa": "فقط یک اعطای مدل (access.grants) این بخش را باز می‌کند، حتی وقتی همه کاربران واردشده حق خواندن آن را دارند." } },
       "measureRows": { "$ref": "#/inputs/aggregate.measureRows", "description": { "en": "Gives one row per measure in place of one row of totals.", "fa": "به‌جای یک ردیف جمع، برای هر سنجه یک ردیف می‌دهد." } },
       "openCounts": { "type": "boolean", "description": { "en": "Counts of a fixed condition that every signed-in user may see, whatever their rights on the rows.", "fa": "شمار یک شرط ثابت که هر کاربر واردشده می‌بیند، با هر دسترسی که به ردیف‌ها دارد." } },
       "maxRows": { "type": "number", "description": { "en": "The largest number of rows that are read.", "fa": "بیشترین تعداد ردیفی که خوانده می‌شود." } },
@@ -2846,6 +2882,7 @@
         "gate": {"type": "string", "description": {"en": "The named row gate of the model (access.gates) the reader must pass.", "fa": "دروازه ردیفی نام‌دار مدل (access.gates) که خواننده باید از آن بگذرد."}}
       } },
     "source:record-options": { "type": "object", "description": { "en": "The parameters of the data provider record-options.", "fa": "پارامترهای فراهم‌کننده داده record-options." }, "properties": {
+      "byGrant": { "type": "boolean", "description": { "en": "Only a grant of the model (access.grants) opens this part, also when every signed-in user has its read right.", "fa": "فقط یک اعطای مدل (access.grants) این بخش را باز می‌کند، حتی وقتی همه کاربران واردشده حق خواندن آن را دارند." } },
       "keepCurrent": { "type": "object", "description": { "en": "Keeps the current value among the options.", "fa": "مقدار جاری را میان گزینه‌ها نگه می‌دارد." } },
       "permission": { "type": "string", "description": { "en": "The permission (Module.Action) the rows are read under in place of the row access of the model.", "fa": "مجوزی (Module.Action) که ردیف‌ها به‌جای دسترسی ردیفی مدل با آن خوانده می‌شوند." } },
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },

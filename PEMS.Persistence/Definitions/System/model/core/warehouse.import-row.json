@@ -56,7 +56,8 @@
     "access": {
       "everyone": ["read"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
-      "rowAccess": { "default": "none", "rules": [{ "permission": "MaterialItem.View" }] }
+      "rowAccess": { "default": "none", "rules": [{ "permission": "MaterialItem.View" }] },
+      "grants": [{ "permission": "MrsImport.View" }]
     },
     "sources": {
       "material-item-imports": {

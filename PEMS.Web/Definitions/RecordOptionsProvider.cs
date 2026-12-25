@@ -17,7 +17,7 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSo
     public async Task<bool> MayAsync(DataSourceRequest request, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);
-        return (await RecordAccess.ReadGateAsync(scope.ServiceProvider, request.Parameters, request.Roles, ct)).May;   // SCRUM-1283
+        return (await RecordFieldGrants.GateAsync(scope.ServiceProvider, request.Parameters, request.Roles, ct)).May;   // SCRUM-1283
     }
 
     public const int MaxOptions = 2000;
@@ -105,7 +105,7 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSo
 
     private static async Task<IReadOnlyList<FieldOption>> ReadAsync(IServiceProvider services, DataSourceRequest request, CancellationToken ct)
     {
-        var (type, may) = await RecordAccess.ReadGateAsync(services, request.Parameters, request.Roles, ct);   // SCRUM-1283: the gate MayAsync asks
+        var (type, may) = await RecordFieldGrants.GateAsync(services, request.Parameters, request.Roles, ct);   // SCRUM-1283: the gate MayAsync asks
         if (type is null) throw new InvalidOperationException("unknown record type");
         if (!may) return [];
         var value = request.Parameters.GetValueOrDefault("value") ?? "id";

@@ -404,7 +404,11 @@
               {
                 "as": "inspection",
                 "handler": "record.read",
-                "parameters": { "recordType": "assets.inspection", "missing": { "en": "The related record was not found.", "fa": "رکورد مرتبط پیدا نشد." } },
+                "parameters": {
+                  "recordType": "assets.inspection",
+                  "missing": { "en": "The related record was not found.", "fa": "رکورد مرتبط پیدا نشد." },
+                  "permission": "CMFinding.Create"
+                },
                 "values": { "id": "field:inspectionRecordId" }
               },
               {

@@ -34,7 +34,12 @@
       "everyone": ["read", "create", "edit"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
       "rowAccess": { "default": "none", "rules": [{"roles": ["SystemAdmin", "EngineeringManager"]}] },
-      "gates": { "create": {"roles": ["SystemAdmin", "EngineeringManager"]}, "edit": {"roles": ["SystemAdmin", "EngineeringManager"]} }
+      "gates": { "create": {"roles": ["SystemAdmin", "EngineeringManager"]}, "edit": {"roles": ["SystemAdmin", "EngineeringManager"]} },
+      "grants": [
+        { "permission": "EngineeringDocuments.View", "fields": ["name", "is-active"] },
+        { "permission": "Correspondence.Create", "fields": ["name", "is-active"] },
+        { "permission": "Correspondence.View", "fields": ["name", "is-active"] }
+      ]
     }
   }
 }

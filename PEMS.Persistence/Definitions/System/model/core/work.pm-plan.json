@@ -97,7 +97,8 @@
       "everyone": ["read", "create", "edit", "delete"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
       "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "MaintenancePlan.View" }] },
-      "gates": { "edit": { "permission": "MaintenancePlan.Edit" }, "create": { "permission": "MaintenancePlan.Create" }, "fromDecision": { "permission": "RCMFMEA.Approve" } }
+      "gates": { "edit": { "permission": "MaintenancePlan.Edit" }, "create": { "permission": "MaintenancePlan.Create" }, "fromDecision": { "permission": "RCMFMEA.Approve" } },
+      "grants": [{ "permission": "JobPlan.View", "fields": ["job-plan", "is-active"] }]
     },
     "form": {
       "maintenance-plan-record-meter": {

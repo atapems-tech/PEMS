@@ -34,7 +34,8 @@
     "access": {
       "everyone": ["read"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
-      "rowAccess": { "default": "none", "rules": [{"permission": "Crew.View"}] }
+      "rowAccess": { "default": "none", "rules": [{"permission": "Crew.View"}] },
+      "grants": [{ "permission": "Team.View", "fields": ["name", "discipline", "is-active"] }]
     }
   }
 }

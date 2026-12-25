@@ -101,7 +101,15 @@
         "approve": { "permission": "MaterialRequisition.Approve", "message": { "en": "You do not have permission for this action.", "fa": "شما اجازه‌ی این کار را ندارید." } },
         "create": { "permission": "MaterialRequisition.Create", "message": { "en": "You do not have permission for this action.", "fa": "برای این کار مجوز ندارید." } },
         "return": { "permission": "PreProcurement.Edit", "message": { "en": "You do not have permission for this action.", "fa": "برای این کار مجوز ندارید." } }
-      }
+      },
+      "grants": [
+        { "permission": "Relationship.View", "fields": ["mr-number", "equipment-tag"] },
+        { "permission": "PreProcurement.View", "fields": ["mr-number", "description", "state", "is-active", "package"] },
+        { "permission": "ProcurementPackage.Edit", "fields": ["mr-number", "description", "state", "is-active", "package"] },
+        { "permission": "ProcurementPackage.View", "fields": ["mr-number", "description", "state", "required-date", "is-active", "package"] },
+        { "permission": "DisciplineWorkspace.View", "fields": ["discipline-id", "project-id", "mr-number", "state"] },
+        { "permission": "Correspondence.Create", "fields": ["mr-number", "created-at"] }
+      ]
     },
     "search": {
       "type": "MaterialRequisition",

@@ -93,7 +93,18 @@
         },
         "create": { "permission": "Vendors.Create" },
         "edit": { "permission": "Vendors.Edit" }
-      }
+      },
+      "grants": [
+        { "permission": "PurchaseOrder.Create", "fields": ["name", "is-active"] },
+        { "permission": "IRN.Create", "fields": ["name", "is-active"] },
+        { "permission": "ProcurementPackage.Edit", "fields": ["name", "is-active"] },
+        { "permission": "Tender.Edit", "fields": ["name", "is-active"] },
+        { "permission": "Tender.View", "fields": ["name"] },
+        { "permission": "MDB.View", "fields": ["name", "is-active"] },
+        { "permission": "VDR.View", "fields": ["name"] },
+        { "permission": "MaterialItem.View", "fields": ["name"] },
+        { "roles": ["SystemAdmin", "EngineeringManager"], "fields": ["name", "is-active"] }
+      ]
     },
     "search": {
       "type": "Vendor",

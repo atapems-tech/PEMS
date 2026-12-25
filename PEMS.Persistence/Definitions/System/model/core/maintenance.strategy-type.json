@@ -71,7 +71,8 @@
           }
         ]
       },
-      "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } }
+      "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } },
+      "grants": [{ "permission": "MaintenanceMasterData.View" }, { "permission": "RCMFMEA.View", "fields": ["name", "is-active"] }]
     }
   }
 }

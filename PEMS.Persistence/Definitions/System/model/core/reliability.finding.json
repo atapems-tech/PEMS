@@ -54,7 +54,8 @@
       "everyone": ["read", "create", "edit"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
       "rowAccess": { "default": "none", "rules": [{"permission": "CMFinding.View"}] },
-      "gates": { "create": {"permission": "CMFinding.Create"}, "edit": {"permission": "CMFinding.Create"} }
+      "gates": { "create": {"permission": "CMFinding.Create"}, "edit": {"permission": "CMFinding.Create"} },
+      "grants": [{ "permission": "Equipment.View", "fields": ["equipment", "status", "is-active"] }]
     }
   }
 }
