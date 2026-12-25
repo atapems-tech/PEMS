@@ -57,7 +57,8 @@ public sealed partial class InMemoryRecordSteps
             foreach (var row in rows)
             {
                 var target = Word(row.GetValueOrDefault(from)) is { } id ? labels.GetValueOrDefault(id) : null;
-                foreach (var (name, of) in columns) row[name] = target?.GetValueOrDefault(of);
+                foreach (var (name, of) in columns)
+                    row[name] = target is not null && EntityLabel.IsTemplate(of) ? RecordLookups.Compose(of, n => target.GetValueOrDefault(n)) : target?.GetValueOrDefault(of);
             }
         }
         return rows;

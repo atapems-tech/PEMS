@@ -95,7 +95,8 @@ public static class RecordFieldGrants
         if (parameters.Any(p => !string.IsNullOrEmpty(p.Value) && !SourceInputs.Contains(p.Key))) return null;
         var names = new List<string>();
         foreach (var key in new[] { "fields", "search", "sort" }) names.AddRange(EntityJson.Names(parameters.Json(key)).Select(n => n.TrimStart('-')));
-        foreach (var key in new[] { "value", "label", "groupBy" }) if (parameters.GetValueOrDefault(key) is { Length: > 0 } text) names.AddRange(RecordLookups.Names(text));
+        foreach (var key in new[] { "value", "groupBy" }) if (parameters.GetValueOrDefault(key) is { Length: > 0 } text) names.AddRange(RecordLookups.Names(text));
+        if (parameters.GetValueOrDefault("label") is { Length: > 0 } label) names.AddRange(RecordOptionLabels.Own(label));   // the label of a looked-up row asks the rights of that row
         if (!parameters.ContainsKey("fields") && !parameters.ContainsKey("measures"))   // a choice list: without a label it shows the title, and it says which rows are active
         {
             if (!parameters.ContainsKey("label")) names.Add(type.TitleField ?? "id");

@@ -172,12 +172,23 @@ public sealed class RecordReadPermissionTests
             }
             if (Payload(type)["access"]!["rowAccess"]!["rules"]!.AsArray().Any(r => (bool?)r!["everyone"] == true)) return;   // its own rules decide row by row for every reader (a letter)
             read++;
+            if (part["permission"] is null && Type(type).Grants.Any(g => g.Permission == permission)) { await Granted(part, type, permission, where); return; }
             Assert.True((string?)part["permission"] is { } reads && (reads == permission || named.Contains(reads)), $"{where} reads {type} without the permission {permission}.");
             permission = (string)part["permission"]!;
             var services = new ServiceCollection().AddSingleton<IDefinitionAccess>(new Grants(("Reader", permission))).AddSingleton<IDefinitionStore, Shipped>().AddSingleton<RecordTypeRegistry>().BuildServiceProvider();
             var bound = await RecordAccess.RowsForAsync(services, Type(type), null, ["Reader"], default);
             Assert.True(Rows(bound!, "Reader") == "1 = 0", $"A holder of {permission} reads {type} directly.");   // the list, the record, the options: no row
             Assert.Null(Rows((await RecordAccess.ReaderAsync(services, Type(type), permission, ["Reader"], default))!, "Reader"));   // the part: its rows
+        }
+        // SCRUM-1398: the model itself grants the permission the fields of the source (access.grants): the holder reads the source and not the rows, and nobody reads it without the permission
+        async Task Granted(JsonObject source, string type, string permission, string where)
+        {
+            static IServiceProvider Holds(params (string Role, string Permission)[] held)
+                => new ServiceCollection().AddSingleton<IDefinitionAccess>(new Grants(held)).AddSingleton<IDefinitionStore, Shipped>().AddSingleton<RecordTypeRegistry>().BuildServiceProvider();
+            var asked = source.ToDictionary(p => p.Key, p => p.Value is JsonValue v && v.TryGetValue<string>(out var text) ? text : p.Value?.ToJsonString(), StringComparer.Ordinal);
+            Assert.True((await RecordFieldGrants.GateAsync(Holds(("Reader", permission)), asked, ["Reader"], default)).May, $"{where} reads more of {type} than the model grants to {permission}.");
+            Assert.False((await RecordFieldGrants.GateAsync(Holds(), asked, ["Reader"], default)).May, $"{where} reads {type} without {permission}.");
+            Assert.True(Rows((await RecordAccess.RowsForAsync(Holds(("Reader", permission)), Type(type), null, ["Reader"], default))!, "Reader") == "1 = 0", $"A holder of {permission} reads {type} directly.");
         }
         async Task Lookups(JsonNode? lookups, string? of, string? permission, string where)
         {
@@ -211,6 +222,20 @@ public sealed class RecordReadPermissionTests
             foreach (var count in (parameters["counts"] as JsonArray ?? []).OfType<JsonObject>()) await Check(count, permission, $"{key}, count {count["name"]}");
         }
         Assert.True(read > 0);
+    }
+
+    /// <summary>SCRUM-1398: the maintenance roles of a team are offered as "role (discipline)"; the discipline shows to who its model grants the name, and is left out for another reader.</summary>
+    [Theory]
+    [InlineData("Team.View", true)]
+    [InlineData("Crew.View", false)]
+    public async Task A_choice_shows_the_label_of_a_looked_up_row_to_who_may_read_it(string permission, bool shown)
+    {
+        var source = ShippedDefinitions.Payload("data-source", "team-maintenance-roles")["parameters"]!;
+        var holder = new ServiceCollection().AddSingleton<IDefinitionAccess>(new Grants(("Reader", permission))).AddSingleton<IDefinitionStore, Shipped>().AddSingleton<RecordTypeRegistry>().BuildServiceProvider();
+        var labels = await RecordOptionLabels.SqlAsync(holder, Type((string)source["recordType"]!), (string)source["label"]!, new HashSet<string>(), ["Reader"], "en", default);
+        Assert.Equal(["name", "discipline.name"], labels.Keys);
+        Assert.NotEqual(RecordOptionLabels.Unseen, labels["name"]);
+        Assert.Equal(shown, labels["discipline.name"] != RecordOptionLabels.Unseen);
     }
 
     // ---------------------------------------------------------------- workflow.start, run

@@ -152,8 +152,7 @@
     "access": {
       "everyone": [
         "read",
-        "steps",
-        "edit"
+        "steps"
       ],
       "derivedOff": [
         "create",
@@ -172,8 +171,7 @@
             ]
           }
         ]
-      },
-      "gates": { "edit": { "roles": ["SystemAdmin"] } }
+      }
     }
   }
 }

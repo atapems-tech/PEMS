@@ -200,7 +200,7 @@
               { "name": "assignedEmployeeName", "field": "assigned-employee", "label": "{FirstName} {LastName}", "labelAccess": "grid" },
               { "name": "assignedTeamName", "field": "assigned-team", "label": "Name", "labelAccess": "grid" }
             ],
-            "counts": [{ "name": "overdueCount", "recordType": "work.work-order", "parent": "id", "where": { "due-date": { "lt": "$now" } } }],
+            "counts": [{ "name": "overdueCount", "recordType": "work.work-order", "parent": "id", "on": "id", "where": { "due-date": { "lt": "$now" } } }],
             "computed": [
               { "name": "noDueDate", "expression": "row['due-date'] == null" },
               { "name": "criticalFirst", "expression": "row.priority == 'Critical'" },

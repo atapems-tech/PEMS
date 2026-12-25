@@ -352,7 +352,7 @@
             "as": { "isActive": "is-active", "departmentId": "id" },
             "search": ["code", "name", "description"],
             "sort": ["name"],
-            "counts": [{ "name": "employees", "recordType": "organization.employee", "parent": "department", "where": { "is-active": true } }]
+            "counts": [{ "name": "employees", "recordType": "organization.employee", "parent": "department", "on": "id", "where": { "is-active": true } }]
           }
         }
       }

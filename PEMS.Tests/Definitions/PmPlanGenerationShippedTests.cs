@@ -282,7 +282,8 @@ public sealed class PmPlanGenerationShippedTests
         // record.createFrom copies the active rows only: a task has the flag, a skill and a material have none (every row counts as active)
         var adopt = ShippedDefinitions.Payload("model", from)["adopt"]!;
         Assert.Equal(name == "tasks" ? "IsActive" : null, (string?)adopt["system"]!["is-active"]);
-        Assert.False((bool)adopt["write"]!);
+        // the pages of the job plan write the table through the model, each write under the edit right of the job plan
+        Assert.Equal(["JobPlan.Edit", "JobPlan.Edit"], ((JsonObject)ShippedDefinitions.Payload("model", from)["gates"]!).Select(g => (string?)g.Value!["permission"]));
         var (own, copied) = (Type(target), Type(from));
         Assert.All(((JsonObject)parameters["map"]!), m => { Assert.NotNull(copied.Field(m.Key)); Assert.NotNull(own.Field((string)m.Value!)); });
     }

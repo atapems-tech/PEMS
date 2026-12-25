@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using PEMS.Application.Definitions;
 using PEMS.Application.Grids;
+using PEMS.Domain.Common;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
@@ -170,11 +171,30 @@ public sealed class SecretColumnsTests
         public Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default) => Task.FromResult(true);
     }
 
+    /// <summary>A table with a secret that no shipped model closes: every such table of the product has fixed access, which refuses the open columns as well.</summary>
+    private sealed class Account
+    {
+        public int Id { get; set; }
+        public string FullName { get; set; } = "";
+        public string LoginName { get; set; } = "";
+        [Secret] public string PasswordHash { get; set; } = "";
+        public bool IsActive { get; set; }
+        public DateTime CreatedDate { get; set; }
+    }
+
+    private sealed class Accounts() : DbContext(new DbContextOptionsBuilder().UseSqlServer(new OneRowConnection()).Options)
+    {
+        protected override void OnModelCreating(ModelBuilder modelBuilder) => modelBuilder.Entity<Account>().ToTable("QaAccounts");
+    }
+
     /// <summary>The queries the database gets for one way of reading the field "note" of a stored model that adopts <paramref name="column"/>.</summary>
     private static async Task<string> AskedAsync(string way, string name, string column)
     {
-        var (key, payload) = ("secretqa." + name, Model($"\"{column}\""));
-        ModelAdoptions.Register(ModelRecords.Parse("secretqa", name, payload), new EntityCatalog(), Database);
+        var (key, payload) = ("secretqa." + name, Model($"\"{column}\"", table: "QaAccounts"));
+        await using var accounts = new Accounts();
+        var refused = ModelAdoptions.Register(ModelRecords.Parse("secretqa", name, payload), new EntityCatalog(), accounts.Model);
+        if (column == "PasswordHash") Assert.EndsWith("a secret column is never adopted: QaAccounts.PasswordHash.", Assert.Single(refused), StringComparison.Ordinal);
+        else Assert.Empty(refused);
         var connection = new OneRowConnection();
         await using var services = new ServiceCollection().AddSingleton<IDefinitionStore>(new Store(key, payload)).AddSingleton<RecordTypeRegistry>().AddSingleton<IDefinitionAccess, Everything>()
             .AddScoped(_ => Context(connection)).BuildServiceProvider();
@@ -208,7 +228,7 @@ public sealed class SecretColumnsTests
     [InlineData("search")]
     public async Task A_stored_model_with_a_secret_column_is_not_read_and_the_same_model_over_another_column_is(string way)
     {
-        Assert.Contains("[NormalizedUserName]", await AskedAsync(way, "open", "NormalizedUserName"), StringComparison.Ordinal);
+        Assert.Contains("[LoginName]", await AskedAsync(way, "open", "LoginName"), StringComparison.Ordinal);
         Assert.DoesNotContain("PasswordHash", await AskedAsync(way, "closed", "PasswordHash"), StringComparison.OrdinalIgnoreCase);
     }
 

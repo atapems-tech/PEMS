@@ -192,7 +192,7 @@
             "lookups": [{ "name": "equipmentClass", "field": "equipment-class", "label": "Name" }],
             "counts": [
               { "name": "taskCount", "recordType": "work.job-plan-task", "parent": "job-plan", "where": { "is-active": true } },
-              { "name": "planUsageCount", "recordType": "work.pm-plan", "parent": "job-plan", "where": { "is-active": true } }
+              { "name": "planUsageCount", "recordType": "work.pm-plan", "parent": "job-plan", "on": "id", "where": { "is-active": true } }
             ],
             "permission": "JobPlan.View"
           }

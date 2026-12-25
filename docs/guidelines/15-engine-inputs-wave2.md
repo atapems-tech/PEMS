@@ -1737,6 +1737,8 @@ Every table with a model is read by `record`, `record-options`, `record-aggregat
 - **`sourceCounts` by a text**: `column` and `on` may hold a text as well as an id (`"column": "roleName", "on": "name"`): how many rows of another source name the row by its name.
 - **`overlaps` of a record grid** (`GridOverlaps.cs`): the yes/no column the entity grid had, over the slugs of the source; with `"over": "all"` the row is compared with every row of the list, not only of the page.
 - **`measureRows` of a record aggregate** (`AggregateMeasureRows.cs`): without `groupBy`, one row per measure with its `label`, in place of one row of totals.
+- **A looked-up label in `label` of record options** (`RecordOptionLabels.cs`): `"label": "{po-number} - {vendor-id.Name}"`: a part `lookup.label` is a label of the row the lookup field points to. The database orders and searches by it. A target entity gives the label the field itself names (`labelWith: model`); a target model gives it to its readers and to who holds a grant of that field; for anyone else the part is left out. Test: `OptionInputsTests.cs`.
+- **Counts over a lookup to an entity**: when the child's lookup names the entity (`entity:Contract`) and not the model, write `"on": "id"` beside `parent`; the start check asks for it.
 - **`keepCurrent` of record options** (`RecordKeptOption.cs`): `{ "id": "param:id", "model": "m.x", "field": "owner", "suffix": { fa, en } }`: the value that row holds stays in the list, marked, when the conditions left it out.
 - **`permission` of `record.toggle`**: as on update and delete, the row is found under this permission in place of the model's read right.
 - Test of the four: `RecordEngineTwinInputsTests.cs`.

@@ -647,6 +647,7 @@
                 "name": "overdueCount",
                 "recordType": "work.work-order",
                 "parent": "id",
+                "on": "id",
                 "where": { "status": { "in": ["Open", "Assigned", "InProgress", "OnHold"] }, "planned-finish": { "lt": "$now" } }
               }
             ],
