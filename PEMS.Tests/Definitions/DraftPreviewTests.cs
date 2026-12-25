@@ -104,7 +104,7 @@ public sealed class DraftPreviewTests : IDisposable
     [Fact]
     public void A_record_keeps_its_values_and_gets_a_sample_for_the_missing_ones()
     {
-        var record = new RecordViewOptions { Fields = [new RecordField { Key = "a", Label = "A" }, new RecordField { Key = "b", Label = "B", Type = "date" }], Values = new Dictionary<string, string?> { ["a"] = "kept" } };
+        var record = new RecordViewOptions { Fields = [new() { Key = "a", Label = "A" }, new() { Key = "b", Label = "B", Type = "date" }], Values = new Dictionary<string, string?> { ["a"] = "kept" } };
         var values = SampleComponentRenderer.Filled(record, English).Values!;
         Assert.Equal("kept", values["a"]);
         Assert.Equal("2026-03-22T00:00:00", values["b"]);

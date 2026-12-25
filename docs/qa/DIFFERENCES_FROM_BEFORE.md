@@ -439,3 +439,44 @@ Entries, places, order, titles fa and en, icons and targets are the same (316 be
 | OD9 | Limitation | The figure about role rights on the setup page could be asked by any signed-in user through its address | It is given only to people who may open the setup page (Setup.View) | Setup |
 | OD10 | Improvement | The audit log kept the old and new value of a changed sign-in token and of the encrypted password of a storage provider | It says that the value changed, by whom and when, without the value. Rows written before stay as they are | Administration, audit log |
 | OD11 | Improvement | The list of sub-equipment on the equipment page was asked by a field that does not exist, so it could not show them | It shows the active equipment below this one | Equipment page, sub-equipment |
+
+## One approval engine (ERP 4: SCRUM-1399, train 17)
+
+Stages, people, steps, rights and hours of the 30 converted approvals are the same (compared by script and held by ShippedApprovalFlowsTests).
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| OE1 | Limitation | Approvals were changed on the pages of Workflow Management (list, designer, bindings, audit, usage) with rights of their own; publishing needed a second person | They are changed in the flow designer of the studio, with the rights Definitions.View, Edit and Publish and its draft, check and publish. An old address opens the studio | Administration, workflows |
+| OE2 | Limitation | A running approval stayed on the version it began with | A published change of a flow holds for running approvals at once, as it already did for the models that moved earlier | Every approval |
+| OE3 | Limitation | A workflow an installation built itself, for a module and context the product does not ship, could run | It is not started any more; its runs and history stay readable in the old tables | Only installations that built one |
+| OE4 | Limitation | A changed stage could have a condition or one named employee | Both cannot be carried into the flow: such a step stays as it is delivered. A changed stage that does not fit is left out, the others are carried. The log of the install names what is left, and it stays readable in the old tables | Only installations that changed a stage so |
+| OE5 | Limitation | A history row kept the address and the browser of the user | It keeps who, when, the step, the act, the role and the comment | History of an approval |
+| OE6 | Improvement | The history showed a role of the user | It shows the role the step was taken in | History of an approval |
+| OE7 | Limitation | A person who was asked and had not answered stood in the history | The open votes stand with the task, the history holds what was done | Contract finalization, purchase order, work order review, technical query |
+| OE8 | Limitation | The end of an approval was not among its stages; a rejected one was red | The end stands as the last stage; a rejected end is not red | Stages of an approval |
+| OE9 | Improvement | Some supply approvals had English buttons ("Approve", "Reject") on Persian pages | Every button is in both languages | Supply, strategy, risk, knowledge |
+| OE10 | Limitation | A step that is not offered was refused with the text of the old engine | The text of the flow engine: the step is not available now | Every approval |
+| OE11 | Limitation | My Work named the module by a text of its own | It shows the title of the module | My Work |
+| OE13 | Improvement | A contract rejected during the discipline review kept its open approval, which stood in the way when it was sent again | The reject ends the approval; the next submit starts a new one | Contract, reject and submit for review |
+| OE14 | Improvement | A contract sent for review while the start was missing (after conversion 9caec4bbd) had no approval; an older approval went on without its contract | The install gives it an approval with the reviews already recorded, or ends one whose contract is no longer in review. The starter of such an approval is not known, so its history names nobody | Contracts under review from that time |
+| OE15 | Limitation | What an installation changed in the approval workflow of the IRN disposition decided who approves | The steps of the receipt decide (SystemAdmin, QAManager), as since conversion 398cb6a37; the log names a changed workflow, it stays readable in the old tables | IRN disposition |
+| OE16 | Limitation | Final approval of a contract by a person without the role ContractManager or EngineeringManager was refused with "your role may not" | It is refused as before, with another text: the step comes after the approval, which stands at Final approval | Contract, approve |
+| OE12 | Limitation | A record without any run and with an empty status had none | It gets the first status of its flow with the update | The 20 models of strategy, risk, knowledge and supply |
+
+## Definition editor (ERP 8: SCRUM-1268, train 17)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| DE1 | Improvement | Most parts of a definition were changed as JSON text | Every part opens in a form with its own inputs, choices and help in fa and en; JSON stays as an extra button | Definition editor, designers |
+| DE2 | Improvement | Tabs, sections, rules and child rows of a form, columns and colours of a list, votes, gates and time limits of a flow needed JSON | They are inputs of that form; order is changed with up and down (nothing is dragged) | Model and flow designer |
+| DE3 | Improvement | A new model was written in the old flat form, so many of its parts could not be reached | It is written in sections | Module designer, new model |
+| DE4 | Improvement | Roles got a right of a new model only by JSON | The module page lists every right with its roles; a form gives it, the role names are typed. It counts after the module is published | Module designer |
+| DE5 | Limitation | (new) | Taking a role out there gives the right to nobody new; a role that has it keeps it until it is taken back on the page of roles | Module designer |
+| DE6 | Limitation | (new) | A module with a licence that has no sections yet cannot get rights on its page; the reason is shown | Module designer |
+| DE7 | Improvement | The preview knew pages and forms only, one at a time | A draft of any kind and all drafts of a change set are shown together; a flow is shown as a picture | Preview |
+| DE8 | Limitation | The preview showed stored rows | It shows three sample rows, no column widths, and every part as for a user with all rights; a module shows the lists of its models, not its menu | Preview |
+| DE9 | Improvement | An effect with a wrong field, value or link failed only when a user took the step | It is told before publishing; a flow with such an effect cannot be published | Flow designer, change set |
+| DE10 | Improvement | A column and its heading stayed in the list, the details and the export although the user may not read the field (the value was empty) | The column is not there; an export without any column left is refused | Lists, details, exports |
+| DE11 | Improvement | A form opened to add or to edit did not count the grants made on its old address | They count again | Forms |
+| DE12 | Improvement | The check of a change set linked to the editor | It links to the preview with all drafts of the set | Change sets |
+| DE13 | Limitation | Six editor forms could be opened by typing their address; no page led to them | They are gone; the form of a part does their work | /f/designer-edit-form-field, -form-layout, -form-rule, -action-guard, -phase-guard, /f/definition-save-draft |
