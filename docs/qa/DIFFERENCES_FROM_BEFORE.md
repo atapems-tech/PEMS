@@ -482,3 +482,11 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | DE13 | Limitation | Six editor forms could be opened by typing their address; no page led to them | They are gone; the form of a part does their work | /f/designer-edit-form-field, -form-layout, -form-rule, -action-guard, -phase-guard, /f/definition-save-draft |
 | DE14 | Improvement | A module whose name has a part that starts with a digit (`part-2`) could not give rights | It can (SCRUM-1412) | Module designer |
 | DE15 | Limitation | The form `designer-entity-grid` could be opened by typing its address; no page led to it | It is gone (SCRUM-1412) | /f/designer-entity-grid |
+
+## Leftovers of the ERP Phase (SCRUM-1415)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| LO1 | Limitation | With the documents and VDR modules switched off, the files of a document opened for every signed-in user | They are closed, as in the other modules (SCRUM-1402) | /Files/Download, /Files/Preview |
+| LO2 | Limitation | The files of a maintenance document (an old kind; no page makes or shows one) opened for every signed-in user | They are closed: no model says who may open them | /Files/Download, /Files/Preview |
+| LO3 | Improvement | A first start on an empty database went on after a problem, with a part of the system missing | It stops and names every problem; the next start tries again. An update goes on as before | Start |
