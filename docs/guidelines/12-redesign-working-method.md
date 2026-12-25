@@ -164,7 +164,7 @@ What made wave 2 slow, and what to do the next time:
 | **ERP 1 Core** | purchase, stock, item master, production, quality, maintenance, assets, organization on definitions; their C# deleted | SCRUM-1350 and the issues of batches B1 to B3 | in `main` |
 | **ERP 2 Rest** | letters, reliability, workspace, permits, documents, AI, indicators, barcode, imports, engine catalog | batches B4 to B10 | in `main` |
 | **ERP 3 Clean** | limitations removed, flags instead of names, side menu from definitions, accepted pages as definitions, simpler code | SCRUM-1370, 1378, 1379, 1382 to 1387 | in `main` |
-| **ERP 4 Cutover** | everything the old way left behind is deleted | SCRUM-766 | merge train 10 |
+| **ERP 4 Cutover** | everything the old way left behind is deleted; every definition reads, writes and approves through the model, not through the two old engines | SCRUM-766, 1398, 1399 | first half in `main`; 1398 beside 6 and 7, then 1399 |
 | **ERP 5 Dead Lines** | code, component tags, settings and scripts nothing uses | SCRUM-1396 | beside 6 and 7 |
 | **ERP 6 Readable** | a model reads as fields, form, list, detail, access and rules, not as old pages and sources | SCRUM-1328, 1240, 1274 | beside 5 and 7 |
 | **ERP 7 Database** | one recorded install step brings all definitions into the database; packages carry every change; base roles as definitions | SCRUM-1397, 1151, 1223, 1224, 1267, 1273 | beside 5 and 6 |
