@@ -78,7 +78,6 @@
       ],
       "screens": [
         "corp-strategy.action",
-        "corp-strategy.corrective-action",
         "corp-strategy.cycle",
         "corp-strategy.dashboard",
         "corp-strategy.factor",

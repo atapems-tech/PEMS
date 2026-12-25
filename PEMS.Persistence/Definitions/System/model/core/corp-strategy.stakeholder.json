@@ -16,208 +16,47 @@
       "module": "corp-strategy",
       "slug": "stakeholder",
       "titleField": "title",
-      "legacy": {
-        "recordType": "corp-strategy-stakeholder"
-      },
-      "origin": {
-        "kind": "record-type",
-        "key": "corp-strategy-stakeholder",
-        "props": [
-          "titleField",
-          "fields",
-          "permissions"
-        ]
-      }
+      "legacy": { "recordType": "corp-strategy-stakeholder" },
+      "origin": { "kind": "record-type", "key": "corp-strategy-stakeholder", "props": ["titleField", "fields", "permissions"] }
     },
     "fields": [
       {
         "name": "stakeholderGroup",
         "type": "lookup",
-        "title": {
-          "fa": "گروه ذی‌نفع",
-          "en": "Stakeholder group"
-        },
+        "title": { "fa": "گروه ذی‌نفع", "en": "Stakeholder group" },
         "target": "corp-strategy-stakeholder-group",
         "required": true,
         "sortable": "asc"
       },
-      {
-        "name": "title",
-        "type": "text",
-        "title": {
-          "fa": "عنوان (انگلیسی)",
-          "en": "Title (English)"
-        },
-        "maxLength": 400,
-        "required": true,
-        "searchable": true
-      },
-      {
-        "name": "titleFa",
-        "type": "text",
-        "title": {
-          "fa": "عنوان (فارسی)",
-          "en": "Title (Persian)"
-        },
-        "maxLength": 400,
-        "required": true,
-        "searchable": true
-      },
-      {
-        "name": "isKey",
-        "type": "bool",
-        "title": {
-          "fa": "ذی‌نفع کلیدی",
-          "en": "Key stakeholder"
-        },
-        "default": false
-      },
-      {
-        "name": "priority",
-        "type": "number",
-        "title": {
-          "fa": "اولویت",
-          "en": "Priority"
-        },
-        "min": 1,
-        "max": 5
-      }
+      { "name": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 400, "required": true, "searchable": true },
+      { "name": "titleFa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" }, "maxLength": 400, "required": true, "searchable": true },
+      { "name": "isKey", "type": "bool", "title": { "fa": "ذی‌نفع کلیدی", "en": "Key stakeholder" }, "default": false },
+      { "name": "priority", "type": "number", "title": { "fa": "اولویت", "en": "Priority" }, "min": 1, "max": 5 }
     ],
-    "access": {
-      "permissions": {
-        "read": "CorpStrategy.View",
-        "create": "CorpStrategy.Edit",
-        "edit": "CorpStrategy.Edit",
-        "delete": "CorpStrategy.Edit"
-      }
-    },
-    "forms": {
+    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" } },
+    "form": {
       "corp-strategy-stakeholder": {
-        "version": 1,
-        "title": {
-          "fa": "ذی‌نفع جدید",
-          "en": "New stakeholder"
-        },
-        "description": {
-          "en": "New stakeholder / Edit: Stakeholder (one form, create and edit modes)",
-          "fa": "ذی‌نفع جدید / ویرایش: ذی‌نفع (یک فرم، حالت ایجاد و ویرایش)"
-        },
-        "payload": {
-          "id": "corp-strategy-stakeholder",
-          "openIn": "dialog",
-          "columns": 2,
-          "fields": [
-            {
-              "name": "stakeholderGroup",
-              "label": {
-                "fa": "گروه ذی‌نفع",
-                "en": "Stakeholder group"
-              },
-              "kind": "select",
-              "optionsFrom": "corp-strategy-stakeholder-group-options",
-              "required": true
-            },
-            {
-              "name": "title",
-              "label": {
-                "fa": "عنوان (انگلیسی)",
-                "en": "Title (English)"
-              },
-              "kind": "text",
-              "required": true,
-              "maxLength": 400
-            },
-            {
-              "name": "titleFa",
-              "label": {
-                "fa": "عنوان (فارسی)",
-                "en": "Title (Persian)"
-              },
-              "kind": "text",
-              "required": true,
-              "maxLength": 400
-            },
-            {
-              "name": "isKey",
-              "label": {
-                "fa": "ذی‌نفع کلیدی",
-                "en": "Key stakeholder"
-              },
-              "kind": "checkbox"
-            },
-            {
-              "name": "priority",
-              "label": {
-                "fa": "اولویت",
-                "en": "Priority"
-              },
-              "kind": "number",
-              "min": 1,
-              "max": 5
-            }
-          ],
-          "modes": {
-            "create": {
-              "title": {
-                "fa": "ذی‌نفع جدید",
-                "en": "New stakeholder"
-              },
-              "submitLabel": {
-                "fa": "ثبت",
-                "en": "Save"
-              },
-              "actionKey": "corp-strategy-stakeholder-create"
-            },
-            "edit": {
-              "title": {
-                "fa": "ویرایش: ذی‌نفع",
-                "en": "Edit: Stakeholder"
-              },
-              "actionKey": "corp-strategy-stakeholder-update",
-              "warnOnLeave": true
-            }
-          }
-        }
+        "description": { "en": "New stakeholder / Edit: Stakeholder (one form, create and edit modes)", "fa": "ذی‌نفع جدید / ویرایش: ذی‌نفع (یک فرم، حالت ایجاد و ویرایش)" },
+        "openIn": "dialog",
+        "create": { "title": { "fa": "ذی‌نفع جدید", "en": "New stakeholder" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
+        "edit": { "title": { "fa": "ویرایش: ذی‌نفع", "en": "Edit: Stakeholder" }, "actionKey": "corp-strategy-stakeholder-update", "warnOnLeave": true },
+        "fields": ["stakeholderGroup", "title", "titleFa", "isKey", "priority"]
       }
     },
     "sources": {
       "corp-strategy-stakeholder-grid": {
         "version": 1,
-        "title": {
-          "fa": "ردیف‌های ذی‌نفع",
-          "en": "Stakeholder rows"
-        },
-        "description": {
-          "fa": "خواندن جدول ذی‌نفع",
-          "en": "Reads the stakeholder table"
-        },
+        "title": { "fa": "ردیف‌های ذی‌نفع", "en": "Stakeholder rows" },
+        "description": { "fa": "خواندن جدول ذی‌نفع", "en": "Reads the stakeholder table" },
         "payload": {
           "kind": "grid",
           "provider": "record",
           "parameters": {
             "recordType": "corp-strategy-stakeholder",
-            "fields": [
-              "stakeholderGroup",
-              "title",
-              "titleFa",
-              "isKey",
-              "priority",
-              "isActive"
-            ],
-            "search": [
-              "title",
-              "titleFa"
-            ],
-            "sort": [
-              "stakeholderGroup"
-            ],
-            "lookups": [
-              {
-                "name": "stakeholderGroupName",
-                "field": "stakeholderGroup",
-                "label": "title"
-              }
-            ]
+            "fields": ["stakeholderGroup", "title", "titleFa", "isKey", "priority", "isActive"],
+            "search": ["title", "titleFa"],
+            "sort": ["stakeholderGroup"],
+            "lookups": [{ "name": "stakeholderGroupName", "field": "stakeholderGroup", "label": "title" }]
           }
         }
       }

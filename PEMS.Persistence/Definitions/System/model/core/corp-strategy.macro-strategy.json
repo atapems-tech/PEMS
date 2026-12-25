@@ -16,235 +16,52 @@
       "module": "corp-strategy",
       "slug": "macro-strategy",
       "titleField": "title",
-      "legacy": {
-        "recordType": "corp-strategy-macro-strategy"
-      },
-      "origin": {
-        "kind": "record-type",
-        "key": "corp-strategy-macro-strategy",
-        "props": [
-          "titleField",
-          "fields",
-          "permissions",
-          "unique"
-        ]
-      }
+      "legacy": { "recordType": "corp-strategy-macro-strategy" },
+      "origin": { "kind": "record-type", "key": "corp-strategy-macro-strategy", "props": ["titleField", "fields", "permissions", "unique"] }
     },
     "fields": [
-      {
-        "name": "code",
-        "type": "text",
-        "title": {
-          "fa": "کد",
-          "en": "Code"
-        },
-        "maxLength": 10,
-        "required": true,
-        "unique": true,
-        "searchable": true,
-        "sortable": "asc"
-      },
-      {
-        "name": "strategyType",
-        "type": "lookup",
-        "title": {
-          "fa": "نوع",
-          "en": "Type"
-        },
-        "target": "corp-strategy-strategy-type",
-        "required": true
-      },
-      {
-        "name": "perspective",
-        "type": "lookup",
-        "title": {
-          "fa": "منظر",
-          "en": "Perspective"
-        },
-        "target": "corp-strategy-perspective",
-        "required": true
-      },
-      {
-        "name": "internalFactorId",
-        "type": "lookup",
-        "title": {
-          "fa": "عامل داخلی",
-          "en": "Internal factor"
-        },
-        "target": "corp-strategy-factor",
-        "required": true
-      },
-      {
-        "name": "externalFactorId",
-        "type": "lookup",
-        "title": {
-          "fa": "عامل خارجی",
-          "en": "External factor"
-        },
-        "target": "corp-strategy-factor",
-        "required": true
-      },
-      {
-        "name": "macroGoalId",
-        "type": "lookup",
-        "title": {
-          "fa": "هدف کلان",
-          "en": "Macro goal"
-        },
-        "target": "corp-strategy-macro-goal"
-      },
-      {
-        "name": "changeStatus",
-        "type": "lookup",
-        "title": {
-          "fa": "وضعیت تغییر",
-          "en": "Change status"
-        },
-        "target": "corp-strategy-change-status"
-      },
-      {
-        "name": "title",
-        "type": "text",
-        "title": {
-          "fa": "عنوان (انگلیسی)",
-          "en": "Title (English)"
-        },
-        "maxLength": 400,
-        "required": true,
-        "searchable": true
-      },
-      {
-        "name": "titleFa",
-        "type": "text",
-        "title": {
-          "fa": "عنوان (فارسی)",
-          "en": "Title (Persian)"
-        },
-        "maxLength": 400,
-        "required": true,
-        "searchable": true
-      },
-      {
-        "name": "status",
-        "type": "status",
-        "title": {
-          "fa": "وضعیت تصویب",
-          "en": "Approval status"
-        },
-        "workflow": "corp-strategy-macro-approval"
-      }
+      { "name": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 10, "required": true, "unique": true, "searchable": true, "sortable": "asc" },
+      { "name": "strategyType", "type": "lookup", "title": { "fa": "نوع", "en": "Type" }, "target": "corp-strategy-strategy-type", "required": true },
+      { "name": "perspective", "type": "lookup", "title": { "fa": "منظر", "en": "Perspective" }, "target": "corp-strategy-perspective", "required": true },
+      { "name": "internalFactorId", "type": "lookup", "title": { "fa": "عامل داخلی", "en": "Internal factor" }, "target": "corp-strategy-factor", "required": true },
+      { "name": "externalFactorId", "type": "lookup", "title": { "fa": "عامل خارجی", "en": "External factor" }, "target": "corp-strategy-factor", "required": true },
+      { "name": "macroGoalId", "type": "lookup", "title": { "fa": "هدف کلان", "en": "Macro goal" }, "target": "corp-strategy-macro-goal" },
+      { "name": "changeStatus", "type": "lookup", "title": { "fa": "وضعیت تغییر", "en": "Change status" }, "target": "corp-strategy-change-status" },
+      { "name": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 400, "required": true, "searchable": true },
+      { "name": "titleFa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" }, "maxLength": 400, "required": true, "searchable": true },
+      { "name": "status", "type": "status", "title": { "fa": "وضعیت تصویب", "en": "Approval status" }, "workflow": "corp-strategy-macro-approval" }
     ],
-    "rules": {
-      "unique": [
-        {
-          "fields": [
-            "code"
-          ],
-          "message": {
-            "fa": "این کد قبلاً ثبت شده است.",
-            "en": "This code already exists."
-          }
-        }
-      ]
-    },
-    "access": {
-      "permissions": {
-        "read": "CorpStrategy.View",
-        "create": "CorpStrategy.Edit",
-        "edit": "CorpStrategy.Edit",
-        "delete": "CorpStrategy.Edit"
-      }
-    },
+    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }] },
+    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" } },
     "sources": {
       "corp-strategy-macro-strategy-grid": {
         "version": 1,
-        "title": {
-          "fa": "ردیف‌های استراتژی کلان",
-          "en": "Macro strategy rows"
-        },
-        "description": {
-          "fa": "خواندن جدول استراتژی کلان",
-          "en": "Reads the macro strategy table"
-        },
+        "title": { "fa": "ردیف‌های استراتژی کلان", "en": "Macro strategy rows" },
+        "description": { "fa": "خواندن جدول استراتژی کلان", "en": "Reads the macro strategy table" },
         "payload": {
           "kind": "grid",
           "provider": "record",
           "parameters": {
             "recordType": "corp-strategy-macro-strategy",
-            "fields": [
-              "code",
-              "strategyType",
-              "perspective",
-              "internalFactorId",
-              "externalFactorId",
-              "macroGoalId",
-              "changeStatus",
-              "title",
-              "titleFa",
-              "status",
-              "isActive"
-            ],
-            "search": [
-              "code",
-              "title",
-              "titleFa"
-            ],
-            "sort": [
-              "code"
-            ],
+            "fields": ["code", "strategyType", "perspective", "internalFactorId", "externalFactorId", "macroGoalId", "changeStatus", "title", "titleFa", "status", "isActive"],
+            "search": ["code", "title", "titleFa"],
+            "sort": ["code"],
             "lookups": [
-              {
-                "name": "strategyTypeName",
-                "field": "strategyType",
-                "label": "title"
-              },
-              {
-                "name": "perspectiveName",
-                "field": "perspective",
-                "label": "title"
-              },
-              {
-                "name": "internalFactorName",
-                "field": "internalFactorId",
-                "label": "title"
-              },
-              {
-                "name": "externalFactorName",
-                "field": "externalFactorId",
-                "label": "title"
-              },
-              {
-                "name": "macroGoalName",
-                "field": "macroGoalId",
-                "label": "title"
-              },
-              {
-                "name": "changeStatusName",
-                "field": "changeStatus",
-                "label": "title"
-              }
+              { "name": "strategyTypeName", "field": "strategyType", "label": "title" },
+              { "name": "perspectiveName", "field": "perspective", "label": "title" },
+              { "name": "internalFactorName", "field": "internalFactorId", "label": "title" },
+              { "name": "externalFactorName", "field": "externalFactorId", "label": "title" },
+              { "name": "macroGoalName", "field": "macroGoalId", "label": "title" },
+              { "name": "changeStatusName", "field": "changeStatus", "label": "title" }
             ]
           }
         }
       },
       "corp-strategy-macro-strategy-workflow": {
         "version": 1,
-        "title": {
-          "fa": "گردش کار استراتژی کلان",
-          "en": "Macro strategy workflow"
-        },
-        "description": {
-          "fa": "مراحل، اقدام‌ها و تاریخچه‌ی گردش کار یک رکورد",
-          "en": "A record's workflow stages, actions and history"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-workflow",
-          "parameters": {
-            "recordType": "corp-strategy-macro-strategy",
-            "workflow": "corp-strategy-macro-approval"
-          }
-        }
+        "title": { "fa": "گردش کار استراتژی کلان", "en": "Macro strategy workflow" },
+        "description": { "fa": "مراحل، اقدام‌ها و تاریخچه‌ی گردش کار یک رکورد", "en": "A record's workflow stages, actions and history" },
+        "payload": { "kind": "grid", "provider": "record-workflow", "parameters": { "recordType": "corp-strategy-macro-strategy", "workflow": "corp-strategy-macro-approval" } }
       }
     }
   }

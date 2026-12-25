@@ -16,153 +16,39 @@
       "module": "corp-strategy",
       "slug": "action",
       "titleField": "title",
-      "legacy": {
-        "recordType": "corp-strategy-action"
-      },
-      "origin": {
-        "kind": "record-type",
-        "key": "corp-strategy-action",
-        "props": [
-          "titleField",
-          "fields",
-          "permissions",
-          "unique"
-        ]
-      }
+      "legacy": { "recordType": "corp-strategy-action" },
+      "origin": { "kind": "record-type", "key": "corp-strategy-action", "props": ["titleField", "fields", "permissions", "unique"] }
     },
     "fields": [
-      {
-        "name": "code",
-        "type": "text",
-        "title": {
-          "fa": "کد",
-          "en": "Code"
-        },
-        "maxLength": 24,
-        "required": true,
-        "unique": true,
-        "searchable": true,
-        "sortable": "asc"
-      },
-      {
-        "name": "microObjectiveId",
-        "type": "lookup",
-        "title": {
-          "fa": "هدف خرد",
-          "en": "Micro objective"
-        },
-        "target": "corp-strategy-micro-objective",
-        "required": true
-      },
-      {
-        "name": "title",
-        "type": "text",
-        "title": {
-          "fa": "عنوان (انگلیسی)",
-          "en": "Title (English)"
-        },
-        "maxLength": 400,
-        "required": true,
-        "searchable": true
-      },
-      {
-        "name": "titleFa",
-        "type": "text",
-        "title": {
-          "fa": "عنوان (فارسی)",
-          "en": "Title (Persian)"
-        },
-        "maxLength": 400,
-        "required": true,
-        "searchable": true
-      },
+      { "name": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 24, "required": true, "unique": true, "searchable": true, "sortable": "asc" },
+      { "name": "microObjectiveId", "type": "lookup", "title": { "fa": "هدف خرد", "en": "Micro objective" }, "target": "corp-strategy-micro-objective", "required": true },
+      { "name": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 400, "required": true, "searchable": true },
+      { "name": "titleFa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" }, "maxLength": 400, "required": true, "searchable": true },
       {
         "name": "aim",
         "type": "text",
-        "title": {
-          "fa": "هدف و منافع مورد انتظار (انگلیسی)",
-          "en": "Aim and expected benefit (English)"
-        },
+        "title": { "fa": "هدف و منافع مورد انتظار (انگلیسی)", "en": "Aim and expected benefit (English)" },
         "multiline": true,
         "maxLength": 2000
       },
       {
         "name": "aimFa",
         "type": "text",
-        "title": {
-          "fa": "هدف و منافع مورد انتظار (فارسی)",
-          "en": "Aim and expected benefit (Persian)"
-        },
+        "title": { "fa": "هدف و منافع مورد انتظار (فارسی)", "en": "Aim and expected benefit (Persian)" },
         "multiline": true,
         "maxLength": 2000
       },
-      {
-        "name": "startDate",
-        "type": "date",
-        "title": {
-          "fa": "شروع",
-          "en": "Start"
-        }
-      },
-      {
-        "name": "endDate",
-        "type": "date",
-        "title": {
-          "fa": "پایان",
-          "en": "End"
-        }
-      },
-      {
-        "name": "actionOwner",
-        "type": "user",
-        "title": {
-          "fa": "مسئول",
-          "en": "Owner"
-        }
-      },
-      {
-        "name": "coWorker",
-        "type": "user",
-        "title": {
-          "fa": "همکار",
-          "en": "Co-worker"
-        }
-      },
-      {
-        "name": "reporter",
-        "type": "user",
-        "title": {
-          "fa": "گزارش‌دهنده",
-          "en": "Reporter"
-        }
-      },
-      {
-        "name": "budget",
-        "type": "decimal",
-        "title": {
-          "fa": "بودجه",
-          "en": "Budget"
-        },
-        "precision": 18,
-        "scale": 2
-      },
-      {
-        "name": "weight",
-        "type": "number",
-        "title": {
-          "fa": "وزن",
-          "en": "Weight"
-        },
-        "min": 0,
-        "max": 100
-      },
+      { "name": "startDate", "type": "date", "title": { "fa": "شروع", "en": "Start" } },
+      { "name": "endDate", "type": "date", "title": { "fa": "پایان", "en": "End" } },
+      { "name": "actionOwner", "type": "user", "title": { "fa": "مسئول", "en": "Owner" } },
+      { "name": "coWorker", "type": "user", "title": { "fa": "همکار", "en": "Co-worker" } },
+      { "name": "reporter", "type": "user", "title": { "fa": "گزارش‌دهنده", "en": "Reporter" } },
+      { "name": "budget", "type": "decimal", "title": { "fa": "بودجه", "en": "Budget" }, "precision": 18, "scale": 2 },
+      { "name": "weight", "type": "number", "title": { "fa": "وزن", "en": "Weight" }, "min": 0, "max": 100 },
       {
         "name": "progress",
         "type": "decimal",
-        "title": {
-          "fa": "پیشرفت ثبت‌شده (درصد، برای اقدام بی‌گام)",
-          "en": "Entered progress (%, for an action without steps)"
-        },
+        "title": { "fa": "پیشرفت ثبت‌شده (درصد، برای اقدام بی‌گام)", "en": "Entered progress (%, for an action without steps)" },
         "precision": 5,
         "scale": 2,
         "min": 0,
@@ -171,244 +57,49 @@
       {
         "name": "stepWeight",
         "type": "number",
-        "title": {
-          "fa": "جمع وزن گام‌ها",
-          "en": "Sum of step weights"
-        },
-        "rollup": {
-          "recordType": "corp-strategy-action-step",
-          "parent": "actionId",
-          "measure": "sum",
-          "field": "weight",
-          "where": {
-            "isActive": true
-          }
-        }
+        "title": { "fa": "جمع وزن گام‌ها", "en": "Sum of step weights" },
+        "rollup": { "recordType": "corp-strategy-action-step", "parent": "actionId", "measure": "sum", "field": "weight", "where": { "isActive": true } }
       },
       {
         "name": "costTotal",
         "type": "decimal",
-        "title": {
-          "fa": "جمع هزینه‌ها (ریال)",
-          "en": "Total cost (rial)"
-        },
+        "title": { "fa": "جمع هزینه‌ها (ریال)", "en": "Total cost (rial)" },
         "precision": 18,
         "scale": 2,
-        "rollup": {
-          "recordType": "corp-strategy-action-cost",
-          "parent": "actionId",
-          "measure": "sum",
-          "field": "amount",
-          "where": {
-            "isActive": true
-          }
-        }
+        "rollup": { "recordType": "corp-strategy-action-cost", "parent": "actionId", "measure": "sum", "field": "amount", "where": { "isActive": true } }
       }
     ],
-    "rules": {
-      "unique": [
-        {
-          "fields": [
-            "code"
-          ],
-          "message": {
-            "fa": "این کد قبلاً ثبت شده است.",
-            "en": "This code already exists."
-          }
-        }
-      ]
-    },
-    "access": {
-      "permissions": {
-        "read": "CorpStrategy.View",
-        "create": "CorpStrategy.UnitEdit",
-        "edit": "CorpStrategy.UnitEdit",
-        "delete": "CorpStrategy.Edit"
-      }
-    },
-    "forms": {
+    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }] },
+    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.UnitEdit", "edit": "CorpStrategy.UnitEdit", "delete": "CorpStrategy.Edit" } },
+    "form": {
       "corp-strategy-action": {
-        "version": 1,
-        "title": {
-          "fa": "اقدام جدید",
-          "en": "New action"
-        },
-        "description": {
-          "en": "New action / Edit: Action (one form, create and edit modes)",
-          "fa": "اقدام جدید / ویرایش: اقدام (یک فرم، حالت ایجاد و ویرایش)"
-        },
-        "payload": {
-          "id": "corp-strategy-action",
-          "openIn": "dialog",
-          "columns": 2,
-          "fields": [
-            {
-              "name": "code",
-              "label": {
-                "fa": "کد",
-                "en": "Code"
-              },
-              "kind": "text",
-              "required": true,
-              "maxLength": 24
-            },
-            {
-              "name": "microObjectiveId",
-              "label": {
-                "fa": "هدف خرد",
-                "en": "Micro objective"
-              },
-              "kind": "select",
-              "optionsFrom": "corp-strategy-micro-objective-options",
-              "required": true
-            },
-            {
-              "name": "title",
-              "label": {
-                "fa": "عنوان (انگلیسی)",
-                "en": "Title (English)"
-              },
-              "kind": "text",
-              "required": true,
-              "maxLength": 400
-            },
-            {
-              "name": "titleFa",
-              "label": {
-                "fa": "عنوان (فارسی)",
-                "en": "Title (Persian)"
-              },
-              "kind": "text",
-              "required": true,
-              "maxLength": 400
-            },
-            {
-              "name": "aim",
-              "label": {
-                "fa": "هدف و منافع مورد انتظار (انگلیسی)",
-                "en": "Aim and expected benefit (English)"
-              },
-              "kind": "textarea",
-              "span": 2,
-              "maxLength": 2000
-            },
-            {
-              "name": "aimFa",
-              "label": {
-                "fa": "هدف و منافع مورد انتظار (فارسی)",
-                "en": "Aim and expected benefit (Persian)"
-              },
-              "kind": "textarea",
-              "span": 2,
-              "maxLength": 2000
-            },
-            {
-              "name": "startDate",
-              "label": {
-                "fa": "شروع",
-                "en": "Start"
-              },
-              "kind": "date"
-            },
-            {
-              "name": "endDate",
-              "label": {
-                "fa": "پایان",
-                "en": "End"
-              },
-              "kind": "date"
-            },
-            {
-              "name": "actionOwner",
-              "label": {
-                "fa": "مسئول",
-                "en": "Owner"
-              },
-              "kind": "select",
-              "optionsFrom": "erm-user-options"
-            },
-            {
-              "name": "coWorker",
-              "label": {
-                "fa": "همکار",
-                "en": "Co-worker"
-              },
-              "kind": "select",
-              "optionsFrom": "erm-user-options"
-            },
-            {
-              "name": "reporter",
-              "label": {
-                "fa": "گزارش‌دهنده",
-                "en": "Reporter"
-              },
-              "kind": "select",
-              "optionsFrom": "erm-user-options"
-            },
-            {
-              "name": "budget",
-              "label": {
-                "fa": "بودجه",
-                "en": "Budget"
-              },
-              "kind": "number"
-            },
-            {
-              "name": "weight",
-              "label": {
-                "fa": "وزن",
-                "en": "Weight"
-              },
-              "kind": "number",
-              "min": 0,
-              "max": 100
-            },
-            {
-              "name": "progress",
-              "label": {
-                "fa": "پیشرفت ثبت‌شده (درصد، برای اقدام بی‌گام)",
-                "en": "Entered progress (%, for an action without steps)"
-              },
-              "kind": "number",
-              "min": 0,
-              "max": 100
-            }
-          ],
-          "modes": {
-            "create": {
-              "title": {
-                "fa": "اقدام جدید",
-                "en": "New action"
-              },
-              "submitLabel": {
-                "fa": "ثبت",
-                "en": "Save"
-              },
-              "actionKey": "corp-strategy-action-create"
-            },
-            "edit": {
-              "title": {
-                "fa": "ویرایش: اقدام",
-                "en": "Edit: Action"
-              },
-              "actionKey": "corp-strategy-action-update",
-              "warnOnLeave": true
-            }
-          }
-        }
+        "description": { "en": "New action / Edit: Action (one form, create and edit modes)", "fa": "اقدام جدید / ویرایش: اقدام (یک فرم، حالت ایجاد و ویرایش)" },
+        "openIn": "dialog",
+        "create": { "title": { "fa": "اقدام جدید", "en": "New action" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
+        "edit": { "title": { "fa": "ویرایش: اقدام", "en": "Edit: Action" }, "actionKey": "corp-strategy-action-update", "warnOnLeave": true },
+        "fields": [
+          "code",
+          "microObjectiveId",
+          "title",
+          "titleFa",
+          "aim",
+          "aimFa",
+          "startDate",
+          "endDate",
+          { "name": "actionOwner", "optionsFrom": "erm-user-options" },
+          { "name": "coWorker", "optionsFrom": "erm-user-options" },
+          { "name": "reporter", "optionsFrom": "erm-user-options" },
+          "budget",
+          "weight",
+          "progress"
+        ]
       }
     },
     "sources": {
       "corp-strategy-action-grid": {
         "version": 1,
-        "title": {
-          "fa": "ردیف‌های اقدام",
-          "en": "Action rows"
-        },
-        "description": {
-          "fa": "خواندن جدول اقدام",
-          "en": "Reads the action table"
-        },
+        "title": { "fa": "ردیف‌های اقدام", "en": "Action rows" },
+        "description": { "fa": "خواندن جدول اقدام", "en": "Reads the action table" },
         "payload": {
           "kind": "grid",
           "provider": "record",
@@ -433,21 +124,9 @@
               "costTotal",
               "isActive"
             ],
-            "search": [
-              "code",
-              "title",
-              "titleFa"
-            ],
-            "sort": [
-              "code"
-            ],
-            "lookups": [
-              {
-                "name": "microObjectiveName",
-                "field": "microObjectiveId",
-                "label": "code"
-              }
-            ]
+            "search": ["code", "title", "titleFa"],
+            "sort": ["code"],
+            "lookups": [{ "name": "microObjectiveName", "field": "microObjectiveId", "label": "code" }]
           }
         }
       }
