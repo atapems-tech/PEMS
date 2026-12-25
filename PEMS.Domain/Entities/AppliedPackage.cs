@@ -11,11 +11,11 @@ public class AppliedPackage
     [Key]
     public int AppliedPackageId { get; set; }
 
-    /// <summary>SHA-256 (hex) of the package.</summary>
+    /// <summary>SHA-256 (hex) of the package; of kind product, of what the application version installs.</summary>
     [MaxLength(64)]
     public string PackageHash { get; set; } = string.Empty;
 
-    /// <summary>feed, install or update.</summary>
+    /// <summary>feed, install or update; SCRUM-1397: product, the content of the application itself, installed at start, by the update page or by a package.</summary>
     [MaxLength(20)]
     public string Kind { get; set; } = string.Empty;
 

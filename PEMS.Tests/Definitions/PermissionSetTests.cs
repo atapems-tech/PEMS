@@ -81,7 +81,7 @@ public sealed class PermissionSetTests
         Assert.False(PermissionSetKind.IsDerived("Survey", "Survey.View"));
     }
 
-    private static async Task ApplyAsync(PEMSDbContext db, string payload, PermissionSetsWaiting? waiting = null)
+    private static async Task<IReadOnlyList<string>> ApplyAsync(PEMSDbContext db, string payload)
     {
         var folder = Path.Combine(Path.GetTempPath(), "pems-permission-set-" + Guid.NewGuid().ToString("N"));
         var target = Path.Combine(folder, "permission-set", "core");
@@ -98,24 +98,20 @@ public sealed class PermissionSetTests
             IDefinitionKind[] kinds = [new PermissionSetKind()];
             using var store = new FileDefinitionStore(kinds, new DefinitionLimits(),
                 new DefinitionFileOptions { Folder = folder, Watch = false, FailOnInvalid = false }, FilesOwnership.For(kinds));
-            var services = new ServiceCollection().AddSingleton(db).AddSingleton<IDefinitionStore>(store).AddSingleton(waiting ?? new PermissionSetsWaiting()).BuildServiceProvider();
-            await PermissionSetApplier.ApplyAsync(services);
+            var services = new ServiceCollection().AddSingleton(db).AddSingleton<IDefinitionStore>(store).BuildServiceProvider();
+            return await PermissionSetApplier.ApplyAsync(services);
         }
         finally { Directory.Delete(folder, recursive: true); }
     }
 
     [Fact]
-    public async Task A_grant_to_a_role_made_later_in_the_start_is_noted_and_written_by_the_second_pass()
+    public async Task A_grant_to_a_role_that_does_not_exist_is_a_problem_and_is_written_once_the_role_is_there()
     {
         await using var db = PemsDbContextFactory.CreateInMemory("permission-set-waiting");
-        var waiting = new PermissionSetsWaiting();
-        await ApplyAsync(db, Sample, waiting);                              // the role Admin does not exist yet
-        Assert.Equal(["Admin"], waiting.Take());
-        Assert.Empty(waiting.Take());
+        Assert.Contains(await ApplyAsync(db, Sample), p => p.Contains("'Admin' does not exist") && !PEMS.Persistence.Initialization.InstallNote.Is(p));
         db.Roles.Add(new ApplicationRole("Admin") { NormalizedName = "ADMIN" });
         await db.SaveChangesAsync();
-        await ApplyAsync(db, Sample, waiting);
-        Assert.Empty(waiting.Take());
+        Assert.Empty(await ApplyAsync(db, Sample));
         var admin = db.Roles.Single(r => r.Name == "Admin").Id;
         Assert.True(db.RolePermissionGrants.Any(g => g.RoleId == admin && g.IsActive));
     }

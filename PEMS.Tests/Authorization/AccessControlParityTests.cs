@@ -27,7 +27,7 @@ public class AccessControlParityTests
         var ctx = PemsDbContextFactory.CreateInMemory(dbName);
 
         // نقش‌های کاتالوگ (MNT.* / OPS.* / WH.*) هم در سیستم واقعی وجود دارند؛ ردیف‌های RoleModuleAction آن‌ها (مثلاً PartCatalogue) باید Grant شوند
-        foreach (var roleName in SystemRoles.All.Concat(PEMS.Persistence.Identity.RoleCatalog.Definitions.Select(d => d.Name)).Distinct())
+        foreach (var roleName in BaseRoles.Names)
             ctx.Roles.Add(new ApplicationRole(roleName) { NormalizedName = roleName.ToUpperInvariant() });
         await ctx.SaveChangesAsync();
 

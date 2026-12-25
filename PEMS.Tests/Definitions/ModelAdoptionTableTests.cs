@@ -1,5 +1,7 @@
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 using PEMS.Application.Definitions;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
@@ -100,6 +102,25 @@ public sealed class ModelAdoptionTableTests
         Assert.Equal("[dbo].[Gatherings]", table.Table);
         Assert.Equal(("[Title]", "[GatheringId]", "[HeldOn]", "[IsActive]"), (RecordSql.Column(type, "title"), RecordSql.Sys(type, "id"), RecordSql.Column(type, "held-on"), RecordSql.Sys(type, "isActive")));
         Assert.Null(table.Parts);
+    }
+
+    private sealed class Models(string key, string payload) : IDefinitionStore
+    {
+        private readonly PublishedDefinition _model = new(SlugKinds.Model, key, "core", 1, payload, "hash");
+        public Task<PublishedDefinition?> GetPublishedAsync(string kind, string wanted, string appKey = "core", CancellationToken ct = default) => Task.FromResult(kind == _model.Kind && wanted == _model.Key ? _model : null);
+        public Task<IReadOnlyList<PublishedDefinition>> ListPublishedAsync(string kind, string appKey = "core", CancellationToken ct = default)
+            => Task.FromResult<IReadOnlyList<PublishedDefinition>>(kind == _model.Kind ? [_model] : []);
+    }
+
+    [Fact]
+    public async Task SCRUM_1397_a_start_with_nothing_to_install_still_resolves_the_adopted_models()
+    {
+        var key = "tabqa.start-" + Guid.NewGuid().ToString("N")[..8];
+        Assert.Null(ModelAdoptions.TableOf(key));
+        await using var db = PemsDbContextFactory.CreateInMemory(key);
+        var services = new ServiceCollection().AddSingleton(db).AddSingleton<IDefinitionStore>(new Models(key, Minute)).AddSingleton(new EntityCatalog()).BuildServiceProvider();
+        Assert.Equal("1 adopted model(s), 0 problem(s)", await RecordSchemaApplier.StartAsync(services, NullLogger.Instance));
+        Assert.Equal("[dbo].[Gatherings]", ModelAdoptions.TableOf(key)!.Table);
     }
 
     [Fact]

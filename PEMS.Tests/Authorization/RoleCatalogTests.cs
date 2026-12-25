@@ -13,13 +13,15 @@ using PEMS.Web.Security;
 namespace PEMS.Tests.Authorization;
 
 /// <summary>
-/// Role Catalog (docs/audits/role-catalog-audit.md): Seeding Idempotent و فقط-افزودنی، حفظ داده‌ی موجود،
+/// Role Catalog (docs/audits/role-catalog-audit.md; SCRUM-1151: مجموعه‌ی platform-roles به‌جای کاتالوگ C#): Seeding Idempotent و فقط-افزودنی، حفظ داده‌ی موجود،
 /// نبود ارتقای دسترسی بین‌دامنه‌ای، و ردیابی Role → Permission → Navigation برای نقش‌های تازه.
 /// الگوی تست هم‌سو با NavigationVisibilityTests: Seed واقعی روی PEMSDbContext درون‌حافظه‌ای.
 /// </summary>
 public class RoleCatalogTests
 {
-    private static int BaselineCount => RoleCatalog.Definitions.Length;
+    private static int BaselineCount => BaseRoles.All.Count;
+
+    private static async Task<List<string>> NamesAsync(PEMSDbContext ctx) => await ctx.Roles.Select(r => r.Name!).ToListAsync();
 
     private static IServiceProvider Provider(PEMSDbContext ctx)
     {
@@ -28,18 +30,17 @@ public class RoleCatalogTests
         return s.BuildServiceProvider();
     }
 
-    /// ترتیب دقیقاً مثل Program.cs: SeedDefaults → Role Catalog → SeedFromLegacy
+    /// ترتیب نصب: مجموعه‌های مجوز (ردیف‌های پیش‌فرض، سپس نقش‌ها) → SeedFromLegacy
     private static async Task<(PEMSDbContext Ctx, PermissionService Perm, AccessControlService Access)> StartupLikeAsync(string db)
     {
         var ctx = PemsDbContextFactory.CreateInMemory($"RoleCatalog_{db}");
-        foreach (var roleName in SystemRoles.All)
+        foreach (var roleName in BaseRoles.OfPlatform)
             ctx.Roles.Add(new ApplicationRole(roleName) { NormalizedName = roleName.ToUpperInvariant() });
         await ctx.SaveChangesAsync();
 
         var access = new AccessControlService(ctx);
         var perm = new PermissionService(ctx, access);
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx, PEMS.Tests.TestSupport.ShippedPermissionSets.NewRoleDefaults);
-        await RoleCatalogSeeder.SeedAsync(ctx);
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx, [.. PEMS.Tests.TestSupport.ShippedPermissionSets.NewRoleDefaults, BaseRoles.Set]);
         await AccessControlSeeder.SeedFromLegacyAsync(Provider(ctx));
         return (ctx, perm, access);
     }
@@ -49,23 +50,24 @@ public class RoleCatalogTests
     [Fact]
     public void Catalog_Invariants_UniqueNamesAndValidMetadata()
     {
-        var defs = RoleCatalog.Definitions;
-        Assert.Equal(defs.Length, defs.Select(d => d.Name).Distinct().Count());
-        Assert.Equal(defs.Length, defs.Select(d => d.SortOrder).Distinct().Count());
+        var defs = BaseRoles.All;
+        Assert.Equal(23, defs.Count);
+        Assert.Equal(defs.Count, BaseRoles.Names.Distinct(StringComparer.OrdinalIgnoreCase).Count());
+        Assert.Equal(defs.Count, defs.Select(d => (int)d["sortOrder"]!).Distinct().Count());
         Assert.All(defs, d =>
         {
-            Assert.Contains(d.Domain, RoleCatalog.Domains.All);
-            Assert.Contains(d.Category, RoleCatalog.Categories.All);
-            Assert.False(string.IsNullOrWhiteSpace(d.DisplayName));
-            Assert.False(string.IsNullOrWhiteSpace(d.Description));
-            Assert.DoesNotContain(d.Name, new[] { "", " " });
+            Assert.True((bool)d["system"]!);
+            Assert.False(string.IsNullOrWhiteSpace((string?)d["domain"]));
+            Assert.Contains((string?)d["category"], new[] { "Platform", "Domain", "Functional", "ReadOnly" });
+            foreach (var text in new[] { "title", "description" })
+                foreach (var language in new[] { "fa", "en" }) Assert.False(string.IsNullOrWhiteSpace((string?)d[text]![language]));
         });
         // همه‌ی نقش‌های SystemRoles و MNT/OPS در کاتالوگ هستند
         var workOrderRoles = ((System.Text.Json.Nodes.JsonArray)ShippedDefinitions.Payload("permission-set", "work-order-access")["grants"]!).SelectMany(g => (System.Text.Json.Nodes.JsonArray)g!["roles"]!)
             .Select(r => (string)r!).Where(r => r.StartsWith("MNT.", StringComparison.Ordinal) || r.StartsWith("OPS.", StringComparison.Ordinal)).Distinct().ToList();
         Assert.Equal(7, workOrderRoles.Count);
-        foreach (var n in SystemRoles.All.Concat(workOrderRoles))
-            Assert.NotNull(RoleCatalog.Find(n));
+        foreach (var n in BaseRoles.OfPlatform.Concat(workOrderRoles))
+            Assert.Contains(n, BaseRoles.Names);
     }
 
     private static IEnumerable<System.Text.Json.Nodes.JsonNode> NewRoleRows() => PEMS.Tests.TestSupport.ShippedPermissionSets.NewRoleDefaults
@@ -91,9 +93,8 @@ public class RoleCatalogTests
     {
         var ctx = PemsDbContextFactory.CreateInMemory("RoleCatalog_fresh");
 
-        var result = await RoleCatalogSeeder.SeedAsync(ctx);
+        Assert.Empty(await BaseRoles.ApplyAsync(ctx));
 
-        Assert.Equal(BaselineCount, result.CreatedRoles.Count);
         var roles = await ctx.Roles.ToListAsync();
         Assert.Equal(BaselineCount, roles.Count);
         Assert.All(roles, r =>
@@ -104,23 +105,21 @@ public class RoleCatalogTests
             Assert.False(string.IsNullOrWhiteSpace(r.DisplayName));
             Assert.True(r.SortOrder > 0);
         });
-        Assert.Contains(roles, r => r.Name == RoleCatalog.WarehouseStorekeeper);
-        Assert.Contains(roles, r => r.Name == RoleCatalog.WarehouseManager);
+        Assert.Contains(roles, r => r.Name == BaseRoles.WarehouseStorekeeper);
+        Assert.Contains(roles, r => r.Name == BaseRoles.WarehouseManager);
     }
 
     [Fact]
     public async Task SecondRun_IsIdempotent_NoDuplicatesNoChanges()
     {
         var ctx = PemsDbContextFactory.CreateInMemory("RoleCatalog_idem");
-        await RoleCatalogSeeder.SeedAsync(ctx);
+        await BaseRoles.ApplyAsync(ctx);
         var before = await ctx.Roles.AsNoTracking().OrderBy(r => r.Id).Select(r => new { r.Id, r.Name, r.DisplayName, r.Description, r.Domain, r.Category, r.SortOrder }).ToListAsync();
         var rpBefore = await ctx.RolePermissions.CountAsync();
         var navBefore = await ctx.NavigationVisibilityOverrides.CountAsync();
 
-        var second = await RoleCatalogSeeder.SeedAsync(ctx);
+        await BaseRoles.ApplyAsync(ctx);
 
-        Assert.Empty(second.CreatedRoles);
-        Assert.Empty(second.BackfilledRoles);
         Assert.Equal(before, await ctx.Roles.AsNoTracking().OrderBy(r => r.Id).Select(r => new { r.Id, r.Name, r.DisplayName, r.Description, r.Domain, r.Category, r.SortOrder }).ToListAsync());
         Assert.Equal(rpBefore, await ctx.RolePermissions.CountAsync());
         Assert.Equal(navBefore, await ctx.NavigationVisibilityOverrides.CountAsync());
@@ -135,15 +134,14 @@ public class RoleCatalogTests
         ctx.Roles.Add(new ApplicationRole("MNT.Manager") { NormalizedName = "MNT.MANAGER" }); // مثل DB زنده: DisplayName/Description خالی
         await ctx.SaveChangesAsync();
 
-        var result = await RoleCatalogSeeder.SeedAsync(ctx);
+        await BaseRoles.ApplyAsync(ctx);
 
-        Assert.DoesNotContain("QAManager", result.CreatedRoles);
-        Assert.Equal(BaselineCount - 2, result.CreatedRoles.Count);
+        Assert.Equal(BaselineCount, (await NamesAsync(ctx)).Count);
 
         var qa = await ctx.Roles.SingleAsync(r => r.Name == SystemRoles.QAManager);
         Assert.Equal("مدیر کیفیت (ویرایش مدیر)", qa.DisplayName);     // ویرایش مدیر بازنویسی نشد
         Assert.Equal("admin wrote this", qa.Description);
-        Assert.Equal(RoleCatalog.Domains.Quality, qa.Domain);          // فقط خالی‌ها پر شد
+        Assert.Equal("Quality", qa.Domain);          // فقط خالی‌ها پر شد
 
         var mnt = await ctx.Roles.SingleAsync(r => r.Name == "MNT.Manager");
         Assert.Equal("Maintenance Manager", mnt.DisplayName);          // قبلاً null بود
@@ -159,7 +157,7 @@ public class RoleCatalogTests
         ctx.Roles.Add(new ApplicationRole("ENGINEERING_MANAGER") { NormalizedName = "ENGINEERING_MANAGER" });
         await ctx.SaveChangesAsync();
 
-        var result = await RoleCatalogSeeder.SeedAsync(ctx);
+        var told = await BaseRoles.ApplyAsync(ctx);
 
         var plant = await ctx.Roles.SingleAsync(r => r.Name == "MyPlantRole");
         Assert.False(plant.IsSystemRole);
@@ -167,9 +165,10 @@ public class RoleCatalogTests
         Assert.Null(plant.Description);
         Assert.Equal(3, await ctx.Roles.CountAsync(r => !r.IsSystemRole));   // هیچ نقش سفارشی تبدیل/ادغام نشد
 
-        Assert.Contains(result.PossibleDuplicates, d => d.Custom == "Maintenance Manager" && d.Baseline == "MNT.Manager");
-        Assert.Contains(result.PossibleDuplicates, d => d.Custom == "ENGINEERING_MANAGER" && d.Baseline == SystemRoles.EngineeringManager);
-        Assert.DoesNotContain(result.PossibleDuplicates, d => d.Custom == "MyPlantRole");
+        Assert.Contains(told, t => t.Contains("'Maintenance Manager'") && t.Contains("'MNT.Manager'"));
+        Assert.Contains(told, t => t.Contains("'ENGINEERING_MANAGER'") && t.Contains($"'{SystemRoles.EngineeringManager}'"));
+        Assert.Equal(2, told.Count);
+        Assert.All(told, t => Assert.True(PEMS.Persistence.Initialization.InstallNote.Is(t)));   // told, and the install is done
     }
 
     [Theory]
@@ -183,12 +182,9 @@ public class RoleCatalogTests
         ctx.Roles.Add(new ApplicationRole(existingName) { NormalizedName = normalized });
         await ctx.SaveChangesAsync();
 
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, PEMS.Tests.TestSupport.ShippedPermissionSets.NewRoleDefaults);
-        var result = await RoleCatalogSeeder.SeedAsync(ctx);
-        var again = await RoleCatalogSeeder.SeedAsync(ctx);
+        for (var run = 0; run < 2; run++) await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, [.. PEMS.Tests.TestSupport.ShippedPermissionSets.NewRoleDefaults, BaseRoles.Set]);
 
-        Assert.DoesNotContain(baseline, result.CreatedRoles);
-        Assert.Empty(again.CreatedRoles);
+        Assert.DoesNotContain(baseline, await NamesAsync(ctx));
         Assert.Equal(1, await ctx.Roles.CountAsync(r => r.NormalizedName == normalized));      // نقش تکراری ساخته نشد
         Assert.Equal(BaselineCount, await ctx.Roles.CountAsync());
         Assert.Empty(await ctx.RolePermissions.Where(r => r.RoleName == baseline).ToListAsync()); // نقش موجود Grant پیش‌فرض نمی‌گیرد
@@ -208,8 +204,8 @@ public class RoleCatalogTests
         ctx.UserRoles.Add(new IdentityUserRole<int> { UserId = 1, RoleId = admin.Id });
         await ctx.SaveChangesAsync();
 
-        await RoleCatalogSeeder.SeedAsync(ctx);
-        await RoleCatalogSeeder.SeedAsync(ctx);
+        await BaseRoles.ApplyAsync(ctx);
+        await BaseRoles.ApplyAsync(ctx);
 
         var assignments = await ctx.UserRoles.ToListAsync();
         Assert.Single(assignments);
@@ -226,7 +222,7 @@ public class RoleCatalogTests
         var before = await ctx.RolePermissions.AsNoTracking().OrderBy(r => r.RolePermissionId)
             .Select(r => new { r.RolePermissionId, r.RoleName, r.ModuleName, r.CanView, r.CanCreate, r.CanEdit, r.CanDelete, r.CanApprove }).ToListAsync();
 
-        await RoleCatalogSeeder.SeedAsync(ctx);
+        await BaseRoles.ApplyAsync(ctx);
 
         var after = await ctx.RolePermissions.AsNoTracking().Where(r => before.Select(b => b.RolePermissionId).Contains(r.RolePermissionId))
             .OrderBy(r => r.RolePermissionId)
@@ -238,14 +234,11 @@ public class RoleCatalogTests
     public async Task NewRolePermissions_AreSeededOnlyOnCreation_AdminCustomizationSurvivesReseed()
     {
         var ctx = PemsDbContextFactory.CreateInMemory("RoleCatalog_customize");
-        async Task StartAsync()   // the sets first, then the catalogue, as the start does
-        {
-            await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, [.. PEMS.Tests.TestSupport.ShippedPermissionSets.NewRoleDefaults, "barcode-defaults"]);
-            await RoleCatalogSeeder.SeedAsync(ctx);
-        }
+        async Task StartAsync()   // the default rows of a new role and the roles in one run, as the install does
+            => await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, [.. PEMS.Tests.TestSupport.ShippedPermissionSets.NewRoleDefaults, "barcode-defaults", BaseRoles.Set]);
         await StartAsync();
 
-        var store = RoleCatalog.WarehouseStorekeeper;
+        var store = BaseRoles.WarehouseStorekeeper;
         var rows = await ctx.RolePermissions.Where(r => r.RoleName == store).ToListAsync();
         Assert.Equal(5, rows.Count);
 
@@ -267,8 +260,8 @@ public class RoleCatalogTests
     public async Task SCRUM547_The_warehouse_manager_resolves_holds_and_the_buyer_opens_the_IRN_but_neither_approves_QA()
     {
         var (_, perm, _) = await StartupLikeAsync(nameof(SCRUM547_The_warehouse_manager_resolves_holds_and_the_buyer_opens_the_IRN_but_neither_approves_QA));
-        var manager = new[] { RoleCatalog.WarehouseManager };
-        var buyer = new[] { RoleCatalog.ProcurementBuyer };
+        var manager = new[] { BaseRoles.WarehouseManager };
+        var buyer = new[] { BaseRoles.ProcurementBuyer };
 
         Assert.True(await perm.HasPermissionAsync(manager, "IRN", "Edit"));     // Hold resolution
         Assert.False(await perm.HasPermissionAsync(manager, "IRN", "Create"));
@@ -295,8 +288,8 @@ public class RoleCatalogTests
     public async Task Storekeeper_And_WarehouseManager_HaveSeparatedAuthority_AndNothingElse()
     {
         var (_, perm, _) = await StartupLikeAsync(nameof(Storekeeper_And_WarehouseManager_HaveSeparatedAuthority_AndNothingElse));
-        var keeper = new[] { RoleCatalog.WarehouseStorekeeper };
-        var manager = new[] { RoleCatalog.WarehouseManager };
+        var keeper = new[] { BaseRoles.WarehouseStorekeeper };
+        var manager = new[] { BaseRoles.WarehouseManager };
 
         // Storekeeper: ایجاد/ویرایش بله، تأیید خیر
         Assert.True(await perm.HasPermissionAsync(keeper, "StoreRequisition", "Create"));
@@ -334,7 +327,7 @@ public class RoleCatalogTests
         Assert.DoesNotContain(wfHolders, n => n != SystemRoles.SystemAdmin);
 
         // مدیران دامنه هرگز نقش SystemAdmin نیستند و بایپس ندارند
-        foreach (var manager in new[] { "MNT.Manager", SystemRoles.EngineeringManager, SystemRoles.ContractManager, RoleCatalog.WarehouseManager })
+        foreach (var manager in new[] { "MNT.Manager", SystemRoles.EngineeringManager, SystemRoles.ContractManager, BaseRoles.WarehouseManager })
             Assert.False(await perm.HasPermissionAsync(new[] { manager }, "WorkflowManagement", "Publish"));
     }
 }

@@ -10,7 +10,7 @@ namespace PEMS.Persistence.Seed;
 
 /// <summary>
 /// SCRUM-579 (ADR-0014 cutover): the definitions that ship with the product (<c>definitions-system</c> next to the application, from <c>Definitions/System</c>) are written into the definition tables as System
-/// definitions at every start: a fresh install gets them, an upgrade gets the new versions of the ones nobody changed. After this the engines read the database only; the files are not an owner, they are the
+/// definitions once per content, as the first part of the install (SCRUM-1397): a fresh install gets them, an upgrade gets the new versions of the ones nobody changed. After this the engines read the database only; the files are not an owner, they are the
 /// package this seeder installs. Idempotent.
 /// </summary>
 public static class SystemDefinitionSeeder
@@ -59,7 +59,7 @@ public static class SystemDefinitionSeeder
         if (replaced > 0) log?.LogInformation("Replaced screens archived, their address is answered by the route table: {Count}.", replaced);
         foreach (var key in replacedCustomized) log?.LogWarning("Customized definition archived, a shipped screen replaces it: {Definition}. Its customized version stays in the history.", key);
         services.GetService<ModuleSwitch>()?.Changed();   // SCRUM-1030: the module definitions may have changed; the appliers that follow read the switch again
-        // SCRUM-1250 (N5, X2): what a stored row holds that nothing reads is told once at start, never a refusal to run
+        // SCRUM-1250 (N5, X2): what a stored row holds that nothing reads is told once per install, never a refusal to run
         if (log is not null && services.GetService<PEMS.Persistence.Context.PEMSDbContext>() is { } db)
         {
             try

@@ -60,10 +60,11 @@ public static class DatabaseInitializer
     public static async Task<string?> MigrateAsync(
         IServiceProvider services, DatabaseInitializationOptions options, ILogger logger, CancellationToken ct = default)
     {
+        var install = services.GetRequiredService<DefinitionInstall>();
         if (!options.MigrateOnStartup)
         {
             logger.LogInformation("Database:MigrateOnStartup is off; use the Admin > Database Update page or an external process.");
-            return "migrations not run at start (Database:MigrateOnStartup is off)";
+            return "migrations not run at start (Database:MigrateOnStartup is off). " + await install.RunAsync(null, ct);
         }
 
         using var scope = services.CreateScope();
@@ -77,13 +78,14 @@ public static class DatabaseInitializer
             return result.Message;
         }
 
-        if (result.StateBefore is DatabaseSetupState.FirstRun or DatabaseSetupState.UpdateAvailable)
+        // the schema was not updated, or it is and what this version ships could not be installed (SCRUM-1397)
+        if (result.StateBefore is DatabaseSetupState.FirstRun or DatabaseSetupState.UpdateAvailable or DatabaseSetupState.UpToDate)
             throw new InvalidOperationException(result.Message);
         // SCRUM-767: a mixed database would fail later in some seeder with an unclear SQL error, half updated
         if (result.StateBefore == DatabaseSetupState.DatabaseNewerThanApplication && (await updater.GetStatusAsync(ct)) is { IsMixed: true } mixed)
             throw new InvalidOperationException(mixed.Summary);
 
         logger.LogWarning("Database was not changed ({State}): {Message}", result.StateBefore, result.Message);
-        return $"not changed ({result.StateBefore})";
+        return $"not changed ({result.StateBefore}). " + await install.RunAsync(null, ct);   // the schema stays; the definitions of the running version are installed, as before
     }
 }

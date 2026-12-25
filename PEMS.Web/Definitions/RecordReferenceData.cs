@@ -5,6 +5,7 @@ using PEMS.Application.Definitions;
 using PEMS.Application.Grids;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Initialization;
 
 namespace PEMS.Web.Definitions;
 
@@ -109,7 +110,7 @@ public static class RecordReferenceDataApplier
                             if (!await db.ReferenceDataRowStates.AnyAsync(s => s.ListKey == definition.Key && s.RowKey == step.Key, ct)) db.ReferenceDataRowStates.Add(State(definition.Key, row!));
                             break;
                         case RowAction.UpstreamChanged:
-                            problems.Add($"reference-data {definition.Key}: row {step.Key} was changed by the customer and is kept ({string.Join(", ", step.ChangedFields)}).");
+                            problems.Add(InstallNote.Kept($"reference-data {definition.Key}: row {step.Key} was changed by the customer and is kept ({string.Join(", ", step.ChangedFields)})."));
                             break;
                         case RowAction.Retire:
                             await RetireAsync(db, type, key!, step.Key, options, ct);

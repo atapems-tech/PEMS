@@ -108,7 +108,7 @@ The lock (section 4a) checks points 2 to 4 for `main`.
 | Name | Where | Reason |
 |---|---|---|
 | Employee, Department, Position, Project, Discipline and the user | actors, access scopes, reminders, number tokens (`{user.*}`, project, discipline), org chart | the organization the platform itself stands on: every module refers to it |
-| Base roles and the permission names of the platform's admin pages | `RoleCatalog`, `SystemRoles`, `[PemsOperation]` of the admin pages | the platform's own pages; they serve no module |
+| The role names the platform itself asks for and the permission names of its admin pages | `SystemRoles`, `[PemsOperation]` of the admin pages (the base roles are the permission set `platform-roles`, SCRUM-1151) | the platform's own pages; they serve no module |
 | Permissions a system administrator never has by role alone | `AccessControlService.RequiresExplicitGrant` | a safety rule that nobody may change in a page |
 | Commodity groups and maintenance groups | `EnterpriseActorResolver` | sources of responsible persons that are still tables of their own; a general source of actors is its own job |
 | Engineering document | `FilesController` | the discipline rule for its files; access may not change by a cutover, so it moves to `attachments` of the model as a job of its own |
@@ -230,7 +230,7 @@ A controller, a Razor view or page, a static script or style, a domain entity cl
 
 ## 5. How a definition reaches the database
 
-- **Product release**: the file under `PEMS.Persistence/Definitions/System` is copied as `definitions-system`; at start the `SystemDefinitionSeeder` ships it (create new, upgrade unchanged, keep customised); the appliers then create tables and columns, permissions, lists and samples, workflows and help (ADR-0017 point 2). A broken file stops the start, so the startup check is the first test.
+- **Product release**: the file under `PEMS.Persistence/Definitions/System` is copied as `definitions-system`; the install of the version, once per content (chapter 5, "The install"), ships it with the `SystemDefinitionSeeder` (create new, upgrade unchanged, keep customised); the appliers then create tables and columns, permissions, lists and samples, workflows and help (ADR-0017 point 2). A broken file stops the start, so the startup check is the first test.
 - **Customer without a new release**: the same files go into a signed migrator package (`feed`), applied by the migrator (chapter 4 section 7, "The migration package").
 - **Administrator change**: through the definition workbench and designers (draft, impact, publish, roll back); a customised definition is never overwritten by a later ship.
 - Pull request description: `definitions:` lists the shipped files, `migration: none` for a module, `feed:` the package if any (change manifest, SCRUM-585).

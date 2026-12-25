@@ -7,6 +7,7 @@ using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Initialization;
 
 namespace PEMS.Web.Definitions;
 
@@ -242,7 +243,7 @@ public static class ModelLegacyViews
                 {
                     if (await db.GridSavedViews.AnyAsync(v => v.ViewsKey == definition.Key && v.ScopeKind == row.ScopeKind && v.ScopeKey == row.ScopeKey && v.Name == row.Name, ct))
                     {
-                        problems.Add($"model {definition.Key}: the saved view '{row.Name}' of {row.ScopeKind} {row.ScopeKey} on the old list {view.Key} is kept there; the model's list has a view of that name.");
+                        problems.Add(InstallNote.Kept($"model {definition.Key}: the saved view '{row.Name}' of {row.ScopeKind} {row.ScopeKey} on the old list {view.Key} is kept there; the model's list has a view of that name."));
                         continue;
                     }
                     row.ViewsKey = definition.Key;
@@ -382,7 +383,7 @@ public static class ModelSchemaPlanner
                     if (Widens(declared, field.SqlType))
                         changes.Add(new SchemaChange("widen-column", model.Module, model.Slug, ModelSql.Table(model.Module, model.Slug) + "." + ModelSql.Name(field.Slug), ModelSql.WidenColumn(model, field)));
                     else
-                        problems.Add($"{where}: the column '{field.Slug}' is {declared}, the model says {field.SqlType}; narrowing or changing a type waits for a release, the column is kept.");
+                        problems.Add(InstallNote.Kept($"{where}: the column '{field.Slug}' is {declared}, the model says {field.SqlType}; narrowing or changing a type waits for a release, the column is kept."));
                 }
             }
         }
@@ -449,7 +450,7 @@ public static class ModelSchemaPlanner
 
     /// <summary>
     /// SCRUM-1270: each choice field takes the lower-case value of the value list row its old column pointed to (rows still empty only, so it is safe to run again). With <paramref name="existing"/>,
-    /// only the fills whose old column the table still has; the applier runs one again at every start until no row waits for it, so a fill that failed is not lost.
+    /// only the fills whose old column the table still has; the applier tells a fill that failed as a problem, so the next start runs it again (SCRUM-1397) and it is not lost.
     /// </summary>
     public static IReadOnlyList<SchemaChange> FillChoices(ModelTable model, ExistingTable? existing = null)
     {

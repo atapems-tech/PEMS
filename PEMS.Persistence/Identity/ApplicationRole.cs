@@ -23,7 +23,7 @@ public class ApplicationRole : IdentityRole<int>
     // Platform | Domain | Functional | ReadOnly
     public string? Category { get; set; }
 
-    // نقش پایه‌ی کاتالوگ - حذف‌ناپذیر (جایگزین بررسی صرفِ SystemRoles.All)
+    // نقش پایه (system در مجموعه‌مجوز platform-roles) - حذف‌ناپذیر
     public bool IsSystemRole { get; set; }
 
     public int SortOrder { get; set; }

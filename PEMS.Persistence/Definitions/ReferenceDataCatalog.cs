@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using PEMS.Application.Definitions;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Initialization;
 
 namespace PEMS.Persistence.Definitions;
 
@@ -61,12 +62,12 @@ public static class ReferenceDataCatalog
         var overlap = singles.Where(d => bundledKeys.Contains(d.Key)).Select(d => d.Key).ToList();
         HashSet<string> kept = overlap.Count == 0 ? [] : (await db.Definitions.AsNoTracking()
             .Where(d => d.Kind == Folder && overlap.Contains(d.Key) && (d.Origin != PEMS.Domain.Entities.Definitions.DefinitionOrigin.System || d.IsCustomized)).Select(d => d.Key).ToListAsync(ct)).ToHashSet(StringComparer.Ordinal);
-        foreach (var key in kept) problems.Add($"reference-data {key}: the stored list was customized and is applied instead of the shipped list of the same key in a bundle.");
+        foreach (var key in kept) problems.Add(InstallNote.Kept($"reference-data {key}: the stored list was customized and is applied instead of the shipped list of the same key in a bundle."));
         return singles.Where(d => !bundledKeys.Contains(d.Key) || kept.Contains(d.Key)).Concat(bundled.Where(l => !kept.Contains(l.Key))).ToList();
     }
 
     /// <summary>
-    /// SCRUM-1250 (N9): applies the list the definition store publishes to its table: what a list's seeder runs at start (the shipped definitions are stored before the seeders run) and what follows a
+    /// SCRUM-1250 (N9): applies the list the definition store publishes to its table: what an install runs for a list (the shipped definitions are stored before the seeders run) and what follows a
     /// publish or an undo. The rules of the rows are the same whoever changed the list. A list the store does not hold is read from the shipped file, as before. A stored list that cannot be
     /// applied is reported and leaves its table as it is; it never stops the start. Returns what was not applied.
     /// </summary>
@@ -93,7 +94,7 @@ public static class ReferenceDataCatalog
     }
 
     private static IReadOnlyList<string> Kept(string list, ReferenceDataApplyResult result)
-        => result.UpstreamChanged.Select(row => $"reference-data {list}: a row of the customer is kept ({row}).").Concat(result.Unresolved.Select(row => $"reference-data {list}: a row is skipped ({row}).")).ToList();
+        => result.UpstreamChanged.Select(row => InstallNote.Kept($"reference-data {list}: a row of the customer is kept ({row}).")).Concat(result.Unresolved.Select(row => $"reference-data {list}: a row is skipped ({row}).")).ToList();
 
     /// <summary>Applies the shipped file of a list to its table.</summary>
     public static Task<ReferenceDataApplyResult> ApplyAsync(PEMSDbContext db, string list, string? folder = null, CancellationToken ct = default)

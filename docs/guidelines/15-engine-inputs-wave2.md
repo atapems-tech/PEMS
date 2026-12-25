@@ -1633,8 +1633,8 @@ Used by the global search, the semantic search, the assistant (`ai.file`) and th
 - **`table` of a `reference-data` list** (a list without `recordType`): `{ "entity": "MaintenanceGroup", "key": "Code" }` (or `matchBy`: the values that find a row where the table has no key). The applier writes the rows; there is no line of C# per list any more. `addOnly` (a missing row is added, a stored one is never changed, retired or remembered), `whenNone` (with `addOnly`: only while the table has no row with this value), `defaults` (a new row only), `lookups` (`{ "disciplineId": { "entity": "Discipline", "code": "Code", "aliases": "ImportAliases", "active": true, "optional": true } }`) and `links` (the collections the `links` of a row fill, by code).
 - The active flag `IsActive`, the date `CreatedDate` and the mark `IsSystemDefault` are set where the entity has them: do not write them. A list is applied after the lists of the tables it names, so no order is written.
 - Used by: `core` (seven lists), `maintenance` (eight), `warehouse` (two).
-- **Default access rows of a `permission-set`** (`PermissionDefaults`): a `matrix` row takes `only`: `new-module` (no role has a row of the module yet) or `new-role` (the role is made by this start; for the roles of `RoleCatalog`). `actions` gives the named actions of a module while it has none: `{ "module": "Permit", "roles": ["Viewer"], "actions": ["View"] }`, or `flag` in place of `roles` (every role whose matrix row has that flag). `viewWithAny` lists modules where a role with any right may also view. The rows are added after every set is read; nothing stored is changed.
-- **No default access in C#**: `PermissionService`, `RoleModuleActionService` and `RoleCatalog` hold no module names. `PEMS.Tests/Definitions/DefaultAccessTests.cs` lists every role and right as before; change it together with a definition. A test that needs the default rows calls `ShippedPermissionSets.ApplyDefaultsAsync`.
+- **Default access rows of a `permission-set`** (`PermissionDefaults`): a `matrix` row takes `only`: `new-module` (no role has a row of the module yet) or `new-role` (the role is made by this install). `actions` gives the named actions of a module while it has none: `{ "module": "Permit", "roles": ["Viewer"], "actions": ["View"] }`, or `flag` in place of `roles` (every role whose matrix row has that flag). `viewWithAny` lists modules where a role with any right may also view. The rows are added after every set is read; nothing stored is changed.
+- **No default access in C#**: `PermissionService` and `RoleModuleActionService` hold no module names. `PEMS.Tests/Definitions/DefaultAccessTests.cs` lists every role and right as before; change it together with a definition. A test that needs the default rows calls `ShippedPermissionSets.ApplyDefaultsAsync`.
 - **Entities of a `permission-set`** (`entities`, read by `EntityCatalogDefaults`): what a source, lookup or action may use of a platform entity that has no model access of its own. One entry per entity: `key`, `permissions` (read, create, edit, delete), `roles` (read, write), `fields` (name to `read`, `write` or `read-write`), `grants` (a few fields for another `permission` or `roles`) and `rows` (`any` of `owner`, `member`, `where`, `all`, with `bypass` permissions). There is no C# list any more: a new field or grant is a line in the module's `<module>-entities` set; a table a model adopts still needs none. The entries are read from the shipped package at start, never from a stored definition, so a change in the studio opens no data. `EntityCatalogShippedTests` holds the access per entity as before; change it together with the definition.
 
 ## Rights and upgrade (SCRUM-1386): what a search finds, and records that ran in an old workflow
@@ -1744,3 +1744,17 @@ return await pages.ShowAsync(this, "change-password", new CodePageData { Values 
 - **`settings.permissionMatrix`** `["<resource>"]`: the rows of the permission matrix, in this order. Every module adds its own.
 - **`contract` of a flow with a workflow**: what the definitions rely on in the stages ([workflow contracts](../workflow/WORKFLOW_PLATFORM_MODULE_CONTRACTS.md)).
 - **`numbering` with a scheme skips a number that a record already has**, for every model. The engine asks the model's own field, so it needs no list of tables.
+
+## SCRUM-1151: base roles are definitions
+
+A role of a `permission-set` takes four more inputs. The base roles of the platform are the set `platform-roles` in `module/core/admin.json`.
+
+```json
+{ "name": "WH.Manager", "title": { "en": "Warehouse Manager", "fa": "مدیر انبار" }, "description": { "en": "...", "fa": "..." },
+  "system": true, "domain": "Warehouse", "category": "Domain", "sortOrder": 400 }
+```
+
+- **`system`**: a base role. It cannot be deleted, its name needs no module prefix, and it names its `domain` and `category`. Of a stored role only what is empty is filled, so what an administrator wrote stays. A custom role with a look-alike name is told and never merged.
+- **`domain`**, **`category`** (`Platform`, `Domain`, `Functional`, `ReadOnly`), **`sortOrder`**: how the role list groups and sorts. Without `category` a role is `Functional`.
+- The sets are applied in one pass: the default access rows, then the roles of every set, the permissions, the grants. So a set may grant to a role of another set, and a grant to a role nobody declares is a problem of the install.
+- Tests: `BaseRoles` (`PEMS.Tests/TestSupport`) gives the shipped roles and applies them.
