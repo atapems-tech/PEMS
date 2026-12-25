@@ -181,28 +181,25 @@
         "args": { "viewsKey": null },
         "rows": {
           "key": "organization-readiness-rows",
-          "title": { "en": "Organization readiness: positions", "fa": "آمادگی سازمان: سمت‌ها" },
+          "title": { "en": "Organization readiness", "fa": "آمادگی ساختار سازمانی" },
           "roles": ["SystemAdmin"],
-          "provider": "record-aggregate",
-          "where": { "is-active": true },
-          "measures": [
-            { "name": "activePositions", "fn": "count" },
-            { "name": "positionsWithParent", "fn": "count", "where": { "parent-position": { "null": false } } },
-            { "name": "rootPositions", "fn": "count", "where": { "parent-position": null } },
-            {
-              "name": "vacantPositions",
-              "fn": "count",
-              "where": {
-                "notExists": {
-                  "model": "organization.assignment",
-                  "match": { "position": "id" },
-                  "where": { "is-active": true },
-                  "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "organization-readiness-positions-rows",
+            "stages": [
+              {
+                "join": {
+                  "source": "organization-readiness-employees-rows",
+                  "columns": {
+                    "activeEmployees": "activeEmployees",
+                    "activeEmployeesWithPrimaryPosition": "activeEmployeesWithPrimaryPosition",
+                    "activeEmployeesWithoutPersonnelCode": "activeEmployeesWithoutPersonnelCode",
+                    "activeUsersWithoutPrimaryPosition": "activeUsersWithoutPrimaryPosition"
+                  }
                 }
               }
-            },
-            { "name": "activePositionsWithoutDepartment", "fn": "count", "where": { "department": null } }
-          ]
+            ]
+          }
         }
       }
     },
@@ -430,6 +427,38 @@
       }
     },
     "sources": {
+      "organization-readiness-positions-rows": {
+        "version": 1,
+        "title": { "en": "Organization readiness: positions", "fa": "آمادگی سازمان: سمت‌ها" },
+        "description": { "en": "Organization readiness: positions", "fa": "آمادگی سازمان: سمت‌ها" },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "roles": ["SystemAdmin"],
+          "parameters": {
+            "recordType": "organization.position",
+            "where": { "is-active": true },
+            "measures": [
+              { "name": "activePositions", "fn": "count" },
+              { "name": "positionsWithParent", "fn": "count", "where": { "parent-position": { "null": false } } },
+              { "name": "rootPositions", "fn": "count", "where": { "parent-position": null } },
+              {
+                "name": "vacantPositions",
+                "fn": "count",
+                "where": {
+                  "notExists": {
+                    "model": "organization.assignment",
+                    "match": { "position": "id" },
+                    "where": { "is-active": true },
+                    "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
+                  }
+                }
+              },
+              { "name": "activePositionsWithoutDepartment", "fn": "count", "where": { "department": null } }
+            ]
+          }
+        }
+      },
       "organization-issue-self-parent": {
         "version": 1,
         "title": { "en": "Organization check: self-parent", "fa": "Organization check: self-parent" },

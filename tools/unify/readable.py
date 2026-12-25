@@ -474,14 +474,6 @@ def compare(ref: str) -> int:
     return 1 if differ else 0
 
 
-LOST_LINK = {   # no definition names it, but a page needs it: kept until the page has its link again
-    "letter-resubmit": "kept: the only action that runs the flow step resubmit of a returned letter; the letter page has no button for it",
-    "letter-empty-trash": "kept: the empty trash button of the letter list is missing",
-    "help-article-row": "kept: the article page has no record binding to it",
-    "organization-readiness-employees-rows": "kept: four figures of organization-issues and organization-readiness are asked from organization-readiness-rows, which does not have them",
-}
-
-
 def stays() -> None:
     docs = load()
     used, rows, count = users(docs), [], Counter()
@@ -490,8 +482,7 @@ def stays() -> None:
             continue
         for (section, key), reason in convert_model(doc, used)[1].items():
             by = sorted({u if isinstance(u, str) else f"{u[0][:-1]} {u[1]}" for u in used.get((section, key), set())})
-            why = LOST_LINK.get(key, reason) if not by else reason
-            rows.append(f"| {doc['key']} | {section} | `{key}` | {why}{': ' + ', '.join(by[:3]) + (f' and {len(by) - 3} more' if len(by) > 3 else '') if by else ''} |")
+            rows.append(f"| {doc['key']} | {section} | `{key}` | {reason}{': ' + ', '.join(by[:3]) + (f' and {len(by) - 3} more' if len(by) > 3 else '') if by else ''} |")
             count[(section, reason)] += 1
     lines = ["# Old members the models still have (SCRUM-1328)", "", "Written by `python tools/unify/readable.py --stays`; do not edit. A source or action stays a member of its model when more than the pages and forms of that model use it.", "",
              "| Section | Reason | Count |", "|---|---|---|", *(f"| {s} | {r} | {n} |" for (s, r), n in sorted(count.items())), "", "| Model | Section | Key | Reason |", "|---|---|---|---|", *rows]

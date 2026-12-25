@@ -399,6 +399,33 @@
                     }
                   ]
                 }
+              },
+              {
+                "id": "empty-trash",
+                "component": "action-button",
+                "settings": {
+                  "tone": "danger"
+                },
+                "inputs": {
+                  "action": "letter-empty-trash",
+                  "label": {
+                    "en": "Empty trash",
+                    "fa": "خالی‌کردن سطل"
+                  },
+                  "confirm": {
+                    "en": "Remove everything in your trash for good?",
+                    "fa": "همه‌ی نامه‌های سطل زباله برای همیشه حذف شوند؟"
+                  },
+                  "icon": "bi-trash3"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/letter-counts",
+                    "first": true,
+                    "showWhen": "params.folder == 'Trash' and record.trash > 0",
+                    "map": {}
+                  }
+                }
               }
             ],
             "kpis": [],
