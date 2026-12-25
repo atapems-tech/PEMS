@@ -54,7 +54,7 @@ public sealed class PartSchemaReader
     {
         var (served, version) = await DefinitionEditorPayload.LoadAsync(services.GetRequiredService<IDefinitionService>(), reference, ct);
         if (served is null) return null;
-        var (kind, payload) = (served.Summary.Kind, version?.Document);
+        var (kind, payload) = (served.Summary.Kind, version is (_, _, var held, _) ? held : null);
         var current = DefinitionEditorPayload.Parse(payload);
         var db = services.GetRequiredService<PEMSDbContext>();
         // SCRUM-1316: a container is compared with the other containers of its kind; any other definition with the definitions of its kind as they are served, the ones the
