@@ -64,13 +64,13 @@ public static class DatabaseInitializer
         if (!options.MigrateOnStartup)
         {
             logger.LogInformation("Database:MigrateOnStartup is off; use the Admin > Database Update page or an external process.");
-            return "migrations not run at start (Database:MigrateOnStartup is off). " + await install.RunAsync(null, ct);
+            return "migrations not run at start (Database:MigrateOnStartup is off). " + await install.RunAsync(null, ct: ct);
         }
 
         using var scope = services.CreateScope();
         var updater = scope.ServiceProvider.GetRequiredService<IDatabaseUpdateService>();
 
-        var result = await updater.ApplyAsync("Startup", null, ct);
+        var result = await updater.ApplyAsync("Startup", null, ct: ct);
 
         if (result.Succeeded)
         {
@@ -86,6 +86,6 @@ public static class DatabaseInitializer
             throw new InvalidOperationException(mixed.Summary);
 
         logger.LogWarning("Database was not changed ({State}): {Message}", result.StateBefore, result.Message);
-        return $"not changed ({result.StateBefore}). " + await install.RunAsync(null, ct);   // the schema stays; the definitions of the running version are installed, as before
+        return $"not changed ({result.StateBefore}). " + await install.RunAsync(null, ct: ct);   // the schema stays; the definitions of the running version are installed, as before
     }
 }

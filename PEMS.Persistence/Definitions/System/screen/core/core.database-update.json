@@ -46,8 +46,8 @@
                     {
                       "type": "text",
                       "text": {
-                        "en": "Database install and update: the schema is built and upgraded from code (migrations). Check the state, then apply.",
-                        "fa": "نصب و به‌روزرسانی پایگاه داده: ساختار پایگاه داده از روی کد (Migration ها) ساخته و ارتقا داده می‌شود. وضعیت را بررسی و سپس اعمال کنید."
+                        "en": "Database install and update: the schema is built and upgraded from code (migrations). Check the state, then apply. Applying also installs the definitions, roles, lists and menus of this version again, even when nothing is pending: rows that are missing or damaged come back, and your own changes stay.",
+                        "fa": "نصب و به‌روزرسانی پایگاه داده: ساختار پایگاه داده از روی کد (Migration ها) ساخته و ارتقا داده می‌شود. وضعیت را بررسی و سپس اعمال کنید. اعمال، تعریف‌ها، نقش‌ها، فهرست‌ها و منوهای این نسخه را نیز دوباره نصب می‌کند، حتی اگر چیزی در انتظار نباشد: ردیف‌های گم‌شده یا خراب برمی‌گردند و تغییرهای خودتان می‌ماند."
                       }
                     }
                   ]
@@ -416,7 +416,8 @@
             "action": "Apply",
             "args": {
               "trigger": "literal:Admin",
-              "performedBy": "context:userName"
+              "performedBy": "context:userName",
+              "again": "literal:true"
             },
             "require": {
               "backupConfirmed": {

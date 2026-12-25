@@ -36,14 +36,15 @@ public sealed class DefinitionInstall(IServiceScopeFactory scopes, IEnumerable<I
     public const string Unchanged = "The definitions of this version are installed.";
 
     /// <summary>Installs the content of this version when it is not installed; returns what it did, for the report. Throws when a part throws: the record stays open.</summary>
-    public async Task<string> RunAsync(string? actor, CancellationToken ct = default)
+    /// <param name="again">True: also when it is installed, which puts back what is missing or damaged. The run gets a record of its own.</param>
+    public async Task<string> RunAsync(string? actor, bool again = false, CancellationToken ct = default)
     {
         using var scope = scopes.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
-        if (await InstallRecord.IsInstalledAsync(db, content.Hash, ct)) return Unchanged;
+        if (!again && await InstallRecord.IsInstalledAsync(db, content.Hash, ct)) return Unchanged;
         await using var one = await StartLock.AcquireAsync(db, wait, log, ct);
         db.ChangeTracker.Clear();   // read again: the instance this one waited for may have written it
-        if (await InstallRecord.IsInstalledAsync(db, content.Hash, ct)) return Unchanged;
+        if (!again && await InstallRecord.IsInstalledAsync(db, content.Hash, ct)) return Unchanged;
 
         var record = await InstallRecord.OpenAsync(db, content.Hash, content.Version, actor ?? "system", ct);
         var report = new StartReport(log, name: "Install");

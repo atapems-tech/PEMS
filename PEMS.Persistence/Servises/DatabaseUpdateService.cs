@@ -76,13 +76,13 @@ public class DatabaseUpdateService : IDatabaseUpdateService
         return dto;
     }
 
-    public async Task<DatabaseUpdateResultDto> ApplyAsync(string trigger, string? performedBy, CancellationToken ct = default)
+    public async Task<DatabaseUpdateResultDto> ApplyAsync(string trigger, string? performedBy, bool again = false, CancellationToken ct = default)
     {
         await Gate.WaitAsync(ct);
         try
         {
             var result = await MigrateAsync(trigger, performedBy, ct);
-            if (result.Succeeded && _install is not null) await InstallAsync(_install, result, performedBy, ct);
+            if (result.Succeeded && _install is not null) await InstallAsync(_install, result, performedBy, again, ct);
             return result;
         }
         finally
@@ -92,11 +92,11 @@ public class DatabaseUpdateService : IDatabaseUpdateService
     }
 
     /// <summary>SCRUM-1397: what this version ships follows the schema, in the same call for the start, the update page and a package. A failure makes the result a failure; the next run takes it up.</summary>
-    private async Task InstallAsync(DefinitionInstall install, DatabaseUpdateResultDto result, string? performedBy, CancellationToken ct)
+    private async Task InstallAsync(DefinitionInstall install, DatabaseUpdateResultDto result, string? performedBy, bool again, CancellationToken ct)
     {
         try
         {
-            var done = await install.RunAsync(performedBy, ct);
+            var done = await install.RunAsync(performedBy, again, ct);
             if (done == DefinitionInstall.Unchanged) return;
             result.NothingToDo = false;
             result.Message += " " + done;

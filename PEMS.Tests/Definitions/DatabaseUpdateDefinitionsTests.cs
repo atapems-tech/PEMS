@@ -24,10 +24,11 @@ public sealed class DatabaseUpdateDefinitionsTests
     private sealed class Updates : IDatabaseUpdateService
     {
         public int Applied;
+        public bool Again;
         public Task<DatabaseUpdateStatusDto> GetStatusAsync(CancellationToken ct = default)
             => Task.FromResult(new DatabaseUpdateStatusDto { PendingMigrations = ["20261101_A", "20261102_B"], RecentRuns = [new DatabaseUpdateRunDto { Trigger = "Admin", Succeeded = true }] });
-        public Task<DatabaseUpdateResultDto> ApplyAsync(string trigger, string? performedBy, CancellationToken ct = default)
-        { Applied++; return Task.FromResult(new DatabaseUpdateResultDto { Succeeded = true, Message = "Applied 2 migrations." }); }
+        public Task<DatabaseUpdateResultDto> ApplyAsync(string trigger, string? performedBy, bool again = false, CancellationToken ct = default)
+        { Applied++; Again = again; return Task.FromResult(new DatabaseUpdateResultDto { Succeeded = true, Message = "Applied 2 migrations." }); }
     }
 
     private sealed class Entitlement(bool entitled) : IBuildEntitlementService
@@ -57,7 +58,7 @@ public sealed class DatabaseUpdateDefinitionsTests
 
         var done = await ops.ExecuteAsync(Run(("backupConfirmed", "true")), CancellationToken.None);
         Assert.True(done.Ok, done.FormError?.ToString());
-        Assert.Equal(1, updates.Applied);
+        Assert.Equal((1, true), (updates.Applied, updates.Again));                      // SCRUM-1397: the page installs this version again, also when it is installed
         Assert.Contains("Applied 2 migrations.", done.Message!.ToString());           // the result message of the service is shown
 
         var (notEntitled, other) = Setup(entitled: false);
