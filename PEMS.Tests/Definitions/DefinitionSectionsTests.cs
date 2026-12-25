@@ -604,6 +604,15 @@ public sealed class DefinitionSectionsTests : IDisposable
     }
 
     [Fact]
+    public void SCRUM_766_a_module_that_is_switched_off_stays_off_and_gets_the_products_settings()
+    {
+        static JsonObject Module(string enabled, string settings) => O($$$"""{"module":{"slug":"m","enabled":{{{enabled}}},"origin":{"kind":"module","key":"m","props":["enabled","settings"]}},"settings":{{{settings}}}}""");
+        var up = DefinitionMembers.Upgrade("module", "m", Module("true", """{"old":1}"""), Module("false", """{"old":1}"""), Module("true", """{"new":2}"""))!;
+        Same("""{"enabled":false,"settings":{"new":2}}""", DefinitionSections.Head("module", "m", O(up.PayloadJson))!.PayloadJson);
+        Assert.Equal(["module m"], up.Kept);
+    }
+
+    [Fact]
     public void SCRUM_1316_a_flat_same_key_row_goes_into_the_head_of_its_container_and_an_unchanged_one_takes_the_container()
     {
         var flatShipped = O("""{"titleField":"name","fields":[{"name":"name"}]}""");

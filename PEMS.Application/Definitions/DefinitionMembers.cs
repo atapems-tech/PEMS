@@ -91,9 +91,12 @@ public static class DefinitionMembers
             var value = mine.GetValueOrDefault(unit)?.DeepClone();
             if (unit.IsHead)
             {
-                foreach (var name in result.Select(p => p.Key).Where(n => !IsMemberSection(kind, n) && !IsWholeSection(kind, n)).ToList()) result.Remove(name);
-                if (value is JsonObject sections)
-                    foreach (var (name, section) in sections) result[name] = section?.DeepClone();
+                var was = kind == "module" && shippedBefore is not null && DefinitionSections.IsSectioned(kind, shippedBefore) ? shippedBefore : null;
+                foreach (var name in result.Concat(published).Select(p => p.Key).Where(n => !IsMemberSection(kind, n) && !IsWholeSection(kind, n)).Distinct().ToList())
+                {
+                    if (was is not null && JsonNode.DeepEquals(published[name], was[name])) continue;   // SCRUM-766: a module that is only switched off still gets the product's settings
+                    if (published[name] is { } own) result[name] = own.DeepClone(); else result.Remove(name);
+                }
                 kept.Add(kind + " " + key);
                 continue;
             }

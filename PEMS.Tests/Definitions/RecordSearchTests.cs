@@ -63,7 +63,6 @@ public sealed class RecordSearchTests
         Assert.Equal("Record", provider.EntityType);
         Assert.Equal(SearchAccessKind.AnyUser, provider.Access.Kind);
         Assert.Contains("rowAccess", provider.Access.RowScope);
-        Assert.True(provider.Access.Navigable);
 
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "PEMS.Web", "Program.cs"))) dir = dir.Parent;

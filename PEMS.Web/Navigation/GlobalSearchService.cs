@@ -52,7 +52,7 @@ public sealed class GlobalSearchService(IEnumerable<ISearchableEntityProvider> p
 
         foreach (var type in typed is null ? [] : await typed.TypesAsync(ct))
             if (type.Palette) await AddAsync(type.Type, type.Title, type.Icon, () => typed!.SearchTypeAsync(type.Type, term, 1, perType, null, pick: false, ct));
-        foreach (var provider in providers.Where(p => p.Access.Navigable))
+        foreach (var provider in providers)
             if (await IsAllowedAsync(provider.Access)) await AddAsync(provider.EntityType, null, null, () => provider.SearchAsync(term, 1, perType, null));
 
         return groups.OrderByDescending(g => g.Items.Max(i => i.Score)).ToList();
