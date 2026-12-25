@@ -646,6 +646,8 @@ public sealed class DefinitionSectionsTests : IDisposable
     [InlineData("""{ "o": { "x": 1 } }""", """{ }""", """{ "o": { "x": 1, "y": 2 } }""", """{ }""")]                                  // removed by the customer
     [InlineData("""{ "o": { "x": 1 }, "p": 1 }""", """{ "o": { "x": 1 }, "p": 2 }""", """{ "o": { "x": 1, "y": 2 }, "p": 1 }""", """{ "o": { "x": 1, "y": 2 }, "p": 2 }""")]
     [InlineData("""{ "l": ["a"] }""", """{ "l": ["b"] }""", """{ "l": ["a", "c"] }""", """{ "l": ["b"] }""")]                         // a list of plain values is one value
+    [InlineData("""{ "access": { "everyone": ["read"] } }""", """{ "access": { "everyone": ["read"] } }""", """{ "access": { "everyone": ["read"], "gates": {} } }""", """{ "access": { "everyone": ["read"], "gates": {} } }""")]
+    [InlineData("""{ "access": { "everyone": ["read"] } }""", """{ "access": { "everyone": [] } }""", """{ "access": { "everyone": ["read"], "grants": [1] } }""", """{ "access": { "everyone": [] } }""")]   // an access the customer changed stays whole
     public void SCRUM_1415_only_additions_beside_untouched_values_are_taken(string before, string mine, string now, string expected)
     {
         var target = O(mine);

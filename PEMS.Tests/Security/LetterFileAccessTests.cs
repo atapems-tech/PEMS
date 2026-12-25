@@ -42,6 +42,7 @@ public class LetterFileAccessTests
     [Fact]
     public void The_files_of_a_document_open_by_the_rule_of_its_models()
     {
+        using var db = PemsDbContextFactory.CreateInMemory($"LetterFile_{Guid.NewGuid():N}");
         string[] models = ["documents.item", "supply.contract-document", "vdr.item"];
         var owners = ModelAttachments.Owners(new DocumentAttachment { DocumentId = 7 }, models.Select(m => (m, RecordFileRig.Shipped(m).PayloadJson)));
         Assert.Equal(models.Select(m => (m, 7)), owners.Select(o => (o.Model, o.Id)));
@@ -50,7 +51,9 @@ public class LetterFileAccessTests
         string? Rule(string key, params string[] permissions)
         {
             var name = key.Split('.');
-            var type = RecordRowAccess.With(ModelRecords.Parse(name[0], name[1], ShippedDefinitions.Payload("model", key)), owners.Single(o => o.Model == key).Spec.Access!);
+            var model = ModelRecords.Parse(name[0], name[1], ShippedDefinitions.Payload("model", key));
+            Assert.Empty(ModelAdoptions.Register(model, EntityCatalog.Default(), db.Model));   // the columns of the adopted table, as at start
+            var type = RecordRowAccess.With(model, owners.Single(o => o.Model == key).Spec.Access!);
             return RecordRowAccess.Condition(type with { RowBound = new RowAccessBound(permissions.ToHashSet(), new Dictionary<string, AdoptedTable?>()) }, ["Engineer"], "sara", _ => "@p");
         }
         Assert.Null(Rule("supply.contract-document"));   // null: every row

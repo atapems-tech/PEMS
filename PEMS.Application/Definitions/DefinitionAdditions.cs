@@ -4,7 +4,8 @@ namespace PEMS.Application.Definitions;
 
 /// <summary>
 /// SCRUM-1415: what the product adds to a part the customer changed reaches the customer: a property, or an entry of a list told by its <c>slug</c> or <c>name</c>, that the version shipped
-/// before had not and the customer has not. All else stays the customer's: what they changed, what they removed, and whole every object the customer changed a plain value of or the product took something out of.
+/// before had not and the customer has not. All else stays the customer's: what they changed, what they removed, and whole every object the customer changed a plain value of or the product took something out of. An <c>access</c> the customer changed anywhere stays whole: an addition would open
+/// something they closed.
 /// </summary>
 public static class DefinitionAdditions
 {
@@ -16,7 +17,10 @@ public static class DefinitionAdditions
             {
                 if (open && !mine.ContainsKey(name)) mine[name] = value?.DeepClone();
             }
-            else if (mine[name] is JsonObject own && was is JsonObject old && value is JsonObject next) Take(own, old, next);
+            else if (mine[name] is JsonObject own && was is JsonObject old && value is JsonObject next)
+            {
+                if (name != "access" || JsonNode.DeepEquals(own, old)) Take(own, old, next);
+            }
             else if (mine[name] is JsonArray list && was is JsonArray oldList && value is JsonArray nextList) TakeEntries(list, oldList, nextList);
     }
 

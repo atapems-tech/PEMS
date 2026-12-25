@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "pointer": "/facts/records/part-catalogue.commodity-responsible/fields/valid-from",
+    "new": {},
+    "reason": "The date a responsibility starts is a field of the model; the resolver of responsible persons reads it from there.",
+    "jira": "SCRUM-1415",
+    "kind": "improvement"
+  },
+  {
+    "pointer": "/facts/records/part-catalogue.commodity-responsible/fields/valid-to",
+    "new": {},
+    "reason": "The date a responsibility ends is a field of the model; the resolver of responsible persons reads it from there.",
+    "jira": "SCRUM-1415",
+    "kind": "improvement"
+  }
+]
