@@ -217,6 +217,12 @@ public interface IDefinitionShipper
     Task<int> RetireSupersededAsync(IReadOnlyList<ShippedDefinition> package, string actor, CancellationToken ct = default, ICollection<string>? retiredCustomized = null) => Task.FromResult(0);
 
     /// <summary>
+    /// SCRUM-1397: after the whole <paramref name="package"/> has shipped, puts what a customer changed in a definition into the container that holds it now, when the product moved it, as a change
+    /// of the customer there, and takes it out of the row it stood in; a row that holds nothing else is archived. Nothing is deleted. A second run finds nothing.
+    /// </summary>
+    Task<MovedMembersResult> CarryMovedAsync(IReadOnlyList<ShippedDefinition> package, string actor, CancellationToken ct = default) => Task.FromResult(new MovedMembersResult([], []));
+
+    /// <summary>
     /// SCRUM-1315: after the four kinds shipped as containers, archives every published old row a stored container now holds (Retired, no longer served; the row, its history and its grants
     /// stay, nothing is deleted). Idempotent. A customized or customer row archived this way is added to <paramref name="archivedCustomized"/>. Returns how many were archived.
     /// </summary>

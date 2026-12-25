@@ -35,6 +35,10 @@ public static class SystemDefinitionSeeder
         // SCRUM-1217: customised and customer definitions still written with one options list per rendered component get settings and inputs
         var upgraded = await services.GetRequiredService<IDefinitionShipper>().UpgradeStoredAsync(ct);
         if (upgraded > 0) log?.LogInformation("Definitions upgraded to settings and inputs: {Count} versions.", upgraded);
+        // SCRUM-1397: what an administrator changed in a definition moves along when this version holds it in another container; before the steps that archive the old rows
+        var moved = await services.GetRequiredService<IDefinitionShipper>().CarryMovedAsync(containers, "system", ct);
+        foreach (var member in moved.Carried) log?.LogInformation("Customized definition carried into its new container: {Member}.", member);
+        foreach (var member in moved.Left) log?.LogWarning("Customized definition not carried, the product's is served: {Member} The customized version stays in the history.", member);
         // SCRUM-1236: System rows the package no longer ships and the engine now derives (a conventional record action) are retired, unless a customer changed them
         var retiredCustomized = new List<string>();
         // SCRUM-1315: judged by the old definitions the containers give (as before the move), plus the container rows themselves, which are shipped
