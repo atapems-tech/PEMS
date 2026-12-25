@@ -102,7 +102,10 @@
       "completed": "completed",
       "rejected": "rejected",
       "returned": "approval",
-      "cancelled": "cancelled"
+      "cancelled": "cancelled",
+      "context": "MaturityAssessment",
+      "module": "Maturity",
+      "permissions": ["Maturity.Approve"]
     }
   }
 }

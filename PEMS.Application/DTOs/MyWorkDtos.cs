@@ -1,7 +1,7 @@
 namespace PEMS.Application.DTOs;
 
 /// <summary>
-/// یک «کارِ منتظر اقدام من» از کارتابل مشترک موتور گردش‌کار (IWorkflowRuntime.GetPendingTasksAsync).
+/// یک «کارِ منتظر اقدام من» از کارتابل مشترک گردش‌کارها.
 /// این یک Task جدا نیست؛ همان مرحله‌ی Pending است که کاربر طبق قواعد خود موتور (نقش یا Snapshot کاندیدها + تفکیک وظایف) مجاز به اقدام روی آن است.
 /// </summary>
 public class MyApprovalItemDto

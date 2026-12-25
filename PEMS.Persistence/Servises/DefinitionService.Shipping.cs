@@ -120,10 +120,11 @@ public sealed partial class DefinitionService
         }
 
         // SCRUM-1316: a container is customized per member: the product upgrades every member the customer did not change and keeps the ones they did
-        var members = def.IsCustomized ? MembersOf(def, shipped, canonical) : null;
+        var keep = def.IsCustomized && (def.PublishedVersion is not { } served || _kinds[def.Kind].Runs(def.Key, served.PayloadJson));   // SCRUM-1399
+        var members = keep ? MembersOf(def, shipped, canonical) : null;
         var next = AddVersion(def, canonical, ShippedSummary + " (upgrade)", now, actor, shipped?.DefinitionVersionId);
         (next.TitleJson, next.DescriptionJson) = (item.TitleJson, item.DescriptionJson);
-        if (def.IsCustomized && members is not { Kept.Count: 0 })
+        if (keep && members is not { Kept.Count: 0 })
         {
             await KeepCustomizedAsync(def, next, members, actor, now, done, ct);
             return;

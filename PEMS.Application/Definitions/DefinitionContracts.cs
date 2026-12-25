@@ -26,6 +26,9 @@ public interface IDefinitionKind
     /// The default: never.
     /// </summary>
     bool SupersededByConvention(string key, string payloadJson) => false;
+
+    /// <summary>SCRUM-1399: false for a stored document of a shape no engine runs any more: the product's version replaces it, also one a customer changed, and one no longer shipped is retired.</summary>
+    bool Runs(string key, string payloadJson) => true;
 }
 
 public sealed record DefinitionRef(string ToKind, string ToKey, string Role);

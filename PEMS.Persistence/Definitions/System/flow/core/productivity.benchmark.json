@@ -123,7 +123,10 @@
       "completed": "completed",
       "rejected": "rejected",
       "returned": "approval",
-      "cancelled": "cancelled"
+      "cancelled": "cancelled",
+      "context": "Benchmarking",
+      "module": "Productivity",
+      "permissions": ["Productivity.Approve"]
     }
   }
 }

@@ -343,7 +343,7 @@ public static partial class ModelFlows
     }
 
     /// <summary>
-    /// SCRUM-1304 (E1-B11): casts the user's vote (Approve for the vote's approve step, Reject for its reject step) and, when the votes decide (ApprovalOutcome.Decide, the old rule), takes the
+    /// SCRUM-1304 (E1-B11): casts the user's vote (Approve for the vote's approve step, Reject for its reject step) and, when the votes decide (<see cref="FlowVotes.Decide"/>), takes the
     /// step they decide in the same transaction; while they wait, the record stays where it is.
     /// </summary>
     private static async Task<ActionOutcome> VoteAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, RecordType type, int id, Dictionary<string, object?> row, RecordField field,

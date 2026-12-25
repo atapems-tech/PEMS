@@ -635,13 +635,13 @@
                     {
                       "type": "text",
                       "text": {
-                        "en": "Stages are defined in the shared workflow engine (PEMS.WorkflowPlatform). Edit stages and entry conditions in the workflow designer.",
-                        "fa": "مراحل در موتور مشترک گردش‌کار (PEMS.WorkflowPlatform) تعریف شده‌اند. مراحل و شرط‌های ورود را در طراح گردش‌کار ویرایش کنید."
+                        "en": "The steps are statuses of the flow of the part catalogue request. Edit the statuses and their conditions in the workflow designer.",
+                        "fa": "گام‌ها وضعیت‌های گردش‌کار درخواست کاتالوگ قطعه‌اند. وضعیت‌ها و شرط‌هایشان را در طراح گردش‌کار ویرایش کنید."
                       }
                     },
                     {
                       "type": "link",
-                      "href": "/p/workflow-management",
+                      "href": "/p/designer-workflow?key=part-catalogue.request&module=part-catalogue",
                       "text": {
                         "en": "Open workflow designer",
                         "fa": "باز کردن طراح گردش‌کار"

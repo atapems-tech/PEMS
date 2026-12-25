@@ -22,7 +22,7 @@ public static class ActorResolutionStates
     public static bool IsUsable(string state) => state is Resolved or MultipleEligibleActors;
 }
 
-/// <summary>کلیدهای Context که Resolver می‌شناسد (مقدارها رشته‌اند؛ منبع: IWorkflowBusinessContextProvider).</summary>
+/// <summary>کلیدهای Context که Resolver می‌شناسد (مقدارها رشته‌اند).</summary>
 public static class ActorContextKeys
 {
     public const string CommodityGroup1Id = "CommodityGroup1Id";
@@ -64,13 +64,22 @@ public sealed class ActorResolutionResult
     public List<string> ResolutionPath { get; } = new();
 
     public bool IsUsable => ActorResolutionStates.IsUsable(State);
+
+    /// <summary>The snapshot an open task keeps of this answer: who was found, who was left out and why, over which path. An open task is never resolved again.</summary>
+    public string ToJson() => System.Text.Json.JsonSerializer.Serialize(new
+    {
+        ResponsibilityKey, State, Strategy, SkipReason, Detail, OrganizationIssue, RequesterPositionId, ResolvedPositionId, ResolutionPath, ResolvedAt = DateTime.Now,
+        Candidates = Candidates.Select(c => new { c.EmployeeId, c.EmployeeName, c.Reason }),
+        Selected = SelectedEmployeeIds,
+        Excluded = Excluded.Select(e => new { e.EmployeeId, e.EmployeeName, e.Code, e.Detail }),
+    });
 }
 
 public sealed record ActorDataQualityFinding(string Severity, string Code, string ResponsibilityKey, string Message);
 
 /// <summary>
 /// Enterprise Actor Resolution: «چه کسی برای این مرحله و این موجودیت واجد شرایط اقدام است؟». موتور گردش‌کار نیست و
-/// گردش‌کار را اجرا نمی‌کند؛ فقط توسط PEMS.WorkflowPlatform (از طریق Hook) و ابزار مدیریتی/تشخیصی مصرف می‌شود.
+/// گردش‌کار را اجرا نمی‌کند؛ فقط توسط گردش‌کار مدل‌ها و ابزار مدیریتی/تشخیصی مصرف می‌شود.
 /// </summary>
 public interface IEnterpriseActorResolver
 {

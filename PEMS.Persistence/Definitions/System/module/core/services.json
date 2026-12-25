@@ -63,20 +63,13 @@
         "services.work-time"
       ],
       "flows": [
-        "services.day-labour-flow",
         "services.day-labour-request",
         "services.quota-delivery",
-        "services.quota-delivery-flow",
-        "services.sport-activity-flow",
         "services.sport-activity-plan",
         "services.staff-evaluation",
-        "services.staff-evaluation-flow",
         "services.taxi-request",
-        "services.taxi-request-approval",
-        "services.travel-cost-approval",
         "services.travel-cost-claim",
-        "services.vehicle-request",
-        "services.vehicle-request-approval"
+        "services.vehicle-request"
       ],
       "screens": [
         "services.accommodation-inspection-line.form",

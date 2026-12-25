@@ -5,12 +5,9 @@ namespace PEMS.Domain.Entities;
 /// <summary>
 /// طبق ممیزی Material Management (Gap B) + Step 3: یک رکورد Disposition برای یک IrnReceipt -
 /// تصمیم فنی بازرس (Accepted/Rejected/Hold به‌ازای هر خط، روی IrnReceiptLine ثبت می‌شود) + تایید
-/// رسمی (از طریق IWorkflowRuntime موجود - همون الگوی NcrApprovalWorkflowSeeder، بدون موتور
-/// Workflow جدید). اگر تایید Reject شود، بازرس باید Disposition را دوباره ثبت کند - پس ممکن است
+/// رسمی (گردش‌کار warehouse.irn-disposition کنار رسید). اگر تایید Reject شود، بازرس باید Disposition را دوباره ثبت کند - پس ممکن است
 /// چند IrnDispositionRecord برای یک IrnReceipt وجود داشته باشد (آخرین رکورد با WorkflowOutcome
-/// هنوز null یا "Approved"، معتبر است). هیچ FK مستقیم به WorkflowInstance ذخیره نمی‌شود - دقیقاً
-/// مثل الگوی NCR، هر بار از طریق IWorkflowRuntime.GetInstanceAsync(BusinessObjectType, Id) واکشی
-/// می‌شود.
+/// هنوز null یا "Approved"، معتبر است). وضعیت تأیید در تاریخچه‌ی همان گردش‌کار است، نه این‌جا.
 /// </summary>
 public class IrnDispositionRecord : BaseEntity
 {

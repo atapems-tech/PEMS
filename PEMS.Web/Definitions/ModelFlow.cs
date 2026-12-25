@@ -52,14 +52,6 @@ public sealed record FlowVote(string Strategy, int? Minimum, string Approve, str
 
     /// <summary>SCRUM-1399: <c>participants: { "given": true }</c>: the step that enters the status names them (its value <c>participants</c>).</summary>
     public bool Given { get; init; }
-
-    /// <summary>The old ApprovalStrategy of <see cref="Strategy"/>.</summary>
-    public string OldStrategy => Strategy switch
-    {
-        "any" => PEMS.WorkflowPlatform.Services.ApprovalOutcome.FirstResponse,
-        "minimum" => PEMS.WorkflowPlatform.Services.ApprovalOutcome.MinimumCount,
-        _ => PEMS.WorkflowPlatform.Services.ApprovalOutcome.AllApprovalsRequired,
-    };
 }
 
 /// <summary>SCRUM-1250 (G1, P18): <c>participants: { each, voters: { entity, match, active }, title: { entity, label }, legacyRole }</c>: <see cref="Field"/> the record's list field, one voter group per value;
@@ -93,7 +85,7 @@ public sealed record FlowResponsible(string Kind, int? Level, string? Field, str
     public string? Responsibility { get; init; }
 
     /// <summary>
-    /// The responsibility key the resolver reads, the same as the old applier gives the shape (<see cref="PEMS.Persistence.Workflow.ShippedResponsible.Key"/>); SCRUM-1304 (E1-B10): a
+    /// The responsibility key the resolver reads, <see cref="PEMS.Persistence.Workflow.ShippedResponsible.Key"/>; SCRUM-1304 (E1-B10): a
     /// responsibility owner's own key.
     /// </summary>
     public string Key => Kind == SlugWorkflowShape.ResponsibilityKind ? Responsibility ?? "" : new PEMS.Persistence.Workflow.ShippedResponsible { Kind = Kind, Level = Level, Field = Field }.Key;

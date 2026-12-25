@@ -160,7 +160,10 @@
       "completed": "completed",
       "rejected": "rejected",
       "returned": "scoring",
-      "cancelled": "cancelled"
+      "cancelled": "cancelled",
+      "context": "ExcellenceAssessment",
+      "module": "Productivity",
+      "permissions": ["Productivity.Approve"]
     }
   }
 }

@@ -160,7 +160,10 @@
       "completed": "completed",
       "rejected": "rejected",
       "returned": "approval",
-      "cancelled": "cancelled"
+      "cancelled": "cancelled",
+      "context": "TransformationProgram",
+      "module": "Productivity",
+      "permissions": ["Productivity.Approve"]
     }
   }
 }

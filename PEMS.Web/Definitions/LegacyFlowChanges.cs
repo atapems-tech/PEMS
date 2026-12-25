@@ -4,7 +4,7 @@ using PEMS.Application.Definitions;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
 using PEMS.Web.Models;
-using PEMS.WorkflowPlatform.Entities;
+using PEMS.Domain.Entities;
 
 namespace PEMS.Web.Definitions;
 
@@ -12,7 +12,7 @@ namespace PEMS.Web.Definitions;
 /// SCRUM-1399: what an installation changed in an old workflow on its administration page goes into the flow, before the running approvals do (<see cref="ModelFlowCutoverStep"/>): the version in
 /// force there is laid over the flow that is delivered, and a difference is published as a version of the installation, as the definition editor would. Carried are the stages (their names, hours,
 /// roles and rule of the votes; added ones too) and the steps (their target, name, permission and the bar for the initiator; added and removed ones too). A condition is written over facts a flow
-/// does not know, and one named employee is no role: what has one stays in the old tables and is named in the log.
+/// does not know, and one named employee is no role: what has one stays in the old tables and is named in the log. A delivered step without an act is known by its status and its target.
 /// </summary>
 public static class LegacyFlowChanges
 {
@@ -74,6 +74,7 @@ public static class LegacyFlowChanges
         private IEnumerable<JsonObject> Steps => ((JsonArray)_flow["transitions"]!).OfType<JsonObject>();
         private static string? Slug(JsonObject item) => EntityJson.Str(item["slug"]);
         private static bool Leaves(JsonObject step, string status) => (step["from"] as JsonArray ?? []).Any(f => EntityJson.Str(f) == status);
+        private static string? Act(JsonObject step) => EntityJson.Str(step["action"]);
         private static bool OfPeople(JsonObject step) => EntityJson.Str(step["by"]) != "step";   // a step a page takes on its own was none of the old workflow
 
         /// <summary>The changed flow; null when the version says what the flow says, or leaves a status without a step.</summary>
@@ -94,8 +95,9 @@ public static class LegacyFlowChanges
             foreach (var stage in version.Stages.OrderBy(s => s.StageOrder).ThenBy(s => s.WorkflowStageId)) _stages[stage.WorkflowStageId] = (stage, StatusOf(stage));
             foreach (var step in version.Transitions.OrderBy(t => t.Priority).ThenBy(t => t.WorkflowTransitionId)) LayStep(step);
             foreach (var (_, slug) in _stages.Values)
-                foreach (var gone in Steps.Where(t => OfPeople(t) && Leaves(t, slug) && !_kept.Contains(Slug(t)!) && !Votes(slug).Contains(Slug(t))).ToList())
+                foreach (var gone in Steps.Where(t => Act(t) is not null && OfPeople(t) && Leaves(t, slug) && !_kept.Contains(Slug(t)!) && !Votes(slug).Contains(Slug(t))).ToList())
                     ((JsonArray)_flow["transitions"]!).Remove(gone);
+            foreach (var (stage, slug) in _stages.Values) LayOwner(stage, slug);
             Order();
         }
 
@@ -123,8 +125,23 @@ public static class LegacyFlowChanges
             }
             if (!string.IsNullOrWhiteSpace(stage.EntryCondition)) Left.Add($"the stage '{stage.Name}' has an entry condition ({stage.EntryCondition})");
             if (stage.ResponsibleEmployeeId is { } employee) Left.Add($"the stage '{stage.Name}' names one employee ({employee})");
-            if (!string.IsNullOrWhiteSpace(stage.ResponsibilityKey)) Left.Add($"the stage '{stage.Name}' names a responsibility ({stage.ResponsibilityKey})");
             return slug;
+        }
+
+        /// <summary>Who a stage belongs to: the responsibility it names, or the roles of its steps. An owner the flow already has stays as it is delivered.</summary>
+        private void LayOwner(WorkflowStage stage, string slug)
+        {
+            var status = Statuses.First(s => Slug(s) == slug);
+            if (string.IsNullOrWhiteSpace(stage.ResponsibilityKey)) { status.Remove("responsible"); return; }
+            if (_known!.Status(slug) is { } known && known.Actors.Any(a => a.Key == stage.ResponsibilityKey)) return;
+            var leaving = Steps.Where(t => OfPeople(t) && Leaves(t, slug)).ToList();
+            if (leaving.FirstOrDefault(t => Act(t) == "Approve") is not { } skip || status["vote"] is not null || leaving.Any(t => t["from"] is JsonArray { Count: > 1 }))
+            {
+                Left.Add($"the stage '{stage.Name}' names a responsibility ({stage.ResponsibilityKey})");
+                return;
+            }
+            status["responsible"] = new JsonObject { ["kind"] = SlugWorkflowShape.ResponsibilityKind, ["key"] = stage.ResponsibilityKey, ["skip"] = Slug(skip) };
+            foreach (var step in leaving) step.Remove("roles");
         }
 
         private void LayStep(WorkflowTransition t)
@@ -134,21 +151,24 @@ public static class LegacyFlowChanges
                 if (t.ToStageId is { } first && _stages.TryGetValue(first, out var entered)) foreach (var s in Statuses) Set(s, "initial", Slug(s) == entered.Slug ? true : null);
                 return;
             }
-            var step = Steps.FirstOrDefault(x => OfPeople(x) && Leaves(x, stage.Slug) && EntityJson.Str(x["action"]) == t.ActionType);
+            var to = t.ToStageId is { } next && _stages.TryGetValue(next, out var into) ? into.Slug : End(t.ActionType);
+            var leaving = Steps.Where(x => OfPeople(x) && Leaves(x, stage.Slug)).ToList();
+            var step = leaving.FirstOrDefault(x => Act(x) == t.ActionType) ?? leaving.FirstOrDefault(x => Act(x) is null && EntityJson.Str(x["to"]) == to);
             if (!string.IsNullOrWhiteSpace(t.ConditionExpression)) { Left.Add($"the step '{t.ActionType}' of the stage '{stage.Stage.Name}' has a condition ({t.ConditionExpression})"); return; }
             if (step is null)
             {
+                if (leaving.Any(x => Act(x) is null)) { Left.Add($"the step '{t.ActionType}' of the stage '{stage.Stage.Name}' leads to '{to}'"); return; }
                 step = new JsonObject { ["slug"] = Free(Application.Definitions.Slug.FromName($"{t.ActionType} {stage.Slug}"), Steps), ["title"] = Text(t.ActionType, t.ActionType), ["from"] = new JsonArray(stage.Slug), ["action"] = t.ActionType };
                 ((JsonArray)_flow["transitions"]!).Add((JsonNode)step);
             }
             else if (_kept.Contains(Slug(step)!)) return;   // the first by priority was taken
             _kept.Add(Slug(step)!);
-            Set(step, "to", t.ToStageId is { } next && _stages.TryGetValue(next, out var into) ? into.Slug : End(t.ActionType));
+            Set(step, "to", to);
             if (t.Label is { Length: > 0 } label) Title(step, label, t.LabelFa);
-            Set(step, "permission", string.IsNullOrWhiteSpace(t.RequiredPermission) ? null : t.RequiredPermission);
+            if (!_legacy.Permissions.Contains(t.RequiredPermission ?? "")) Set(step, "permission", string.IsNullOrWhiteSpace(t.RequiredPermission) ? null : t.RequiredPermission);
             Set(step, "forbidInitiator", t.ForbidInitiator ? true : null);
             var roles = (stage.Stage.ResponsibleRole ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            if (roles.Length > 0) step["roles"] = new JsonArray(roles.Select(r => (JsonNode?)r).ToArray());
+            if (roles.Length > 0 && string.IsNullOrWhiteSpace(stage.Stage.ResponsibilityKey)) step["roles"] = new JsonArray(roles.Select(r => (JsonNode?)r).ToArray());
         }
 
         /// <summary>The status a run ends in by an act; one the delivered flow could not end in is added.</summary>

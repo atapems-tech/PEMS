@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
-using PEMS.WorkflowPlatform.Entities;
+using PEMS.Domain.Entities;
 
 namespace PEMS.Web.Definitions;
 
@@ -227,6 +227,8 @@ public sealed class ModelFlowCutoverStep(IServiceScopeFactory scopes, ILogger<Mo
         await using var startLock = await PEMS.Persistence.Initialization.StartLock.AcquireAsync(db, services.GetService<PEMS.Persistence.Initialization.StartLockOptions>(), logger, cancellationToken);
         foreach (var published in await services.GetRequiredService<IDefinitionStore>().ListPublishedAsync(SlugKinds.Workflow, "core", cancellationToken))
         {
+            if (ModelFlow.Parse(published.Key, published.PayloadJson) is null)
+                logger.LogWarning("The workflow {Flow} is of the engine before the flows and runs no more; draw it again as a flow in the workflow designer.", published.Key);
             if (CutoverLegacy.Of(JsonNode.Parse(published.PayloadJson)) is not { } legacy) continue;
             try { await RunAsync(services, db, published, legacy, cancellationToken); }
             catch (Exception e) when (e is DbException or DbUpdateException or InvalidOperationException)
@@ -235,6 +237,8 @@ public sealed class ModelFlowCutoverStep(IServiceScopeFactory scopes, ILogger<Mo
                 logger.LogError(e, "The cut-over of {Flow} failed and was undone; it runs again at the next start.", published.Key);
             }
         }
+        foreach (var left in await db.WorkflowInstances.Where(i => i.Status == "Running").GroupBy(i => i.BusinessObjectType).Select(g => new { g.Key, Count = g.Count() }).ToListAsync(cancellationToken))
+            logger.LogWarning("{Count} approvals of {Type} run in the old workflow tables and no flow takes them; they stay readable there.", left.Count, left.Key);
     }
 
     private async Task RunAsync(IServiceProvider services, PEMSDbContext db, PublishedDefinition published, CutoverLegacy legacy, CancellationToken ct)

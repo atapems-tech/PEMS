@@ -30,8 +30,7 @@
         "maturity.row"
       ],
       "flows": [
-        "maturity.assessment",
-        "maturity.maturity-assessment"
+        "maturity.assessment"
       ],
       "screens": [
         "maturity.assessment.detail",

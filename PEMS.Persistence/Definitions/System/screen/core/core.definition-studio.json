@@ -18,7 +18,8 @@
       "origin": {
         "kind": "page",
         "key": "definition-studio"
-      }
+      },
+      "replaces": ["workflow-binding-impact", "workflow-bindings", "workflow-designer", "workflow-details", "workflow-management"]
     },
     "menu": {
       "in": "definition-studio",

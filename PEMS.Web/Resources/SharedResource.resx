@@ -435,14 +435,11 @@
   <data name="Confirm_Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="Confirm_DiscardChanges" xml:space="preserve"><value>Close and discard the changes you have not saved?</value></data>
   <data name="MyWork_Module_WarehouseIntake" xml:space="preserve"><value>Warehouse intake</value></data>
-  <data name="MyWork_Stage_WarehouseIntake" xml:space="preserve"><value>Source from warehouse</value></data>
   <data name="Whi_Err_NotReleased" xml:space="preserve"><value>Materials can be requested only while the work order is Assigned, In Progress or On Hold.</value></data>
   <data name="Whi_Err_AlreadyRequested" xml:space="preserve"><value>The materials are already waiting in the warehouse queue.</value></data>
   <data name="Whi_Err_NothingToRequest" xml:space="preserve"><value>There is no stock line left to request.</value></data>
   <data name="MyWork_Module_PreProcurement" xml:space="preserve"><value>Pre-procurement</value></data>
-  <data name="MyWork_Stage_BuyerReview" xml:space="preserve"><value>Buyer review</value></data>
   <data name="MyWork_Module_PurchaseOrder" xml:space="preserve"><value>Purchase orders</value></data>
-  <data name="MyWork_Stage_Approval" xml:space="preserve"><value>Approval</value></data>
   <data name="Upload_Err_Empty" xml:space="preserve"><value>The file {0} is empty or has no name.</value></data>
   <data name="Upload_Err_TypeNotAllowed" xml:space="preserve"><value>The file {0} has a type that is not allowed here.</value></data>
   <data name="Upload_Err_TooLarge" xml:space="preserve"><value>The file {0} is larger than {1} MB.</value></data>
@@ -450,7 +447,6 @@
   <data name="Upload_Err_Infected" xml:space="preserve"><value>The file {0} was refused by the malware scanner.</value></data>
   <data name="Upload_Err_ScanFailed" xml:space="preserve"><value>The file {0} could not be checked by the malware scanner; try again or ask the administrator.</value></data>
   <data name="Upload_Err_NoPolicy" xml:space="preserve"><value>This page does not accept files.</value></data>
-  <data name="MyWork_Stage_HoldResolution" xml:space="preserve"><value>Resolve Hold</value></data>
   <data name="IRN" xml:space="preserve"><value>IRN</value></data>
   <data name="Palette_Title" xml:space="preserve"><value>Command palette</value></data>
   <data name="Palette_Placeholder" xml:space="preserve"><value>Search menus, records and actions...</value></data>

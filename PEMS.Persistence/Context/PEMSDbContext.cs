@@ -4,14 +4,11 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Configurations;
 using PEMS.Persistence.Identity;
-using PEMS.WorkflowPlatform.Entities;
-using PEMS.WorkflowPlatform.Interfaces;
-using PEMS.WorkflowPlatform.Services;
 
 namespace PEMS.Persistence.Context;
 
 public partial class PEMSDbContext
-    : IdentityDbContext<ApplicationUser, ApplicationRole, int>, IWorkflowDbContext
+    : IdentityDbContext<ApplicationUser, ApplicationRole, int>
 {
     /// <summary>Assembly that holds the migrations (project PEMS.Migrations), so this assembly changes only with its own code.</summary>
     public const string MigrationsAssemblyName = "PEMS.Migrations";
@@ -381,11 +378,7 @@ public partial class PEMSDbContext
     public DbSet<WorkOrderStatusHistory> WorkOrderStatusHistories { get; set; }
     public DbSet<WorkOrderChangeLog> WorkOrderChangeLogs { get; set; }
 
-    // ==============================================================================
-    // Workflow Platform (فاز A) - این DbSet ها اینترفیس IWorkflowDbContext (تعریف‌شده در
-    // پروژه‌ی مستقل PEMS.WorkflowPlatform) را پیاده‌سازی می‌کنند؛ طبق اصل Dependency
-    // Inversion، PEMS.WorkflowPlatform هیچ وابستگی‌ای به این پروژه ندارد.
-    // ==============================================================================
+    // The tables of the approvals before the flows of the models: kept to be read (their approvals moved, ModelFlowCutover). Nothing starts or decides in them.
     public DbSet<WorkflowDefinition> WorkflowDefinitions { get; set; }
     public DbSet<WorkflowVersion> WorkflowVersions { get; set; }
     public DbSet<WorkflowStage> WorkflowStages { get; set; }
@@ -463,8 +456,6 @@ public partial class PEMSDbContext
 
     public override int SaveChanges()
     {
-        // Phase 1 Hardening: نسخه‌ی Published/Retired گردش‌کار تغییرناپذیر است (ساختار، مراحل، گذارها)
-        WorkflowVersionImmutabilityGuard.Enforce(this);
         var pending = BeforeSave();
         var result = base.SaveChanges();
         if (pending.Count > 0)
@@ -477,7 +468,6 @@ public partial class PEMSDbContext
 
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
-        await WorkflowVersionImmutabilityGuard.EnforceAsync(this, cancellationToken);
         var pending = BeforeSave();
         var result = await base.SaveChangesAsync(cancellationToken);
         if (pending.Count > 0)
@@ -492,9 +482,8 @@ public partial class PEMSDbContext
     {
         base.OnModelCreating(modelBuilder);
 
-        // One IEntityTypeConfiguration<T> per entity in PEMS.Persistence/Configurations, and those of PEMS.WorkflowPlatform (its own assembly). What stands in ContextModel runs last.
+        // One IEntityTypeConfiguration<T> per entity in PEMS.Persistence/Configurations. What stands in ContextModel runs last.
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(PEMSDbContext).Assembly);
-        modelBuilder.ApplyConfigurationsFromAssembly(typeof(WorkflowInstance).Assembly);
         ContextModel.Apply(modelBuilder);
         ModelSeed.Apply(modelBuilder);
     }

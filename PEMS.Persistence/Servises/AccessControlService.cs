@@ -83,8 +83,7 @@ public class AccessControlService : IAccessControlService
     /// <summary>
     /// اقداماتی که «بای‌پس سراسری SystemAdmin» شامل آن‌ها نمی‌شود و حتی SystemAdmin هم باید
     /// RolePermissionGrant صریح (و قابل‌ممیزی) برای آن داشته باشد؛ در مسیر کاربر-آگاه، SoD هم
-    /// روی آن اعمال می‌شود. (۱) Break-Glass موجود: ExecutionGate.EmergencyOverride و تمام
-    /// WorkflowManagement. (۲) تاییدیه‌های مستقل چرخه‌ی تدارکات که SystemAdmin نباید بی‌صدا جای
+    /// روی آن اعمال می‌شود. (۱) Break-Glass موجود: ExecutionGate.EmergencyOverride. (۲) تاییدیه‌های مستقل چرخه‌ی تدارکات که SystemAdmin نباید بی‌صدا جای
     /// تاییدکننده‌ی مستقل را بگیرد: ProcurementPackage / Tender / PurchaseOrder / Contracts با
     /// Approve. هیچ Grant برای SystemAdmin Seed نمی‌شود (Fail-Closed)؛ دسترسی اضطراری فقط با
     /// Grant صریح و ثبت‌شده توسط مدیر دارای اختیار ممکن است.
@@ -92,7 +91,6 @@ public class AccessControlService : IAccessControlService
     public static bool RequiresExplicitGrant(string resourceName, string actionName)
     {
         if (resourceName == "ExecutionGate" && actionName == "EmergencyOverride") return true;
-        if (resourceName == "WorkflowManagement") return true;
         return actionName == "Approve" && ExplicitGrantApprovalResources.Contains(resourceName);
     }
 

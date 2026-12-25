@@ -19,7 +19,7 @@ public class PartCatalogueRequest : BaseEntity
     public string? CurrentStepKey { get; set; }
 
     /// <summary>
-    /// WorkflowInstance جاری/آخر در PEMS.WorkflowPlatform (مرجع نهایی مسیر تأیید). null = درخواست Legacy که با مسیریاب قدیمی
+    /// WorkflowInstance آخر در جدول‌های موتور پیشین گردش‌کار (فقط خواندنی). null = درخواست Legacy که با مسیریاب قدیمی
     /// ماژول ثبت شده؛ Steps/Approvals فقط Projection خواندنی برای UI/چاپ هستند.
     /// </summary>
     public int? WorkflowInstanceId { get; set; }

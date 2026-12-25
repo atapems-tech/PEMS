@@ -663,7 +663,6 @@
     } },
     "model.phaseAccess": { "type": "object", "description": { "en": "The inputs of model.phaseAccess.", "fa": "ورودی‌های model.phaseAccess." }, "properties": {
       "status": { "type": "string", "description": { "en": "The field that holds the status of a record.", "fa": "فیلدی که وضعیت رکورد را نگه می‌دارد." } },
-      "stage": { "$ref": "#/inputs/model.phaseAccess.stage", "description": { "en": "The workflow instance whose current stage names the phase.", "fa": "نمونه گردش‌کاری که مرحله جاری آن فاز را تعیین می‌کند." } },
       "phases": { "type": "array", "description": { "en": "The phases, each known by its status or its stage; one is the default.", "fa": "فازها؛ هرکدام با وضعیت یا مرحله شناخته می‌شود و یکی پیش‌فرض است." }, "items": { "$ref": "#/inputs/model.phaseAccess.phase" } },
       "parts": { "type": "object", "description": { "en": "The parts of a record by key: title, permission and the access in each phase.", "fa": "بخش‌های رکورد بر پایه کلید: عنوان، مجوز و دسترسی در هر فاز." } },
       "correct": { "$ref": "#/inputs/model.phaseAccess.correct", "description": { "en": "What a correction also needs.", "fa": "آنچه اصلاح نیز لازم دارد." } },
@@ -671,9 +670,6 @@
       "messages": { "$ref": "#/inputs/model.phaseAccess.messages", "description": { "en": "The code and the text of each refusal.", "fa": "کد و متن هر رد." } },
       "log": { "$ref": "#/inputs/model.phaseAccess.log", "description": { "en": "The change log: its entity and the value of each property.", "fa": "گزارش تغییرات: موجودیت آن و مقدار هر ویژگی." } },
       "denial": { "$ref": "#/inputs/model.phaseAccess.denial", "description": { "en": "The access denial recorded for a refused change in a final phase.", "fa": "رد دسترسی که برای تغییر ردشده در فاز پایانی ثبت می‌شود." } }
-    } },
-    "model.phaseAccess.stage": { "type": "object", "description": { "en": "The inputs of model.phaseAccess.stage.", "fa": "ورودی‌های model.phaseAccess.stage." }, "properties": {
-      "instanceKey": { "type": "string", "description": { "en": "The key of the workflow instance, with {id}.", "fa": "کلید نمونه گردش‌کار، با {id}." } }
     } },
     "model.phaseAccess.phase": { "type": "object", "description": { "en": "The inputs of model.phaseAccess.phase.", "fa": "ورودی‌های model.phaseAccess.phase." }, "properties": {
       "key": { "type": "string", "description": { "en": "The name of the phase.", "fa": "نام فاز." } },
@@ -1697,57 +1693,6 @@
         "not": {"description": {"en": "The values the parameter may not have; it also holds when the request gives none.", "fa": "مقدارهایی که پارامتر نباید داشته باشد؛ وقتی درخواست مقداری ندهد نیز برقرار است."}},
         "given": {"description": {"en": "true: the request gives any value; false: it gives none.", "fa": "true: درخواست هر مقداری بدهد؛ false: درخواست مقداری ندهد."}}
       } },
-    "workflow": { "type": "object", "description": { "en": "The inputs of workflow.", "fa": "ورودی‌های workflow." }, "properties": {
-      "$schema": { "description": { "en": "The schema address of the file; not read by the engine.", "fa": "نشانی شِمای فایل؛ موتور آن را نمی‌خواند." } },
-      "module": { "description": { "en": "The slug of the module that owns the part.", "fa": "نامک ماژولی که مالک این بخش است." } },
-      "context": { "description": { "en": "The context read for the part: where its extra data comes from.", "fa": "زمینه‌ای که برای این بخش خوانده می‌شود: جایی که داده تکمیلی از آن می‌آید." } },
-      "name": { "description": { "en": "The name of the part.", "fa": "نام این بخش." } },
-      "description": { "description": { "en": "A description, in fa and en where it is shown.", "fa": "توضیح؛ اگر نشان داده شود به فارسی و انگلیسی." } },
-      "stages": { "type": "array", "items": { "$ref": "#/inputs/workflow.stage" }, "description": { "en": "The stages of the old workflow.", "fa": "مرحله‌های گردش‌کار قدیمی." } },
-      "transitions": { "type": "array", "items": { "$ref": "#/inputs/workflow.transition" }, "description": { "en": "The moves between statuses or stages.", "fa": "جابه‌جایی‌ها میان وضعیت‌ها یا مرحله‌ها." } },
-      "contract": { "$ref": "#/inputs/workflow.contract", "description": { "en": "What the definitions of the module rely on in the workflow: a version that breaks it is not published.", "fa": "آنچه تعریف‌های ماژول در گردش‌کار به آن تکیه دارند: نسخه‌ای که آن را بشکند منتشر نمی‌شود." } }
-    } },
-    "workflow.contract": { "type": "object", "description": { "en": "What the definitions of the module rely on in the workflow; a version that breaks it cannot be published.", "fa": "آنچه تعریف‌های ماژول در گردش‌کار به آن تکیه دارند؛ نسخه‌ای که آن را بشکند منتشر نمی‌شود." }, "properties": {
-      "objectType": { "description": { "en": "The object type the workflow is started for (the binding key).", "fa": "نوع شیئی که گردش‌کار برای آن آغاز می‌شود (کلید اتصال)." } },
-      "actions": { "description": { "en": "The actions the module runs; each is on a transition.", "fa": "کنش‌هایی که ماژول اجرا می‌کند؛ هرکدام روی یک گذار است." } },
-      "stages": { "description": { "en": "The stages read by name: name and, where it matters, type.", "fa": "مرحله‌هایی که با نام خوانده می‌شوند: name و در صورت نیاز type." } },
-      "transitions": { "description": { "en": "The hand-overs that must exist: from, action, to.", "fa": "گذارهایی که باید باشند: from، action، to." } },
-      "businessStatus": { "description": { "en": "True: every stage needs a business status.", "fa": "true: هر مرحله وضعیت کسب‌وکاری لازم دارد." } },
-      "ownActions": { "description": { "en": "Action names of the module beyond the core ones.", "fa": "نام کنش‌های خود ماژول افزون بر کنش‌های اصلی." } }
-    } },
-    "workflow.stage": { "type": "object", "description": { "en": "The inputs of workflow.stage.", "fa": "ورودی‌های workflow.stage." }, "properties": {
-      "key": { "description": { "en": "The key: the column, field or name that identifies the row or entry.", "fa": "کلید: ستون، فیلد یا نامی که ردیف یا مدخل را مشخص می‌کند." } },
-      "name": { "description": { "en": "The name of the part.", "fa": "نام این بخش." } },
-      "nameFa": { "description": { "en": "The Persian name.", "fa": "نام فارسی." } },
-      "order": { "description": { "en": "The order: a number, or the field rows are ordered by.", "fa": "ترتیب: یک عدد، یا فیلدی که ردیف‌ها با آن مرتب می‌شوند." } },
-      "stageType": { "description": { "en": "The type of the stage.", "fa": "نوع مرحله." } },
-      "responsibleRole": { "description": { "en": "The role that acts in the stage.", "fa": "نقشی که در این مرحله اقدام می‌کند." } },
-      "approvalStrategy": { "description": { "en": "How approvals are counted: any, all or a minimum.", "fa": "شیوه شمارش تأییدها: هرکدام، همه یا حداقل." } },
-      "minimumApprovalCount": { "description": { "en": "The least number of approvals.", "fa": "کمترین تعداد تأیید." } },
-      "isMandatory": { "description": { "en": "The stage may not be skipped.", "fa": "این مرحله را نمی‌توان رد کرد." } },
-      "isSkippable": { "description": { "en": "The stage may be skipped.", "fa": "این مرحله را می‌توان رد کرد." } },
-      "isDelegatable": { "description": { "en": "The task of the stage may be delegated.", "fa": "کار این مرحله قابل واگذاری است." } },
-      "isEscalatable": { "description": { "en": "The stage escalates when it is late.", "fa": "این مرحله هنگام تأخیر ارجاع به بالا می‌شود." } },
-      "timeoutHours": { "type": "number", "description": { "en": "Hours after which the stage is late.", "fa": "ساعت‌هایی که پس از آن مرحله دیرشده است." } },
-      "escalationRole": { "type": "string", "description": { "en": "The role told when the stage or status is late.", "fa": "نقشی که هنگام تأخیر مرحله یا وضعیت خبردار می‌شود." } },
-      "notificationKey": { "description": { "en": "The key of the notification of the stage.", "fa": "کلید اعلان این مرحله." } },
-      "description": { "description": { "en": "A description, in fa and en where it is shown.", "fa": "توضیح؛ اگر نشان داده شود به فارسی و انگلیسی." } },
-      "businessStatus": { "description": { "en": "The business status the record shows in this stage.", "fa": "وضعیت کسب‌وکاری که رکورد در این مرحله نشان می‌دهد." } },
-      "responsibilityKey": { "description": { "en": "The key of the responsibility rule of the stage.", "fa": "کلید قاعده مسئولیت این مرحله." } },
-      "entryCondition": { "description": { "en": "The condition to enter the stage.", "fa": "شرط ورود به این مرحله." } },
-      "responsible": { "description": { "en": "Who acts in this status: roles, a field or a function.", "fa": "چه کسی در این وضعیت اقدام می‌کند: نقش‌ها، یک فیلد یا یک تابع." } }
-    } },
-    "workflow.transition": { "type": "object", "description": { "en": "The inputs of workflow.transition.", "fa": "ورودی‌های workflow.transition." }, "properties": {
-      "from": { "type": "string", "description": { "en": "The start: the status left, the field read, or the source row.", "fa": "آغاز: وضعیتی که ترک می‌شود، فیلدی که خوانده می‌شود، یا ردیف مبدأ." } },
-      "to": { "type": "string", "description": { "en": "The end: the status reached, the field written, or who is told.", "fa": "پایان: وضعیتی که به آن می‌رسد، فیلدی که نوشته می‌شود، یا کسی که خبردار می‌شود." } },
-      "action": { "description": { "en": "The action this part names or runs.", "fa": "کنشی که این بخش نام می‌برد یا اجرا می‌کند." } },
-      "condition": { "type": "string", "description": { "en": "The condition under which the move is offered.", "fa": "شرطی که جابه‌جایی با آن عرضه می‌شود." } },
-      "priority": { "description": { "en": "The order among moves from the same stage.", "fa": "ترتیب میان جابه‌جایی‌های یک مرحله." } },
-      "permission": { "type": "string", "description": { "en": "The permission a user needs for this part.", "fa": "مجوزی که کاربر برای این بخش لازم دارد." } },
-      "forbidInitiator": { "type": "boolean", "description": { "en": "Whoever started the record may not take this move.", "fa": "آغازکننده رکورد نمی‌تواند این جابه‌جایی را انجام دهد." } },
-      "label": { "description": { "en": "The label shown to the user, in fa and en or a field that gives it.", "fa": "برچسبی که به کاربر نشان داده می‌شود، به فارسی و انگلیسی یا فیلدی که آن را می‌دهد." } },
-      "labelFa": { "description": { "en": "The Persian label.", "fa": "برچسب فارسی." } }
-    } },
     "route": { "type": "object", "description": { "en": "The inputs of route.", "fa": "ورودی‌های route." }, "properties": {
       "pattern": { "description": { "en": "The pattern: of an address, or of a number.", "fa": "الگو: الگوی نشانی یا شماره." } },
       "target": { "description": { "en": "The target: the model or entity a lookup points to, or the address a route leads to.", "fa": "مقصد: مدل یا موجودیتی که جست‌وجو به آن اشاره می‌کند، یا نشانی‌ای که مسیر به آن می‌رسد." } },

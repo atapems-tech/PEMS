@@ -114,7 +114,9 @@
       "completed": "completed",
       "rejected": "rejected",
       "returned": "scoring",
-      "cancelled": "rejected"
+      "cancelled": "rejected",
+      "context": "StaffEvaluation",
+      "module": "Services"
     }
   }
 }

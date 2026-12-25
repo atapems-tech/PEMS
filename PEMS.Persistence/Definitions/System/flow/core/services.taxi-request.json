@@ -127,7 +127,9 @@
       "completed": "completed",
       "rejected": "rejected",
       "returned": "manager-approval",
-      "cancelled": "rejected"
+      "cancelled": "rejected",
+      "context": "TaxiRequest",
+      "module": "Services"
     }
   }
 }

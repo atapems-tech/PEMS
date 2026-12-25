@@ -1,8 +1,6 @@
 using System.Globalization;
 using PEMS.Application.ActorResolution;
 using PEMS.Persistence.Context;
-using PEMS.WorkflowPlatform.Entities;
-using PEMS.WorkflowPlatform.Interfaces;
 
 namespace PEMS.Web.Definitions;
 
@@ -54,16 +52,12 @@ public static partial class ModelFlows
             _facts ??= Flow is { Facts.Count: > 0 } ? await ModelFlowRouting.ValuesAsync(services, db, Flow, type, row, ct) : new Dictionary<string, object?>();   // SCRUM-1069
             if (ModelFlowActors.Pick(status.Actors, ModelFlowRouting.With(row, _facts), invocation.UserName, invocation.Roles, whenUser) is not { } owner)
                 return new(FlowResolutionKind.Skipped, "EntryCondition", [], "EntryCondition", null, status.Actors[0].Skip);
-            // no resolver configured: fail closed, as the old engine (WorkflowRuntimeService.cs:513)
-            if (services.GetService<IWorkflowActorResolutionHook>() is not { } hook)
+            // no resolver configured: fail closed
+            if (services.GetService<IEnterpriseActorResolver>() is not { } resolver)
                 return new(FlowResolutionKind.Failed, ActorResolutionStates.NoConfiguration, []);
-            RecordSql.IsModelKey(type.FlowKey, out var module, out _);
             var facts = ModelFlowActors.Facts(type, row);
             foreach (var (name, value) in _facts) facts[name] = value is null ? null : EntityJson.Show(RecordValues.Shown(value));   // SCRUM-1069
-            var outcome = await hook.ResolveAsync(new WorkflowActorResolutionContext(
-                new WorkflowInstance { Module = module, BusinessObjectType = type.Key, BusinessObjectId = Id, InitiatedById = initiator },
-                new WorkflowStage { Name = status.Slug, ResponsibilityKey = owner.Key }, facts, initiator), ct);
-            return ModelFlowActors.From(outcome, owner.Skip);
+            return ModelFlowActors.From(await resolver.ResolveAsync(new ActorResolutionRequest(owner.Key, initiator ?? 0, facts), ct), owner.Skip);
         }
 
         public Task CloseAsync(string left, CancellationToken ct)

@@ -12,6 +12,5 @@
   <Project Path="PEMS.UI.Tests/PEMS.UI.Tests.csproj" />
   <Project Path="PEMS.UI/PEMS.UI.csproj" />
   <Project Path="PEMS.Web/PEMS.Web.csproj" Id="1e7261f8-3410-4c1e-9ed4-43046fb4d550" />
-  <Project Path="PEMS.WorkflowPlatform/PEMS.WorkflowPlatform.csproj" />
   <Project Path="tools/PemsVendorTool/PemsVendorTool.csproj" />
 </Solution>

@@ -33,7 +33,6 @@
     <ProjectReference Include="..\PEMS.Migrations\PEMS.Migrations.csproj" />
     <ProjectReference Include="..\PEMS.Shared\PEMS.Shared.csproj" />
     <ProjectReference Include="..\PEMS.UI\PEMS.UI.csproj" />
-    <ProjectReference Include="..\PEMS.WorkflowPlatform\PEMS.WorkflowPlatform.csproj" />
   </ItemGroup>
 
   <!-- Smaller deployment package (env publishes only: dotnet publish -p:PemsEnv=<name>): no debug symbols, and only the UI languages' satellite resources
