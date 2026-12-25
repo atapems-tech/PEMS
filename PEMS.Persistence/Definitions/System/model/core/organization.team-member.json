@@ -279,25 +279,6 @@
           }
         }
       },
-      "team-member-choices": {
-        "version": 1,
-        "title": { "en": "Active members of a team, for a choice", "fa": "اعضای فعال تیم، برای انتخاب" },
-        "description": { "en": "Active members of a team, for a choice", "fa": "اعضای فعال تیم، برای انتخاب" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "Team.View",
-          "parameters": {
-            "recordType": "organization.team-member",
-            "fields": ["employee", "role"],
-            "where": { "team": "param:teamId", "is-active": true },
-            "sort": ["id"],
-            "allRows": true,
-            "lookups": [{ "name": "name", "field": "employee", "label": "{FirstName} {LastName}" }, { "name": "roleName", "field": "role", "label": "Name" }],
-            "as": { "employeeId": "employee", "role": "roleName" }
-          }
-        }
-      },
       "employee-team-history-base": {
         "version": 1,
         "title": { "en": "Team history of an employee, all rows", "fa": "تاریخچه‌ی تیم کارمند، همه‌ی ردیف‌ها" },

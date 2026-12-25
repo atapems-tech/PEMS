@@ -4,7 +4,7 @@
     python3 tools/definitions/make_workbench.py
 
 data-source: definitions-grid, definition-kinds-grid, definition-usages-grid  (providers in PEMS.Web/Definitions/DefinitionWorkbenchProviders.cs, permission Definitions.View)
-action:      definition-create, definition-save-draft, definition-validate, definition-publish, definition-discard, definition-rollback  (operation.invoke over IDefinitionWorkbench)
+action:      definition-create, definition-save-draft, definition-validate, definition-publish, definition-discard  (operation.invoke over IDefinitionWorkbench)
 form:        definition-create, definition-save-draft
 page:        definition-workbench (list), definition-details (record + usages), definition-kinds (kind catalog and storage report)
 """
@@ -52,8 +52,6 @@ for k, op, en, fa, ok_en, ok_fa in (("validate", "Validate", "Validate draft", "
                                     ("publish", "Publish", "Publish draft", "انتشار پیش‌نویس", "The draft was published.", "پیش‌نویس منتشر شد."),
                                     ("discard", "DiscardDraft", "Discard draft", "حذف پیش‌نویس", "The draft was discarded.", "پیش‌نویس حذف شد.")):
     action("definition-" + k, t(en, fa), {"_action": op, "reference": "field:id", "actor": actor}, t(ok_en, ok_fa))
-action("definition-rollback", t("Roll back to a version", "بازگشت به نسخه"),
-       {"_action": "Rollback", "reference": "field:id", "toVersion": "field:toVersion", "actor": actor}, t("The definition was rolled back.", "تعریف به نسخه قبلی برگشت."))
 
 
 def form(key, title_en, title_fa, submit_en, submit_fa, permission, fields):
@@ -96,7 +94,7 @@ cols = [{"key": "key", "header": t("Key", "کلید"), "width": 240}, {"key": "k
             {"key": "validate", "label": t("Validate", "اعتبارسنجی"), "url": "/a/definition-validate", "method": "post"},
             {"key": "publish", "label": t("Publish", "انتشار"), "url": "/a/definition-publish", "method": "post", "tone": "primary", "confirm": t("Publish the draft?", "پیش‌نویس منتشر شود؟")},
             {"key": "discard", "label": t("Discard draft", "حذف پیش‌نویس"), "url": "/a/definition-discard", "method": "post", "tone": "danger", "confirm": t("Discard the draft?", "پیش‌نویس حذف شود؟")}]}]
-write("page", "definition-workbench", t("Definition workbench", "میز کار تعریف‌ها"), t("Every definition of the store: create, edit as a draft, validate, publish, roll back", "همه تعریف‌ها"),
+write("page", "definition-workbench", t("Definition workbench", "میز کار تعریف‌ها"), t("Every definition of the store: create, edit as a draft, validate, publish", "همه تعریف‌ها"),
       {"layout": "list-page", "route": "definition-workbench", "permission": "Definitions.View", "template": "entity-list",
        "args": {"id": "definition-workbench", "url": "/d/definitions-grid", "idField": "ref", "viewsKey": "definition-workbench", "newUrl": "/f/definition-create", "newLabel": t("New definition", "تعریف جدید"), "columns": cols}})
 

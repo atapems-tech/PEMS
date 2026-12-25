@@ -84,7 +84,7 @@ A new or converted definition is merged only when every line holds. Nothing that
 | What is not yet in the four-kind target | Count | Fixed by |
 |---|---|---|
 | Old-style members in screens: pages, forms, sources, actions | 364 / 557 / 839 / 762 | the module conversion of their module: each becomes a model section, or the screen stays for a cross-model page |
-| Old-style members in models | 57 / 70 / 266 / 59 | the same, into `list`, `form`, `detail`. Done with SCRUM-1328: 0 / 0, and 662 sources and 263 actions that more than their model uses (`tools/unify/old-members.md`) |
+| Old-style members in models | 57 / 70 / 266 / 59 | the same, into `list`, `form`, `detail`. Done with SCRUM-1328: 0 / 0, and 665 sources and 263 actions that more than their model uses (`tools/unify/old-members.md`) |
 | Old-style members in modules | forms 70, sources 162, actions 100 | the same |
 | Models with a `list` section | 40 of 213 | every converted model gets `list`, `form` and `detail` |
 | Flows still in the old stage shape | 32 of 46 | each moves to statuses and transitions with a `legacy` cut-over, with its module |
