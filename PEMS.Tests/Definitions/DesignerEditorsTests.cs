@@ -6,75 +6,13 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-810 (form designer), 811 (operation arguments), 813 (menu tree and separation of duties): the typed editors change the draft the way the stored forms ask, and the pure parts of the providers behave.
+/// SCRUM-811 (operation arguments), 813 (menu tree and separation of duties): the typed editors change the draft the way the stored forms ask, and the pure parts of the providers behave.
 /// Real definition service and workbench over the in-memory database.
 /// </summary>
 public sealed class DesignerEditorsTests
 {
     private const string User = "tester";
-    private const string Reference = "core:form:guard.form";
-
-    private static async Task<(DefinitionDesigner Designer, DefinitionService Service, int Id)> WorldWithFormAsync()
-    {
-        var w = new DefinitionTestWorld();
-        var (service, _, db) = w.NewService();
-        var created = await service.CreateAsync(DefinitionTestWorld.CreateForm("guard.form"), User);
-        var workbench = new DefinitionWorkbench(service, new DefinitionImpactService(db, []));
-        return (new DefinitionDesigner(service, workbench), service, created.Value!.Summary.Id);
-    }
-
     private static async Task<JsonObject> DraftAsync(DefinitionService service, int id) => (JsonObject)JsonNode.Parse((await service.GetDraftAsync(id)).Value!.PayloadJson)!;
-
-    [Fact]
-    public async Task A_field_is_edited_in_place_with_only_the_arguments_given_and_a_dash_removes_a_setting()
-    {
-        var (designer, service, id) = await WorldWithFormAsync();
-        var done = await designer.EditFormFieldAsync(Reference, "tag", "Tag number", "شماره تگ", "text", "true", "values.kind == 'a'", null, null, "2", "30", "^[A-Z]+$", "2", null, "Help", "راهنما", User);
-        Assert.True(done.Success, done.Error);
-        var field = (JsonObject)((JsonArray)(await DraftAsync(service, id))["fields"]!)[0]!;
-        Assert.Equal("Tag number", (string)field["label"]!["en"]!);
-        Assert.Equal("شماره تگ", (string)field["label"]!["fa"]!);
-        Assert.True((bool)field["required"]!);
-        Assert.Equal("values.kind == 'a'", (string)field["visible"]!);
-        Assert.Equal((2, 30, 2), ((int)field["minLength"]!, (int)field["maxLength"]!, (int)field["span"]!));
-        Assert.Equal("^[A-Z]+$", (string)field["pattern"]!);
-        Assert.Equal("Help", (string)field["helpText"]!["en"]!);
-
-        Assert.True((await designer.EditFormFieldAsync(Reference, "tag", null, null, null, null, "-", null, null, null, "-", null, null, null, null, null, User)).Success);
-        field = (JsonObject)((JsonArray)(await DraftAsync(service, id))["fields"]!)[0]!;
-        Assert.False(field.ContainsKey("visible"));
-        Assert.False(field.ContainsKey("maxLength"));
-        Assert.Equal(2, (int)field["minLength"]!);                           // not given: unchanged
-    }
-
-    [Theory]
-    [InlineData("missing", null, "has no field")]
-    [InlineData("tag", "maybe", "true or false")]
-    public async Task A_bad_field_edit_is_refused_with_the_reason_and_the_draft_is_not_changed(string name, string? required, string reason)
-    {
-        var (designer, service, id) = await WorldWithFormAsync();
-        var before = (await service.GetDraftAsync(id)).Value!.PayloadJson;
-        var result = await designer.EditFormFieldAsync(Reference, name, null, null, null, required, null, null, null, null, null, null, null, null, null, null, User);
-        Assert.False(result.Success);
-        Assert.Contains(reason, result.Error);
-        Assert.Equal(before, (await service.GetDraftAsync(id)).Value!.PayloadJson);
-    }
-
-    [Fact]
-    public async Task The_layout_and_a_rule_of_the_form_are_set_without_json()
-    {
-        var (designer, service, id) = await WorldWithFormAsync();
-        Assert.True((await designer.SetFormLayoutAsync(Reference, "2", "true", "Save it", "ذخیره کن", User)).Success);
-        Assert.False((await designer.SetFormLayoutAsync(Reference, "3", null, null, null, User)).Success);
-        Assert.True((await designer.AddFormRuleAsync(Reference, "values.a < values.b", "tag", "A before B", "الف قبل از ب", User)).Success);
-        Assert.False((await designer.AddFormRuleAsync(Reference, "values.a < values.b", "tag", "", "x", User)).Success);       // a message needs both languages
-        var form = await DraftAsync(service, id);
-        Assert.Equal(2, (int)form["columns"]!);
-        Assert.True((bool)form["warnOnLeave"]!);
-        Assert.Equal("Save it", (string)form["submitLabel"]!["en"]!);
-        var rule = Assert.Single((JsonArray)form["rules"]!);
-        Assert.Equal(("values.a < values.b", "tag"), (((string)rule!["expression"]!), (string)rule["field"]!));
-    }
 
     [Theory]
     [InlineData("actor", "context:userName")]

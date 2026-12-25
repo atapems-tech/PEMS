@@ -41,31 +41,6 @@ public interface IDefinitionDesigner
     [PEMS.Application.Common.PemsOperation("Designer", "CreateAction", "Definitions.Create")]
     Task<(bool Success, string? Error)> CreateActionAsync(string key, string? appKey, string model, string action, string? argsJson, string successEn, string successFa, string? redirect, string actor);
 
-    // ---- SCRUM-810: the form designer edits one field in place and the layout and rules of the form, with no JSON
-
-    /// <summary>Edits the field <paramref name="name"/> of a form draft: every argument that is not empty replaces that property of the field, <c>-</c> removes it. The kind, conditions (visible, requiredWhen, readOnlyWhen), length limits, pattern, span and the data source of the options are the arguments.</summary>
-    [PEMS.Application.Common.PemsOperation("Designer", "EditFormField", "Definitions.Edit")]
-    Task<(bool Success, string? Error)> EditFormFieldAsync(string reference, string name, string? titleEn, string? titleFa, string? kind, string? required, string? visible, string? requiredWhen, string? readOnlyWhen,
-        string? minLength, string? maxLength, string? pattern, string? span, string? optionsFrom, string? helpEn, string? helpFa, string actor);
-
-    /// <summary>The layout of a form draft: columns (1 or 2), warn on leave, and the label of the submit button.</summary>
-    [PEMS.Application.Common.PemsOperation("Designer", "SetFormLayout", "Definitions.Edit")]
-    Task<(bool Success, string? Error)> SetFormLayoutAsync(string reference, string? columns, string? warnOnLeave, string? submitEn, string? submitFa, string actor);
-
-    /// <summary>A rule across the fields of a form draft: the expression must be true, otherwise the message is shown on the field (or on the form).</summary>
-    [PEMS.Application.Common.PemsOperation("Designer", "AddFormRule", "Definitions.Edit")]
-    Task<(bool Success, string? Error)> AddFormRuleAsync(string reference, string expression, string? field, string messageEn, string messageFa, string actor);
-
-    // ---- SCRUM-811: the action designer sets the access decision of an operation action
-
-    /// <summary>The access-control decision of an operation action (setting <c>guard</c>): resource, action, the source of the record id and the mode (sod or strict).</summary>
-    [PEMS.Application.Common.PemsOperation("Designer", "SetActionGuard", "Definitions.Edit")]
-    Task<(bool Success, string? Error)> SetActionGuardAsync(string reference, string resource, string action, string? resourceId, string? mode, string actor);
-
-    /// <summary>The phase guard of an operation action (setting <c>phaseGuard</c>): the model with the phase access, the part, the action and the sources of the record, the reason and the record reference.</summary>
-    [PEMS.Application.Common.PemsOperation("Designer", "SetPhaseGuard", "Definitions.Edit")]
-    Task<(bool Success, string? Error)> SetPhaseGuardAsync(string reference, string recordType, string part, string action, string? recordId, string? reason, string? recordRef, string actor);
-
     // ---- SCRUM-812: the data-source designer edits the settings of an entity list
 
     /// <summary>The settings of an entity grid data source draft (provider entity): the entity, the fields shown, the fields the search reads, the default sort, the fixed row scope (a JSON object property to value) and the page size.</summary>

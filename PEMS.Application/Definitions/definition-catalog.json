@@ -747,6 +747,11 @@
       "openIn": { "type": "string", "enum": [ "page", "dialog" ], "description": { "en": "Where a link to the form opens it: a page of its own, or a dialog over the page.", "fa": "پیوند فرم آن را کجا باز می‌کند: صفحه‌ی خودش یا پنجره‌ای روی همان صفحه." } },
       "warnOnLeave": { "type": "boolean", "description": { "en": "True: leaving with unsaved changes asks first.", "fa": "true: پیش از رفتن با تغییرات ذخیره‌نشده می‌پرسد." } },
       "permission": { "type": "string", "description": { "en": "The permission the form asks.", "fa": "مجوزی که فرم می‌خواهد." } },
+      "rules": { "type": "array", "description": { "en": "Rules over several fields; the form is not saved while one does not hold.", "fa": "قاعده‌هایی روی چند فیلد؛ تا یکی برقرار نباشد فرم ذخیره نمی‌شود." }, "items": { "type": "object", "properties": {
+        "expression": { "type": "string", "description": { "en": "An expression over values, user and request that must be true.", "fa": "عبارتی روی values، user و request که باید درست باشد." } },
+        "message": { "$ref": "#/definitions/texts", "description": { "en": "What is said when it is not true.", "fa": "آنچه وقتی درست نیست گفته می‌شود." } },
+        "field": { "type": "string", "of": "fields", "description": { "en": "The field the message stands at; left out, the form.", "fa": "فیلدی که پیام کنار آن می‌آید؛ بدون آن، خود فرم." } }
+      } } },
       "sections": { "type": "array", "description": { "en": "The parts of the form, in their order: tabs, cards or plain groups of its fields.", "fa": "بخش‌های فرم به ترتیب: زبانه، کارت یا گروه ساده‌ای از فیلدهایش." }, "items": { "type": "object", "properties": {
         "key": { "type": "string", "description": { "en": "The name of the part.", "fa": "نام بخش." } },
         "title": { "$ref": "#/definitions/texts", "description": { "en": "Its heading, or the text of its tab.", "fa": "سرعنوان آن یا متن زبانه‌اش." } },

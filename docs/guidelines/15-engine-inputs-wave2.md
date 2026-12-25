@@ -1806,7 +1806,7 @@ A list of the section `seed` (a value list or `"sample": true` rows) names its m
 
 ## SCRUM-65 and SCRUM-78: the look of a form and of a list, without JSON
 
-- **`form`** in the catalog holds what a form says of its look: `title`, `submitLabel`, `columns`, `openIn`, `warnOnLeave`, `permission` and `sections` (each with `key`, `title`, `presentation`, `columns`, `fields`). A form of a model includes it, so the form of a part offers them. `tab` sections one after the other are one row of tabs.
+- **`form`** in the catalog holds what a form says of its look: `title`, `submitLabel`, `columns`, `openIn`, `warnOnLeave`, `permission`, `rules` and `sections` (each with `key`, `title`, `presentation`, `columns`, `fields`). A form of a model includes it, so the form of a part offers them. `tab` sections one after the other are one row of tabs.
 - **Rows typed in a form**: `itemRows` of a field, with a `columns` list (`text`, `number` or `lookup` with its source).
 - A field or column written by its name alone becomes an object by itself when a part is written under it (`DefinitionParts.Grow`).
 - The input of a field (`kind`) and the side of a column (`align`) are chosen from a list. Order is changed with up and down; nothing is dragged.
@@ -1818,3 +1818,7 @@ A list of the section `seed` (a value list or `"sample": true` rows) names its m
 - `core:workflow:<key>@stored` opens the flow that holds the workflow with all its sections; a workflow made on the designer, which has a row of its own, opens as it is. So the parts of a flow (timers, facts) are found on the page of the flow in both cases.
 - The picture of the flow is the preview of the draft (SCRUM-1269).
 - Test: `DefinitionCatalogTests.A_container_is_shown_and_changed_as_it_is_stored_under_the_stored_mark`.
+
+## The old editor forms are gone (SCRUM-1268)
+
+`designer-edit-form-field`, `designer-form-layout`, `designer-form-rule`, `designer-action-guard`, `designer-phase-guard` and `definition-save-draft` had no page that opened them. The form of a part writes the same places (a field, the look and the rules of a form, `guard` and `phaseGuard` of an operation action), so they, their operations and the source `designer-field-kinds` are deleted. The JSON of a whole part is still saved by `definition-edit-json`.
