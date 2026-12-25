@@ -312,8 +312,6 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
         var grouped = Compute(rows.Select(r => names.Select((n, at) => bucket is not null && at == 0 ? r[n] : RecordValues.Shown(r[n])).ToArray()), groups, measures, derived, settings, bucket);
         // SCRUM-1028: a group by a lookup field gets the label of the row it points to (lookups name group fields)
         await RecordLookups.ApplyAsync(scope.ServiceProvider, db, type, grouped, request.Parameters.GetValueOrDefault("lookups"), request.Roles, request.UserName, request.Culture, ct);
-        foreach (var (second, group) in request.Parameters.Json(RecordGridProvider.AliasParameter) as JsonObject ?? [])   // SCRUM-1398: "as", a second name of a group field, as in a grid
-            foreach (var row in grouped) row[second] = row.GetValueOrDefault(EntityJson.Str(group) ?? "");
         if (groups.Count == 0 && AggregateMeasureRows.Of(request.Parameters) is { } shape)   // SCRUM-1398
             return AggregateMeasureRows.Page(AggregateMeasureRows.Rows(grouped[0], allNodes, shape, request.Culture), shape, request.Grid);
         return Shaped(grouped, request);
@@ -326,6 +324,8 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
     // SCRUM-1250 (wave 2c): `sort` is the order when the request asks for none, `limit` keeps the first groups of the order
     private static (IReadOnlyList<object> Items, int Total) Shaped(List<Dictionary<string, object?>> grouped, GridDataRequest request)
     {
+        foreach (var (second, group) in request.Parameters.Json(RecordGridProvider.AliasParameter) as JsonObject ?? [])   // SCRUM-1398: "as", a second name of a group field, as in a grid
+            foreach (var row in grouped) row[second] = row.GetValueOrDefault(EntityJson.Str(group) ?? "");
         var sortRequest = request.Grid;
         if (sortRequest.Sort.Count == 0 && JsonNode.Parse(request.Parameters.GetValueOrDefault("sort") ?? "[]") is JsonArray defaultSort && defaultSort.Count > 0)
             sortRequest = sortRequest with { Sort = EntityJson.Names(defaultSort).Select(n => new GridSort(n.TrimStart('-'), n.StartsWith('-'))).ToList() };

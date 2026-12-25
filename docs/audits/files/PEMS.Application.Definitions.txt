@@ -7,18 +7,20 @@ PEMS.Application/Definitions/DefinitionCatalog.cs | clean | 3cca8b3ff8 |  |
 PEMS.Application/Definitions/DefinitionContracts.cs | clean | e5a731ef38 |  | 
 PEMS.Application/Definitions/DefinitionGrants.cs | clean | f346d840d7 |  | 
 PEMS.Application/Definitions/DefinitionImpact.cs | clean | 0651f8d433 |  | 
-PEMS.Application/Definitions/DefinitionMembers.cs | clean | c8306daea1 |  | 
+PEMS.Application/Definitions/DefinitionMembers.cs | clean | df65ea4636 |  | 
 PEMS.Application/Definitions/DefinitionPipeline.cs | clean | 8d97f345f9 |  | 
 PEMS.Application/Definitions/DefinitionPublished.cs | clean | 17ee09ef11 |  | 
 PEMS.Application/Definitions/DefinitionSchemas.cs | clean | d45c122655 |  | 
-PEMS.Application/Definitions/DefinitionSectionIndex.cs | clean | 3f99ffa880 |  | 
-PEMS.Application/Definitions/DefinitionSections.cs | clean | d6c35e8d97 |  | 
+PEMS.Application/Definitions/DefinitionSectionIndex.cs | clean | 8a3c517c78 |  | 
+PEMS.Application/Definitions/DefinitionSections.cs | clean | 75c9c2c608 |  | 
 PEMS.Application/Definitions/DerivedDataSources.cs | clean | 01776223fc |  | 
 PEMS.Application/Definitions/DraftedDefinitions.cs | clean | a035a68480 |  | 
 PEMS.Application/Definitions/FormModes.cs | clean | 7ab178f0ca |  | 
 PEMS.Application/Definitions/FormOwnership.cs | clean | dcf3a015bf |  | 
 PEMS.Application/Definitions/MenuSection.cs | ok | e9457fe80d |  | SCRUM-1387
+PEMS.Application/Definitions/ModelFieldLines.cs | ok | f6e892fe9a |  | SCRUM-1398
 PEMS.Application/Definitions/ModelImportSection.cs | clean | f87c5b25d8 |  | 
+PEMS.Application/Definitions/ModelSections.cs | ok | da4f6855c5 |  | SCRUM-1398
 PEMS.Application/Definitions/ModuleSettings.cs | clean | 35186ddd5c |  | 
 PEMS.Application/Definitions/ModuleSwitch.cs | clean | a6555d9f2d |  | 
 PEMS.Application/Definitions/PageDetails.cs | clean | f29321ed7e |  | 
