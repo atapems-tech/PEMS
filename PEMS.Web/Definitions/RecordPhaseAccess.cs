@@ -163,7 +163,7 @@ public sealed partial record RecordPhaseAccess(string Status, string? InstanceKe
             .ToDictionary(m => m.Key, m => new PhaseMessage(KindChecks.Str(m.Value!["code"])!, PhaseText.Parse(m.Value["text"])), StringComparer.Ordinal);
         if (Cases.Any(c => !messages.ContainsKey(c))) return null;
         var log = o["log"] is JsonObject l && Tables.Value.TryGetValue(KindChecks.Str(l["entity"]) ?? "", out var entity)
-            ? new PhaseLog(entity, (l["map"] as JsonObject ?? []).Where(m => entity.GetProperty(m.Key) is not null && LogValues.ContainsKey(KindChecks.Str(m.Value) ?? ""))
+            ? new PhaseLog(entity, (l["map"] as JsonObject ?? []).Where(m => entity.GetProperty(m.Key)?.IsSecret() == false && LogValues.ContainsKey(KindChecks.Str(m.Value) ?? ""))
                 .ToDictionary(m => m.Key, m => KindChecks.Str(m.Value)!, StringComparer.Ordinal)) : null;
         var denial = o["denial"] is JsonObject d && KindChecks.Str(d["resource"]) is { } resource && KindChecks.Str(d["action"]) is { } action && KindChecks.Str(d["reason"]) is { } reason
             ? new PhaseDenial(resource, action, reason) : null;
@@ -338,7 +338,7 @@ public sealed partial record RecordPhaseAccess(string Status, string? InstanceKe
                 if (!LogValues.TryGetValue(KindChecks.Str(source) ?? "", out var given)) { errors.Add(new($"{at}/log/map/{property}", "wrong-source", "Def_Err_Type", $"A log value is one of: {string.Join(", ", LogValues.Keys)}.")); continue; }
                 if (entity is null) continue;
                 var target = entity.GetProperty(property);
-                if (target is not { CanWrite: true } || (Nullable.GetUnderlyingType(target.PropertyType) ?? target.PropertyType) != given)
+                if (target is not { CanWrite: true } || target.IsSecret() || (Nullable.GetUnderlyingType(target.PropertyType) ?? target.PropertyType) != given)
                     errors.Add(new($"{at}/log/map/{property}", "unknown-property", "Def_Err_UnknownProperty", $"'{property}' is not a {given.Name} property of {entity.Name}."));
             }
             var sources = map.Select(m => KindChecks.Str(m.Value)).ToHashSet();

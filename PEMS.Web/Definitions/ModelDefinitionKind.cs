@@ -178,6 +178,7 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
                 .ToDictionary(g => g.Key, g => KindChecks.Str(g.First()["type"]), StringComparer.Ordinal), catalog ?? PlatformCatalog.Value, errors,
                 fields.OfType<JsonObject>().Where(f => Slug.IsValid(KindChecks.Str(f["slug"])) && ModelReferences.TargetsOf(f) is not null).GroupBy(f => KindChecks.Str(f["slug"])!, StringComparer.Ordinal)
                     .ToDictionary(g => g.Key, g => ModelReferences.TargetsOf(g.First())!, StringComparer.Ordinal));   // SCRUM-1302 (A8): the targets of a reference on two columns
+        AdoptedSecrets.Check(root["adopt"], catalog ?? PlatformCatalog.Value, RecordWhere.Model, errors);   // SCRUM-1398
         ModelSingletons.Validate(root, errors);   // SCRUM-1302 (A12)
         // SCRUM-1250 (T3): detailPage is a path of this site with {id} where the record id goes (the page My Work, the search and the reminders open for a record)
         if (root["detailPage"] is { } dp && (KindChecks.Str(dp) is not { } detailPath || !detailPath.StartsWith('/') || detailPath.StartsWith("//") || !detailPath.Contains(ModelAddresses.IdSlot, StringComparison.Ordinal)))

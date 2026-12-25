@@ -8,7 +8,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | source-scan | 102 | 823 |
 | in-memory | 127 | 986 |
 | host | 3 | 9 |
-| sql | 34 | 145 |
+| sql | 35 | 153 |
 
 | Tier | File | Classes | Tests |
 |---|---|---|---|
@@ -596,6 +596,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | sql | Definitions/RecordFilesSqlTests.cs | RecordFilesSqlTests | 1 |
 | sql | Definitions/RecordReadPermissionTests.cs | RecordReadPermissionTests | 12 |
 | sql | Definitions/RecordReminderSqlTests.cs | RecordReminderSqlTests | 1 |
+| sql | Definitions/SecretColumnsTests.cs | SecretColumnsTests | 8 |
 | sql | Deployment/DatabaseInitializerTests.cs | DatabaseInitializerTests | 9 |
 | sql | Deployment/DatabaseUpdateServiceSqlTests.cs | DatabaseUpdateServiceSqlTests | 2 |
 | sql | Deployment/DatabaseUpgradePathSqlTests.cs | DatabaseUpgradePathSqlTests, FreshInstall | 2 |

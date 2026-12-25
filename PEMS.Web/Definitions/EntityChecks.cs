@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
+using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
@@ -41,5 +42,5 @@ internal static class EntityChecks
 
     /// <summary>The property of this name when a definition may set it: it exists and its type can be read from a text.</summary>
     public static System.Reflection.PropertyInfo? Settable(EntityRegistration entity, string name)
-        => entity.ClrType.GetProperty(name) is { } property && EntityJson.Supported(property.PropertyType) ? property : null;
+        => entity.ClrType.GetProperty(name) is { } property && !property.IsSecret() && EntityJson.Supported(property.PropertyType) ? property : null;
 }

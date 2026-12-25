@@ -1,4 +1,5 @@
 using System.Reflection;
+using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
@@ -56,9 +57,9 @@ public sealed class EntityCatalog
     {
         var b = new EntityBuilder<T>();
         configure(b);
-        var props = typeof(T).GetProperties(BindingFlags.Public | BindingFlags.Instance).Select(p => p.Name).ToHashSet(StringComparer.Ordinal);
+        var props = typeof(T).GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(p => !p.IsSecret()).Select(p => p.Name).ToHashSet(StringComparer.Ordinal);
         foreach (var name in b.ReadableNames.Concat(b.WritableNames).Append(keyProperty))
-            if (!props.Contains(name)) throw new InvalidOperationException($"{typeof(T).Name} has no property '{name}'.");
+            if (!props.Contains(name)) throw new InvalidOperationException($"{typeof(T).Name} has no property '{name}', or it is a secret.");
         var readable = b.ReadableNames.Append(keyProperty).ToHashSet(StringComparer.Ordinal);
         foreach (var (permission, grantRoles, fields) in b.Grants)   // SCRUM-1171: a grant names a permission (SCRUM-1181: or roles) and readable fields only
         {

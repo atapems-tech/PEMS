@@ -32,6 +32,7 @@ public class StorageProvider : BaseEntity
     public string? Username { get; set; }
 
     // هرگز متن‌خام - همیشه از طریق ICredentialProtector رمزنگاری/رمزگشایی می‌شود
+    [Secret]
     public string? EncryptedPassword { get; set; }
 
     // برای Local: مسیر پوشه؛ برای NetworkShare: مسیر UNC؛ برای Ftp/Sftp: مسیر ریشه‌ی سمت سرور

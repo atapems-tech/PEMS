@@ -96,37 +96,37 @@ public static class RecordWhere
         return expanded;
     }
 
-    private static IModel? _model;
+    internal static IModel? Model { get; private set; }
     private static readonly ConcurrentDictionary<string, AdoptedTable?> Entities = new(StringComparer.Ordinal);
 
     /// <summary>The EF model the <c>entity</c> of an <c>exists</c> is resolved from (given once at start; a test may give its own).</summary>
     public static void UseModel(IModel model)
     {
-        _model = model;
+        Model = model;
         Entities.Clear();
     }
 
-    private static AdoptedTable? EntityTable(string name) => _model is null ? null : Entities.GetOrAdd(name, n => RecordRowAccess.EntityTable(_model, n));
+    private static AdoptedTable? EntityTable(string name) => Model is null ? null : Entities.GetOrAdd(name, n => RecordRowAccess.EntityTable(Model, n));
 
     /// <summary>SCRUM-1250 (wave 2): the table of an entity with its one key column and its columns by property; null for an unknown entity or a key of more than one column.</summary>
     internal static (string Table, string Key, IReadOnlyDictionary<string, string> Columns)? EntityKeyTable(string name)
     {
-        if (_model is null || EntityTable(name) is not { } table) return null;
-        var key = _model.GetEntityTypes().FirstOrDefault(t => !t.IsOwned() && t.ClrType.Name == name && t.GetTableName() is not null)?.FindPrimaryKey()?.Properties;
+        if (Model is null || EntityTable(name) is not { } table) return null;
+        var key = Model.GetEntityTypes().FirstOrDefault(t => !t.IsOwned() && t.ClrType.Name == name && t.GetTableName() is not null)?.FindPrimaryKey()?.Properties;
         return key is { Count: 1 } && table.Columns.TryGetValue(key[0].Name, out var column) ? (table.Table, column, table.Columns) : null;
     }
 
     /// <summary>SCRUM-1111 (ERP finish B3): the foreign key column and the entity a single reference of an entity points to (its navigation, by name); null for an unknown one or a key of more than one column.</summary>
     internal static (string Column, string Entity)? EntityReference(string name, string navigation)
     {
-        if (_model is null || EntityTable(name) is not { } table) return null;
-        var reference = _model.GetEntityTypes().FirstOrDefault(t => !t.IsOwned() && t.ClrType.Name == name && t.GetTableName() is not null)?.FindNavigation(navigation);
+        if (Model is null || EntityTable(name) is not { } table) return null;
+        var reference = Model.GetEntityTypes().FirstOrDefault(t => !t.IsOwned() && t.ClrType.Name == name && t.GetTableName() is not null)?.FindNavigation(navigation);
         return reference is { IsOnDependent: true, ForeignKey.Properties: { Count: 1 } key } && table.Columns.TryGetValue(key[0].Name, out var column) ? (column, reference.TargetEntityType.ClrType.Name) : null;
     }
 
     /// <summary>SCRUM-1070: the table a one-column foreign key property of an entity points to, with its key and columns; null when the property is no such key.</summary>
     internal static (string Table, string Key, IReadOnlyDictionary<string, string> Columns)? PointedTable(string entity, string property)
-        => _model?.GetEntityTypes().FirstOrDefault(t => !t.IsOwned() && t.ClrType.Name == entity)?.GetForeignKeys().FirstOrDefault(k => k.Properties.Count == 1 && k.Properties[0].Name == property) is { } key
+        => Model?.GetEntityTypes().FirstOrDefault(t => !t.IsOwned() && t.ClrType.Name == entity)?.GetForeignKeys().FirstOrDefault(k => k.Properties.Count == 1 && k.Properties[0].Name == property) is { } key
             ? EntityKeyTable(key.PrincipalEntityType.ClrType.Name) : null;
 
     /// <summary>The own fields a where reads (the keys, the first part of a path, the own side of an exists match, the entries of the groups of <c>$or</c>): the names a start-up check holds against the record type.</summary>

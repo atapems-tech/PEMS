@@ -90,7 +90,7 @@ public sealed class EntityCreateAction(IServiceScopeFactory scopes, EntityCatalo
         foreach (var (rule, at) in Objects(p["unique"], "/unique", "A unique rule is an object.", errors))
         {
             var fields = EntityJson.Names(rule["fields"]);
-            if (!fields.Any(mapped.Contains) || fields.Any(f => entity.ClrType.GetProperty(f) is null)) errors.Add(UnknownField($"{at}/fields", $"fields are properties of {entity.Name}, one of them in the map."));
+            if (!fields.Any(mapped.Contains) || fields.Any(f => entity.ClrType.GetProperty(f)?.IsSecret() != false)) errors.Add(UnknownField($"{at}/fields", $"fields are properties of {entity.Name}, one of them in the map."));
             if (rule["symmetric"] is not null && fields.Count != 2) errors.Add(new($"{at}/symmetric", "wrong-fields", "Def_Err_Type", "symmetric needs exactly two fields."));
             CheckSame(rule["where"], $"{at}/where", entity, errors);
             DataSourceDefinitionKind.CheckLabel(rule["message"], $"{at}/message", errors);

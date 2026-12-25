@@ -14,7 +14,9 @@ public class WebAuthnCredential : BaseEntity
 
     public int UserId { get; set; }
 
+    [Secret]
     public byte[] CredentialId { get; set; } = Array.Empty<byte>();
+    [Secret]
     public byte[] PublicKey { get; set; } = Array.Empty<byte>();
     public uint SignCount { get; set; }
     public string? AAGUID { get; set; }

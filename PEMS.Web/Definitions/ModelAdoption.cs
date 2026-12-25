@@ -810,6 +810,7 @@ public static class ModelAdoptions
     {
         if (type.Adopt is not { } adopt) return [];
         var where = $"model {type.Key}: adopt";
+        if (AdoptedSecrets.Of(adopt, catalog, model) is { Count: > 0 } secrets) return [$"{where}: a secret column is never adopted: {string.Join(", ", secrets)}."];
         if (adopt.Store is { } named) return RegisterTable(type, adopt, named, model, where);   // SCRUM-1250 (wave 2f): no entity, the definition names the table
         if (catalog.Get(adopt.Entity) is not { } entity || model.FindEntityType(entity.ClrType) is not { } efType || efType.GetTableName() is not { } tableName)
             return [$"{where}: '{adopt.Entity}' is not a mapped entity of the catalog."];

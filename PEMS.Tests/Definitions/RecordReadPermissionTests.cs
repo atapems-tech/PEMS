@@ -1,6 +1,3 @@
-using System.Data;
-using System.Data.Common;
-using System.Diagnostics.CodeAnalysis;
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -223,47 +220,6 @@ public sealed class RecordReadPermissionTests
         public Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
             => Task.FromResult(ShippedDefinitions.Exists(kind, key) ? new PublishedDefinition(kind, key, "core", 1, ShippedDefinitions.Payload(kind, key).ToJsonString(), key) : null);
         public Task<IReadOnlyList<PublishedDefinition>> ListPublishedAsync(string kind, string appKey = "core", CancellationToken ct = default) => Task.FromResult<IReadOnlyList<PublishedDefinition>>([]);
-    }
-
-    /// <summary>A connection that answers without a server: a query returns one row of empty columns, a row access question is true unless its condition lets nobody through.</summary>
-    private sealed class OneRowConnection : DbConnection
-    {
-        private ConnectionState _state = ConnectionState.Closed;
-        [AllowNull] public override string ConnectionString { get; set; } = "";
-        public override string Database => "";
-        public override string DataSource => "";
-        public override string ServerVersion => "16.0";
-        public override ConnectionState State => _state;
-        public override void ChangeDatabase(string databaseName) { }
-        public override void Open() => _state = ConnectionState.Open;
-        public override void Close() => _state = ConnectionState.Closed;
-        protected override DbTransaction BeginDbTransaction(IsolationLevel isolationLevel) => throw new NotSupportedException();
-        protected override DbCommand CreateDbCommand() => new Command { Connection = this };
-
-        private sealed class Command : DbCommand
-        {
-            private readonly Microsoft.Data.SqlClient.SqlCommand _parameters = new();   // only its parameter list is used
-            [AllowNull] public override string CommandText { get; set; } = "";
-            public override int CommandTimeout { get; set; }
-            public override CommandType CommandType { get; set; } = CommandType.Text;
-            public override bool DesignTimeVisible { get; set; }
-            public override UpdateRowSource UpdatedRowSource { get; set; }
-            protected override DbConnection? DbConnection { get; set; }
-            protected override DbParameterCollection DbParameterCollection => _parameters.Parameters;
-            protected override DbTransaction? DbTransaction { get; set; }
-            public override void Cancel() { }
-            public override void Prepare() { }
-            public override int ExecuteNonQuery() => throw new NotSupportedException(CommandText);
-            public override object? ExecuteScalar() => CommandText.Contains("1 = 0", StringComparison.Ordinal) ? 0 : 1;
-            protected override DbParameter CreateDbParameter() => new Microsoft.Data.SqlClient.SqlParameter();
-            protected override DbDataReader ExecuteDbDataReader(CommandBehavior behavior)
-            {
-                var table = new DataTable();
-                foreach (var _ in CommandText[..CommandText.IndexOf(" FROM ", StringComparison.Ordinal)].Split(", ")) table.Columns.Add();
-                table.Rows.Add(table.NewRow());
-                return table.CreateDataReader();
-            }
-        }
     }
 
     /// <summary>The shipped workflow.start step of the action, run for a user who holds <paramref name="permission"/>: a receipt with a held line, an issued requisition, a submitted order.</summary>

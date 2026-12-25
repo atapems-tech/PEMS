@@ -1,3 +1,4 @@
 # path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
 PEMS.Domain/Common/BaseEntity.cs | clean | c46eb2ee49 |  | 
 PEMS.Domain/Common/OrganizationDomains.cs | clean | f347832d64 |  | 
+PEMS.Domain/Common/SecretAttribute.cs | clean | ce3f1eed1c |  | 
