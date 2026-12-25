@@ -15,7 +15,7 @@ public sealed class PurchaseOrderShippedTests
     private const string Order = "core.purchase-order", Line = "core.po-line";
 
     private static JsonObject File(string kind, string key)
-        => (JsonObject)JsonNode.Parse(System.IO.File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, kind, "core", key + ".json")))!["payload"]!;
+        => ShippedDefinitions.Members(kind, key);
 
     private static JsonObject Section(string section, string name) => (JsonObject)File("model", Order)[section]![name]!["payload"]!;
     private static List<JsonObject> Steps(string action) => ((JsonArray)Section("actions", action)["parameters"]!["steps"]!).OfType<JsonObject>().ToList();

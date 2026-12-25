@@ -15,7 +15,7 @@ public sealed class PreProcurementDefinitionTests
     private const string Demand = "supply.demand", Requisition = "supply.material-requisition", Item = "supply.mr-item";
 
     private static JsonObject File(string kind, string key)
-        => (JsonObject)JsonNode.Parse(System.IO.File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, kind, "core", key + ".json")))!["payload"]!;
+        => ShippedDefinitions.Members(kind, key);
 
     private static JsonObject Section(string section, string name) => (JsonObject)File("model", Demand)[section]![name]!["payload"]!;
 

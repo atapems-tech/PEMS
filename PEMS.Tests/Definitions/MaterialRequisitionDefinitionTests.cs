@@ -16,9 +16,9 @@ public sealed class MaterialRequisitionDefinitionTests
     private const string Requisition = "supply.material-requisition", Item = "supply.mr-item", Quotation = "supply.mr-quotation";
     private const string StockPart = "supply.material-part", CataloguePart = "supply.catalogue-part", Demand = "supply.demand";
 
-    /// <summary>The shipped file as it is written (sections and all).</summary>
+    /// <summary>The shipped container, its pages, forms, sources and actions by their keys.</summary>
     private static JsonObject File(string kind, string key)
-        => (JsonObject)JsonNode.Parse(System.IO.File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, kind, "core", key + ".json")))!["payload"]!;
+        => ShippedDefinitions.Members(kind, key);
 
     private static JsonObject Section(string key, string section, string name) => (JsonObject)File("model", key)[section]![name]!["payload"]!;
 
@@ -120,9 +120,9 @@ public sealed class MaterialRequisitionDefinitionTests
     [Fact]
     public void The_screens_keep_no_source_or_action_of_the_requisition()
     {
-        foreach (var screen in new[] { "core.material-requisitions", "core.mr-details", "core.mr-quotations" })
+        foreach (var (kind, key) in new[] { ("screen", "core.material-requisitions"), ("screen", "core.mr-details"), ("model", Quotation) })
         {
-            var text = File("screen", screen).ToJsonString();
+            var text = File(kind, key).ToJsonString();
             Assert.DoesNotContain("\"model\":\"MaterialRequisition\"", text, StringComparison.Ordinal);
         }
         var sources = (JsonObject)File("model", Requisition)["sources"]!;

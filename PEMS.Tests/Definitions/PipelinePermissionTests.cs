@@ -143,7 +143,7 @@ public sealed class PipelinePermissionTests
     public void Every_part_that_reads_these_models_under_another_permission_names_it()
     {
         var parts = new[] { "module", "model", "flow", "screen" }.Select(k => Path.Combine(ShippedDefinitions.Folder, k, "core")).Where(Directory.Exists).SelectMany(f => Directory.GetFiles(f, "*.json"))
-            .Select(f => JsonNode.Parse(File.ReadAllText(f))!["payload"] as JsonObject).OfType<JsonObject>().ToList();
+            .Select(f => ShippedDefinitions.Members(Path.GetFileName(Path.GetDirectoryName(Path.GetDirectoryName(f)!)!), Path.GetFileNameWithoutExtension(f))).ToList();
         Dictionary<string, JsonObject> Of(string section) => parts.SelectMany(p => p[section] as JsonObject ?? []).ToDictionary(s => s.Key, s => (JsonObject)(s.Value!["payload"] ?? s.Value)!, StringComparer.Ordinal);
         var sources = Of("sources");
         var wrong = new List<string>();

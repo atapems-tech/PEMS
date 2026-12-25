@@ -16,7 +16,7 @@ namespace PEMS.Tests.Definitions;
 /// </summary>
 public sealed class ReceivingShippedTests
 {
-    private static JsonObject Model(string key) => ShippedDefinitions.ContainerPayload("model", key);
+    private static JsonObject Model(string key) => ShippedDefinitions.Members("model", key);
     private static JsonObject Parameters(string model, string source) => (JsonObject)Model(model)["sources"]![source]!["payload"]!["parameters"]!;
     private static JsonObject Action(string model, string action) => (JsonObject)Model(model)["actions"]![action]!["payload"]!;
     private static List<JsonObject> Steps(string model, string action) => ((JsonArray)Action(model, action)["parameters"]!["steps"]!).OfType<JsonObject>().ToList();

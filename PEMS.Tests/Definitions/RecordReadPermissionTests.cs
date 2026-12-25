@@ -32,7 +32,7 @@ public sealed class RecordReadPermissionTests
         .AddSingleton<IDefinitionAccess>(new Grants(("Engineer", "MaterialRequisition.View"), ("Buyer", "PreProcurement.Edit"), ("Buyer", "PreProcurement.View"), ("Orders", "PurchaseOrder.Create")))
         .AddSingleton<IDefinitionStore, Shipped>().AddSingleton<RecordTypeRegistry>().BuildServiceProvider();
 
-    private static JsonObject Payload(string key) => (JsonObject)JsonNode.Parse(File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "model", "core", key + ".json")))!["payload"]!;
+    private static JsonObject Payload(string key) => ShippedDefinitions.Members("model", key);
     private static RecordType Type(string key) => ModelRecords.Parse(key[..key.IndexOf('.')], key[(key.IndexOf('.') + 1)..], ShippedDefinitions.Payload("model", key).ToJsonString());
     private static string? Rows(RecordType type, string role) => RecordRowAccess.Condition(type, [role], "sara", _ => "@p");
 
