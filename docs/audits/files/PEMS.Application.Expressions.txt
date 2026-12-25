@@ -1,4 +1,8 @@
 # path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
-PEMS.Application/Expressions/Expression.cs | clean | 8775911b6b |  | 
+PEMS.Application/Expressions/Expression.cs | clean | 2e2e0bdd37 |  | 
+PEMS.Application/Expressions/ExpressionEval.cs | clean | 59afe23bee |  | 
+PEMS.Application/Expressions/ExpressionFunctions.cs | clean | da261a79f3 |  | 
+PEMS.Application/Expressions/ExpressionLinq.cs | clean | 688d28d6d3 |  | 
+PEMS.Application/Expressions/ExpressionParser.cs | clean | be9cc2eefe |  | 
 PEMS.Application/Expressions/ExpressionSql.cs | clean | 74133f5f18 |  | 
 PEMS.Application/Expressions/ExpressionSqlValue.cs | clean | 4baaec8140 |  | 
