@@ -472,15 +472,13 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | DE3 | Improvement | A new model was written in the old flat form, so many of its parts could not be reached | It is written in sections | Module designer, new model |
 | DE4 | Improvement | Roles got a right of a new model only by JSON | The module page lists every right with its roles; a form gives it, the role names are typed. It counts after the module is published | Module designer |
 | DE5 | Limitation | (new) | Taking a role out there gives the right to nobody new; a role that has it keeps it until it is taken back on the page of roles | Module designer |
-| DE6 | Limitation | (new) | A module with a licence that has no sections yet cannot get rights on its page; the reason is shown | Module designer |
+| DE6 | Improvement | A module with a licence and no sections could not get rights on its page | It gets them and keeps its licence and its other settings (SCRUM-1412) | Module designer |
 | DE7 | Improvement | The preview knew pages and forms only, one at a time | A draft of any kind and all drafts of a change set are shown together; a flow is shown as a picture | Preview |
-| DE8 | Limitation | The preview showed stored rows | It shows three sample rows, no column widths, and every part as for a user with all rights; a module shows the lists of its models, not its menu | Preview |
+| DE8 | Limitation | The preview showed stored rows | It shows three sample rows, with the widths of the columns, and every part as for a user with all rights; a module shows the lists of its models, not its menu | Preview |
 | DE9 | Improvement | An effect with a wrong field, value or link failed only when a user took the step | It is told before publishing; a flow with such an effect cannot be published | Flow designer, change set |
 | DE10 | Improvement | A column and its heading stayed in the list, the details and the export although the user may not read the field (the value was empty) | The column is not there; an export without any column left is refused | Lists, details, exports |
 | DE11 | Improvement | A form opened to add or to edit did not count the grants made on its old address | They count again | Forms |
 | DE12 | Improvement | The check of a change set linked to the editor | It links to the preview with all drafts of the set | Change sets |
 | DE13 | Limitation | Six editor forms could be opened by typing their address; no page led to them | They are gone; the form of a part does their work | /f/designer-edit-form-field, -form-layout, -form-rule, -action-guard, -phase-guard, /f/definition-save-draft |
-| DE14 | Improvement | A module with a licence and no sections could not get rights on its page (DE6) | It gets sections with its first right and keeps every setting, its licence too (SCRUM-1412) | Module designer |
-| DE15 | Improvement | The preview of a list showed no column widths (DE8) | It shows the widths the list asks for (SCRUM-1412) | Preview |
-| DE16 | Improvement | A module whose name has a part that starts with a digit (`part-2`) could not give rights | It can (SCRUM-1412) | Module designer |
-| DE17 | Limitation | The form `designer-entity-grid` could be opened by typing its address; no page led to it | It is gone (SCRUM-1412) | /f/designer-entity-grid |
+| DE14 | Improvement | A module whose name has a part that starts with a digit (`part-2`) could not give rights | It can (SCRUM-1412) | Module designer |
+| DE15 | Limitation | The form `designer-entity-grid` could be opened by typing its address; no page led to it | It is gone (SCRUM-1412) | /f/designer-entity-grid |
