@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using PEMS.Application.Definitions;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
@@ -149,7 +151,8 @@ public class FilesControllerAccessTests : IAsyncLifetime
     {
         var currentUser = new FakeCurrentUserService(userId, roles);
         var accessControl = new FakeAccessControlService(canViewAllDisciplines);
-        return new FilesController(_ctx, currentUser, accessControl, _storage)
+        var noModels = new ServiceCollection().AddSingleton<IDefinitionStore>(new StubDefinitionStore()).BuildServiceProvider();   // no model claims a file here: the controller's own rules
+        return new FilesController(_ctx, currentUser, accessControl, _storage, new PEMS.Web.Definitions.ModelAttachmentAccess(noModels))
         {
             ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() }
         };

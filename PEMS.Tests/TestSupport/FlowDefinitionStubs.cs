@@ -14,6 +14,13 @@ public sealed class StubDefinitionStore(params PublishedDefinition[] definitions
         => Task.FromResult<IReadOnlyList<PublishedDefinition>>(definitions.Where(d => d.Kind == kind).ToList());
 }
 
+/// <summary>The store the app reads, over a fixed list: what belongs to a switched-off module is hidden, as in Program.cs.</summary>
+public static class StubDefinitions
+{
+    public static IDefinitionStore Without(string? switchedOffModules, params PublishedDefinition[] definitions)
+        => new ModuleSwitchDefinitionStore(new StubDefinitionStore(definitions), new ModuleSwitch(switchedOffModules));
+}
+
 /// <summary>Definition access that lets every permission through (the roles of a transition are still checked by the flow).</summary>
 public sealed class OpenDefinitionAccess : IDefinitionAccess
 {

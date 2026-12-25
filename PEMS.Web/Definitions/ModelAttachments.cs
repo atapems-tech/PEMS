@@ -90,6 +90,13 @@ public static class ModelAttachments
     public static int? LinkOf(IStoredFile attachment, string link) => LinkProperty(link)?.GetValue(attachment) as int?;
 
     /// <summary>
+    /// SCRUM-1402: whether the file fills a foreign key of the file table to an owning record, other than the columns <paramref name="judged"/> the caller has its own rule for. When no published
+    /// model has claimed such a file (its module is switched off, or the model is not published), nobody can say who may read the record, so the file is closed.
+    /// </summary>
+    public static bool HasRecord(Microsoft.EntityFrameworkCore.Metadata.IModel model, IStoredFile attachment, params string[] judged)
+        => model.FindEntityType(FileType)!.GetForeignKeys().SelectMany(k => k.Properties).Any(p => !judged.Contains(p.Name) && LinkOf(attachment, p.Name) is not null);
+
+    /// <summary>
     /// The records that own <paramref name="attachment"/> by the models that declare attachments (model key, record id): one for each published model whose link column the file fills.
     /// Pure: <paramref name="models"/> are (model key, published payload).
     /// </summary>
@@ -107,16 +114,19 @@ public static class ModelAttachments
             ? Of(model.PayloadJson) : null;
 
     /// <summary>
-    /// Whether the user may read the record <paramref name="id"/> of the model <paramref name="modelKey"/>: the model's read right (and its read roles and grants), then the record exists and
-    /// its row access shows it to the user. The same checks as the record's own reads (RecordAccess.ReadGateAsync, RecordRowAccess.CanSeeAsync).
+    /// Whether the user may read the record <paramref name="id"/> of the model <paramref name="modelKey"/>: the model's read right (and its read roles and grants), then the record exists, was
+    /// not removed (SCRUM-1402) and its row access shows it to the user. The same checks as the record's own reads (RecordAccess.ReadGateAsync, RecordRowAccess.CanSeeAsync).
     /// </summary>
     public static async Task<bool> MayReadRecordAsync(IServiceProvider services, string modelKey, int id, IReadOnlyCollection<string> roles, string? userName, CancellationToken ct)
     {
         var (type, may) = await RecordAccess.ReadGateAsync(services, new Dictionary<string, string?> { ["recordType"] = modelKey }, roles, ct);
         if (type is not { IsModel: true } || !may) return false;
         var db = services.GetRequiredService<PEMSDbContext>();
-        return await RecordFields.RowAsync(db, type, id, ct) is not null && await RecordRowAccess.CanSeeAsync(db, type, id, roles, userName, ct);
+        return IsThere(await RecordFields.RowAsync(db, type, id, ct)) && await RecordRowAccess.CanSeeAsync(db, type, id, roles, userName, ct);
     }
+
+    /// <summary>Whether the row exists and is active; a model without <c>is-active</c> has no removed rows.</summary>
+    public static bool IsThere(IReadOnlyDictionary<string, object?>? row) => row is not null && row.GetValueOrDefault("is-active") is not false;
 
     /// <summary>The active files of the record <paramref name="id"/> in its link column, oldest first (the order of the old lists), one page of them, and how many there are.</summary>
     public static Task<(IReadOnlyList<object> Items, int Total)> FilesAsync(PEMSDbContext db, ModelAttachmentSpec spec, int id, int page, int pageSize, CancellationToken ct)
@@ -294,8 +304,8 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
 
 /// <summary>
 /// The decision of <c>/Files/Download</c> and <c>/Files/Preview</c> for a file that a model owns: a file whose link column a published model declares (<c>attachments.link</c>) opens for
-/// whoever may read that record (<see cref="ModelAttachments.MayReadRecordAsync"/>); when several models claim it, every one must allow it. Null: no model owns the file (the controller's
-/// own rules decide). Scoped: it reads with the request's services.
+/// whoever may read that record (<see cref="ModelAttachments.MayReadRecordAsync"/>); when several models claim it, every one must allow it. Null: no published model owns the file (the
+/// controller's own rules decide, then <see cref="ModelAttachments.HasRecord"/>). Scoped: it reads with the request's services.
 /// </summary>
 public sealed class ModelAttachmentAccess(IServiceProvider services)
 {

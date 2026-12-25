@@ -416,3 +416,10 @@ Entries, places, order, titles fa and en, icons and targets are the same (316 be
 | LL9 | Improvement | A file or an equipment line of a part request could not be removed | A remove button on each row, which asks first; only for the author, while the request is a draft or returned. The buttons stand on the request page (before: on the edit form) | Part request |
 | LL10 | Limitation | The document register kept saved filters, one of them as the default | The saved views of the list do this (columns, sorting, filters, search). Filters saved in the old way are not carried over, and there is no default view | Document register |
 | LL11 | Improvement | An old bookmark of a file of a part request led nowhere | It opens the request, where the file can be downloaded | Part request |
+
+## Files of a record (SCRUM-1402)
+
+| Id | Type | Before | Now | Next |
+|---|---|---|---|---|
+| FA1 | Limitation | The files of a removed technical query or MOC opened for every signed-in user; its details page opened too | Its files are closed and not listed, and it takes no new file; its details page still opens. Nothing in the product removes a technical query or a MOC, so this concerns only rows set inactive in the database or by an import. If they must stay open, ask for an exception | Technical query, MOC, `/Files/Download`, `/Files/Preview` |
+| FA2 | Limitation (closes a gap) | With the module of technical queries or MOCs switched off, their files still opened for every signed-in user | The files of a record are closed while its module is switched off or its model is not published. The same holds for letters, whose old check did not look at the switch | `/Files/Download`, `/Files/Preview` |
