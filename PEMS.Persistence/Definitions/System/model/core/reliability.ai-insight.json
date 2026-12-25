@@ -12,17 +12,10 @@
     "fa": "پیشنهاد مدل هوش مصنوعی بر پایه‌ی شاخص‌های محاسبه‌شده، روی جدول AIReliabilityInsights؛ تا تایید یا رد مهندس پیش‌نویس می‌ماند."
   },
   "payload": {
-    "model": {
-      "module": "reliability",
-      "slug": "ai-insight",
-      "titleField": "type"
-    },
+    "model": { "module": "reliability", "slug": "ai-insight", "titleField": "type" },
     "storage": {
       "adopt": {
-        "table": {
-          "name": "AIReliabilityInsights",
-          "key": "AIReliabilityInsightId"
-        },
+        "table": { "name": "AIReliabilityInsights", "key": "AIReliabilityInsightId" },
         "columns": {
           "equipment": "EquipmentId",
           "equipment-class": "EquipmentClassId",
@@ -37,13 +30,7 @@
           "review-comment": "ReviewComment",
           "generated-date": "GeneratedDate"
         },
-        "system": {
-          "is-active": "IsActive",
-          "created-at": "CreatedDate",
-          "created-by": "CreatedBy",
-          "updated-at": null,
-          "updated-by": "ModifiedBy"
-        },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }
     },
@@ -51,252 +38,164 @@
       {
         "slug": "equipment",
         "type": "lookup",
-        "title": {
-          "en": "Equipment",
-          "fa": "تجهیز"
-        },
+        "title": { "en": "Equipment", "fa": "تجهیز" },
         "target": "entity:Equipment",
         "targetLabel": "TagNumber",
         "labelWith": "model"
       },
-      {
-        "slug": "equipment-class",
-        "type": "lookup",
-        "title": {
-          "en": "Equipment class",
-          "fa": "کلاس تجهیز"
-        },
-        "target": "assets.equipment-class"
-      },
-      {
-        "slug": "type",
-        "type": "text",
-        "title": {
-          "en": "Type",
-          "fa": "نوع"
-        },
-        "maxLength": 100,
-        "required": true
-      },
-      {
-        "slug": "suggestion",
-        "type": "text",
-        "title": {
-          "en": "Suggestion",
-          "fa": "پیشنهاد"
-        },
-        "multiline": true,
-        "maxLength": 4000,
-        "required": true
-      },
-      {
-        "slug": "facts",
-        "type": "text",
-        "title": {
-          "en": "Source data",
-          "fa": "داده‌ی منبع"
-        },
-        "multiline": true,
-        "maxLength": 4000
-      },
-      {
-        "slug": "model-name",
-        "type": "text",
-        "title": {
-          "en": "Model",
-          "fa": "مدل"
-        },
-        "maxLength": 200
-      },
-      {
-        "slug": "confidence",
-        "type": "decimal",
-        "title": {
-          "en": "Confidence",
-          "fa": "اطمینان"
-        },
-        "precision": 9,
-        "scale": 4
-      },
-      {
-        "slug": "status",
-        "type": "text",
-        "title": {
-          "en": "Review status",
-          "fa": "وضعیت بازبینی"
-        },
-        "maxLength": 30,
-        "default": "Draft"
-      },
+      { "slug": "equipment-class", "type": "lookup", "title": { "en": "Equipment class", "fa": "کلاس تجهیز" }, "target": "assets.equipment-class" },
+      { "slug": "type", "type": "text", "title": { "en": "Type", "fa": "نوع" }, "maxLength": 100, "required": true },
+      { "slug": "suggestion", "type": "text", "title": { "en": "Suggestion", "fa": "پیشنهاد" }, "multiline": true, "maxLength": 4000, "required": true },
+      { "slug": "facts", "type": "text", "title": { "en": "Source data", "fa": "داده‌ی منبع" }, "multiline": true, "maxLength": 4000 },
+      { "slug": "model-name", "type": "text", "title": { "en": "Model", "fa": "مدل" }, "maxLength": 200 },
+      { "slug": "confidence", "type": "decimal", "title": { "en": "Confidence", "fa": "اطمینان" }, "precision": 9, "scale": 4 },
+      { "slug": "status", "type": "text", "title": { "en": "Review status", "fa": "وضعیت بازبینی" }, "maxLength": 30, "default": "Draft" },
       {
         "slug": "reviewer",
         "type": "lookup",
-        "title": {
-          "en": "Reviewer",
-          "fa": "بازبین"
-        },
+        "title": { "en": "Reviewer", "fa": "بازبین" },
         "target": "entity:Employee",
         "targetLabel": "LastName",
         "labelWith": "model"
       },
-      {
-        "slug": "reviewed-at",
-        "type": "datetime",
-        "title": {
-          "en": "Reviewed at",
-          "fa": "تاریخ بازبینی"
-        }
-      },
-      {
-        "slug": "review-comment",
-        "type": "text",
-        "title": {
-          "en": "Review comment",
-          "fa": "نظر بازبین"
-        },
-        "multiline": true,
-        "maxLength": 4000
-      },
-      {
-        "slug": "generated-date",
-        "type": "datetime",
-        "title": {
-          "en": "Generated",
-          "fa": "تاریخ تولید"
-        }
-      }
+      { "slug": "reviewed-at", "type": "datetime", "title": { "en": "Reviewed at", "fa": "تاریخ بازبینی" } },
+      { "slug": "review-comment", "type": "text", "title": { "en": "Review comment", "fa": "نظر بازبین" }, "multiline": true, "maxLength": 4000 },
+      { "slug": "generated-date", "type": "datetime", "title": { "en": "Generated", "fa": "تاریخ تولید" } }
     ],
     "access": {
-      "everyone": [
-        "read",
-        "create",
-        "edit"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "permission": "Reliability.View"
-          }
-        ]
-      },
-      "gates": {
-        "generate": {
-          "permission": "Reliability.Edit"
-        },
-        "review": {
-          "permission": "Reliability.Approve"
-        }
-      }
+      "everyone": ["read", "create", "edit"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": { "default": "none", "rules": [{ "permission": "Reliability.View" }] },
+      "gates": { "generate": { "permission": "Reliability.Edit" }, "review": { "permission": "Reliability.Approve" } }
     },
-    "sources": {
-      "rel-ai-insights": {
-        "version": 1,
-        "title": {
-          "en": "AI reliability insights",
-          "fa": "بینش‌های هوش مصنوعی قابلیت اطمینان"
-        },
-        "description": {
-          "en": "AI reliability insights",
-          "fa": "بینش‌های هوش مصنوعی قابلیت اطمینان"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "Reliability.View",
-          "parameters": {
-            "recordType": "reliability.ai-insight",
-            "where": {
-              "is-active": true
+    "detail": {
+      "reliability-ai-insights": {
+        "title": { "en": "AI reliability insights", "fa": "بینش‌های هوشمند قابلیت اطمینان" },
+        "permission": "Reliability.View",
+        "parts": {
+          "content": [
+            {
+              "id": "filters",
+              "component": "page-filters",
+              "inputs": {
+                "id": "ai-filters",
+                "resetUrl": "/p/reliability-ai-insights",
+                "fields": [
+                  {
+                    "name": "status",
+                    "label": { "en": "Status", "fa": "وضعیت" },
+                    "kind": "select",
+                    "value": "{{params.status}}",
+                    "options": [
+                      { "value": "Draft", "label": { "en": "Draft", "fa": "Draft" } },
+                      { "value": "Approved", "label": { "en": "Approved", "fa": "Approved" } },
+                      { "value": "Rejected", "label": { "en": "Rejected", "fa": "Rejected" } }
+                    ]
+                  }
+                ]
+              }
             },
+            {
+              "id": "generate",
+              "component": "action-button",
+              "settings": { "tone": "primary" },
+              "inputs": { "action": "reliability-ai-insights-generate", "label": { "en": "Generate insights", "fa": "تولید بینش" }, "icon": "bi-stars" }
+            },
+            {
+              "id": "links",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "links",
+                "blocks": [
+                  { "type": "link", "href": "/p/reliability-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
+                  { "type": "link", "href": "/p/reliability", "text": { "en": "Reliability analysis", "fa": "تحلیل قابلیت اطمینان" } },
+                  { "type": "link", "href": "/p/reliability-intelligence", "text": { "en": "Maintenance intelligence", "fa": "هوشمندی نگهداری" } },
+                  { "type": "link", "href": "/p/reliability-data-quality", "text": { "en": "Data quality", "fa": "کیفیت داده" } },
+                  { "type": "link", "href": "/p/reliability-rcm-feedback", "text": { "en": "RCM feedback", "fa": "بازخورد RCM" } },
+                  { "type": "link", "href": "/p/reliability-cbm-dashboard", "text": { "en": "CBM dashboard", "fa": "داشبورد CBM" } },
+                  { "type": "link", "href": "/p/reliability-condition-monitoring", "text": { "en": "Condition monitoring", "fa": "پایش وضعیت" } },
+                  { "type": "link", "href": "/p/reliability-predictive", "text": { "en": "Predictive maintenance", "fa": "نگهداری پیش‌بینانه" } },
+                  { "type": "link", "href": "/p/reliability-ai-insights", "text": { "en": "AI insights", "fa": "بینش هوشمند" } }
+                ]
+              }
+            },
+            {
+              "id": "insights",
+              "component": "data-grid",
+              "settings": { "pageSize": 50, "height": 520, "variant": "embedded", "density": "compact" },
+              "inputs": {
+                "id": "insights",
+                "url": "/d/rel-ai-insights?f.status={{params.status|url}}",
+                "idField": "aiReliabilityInsightId",
+                "columns": [
+                  { "key": "equipmentTagNumber", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 130 },
+                  { "key": "equipmentClassName", "header": { "en": "Class", "fa": "کلاس" }, "width": 140 },
+                  { "key": "insightType", "header": { "en": "Type", "fa": "نوع" }, "width": 130 },
+                  { "key": "suggestionText", "header": { "en": "Suggestion", "fa": "پیشنهاد" }, "width": 300 },
+                  { "key": "sourceDataSummary", "header": { "en": "Source data", "fa": "داده منبع" }, "width": 240 },
+                  { "key": "modelName", "header": { "en": "Model", "fa": "مدل" }, "width": 120 },
+                  { "key": "confidence", "header": { "en": "Confidence", "fa": "اطمینان" }, "width": 100, "type": "number" },
+                  { "key": "reviewStatus", "header": { "en": "Status", "fa": "وضعیت" }, "width": 100 },
+                  { "key": "reviewedByName", "header": { "en": "Reviewed by", "fa": "بازبین" }, "width": 130 },
+                  { "key": "reviewedDate", "header": { "en": "Reviewed", "fa": "بازبینی" }, "width": 120, "type": "date" },
+                  { "key": "reviewComment", "header": { "en": "Comment", "fa": "یادداشت" }, "width": 200 },
+                  { "key": "generatedDate", "header": { "en": "Generated", "fa": "تولید" }, "width": 120, "type": "date" },
+                  { "key": "provenance", "header": { "en": "Provenance", "fa": "منبع" }, "width": 200 },
+                  {
+                    "key": "_actions",
+                    "type": "actions",
+                    "width": 220,
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [
+                      {
+                        "key": "approve",
+                        "url": "/a/reliability-ai-insight-approve",
+                        "method": "post",
+                        "confirm": { "en": "Approve this insight?", "fa": "این بینش تأیید شود؟" },
+                        "showWhen": "row.reviewStatus == 'Draft'"
+                      },
+                      {
+                        "key": "reject",
+                        "url": "/a/reliability-ai-insight-reject",
+                        "method": "post",
+                        "confirm": { "en": "Reject this insight?", "fa": "این بینش رد شود؟" },
+                        "showWhen": "row.reviewStatus == 'Draft'"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "reads": {
+          "rel-ai-insights": {
+            "title": { "en": "AI reliability insights", "fa": "بینش‌های هوش مصنوعی قابلیت اطمینان" },
+            "permission": "Reliability.View",
+            "where": { "is-active": true },
             "fields": [
               "confidence",
               "status",
-              {
-                "name": "equipment",
-                "hidden": true
-              },
-              {
-                "name": "equipment-class",
-                "hidden": true
-              },
-              {
-                "name": "reviewer",
-                "hidden": true
-              },
-              {
-                "name": "type",
-                "hidden": true
-              },
-              {
-                "name": "suggestion",
-                "hidden": true
-              },
-              {
-                "name": "facts",
-                "hidden": true
-              },
-              {
-                "name": "model-name",
-                "hidden": true
-              },
-              {
-                "name": "reviewed-at",
-                "hidden": true
-              },
-              {
-                "name": "review-comment",
-                "hidden": true
-              },
-              {
-                "name": "generated-date",
-                "hidden": true
-              }
+              { "name": "equipment", "hidden": true },
+              { "name": "equipment-class", "hidden": true },
+              { "name": "reviewer", "hidden": true },
+              { "name": "type", "hidden": true },
+              { "name": "suggestion", "hidden": true },
+              { "name": "facts", "hidden": true },
+              { "name": "model-name", "hidden": true },
+              { "name": "reviewed-at", "hidden": true },
+              { "name": "review-comment", "hidden": true },
+              { "name": "generated-date", "hidden": true }
             ],
-            "sort": [
-              "-generated-date"
-            ],
+            "sort": ["-generated-date"],
             "lookups": [
-              {
-                "name": "equipmentTagNumber",
-                "field": "equipment",
-                "label": "TagNumber"
-              },
-              {
-                "name": "equipmentClassName",
-                "field": "equipment-class",
-                "label": "name",
-                "permission": "Reliability.View"
-              },
-              {
-                "name": "reviewerFirstName",
-                "field": "reviewer",
-                "label": "FirstName",
-                "columns": {
-                  "reviewerLastName": "LastName"
-                }
-              }
+              { "name": "equipmentTagNumber", "field": "equipment", "label": "TagNumber" },
+              { "name": "equipmentClassName", "field": "equipment-class", "label": "name", "permission": "Reliability.View" },
+              { "name": "reviewerFirstName", "field": "reviewer", "label": "FirstName", "columns": { "reviewerLastName": "LastName" } }
             ],
-            "labels": [
-              {
-                "name": "reviewedByName",
-                "template": "{reviewerFirstName} {reviewerLastName}"
-              }
-            ],
-            "computed": [
-              {
-                "name": "provenance",
-                "expression": "'AI_SUGGESTED'"
-              }
-            ],
+            "labels": [{ "name": "reviewedByName", "template": "{reviewerFirstName} {reviewerLastName}" }],
+            "computed": [{ "name": "provenance", "expression": "'AI_SUGGESTED'" }],
             "as": {
               "aiReliabilityInsightId": "id",
               "insightType": "type",
@@ -309,58 +208,28 @@
               "generatedDate": "generated-date"
             }
           }
-        }
-      }
-    },
-    "actions": {
-      "reliability-ai-insights-generate": {
-        "version": 1,
-        "title": {
-          "en": "Generate AI insights",
-          "fa": "تولید بینش هوشمند"
         },
-        "description": {
-          "en": "Generate AI insights",
-          "fa": "تولید بینش هوشمند"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "permission": "Reliability.Edit",
-          "parameters": {
+        "actions": {
+          "reliability-ai-insights-generate": {
+            "title": { "en": "Generate AI insights", "fa": "تولید بینش هوشمند" },
+            "permission": "Reliability.Edit",
+            "success": { "en": "New draft insights were generated; an engineer must review them.", "fa": "بینش‌های جدید (Draft) تولید شد - نیازمند بازبینی مهندس است." },
+            "redirect": "/p/reliability-ai-insights",
             "steps": [
               {
                 "as": "b",
                 "handler": "rows.read",
                 "parameters": {
                   "source": "rel-bad-actors",
-                  "args": {
-                    "top": "literal:5"
-                  },
-                  "texts": {
-                    "text": {
-                      "row": "{tagNumber}={failureCount} failures/{totalDowntimeHours}h downtime",
-                      "separator": "; "
-                    }
-                  }
+                  "args": { "top": "literal:5" },
+                  "texts": { "text": { "row": "{tagNumber}={failureCount} failures/{totalDowntimeHours}h downtime", "separator": "; " } }
                 },
                 "values": {}
               },
               {
                 "as": "m",
                 "handler": "rows.read",
-                "parameters": {
-                  "source": "rel-failure-mode-pareto",
-                  "args": {
-                    "top": "literal:5"
-                  },
-                  "texts": {
-                    "text": {
-                      "row": "{key}={count}",
-                      "separator": "; "
-                    }
-                  }
-                },
+                "parameters": { "source": "rel-failure-mode-pareto", "args": { "top": "literal:5" }, "texts": { "text": { "row": "{key}={count}", "separator": "; " } } },
                 "values": {}
               },
               {
@@ -368,18 +237,10 @@
                 "handler": "rows.read",
                 "parameters": {
                   "source": "rel-pm-compliance",
-                  "args": {
-                    "equipmentClassId": "param:classId?"
-                  },
-                  "first": {
-                    "total": "totalQualifyingWorkOrders",
-                    "percent": "compliancePercent",
-                    "status": "dataStatus"
-                  }
+                  "args": { "equipmentClassId": "param:classId?" },
+                  "first": { "total": "totalQualifyingWorkOrders", "percent": "compliancePercent", "status": "dataStatus" }
                 },
-                "values": {
-                  "classId": "field:equipmentClassId"
-                }
+                "values": { "classId": "field:equipmentClassId" }
               },
               {
                 "as": "c",
@@ -414,27 +275,17 @@
                 "as": "s",
                 "handler": "values.compute",
                 "parameters": {
-                  "values": {
-                    "both": "coalesce(values.bad, '') + if(coalesce(values.bad, '') != '' and coalesce(values.modes, '') != '', ' | ', '') + coalesce(values.modes, '')"
-                  }
+                  "values": { "both": "coalesce(values.bad, '') + if(coalesce(values.bad, '') != '' and coalesce(values.modes, '') != '', ' | ', '') + coalesce(values.modes, '')" }
                 },
-                "values": {
-                  "bad": "step:c.bad",
-                  "modes": "step:c.modes"
-                }
+                "values": { "bad": "step:c.bad", "modes": "step:c.modes" }
               },
               {
                 "as": "t",
                 "handler": "values.compute",
                 "parameters": {
-                  "values": {
-                    "facts": "coalesce(values.both, '') + if(coalesce(values.both, '') != '' and coalesce(values.pm, '') != '', ' | ', '') + coalesce(values.pm, '')"
-                  }
+                  "values": { "facts": "coalesce(values.both, '') + if(coalesce(values.both, '') != '' and coalesce(values.pm, '') != '', ' | ', '') + coalesce(values.pm, '')" }
                 },
-                "values": {
-                  "both": "step:s.both",
-                  "pm": "step:c.pm"
-                }
+                "values": { "both": "step:s.both", "pm": "step:c.pm" }
               },
               {
                 "as": "ai",
@@ -443,18 +294,10 @@
                   "part": "grounded-answer",
                   "prompt": "You are a reliability engineering assistant. Based ONLY on the following real, calculated plant data, suggest up to 3 short candidate investigation areas or maintenance-action candidates for a human reliability engineer to review. Do NOT invent numbers not present below. One suggestion per line, no preamble.\n\n{facts}",
                   "temperature": 0.1,
-                  "noAnswer": {
-                    "en": "The AI model returned no usable output.",
-                    "fa": "مدل هوش‌مصنوعی هیچ خروجی قابل‌استفاده‌ای برنگرداند."
-                  },
-                  "failure": {
-                    "en": "The call to the local AI model (Ollama) failed: {detail}",
-                    "fa": "فراخوانی مدل هوش‌مصنوعی محلی (Ollama) ناموفق بود: {detail}"
-                  }
+                  "noAnswer": { "en": "The AI model returned no usable output.", "fa": "مدل هوش‌مصنوعی هیچ خروجی قابل‌استفاده‌ای برنگرداند." },
+                  "failure": { "en": "The call to the local AI model (Ollama) failed: {detail}", "fa": "فراخوانی مدل هوش‌مصنوعی محلی (Ollama) ناموفق بود: {detail}" }
                 },
-                "values": {
-                  "facts": "step:t.facts"
-                }
+                "values": { "facts": "step:t.facts" }
               },
               {
                 "as": "made",
@@ -462,10 +305,7 @@
                 "parameters": {
                   "recordType": "reliability.ai-insight",
                   "gate": "generate",
-                  "lines": {
-                    "of": "text",
-                    "limit": 5
-                  },
+                  "lines": { "of": "text", "limit": 5 },
                   "values": {
                     "equipment-class": "values.classId",
                     "type": "'InvestigationSuggestion'",
@@ -475,58 +315,24 @@
                     "status": "'Draft'",
                     "generated-date": "now()"
                   },
-                  "empty": {
-                    "en": "The AI model returned no usable output.",
-                    "fa": "مدل هوش‌مصنوعی هیچ خروجی قابل‌استفاده‌ای برنگرداند."
-                  }
+                  "empty": { "en": "The AI model returned no usable output.", "fa": "مدل هوش‌مصنوعی هیچ خروجی قابل‌استفاده‌ای برنگرداند." }
                 },
-                "values": {
-                  "text": "step:ai.text",
-                  "model": "step:ai.model",
-                  "facts": "step:t.facts",
-                  "classId": "field:equipmentClassId"
-                }
+                "values": { "text": "step:ai.text", "model": "step:ai.model", "facts": "step:t.facts", "classId": "field:equipmentClassId" }
               }
             ],
             "transaction": false
           },
-          "success": {
-            "en": "New draft insights were generated; an engineer must review them.",
-            "fa": "بینش‌های جدید (Draft) تولید شد - نیازمند بازبینی مهندس است."
-          },
-          "redirect": "/p/reliability-ai-insights"
-        }
-      },
-      "reliability-ai-insight-approve": {
-        "version": 1,
-        "title": {
-          "en": "The insight was approved.",
-          "fa": "بینش تأیید شد."
-        },
-        "description": {
-          "en": "The insight was approved.",
-          "fa": "بینش تأیید شد."
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "permission": "Reliability.Approve",
-          "parameters": {
+          "reliability-ai-insight-approve": {
+            "title": { "en": "The insight was approved.", "fa": "بینش تأیید شد." },
+            "permission": "Reliability.Approve",
+            "success": { "en": "The insight was approved.", "fa": "بینش تأیید شد." },
+            "redirect": "/p/reliability-ai-insights",
             "steps": [
               {
                 "as": "r",
                 "handler": "record.read",
-                "parameters": {
-                  "recordType": "reliability.ai-insight",
-                  "missing": {
-                    "en": "The insight was not found.",
-                    "fa": "بینش یافت نشد."
-                  },
-                  "permission": "Reliability.Approve"
-                },
-                "values": {
-                  "id": "field:id"
-                }
+                "parameters": { "recordType": "reliability.ai-insight", "missing": { "en": "The insight was not found.", "fa": "بینش یافت نشد." }, "permission": "Reliability.Approve" },
+                "values": { "id": "field:id" }
               },
               {
                 "as": "c",
@@ -535,20 +341,12 @@
                   "refuse": [
                     {
                       "when": "values.status != 'Draft'",
-                      "message": {
-                        "en": "Only Draft insights can be reviewed (current status: {status}).",
-                        "fa": "فقط بینش‌های Draft قابل‌بازبینی هستند (وضعیت فعلی: {status})."
-                      }
+                      "message": { "en": "Only Draft insights can be reviewed (current status: {status}).", "fa": "فقط بینش‌های Draft قابل‌بازبینی هستند (وضعیت فعلی: {status})." }
                     }
                   ],
-                  "values": {
-                    "status": "'Approved'",
-                    "now": "now()"
-                  }
+                  "values": { "status": "'Approved'", "now": "now()" }
                 },
-                "values": {
-                  "status": "step:r.status"
-                }
+                "values": { "status": "step:r.status" }
               },
               {
                 "as": "save",
@@ -556,62 +354,24 @@
                 "parameters": {
                   "recordType": "reliability.ai-insight",
                   "gate": "review",
-                  "map": {
-                    "status": "status",
-                    "employee": "reviewer",
-                    "at": "reviewed-at",
-                    "notes": "review-comment"
-                  },
+                  "map": { "status": "status", "employee": "reviewer", "at": "reviewed-at", "notes": "review-comment" },
                   "permission": "Reliability.Approve"
                 },
-                "values": {
-                  "id": "step:r.id",
-                  "status": "step:c.status",
-                  "by": "context:userName",
-                  "employee": "context:employeeId",
-                  "at": "step:c.now",
-                  "notes": "field:notes"
-                }
+                "values": { "id": "step:r.id", "status": "step:c.status", "by": "context:userName", "employee": "context:employeeId", "at": "step:c.now", "notes": "field:notes" }
               }
             ]
           },
-          "success": {
-            "en": "The insight was approved.",
-            "fa": "بینش تأیید شد."
-          },
-          "redirect": "/p/reliability-ai-insights"
-        }
-      },
-      "reliability-ai-insight-reject": {
-        "version": 1,
-        "title": {
-          "en": "The insight was rejected.",
-          "fa": "بینش رد شد."
-        },
-        "description": {
-          "en": "The insight was rejected.",
-          "fa": "بینش رد شد."
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "permission": "Reliability.Approve",
-          "parameters": {
+          "reliability-ai-insight-reject": {
+            "title": { "en": "The insight was rejected.", "fa": "بینش رد شد." },
+            "permission": "Reliability.Approve",
+            "success": { "en": "The insight was rejected.", "fa": "بینش رد شد." },
+            "redirect": "/p/reliability-ai-insights",
             "steps": [
               {
                 "as": "r",
                 "handler": "record.read",
-                "parameters": {
-                  "recordType": "reliability.ai-insight",
-                  "missing": {
-                    "en": "The insight was not found.",
-                    "fa": "بینش یافت نشد."
-                  },
-                  "permission": "Reliability.Approve"
-                },
-                "values": {
-                  "id": "field:id"
-                }
+                "parameters": { "recordType": "reliability.ai-insight", "missing": { "en": "The insight was not found.", "fa": "بینش یافت نشد." }, "permission": "Reliability.Approve" },
+                "values": { "id": "field:id" }
               },
               {
                 "as": "c",
@@ -620,20 +380,12 @@
                   "refuse": [
                     {
                       "when": "values.status != 'Draft'",
-                      "message": {
-                        "en": "Only Draft insights can be reviewed (current status: {status}).",
-                        "fa": "فقط بینش‌های Draft قابل‌بازبینی هستند (وضعیت فعلی: {status})."
-                      }
+                      "message": { "en": "Only Draft insights can be reviewed (current status: {status}).", "fa": "فقط بینش‌های Draft قابل‌بازبینی هستند (وضعیت فعلی: {status})." }
                     }
                   ],
-                  "values": {
-                    "status": "'Rejected'",
-                    "now": "now()"
-                  }
+                  "values": { "status": "'Rejected'", "now": "now()" }
                 },
-                "values": {
-                  "status": "step:r.status"
-                }
+                "values": { "status": "step:r.status" }
               },
               {
                 "as": "save",
@@ -641,30 +393,13 @@
                 "parameters": {
                   "recordType": "reliability.ai-insight",
                   "gate": "review",
-                  "map": {
-                    "status": "status",
-                    "employee": "reviewer",
-                    "at": "reviewed-at",
-                    "notes": "review-comment"
-                  },
+                  "map": { "status": "status", "employee": "reviewer", "at": "reviewed-at", "notes": "review-comment" },
                   "permission": "Reliability.Approve"
                 },
-                "values": {
-                  "id": "step:r.id",
-                  "status": "step:c.status",
-                  "by": "context:userName",
-                  "employee": "context:employeeId",
-                  "at": "step:c.now",
-                  "notes": "field:notes"
-                }
+                "values": { "id": "step:r.id", "status": "step:c.status", "by": "context:userName", "employee": "context:employeeId", "at": "step:c.now", "notes": "field:notes" }
               }
             ]
-          },
-          "success": {
-            "en": "The insight was rejected.",
-            "fa": "بینش رد شد."
-          },
-          "redirect": "/p/reliability-ai-insights"
+          }
         }
       }
     }

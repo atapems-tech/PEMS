@@ -12,17 +12,10 @@
     "fa": "کاتالوگ کنترل‌شده‌ی حالت‌های خرابی ISO 14224 روی جدول FailureModes: هر حالت به یک کلاس تجهیز (یا همه‌ی کلاس‌ها) تعلق دارد و علل خرابی خود را فهرست می‌کند."
   },
   "payload": {
-    "model": {
-      "module": "maintenance",
-      "slug": "failure-mode",
-      "titleField": "name"
-    },
+    "model": { "module": "maintenance", "slug": "failure-mode", "titleField": "name" },
     "storage": {
       "adopt": {
-        "table": {
-          "name": "FailureModes",
-          "key": "FailureModeId"
-        },
+        "table": { "name": "FailureModes", "key": "FailureModeId" },
         "columns": {
           "code": "Code",
           "name": "Name",
@@ -31,456 +24,174 @@
           "equipment-class": "EquipmentClassId",
           "system-default": "IsSystemDefault",
           "display-order": "DisplayOrder",
-          "causes": {
-            "links": "FailureModeCause",
-            "key": "FailureModeId",
-            "value": "FailureCauseId",
-            "table": "FailureModeCauses"
-          },
+          "causes": { "links": "FailureModeCause", "key": "FailureModeId", "value": "FailureCauseId", "table": "FailureModeCauses" },
           "effect": "FailureEffectId",
           "consequence": "FailureConsequenceId"
         },
-        "system": {
-          "is-active": "IsActive",
-          "created-at": "CreatedDate",
-          "created-by": "CreatedBy",
-          "updated-at": null,
-          "updated-by": "ModifiedBy"
-        },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }
     },
     "fields": [
-      {
-        "slug": "code",
-        "type": "text",
-        "title": {
-          "en": "Code",
-          "fa": "کد"
-        },
-        "maxLength": 50,
-        "normalize": [
-          "trim",
-          "upper",
-          {
-            "replace": [
-              " ",
-              "_"
-            ]
-          }
-        ]
-      },
-      {
-        "slug": "name",
-        "type": "text",
-        "title": {
-          "en": "Name",
-          "fa": "نام"
-        },
-        "maxLength": 200,
-        "normalize": [
-          "trim"
-        ]
-      },
-      {
-        "slug": "name-fa",
-        "type": "text",
-        "title": {
-          "en": "Persian name",
-          "fa": "نام فارسی"
-        },
-        "maxLength": 200,
-        "normalize": [
-          "trim",
-          "emptyNull"
-        ]
-      },
-      {
-        "slug": "description",
-        "type": "text",
-        "title": {
-          "en": "Description",
-          "fa": "توضیحات"
-        },
-        "multiline": true,
-        "maxLength": 2000
-      },
+      { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "maxLength": 50, "normalize": ["trim", "upper", { "replace": [" ", "_"] }] },
+      { "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "maxLength": 200, "normalize": ["trim"] },
+      { "slug": "name-fa", "type": "text", "title": { "en": "Persian name", "fa": "نام فارسی" }, "maxLength": 200, "normalize": ["trim", "emptyNull"] },
+      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "توضیحات" }, "multiline": true, "maxLength": 2000 },
       {
         "slug": "equipment-class",
         "type": "lookup",
-        "title": {
-          "en": "Equipment class",
-          "fa": "کلاس تجهیز"
-        },
+        "title": { "en": "Equipment class", "fa": "کلاس تجهیز" },
         "target": "entity:EquipmentClass",
         "targetLabel": "Name",
         "labelWith": "model",
-        "mustExist": {
-          "message": {
-            "en": "The equipment class was not found or is inactive.",
-            "fa": "کلاس تجهیز یافت نشد یا غیرفعال است."
-          }
-        }
+        "mustExist": { "message": { "en": "The equipment class was not found or is inactive.", "fa": "کلاس تجهیز یافت نشد یا غیرفعال است." } }
       },
-      {
-        "slug": "causes",
-        "type": "text",
-        "title": {
-          "en": "Failure causes",
-          "fa": "علل خرابی"
-        },
-        "maxLength": 2000
-      },
-      {
-        "slug": "system-default",
-        "type": "bool",
-        "title": {
-          "en": "System default",
-          "fa": "پیش‌فرض سیستم"
-        },
-        "default": false
-      },
-      {
-        "slug": "display-order",
-        "type": "number",
-        "title": {
-          "en": "Display order",
-          "fa": "ترتیب نمایش"
-        },
-        "default": 0
-      },
-      {
-        "slug": "effect",
-        "type": "lookup",
-        "title": {
-          "en": "Failure effect",
-          "fa": "اثر خرابی"
-        },
-        "target": "maintenance.failure-effect"
-      },
-      {
-        "slug": "consequence",
-        "type": "lookup",
-        "title": {
-          "en": "Failure consequence",
-          "fa": "پیامد خرابی"
-        },
-        "target": "maintenance.failure-consequence"
-      }
+      { "slug": "causes", "type": "text", "title": { "en": "Failure causes", "fa": "علل خرابی" }, "maxLength": 2000 },
+      { "slug": "system-default", "type": "bool", "title": { "en": "System default", "fa": "پیش‌فرض سیستم" }, "default": false },
+      { "slug": "display-order", "type": "number", "title": { "en": "Display order", "fa": "ترتیب نمایش" }, "default": 0 },
+      { "slug": "effect", "type": "lookup", "title": { "en": "Failure effect", "fa": "اثر خرابی" }, "target": "maintenance.failure-effect" },
+      { "slug": "consequence", "type": "lookup", "title": { "en": "Failure consequence", "fa": "پیامد خرابی" }, "target": "maintenance.failure-consequence" }
     ],
     "rules": {
       "validation": [
-        {
-          "when": "len(values.code) < 3",
-          "field": "code",
-          "message": {
-            "en": "The code must be at least 3 characters.",
-            "fa": "کد باید حداقل ۳ نویسه باشد."
-          }
-        },
-        {
-          "when": "isEmpty(values.name)",
-          "field": "name",
-          "message": {
-            "en": "The name is required.",
-            "fa": "نام الزامی است."
-          }
-        }
+        { "when": "len(values.code) < 3", "field": "code", "message": { "en": "The code must be at least 3 characters.", "fa": "کد باید حداقل ۳ نویسه باشد." } },
+        { "when": "isEmpty(values.name)", "field": "name", "message": { "en": "The name is required.", "fa": "نام الزامی است." } }
       ],
-      "unique": [
-        {
-          "fields": [
-            "code"
-          ],
-          "message": {
-            "en": "This code is already used.",
-            "fa": "این کد قبلاً استفاده شده است."
-          }
-        }
-      ]
+      "unique": [{ "fields": ["code"], "message": { "en": "This code is already used.", "fa": "این کد قبلاً استفاده شده است." } }]
     },
     "access": {
-      "everyone": [
-        "read",
-        "create",
-        "edit"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "permission": "MaintenanceMasterData.View"
-          }
-        ]
-      },
-      "gates": {
-        "create": {
-          "permission": "MaintenanceMasterData.Create"
-        },
-        "edit": {
-          "permission": "MaintenanceMasterData.Edit"
-        }
-      }
+      "everyone": ["read", "create", "edit"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
+      "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } }
     },
-    "forms": {
-      "failure-mode": {
-        "version": 1,
-        "title": {
-          "en": "New failure mode",
-          "fa": "حالت خرابی جدید"
-        },
-        "description": {
-          "en": "New failure mode / Failure mode (one form, create and edit modes)",
-          "fa": "حالت خرابی جدید / حالت خرابی (یک فرم، حالت ایجاد و ویرایش)"
-        },
-        "payload": {
-          "id": "failure-mode",
-          "columns": 2,
-          "fields": [
+    "list": {
+      "failure-mode-catalog": {
+        "title": { "en": "Failure mode catalogue", "fa": "کاتالوگ حالت‌های خرابی" },
+        "permission": "MaintenanceMasterData.View",
+        "parts": {
+          "content": [
             {
-              "name": "code",
-              "label": {
-                "en": "Code",
-                "fa": "کد"
-              },
-              "kind": "text",
-              "required": true,
-              "maxLength": 50
+              "id": "intro",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "intro",
+                "blocks": [
+                  {
+                    "type": "text",
+                    "text": {
+                      "en": "Controlled ISO 14224 catalogue (failure mode → causes) per equipment class. The same list feeds strategies and work order completion.",
+                      "fa": "کاتالوگ کنترل‌شده‌ی ISO 14224 (حالت خرابی ← علل) به‌ازای کلاس تجهیز. همین فهرست برای استراتژی‌ها و تکمیل دستور کار استفاده می‌شود."
+                    }
+                  }
+                ]
+              }
             },
             {
-              "name": "name",
-              "label": {
-                "en": "Name (English)",
-                "fa": "نام (انگلیسی)"
+              "id": "filters",
+              "component": "page-filters",
+              "inputs": {
+                "id": "failure-mode-filters",
+                "resetUrl": "/p/failure-mode-catalog",
+                "fields": [
+                  { "name": "q", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text", "value": "{{params.q}}" },
+                  { "name": "classId", "label": { "en": "Equipment class", "fa": "کلاس تجهیز" }, "kind": "select", "value": "{{params.classId}}" }
+                ]
               },
-              "kind": "text",
-              "required": true,
-              "maxLength": 200
+              "bindings": { "filterOptions": [{ "field": "classId", "source": "/d/failure-mode-class-filter", "valueField": "equipmentClassId", "labelField": "label" }] },
+              "settings": { "variant": "minimal" }
             },
             {
-              "name": "nameFa",
-              "label": {
-                "en": "Name (Persian)",
-                "fa": "نام (فارسی)"
-              },
-              "kind": "text",
-              "maxLength": 200
-            },
-            {
-              "name": "equipmentClassId",
-              "label": {
-                "en": "Equipment class (empty: all classes)",
-                "fa": "کلاس تجهیز (خالی: همه کلاس‌ها)"
-              },
-              "kind": "select",
-              "optionsFrom": "strategy-bulk-classes"
-            },
-            {
-              "name": "causeIds",
-              "label": {
-                "en": "Failure causes",
-                "fa": "علل خرابی"
-              },
-              "kind": "multiSelect",
-              "optionsFrom": "failure-mode-cause-options"
-            },
-            {
-              "name": "description",
-              "label": {
-                "en": "Description",
-                "fa": "توضیحات"
-              },
-              "kind": "textArea",
-              "maxLength": 2000
-            },
-            {
-              "name": "isActive",
-              "label": {
-                "en": "Active",
-                "fa": "فعال"
-              },
-              "kind": "switch"
-            }
-          ],
-          "modes": {
-            "create": {
-              "title": {
-                "en": "New failure mode",
-                "fa": "حالت خرابی جدید"
-              },
-              "actionKey": "failure-mode-create"
-            },
-            "edit": {
-              "title": {
-                "en": "Edit failure mode",
-                "fa": "ویرایش حالت خرابی"
-              },
-              "actionKey": "failure-mode-edit",
-              "pageTitle": {
-                "en": "Failure mode",
-                "fa": "حالت خرابی"
+              "id": "catalog",
+              "component": "def:entity-list",
+              "inputs": {
+                "id": "failure-mode-catalog",
+                "url": "/d/failure-mode-grid?f.classId={{params.classId|url}}&f.q={{params.q|url}}",
+                "idField": "failureModeId",
+                "viewsKey": "failure-mode-catalog",
+                "columns": [
+                  { "key": "code", "width": 120 },
+                  { "key": "name", "header": { "en": "Failure mode", "fa": "حالت خرابی" }, "width": 240 },
+                  { "key": "nameFa", "header": { "en": "Name (fa)", "fa": "نام (فارسی)" }, "width": 200 },
+                  { "key": "equipmentClassName", "header": { "en": "Equipment class", "fa": "کلاس تجهیز" }, "width": 180 },
+                  { "key": "causeNames", "header": { "en": "Failure causes", "fa": "علل خرابی" }, "width": 320 },
+                  {
+                    "key": "_actions",
+                    "type": "actions",
+                    "width": 150,
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [
+                      { "key": "edit", "url": "/f/failure-mode/{id}", "method": "get" },
+                      {
+                        "key": "deactivate",
+                        "url": "/a/failure-mode-deactivate",
+                        "method": "post",
+                        "confirm": { "en": "Deactivate this failure mode?", "fa": "این حالت خرابی غیرفعال شود؟" }
+                      }
+                    ]
+                  }
+                ],
+                "newUrl": "/f/failure-mode",
+                "newLabel": { "en": "New failure mode", "fa": "حالت خرابی جدید" },
+                "variant": "minimal",
+                "fit": "viewport",
+                "density": "compact"
               }
             }
-          }
-        }
-      }
-    },
-    "sources": {
-      "failure-mode-cause-options": {
-        "version": 1,
-        "title": {
-          "en": "failure-mode-cause-options",
-          "fa": "failure-mode-cause-options"
+          ]
         },
-        "description": {
-          "en": "failure-mode-cause-options",
-          "fa": "failure-mode-cause-options"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "FailureCause",
-            "value": "FailureCauseId",
-            "label": "Name",
-            "active": "IsActive",
-            "orderBy": "Name"
-          }
-        }
-      },
-      "failure-mode-class-filter": {
-        "version": 1,
-        "title": {
-          "en": "failure-mode-class-filter",
-          "fa": "failure-mode-class-filter"
-        },
-        "description": {
-          "en": "failure-mode-class-filter",
-          "fa": "failure-mode-class-filter"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "entity",
-          "parameters": {
+        "reads": {
+          "failure-mode-class-filter": {
+            "title": { "en": "failure-mode-class-filter", "fa": "failure-mode-class-filter" },
+            "provider": "entity",
             "entity": "EquipmentClass",
-            "fields": [
-              "Name",
-              "Code"
-            ],
-            "sort": [
-              "Name"
-            ],
-            "where": {
-              "IsActive": true
-            },
-            "labels": [
-              {
-                "name": "label",
-                "template": "{Name} ({Code})"
-              }
-            ]
-          }
-        }
-      },
-      "failure-mode-grid": {
-        "version": 1,
-        "title": {
-          "en": "Failure mode catalogue",
-          "fa": "کاتالوگ حالت‌های خرابی"
-        },
-        "description": {
-          "en": "Failure mode catalogue",
-          "fa": "کاتالوگ حالت‌های خرابی"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "MaintenanceMasterData.View",
-          "parameters": {
-            "recordType": "maintenance.failure-mode",
-            "fields": [
-              "code",
-              "name",
-              "name-fa",
-              "equipment-class",
-              {
-                "name": "causes",
-                "hidden": true
-              }
-            ],
+            "fields": ["Name", "Code"],
+            "sort": ["Name"],
+            "where": { "IsActive": true },
+            "labels": [{ "name": "label", "template": "{Name} ({Code})" }]
+          },
+          "failure-mode-grid": {
+            "permission": "MaintenanceMasterData.View",
+            "fields": ["code", "name", "name-fa", "equipment-class", { "name": "causes", "hidden": true }],
             "asStored": true,
-            "search": [
-              "code",
-              "name",
-              "name-fa",
-              "equipment-class.Name"
-            ],
+            "search": ["code", "name", "name-fa", "equipment-class.Name"],
             "searchParam": "q",
             "searchWords": true,
             "where": {
               "is-active": true,
-              "equipment-class": {
-                "inTree": {
-                  "entity": "EquipmentClass",
-                  "parent": "ParentEquipmentClassId",
-                  "of": "param:classId?",
-                  "side": "up",
-                  "orEmpty": true
-                }
-              }
+              "equipment-class": { "inTree": { "entity": "EquipmentClass", "parent": "ParentEquipmentClassId", "of": "param:classId?", "side": "up", "orEmpty": true } }
             },
-            "sort": [
-              "name"
-            ],
-            "lookups": [
-              {
-                "name": "equipmentClassName",
-                "field": "equipment-class",
-                "label": "Name"
-              }
-            ],
-            "linkTexts": [
-              {
-                "name": "causeNames",
-                "field": "causes",
-                "entity": "FailureCause",
-                "label": "Name",
-                "second": "NameFa",
-                "active": "IsActive"
-              }
-            ],
-            "as": {
-              "failureModeId": "id",
-              "nameFa": "name-fa"
-            }
+            "sort": ["name"],
+            "lookups": { "equipmentClassName": "equipment-class.Name" },
+            "linkTexts": [{ "name": "causeNames", "field": "causes", "entity": "FailureCause", "label": "Name", "second": "NameFa", "active": "IsActive" }],
+            "as": { "failureModeId": "id", "nameFa": "name-fa" }
+          }
+        },
+        "actions": {
+          "failure-mode-deactivate": {
+            "title": { "en": "Deactivate the failure mode", "fa": "غیرفعال‌سازی حالت خرابی" },
+            "success": { "en": "Failure mode deactivated.", "fa": "حالت خرابی غیرفعال شد." },
+            "redirectBack": true,
+            "handler": "entity.update",
+            "entity": "FailureMode",
+            "map": { "active": "IsActive" },
+            "transform": { "IsActive": [{ "kind": "compute", "expression": "false" }] }
           }
         }
       }
     },
-    "actions": {
-      "failure-mode-create": {
-        "version": 1,
-        "title": {
-          "en": "Create failure mode",
-          "fa": "ثبت حالت خرابی"
-        },
-        "description": {
-          "en": "Create failure mode",
-          "fa": "ثبت حالت خرابی"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "record.create",
-          "parameters": {
-            "recordType": "maintenance.failure-mode",
+    "form": {
+      "failure-mode": {
+        "description": { "en": "New failure mode / Failure mode (one form, create and edit modes)", "fa": "حالت خرابی جدید / حالت خرابی (یک فرم، حالت ایجاد و ویرایش)" },
+        "create": {
+          "title": { "en": "New failure mode", "fa": "حالت خرابی جدید" },
+          "save": {
+            "title": { "en": "Create failure mode", "fa": "ثبت حالت خرابی" },
+            "success": { "en": "Catalogue saved.", "fa": "کاتالوگ ذخیره شد." },
+            "redirect": "/p/failure-mode-catalog",
+            "redirectBack": false,
+            "handler": "record.create",
             "gate": "create",
             "map": {
               "code": "code",
@@ -491,30 +202,17 @@
               "causeIds": "causes",
               "isActive": "is-active"
             }
-          },
-          "success": {
-            "en": "Catalogue saved.",
-            "fa": "کاتالوگ ذخیره شد."
-          },
-          "redirect": "/p/failure-mode-catalog",
-          "redirectBack": false
-        }
-      },
-      "failure-mode-edit": {
-        "version": 1,
-        "title": {
-          "en": "Edit failure mode",
-          "fa": "ویرایش حالت خرابی"
+          }
         },
-        "description": {
-          "en": "Edit failure mode",
-          "fa": "ویرایش حالت خرابی"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "record.update",
-          "parameters": {
-            "recordType": "maintenance.failure-mode",
+        "edit": {
+          "title": { "en": "Edit failure mode", "fa": "ویرایش حالت خرابی" },
+          "pageTitle": { "en": "Failure mode", "fa": "حالت خرابی" },
+          "save": {
+            "title": { "en": "Edit failure mode", "fa": "ویرایش حالت خرابی" },
+            "success": { "en": "Catalogue saved.", "fa": "کاتالوگ ذخیره شد." },
+            "redirect": "/p/failure-mode-catalog",
+            "redirectBack": false,
+            "handler": "record.update",
             "gate": "edit",
             "map": {
               "code": "code",
@@ -525,47 +223,33 @@
               "causeIds": "causes",
               "isActive": "is-active"
             }
-          },
-          "success": {
-            "en": "Catalogue saved.",
-            "fa": "کاتالوگ ذخیره شد."
-          },
-          "redirect": "/p/failure-mode-catalog",
-          "redirectBack": false
-        }
-      },
-      "failure-mode-deactivate": {
-        "version": 1,
-        "title": {
-          "en": "Deactivate the failure mode",
-          "fa": "غیرفعال‌سازی حالت خرابی"
+          }
         },
-        "description": {
-          "en": "Deactivate the failure mode",
-          "fa": "غیرفعال‌سازی حالت خرابی"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "entity.update",
-          "parameters": {
-            "entity": "FailureMode",
-            "map": {
-              "active": "IsActive"
-            },
-            "transform": {
-              "IsActive": [
-                {
-                  "kind": "compute",
-                  "expression": "false"
-                }
-              ]
-            }
+        "fields": [
+          { "name": "code", "required": true },
+          { "name": "name", "label": { "en": "Name (English)", "fa": "نام (انگلیسی)" }, "required": true },
+          { "name": "nameFa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" }, "maxLength": 200 },
+          {
+            "name": "equipmentClassId",
+            "label": { "en": "Equipment class (empty: all classes)", "fa": "کلاس تجهیز (خالی: همه کلاس‌ها)" },
+            "kind": "select",
+            "optionsFrom": "strategy-bulk-classes"
           },
-          "success": {
-            "en": "Failure mode deactivated.",
-            "fa": "حالت خرابی غیرفعال شد."
-          },
-          "redirectBack": true
+          { "name": "causeIds", "label": { "en": "Failure causes", "fa": "علل خرابی" }, "kind": "multiSelect", "optionsFrom": "failure-mode-cause-options" },
+          { "name": "description", "kind": "textArea", "span": null },
+          { "name": "isActive", "label": { "en": "Active", "fa": "فعال" }, "kind": "switch" }
+        ],
+        "reads": {
+          "failure-mode-cause-options": {
+            "title": { "en": "failure-mode-cause-options", "fa": "failure-mode-cause-options" },
+            "kind": "provider",
+            "provider": "entity-options",
+            "entity": "FailureCause",
+            "value": "FailureCauseId",
+            "label": "Name",
+            "active": "IsActive",
+            "orderBy": "Name"
+          }
         }
       }
     }

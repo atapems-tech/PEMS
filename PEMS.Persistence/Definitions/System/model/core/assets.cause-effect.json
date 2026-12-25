@@ -12,148 +12,38 @@
     "en": "The cause and effect row of an alarm on the CauseEffects table; the list of an instrument shows the active rows of its active alarms."
   },
   "payload": {
-    "model": {
-      "module": "assets",
-      "slug": "cause-effect",
-      "titleField": "cause"
-    },
+    "model": { "module": "assets", "slug": "cause-effect", "titleField": "cause" },
     "storage": {
       "adopt": {
         "entity": "CauseEffect",
         "write": true,
-        "columns": {
-          "alarm": "AlarmId",
-          "cause": "Cause",
-          "effect": "Effect",
-          "action-type": "ActionType",
-          "trip-signal": "TripSignal",
-          "description": "Description"
-        },
-        "system": {
-          "is-active": "IsActive",
-          "created-at": "CreatedDate",
-          "created-by": null,
-          "updated-at": null,
-          "updated-by": null
-        }
+        "columns": { "alarm": "AlarmId", "cause": "Cause", "effect": "Effect", "action-type": "ActionType", "trip-signal": "TripSignal", "description": "Description" },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
     "fields": [
-      {
-        "slug": "alarm",
-        "type": "lookup",
-        "title": {
-          "fa": "آلارم",
-          "en": "Alarm"
-        },
-        "target": "assets.alarm",
-        "required": true
-      },
-      {
-        "slug": "cause",
-        "type": "text",
-        "title": {
-          "fa": "علت",
-          "en": "Cause"
-        },
-        "maxLength": 500,
-        "required": true
-      },
-      {
-        "slug": "effect",
-        "type": "text",
-        "title": {
-          "fa": "معلول",
-          "en": "Effect"
-        },
-        "maxLength": 500,
-        "required": true
-      },
-      {
-        "slug": "action-type",
-        "type": "text",
-        "title": {
-          "fa": "اقدام",
-          "en": "Action"
-        },
-        "maxLength": 100
-      },
-      {
-        "slug": "trip-signal",
-        "type": "text",
-        "title": {
-          "fa": "سیگنال تریپ",
-          "en": "Trip signal"
-        },
-        "maxLength": 200
-      },
-      {
-        "slug": "description",
-        "type": "text",
-        "title": {
-          "fa": "توضیحات",
-          "en": "Description"
-        },
-        "maxLength": 2000,
-        "multiline": true
-      }
+      { "slug": "alarm", "type": "lookup", "title": { "fa": "آلارم", "en": "Alarm" }, "target": "assets.alarm", "required": true },
+      { "slug": "cause", "type": "text", "title": { "fa": "علت", "en": "Cause" }, "maxLength": 500, "required": true },
+      { "slug": "effect", "type": "text", "title": { "fa": "معلول", "en": "Effect" }, "maxLength": 500, "required": true },
+      { "slug": "action-type", "type": "text", "title": { "fa": "اقدام", "en": "Action" }, "maxLength": 100 },
+      { "slug": "trip-signal", "type": "text", "title": { "fa": "سیگنال تریپ", "en": "Trip signal" }, "maxLength": 200 },
+      { "slug": "description", "type": "text", "title": { "fa": "توضیحات", "en": "Description" }, "maxLength": 2000, "multiline": true }
     ],
-    "access": {
-      "everyone": [
-        "read",
-        "create",
-        "edit"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition",
-        "read"
-      ]
-    },
+    "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
     "sources": {
       "instrument-cause-effects": {
         "version": 1,
-        "title": {
-          "en": "Instrument causeeffects",
-          "fa": "ابزار CauseEffects"
-        },
-        "description": {
-          "en": "Instrument causeeffects",
-          "fa": "ابزار CauseEffects"
-        },
+        "title": { "en": "Instrument causeeffects", "fa": "ابزار CauseEffects" },
+        "description": { "en": "Instrument causeeffects", "fa": "ابزار CauseEffects" },
         "payload": {
           "kind": "grid",
           "provider": "record",
           "parameters": {
             "recordType": "assets.cause-effect",
-            "fields": [
-              "id",
-              "alarm",
-              "cause",
-              "effect",
-              "action-type",
-              "trip-signal"
-            ],
-            "where": {
-              "alarm.instrument": "param:id",
-              "alarm.is-active": true,
-              "is-active": true
-            },
-            "lookups": [
-              {
-                "name": "alarmTag",
-                "field": "alarm",
-                "label": "{alarm-tag}"
-              }
-            ],
-            "as": {
-              "actionType": "action-type",
-              "tripSignal": "trip-signal"
-            }
+            "fields": ["id", "alarm", "cause", "effect", "action-type", "trip-signal"],
+            "where": { "alarm.instrument": "param:id", "alarm.is-active": true, "is-active": true },
+            "lookups": [{ "name": "alarmTag", "field": "alarm", "label": "{alarm-tag}" }],
+            "as": { "actionType": "action-type", "tripSignal": "trip-signal" }
           }
         }
       }
@@ -161,32 +51,16 @@
     "actions": {
       "instrument-add-cause-effect": {
         "version": 1,
-        "title": {
-          "en": "Add cause and effect",
-          "fa": "ثبت علت و معلول"
-        },
-        "description": {
-          "en": "Add cause and effect",
-          "fa": "ثبت علت و معلول"
-        },
+        "title": { "en": "Add cause and effect", "fa": "ثبت علت و معلول" },
+        "description": { "en": "Add cause and effect", "fa": "ثبت علت و معلول" },
         "payload": {
           "kind": "handler",
           "handler": "record.create",
           "parameters": {
             "recordType": "assets.cause-effect",
-            "map": {
-              "alarmId": "alarm",
-              "cause": "cause",
-              "effect": "effect",
-              "actionType": "action-type",
-              "tripSignal": "trip-signal",
-              "description": "description"
-            }
+            "map": { "alarmId": "alarm", "cause": "cause", "effect": "effect", "actionType": "action-type", "tripSignal": "trip-signal", "description": "description" }
           },
-          "success": {
-            "en": "Cause and effect recorded.",
-            "fa": "Cause & Effect ثبت شد."
-          },
+          "success": { "en": "Cause and effect recorded.", "fa": "Cause & Effect ثبت شد." },
           "redirect": "/p/instruments"
         }
       }

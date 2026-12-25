@@ -12,17 +12,10 @@
     "fa": "آنچه روی یک تجهیز اندازه گرفته می‌شود، روی جدول ConditionMonitoringPoints: یک متغیر با تگ، حدهای آلارم و پروفایلی که قرائت‌ها با آن ارزیابی می‌شوند. منبع‌های آن صفحه‌های پایش وضعیت را می‌سازند."
   },
   "payload": {
-    "model": {
-      "module": "reliability",
-      "slug": "condition-point",
-      "titleField": "tag"
-    },
+    "model": { "module": "reliability", "slug": "condition-point", "titleField": "tag" },
     "storage": {
       "adopt": {
-        "table": {
-          "name": "ConditionMonitoringPoints",
-          "key": "ConditionMonitoringPointId"
-        },
+        "table": { "name": "ConditionMonitoringPoints", "key": "ConditionMonitoringPointId" },
         "columns": {
           "equipment": "EquipmentId",
           "variable-type": "VariableType",
@@ -33,13 +26,7 @@
           "evaluation-profile": "EvaluationProfileId",
           "description": "Description"
         },
-        "system": {
-          "is-active": "IsActive",
-          "created-at": "CreatedDate",
-          "created-by": "CreatedBy",
-          "updated-at": null,
-          "updated-by": "ModifiedBy"
-        },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }
     },
@@ -47,520 +34,139 @@
       {
         "slug": "equipment",
         "type": "lookup",
-        "title": {
-          "en": "Equipment",
-          "fa": "تجهیز"
-        },
+        "title": { "en": "Equipment", "fa": "تجهیز" },
         "target": "entity:Equipment",
         "targetLabel": "TagNumber",
         "labelWith": "model",
         "required": true
       },
-      {
-        "slug": "variable-type",
-        "type": "text",
-        "title": {
-          "en": "Variable",
-          "fa": "متغیر"
-        },
-        "maxLength": 100,
-        "required": true
-      },
-      {
-        "slug": "tag",
-        "type": "text",
-        "title": {
-          "en": "Tag",
-          "fa": "تگ"
-        },
-        "maxLength": 200,
-        "required": true
-      },
-      {
-        "slug": "unit",
-        "type": "text",
-        "title": {
-          "en": "Unit",
-          "fa": "واحد"
-        },
-        "maxLength": 50
-      },
-      {
-        "slug": "alarm-low",
-        "type": "decimal",
-        "title": {
-          "en": "Alarm low",
-          "fa": "آلارم پایین"
-        },
-        "precision": 18,
-        "scale": 2
-      },
-      {
-        "slug": "alarm-high",
-        "type": "decimal",
-        "title": {
-          "en": "Alarm high",
-          "fa": "آلارم بالا"
-        },
-        "precision": 18,
-        "scale": 2
-      },
+      { "slug": "variable-type", "type": "text", "title": { "en": "Variable", "fa": "متغیر" }, "maxLength": 100, "required": true },
+      { "slug": "tag", "type": "text", "title": { "en": "Tag", "fa": "تگ" }, "maxLength": 200, "required": true },
+      { "slug": "unit", "type": "text", "title": { "en": "Unit", "fa": "واحد" }, "maxLength": 50 },
+      { "slug": "alarm-low", "type": "decimal", "title": { "en": "Alarm low", "fa": "آلارم پایین" }, "precision": 18, "scale": 2 },
+      { "slug": "alarm-high", "type": "decimal", "title": { "en": "Alarm high", "fa": "آلارم بالا" }, "precision": 18, "scale": 2 },
       {
         "slug": "evaluation-profile",
         "type": "lookup",
-        "title": {
-          "en": "Evaluation profile",
-          "fa": "پروفایل ارزیابی"
-        },
+        "title": { "en": "Evaluation profile", "fa": "پروفایل ارزیابی" },
         "target": "entity:EvaluationProfile",
         "targetLabel": "Code",
         "labelWith": "model"
       },
-      {
-        "slug": "description",
-        "type": "text",
-        "title": {
-          "en": "Description",
-          "fa": "شرح"
-        },
-        "multiline": true,
-        "maxLength": 4000
-      }
+      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true, "maxLength": 4000 }
     ],
     "access": {
-      "everyone": [
-        "read",
-        "create",
-        "edit"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "permission": "Reliability.View"
-          }
-        ]
-      },
-      "gates": {
-        "create": {
-          "permission": "Reliability.Edit"
-        },
-        "assignProfile": {
-          "permission": "Reliability.Edit"
-        }
-      }
+      "everyone": ["read", "create", "edit"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": { "default": "none", "rules": [{ "permission": "Reliability.View" }] },
+      "gates": { "create": { "permission": "Reliability.Edit" }, "assignProfile": { "permission": "Reliability.Edit" } }
     },
-    "forms": {
+    "form": {
       "reliability-cm-point-create": {
-        "version": 1,
-        "title": {
-          "en": "New monitoring point",
-          "fa": "نقطه پایش جدید"
-        },
-        "description": {
-          "en": "New monitoring point",
-          "fa": "نقطه پایش جدید"
-        },
-        "payload": {
-          "id": "reliability-cm-point-create",
-          "title": {
-            "en": "New monitoring point",
-            "fa": "نقطه پایش جدید"
-          },
-          "submitLabel": {
-            "en": "Create",
-            "fa": "ایجاد"
-          },
-          "actionKey": "reliability-cm-point-create",
-          "columns": 2,
-          "warnOnLeave": true,
-          "fields": [
+        "title": { "en": "New monitoring point", "fa": "نقطه پایش جدید" },
+        "submitLabel": { "en": "Create", "fa": "ایجاد" },
+        "warnOnLeave": true,
+        "save": {
+          "title": { "en": "Create monitoring point", "fa": "ایجاد نقطه پایش" },
+          "permission": "Reliability.Edit",
+          "success": { "en": "Monitoring point created.", "fa": "نقطه‌ی پایش ساخته شد." },
+          "redirect": "/p/reliability-condition-monitoring?equipmentId={equipmentId}",
+          "steps": [
             {
-              "name": "equipmentId",
-              "label": {
-                "en": "Equipment",
-                "fa": "تجهیز"
+              "as": "c",
+              "handler": "values.compute",
+              "parameters": {
+                "refuse": [
+                  {
+                    "when": "not (values.type in ['Vibration','Temperature','Pressure','Flow','Current','Voltage','Lubrication','OilAnalysis','Thermography','Acoustic','ProcessDeviation'])",
+                    "message": {
+                      "en": "The variable type is not valid. Allowed values: Vibration, Temperature, Pressure, Flow, Current, Voltage, Lubrication, OilAnalysis, Thermography, Acoustic, ProcessDeviation",
+                      "fa": "نوع متغیر نامعتبر است. مقادیر مجاز: Vibration, Temperature, Pressure, Flow, Current, Voltage, Lubrication, OilAnalysis, Thermography, Acoustic, ProcessDeviation"
+                    }
+                  },
+                  { "when": "isEmpty(values.tag)", "message": { "en": "The tag of the monitoring point is required.", "fa": "Tag نقطه‌ی پایش الزامی است." } }
+                ],
+                "values": { "ok": "'true'" }
               },
-              "kind": "select",
-              "required": true,
-              "optionsFrom": "condition-point-equipment-options",
-              "searched": true
+              "values": { "type": "field:variableType", "tag": "field:tag" }
             },
             {
-              "name": "variableType",
-              "label": {
-                "en": "Variable type",
-                "fa": "نوع متغیر"
+              "as": "q",
+              "handler": "entity.read",
+              "parameters": {
+                "entity": "Equipment",
+                "match": { "EquipmentId": "id" },
+                "where": { "IsActive": true },
+                "missing": { "en": "The equipment was not found.", "fa": "تجهیز یافت نشد." },
+                "permission": "Reliability.Edit"
               },
-              "kind": "select",
-              "required": true,
-              "options": [
-                {
-                  "value": "Vibration",
-                  "label": {
-                    "en": "Vibration",
-                    "fa": "Vibration"
-                  }
-                },
-                {
-                  "value": "Temperature",
-                  "label": {
-                    "en": "Temperature",
-                    "fa": "Temperature"
-                  }
-                },
-                {
-                  "value": "Pressure",
-                  "label": {
-                    "en": "Pressure",
-                    "fa": "Pressure"
-                  }
-                },
-                {
-                  "value": "Current",
-                  "label": {
-                    "en": "Current",
-                    "fa": "Current"
-                  }
-                },
-                {
-                  "value": "Flow",
-                  "label": {
-                    "en": "Flow",
-                    "fa": "Flow"
-                  }
-                },
-                {
-                  "value": "Level",
-                  "label": {
-                    "en": "Level",
-                    "fa": "Level"
-                  }
+              "values": { "id": "field:equipmentId" }
+            },
+            {
+              "as": "new",
+              "handler": "record.create",
+              "parameters": {
+                "recordType": "reliability.condition-point",
+                "gate": "create",
+                "map": {
+                  "equipmentId": "equipment",
+                  "variableType": "variable-type",
+                  "tag": "tag",
+                  "unit": "unit",
+                  "alarmLow": "alarm-low",
+                  "alarmHigh": "alarm-high",
+                  "description": "description"
                 }
-              ]
-            },
-            {
-              "name": "tag",
-              "label": {
-                "en": "Tag",
-                "fa": "تگ"
               },
-              "kind": "text",
-              "required": true,
-              "maxLength": 100
-            },
-            {
-              "name": "unit",
-              "label": {
-                "en": "Unit",
-                "fa": "واحد"
-              },
-              "kind": "text",
-              "maxLength": 30
-            },
-            {
-              "name": "alarmLow",
-              "label": {
-                "en": "Alarm low",
-                "fa": "آلارم پایین"
-              },
-              "kind": "number"
-            },
-            {
-              "name": "alarmHigh",
-              "label": {
-                "en": "Alarm high",
-                "fa": "آلارم بالا"
-              },
-              "kind": "number"
-            },
-            {
-              "name": "description",
-              "label": {
-                "en": "Description",
-                "fa": "توضیحات"
-              },
-              "kind": "textArea",
-              "maxLength": 1000
+              "values": {
+                "id": "literal:",
+                "equipmentId": "field:equipmentId",
+                "variableType": "field:variableType",
+                "tag": "field:tag",
+                "unit": "field:unit",
+                "alarmLow": "field:alarmLow",
+                "alarmHigh": "field:alarmHigh",
+                "description": "field:description"
+              }
             }
           ]
-        }
-      },
-      "reliability-cm-reading-record": {
-        "version": 1,
-        "title": {
-          "en": "Record a reading",
-          "fa": "ثبت قرائت"
         },
-        "description": {
-          "en": "Record a reading",
-          "fa": "ثبت قرائت"
-        },
-        "payload": {
-          "id": "reliability-cm-reading-record",
-          "title": {
-            "en": "Record a reading",
-            "fa": "ثبت قرائت"
+        "fields": [
+          {
+            "name": "equipmentId",
+            "label": { "en": "Equipment", "fa": "تجهیز" },
+            "kind": "select",
+            "required": true,
+            "optionsFrom": "condition-point-equipment-options",
+            "searched": true
           },
-          "submitLabel": {
-            "en": "Record",
-            "fa": "ثبت"
+          {
+            "name": "variableType",
+            "label": { "en": "Variable type", "fa": "نوع متغیر" },
+            "kind": "select",
+            "required": true,
+            "options": [
+              { "value": "Vibration", "label": { "en": "Vibration", "fa": "Vibration" } },
+              { "value": "Temperature", "label": { "en": "Temperature", "fa": "Temperature" } },
+              { "value": "Pressure", "label": { "en": "Pressure", "fa": "Pressure" } },
+              { "value": "Current", "label": { "en": "Current", "fa": "Current" } },
+              { "value": "Flow", "label": { "en": "Flow", "fa": "Flow" } },
+              { "value": "Level", "label": { "en": "Level", "fa": "Level" } }
+            ]
           },
-          "actionKey": "reliability-cm-reading-record",
-          "columns": 2,
-          "warnOnLeave": true,
-          "fields": [
-            {
-              "name": "equipmentId",
-              "label": {
-                "en": "Equipment id",
-                "fa": "شناسه تجهیز"
-              },
-              "kind": "number"
-            },
-            {
-              "name": "pointId",
-              "label": {
-                "en": "Point id (shown in the points table)",
-                "fa": "شناسه نقطه (در جدول نقاط)"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "readingDate",
-              "label": {
-                "en": "Reading date",
-                "fa": "تاریخ قرائت"
-              },
-              "kind": "date",
-              "required": true
-            },
-            {
-              "name": "value",
-              "label": {
-                "en": "Value",
-                "fa": "مقدار"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "source",
-              "label": {
-                "en": "Source",
-                "fa": "منبع"
-              },
-              "kind": "select",
-              "required": true,
-              "options": [
-                {
-                  "value": "Manual",
-                  "label": {
-                    "en": "Manual",
-                    "fa": "Manual"
-                  }
-                },
-                {
-                  "value": "Route",
-                  "label": {
-                    "en": "Route",
-                    "fa": "Route"
-                  }
-                },
-                {
-                  "value": "Online",
-                  "label": {
-                    "en": "Online",
-                    "fa": "Online"
-                  }
-                },
-                {
-                  "value": "Import",
-                  "label": {
-                    "en": "Import",
-                    "fa": "Import"
-                  }
-                }
-              ]
-            },
-            {
-              "name": "notes",
-              "label": {
-                "en": "Notes",
-                "fa": "یادداشت"
-              },
-              "kind": "text",
-              "maxLength": 500
-            },
-            {
-              "name": "instrumentId",
-              "label": {
-                "en": "Instrument id (optional)",
-                "fa": "شناسه ابزار (اختیاری)"
-              },
-              "kind": "number"
-            }
-          ]
-        }
-      },
-      "reliability-cm-reading-mark-review": {
-        "version": 1,
-        "title": {
-          "en": "Mark a reading for engineering review",
-          "fa": "علامت‌گذاری قرائت برای بازبینی مهندسی"
-        },
-        "description": {
-          "en": "Mark a reading for engineering review",
-          "fa": "علامت‌گذاری قرائت برای بازبینی مهندسی"
-        },
-        "payload": {
-          "id": "reliability-cm-reading-mark-review",
-          "title": {
-            "en": "Mark a reading for engineering review",
-            "fa": "علامت‌گذاری قرائت برای بازبینی مهندسی"
-          },
-          "submitLabel": {
-            "en": "Mark",
-            "fa": "علامت‌گذاری"
-          },
-          "actionKey": "reliability-cm-reading-mark-review",
-          "columns": 1,
-          "warnOnLeave": true,
-          "fields": [
-            {
-              "name": "readingId",
-              "label": {
-                "en": "Reading id (last reading id in the points table)",
-                "fa": "شناسه قرائت (آخرین قرائت در جدول نقاط)"
-              },
-              "kind": "number",
-              "required": true
-            }
-          ]
-        }
-      },
-      "reliability-cm-profile-assign": {
-        "version": 1,
-        "title": {
-          "en": "Assign an evaluation profile",
-          "fa": "تخصیص پروفایل ارزیابی"
-        },
-        "description": {
-          "en": "Assign an evaluation profile",
-          "fa": "تخصیص پروفایل ارزیابی"
-        },
-        "payload": {
-          "id": "reliability-cm-profile-assign",
-          "title": {
-            "en": "Assign an evaluation profile",
-            "fa": "تخصیص پروفایل ارزیابی"
-          },
-          "submitLabel": {
-            "en": "Assign",
-            "fa": "تخصیص"
-          },
-          "actionKey": "reliability-cm-profile-assign",
-          "columns": 1,
-          "warnOnLeave": true,
-          "fields": [
-            {
-              "name": "pointId",
-              "label": {
-                "en": "Point id",
-                "fa": "شناسه نقطه"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "evaluationProfileId",
-              "label": {
-                "en": "Evaluation profile id (empty to clear)",
-                "fa": "شناسه پروفایل (خالی برای حذف)"
-              },
-              "kind": "number"
-            }
-          ]
-        }
-      },
-      "reliability-cbm-strategy-create": {
-        "version": 1,
-        "title": {
-          "en": "Create a CBM strategy",
-          "fa": "ایجاد استراتژی CBM"
-        },
-        "description": {
-          "en": "Create a CBM strategy",
-          "fa": "ایجاد استراتژی CBM"
-        },
-        "payload": {
-          "id": "reliability-cbm-strategy-create",
-          "title": {
-            "en": "Create a CBM strategy",
-            "fa": "ایجاد استراتژی CBM"
-          },
-          "submitLabel": {
-            "en": "Create",
-            "fa": "ایجاد"
-          },
-          "actionKey": "reliability-cbm-strategy-create",
-          "columns": 1,
-          "warnOnLeave": true,
-          "fields": [
-            {
-              "name": "equipmentId",
-              "label": {
-                "en": "Equipment",
-                "fa": "تجهیز"
-              },
-              "kind": "select",
-              "required": true,
-              "optionsFrom": "condition-point-equipment-options",
-              "searched": true
-            },
-            {
-              "name": "conditionMonitoringPointId",
-              "label": {
-                "en": "Monitoring point id",
-                "fa": "شناسه نقطه پایش"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "justification",
-              "label": {
-                "en": "Justification",
-                "fa": "توجیه"
-              },
-              "kind": "textArea",
-              "maxLength": 2000
-            }
-          ]
-        }
-      }
-    },
-    "sources": {
-      "condition-point-equipment-options": {
-        "version": 1,
-        "title": {
-          "en": "Equipment of a condition point",
-          "fa": "تجهیز نقطه پایش وضعیت"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "entity-options",
-          "permission": "Reliability.View",
-          "parameters": {
+          { "name": "tag", "maxLength": 100 },
+          { "name": "unit", "maxLength": 30 },
+          { "name": "alarmLow", "label": { "en": "Alarm low", "fa": "آلارم پایین" }, "kind": "number" },
+          { "name": "alarmHigh", "label": { "en": "Alarm high", "fa": "آلارم بالا" }, "kind": "number" },
+          { "name": "description", "label": { "en": "Description", "fa": "توضیحات" }, "kind": "textArea", "maxLength": 1000, "span": null }
+        ],
+        "reads": {
+          "condition-point-equipment-options": {
+            "title": { "en": "Equipment of a condition point", "fa": "تجهیز نقطه پایش وضعیت" },
+            "description": null,
+            "permission": "Reliability.View",
+            "kind": "provider",
+            "provider": "entity-options",
             "entity": "Equipment",
             "value": "EquipmentId",
             "label": "TagNumber",
@@ -569,249 +175,724 @@
           }
         }
       },
-      "condition-point-rows": {
-        "version": 1,
-        "title": {
-          "en": "Active monitoring points with their last reading",
-          "fa": "نقطه‌های پایش فعال با آخرین قرائت"
-        },
-        "description": {
-          "en": "Active monitoring points with their last reading",
-          "fa": "نقطه‌های پایش فعال با آخرین قرائت"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "Reliability.View",
-          "parameters": {
-            "recordType": "reliability.condition-point",
-            "fields": [
-              "variable-type",
-              "tag",
-              "unit",
-              "alarm-low",
-              "alarm-high",
-              {
-                "name": "equipment",
-                "hidden": true
+      "reliability-cm-reading-record": {
+        "title": { "en": "Record a reading", "fa": "ثبت قرائت" },
+        "submitLabel": { "en": "Record", "fa": "ثبت" },
+        "warnOnLeave": true,
+        "save": {
+          "title": { "en": "Record reading", "fa": "ثبت قرائت" },
+          "permission": "Reliability.Edit",
+          "success": { "en": "Reading recorded.", "fa": "قرائت ثبت شد." },
+          "redirect": "/p/reliability-condition-monitoring?equipmentId={equipmentId}",
+          "steps": [
+            {
+              "as": "p",
+              "handler": "record.read",
+              "parameters": {
+                "recordType": "reliability.condition-point",
+                "match": { "id": "id" },
+                "where": { "is-active": true },
+                "missing": { "en": "The monitoring point was not found.", "fa": "نقطه‌ی پایش یافت نشد." },
+                "permission": "Reliability.Edit"
               },
-              {
-                "name": "evaluation-profile",
-                "hidden": true
-              }
-            ],
-            "where": {
-              "is-active": true
+              "values": { "id": "field:pointId" }
             },
-            "lookups": [
-              {
-                "name": "equipmentTagNumber",
-                "field": "equipment",
-                "label": "TagNumber"
+            {
+              "as": "i",
+              "handler": "entity.read",
+              "when": "not isEmpty(values.instrumentId)",
+              "parameters": {
+                "entity": "Instrument",
+                "match": { "InstrumentId": "id", "EquipmentId": "equipment" },
+                "missing": { "en": "The chosen instrument does not belong to this equipment.", "fa": "ابزار انتخاب‌شده متعلق به این تجهیز نیست." },
+                "permission": "Reliability.Edit"
               },
-              {
-                "name": "evaluationProfileCode",
-                "field": "evaluation-profile",
-                "label": "Code"
-              }
-            ],
-            "counts": [
-              {
-                "name": "readingCount",
-                "recordType": "reliability.condition-reading",
-                "parent": "point"
-              },
-              {
-                "name": "lastReadingDate",
-                "recordType": "reliability.condition-reading",
-                "parent": "point",
-                "measure": "latest",
-                "field": "reading-date",
-                "order": "reading-date"
-              },
-              {
-                "name": "lastValue",
-                "recordType": "reliability.condition-reading",
-                "parent": "point",
-                "measure": "latest",
-                "field": "value",
-                "order": "reading-date"
-              },
-              {
-                "name": "lastIsAlarm",
-                "recordType": "reliability.condition-reading",
-                "parent": "point",
-                "measure": "latest",
-                "field": "is-alarm",
-                "order": "reading-date"
-              },
-              {
-                "name": "lastStatus",
-                "recordType": "reliability.condition-reading",
-                "parent": "point",
-                "measure": "latest",
-                "field": "evaluation-status",
-                "order": "reading-date"
-              },
-              {
-                "name": "lastReadingId",
-                "recordType": "reliability.condition-reading",
-                "parent": "point",
-                "measure": "latest",
-                "field": "id",
-                "order": "reading-date"
-              },
-              {
-                "name": "cbmStrategyCount",
-                "recordType": "maintenance.strategy",
-                "parent": "condition-point",
-                "where": {
-                  "is-active": true
-                },
-                "permission": "Reliability.View"
-              }
-            ],
-            "as": {
-              "equipmentId": "equipment",
-              "evaluationProfileId": "evaluation-profile",
-              "variableType": "variable-type",
-              "alarmThresholdLow": "alarm-low",
-              "alarmThresholdHigh": "alarm-high"
-            }
-          }
-        }
-      },
-      "condition-point-row": {
-        "version": 1,
-        "title": {
-          "en": "One monitoring point",
-          "fa": "یک نقطه‌ی پایش"
-        },
-        "description": {
-          "en": "One monitoring point",
-          "fa": "یک نقطه‌ی پایش"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "Reliability.View",
-          "parameters": {
-            "recordType": "reliability.condition-point",
-            "fields": [
-              "variable-type",
-              "tag",
-              "unit",
-              "alarm-low",
-              "alarm-high",
-              {
-                "name": "equipment",
-                "hidden": true
-              },
-              {
-                "name": "evaluation-profile",
-                "hidden": true
-              }
-            ],
-            "where": {
-              "id": "param:id"
+              "values": { "id": "field:instrumentId", "equipment": "step:p.equipment" }
             },
-            "lookups": [
-              {
-                "name": "equipmentTagNumber",
-                "field": "equipment",
-                "label": "TagNumber"
-              },
-              {
-                "name": "evaluationProfileCode",
-                "field": "evaluation-profile",
-                "label": "Code"
-              }
-            ],
-            "counts": [
-              {
-                "name": "readingCount",
-                "recordType": "reliability.condition-reading",
-                "parent": "point"
-              },
-              {
-                "name": "lastReadingDate",
-                "recordType": "reliability.condition-reading",
-                "parent": "point",
-                "measure": "latest",
-                "field": "reading-date",
-                "order": "reading-date"
-              },
-              {
-                "name": "lastValue",
-                "recordType": "reliability.condition-reading",
-                "parent": "point",
-                "measure": "latest",
-                "field": "value",
-                "order": "reading-date"
-              },
-              {
-                "name": "lastIsAlarm",
-                "recordType": "reliability.condition-reading",
-                "parent": "point",
-                "measure": "latest",
-                "field": "is-alarm",
-                "order": "reading-date"
-              },
-              {
-                "name": "lastStatus",
-                "recordType": "reliability.condition-reading",
-                "parent": "point",
-                "measure": "latest",
-                "field": "evaluation-status",
-                "order": "reading-date"
-              },
-              {
-                "name": "lastReadingId",
-                "recordType": "reliability.condition-reading",
-                "parent": "point",
-                "measure": "latest",
-                "field": "id",
-                "order": "reading-date"
-              },
-              {
-                "name": "cbmStrategyCount",
-                "recordType": "maintenance.strategy",
-                "parent": "condition-point",
-                "where": {
-                  "is-active": true
+            {
+              "as": "f",
+              "handler": "entity.read",
+              "when": "not isEmpty(steps.p['evaluation-profile'])",
+              "parameters": { "entity": "EvaluationProfile", "permission": "Reliability.Edit" },
+              "values": { "id": "step:p.evaluation-profile" }
+            },
+            {
+              "as": "l",
+              "handler": "entity.read",
+              "when": "not isEmpty(steps.p['evaluation-profile'])",
+              "parameters": {
+                "entity": "EvaluationLimit",
+                "match": { "EvaluationProfileId": "profile" },
+                "where": { "IsActive": true },
+                "band": {
+                  "value": "value",
+                  "low": "LowValue",
+                  "high": "HighValue",
+                  "lowInclusive": "LowInclusive",
+                  "highInclusive": "HighInclusive",
+                  "by": "Status",
+                  "order": ["Critical", "Alarm", "Warning", "Normal"]
                 },
-                "permission": "Reliability.View"
+                "optional": true,
+                "permission": "Reliability.Edit"
+              },
+              "values": { "profile": "step:p.evaluation-profile", "value": "field:value" }
+            },
+            {
+              "as": "c",
+              "handler": "values.compute",
+              "parameters": {
+                "values": {
+                  "alarm": "if((not isEmpty(values.low) and number(values.value) < number(values.low)) or (not isEmpty(values.high) and number(values.value) > number(values.high)), 'true', 'false')",
+                  "source": "if(isEmpty(values.source), 'Manual', values.source)",
+                  "status": "if(isEmpty(values.status), 'NotEvaluated', values.status)"
+                }
+              },
+              "values": { "low": "step:p.alarm-low", "high": "step:p.alarm-high", "value": "field:value", "source": "field:source", "status": "step:l.Status" }
+            },
+            {
+              "as": "new",
+              "handler": "record.create",
+              "parameters": {
+                "recordType": "reliability.condition-reading",
+                "gate": "record",
+                "map": {
+                  "point": "point",
+                  "date": "reading-date",
+                  "value": "value",
+                  "source": "source",
+                  "alarm": "is-alarm",
+                  "notes": "notes",
+                  "by": "recorded-by",
+                  "instrument": "instrument",
+                  "profile": "evaluation-profile",
+                  "version": "evaluation-profile-version",
+                  "status": "evaluation-status"
+                }
+              },
+              "values": {
+                "id": "literal:",
+                "point": "step:p.id",
+                "date": "field:readingDate",
+                "value": "field:value",
+                "source": "step:c.source",
+                "alarm": "step:c.alarm",
+                "notes": "field:notes",
+                "by": "context:userName",
+                "instrument": "field:instrumentId",
+                "profile": "step:p.evaluation-profile",
+                "version": "step:f.Version",
+                "status": "step:c.status"
+              }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "equipmentId", "label": { "en": "Equipment id", "fa": "شناسه تجهیز" }, "kind": "number" },
+          { "name": "pointId", "label": { "en": "Point id (shown in the points table)", "fa": "شناسه نقطه (در جدول نقاط)" }, "kind": "number", "required": true },
+          { "name": "readingDate", "label": { "en": "Reading date", "fa": "تاریخ قرائت" }, "kind": "date", "required": true },
+          { "name": "value", "label": { "en": "Value", "fa": "مقدار" }, "kind": "number", "required": true },
+          {
+            "name": "source",
+            "label": { "en": "Source", "fa": "منبع" },
+            "kind": "select",
+            "required": true,
+            "options": [
+              { "value": "Manual", "label": { "en": "Manual", "fa": "Manual" } },
+              { "value": "Route", "label": { "en": "Route", "fa": "Route" } },
+              { "value": "Online", "label": { "en": "Online", "fa": "Online" } },
+              { "value": "Import", "label": { "en": "Import", "fa": "Import" } }
+            ]
+          },
+          { "name": "notes", "label": { "en": "Notes", "fa": "یادداشت" }, "maxLength": 500 },
+          { "name": "instrumentId", "label": { "en": "Instrument id (optional)", "fa": "شناسه ابزار (اختیاری)" }, "kind": "number" }
+        ]
+      },
+      "reliability-cm-reading-mark-review": {
+        "title": { "en": "Mark a reading for engineering review", "fa": "علامت‌گذاری قرائت برای بازبینی مهندسی" },
+        "submitLabel": { "en": "Mark", "fa": "علامت‌گذاری" },
+        "warnOnLeave": true,
+        "save": {
+          "title": { "en": "Mark for engineering review", "fa": "علامت‌گذاری برای بازبینی مهندسی" },
+          "permission": "Reliability.Edit",
+          "success": { "en": "Reading marked for engineering review.", "fa": "قرائت برای بازبینی مهندسی علامت‌گذاری شد." },
+          "redirect": "/p/reliability-cbm-dashboard",
+          "steps": [
+            {
+              "as": "r",
+              "handler": "record.read",
+              "parameters": {
+                "recordType": "reliability.condition-reading",
+                "missing": { "en": "The reading was not found.", "fa": "قرائت یافت نشد." },
+                "permission": "Reliability.Edit"
+              },
+              "values": { "id": "field:readingId" }
+            },
+            {
+              "as": "c",
+              "handler": "values.compute",
+              "parameters": {
+                "refuse": [
+                  {
+                    "when": "values.status == 'RequiresEngineeringReview'",
+                    "message": { "en": "This reading is already marked for engineering review.", "fa": "این قرائت از قبل برای بازبینی مهندسی علامت‌گذاری شده است." }
+                  }
+                ],
+                "values": {
+                  "status": "'RequiresEngineeringReview'",
+                  "notes": "if(isEmpty(values.notes), '', values.notes + '\\n') + '[بازبینی مهندسی درخواست شد در ' + left(now(), 10) + ' ' + right(left(now(), 16), 5) + ' توسط ' + coalesce(values.by, 'نامشخص') + '؛ ارزیابی پیشین: ' + coalesce(values.status, '') + ']'"
+                }
+              },
+              "values": { "status": "step:r.evaluation-status", "notes": "step:r.notes", "by": "context:userName" }
+            },
+            {
+              "as": "save",
+              "handler": "record.update",
+              "parameters": {
+                "recordType": "reliability.condition-reading",
+                "gate": "markReview",
+                "map": { "status": "evaluation-status", "notes": "notes" },
+                "permission": "Reliability.Edit"
+              },
+              "values": { "id": "step:r.id", "status": "step:c.status", "notes": "step:c.notes" }
+            }
+          ]
+        },
+        "fields": [
+          {
+            "name": "readingId",
+            "label": { "en": "Reading id (last reading id in the points table)", "fa": "شناسه قرائت (آخرین قرائت در جدول نقاط)" },
+            "kind": "number",
+            "required": true
+          }
+        ],
+        "columns": 1
+      },
+      "reliability-cm-profile-assign": {
+        "title": { "en": "Assign an evaluation profile", "fa": "تخصیص پروفایل ارزیابی" },
+        "submitLabel": { "en": "Assign", "fa": "تخصیص" },
+        "warnOnLeave": true,
+        "save": {
+          "title": { "en": "Assign evaluation profile", "fa": "تخصیص پروفایل ارزیابی" },
+          "permission": "Reliability.Edit",
+          "success": { "en": "Evaluation profile updated.", "fa": "پروفایل ارزیابی به‌روزرسانی شد." },
+          "redirect": "/p/reliability-cbm-dashboard",
+          "steps": [
+            {
+              "as": "p",
+              "handler": "record.read",
+              "parameters": {
+                "recordType": "reliability.condition-point",
+                "match": { "id": "id" },
+                "where": { "is-active": true },
+                "missing": { "en": "The monitoring point was not found.", "fa": "نقطه‌ی پایش یافت نشد." },
+                "permission": "Reliability.Edit"
+              },
+              "values": { "id": "field:pointId" }
+            },
+            {
+              "as": "f",
+              "handler": "entity.read",
+              "when": "not isEmpty(values.evaluationProfileId)",
+              "parameters": {
+                "entity": "EvaluationProfile",
+                "match": { "EvaluationProfileId": "id" },
+                "where": { "IsActive": true },
+                "missing": { "en": "The evaluation profile is not valid.", "fa": "Evaluation Profile معتبر نیست." },
+                "permission": "Reliability.Edit"
+              },
+              "values": { "id": "field:evaluationProfileId" }
+            },
+            {
+              "as": "save",
+              "handler": "record.update",
+              "parameters": { "recordType": "reliability.condition-point", "gate": "assignProfile", "map": { "profile": "evaluation-profile" }, "permission": "Reliability.Edit" },
+              "values": { "id": "step:p.id", "profile": "field:evaluationProfileId" }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "pointId", "label": { "en": "Point id", "fa": "شناسه نقطه" }, "kind": "number", "required": true },
+          { "name": "evaluationProfileId", "label": { "en": "Evaluation profile id (empty to clear)", "fa": "شناسه پروفایل (خالی برای حذف)" }, "kind": "number" }
+        ],
+        "columns": 1
+      },
+      "reliability-cbm-strategy-create": {
+        "title": { "en": "Create a CBM strategy", "fa": "ایجاد استراتژی CBM" },
+        "submitLabel": { "en": "Create", "fa": "ایجاد" },
+        "warnOnLeave": true,
+        "save": {
+          "title": { "en": "Create CBM strategy", "fa": "ایجاد استراتژی CBM" },
+          "permission": "Reliability.Edit",
+          "success": {
+            "en": "CBM strategy created; build a plan from Maintenance Strategies to schedule it.",
+            "fa": "استراتژی CBM ساخته شد - برای زمان‌بندی واقعی، از Maintenance Strategies یک Plan بسازید."
+          },
+          "redirect": "/p/reliability-condition-monitoring?equipmentId={equipmentId}",
+          "steps": [
+            {
+              "as": "s",
+              "handler": "record.read",
+              "parameters": {
+                "recordType": "maintenance.strategy",
+                "match": { "equipment": "equipment", "condition-point": "point" },
+                "where": { "is-active": true },
+                "optional": true,
+                "permission": "Reliability.Edit"
+              },
+              "values": { "equipment": "field:equipmentId", "point": "field:conditionMonitoringPointId" }
+            },
+            {
+              "as": "c",
+              "handler": "values.compute",
+              "parameters": {
+                "refuse": [
+                  {
+                    "when": "values.found == 'true'",
+                    "message": { "en": "An active CBM strategy already exists for this monitoring point.", "fa": "یک استراتژی CBM فعال از قبل برای این نقطه‌ی پایش وجود دارد." }
+                  }
+                ],
+                "values": { "ok": "'true'" }
+              },
+              "values": { "found": "step:s.found" }
+            },
+            {
+              "as": "new",
+              "handler": "record.create",
+              "parameters": {
+                "recordType": "maintenance.strategy",
+                "gate": "fromCondition",
+                "map": {
+                  "equipment": "equipment",
+                  "point": "condition-point",
+                  "type": "strategy-type",
+                  "consequence": "consequence-category",
+                  "justification": "justification",
+                  "trigger": "recommended-trigger-type"
+                }
+              },
+              "values": {
+                "id": "literal:",
+                "equipment": "field:equipmentId",
+                "point": "field:conditionMonitoringPointId",
+                "type": "literal:CBM",
+                "consequence": "literal:Operational",
+                "justification": "field:justification",
+                "trigger": "literal:Calendar"
+              }
+            }
+          ]
+        },
+        "fields": [
+          {
+            "name": "equipmentId",
+            "label": { "en": "Equipment", "fa": "تجهیز" },
+            "kind": "select",
+            "required": true,
+            "optionsFrom": "condition-point-equipment-options",
+            "searched": true
+          },
+          { "name": "conditionMonitoringPointId", "label": { "en": "Monitoring point id", "fa": "شناسه نقطه پایش" }, "kind": "number", "required": true },
+          { "name": "justification", "label": { "en": "Justification", "fa": "توجیه" }, "kind": "textArea", "maxLength": 2000 }
+        ],
+        "columns": 1
+      },
+      "finding-create-from-reading": {
+        "title": { "en": "Raise a finding from a condition reading", "fa": "ثبت یافته از قرائت پایش وضعیت" },
+        "openIn": "dialog",
+        "submitLabel": { "en": "Record", "fa": "ثبت" },
+        "save": {
+          "title": { "en": "Raise a finding from a reading", "fa": "ثبت یافته از قرائت" },
+          "success": { "en": "The finding was recorded.", "fa": "یافته ثبت شد." },
+          "redirect": "/Reliability/ConditionMonitoring?equipmentId={equipmentId}",
+          "handler": "entity.create",
+          "entity": "Finding",
+          "map": {
+            "conditionReadingId": "ConditionReadingId",
+            "description": "Description",
+            "recommendedAction": "RecommendedAction",
+            "failureModeId": "FailureModeId",
+            "failureCauseId": "FailureCauseId"
+          },
+          "required": ["ConditionReadingId", "Description"],
+          "transform": {
+            "EquipmentId": [
+              {
+                "kind": "copyFrom",
+                "entity": "ConditionMonitoringPoint",
+                "key": { "entity": "ConditionReading", "key": "conditionReadingId", "property": "ConditionMonitoringPointId" },
+                "property": "EquipmentId"
               }
             ],
-            "as": {
-              "equipmentId": "equipment",
-              "evaluationProfileId": "evaluation-profile",
-              "variableType": "variable-type",
-              "alarmThresholdLow": "alarm-low",
-              "alarmThresholdHigh": "alarm-high"
+            "ObservedAt": [{ "kind": "copyFrom", "entity": "ConditionReading", "key": "conditionReadingId", "property": "ReadingDate" }],
+            "Condition": [{ "kind": "copyFrom", "entity": "ConditionReading", "key": "conditionReadingId", "property": "EvaluationStatus" }]
+          },
+          "defaults": { "Status": "Open", "IsActive": true, "CreatedDate": "$now" }
+        },
+        "fields": [
+          { "name": "conditionReadingId", "label": { "en": "Condition reading id", "fa": "شناسه‌ی قرائت" }, "kind": "number", "required": true },
+          { "name": "description", "label": { "en": "Description", "fa": "توضیح" }, "kind": "text", "required": true, "maxLength": 2000, "span": null },
+          { "name": "recommendedAction", "label": { "en": "Recommended action", "fa": "اقدام پیشنهادی" }, "maxLength": 2000 },
+          { "name": "failureModeId", "label": { "en": "Failure mode", "fa": "حالت خرابی" }, "kind": "select", "optionsFrom": "finding-failure-modes", "searched": true },
+          { "name": "failureCauseId", "label": { "en": "Failure cause", "fa": "علت خرابی" }, "kind": "select", "optionsFrom": "finding-failure-causes" }
+        ],
+        "columns": 1
+      }
+    },
+    "detail": {
+      "reliability-cbm-dashboard": {
+        "title": { "en": "CBM dashboard", "fa": "داشبورد CBM" },
+        "permission": "Reliability.View",
+        "parts": {
+          "content": [
+            {
+              "id": "links",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "links",
+                "blocks": [
+                  { "type": "link", "href": "/p/reliability-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
+                  { "type": "link", "href": "/p/reliability", "text": { "en": "Reliability analysis", "fa": "تحلیل قابلیت اطمینان" } },
+                  { "type": "link", "href": "/p/reliability-intelligence", "text": { "en": "Maintenance intelligence", "fa": "هوشمندی نگهداری" } },
+                  { "type": "link", "href": "/p/reliability-data-quality", "text": { "en": "Data quality", "fa": "کیفیت داده" } },
+                  { "type": "link", "href": "/p/reliability-rcm-feedback", "text": { "en": "RCM feedback", "fa": "بازخورد RCM" } },
+                  { "type": "link", "href": "/p/reliability-cbm-dashboard", "text": { "en": "CBM dashboard", "fa": "داشبورد CBM" } },
+                  { "type": "link", "href": "/p/reliability-condition-monitoring", "text": { "en": "Condition monitoring", "fa": "پایش وضعیت" } },
+                  { "type": "link", "href": "/p/reliability-predictive", "text": { "en": "Predictive maintenance", "fa": "نگهداری پیش‌بینانه" } },
+                  { "type": "link", "href": "/p/reliability-ai-insights", "text": { "en": "AI insights", "fa": "بینش هوشمند" } }
+                ]
+              }
+            },
+            {
+              "id": "summary",
+              "component": "data-grid",
+              "settings": { "pageSize": 5, "height": 130, "variant": "embedded", "density": "compact" },
+              "inputs": {
+                "id": "summary",
+                "url": "/d/rel-cbm-dashboard",
+                "idField": "totalActivePoints",
+                "columns": [
+                  { "key": "totalActivePoints", "header": { "en": "Active points", "fa": "نقاط فعال" }, "width": 110, "type": "number" },
+                  { "key": "pointsWithEvaluationProfile", "header": { "en": "With profile", "fa": "دارای پروفایل" }, "width": 120, "type": "number" },
+                  { "key": "pointsWithoutEvaluationProfile", "header": { "en": "Without profile", "fa": "بدون پروفایل" }, "width": 120, "type": "number" },
+                  { "key": "pointsWithCbmStrategy", "header": { "en": "With CBM strategy", "fa": "دارای استراتژی CBM" }, "width": 150, "type": "number" },
+                  { "key": "criticalCount", "header": { "en": "Critical", "fa": "بحرانی" }, "width": 90, "type": "number" },
+                  { "key": "alarmCount", "header": { "en": "Alarm", "fa": "آلارم" }, "width": 90, "type": "number" },
+                  { "key": "warningCount", "header": { "en": "Warning", "fa": "هشدار" }, "width": 90, "type": "number" },
+                  { "key": "requiresEngineeringReviewCount", "header": { "en": "Needs review", "fa": "نیازمند بازبینی" }, "width": 120, "type": "number" },
+                  { "key": "openFindingCount", "header": { "en": "Open findings", "fa": "یافته باز" }, "width": 110, "type": "number" },
+                  { "key": "linkedFindingCount", "header": { "en": "Linked findings", "fa": "یافته مرتبط" }, "width": 120, "type": "number" },
+                  { "key": "overdueCbmPlanCount", "header": { "en": "Overdue CBM plans", "fa": "برنامه CBM عقب‌افتاده" }, "width": 160, "type": "number" },
+                  { "key": "dueSoonCbmPlanCount", "header": { "en": "Due soon", "fa": "نزدیک سررسید" }, "width": 110, "type": "number" }
+                ]
+              }
+            },
+            {
+              "id": "attention",
+              "component": "data-grid",
+              "settings": { "pageSize": 25, "height": 320, "variant": "embedded", "density": "compact" },
+              "inputs": {
+                "id": "attention",
+                "url": "/d/rel-cbm-attention",
+                "idField": "tag",
+                "columns": [
+                  { "key": "equipmentTagNumber", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 140 },
+                  { "key": "variableType", "header": { "en": "Variable", "fa": "متغیر" }, "width": 120 },
+                  { "key": "tag", "header": { "en": "Tag", "fa": "تگ" }, "width": 130 },
+                  { "key": "evaluationStatus", "header": { "en": "Status", "fa": "وضعیت" }, "width": 110 },
+                  { "key": "lastReadingDate", "header": { "en": "Last reading", "fa": "آخرین قرائت" }, "width": 120, "type": "date" }
+                ]
+              }
+            },
+            {
+              "id": "overdue",
+              "component": "data-grid",
+              "settings": { "pageSize": 25, "height": 320, "variant": "embedded", "density": "compact" },
+              "inputs": {
+                "id": "overdue",
+                "url": "/d/rel-cbm-overdue",
+                "idField": "tag",
+                "columns": [
+                  { "key": "equipmentTagNumber", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 140 },
+                  { "key": "variableType", "header": { "en": "Variable", "fa": "متغیر" }, "width": 120 },
+                  { "key": "tag", "header": { "en": "Tag", "fa": "تگ" }, "width": 130 },
+                  { "key": "nextDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
+                  { "key": "daysOverdue", "header": { "en": "Days overdue", "fa": "روز تأخیر" }, "width": 110, "type": "number" }
+                ]
+              }
             }
-          }
-        }
-      },
-      "rel-condition-points": {
-        "version": 1,
-        "title": {
-          "en": "Condition monitoring points",
-          "fa": "نقاط پایش وضعیت"
+          ]
         },
-        "description": {
-          "en": "Condition monitoring points",
-          "fa": "نقاط پایش وضعیت"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "permission": "Reliability.View",
-          "parameters": {
+        "reads": {
+          "rel-cbm-dashboard": {
+            "title": { "en": "Condition monitoring summary", "fa": "خلاصه‌ی پایش وضعیت" },
+            "permission": "Reliability.View",
+            "provider": "rows-pipeline",
             "source": "condition-point-rows",
-            "args": {
-              "equipmentId": "param:equipmentId"
+            "maxRows": 50000,
+            "stages": [
+              {
+                "group": {
+                  "by": [],
+                  "measures": {
+                    "totalActivePoints": { "calc": "count" },
+                    "pointsWithEvaluationProfile": { "calc": "count", "when": "not isEmpty(row.evaluationProfileId)" },
+                    "pointsWithoutEvaluationProfile": { "calc": "count", "when": "isEmpty(row.evaluationProfileId)" },
+                    "pointsWithCbmStrategy": { "calc": "count", "when": "row.cbmStrategyCount > 0" },
+                    "criticalCount": { "calc": "count", "when": "row.lastStatus == 'Critical'" },
+                    "alarmCount": { "calc": "count", "when": "row.lastStatus == 'Alarm'" },
+                    "warningCount": { "calc": "count", "when": "row.lastStatus == 'Warning'" },
+                    "requiresEngineeringReviewCount": { "calc": "count", "when": "row.lastStatus == 'RequiresEngineeringReview'" }
+                  }
+                }
+              },
+              {
+                "join": { "source": "cbm-finding-totals", "columns": { "openFindingCount": "openFindingCount", "linkedFindingCount": "linkedFindingCount" }, "default": 0 }
+              },
+              {
+                "join": { "source": "cbm-plan-totals", "columns": { "overdueCbmPlanCount": "overdueCbmPlanCount", "dueSoonCbmPlanCount": "dueSoonCbmPlanCount" }, "default": 0 }
+              }
+            ]
+          },
+          "rel-cbm-attention": {
+            "title": { "en": "Points that need attention", "fa": "نقاط نیازمند توجه" },
+            "permission": "Reliability.View",
+            "provider": "rows-pipeline",
+            "source": "condition-point-rows",
+            "maxRows": 50000,
+            "stages": [
+              { "where": "row.lastStatus in ['Critical','Alarm','RequiresEngineeringReview','Warning']" },
+              {
+                "compute": {
+                  "evaluationStatus": "row.lastStatus",
+                  "severity": "if(row.lastStatus == 'Critical', 1, if(row.lastStatus == 'Alarm', 2, if(row.lastStatus == 'Warning', 4, 3)))"
+                }
+              },
+              { "sort": ["severity", "-lastReadingDate"] },
+              { "limit": 50 }
+            ]
+          },
+          "rel-cbm-overdue": {
+            "title": { "en": "Points with an overdue reading", "fa": "نقاط با قرائت عقب‌افتاده" },
+            "permission": "Reliability.View",
+            "provider": "rows-pipeline",
+            "source": "cbm-plan-rows",
+            "maxRows": 50000,
+            "stages": [
+              { "where": "row.nextDueDate < now()" },
+              { "sort": ["nextDueDate"] },
+              { "limit": 50 },
+              { "join": { "source": "condition-point-rows", "match": { "pointId": "id" }, "columns": { "variableType": "variableType", "tag": "tag" } } },
+              { "where": "not isEmpty(row.tag)" },
+              { "compute": { "now": "now()", "late": { "calc": "days", "from": "nextDueDate", "to": "now" }, "daysOverdue": "round(row.late - 0.5)" } }
+            ]
+          },
+          "cbm-finding-totals": {
+            "title": { "en": "Open and linked findings", "fa": "یافته‌های باز و مرتبط" },
+            "permission": "Reliability.View",
+            "provider": "entity-aggregate",
+            "parameters": {
+              "entity": "Finding",
+              "permission": "Reliability.View",
+              "where": { "IsActive": true },
+              "measures": [
+                { "name": "openFindingCount", "fn": "count", "where": { "Status": "Open" } },
+                { "name": "linkedFindingCount", "fn": "count", "where": { "Status": "Linked" } }
+              ]
+            }
+          },
+          "cbm-plan-totals": {
+            "title": { "en": "Overdue and soon due plans", "fa": "برنامه‌های عقب‌افتاده و نزدیک سررسید" },
+            "permission": "Reliability.View",
+            "provider": "rows-pipeline",
+            "source": "cbm-plan-rows",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "group": {
+                  "by": [],
+                  "measures": {
+                    "overdueCbmPlanCount": { "calc": "count", "when": "row.nextDueDate < now()" },
+                    "dueSoonCbmPlanCount": { "calc": "count", "when": "row.nextDueDate >= now() and row.nextDueDate <= addHours(now(), 168)" }
+                  }
+                }
+              }
+            ]
+          },
+          "cbm-plan-rows": {
+            "title": { "en": "Due plans of the strategies that follow a monitoring point", "fa": "برنامه‌های سررسیددار استراتژی‌هایی که نقطه‌ی پایش دارند" },
+            "permission": "Reliability.View",
+            "provider": "rows-pipeline",
+            "source": "cbm-due-plans",
+            "maxRows": 50000,
+            "stages": [
+              { "join": { "source": "cbm-strategy-points", "match": { "strategyId": "id" }, "columns": { "pointId": "pointId" } } },
+              { "where": "not isEmpty(row.pointId)" }
+            ]
+          },
+          "cbm-strategy-points": {
+            "title": { "en": "Active strategies that follow a monitoring point", "fa": "استراتژی‌های فعالی که یک نقطه‌ی پایش را دنبال می‌کنند" },
+            "permission": "Reliability.View",
+            "parameters": {
+              "recordType": "maintenance.strategy",
+              "where": { "is-active": true, "condition-point": { "null": false } },
+              "fields": ["strategy-type", { "name": "condition-point", "hidden": true }],
+              "as": { "pointId": "condition-point" },
+              "permission": "Reliability.View"
+            }
+          },
+          "cbm-due-plans": {
+            "title": { "en": "Maintenance plans with a due date", "fa": "برنامه‌های نگهداری دارای سررسید" },
+            "permission": "Reliability.View",
+            "parameters": {
+              "recordType": "work.pm-plan",
+              "where": { "is-active": true, "next-due-date": { "null": false }, "strategy": { "null": false } },
+              "fields": ["next-due-date", { "name": "equipment", "hidden": true }, { "name": "strategy", "hidden": true }],
+              "sort": ["next-due-date"],
+              "lookups": { "equipmentTagNumber": "equipment.TagNumber" },
+              "as": { "nextDueDate": "next-due-date", "strategyId": "strategy" },
+              "permission": "Reliability.View"
+            }
+          }
+        }
+      },
+      "reliability-condition-monitoring": {
+        "title": { "en": "Condition monitoring", "fa": "پایش وضعیت" },
+        "permission": "Reliability.View",
+        "parts": {
+          "content": [
+            {
+              "id": "filters",
+              "component": "page-filters",
+              "inputs": {
+                "id": "cm-filters",
+                "resetUrl": "/p/reliability-condition-monitoring",
+                "fields": [{ "name": "equipmentId", "label": { "en": "Equipment id", "fa": "شناسه تجهیز" }, "kind": "text", "value": "{{params.equipmentId}}" }]
+              }
             },
+            {
+              "id": "links",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "links",
+                "blocks": [
+                  { "type": "link", "href": "/p/reliability-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
+                  { "type": "link", "href": "/p/reliability", "text": { "en": "Reliability analysis", "fa": "تحلیل قابلیت اطمینان" } },
+                  { "type": "link", "href": "/p/reliability-intelligence", "text": { "en": "Maintenance intelligence", "fa": "هوشمندی نگهداری" } },
+                  { "type": "link", "href": "/p/reliability-data-quality", "text": { "en": "Data quality", "fa": "کیفیت داده" } },
+                  { "type": "link", "href": "/p/reliability-rcm-feedback", "text": { "en": "RCM feedback", "fa": "بازخورد RCM" } },
+                  { "type": "link", "href": "/p/reliability-cbm-dashboard", "text": { "en": "CBM dashboard", "fa": "داشبورد CBM" } },
+                  { "type": "link", "href": "/p/reliability-condition-monitoring", "text": { "en": "Condition monitoring", "fa": "پایش وضعیت" } },
+                  { "type": "link", "href": "/p/reliability-predictive", "text": { "en": "Predictive maintenance", "fa": "نگهداری پیش‌بینانه" } },
+                  { "type": "link", "href": "/p/reliability-ai-insights", "text": { "en": "AI insights", "fa": "بینش هوشمند" } }
+                ]
+              }
+            },
+            {
+              "id": "forms",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "forms",
+                "blocks": [
+                  {
+                    "type": "link",
+                    "href": "/f/reliability-cm-point-create?equipmentId={{params.equipmentId}}",
+                    "text": { "en": "New monitoring point", "fa": "نقطه پایش جدید" }
+                  },
+                  {
+                    "type": "link",
+                    "href": "/f/reliability-cm-reading-record?equipmentId={{params.equipmentId}}",
+                    "text": { "en": "Record a reading", "fa": "ثبت قرائت" }
+                  },
+                  {
+                    "type": "link",
+                    "href": "/f/reliability-cm-reading-mark-review",
+                    "text": { "en": "Mark a reading for engineering review", "fa": "علامت‌گذاری قرائت برای بازبینی" }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "foundation",
+              "component": "data-grid",
+              "settings": { "pageSize": 5, "height": 130, "variant": "embedded", "density": "compact" },
+              "inputs": {
+                "id": "foundation",
+                "url": "/d/rel-condition-foundation",
+                "idField": "foundationStatus",
+                "columns": [
+                  { "key": "foundationStatus", "header": { "en": "Foundation", "fa": "زیرساخت" }, "width": 140 },
+                  { "key": "liveTelemetryStatus", "header": { "en": "Live telemetry", "fa": "تله‌متری زنده" }, "width": 160 },
+                  { "key": "monitoringPointCount", "header": { "en": "Points", "fa": "نقاط" }, "width": 90, "type": "number" },
+                  { "key": "readingCount", "header": { "en": "Readings", "fa": "قرائت‌ها" }, "width": 100, "type": "number" }
+                ]
+              }
+            },
+            {
+              "id": "points",
+              "component": "data-grid",
+              "settings": { "pageSize": 50, "height": 420, "variant": "embedded", "density": "compact" },
+              "inputs": {
+                "id": "points",
+                "url": "/d/rel-condition-points?f.equipmentId={{params.equipmentId|url}}",
+                "idField": "conditionMonitoringPointId",
+                "columns": [
+                  { "key": "conditionMonitoringPointId", "header": { "en": "Point id", "fa": "شناسه نقطه" }, "width": 100, "type": "number" },
+                  { "key": "variableType", "header": { "en": "Variable", "fa": "متغیر" }, "width": 120 },
+                  { "key": "tag", "header": { "en": "Tag", "fa": "تگ" }, "width": 130 },
+                  { "key": "unit", "width": 70 },
+                  { "key": "alarmThresholdLow", "header": { "en": "Alarm low", "fa": "آلارم پایین" }, "width": 100, "type": "number" },
+                  { "key": "alarmThresholdHigh", "header": { "en": "Alarm high", "fa": "آلارم بالا" }, "width": 100, "type": "number" },
+                  { "key": "readingCount", "header": { "en": "Readings", "fa": "قرائت‌ها" }, "width": 90, "type": "number" },
+                  { "key": "lastReadingDate", "header": { "en": "Last reading", "fa": "آخرین قرائت" }, "width": 120, "type": "date" },
+                  { "key": "lastValue", "header": { "en": "Last value", "fa": "آخرین مقدار" }, "width": 100, "type": "number" },
+                  { "key": "lastReadingIsAlarm", "header": { "en": "Alarm", "fa": "آلارم" }, "width": 80, "type": "bool" },
+                  { "key": "evaluationProfileCode", "header": { "en": "Profile", "fa": "پروفایل" }, "width": 110 },
+                  { "key": "lastReadingEvaluationStatus", "header": { "en": "Evaluation", "fa": "ارزیابی" }, "width": 110 },
+                  { "key": "lastReadingId", "header": { "en": "Last reading id", "fa": "شناسه آخرین قرائت" }, "width": 130, "type": "number" },
+                  {
+                    "key": "_actions",
+                    "type": "actions",
+                    "width": 220,
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [
+                      { "key": "trend", "label": { "en": "Trend", "fa": "روند" }, "url": "/p/reliability-trend?pointId={id}", "method": "get" },
+                      {
+                        "key": "cbm",
+                        "label": { "en": "Create CBM strategy", "fa": "ایجاد استراتژی CBM" },
+                        "url": "/f/reliability-cbm-strategy-create?conditionMonitoringPointId={id}",
+                        "method": "get"
+                      },
+                      {
+                        "key": "profile",
+                        "label": { "en": "Assign profile", "fa": "تخصیص پروفایل" },
+                        "url": "/f/reliability-cm-profile-assign?pointId={id}",
+                        "method": "get"
+                      },
+                      {
+                        "key": "finding",
+                        "label": { "en": "Raise Finding", "fa": "ثبت یافته" },
+                        "url": "/f/finding-create-from-reading?conditionReadingId={raw.lastReadingId}",
+                        "method": "get",
+                        "tone": "danger",
+                        "icon": "bi-flag",
+                        "showWhen": "row.lastReadingEvaluationStatus == 'Warning' || row.lastReadingEvaluationStatus == 'Alarm' || row.lastReadingEvaluationStatus == 'Critical'"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "reads": {
+          "rel-condition-points": {
+            "title": { "en": "Condition monitoring points", "fa": "نقاط پایش وضعیت" },
+            "permission": "Reliability.View",
+            "provider": "rows-pipeline",
+            "source": "condition-point-rows",
+            "args": { "equipmentId": "param:equipmentId" },
             "maxRows": 5000,
             "stages": [
               {
@@ -825,533 +906,166 @@
           }
         }
       },
-      "rel-condition-foundation": {
-        "version": 1,
-        "title": {
-          "en": "Monitoring points with their latest reading",
-          "fa": "نقاط پایش با آخرین قرائت"
-        },
-        "description": {
-          "en": "Monitoring points with their latest reading",
-          "fa": "نقاط پایش با آخرین قرائت"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "permission": "Reliability.View",
-          "parameters": {
-            "source": "condition-point-total",
-            "stages": [
-              {
-                "join": {
-                  "source": "condition-reading-total",
-                  "columns": {
-                    "readingCount": "readingCount"
+      "reliability-trend": {
+        "title": { "en": "Condition monitoring trend", "fa": "روند پایش وضعیت" },
+        "permission": "Reliability.View",
+        "parts": {
+          "content": [
+            {
+              "id": "filters",
+              "component": "page-filters",
+              "inputs": {
+                "id": "trend-filters",
+                "resetUrl": "/p/reliability-trend?pointId={{params.pointId}}",
+                "fields": [
+                  { "name": "pointId", "label": { "en": "Point id", "fa": "شناسه نقطه" }, "kind": "text", "value": "{{params.pointId}}" },
+                  {
+                    "name": "range",
+                    "label": { "en": "Range (days)", "fa": "بازه (روز)" },
+                    "kind": "select",
+                    "value": "{{params.range}}",
+                    "options": [
+                      { "value": "7", "label": { "en": "7", "fa": "7" } },
+                      { "value": "30", "label": { "en": "30", "fa": "30" } },
+                      { "value": "90", "label": { "en": "90", "fa": "90" } },
+                      { "value": "365", "label": { "en": "365", "fa": "365" } },
+                      { "value": "custom", "label": { "en": "custom", "fa": "custom" } }
+                    ]
                   },
-                  "default": 0
-                }
-              },
-              {
-                "compute": {
-                  "foundationStatus": "'READY'",
-                  "liveTelemetryStatus": "if(row.readingCount > 0, 'PARTIAL', 'NOT_READY')"
-                }
+                  { "name": "from", "label": { "en": "From", "fa": "از" }, "kind": "date", "value": "{{params.from}}" },
+                  { "name": "to", "label": { "en": "To", "fa": "تا" }, "kind": "date", "value": "{{params.to}}" }
+                ]
               }
-            ]
-          }
-        }
-      },
-      "condition-point-total": {
-        "version": 1,
-        "title": {
-          "en": "Number of active monitoring points",
-          "fa": "شمار نقطه‌های پایش فعال"
-        },
-        "description": {
-          "en": "Number of active monitoring points",
-          "fa": "شمار نقطه‌های پایش فعال"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "permission": "Reliability.View",
-          "parameters": {
-            "recordType": "reliability.condition-point",
-            "where": {
-              "is-active": true
             },
-            "measures": [
-              {
-                "name": "monitoringPointCount",
-                "fn": "count"
+            {
+              "id": "head",
+              "component": "data-grid",
+              "settings": { "pageSize": 5, "height": 130, "variant": "embedded", "density": "compact" },
+              "inputs": {
+                "id": "head",
+                "url": "/d/rel-trend?f.pointId={{params.pointId|url}}&f.range={{params.range|url}}&f.from={{params.from|url}}&f.to={{params.to|url}}",
+                "idField": "variableType",
+                "columns": [
+                  { "key": "variableType", "header": { "en": "Variable", "fa": "متغیر" }, "width": 120 },
+                  { "key": "tag", "header": { "en": "Tag", "fa": "تگ" }, "width": 130 },
+                  { "key": "unit", "width": 70 },
+                  { "key": "fromDate", "header": { "en": "From", "fa": "از" }, "width": 120, "type": "date" },
+                  { "key": "toDate", "header": { "en": "To", "fa": "تا" }, "width": 120, "type": "date" },
+                  { "key": "totalInRange", "header": { "en": "Readings in range", "fa": "قرائت در بازه" }, "width": 140, "type": "number" },
+                  { "key": "truncated", "header": { "en": "Truncated", "fa": "کوتاه‌شده" }, "width": 100, "type": "bool" }
+                ]
               }
-            ]
-          }
-        }
-      },
-      "condition-reading-total": {
-        "version": 1,
-        "title": {
-          "en": "Number of readings",
-          "fa": "شمار قرائت‌ها"
-        },
-        "description": {
-          "en": "Number of readings",
-          "fa": "شمار قرائت‌ها"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "permission": "Reliability.View",
-          "parameters": {
-            "recordType": "reliability.condition-reading",
-            "measures": [
-              {
-                "name": "readingCount",
-                "fn": "count"
+            },
+            {
+              "id": "export",
+              "component": "action-button",
+              "settings": { "tone": "secondary" },
+              "inputs": {
+                "action": "reliability-trend-export",
+                "label": { "en": "Export the readings", "fa": "خروجی قرائت‌ها" },
+                "icon": "bi-download",
+                "values": { "f.pointId": "{{params.pointId}}", "f.range": "{{params.range}}", "f.from": "{{params.from}}", "f.to": "{{params.to}}" }
               }
-            ]
-          }
-        }
-      },
-      "condition-reading-rows": {
-        "version": 1,
-        "title": {
-          "en": "Readings of a monitoring point",
-          "fa": "قرائت‌های یک نقطه‌ی پایش"
-        },
-        "description": {
-          "en": "Readings of a monitoring point",
-          "fa": "قرائت‌های یک نقطه‌ی پایش"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "Reliability.View",
-          "parameters": {
-            "recordType": "reliability.condition-reading",
-            "fields": [
-              "reading-date",
-              "value",
-              "evaluation-status",
-              "is-alarm",
-              {
-                "name": "point",
-                "hidden": true
+            },
+            {
+              "id": "trend-chart",
+              "component": "def:entity-chart",
+              "inputs": {
+                "url": "/d/rel-trend-points?f.pointId={{params.pointId|url}}&f.range={{params.range|url}}&f.from={{params.from|url}}&f.to={{params.to|url}}",
+                "labelField": "readingDate",
+                "series": [{ "field": "value", "name": { "en": "Value", "fa": "مقدار" } }],
+                "kind": "line",
+                "ariaLabel": { "en": "Trend of the readings", "fa": "روند قرائت‌ها" },
+                "emptyText": { "en": "No reading in this range.", "fa": "هیچ قرائتی در این بازه ثبت نشده." }
               }
-            ],
-            "sort": [
-              "reading-date"
-            ],
-            "as": {
-              "pointId": "point",
-              "readingDate": "reading-date",
-              "evaluationStatus": "evaluation-status",
-              "isAlarm": "is-alarm"
+            },
+            {
+              "id": "points",
+              "component": "data-grid",
+              "settings": { "pageSize": 100, "height": 520, "variant": "embedded", "density": "compact" },
+              "inputs": {
+                "id": "points",
+                "url": "/d/rel-trend-points?f.pointId={{params.pointId|url}}&f.range={{params.range|url}}&f.from={{params.from|url}}&f.to={{params.to|url}}",
+                "idField": "readingDate",
+                "columns": [
+                  { "key": "readingDate", "header": { "en": "Reading date", "fa": "تاریخ قرائت" }, "width": 160, "type": "date" },
+                  { "key": "value", "header": { "en": "Value", "fa": "مقدار" }, "width": 100, "type": "number" },
+                  { "key": "evaluationStatus", "header": { "en": "Evaluation", "fa": "ارزیابی" }, "width": 120 },
+                  { "key": "isAlarm", "header": { "en": "Alarm", "fa": "آلارم" }, "width": 80, "type": "bool" }
+                ]
+              }
             }
-          }
-        }
-      },
-      "cbm-finding-totals": {
-        "version": 1,
-        "title": {
-          "en": "Open and linked findings",
-          "fa": "یافته‌های باز و مرتبط"
+          ]
         },
-        "description": {
-          "en": "Open and linked findings",
-          "fa": "یافته‌های باز و مرتبط"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "entity-aggregate",
-          "permission": "Reliability.View",
-          "parameters": {
-            "entity": "Finding",
+        "reads": {
+          "rel-trend": {
+            "title": { "en": "Trend of a monitoring point", "fa": "روند یک نقطه‌ی پایش" },
             "permission": "Reliability.View",
-            "where": {
-              "IsActive": true
-            },
-            "measures": [
-              {
-                "name": "openFindingCount",
-                "fn": "count",
-                "where": {
-                  "Status": "Open"
-                }
-              },
-              {
-                "name": "linkedFindingCount",
-                "fn": "count",
-                "where": {
-                  "Status": "Linked"
-                }
-              }
-            ]
-          }
-        }
-      },
-      "cbm-strategy-points": {
-        "version": 1,
-        "title": {
-          "en": "Active strategies that follow a monitoring point",
-          "fa": "استراتژی‌های فعالی که یک نقطه‌ی پایش را دنبال می‌کنند"
-        },
-        "description": {
-          "en": "Active strategies that follow a monitoring point",
-          "fa": "استراتژی‌های فعالی که یک نقطه‌ی پایش را دنبال می‌کنند"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "Reliability.View",
-          "parameters": {
-            "recordType": "maintenance.strategy",
-            "where": {
-              "is-active": true,
-              "condition-point": {
-                "null": false
-              }
-            },
-            "fields": [
-              "strategy-type",
-              {
-                "name": "condition-point",
-                "hidden": true
-              }
-            ],
-            "as": {
-              "pointId": "condition-point"
-            },
-            "permission": "Reliability.View"
-          }
-        }
-      },
-      "cbm-due-plans": {
-        "version": 1,
-        "title": {
-          "en": "Maintenance plans with a due date",
-          "fa": "برنامه‌های نگهداری دارای سررسید"
-        },
-        "description": {
-          "en": "Maintenance plans with a due date",
-          "fa": "برنامه‌های نگهداری دارای سررسید"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "Reliability.View",
-          "parameters": {
-            "recordType": "work.pm-plan",
-            "where": {
-              "is-active": true,
-              "next-due-date": {
-                "null": false
-              },
-              "strategy": {
-                "null": false
-              }
-            },
-            "fields": [
-              "next-due-date",
-              {
-                "name": "equipment",
-                "hidden": true
-              },
-              {
-                "name": "strategy",
-                "hidden": true
-              }
-            ],
-            "sort": [
-              "next-due-date"
-            ],
-            "lookups": [
-              {
-                "name": "equipmentTagNumber",
-                "field": "equipment",
-                "label": "TagNumber"
-              }
-            ],
-            "as": {
-              "nextDueDate": "next-due-date",
-              "strategyId": "strategy"
-            },
-            "permission": "Reliability.View"
-          }
-        }
-      },
-      "cbm-plan-rows": {
-        "version": 1,
-        "title": {
-          "en": "Due plans of the strategies that follow a monitoring point",
-          "fa": "برنامه‌های سررسیددار استراتژی‌هایی که نقطه‌ی پایش دارند"
-        },
-        "description": {
-          "en": "Due plans of the strategies that follow a monitoring point",
-          "fa": "برنامه‌های سررسیددار استراتژی‌هایی که نقطه‌ی پایش دارند"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "permission": "Reliability.View",
-          "parameters": {
-            "source": "cbm-due-plans",
-            "maxRows": 50000,
+            "provider": "rows-pipeline",
+            "source": "condition-trend-range",
+            "args": { "pointId": "param:pointId", "range": "param:range?", "from": "param:from?", "to": "param:to?" },
             "stages": [
               {
                 "join": {
-                  "source": "cbm-strategy-points",
-                  "match": {
-                    "strategyId": "id"
-                  },
-                  "columns": {
-                    "pointId": "pointId"
-                  }
-                }
-              },
-              {
-                "where": "not isEmpty(row.pointId)"
-              }
-            ]
-          }
-        }
-      },
-      "cbm-plan-totals": {
-        "version": 1,
-        "title": {
-          "en": "Overdue and soon due plans",
-          "fa": "برنامه‌های عقب‌افتاده و نزدیک سررسید"
-        },
-        "description": {
-          "en": "Overdue and soon due plans",
-          "fa": "برنامه‌های عقب‌افتاده و نزدیک سررسید"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "permission": "Reliability.View",
-          "parameters": {
-            "source": "cbm-plan-rows",
-            "maxRows": 50000,
-            "stages": [
-              {
-                "group": {
-                  "by": [],
-                  "measures": {
-                    "overdueCbmPlanCount": {
-                      "calc": "count",
-                      "when": "row.nextDueDate < now()"
-                    },
-                    "dueSoonCbmPlanCount": {
-                      "calc": "count",
-                      "when": "row.nextDueDate >= now() and row.nextDueDate <= addHours(now(), 168)"
-                    }
-                  }
-                }
-              }
-            ]
-          }
-        }
-      },
-      "rel-cbm-dashboard": {
-        "version": 1,
-        "title": {
-          "en": "Condition monitoring summary",
-          "fa": "خلاصه‌ی پایش وضعیت"
-        },
-        "description": {
-          "en": "Condition monitoring summary",
-          "fa": "خلاصه‌ی پایش وضعیت"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "permission": "Reliability.View",
-          "parameters": {
-            "source": "condition-point-rows",
-            "maxRows": 50000,
-            "stages": [
-              {
-                "group": {
-                  "by": [],
-                  "measures": {
-                    "totalActivePoints": {
-                      "calc": "count"
-                    },
-                    "pointsWithEvaluationProfile": {
-                      "calc": "count",
-                      "when": "not isEmpty(row.evaluationProfileId)"
-                    },
-                    "pointsWithoutEvaluationProfile": {
-                      "calc": "count",
-                      "when": "isEmpty(row.evaluationProfileId)"
-                    },
-                    "pointsWithCbmStrategy": {
-                      "calc": "count",
-                      "when": "row.cbmStrategyCount > 0"
-                    },
-                    "criticalCount": {
-                      "calc": "count",
-                      "when": "row.lastStatus == 'Critical'"
-                    },
-                    "alarmCount": {
-                      "calc": "count",
-                      "when": "row.lastStatus == 'Alarm'"
-                    },
-                    "warningCount": {
-                      "calc": "count",
-                      "when": "row.lastStatus == 'Warning'"
-                    },
-                    "requiresEngineeringReviewCount": {
-                      "calc": "count",
-                      "when": "row.lastStatus == 'RequiresEngineeringReview'"
-                    }
-                  }
-                }
-              },
-              {
-                "join": {
-                  "source": "cbm-finding-totals",
-                  "columns": {
-                    "openFindingCount": "openFindingCount",
-                    "linkedFindingCount": "linkedFindingCount"
-                  },
+                  "source": "condition-trend-total",
+                  "args": { "pointId": "param:pointId", "range": "param:range?", "from": "param:from?", "to": "param:to?" },
+                  "columns": { "totalInRange": "totalInRange" },
                   "default": 0
                 }
               },
-              {
-                "join": {
-                  "source": "cbm-plan-totals",
-                  "columns": {
-                    "overdueCbmPlanCount": "overdueCbmPlanCount",
-                    "dueSoonCbmPlanCount": "dueSoonCbmPlanCount"
-                  },
-                  "default": 0
-                }
-              }
+              { "compute": { "truncated": "row.totalInRange > 2000" } }
             ]
-          }
-        }
-      },
-      "rel-cbm-attention": {
-        "version": 1,
-        "title": {
-          "en": "Points that need attention",
-          "fa": "نقاط نیازمند توجه"
-        },
-        "description": {
-          "en": "Points that need attention",
-          "fa": "نقاط نیازمند توجه"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "permission": "Reliability.View",
-          "parameters": {
-            "source": "condition-point-rows",
-            "maxRows": 50000,
+          },
+          "condition-trend-total": {
+            "title": { "en": "Number of readings in the dates of a trend", "fa": "شمار قرائت‌های بازه‌ی یک روند" },
+            "permission": "Reliability.View",
+            "provider": "rows-pipeline",
+            "source": "condition-reading-rows",
+            "args": { "pointId": "param:pointId" },
             "stages": [
               {
-                "where": "row.lastStatus in ['Critical','Alarm','RequiresEngineeringReview','Warning']"
-              },
-              {
-                "compute": {
-                  "evaluationStatus": "row.lastStatus",
-                  "severity": "if(row.lastStatus == 'Critical', 1, if(row.lastStatus == 'Alarm', 2, if(row.lastStatus == 'Warning', 4, 3)))"
+                "join": {
+                  "source": "condition-trend-range",
+                  "args": { "pointId": "param:pointId", "range": "param:range?", "from": "param:from?", "to": "param:to?" },
+                  "columns": { "fromDate": "fromDate", "toDate": "toDate" }
                 }
               },
-              {
-                "sort": [
-                  "severity",
-                  "-lastReadingDate"
-                ]
-              },
-              {
-                "limit": 50
-              }
+              { "where": "row.readingDate >= row.fromDate and row.readingDate <= row.toDate" },
+              { "group": { "by": [], "measures": { "totalInRange": { "calc": "count" } } } }
             ]
-          }
-        }
-      },
-      "rel-cbm-overdue": {
-        "version": 1,
-        "title": {
-          "en": "Points with an overdue reading",
-          "fa": "نقاط با قرائت عقب‌افتاده"
-        },
-        "description": {
-          "en": "Points with an overdue reading",
-          "fa": "نقاط با قرائت عقب‌افتاده"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "permission": "Reliability.View",
-          "parameters": {
-            "source": "cbm-plan-rows",
-            "maxRows": 50000,
+          },
+          "rel-trend-points": {
+            "title": { "en": "Readings of the trend", "fa": "قرائت‌های روند" },
+            "permission": "Reliability.View",
+            "provider": "rows-pipeline",
+            "source": "condition-reading-rows",
+            "args": { "pointId": "param:pointId" },
             "stages": [
               {
-                "where": "row.nextDueDate < now()"
-              },
-              {
-                "sort": [
-                  "nextDueDate"
-                ]
-              },
-              {
-                "limit": 50
-              },
-              {
                 "join": {
-                  "source": "condition-point-rows",
-                  "match": {
-                    "pointId": "id"
-                  },
-                  "columns": {
-                    "variableType": "variableType",
-                    "tag": "tag"
-                  }
+                  "source": "condition-trend-range",
+                  "args": { "pointId": "param:pointId", "range": "param:range?", "from": "param:from?", "to": "param:to?" },
+                  "columns": { "fromDate": "fromDate", "toDate": "toDate" }
                 }
               },
-              {
-                "where": "not isEmpty(row.tag)"
-              },
-              {
-                "compute": {
-                  "now": "now()",
-                  "late": {
-                    "calc": "days",
-                    "from": "nextDueDate",
-                    "to": "now"
-                  },
-                  "daysOverdue": "round(row.late - 0.5)"
-                }
-              }
+              { "where": "row.readingDate >= row.fromDate and row.readingDate <= row.toDate" },
+              { "limit": 2000 }
             ]
-          }
-        }
-      },
-      "condition-trend-range": {
-        "version": 1,
-        "title": {
-          "en": "The dates a trend covers",
-          "fa": "بازه‌ی یک روند"
-        },
-        "description": {
-          "en": "The dates a trend covers",
-          "fa": "بازه‌ی یک روند"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "permission": "Reliability.View",
-          "parameters": {
+          },
+          "condition-reading-rows": {
+            "title": { "en": "Readings of a monitoring point", "fa": "قرائت‌های یک نقطه‌ی پایش" },
+            "permission": "Reliability.View",
+            "recordType": "reliability.condition-reading",
+            "fields": ["reading-date", "value", "evaluation-status", "is-alarm", { "name": "point", "hidden": true }],
+            "sort": ["reading-date"],
+            "as": { "pointId": "point", "readingDate": "reading-date", "evaluationStatus": "evaluation-status", "isAlarm": "is-alarm" }
+          },
+          "condition-trend-range": {
+            "title": { "en": "The dates a trend covers", "fa": "بازه‌ی یک روند" },
+            "permission": "Reliability.View",
+            "provider": "rows-pipeline",
             "source": "condition-point-row",
-            "args": {
-              "id": "param:pointId"
-            },
+            "args": { "id": "param:pointId" },
             "stages": [
               {
                 "compute": {
@@ -1362,678 +1076,191 @@
                 }
               }
             ]
-          }
-        }
-      },
-      "condition-trend-total": {
-        "version": 1,
-        "title": {
-          "en": "Number of readings in the dates of a trend",
-          "fa": "شمار قرائت‌های بازه‌ی یک روند"
-        },
-        "description": {
-          "en": "Number of readings in the dates of a trend",
-          "fa": "شمار قرائت‌های بازه‌ی یک روند"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "permission": "Reliability.View",
-          "parameters": {
-            "source": "condition-reading-rows",
-            "args": {
-              "pointId": "param:pointId"
-            },
-            "stages": [
+          },
+          "condition-point-row": {
+            "title": { "en": "One monitoring point", "fa": "یک نقطه‌ی پایش" },
+            "permission": "Reliability.View",
+            "fields": ["variable-type", "tag", "unit", "alarm-low", "alarm-high", { "name": "equipment", "hidden": true }, { "name": "evaluation-profile", "hidden": true }],
+            "where": { "id": "param:id" },
+            "lookups": { "equipmentTagNumber": "equipment.TagNumber", "evaluationProfileCode": "evaluation-profile.Code" },
+            "counts": [
+              { "name": "readingCount", "recordType": "reliability.condition-reading", "parent": "point" },
               {
-                "join": {
-                  "source": "condition-trend-range",
-                  "args": {
-                    "pointId": "param:pointId",
-                    "range": "param:range?",
-                    "from": "param:from?",
-                    "to": "param:to?"
-                  },
-                  "columns": {
-                    "fromDate": "fromDate",
-                    "toDate": "toDate"
-                  }
-                }
+                "name": "lastReadingDate",
+                "recordType": "reliability.condition-reading",
+                "parent": "point",
+                "measure": "latest",
+                "field": "reading-date",
+                "order": "reading-date"
+              },
+              { "name": "lastValue", "recordType": "reliability.condition-reading", "parent": "point", "measure": "latest", "field": "value", "order": "reading-date" },
+              {
+                "name": "lastIsAlarm",
+                "recordType": "reliability.condition-reading",
+                "parent": "point",
+                "measure": "latest",
+                "field": "is-alarm",
+                "order": "reading-date"
               },
               {
-                "where": "row.readingDate >= row.fromDate and row.readingDate <= row.toDate"
+                "name": "lastStatus",
+                "recordType": "reliability.condition-reading",
+                "parent": "point",
+                "measure": "latest",
+                "field": "evaluation-status",
+                "order": "reading-date"
               },
+              { "name": "lastReadingId", "recordType": "reliability.condition-reading", "parent": "point", "measure": "latest", "field": "id", "order": "reading-date" },
               {
-                "group": {
-                  "by": [],
-                  "measures": {
-                    "totalInRange": {
-                      "calc": "count"
-                    }
-                  }
-                }
+                "name": "cbmStrategyCount",
+                "recordType": "maintenance.strategy",
+                "parent": "condition-point",
+                "where": { "is-active": true },
+                "permission": "Reliability.View"
               }
-            ]
+            ],
+            "as": {
+              "equipmentId": "equipment",
+              "evaluationProfileId": "evaluation-profile",
+              "variableType": "variable-type",
+              "alarmThresholdLow": "alarm-low",
+              "alarmThresholdHigh": "alarm-high"
+            }
           }
-        }
-      },
-      "rel-trend": {
-        "version": 1,
-        "title": {
-          "en": "Trend of a monitoring point",
-          "fa": "روند یک نقطه‌ی پایش"
         },
-        "description": {
-          "en": "Trend of a monitoring point",
-          "fa": "روند یک نقطه‌ی پایش"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "permission": "Reliability.View",
-          "parameters": {
-            "source": "condition-trend-range",
-            "args": {
-              "pointId": "param:pointId",
-              "range": "param:range?",
-              "from": "param:from?",
-              "to": "param:to?"
-            },
-            "stages": [
-              {
-                "join": {
-                  "source": "condition-trend-total",
-                  "args": {
-                    "pointId": "param:pointId",
-                    "range": "param:range?",
-                    "from": "param:from?",
-                    "to": "param:to?"
-                  },
-                  "columns": {
-                    "totalInRange": "totalInRange"
-                  },
-                  "default": 0
-                }
-              },
-              {
-                "compute": {
-                  "truncated": "row.totalInRange > 2000"
-                }
-              }
-            ]
-          }
-        }
-      },
-      "rel-trend-points": {
-        "version": 1,
-        "title": {
-          "en": "Readings of the trend",
-          "fa": "قرائت‌های روند"
-        },
-        "description": {
-          "en": "Readings of the trend",
-          "fa": "قرائت‌های روند"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "permission": "Reliability.View",
-          "parameters": {
-            "source": "condition-reading-rows",
-            "args": {
-              "pointId": "param:pointId"
-            },
-            "stages": [
-              {
-                "join": {
-                  "source": "condition-trend-range",
-                  "args": {
-                    "pointId": "param:pointId",
-                    "range": "param:range?",
-                    "from": "param:from?",
-                    "to": "param:to?"
-                  },
-                  "columns": {
-                    "fromDate": "fromDate",
-                    "toDate": "toDate"
-                  }
-                }
-              },
-              {
-                "where": "row.readingDate >= row.fromDate and row.readingDate <= row.toDate"
-              },
-              {
-                "limit": 2000
-              }
+        "actions": {
+          "reliability-trend-export": {
+            "title": { "en": "Export the readings", "fa": "خروجی قرائت‌ها" },
+            "handler": "file.export",
+            "dataSource": "rel-trend-points",
+            "format": "xlsx",
+            "fileName": "ConditionReadings",
+            "columns": [
+              { "field": "readingDate", "header": { "en": "Reading date", "fa": "تاریخ قرائت" } },
+              { "field": "value", "header": { "en": "Value", "fa": "مقدار" } },
+              { "field": "evaluationStatus", "header": { "en": "Evaluation", "fa": "ارزیابی" } },
+              { "field": "isAlarm", "header": { "en": "Alarm", "fa": "آلارم" } }
             ]
           }
         }
       }
     },
-    "actions": {
-      "reliability-cm-point-create": {
+    "sources": {
+      "condition-point-rows": {
         "version": 1,
-        "title": {
-          "en": "Create monitoring point",
-          "fa": "ایجاد نقطه پایش"
-        },
-        "description": {
-          "en": "Create monitoring point",
-          "fa": "ایجاد نقطه پایش"
-        },
+        "title": { "en": "Active monitoring points with their last reading", "fa": "نقطه‌های پایش فعال با آخرین قرائت" },
+        "description": { "en": "Active monitoring points with their last reading", "fa": "نقطه‌های پایش فعال با آخرین قرائت" },
         "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "permission": "Reliability.Edit",
+          "kind": "grid",
+          "provider": "record",
+          "permission": "Reliability.View",
           "parameters": {
-            "steps": [
+            "recordType": "reliability.condition-point",
+            "fields": ["variable-type", "tag", "unit", "alarm-low", "alarm-high", { "name": "equipment", "hidden": true }, { "name": "evaluation-profile", "hidden": true }],
+            "where": { "is-active": true },
+            "lookups": [
+              { "name": "equipmentTagNumber", "field": "equipment", "label": "TagNumber" },
+              { "name": "evaluationProfileCode", "field": "evaluation-profile", "label": "Code" }
+            ],
+            "counts": [
+              { "name": "readingCount", "recordType": "reliability.condition-reading", "parent": "point" },
               {
-                "as": "c",
-                "handler": "values.compute",
-                "parameters": {
-                  "refuse": [
-                    {
-                      "when": "not (values.type in ['Vibration','Temperature','Pressure','Flow','Current','Voltage','Lubrication','OilAnalysis','Thermography','Acoustic','ProcessDeviation'])",
-                      "message": {
-                        "en": "The variable type is not valid. Allowed values: Vibration, Temperature, Pressure, Flow, Current, Voltage, Lubrication, OilAnalysis, Thermography, Acoustic, ProcessDeviation",
-                        "fa": "نوع متغیر نامعتبر است. مقادیر مجاز: Vibration, Temperature, Pressure, Flow, Current, Voltage, Lubrication, OilAnalysis, Thermography, Acoustic, ProcessDeviation"
-                      }
-                    },
-                    {
-                      "when": "isEmpty(values.tag)",
-                      "message": {
-                        "en": "The tag of the monitoring point is required.",
-                        "fa": "Tag نقطه‌ی پایش الزامی است."
-                      }
-                    }
-                  ],
-                  "values": {
-                    "ok": "'true'"
-                  }
-                },
-                "values": {
-                  "type": "field:variableType",
-                  "tag": "field:tag"
-                }
+                "name": "lastReadingDate",
+                "recordType": "reliability.condition-reading",
+                "parent": "point",
+                "measure": "latest",
+                "field": "reading-date",
+                "order": "reading-date"
+              },
+              { "name": "lastValue", "recordType": "reliability.condition-reading", "parent": "point", "measure": "latest", "field": "value", "order": "reading-date" },
+              {
+                "name": "lastIsAlarm",
+                "recordType": "reliability.condition-reading",
+                "parent": "point",
+                "measure": "latest",
+                "field": "is-alarm",
+                "order": "reading-date"
               },
               {
-                "as": "q",
-                "handler": "entity.read",
-                "parameters": {
-                  "entity": "Equipment",
-                  "match": {
-                    "EquipmentId": "id"
-                  },
-                  "where": {
-                    "IsActive": true
-                  },
-                  "missing": {
-                    "en": "The equipment was not found.",
-                    "fa": "تجهیز یافت نشد."
-                  },
-                  "permission": "Reliability.Edit"
-                },
-                "values": {
-                  "id": "field:equipmentId"
-                }
+                "name": "lastStatus",
+                "recordType": "reliability.condition-reading",
+                "parent": "point",
+                "measure": "latest",
+                "field": "evaluation-status",
+                "order": "reading-date"
               },
+              { "name": "lastReadingId", "recordType": "reliability.condition-reading", "parent": "point", "measure": "latest", "field": "id", "order": "reading-date" },
               {
-                "as": "new",
-                "handler": "record.create",
-                "parameters": {
-                  "recordType": "reliability.condition-point",
-                  "gate": "create",
-                  "map": {
-                    "equipmentId": "equipment",
-                    "variableType": "variable-type",
-                    "tag": "tag",
-                    "unit": "unit",
-                    "alarmLow": "alarm-low",
-                    "alarmHigh": "alarm-high",
-                    "description": "description"
-                  }
-                },
-                "values": {
-                  "id": "literal:",
-                  "equipmentId": "field:equipmentId",
-                  "variableType": "field:variableType",
-                  "tag": "field:tag",
-                  "unit": "field:unit",
-                  "alarmLow": "field:alarmLow",
-                  "alarmHigh": "field:alarmHigh",
-                  "description": "field:description"
-                }
+                "name": "cbmStrategyCount",
+                "recordType": "maintenance.strategy",
+                "parent": "condition-point",
+                "where": { "is-active": true },
+                "permission": "Reliability.View"
               }
-            ]
-          },
-          "success": {
-            "en": "Monitoring point created.",
-            "fa": "نقطه‌ی پایش ساخته شد."
-          },
-          "redirect": "/p/reliability-condition-monitoring?equipmentId={equipmentId}"
+            ],
+            "as": {
+              "equipmentId": "equipment",
+              "evaluationProfileId": "evaluation-profile",
+              "variableType": "variable-type",
+              "alarmThresholdLow": "alarm-low",
+              "alarmThresholdHigh": "alarm-high"
+            }
+          }
         }
       },
-      "reliability-cm-reading-record": {
+      "rel-condition-foundation": {
         "version": 1,
-        "title": {
-          "en": "Record reading",
-          "fa": "ثبت قرائت"
-        },
-        "description": {
-          "en": "Record reading",
-          "fa": "ثبت قرائت"
-        },
+        "title": { "en": "Monitoring points with their latest reading", "fa": "نقاط پایش با آخرین قرائت" },
+        "description": { "en": "Monitoring points with their latest reading", "fa": "نقاط پایش با آخرین قرائت" },
         "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "permission": "Reliability.Edit",
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "Reliability.View",
           "parameters": {
-            "steps": [
-              {
-                "as": "p",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "reliability.condition-point",
-                  "match": {
-                    "id": "id"
-                  },
-                  "where": {
-                    "is-active": true
-                  },
-                  "missing": {
-                    "en": "The monitoring point was not found.",
-                    "fa": "نقطه‌ی پایش یافت نشد."
-                  },
-                  "permission": "Reliability.Edit"
-                },
-                "values": {
-                  "id": "field:pointId"
-                }
-              },
-              {
-                "as": "i",
-                "handler": "entity.read",
-                "when": "not isEmpty(values.instrumentId)",
-                "parameters": {
-                  "entity": "Instrument",
-                  "match": {
-                    "InstrumentId": "id",
-                    "EquipmentId": "equipment"
-                  },
-                  "missing": {
-                    "en": "The chosen instrument does not belong to this equipment.",
-                    "fa": "ابزار انتخاب‌شده متعلق به این تجهیز نیست."
-                  },
-                  "permission": "Reliability.Edit"
-                },
-                "values": {
-                  "id": "field:instrumentId",
-                  "equipment": "step:p.equipment"
-                }
-              },
-              {
-                "as": "f",
-                "handler": "entity.read",
-                "when": "not isEmpty(steps.p['evaluation-profile'])",
-                "parameters": {
-                  "entity": "EvaluationProfile",
-                  "permission": "Reliability.Edit"
-                },
-                "values": {
-                  "id": "step:p.evaluation-profile"
-                }
-              },
-              {
-                "as": "l",
-                "handler": "entity.read",
-                "when": "not isEmpty(steps.p['evaluation-profile'])",
-                "parameters": {
-                  "entity": "EvaluationLimit",
-                  "match": {
-                    "EvaluationProfileId": "profile"
-                  },
-                  "where": {
-                    "IsActive": true
-                  },
-                  "band": {
-                    "value": "value",
-                    "low": "LowValue",
-                    "high": "HighValue",
-                    "lowInclusive": "LowInclusive",
-                    "highInclusive": "HighInclusive",
-                    "by": "Status",
-                    "order": [
-                      "Critical",
-                      "Alarm",
-                      "Warning",
-                      "Normal"
-                    ]
-                  },
-                  "optional": true,
-                  "permission": "Reliability.Edit"
-                },
-                "values": {
-                  "profile": "step:p.evaluation-profile",
-                  "value": "field:value"
-                }
-              },
-              {
-                "as": "c",
-                "handler": "values.compute",
-                "parameters": {
-                  "values": {
-                    "alarm": "if((not isEmpty(values.low) and number(values.value) < number(values.low)) or (not isEmpty(values.high) and number(values.value) > number(values.high)), 'true', 'false')",
-                    "source": "if(isEmpty(values.source), 'Manual', values.source)",
-                    "status": "if(isEmpty(values.status), 'NotEvaluated', values.status)"
-                  }
-                },
-                "values": {
-                  "low": "step:p.alarm-low",
-                  "high": "step:p.alarm-high",
-                  "value": "field:value",
-                  "source": "field:source",
-                  "status": "step:l.Status"
-                }
-              },
-              {
-                "as": "new",
-                "handler": "record.create",
-                "parameters": {
-                  "recordType": "reliability.condition-reading",
-                  "gate": "record",
-                  "map": {
-                    "point": "point",
-                    "date": "reading-date",
-                    "value": "value",
-                    "source": "source",
-                    "alarm": "is-alarm",
-                    "notes": "notes",
-                    "by": "recorded-by",
-                    "instrument": "instrument",
-                    "profile": "evaluation-profile",
-                    "version": "evaluation-profile-version",
-                    "status": "evaluation-status"
-                  }
-                },
-                "values": {
-                  "id": "literal:",
-                  "point": "step:p.id",
-                  "date": "field:readingDate",
-                  "value": "field:value",
-                  "source": "step:c.source",
-                  "alarm": "step:c.alarm",
-                  "notes": "field:notes",
-                  "by": "context:userName",
-                  "instrument": "field:instrumentId",
-                  "profile": "step:p.evaluation-profile",
-                  "version": "step:f.Version",
-                  "status": "step:c.status"
-                }
-              }
+            "source": "condition-point-total",
+            "stages": [
+              { "join": { "source": "condition-reading-total", "columns": { "readingCount": "readingCount" }, "default": 0 } },
+              { "compute": { "foundationStatus": "'READY'", "liveTelemetryStatus": "if(row.readingCount > 0, 'PARTIAL', 'NOT_READY')" } }
             ]
-          },
-          "success": {
-            "en": "Reading recorded.",
-            "fa": "قرائت ثبت شد."
-          },
-          "redirect": "/p/reliability-condition-monitoring?equipmentId={equipmentId}"
+          }
         }
       },
-      "reliability-cm-reading-mark-review": {
+      "condition-point-total": {
         "version": 1,
-        "title": {
-          "en": "Mark for engineering review",
-          "fa": "علامت‌گذاری برای بازبینی مهندسی"
-        },
-        "description": {
-          "en": "Mark for engineering review",
-          "fa": "علامت‌گذاری برای بازبینی مهندسی"
-        },
+        "title": { "en": "Number of active monitoring points", "fa": "شمار نقطه‌های پایش فعال" },
+        "description": { "en": "Number of active monitoring points", "fa": "شمار نقطه‌های پایش فعال" },
         "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "permission": "Reliability.Edit",
-          "parameters": {
-            "steps": [
-              {
-                "as": "r",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "reliability.condition-reading",
-                  "missing": {
-                    "en": "The reading was not found.",
-                    "fa": "قرائت یافت نشد."
-                  },
-                  "permission": "Reliability.Edit"
-                },
-                "values": {
-                  "id": "field:readingId"
-                }
-              },
-              {
-                "as": "c",
-                "handler": "values.compute",
-                "parameters": {
-                  "refuse": [
-                    {
-                      "when": "values.status == 'RequiresEngineeringReview'",
-                      "message": {
-                        "en": "This reading is already marked for engineering review.",
-                        "fa": "این قرائت از قبل برای بازبینی مهندسی علامت‌گذاری شده است."
-                      }
-                    }
-                  ],
-                  "values": {
-                    "status": "'RequiresEngineeringReview'",
-                    "notes": "if(isEmpty(values.notes), '', values.notes + '\\n') + '[بازبینی مهندسی درخواست شد در ' + left(now(), 10) + ' ' + right(left(now(), 16), 5) + ' توسط ' + coalesce(values.by, 'نامشخص') + '؛ ارزیابی پیشین: ' + coalesce(values.status, '') + ']'"
-                  }
-                },
-                "values": {
-                  "status": "step:r.evaluation-status",
-                  "notes": "step:r.notes",
-                  "by": "context:userName"
-                }
-              },
-              {
-                "as": "save",
-                "handler": "record.update",
-                "parameters": {
-                  "recordType": "reliability.condition-reading",
-                  "gate": "markReview",
-                  "map": {
-                    "status": "evaluation-status",
-                    "notes": "notes"
-                  },
-                  "permission": "Reliability.Edit"
-                },
-                "values": {
-                  "id": "step:r.id",
-                  "status": "step:c.status",
-                  "notes": "step:c.notes"
-                }
-              }
-            ]
-          },
-          "success": {
-            "en": "Reading marked for engineering review.",
-            "fa": "قرائت برای بازبینی مهندسی علامت‌گذاری شد."
-          },
-          "redirect": "/p/reliability-cbm-dashboard"
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "Reliability.View",
+          "parameters": { "recordType": "reliability.condition-point", "where": { "is-active": true }, "measures": [{ "name": "monitoringPointCount", "fn": "count" }] }
         }
       },
-      "reliability-cm-profile-assign": {
+      "condition-reading-total": {
         "version": 1,
-        "title": {
-          "en": "Assign evaluation profile",
-          "fa": "تخصیص پروفایل ارزیابی"
-        },
-        "description": {
-          "en": "Assign evaluation profile",
-          "fa": "تخصیص پروفایل ارزیابی"
-        },
+        "title": { "en": "Number of readings", "fa": "شمار قرائت‌ها" },
+        "description": { "en": "Number of readings", "fa": "شمار قرائت‌ها" },
         "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "permission": "Reliability.Edit",
-          "parameters": {
-            "steps": [
-              {
-                "as": "p",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "reliability.condition-point",
-                  "match": {
-                    "id": "id"
-                  },
-                  "where": {
-                    "is-active": true
-                  },
-                  "missing": {
-                    "en": "The monitoring point was not found.",
-                    "fa": "نقطه‌ی پایش یافت نشد."
-                  },
-                  "permission": "Reliability.Edit"
-                },
-                "values": {
-                  "id": "field:pointId"
-                }
-              },
-              {
-                "as": "f",
-                "handler": "entity.read",
-                "when": "not isEmpty(values.evaluationProfileId)",
-                "parameters": {
-                  "entity": "EvaluationProfile",
-                  "match": {
-                    "EvaluationProfileId": "id"
-                  },
-                  "where": {
-                    "IsActive": true
-                  },
-                  "missing": {
-                    "en": "The evaluation profile is not valid.",
-                    "fa": "Evaluation Profile معتبر نیست."
-                  },
-                  "permission": "Reliability.Edit"
-                },
-                "values": {
-                  "id": "field:evaluationProfileId"
-                }
-              },
-              {
-                "as": "save",
-                "handler": "record.update",
-                "parameters": {
-                  "recordType": "reliability.condition-point",
-                  "gate": "assignProfile",
-                  "map": {
-                    "profile": "evaluation-profile"
-                  },
-                  "permission": "Reliability.Edit"
-                },
-                "values": {
-                  "id": "step:p.id",
-                  "profile": "field:evaluationProfileId"
-                }
-              }
-            ]
-          },
-          "success": {
-            "en": "Evaluation profile updated.",
-            "fa": "پروفایل ارزیابی به‌روزرسانی شد."
-          },
-          "redirect": "/p/reliability-cbm-dashboard"
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "Reliability.View",
+          "parameters": { "recordType": "reliability.condition-reading", "measures": [{ "name": "readingCount", "fn": "count" }] }
         }
       },
-      "reliability-cbm-strategy-create": {
+      "finding-failure-causes": {
         "version": 1,
-        "title": {
-          "en": "Create CBM strategy",
-          "fa": "ایجاد استراتژی CBM"
-        },
-        "description": {
-          "en": "Create CBM strategy",
-          "fa": "ایجاد استراتژی CBM"
-        },
+        "title": { "en": "Failure causes", "fa": "علت‌های خرابی" },
+        "description": { "en": "Failure causes", "fa": "علت‌های خرابی" },
+        "payload": { "kind": "provider", "provider": "entity-options", "parameters": { "entity": "FailureCause", "value": "FailureCauseId", "label": "Name", "active": "IsActive" } }
+      },
+      "finding-failure-modes": {
+        "version": 1,
+        "title": { "en": "Failure modes", "fa": "حالت‌های خرابی" },
+        "description": { "en": "Failure modes", "fa": "حالت‌های خرابی" },
         "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "permission": "Reliability.Edit",
-          "parameters": {
-            "steps": [
-              {
-                "as": "s",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "maintenance.strategy",
-                  "match": {
-                    "equipment": "equipment",
-                    "condition-point": "point"
-                  },
-                  "where": {
-                    "is-active": true
-                  },
-                  "optional": true,
-                  "permission": "Reliability.Edit"
-                },
-                "values": {
-                  "equipment": "field:equipmentId",
-                  "point": "field:conditionMonitoringPointId"
-                }
-              },
-              {
-                "as": "c",
-                "handler": "values.compute",
-                "parameters": {
-                  "refuse": [
-                    {
-                      "when": "values.found == 'true'",
-                      "message": {
-                        "en": "An active CBM strategy already exists for this monitoring point.",
-                        "fa": "یک استراتژی CBM فعال از قبل برای این نقطه‌ی پایش وجود دارد."
-                      }
-                    }
-                  ],
-                  "values": {
-                    "ok": "'true'"
-                  }
-                },
-                "values": {
-                  "found": "step:s.found"
-                }
-              },
-              {
-                "as": "new",
-                "handler": "record.create",
-                "parameters": {
-                  "recordType": "maintenance.strategy",
-                  "gate": "fromCondition",
-                  "map": {
-                    "equipment": "equipment",
-                    "point": "condition-point",
-                    "type": "strategy-type",
-                    "consequence": "consequence-category",
-                    "justification": "justification",
-                    "trigger": "recommended-trigger-type"
-                  }
-                },
-                "values": {
-                  "id": "literal:",
-                  "equipment": "field:equipmentId",
-                  "point": "field:conditionMonitoringPointId",
-                  "type": "literal:CBM",
-                  "consequence": "literal:Operational",
-                  "justification": "field:justification",
-                  "trigger": "literal:Calendar"
-                }
-              }
-            ]
-          },
-          "success": {
-            "en": "CBM strategy created; build a plan from Maintenance Strategies to schedule it.",
-            "fa": "استراتژی CBM ساخته شد - برای زمان‌بندی واقعی، از Maintenance Strategies یک Plan بسازید."
-          },
-          "redirect": "/p/reliability-condition-monitoring?equipmentId={equipmentId}"
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": { "entity": "FailureMode", "value": "FailureModeId", "label": "Name", "active": "IsActive", "orderBy": "Name" }
         }
       }
     }

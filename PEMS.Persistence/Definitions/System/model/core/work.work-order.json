@@ -12,11 +12,7 @@
     "en": "The work order on the WorkOrders table, read only for now: what each phase lets a user do with each part of it (hidden, read, edit, correct), with the permissions, the messages and the change log, is data."
   },
   "payload": {
-    "model": {
-      "module": "work",
-      "slug": "work-order",
-      "titleField": "work-order-number"
-    },
+    "model": { "module": "work", "slug": "work-order", "titleField": "work-order-number" },
     "storage": {
       "adopt": {
         "entity": "WorkOrder",
@@ -72,131 +68,40 @@
           "root-cause": "RootCause",
           "maintenance-plan": "MaintenancePlanId"
         },
-        "system": {
-          "is-active": "IsActive",
-          "created-at": "CreatedDate",
-          "created-by": "CreatedBy",
-          "updated-at": null,
-          "updated-by": "ModifiedBy"
-        }
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
     },
     "fields": [
       {
         "slug": "work-order-number",
         "type": "text",
-        "title": {
-          "fa": "شماره دستور کار",
-          "en": "Work order number"
-        },
+        "title": { "fa": "شماره دستور کار", "en": "Work order number" },
         "maxLength": 50,
         "numbering": "WO-{yyyy}-{counter:WorkOrder:{yyyy}:4}",
-        "numberingScheme": {
-          "type": "WorkOrder"
-        }
+        "numberingScheme": { "type": "WorkOrder" }
       },
       {
         "slug": "equipment",
         "type": "lookup",
-        "title": {
-          "fa": "تجهیز",
-          "en": "Equipment"
-        },
+        "title": { "fa": "تجهیز", "en": "Equipment" },
         "target": "entity:Equipment",
         "targetLabel": "TagNumber",
         "labelWith": "model"
       },
-      {
-        "slug": "work-order-type",
-        "type": "text",
-        "title": {
-          "fa": "نوع",
-          "en": "Type"
-        }
-      },
-      {
-        "slug": "priority",
-        "type": "text",
-        "title": {
-          "fa": "اولویت",
-          "en": "Priority"
-        }
-      },
-      {
-        "slug": "status",
-        "type": "text",
-        "title": {
-          "fa": "وضعیت",
-          "en": "Status"
-        }
-      },
-      {
-        "slug": "stage",
-        "type": "status",
-        "title": {
-          "en": "Stage",
-          "fa": "مرحله"
-        }
-      },
-      {
-        "slug": "due-date",
-        "type": "datetime",
-        "title": {
-          "fa": "سررسید",
-          "en": "Due date"
-        }
-      },
-      {
-        "slug": "planned-start",
-        "type": "datetime",
-        "title": {
-          "fa": "شروع برنامه‌ریزی‌شده",
-          "en": "Planned start"
-        }
-      },
-      {
-        "slug": "planned-finish",
-        "type": "datetime",
-        "title": {
-          "fa": "پایان برنامه‌ریزی‌شده",
-          "en": "Planned finish"
-        }
-      },
-      {
-        "slug": "description",
-        "type": "text",
-        "title": {
-          "fa": "شرح",
-          "en": "Description"
-        },
-        "multiline": true
-      },
-      {
-        "slug": "assigned-to",
-        "type": "text",
-        "title": {
-          "fa": "تخصیص به (متن قدیمی)",
-          "en": "Assigned to (old text)"
-        }
-      },
-      {
-        "slug": "assigned-team",
-        "type": "lookup",
-        "title": {
-          "fa": "تیم",
-          "en": "Team"
-        },
-        "target": "entity:Team",
-        "targetLabel": "Name",
-        "labelWith": "model"
-      },
+      { "slug": "work-order-type", "type": "text", "title": { "fa": "نوع", "en": "Type" } },
+      { "slug": "priority", "type": "text", "title": { "fa": "اولویت", "en": "Priority" } },
+      { "slug": "status", "type": "text", "title": { "fa": "وضعیت", "en": "Status" } },
+      { "slug": "stage", "type": "status", "title": { "en": "Stage", "fa": "مرحله" } },
+      { "slug": "due-date", "type": "datetime", "title": { "fa": "سررسید", "en": "Due date" } },
+      { "slug": "planned-start", "type": "datetime", "title": { "fa": "شروع برنامه‌ریزی‌شده", "en": "Planned start" } },
+      { "slug": "planned-finish", "type": "datetime", "title": { "fa": "پایان برنامه‌ریزی‌شده", "en": "Planned finish" } },
+      { "slug": "description", "type": "text", "title": { "fa": "شرح", "en": "Description" }, "multiline": true },
+      { "slug": "assigned-to", "type": "text", "title": { "fa": "تخصیص به (متن قدیمی)", "en": "Assigned to (old text)" } },
+      { "slug": "assigned-team", "type": "lookup", "title": { "fa": "تیم", "en": "Team" }, "target": "entity:Team", "targetLabel": "Name", "labelWith": "model" },
       {
         "slug": "assigned-employee",
         "type": "lookup",
-        "title": {
-          "fa": "کارمند",
-          "en": "Employee"
-        },
+        "title": { "fa": "کارمند", "en": "Employee" },
         "target": "entity:Employee",
         "targetLabel": "{FirstName} {LastName}",
         "labelWith": "model"
@@ -204,37 +109,17 @@
       {
         "slug": "responsible-discipline",
         "type": "lookup",
-        "title": {
-          "fa": "دیسیپلین مسئول",
-          "en": "Responsible discipline"
-        },
+        "title": { "fa": "دیسیپلین مسئول", "en": "Responsible discipline" },
         "target": "entity:Discipline",
         "targetLabel": "Name",
         "labelWith": "model"
       },
-      {
-        "slug": "responsible-organization",
-        "type": "text",
-        "title": {
-          "fa": "سازمان مسئول",
-          "en": "Responsible organization"
-        }
-      },
-      {
-        "slug": "originating-organization",
-        "type": "text",
-        "title": {
-          "fa": "سازمان مبدأ",
-          "en": "Originating organization"
-        }
-      },
+      { "slug": "responsible-organization", "type": "text", "title": { "fa": "سازمان مسئول", "en": "Responsible organization" } },
+      { "slug": "originating-organization", "type": "text", "title": { "fa": "سازمان مبدأ", "en": "Originating organization" } },
       {
         "slug": "originating-discipline",
         "type": "lookup",
-        "title": {
-          "fa": "دیسیپلین مبدأ",
-          "en": "Originating discipline"
-        },
+        "title": { "fa": "دیسیپلین مبدأ", "en": "Originating discipline" },
         "target": "entity:Discipline",
         "targetLabel": "Name",
         "labelWith": "model"
@@ -242,448 +127,110 @@
       {
         "slug": "originating-requested-by",
         "type": "lookup",
-        "title": {
-          "fa": "درخواست‌کننده",
-          "en": "Requested by"
-        },
+        "title": { "fa": "درخواست‌کننده", "en": "Requested by" },
         "target": "entity:Employee",
         "targetLabel": "{FirstName} {LastName}",
         "labelWith": "model"
       },
-      {
-        "slug": "source-work-request",
-        "type": "lookup",
-        "title": {
-          "fa": "درخواست کار مبدأ",
-          "en": "Source work request"
-        },
-        "target": "work.work-request"
-      },
-      {
-        "slug": "is-hse-related",
-        "type": "bool",
-        "title": {
-          "fa": "مرتبط با HSE",
-          "en": "HSE related"
-        },
-        "default": false
-      },
-      {
-        "slug": "failure-effect",
-        "type": "text",
-        "title": {
-          "fa": "اثر خرابی",
-          "en": "Failure effect"
-        },
-        "maxLength": 500
-      },
-      {
-        "slug": "downtime-hours",
-        "type": "decimal",
-        "title": {
-          "fa": "ساعت توقف",
-          "en": "Downtime hours"
-        },
-        "precision": 9,
-        "scale": 2,
-        "min": 0
-      },
+      { "slug": "source-work-request", "type": "lookup", "title": { "fa": "درخواست کار مبدأ", "en": "Source work request" }, "target": "work.work-request" },
+      { "slug": "is-hse-related", "type": "bool", "title": { "fa": "مرتبط با HSE", "en": "HSE related" }, "default": false },
+      { "slug": "failure-effect", "type": "text", "title": { "fa": "اثر خرابی", "en": "Failure effect" }, "maxLength": 500 },
+      { "slug": "downtime-hours", "type": "decimal", "title": { "fa": "ساعت توقف", "en": "Downtime hours" }, "precision": 9, "scale": 2, "min": 0 },
       {
         "slug": "failure-mode",
         "type": "lookup",
-        "title": {
-          "fa": "حالت خرابی",
-          "en": "Failure mode"
-        },
+        "title": { "fa": "حالت خرابی", "en": "Failure mode" },
         "target": "entity:FailureMode",
         "targetLabel": "Name",
         "labelWith": "model"
       },
-      {
-        "slug": "failure-mode-code",
-        "type": "text",
-        "title": {
-          "fa": "کد حالت خرابی",
-          "en": "Failure mode code"
-        },
-        "maxLength": 50
-      },
-      {
-        "slug": "start-date",
-        "type": "datetime",
-        "title": {
-          "en": "Started on",
-          "fa": "تاریخ شروع"
-        }
-      },
-      {
-        "slug": "completion-date",
-        "type": "datetime",
-        "title": {
-          "en": "Completed on",
-          "fa": "تاریخ تکمیل"
-        }
-      },
-      {
-        "slug": "contractor-name",
-        "type": "text",
-        "title": {
-          "en": "Contractor",
-          "fa": "پیمانکار"
-        },
-        "maxLength": 200
-      },
-      {
-        "slug": "contractor-cost",
-        "type": "decimal",
-        "title": {
-          "en": "Contractor cost",
-          "fa": "هزینه پیمانکار"
-        },
-        "precision": 18,
-        "scale": 2
-      },
+      { "slug": "failure-mode-code", "type": "text", "title": { "fa": "کد حالت خرابی", "en": "Failure mode code" }, "maxLength": 50 },
+      { "slug": "start-date", "type": "datetime", "title": { "en": "Started on", "fa": "تاریخ شروع" } },
+      { "slug": "completion-date", "type": "datetime", "title": { "en": "Completed on", "fa": "تاریخ تکمیل" } },
+      { "slug": "contractor-name", "type": "text", "title": { "en": "Contractor", "fa": "پیمانکار" }, "maxLength": 200 },
+      { "slug": "contractor-cost", "type": "decimal", "title": { "en": "Contractor cost", "fa": "هزینه پیمانکار" }, "precision": 18, "scale": 2 },
       {
         "slug": "failure-cause",
         "type": "lookup",
-        "title": {
-          "en": "Failure cause",
-          "fa": "علت خرابی"
-        },
+        "title": { "en": "Failure cause", "fa": "علت خرابی" },
         "target": "entity:FailureCause",
         "targetLabel": "Name",
         "labelWith": "model"
       },
-      {
-        "slug": "failure-cause-code",
-        "type": "text",
-        "title": {
-          "en": "Failure cause code",
-          "fa": "کد علت خرابی"
-        },
-        "maxLength": 50
-      },
-      {
-        "slug": "root-cause",
-        "type": "text",
-        "title": {
-          "en": "Root cause",
-          "fa": "ریشه‌ی مشکل"
-        },
-        "multiline": true
-      },
-      {
-        "slug": "maintenance-plan",
-        "type": "lookup",
-        "title": {
-          "en": "Maintenance plan",
-          "fa": "برنامه‌ی نگهداری"
-        },
-        "target": "work.pm-plan"
-      }
+      { "slug": "failure-cause-code", "type": "text", "title": { "en": "Failure cause code", "fa": "کد علت خرابی" }, "maxLength": 50 },
+      { "slug": "root-cause", "type": "text", "title": { "en": "Root cause", "fa": "ریشه‌ی مشکل" }, "multiline": true },
+      { "slug": "maintenance-plan", "type": "lookup", "title": { "en": "Maintenance plan", "fa": "برنامه‌ی نگهداری" }, "target": "work.pm-plan" }
     ],
     "access": {
-      "everyone": [
-        "read",
-        "create",
-        "edit",
-        "steps"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "roles": [
-              "SystemAdmin"
-            ]
-          },
-          {
-            "permission": "WorkOrder.View"
-          }
-        ]
-      },
+      "everyone": ["read", "create", "edit", "steps"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "WorkOrder.View" }] },
       "gates": {
-        "create": {
-          "permission": "WorkOrder.Create",
-          "message": {
-            "fa": "شما اختیار ایجاد Work Order را ندارید.",
-            "en": "You do not have Work Order creation authority."
-          }
-        },
-        "plan": {
-          "permission": "WorkOrder.Plan",
-          "message": {
-            "fa": "شما اختیار برنامه‌ریزی ندارید.",
-            "en": "You do not have planning authority."
-          }
-        },
+        "create": { "permission": "WorkOrder.Create", "message": { "fa": "شما اختیار ایجاد Work Order را ندارید.", "en": "You do not have Work Order creation authority." } },
+        "plan": { "permission": "WorkOrder.Plan", "message": { "fa": "شما اختیار برنامه‌ریزی ندارید.", "en": "You do not have planning authority." } },
         "assign": {
           "permission": "WorkOrder.Assign",
-          "message": {
-            "fa": "شما اختیار تخصیص مجری یا زمان‌بندی ندارید.",
-            "en": "You do not have executor-assignment or scheduling authority."
-          }
+          "message": { "fa": "شما اختیار تخصیص مجری یا زمان‌بندی ندارید.", "en": "You do not have executor-assignment or scheduling authority." }
         },
-        "prepare": {
-          "permission": "WorkOrder.Prepare",
-          "message": {
-            "en": "Permission WorkOrder.Prepare is required.",
-            "fa": "مجوز WorkOrder.Prepare لازم است."
-          }
-        },
-        "issue": {
-          "permission": "WorkOrder.Issue",
-          "message": {
-            "en": "Permission WorkOrder.Issue is required.",
-            "fa": "مجوز WorkOrder.Issue لازم است."
-          }
-        },
-        "start": {
-          "permission": "WorkOrder.Start",
-          "message": {
-            "en": "Permission WorkOrder.Start is required.",
-            "fa": "مجوز WorkOrder.Start لازم است."
-          }
-        },
-        "execute": {
-          "permission": "WorkOrder.Execute",
-          "message": {
-            "en": "Permission WorkOrder.Execute is required.",
-            "fa": "مجوز WorkOrder.Execute لازم است."
-          }
-        },
-        "hold": {
-          "permission": "WorkOrder.Hold",
-          "message": {
-            "en": "Permission WorkOrder.Hold is required.",
-            "fa": "مجوز WorkOrder.Hold لازم است."
-          }
-        },
-        "reject": {
-          "permission": "WorkOrder.Reject",
-          "message": {
-            "en": "Permission WorkOrder.Reject is required.",
-            "fa": "مجوز WorkOrder.Reject لازم است."
-          }
-        },
+        "prepare": { "permission": "WorkOrder.Prepare", "message": { "en": "Permission WorkOrder.Prepare is required.", "fa": "مجوز WorkOrder.Prepare لازم است." } },
+        "issue": { "permission": "WorkOrder.Issue", "message": { "en": "Permission WorkOrder.Issue is required.", "fa": "مجوز WorkOrder.Issue لازم است." } },
+        "start": { "permission": "WorkOrder.Start", "message": { "en": "Permission WorkOrder.Start is required.", "fa": "مجوز WorkOrder.Start لازم است." } },
+        "execute": { "permission": "WorkOrder.Execute", "message": { "en": "Permission WorkOrder.Execute is required.", "fa": "مجوز WorkOrder.Execute لازم است." } },
+        "hold": { "permission": "WorkOrder.Hold", "message": { "en": "Permission WorkOrder.Hold is required.", "fa": "مجوز WorkOrder.Hold لازم است." } },
+        "reject": { "permission": "WorkOrder.Reject", "message": { "en": "Permission WorkOrder.Reject is required.", "fa": "مجوز WorkOrder.Reject لازم است." } },
         "cancel": {
           "permission": "WorkOrder.CancelPreIssue",
-          "message": {
-            "en": "Permission WorkOrder.CancelPreIssue is required.",
-            "fa": "مجوز WorkOrder.CancelPreIssue لازم است."
-          }
+          "message": { "en": "Permission WorkOrder.CancelPreIssue is required.", "fa": "مجوز WorkOrder.CancelPreIssue لازم است." }
         },
         "cancel-work": {
           "permission": "WorkOrder.CancelExecution",
-          "message": {
-            "en": "Permission WorkOrder.CancelExecution is required.",
-            "fa": "مجوز WorkOrder.CancelExecution لازم است."
-          }
+          "message": { "en": "Permission WorkOrder.CancelExecution is required.", "fa": "مجوز WorkOrder.CancelExecution لازم است." }
         },
-        "verify": {
-          "permission": "WorkOrder.Verify",
-          "message": {
-            "en": "Permission WorkOrder.Verify is required.",
-            "fa": "مجوز WorkOrder.Verify لازم است."
-          }
-        },
-        "final-approve": {
-          "permission": "WorkOrder.FinalApprove",
-          "message": {
-            "en": "Permission WorkOrder.FinalApprove is required.",
-            "fa": "مجوز WorkOrder.FinalApprove لازم است."
-          }
-        },
-        "reopen": {
-          "permission": "WorkOrder.Reopen",
-          "message": {
-            "en": "Permission WorkOrder.Reopen is required.",
-            "fa": "مجوز WorkOrder.Reopen لازم است."
-          }
-        },
-        "change": {
-          "permission": "WorkOrder.Edit",
-          "message": {
-            "en": "Permission WorkOrder.Edit is required.",
-            "fa": "مجوز WorkOrder.Edit لازم است."
-          }
-        },
-        "approve": {
-          "permission": "WorkOrder.Approve",
-          "message": {
-            "en": "Permission WorkOrder.Approve is required.",
-            "fa": "مجوز WorkOrder.Approve لازم است."
-          }
-        },
-        "fromPlan": {
-          "permission": "MaintenancePlan.Edit"
-        }
+        "verify": { "permission": "WorkOrder.Verify", "message": { "en": "Permission WorkOrder.Verify is required.", "fa": "مجوز WorkOrder.Verify لازم است." } },
+        "final-approve": { "permission": "WorkOrder.FinalApprove", "message": { "en": "Permission WorkOrder.FinalApprove is required.", "fa": "مجوز WorkOrder.FinalApprove لازم است." } },
+        "reopen": { "permission": "WorkOrder.Reopen", "message": { "en": "Permission WorkOrder.Reopen is required.", "fa": "مجوز WorkOrder.Reopen لازم است." } },
+        "change": { "permission": "WorkOrder.Edit", "message": { "en": "Permission WorkOrder.Edit is required.", "fa": "مجوز WorkOrder.Edit لازم است." } },
+        "approve": { "permission": "WorkOrder.Approve", "message": { "en": "Permission WorkOrder.Approve is required.", "fa": "مجوز WorkOrder.Approve لازم است." } },
+        "fromPlan": { "permission": "MaintenancePlan.Edit" }
       },
       "phaseAccess": {
         "status": "stage",
         "phases": [
-          {
-            "key": "Created",
-            "title": {
-              "fa": "ایجاد‌شده",
-              "en": "Created"
-            },
-            "status": "created",
-            "default": true
-          },
-          {
-            "key": "Planning",
-            "title": {
-              "fa": "برنامه‌ریزی نگهداری",
-              "en": "Maintenance Planning"
-            },
-            "status": "planning"
-          },
-          {
-            "key": "Preparation",
-            "title": {
-              "fa": "آماده‌سازی / تخصیص",
-              "en": "Preparation / Assignment"
-            },
-            "status": "preparation"
-          },
-          {
-            "key": "OperationsIssue",
-            "title": {
-              "fa": "صدور توسط عملیات",
-              "en": "Operations Issue"
-            },
-            "status": "operations-issue"
-          },
-          {
-            "key": "Released",
-            "title": {
-              "fa": "آزادشده",
-              "en": "Released"
-            },
-            "status": "released"
-          },
-          {
-            "key": "Execution",
-            "title": {
-              "fa": "در حال اجرا",
-              "en": "In Execution"
-            },
-            "status": "execution"
-          },
-          {
-            "key": "OnHold",
-            "title": {
-              "fa": "متوقف",
-              "en": "On Hold"
-            },
-            "status": "on-hold"
-          },
-          {
-            "key": "Completion",
-            "title": {
-              "fa": "تکمیل",
-              "en": "Completion"
-            },
-            "status": "completion"
-          },
-          {
-            "key": "Verification",
-            "title": {
-              "fa": "تأیید",
-              "en": "Verification"
-            },
-            "status": "verification"
-          },
-          {
-            "key": "FinalApproval",
-            "title": {
-              "fa": "تصویب نهایی",
-              "en": "Final Approval"
-            },
-            "status": "final-approval"
-          },
-          {
-            "key": "Closed",
-            "title": {
-              "fa": "بسته‌شده",
-              "en": "Closed"
-            },
-            "status": "closed",
-            "final": true
-          },
-          {
-            "key": "Cancelled",
-            "title": {
-              "fa": "لغوشده",
-              "en": "Cancelled"
-            },
-            "status": "cancelled",
-            "final": true
-          },
-          {
-            "key": "Rejected",
-            "title": {
-              "fa": "ردشده",
-              "en": "Rejected"
-            },
-            "status": "rejected",
-            "final": true
-          }
+          { "key": "Created", "title": { "fa": "ایجاد‌شده", "en": "Created" }, "status": "created", "default": true },
+          { "key": "Planning", "title": { "fa": "برنامه‌ریزی نگهداری", "en": "Maintenance Planning" }, "status": "planning" },
+          { "key": "Preparation", "title": { "fa": "آماده‌سازی / تخصیص", "en": "Preparation / Assignment" }, "status": "preparation" },
+          { "key": "OperationsIssue", "title": { "fa": "صدور توسط عملیات", "en": "Operations Issue" }, "status": "operations-issue" },
+          { "key": "Released", "title": { "fa": "آزادشده", "en": "Released" }, "status": "released" },
+          { "key": "Execution", "title": { "fa": "در حال اجرا", "en": "In Execution" }, "status": "execution" },
+          { "key": "OnHold", "title": { "fa": "متوقف", "en": "On Hold" }, "status": "on-hold" },
+          { "key": "Completion", "title": { "fa": "تکمیل", "en": "Completion" }, "status": "completion" },
+          { "key": "Verification", "title": { "fa": "تأیید", "en": "Verification" }, "status": "verification" },
+          { "key": "FinalApproval", "title": { "fa": "تصویب نهایی", "en": "Final Approval" }, "status": "final-approval" },
+          { "key": "Closed", "title": { "fa": "بسته‌شده", "en": "Closed" }, "status": "closed", "final": true },
+          { "key": "Cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" }, "status": "cancelled", "final": true },
+          { "key": "Rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "status": "rejected", "final": true }
         ],
         "parts": {
           "RequiredSkills": {
-            "title": {
-              "fa": "مهارت‌های موردنیاز",
-              "en": "Required Skills"
-            },
+            "title": { "fa": "مهارت‌های موردنیاز", "en": "Required Skills" },
             "permission": "WorkOrder.Edit",
             "default": "read",
-            "access": {
-              "Created": "edit",
-              "Planning": "edit",
-              "Preparation": "edit"
-            }
+            "access": { "Created": "edit", "Planning": "edit", "Preparation": "edit" }
           },
           "RequiredMaterials": {
-            "title": {
-              "fa": "متریال موردنیاز",
-              "en": "Required Materials"
-            },
+            "title": { "fa": "متریال موردنیاز", "en": "Required Materials" },
             "permission": "WorkOrder.Edit",
             "default": "read",
-            "access": {
-              "Created": "edit",
-              "Planning": "edit",
-              "Preparation": "edit"
-            }
+            "access": { "Created": "edit", "Planning": "edit", "Preparation": "edit" }
           },
           "Crew": {
-            "title": {
-              "fa": "Crew",
-              "en": "Crew"
-            },
+            "title": { "fa": "Crew", "en": "Crew" },
             "permission": "WorkOrder.Edit",
             "default": "read",
-            "access": {
-              "Created": "edit",
-              "Planning": "edit",
-              "Preparation": "edit"
-            }
+            "access": { "Created": "edit", "Planning": "edit", "Preparation": "edit" }
           },
           "Labor": {
-            "title": {
-              "fa": "ساعت‌کار واقعی",
-              "en": "Labor (actual hours)"
-            },
+            "title": { "fa": "ساعت‌کار واقعی", "en": "Labor (actual hours)" },
             "permission": "WorkOrder.Edit",
             "default": "read",
             "access": {
@@ -698,10 +245,7 @@
             }
           },
           "SpareParts": {
-            "title": {
-              "fa": "قطعات مصرفی",
-              "en": "Spare Parts Used"
-            },
+            "title": { "fa": "قطعات مصرفی", "en": "Spare Parts Used" },
             "permission": "WorkOrder.Edit",
             "default": "read",
             "access": {
@@ -716,102 +260,38 @@
             }
           },
           "DisciplineReview": {
-            "title": {
-              "fa": "بازبینی چند-دیسیپلینه",
-              "en": "Multi-discipline review"
-            },
+            "title": { "fa": "بازبینی چند-دیسیپلینه", "en": "Multi-discipline review" },
             "permission": "WorkOrder.Edit",
             "default": "read",
-            "access": {
-              "Created": "edit",
-              "Planning": "edit",
-              "Preparation": "edit",
-              "OperationsIssue": "edit",
-              "Released": "edit",
-              "Execution": "edit",
-              "OnHold": "edit"
-            }
+            "access": { "Created": "edit", "Planning": "edit", "Preparation": "edit", "OperationsIssue": "edit", "Released": "edit", "Execution": "edit", "OnHold": "edit" }
           },
           "ResponsibleDiscipline": {
-            "title": {
-              "fa": "دیسیپلین مسئول",
-              "en": "Responsible discipline"
-            },
+            "title": { "fa": "دیسیپلین مسئول", "en": "Responsible discipline" },
             "permission": "WorkOrder.Plan",
             "default": "read",
-            "access": {
-              "Created": "hidden",
-              "Planning": "edit",
-              "Preparation": "edit"
-            }
+            "access": { "Created": "hidden", "Planning": "edit", "Preparation": "edit" }
           },
           "ExecutorAssignment": {
-            "title": {
-              "fa": "تخصیص مجری",
-              "en": "Executor assignment"
-            },
+            "title": { "fa": "تخصیص مجری", "en": "Executor assignment" },
             "permission": "WorkOrder.Assign",
             "default": "read",
-            "access": {
-              "Created": "hidden",
-              "Planning": "hidden",
-              "Preparation": "edit"
-            }
+            "access": { "Created": "hidden", "Planning": "hidden", "Preparation": "edit" }
           },
           "Schedule": {
-            "title": {
-              "fa": "زمان‌بندی برنامه‌ریزی‌شده",
-              "en": "Planned schedule"
-            },
+            "title": { "fa": "زمان‌بندی برنامه‌ریزی‌شده", "en": "Planned schedule" },
             "permission": "WorkOrder.Assign",
             "default": "read",
-            "access": {
-              "Created": "hidden",
-              "Planning": "hidden",
-              "Preparation": "edit"
-            }
+            "access": { "Created": "hidden", "Planning": "hidden", "Preparation": "edit" }
           },
-          "JobPlanTasks": {
-            "title": {
-              "fa": "چک‌لیست کار",
-              "en": "Job plan tasks"
-            },
-            "permission": "WorkOrder.Edit",
-            "default": "read",
-            "access": {
-              "Execution": "edit"
-            }
-          },
-          "WorkOrder": {
-            "title": {
-              "en": "Reopening",
-              "fa": "بازگشایی"
-            },
-            "permission": "WorkOrder.Reopen",
-            "default": "read",
-            "access": {
-              "Closed": "edit"
-            }
-          }
+          "JobPlanTasks": { "title": { "fa": "چک‌لیست کار", "en": "Job plan tasks" }, "permission": "WorkOrder.Edit", "default": "read", "access": { "Execution": "edit" } },
+          "WorkOrder": { "title": { "en": "Reopening", "fa": "بازگشایی" }, "permission": "WorkOrder.Reopen", "default": "read", "access": { "Closed": "edit" } }
         },
-        "correct": {
-          "permission": "WorkOrder.CorrectActuals"
-        },
-        "flags": {
-          "canReopen": {
-            "phases": [
-              "Closed"
-            ],
-            "permission": "WorkOrder.Reopen"
-          }
-        },
+        "correct": { "permission": "WorkOrder.CorrectActuals" },
+        "flags": { "canReopen": { "phases": ["Closed"], "permission": "WorkOrder.Reopen" } },
         "messages": {
           "hidden": {
             "code": "SectionNotAvailable",
-            "text": {
-              "fa": "بخش «{part}» در این مرحله (Work Order {phase}) در دسترس نیست.",
-              "en": "The \"{part}\" section is not available at this stage ({phase})."
-            }
+            "text": { "fa": "بخش «{part}» در این مرحله (Work Order {phase}) در دسترس نیست.", "en": "The \"{part}\" section is not available at this stage ({phase})." }
           },
           "final": {
             "code": "WorkOrderImmutable",
@@ -820,48 +300,15 @@
               "en": "The Work Order is {phase} and immutable; \"{part}\" is read-only. It must be reopened (with permission and a reason) before it can change."
             }
           },
-          "read": {
-            "code": "SectionReadOnly",
-            "text": {
-              "fa": "«{part}» در مرحله‌ی «{phase}» فقط‌خواندنی است.",
-              "en": "\"{part}\" is read-only at the \"{phase}\" stage."
-            }
-          },
-          "permission": {
-            "code": "MissingPermission",
-            "text": {
-              "fa": "مجوز {permission} لازم است.",
-              "en": "Permission {permission} is required."
-            }
-          },
+          "read": { "code": "SectionReadOnly", "text": { "fa": "«{part}» در مرحله‌ی «{phase}» فقط‌خواندنی است.", "en": "\"{part}\" is read-only at the \"{phase}\" stage." } },
+          "permission": { "code": "MissingPermission", "text": { "fa": "مجوز {permission} لازم است.", "en": "Permission {permission} is required." } },
           "correctPermission": {
             "code": "MissingCorrectionPermission",
-            "text": {
-              "fa": "اصلاح پس از اتمام اجرا نیازمند مجوز {permission} است.",
-              "en": "Correcting data after execution requires permission {permission}."
-            }
+            "text": { "fa": "اصلاح پس از اتمام اجرا نیازمند مجوز {permission} است.", "en": "Correcting data after execution requires permission {permission}." }
           },
-          "reason": {
-            "code": "ReasonRequired",
-            "text": {
-              "fa": "ثبت دلیل برای اصلاح الزامی است.",
-              "en": "A reason is required for a correction."
-            }
-          },
-          "missing": {
-            "code": "WorkOrderNotFound",
-            "text": {
-              "fa": "Work Order یافت نشد.",
-              "en": "Work Order not found."
-            }
-          },
-          "noRecord": {
-            "code": "WorkOrderMissing",
-            "text": {
-              "fa": "Work Order مشخص نیست.",
-              "en": "The work order is missing."
-            }
-          }
+          "reason": { "code": "ReasonRequired", "text": { "fa": "ثبت دلیل برای اصلاح الزامی است.", "en": "A reason is required for a correction." } },
+          "missing": { "code": "WorkOrderNotFound", "text": { "fa": "Work Order یافت نشد.", "en": "Work Order not found." } },
+          "noRecord": { "code": "WorkOrderMissing", "text": { "fa": "Work Order مشخص نیست.", "en": "The work order is missing." } }
         },
         "log": {
           "entity": "WorkOrderChangeLog",
@@ -885,77 +332,38 @@
             "IpAddress": "ip"
           }
         },
-        "denial": {
-          "resource": "WorkOrder",
-          "action": "ChildMutation:{part}.{action}",
-          "reason": "Attempt to change a {phase} Work Order ({code})."
-        }
+        "denial": { "resource": "WorkOrder", "action": "ChildMutation:{part}.{action}", "reason": "Attempt to change a {phase} Work Order ({code})." }
       }
+    },
+    "search": {
+      "type": "WorkOrder",
+      "title": { "en": "Work orders", "fa": "دستورهای کار" },
+      "icon": "bi-tools",
+      "fields": ["work-order-number", "equipment.TagNumber", "description"],
+      "weights": [1, 0.8, 0.6],
+      "label": "work-order-number",
+      "subLabel": ["equipment.TagNumber", "status", "priority"],
+      "url": "/WorkOrder/Details/{id}",
+      "near": true
     },
     "sources": {
       "equipment-work-orders": {
         "version": 1,
-        "title": {
-          "en": "equipment work orders",
-          "fa": "equipment work orders"
-        },
-        "description": {
-          "en": "equipment work orders",
-          "fa": "equipment work orders"
-        },
+        "title": { "en": "equipment work orders", "fa": "equipment work orders" },
+        "description": { "en": "equipment work orders", "fa": "equipment work orders" },
         "payload": {
           "kind": "grid",
           "provider": "record",
           "parameters": {
             "recordType": "work.work-order",
-            "fields": [
-              "id",
-              "work-order-number",
-              "description",
-              "status",
-              "created-at"
-            ],
-            "where": {
-              "equipment": "param:id"
-            },
-            "sort": [
-              "-created-at"
-            ],
+            "fields": ["id", "work-order-number", "description", "status", "created-at"],
+            "where": { "equipment": "param:id" },
+            "sort": ["-created-at"],
             "allRows": true,
-            "as": {
-              "workOrderId": "id",
-              "workOrderNo": "work-order-number",
-              "createdDate": "created-at"
-            }
+            "as": { "workOrderId": "id", "workOrderNo": "work-order-number", "createdDate": "created-at" }
           }
         }
       }
-    },
-    "search": {
-      "type": "WorkOrder",
-      "title": {
-        "en": "Work orders",
-        "fa": "دستورهای کار"
-      },
-      "icon": "bi-tools",
-      "fields": [
-        "work-order-number",
-        "equipment.TagNumber",
-        "description"
-      ],
-      "weights": [
-        1,
-        0.8,
-        0.6
-      ],
-      "label": "work-order-number",
-      "subLabel": [
-        "equipment.TagNumber",
-        "status",
-        "priority"
-      ],
-      "url": "/WorkOrder/Details/{id}",
-      "near": true
     }
   }
 }

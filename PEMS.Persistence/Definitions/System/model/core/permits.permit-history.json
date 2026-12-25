@@ -12,161 +12,58 @@
     "en": "Every status change of the permit with who and why."
   },
   "payload": {
-    "model": {
-      "module": "permits",
-      "slug": "permit-history",
-      "titleField": "to-status"
-    },
+    "model": { "module": "permits", "slug": "permit-history", "titleField": "to-status" },
     "storage": {
       "adopt": {
         "entity": "PermitStatusHistory",
-        "table": {
-          "name": "PermitStatusHistories",
-          "key": "PermitStatusHistoryId"
-        },
+        "table": { "name": "PermitStatusHistories", "key": "PermitStatusHistoryId" },
         "write": true,
         "columns": {
           "permit": "PermitId",
-          "from-status": {
-            "column": "FromStatus",
-            "empty": ""
-          },
+          "from-status": { "column": "FromStatus", "empty": "" },
           "to-status": "ToStatus",
           "changed-by": "ChangedById",
           "changed-date": "ChangedDate",
           "reason": "Reason"
         },
-        "system": {
-          "is-active": null,
-          "created-at": null,
-          "created-by": null,
-          "updated-at": null,
-          "updated-by": null
-        }
+        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
     "fields": [
-      {
-        "slug": "permit",
-        "type": "lookup",
-        "title": {
-          "fa": "مجوز کار",
-          "en": "Permit"
-        },
-        "target": "permits.permit",
-        "required": true
-      },
-      {
-        "slug": "from-status",
-        "type": "text",
-        "title": {
-          "fa": "از وضعیت",
-          "en": "From status"
-        }
-      },
-      {
-        "slug": "to-status",
-        "type": "text",
-        "title": {
-          "fa": "به وضعیت",
-          "en": "To status"
-        },
-        "required": true
-      },
+      { "slug": "permit", "type": "lookup", "title": { "fa": "مجوز کار", "en": "Permit" }, "target": "permits.permit", "required": true },
+      { "slug": "from-status", "type": "text", "title": { "fa": "از وضعیت", "en": "From status" } },
+      { "slug": "to-status", "type": "text", "title": { "fa": "به وضعیت", "en": "To status" }, "required": true },
       {
         "slug": "changed-by",
         "type": "lookup",
-        "title": {
-          "fa": "اقدام‌کننده",
-          "en": "Changed by"
-        },
+        "title": { "fa": "اقدام‌کننده", "en": "Changed by" },
         "target": "entity:Employee",
         "targetLabel": "{FirstName} {LastName}",
         "labelWith": "model"
       },
-      {
-        "slug": "changed-date",
-        "type": "datetime",
-        "title": {
-          "fa": "تاریخ",
-          "en": "Date"
-        }
-      },
-      {
-        "slug": "reason",
-        "type": "text",
-        "title": {
-          "fa": "دلیل",
-          "en": "Reason"
-        },
-        "multiline": true
-      }
+      { "slug": "changed-date", "type": "datetime", "title": { "fa": "تاریخ", "en": "Date" } },
+      { "slug": "reason", "type": "text", "title": { "fa": "دلیل", "en": "Reason" }, "multiline": true }
     ],
     "access": {
-      "everyone": [
-        "read"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "permission": "Permit.View"
-          }
-        ]
-      }
+      "everyone": ["read"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": { "default": "none", "rules": [{ "permission": "Permit.View" }] }
     },
     "sources": {
       "permit-status-history": {
         "version": 1,
-        "title": {
-          "fa": "تاریخچه‌ی وضعیت مجوز",
-          "en": "Status history of a permit"
-        },
-        "description": {
-          "fa": "تاریخچه‌ی وضعیت مجوز",
-          "en": "Status history of a permit"
-        },
+        "title": { "fa": "تاریخچه‌ی وضعیت مجوز", "en": "Status history of a permit" },
+        "description": { "fa": "تاریخچه‌ی وضعیت مجوز", "en": "Status history of a permit" },
         "payload": {
           "kind": "grid",
           "provider": "record",
           "permission": "Permit.View",
           "parameters": {
             "recordType": "permits.permit-history",
-            "fields": [
-              "id",
-              "permit",
-              "from-status",
-              "to-status",
-              "changed-date",
-              "reason",
-              {
-                "name": "changed-by",
-                "hidden": true
-              }
-            ],
-            "where": {
-              "permit": "param:permitId"
-            },
-            "sort": [
-              "-changed-date",
-              "-id"
-            ],
-            "lookups": [
-              {
-                "name": "changedByName",
-                "field": "changed-by",
-                "label": "{FirstName} {LastName}",
-                "labelAccess": "grid"
-              }
-            ],
+            "fields": ["id", "permit", "from-status", "to-status", "changed-date", "reason", { "name": "changed-by", "hidden": true }],
+            "where": { "permit": "param:permitId" },
+            "sort": ["-changed-date", "-id"],
+            "lookups": [{ "name": "changedByName", "field": "changed-by", "label": "{FirstName} {LastName}", "labelAccess": "grid" }],
             "as": {
               "permitStatusHistoryId": "id",
               "permitId": "permit",

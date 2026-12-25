@@ -12,32 +12,16 @@
     "fa": "تحلیل حالت‌های خرابی و آثار آن برای یک کلاس تجهیز روی جدول FMEAAnalyses: تحلیل تازه ویرایش بعدی کلاس خود را می‌گیرد و تحلیل تاییدشده جای تاییدشده‌ی پیشین را می‌گیرد."
   },
   "payload": {
-    "model": {
-      "module": "reliability",
-      "slug": "fmea-analysis",
-      "titleField": "title",
-      "workflow": "fmea-analysis"
-    },
+    "model": { "module": "reliability", "slug": "fmea-analysis", "titleField": "title", "workflow": "fmea-analysis" },
     "storage": {
       "adopt": {
-        "table": {
-          "name": "FMEAAnalyses",
-          "key": "FMEAAnalysisId"
-        },
+        "table": { "name": "FMEAAnalyses", "key": "FMEAAnalysisId" },
         "columns": {
           "equipment-class": "EquipmentClassId",
           "title": "Title",
           "description": "Description",
           "revision": "Revision",
-          "state": {
-            "column": "Status",
-            "values": {
-              "draft": "DRAFT",
-              "under-review": "UNDER_REVIEW",
-              "approved": "APPROVED",
-              "superseded": "SUPERSEDED"
-            }
-          },
+          "state": { "column": "Status", "values": { "draft": "DRAFT", "under-review": "UNDER_REVIEW", "approved": "APPROVED", "superseded": "SUPERSEDED" } },
           "analysis-date": "AnalysisDate",
           "prepared-by": "PreparedBy",
           "reviewed-by": "ReviewedBy",
@@ -45,13 +29,7 @@
           "approved-at": "ApprovedAt",
           "superseded-by": "SupersededByAnalysisId"
         },
-        "system": {
-          "is-active": "IsActive",
-          "created-at": "CreatedDate",
-          "created-by": "CreatedBy",
-          "updated-at": null,
-          "updated-by": "ModifiedBy"
-        },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }
     },
@@ -59,368 +37,162 @@
       {
         "slug": "equipment-class",
         "type": "lookup",
-        "title": {
-          "en": "Equipment class",
-          "fa": "کلاس تجهیز"
-        },
+        "title": { "en": "Equipment class", "fa": "کلاس تجهیز" },
         "target": "entity:EquipmentClass",
         "targetLabel": "Name",
         "labelWith": "model",
         "required": true
       },
-      {
-        "slug": "title",
-        "type": "text",
-        "title": {
-          "en": "Title",
-          "fa": "عنوان"
-        },
-        "maxLength": 200,
-        "normalize": [
-          "trim"
-        ]
-      },
-      {
-        "slug": "description",
-        "type": "text",
-        "title": {
-          "en": "Description",
-          "fa": "توضیحات"
-        },
-        "multiline": true,
-        "maxLength": 4000
-      },
-      {
-        "slug": "revision",
-        "type": "number",
-        "title": {
-          "en": "Revision",
-          "fa": "ویرایش"
-        },
-        "default": {
-          "next": {
-            "scope": [
-              "equipment-class"
-            ]
-          }
-        }
-      },
-      {
-        "slug": "state",
-        "type": "status",
-        "title": {
-          "en": "Status",
-          "fa": "وضعیت"
-        }
-      },
-      {
-        "slug": "analysis-date",
-        "type": "date",
-        "title": {
-          "en": "Analysis date",
-          "fa": "تاریخ تحلیل"
-        }
-      },
-      {
-        "slug": "prepared-by",
-        "type": "text",
-        "title": {
-          "en": "Prepared by",
-          "fa": "تهیه‌کننده"
-        },
-        "maxLength": 200
-      },
-      {
-        "slug": "reviewed-by",
-        "type": "text",
-        "title": {
-          "en": "Reviewed by",
-          "fa": "بازبین"
-        },
-        "maxLength": 200
-      },
-      {
-        "slug": "approved-by",
-        "type": "text",
-        "title": {
-          "en": "Approved by",
-          "fa": "تاییدکننده"
-        },
-        "maxLength": 200
-      },
-      {
-        "slug": "approved-at",
-        "type": "datetime",
-        "title": {
-          "en": "Approved on",
-          "fa": "زمان تایید"
-        }
-      },
-      {
-        "slug": "superseded-by",
-        "type": "number",
-        "title": {
-          "en": "Superseded by",
-          "fa": "جایگزین‌شده با"
-        }
-      }
+      { "slug": "title", "type": "text", "title": { "en": "Title", "fa": "عنوان" }, "maxLength": 200, "normalize": ["trim"] },
+      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "توضیحات" }, "multiline": true, "maxLength": 4000 },
+      { "slug": "revision", "type": "number", "title": { "en": "Revision", "fa": "ویرایش" }, "default": { "next": { "scope": ["equipment-class"] } } },
+      { "slug": "state", "type": "status", "title": { "en": "Status", "fa": "وضعیت" } },
+      { "slug": "analysis-date", "type": "date", "title": { "en": "Analysis date", "fa": "تاریخ تحلیل" } },
+      { "slug": "prepared-by", "type": "text", "title": { "en": "Prepared by", "fa": "تهیه‌کننده" }, "maxLength": 200 },
+      { "slug": "reviewed-by", "type": "text", "title": { "en": "Reviewed by", "fa": "بازبین" }, "maxLength": 200 },
+      { "slug": "approved-by", "type": "text", "title": { "en": "Approved by", "fa": "تاییدکننده" }, "maxLength": 200 },
+      { "slug": "approved-at", "type": "datetime", "title": { "en": "Approved on", "fa": "زمان تایید" } },
+      { "slug": "superseded-by", "type": "number", "title": { "en": "Superseded by", "fa": "جایگزین‌شده با" } }
     ],
     "access": {
-      "everyone": [
-        "read",
-        "create",
-        "edit"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "permission": "RCMFMEA.View"
-          }
-        ]
-      },
+      "everyone": ["read", "create", "edit"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": { "default": "none", "rules": [{ "permission": "RCMFMEA.View" }] },
       "gates": {
-        "create": {
-          "permission": "RCMFMEA.Edit"
-        },
-        "submit": {
-          "permission": "RCMFMEA.Edit"
-        },
-        "approve": {
-          "permission": "RCMFMEA.Approve"
-        },
-        "reject": {
-          "permission": "RCMFMEA.Approve"
-        }
+        "create": { "permission": "RCMFMEA.Edit" },
+        "submit": { "permission": "RCMFMEA.Edit" },
+        "approve": { "permission": "RCMFMEA.Approve" },
+        "reject": { "permission": "RCMFMEA.Approve" }
       }
     },
-    "forms": {
+    "form": {
       "rcm-fmea-create-draft": {
-        "version": 1,
-        "title": {
-          "en": "New FMEA draft",
-          "fa": "پیش‌نویس FMEA جدید"
-        },
-        "description": {
-          "en": "New FMEA draft",
-          "fa": "پیش‌نویس FMEA جدید"
-        },
-        "payload": {
-          "id": "rcm-fmea-create-draft",
-          "title": {
-            "en": "New FMEA draft",
-            "fa": "پیش‌نویس FMEA جدید"
-          },
-          "actionKey": "rcm-fmea-create-draft",
-          "columns": 2,
-          "fields": [
+        "title": { "en": "New FMEA draft", "fa": "پیش‌نویس FMEA جدید" },
+        "save": {
+          "title": { "en": "Create FMEA draft", "fa": "ایجاد پیش‌نویس FMEA" },
+          "permission": "RCMFMEA.Edit",
+          "success": { "en": "FMEA draft created.", "fa": "پیش‌نویس FMEA ساخته شد." },
+          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
+          "steps": [
             {
-              "name": "equipmentClassId",
-              "label": {
-                "en": "Equipment class id",
-                "fa": "شناسه کلاس تجهیز"
+              "as": "new",
+              "handler": "record.create",
+              "parameters": {
+                "recordType": "reliability.fmea-analysis",
+                "gate": "create",
+                "map": { "equipmentClassId": "equipment-class", "title": "title", "description": "description" },
+                "defaults": { "prepared-by": "$user" },
+                "deny": [
+                  {
+                    "when": "isEmpty(trim(text(values.title)))",
+                    "message": { "en": "The title of the FMEA analysis is required.", "fa": "عنوان تحلیل FMEA الزامی است." }
+                  }
+                ]
               },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "title",
-              "label": {
-                "en": "Analysis title",
-                "fa": "عنوان تحلیل"
-              },
-              "kind": "text",
-              "required": true,
-              "maxLength": 200
-            },
-            {
-              "name": "description",
-              "label": {
-                "en": "Description",
-                "fa": "توضیحات"
-              },
-              "kind": "text",
-              "maxLength": 2000
+              "values": { "id": "literal:", "equipmentClassId": "field:equipmentClassId", "title": "field:title", "description": "field:description" }
             }
           ]
-        }
+        },
+        "fields": [
+          { "name": "equipmentClassId", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "kind": "number", "required": true },
+          { "name": "title", "label": { "en": "Analysis title", "fa": "عنوان تحلیل" }, "required": true },
+          { "name": "description", "kind": "text", "maxLength": 2000, "span": null }
+        ]
       },
       "rcm-fmea-submit": {
-        "version": 1,
-        "title": {
-          "en": "Submit the FMEA for review",
-          "fa": "ارسال FMEA برای بازبینی"
-        },
-        "description": {
-          "en": "Submit the FMEA for review",
-          "fa": "ارسال FMEA برای بازبینی"
-        },
-        "payload": {
-          "id": "rcm-fmea-submit",
-          "title": {
-            "en": "Submit the FMEA for review",
-            "fa": "ارسال FMEA برای بازبینی"
-          },
-          "submitLabel": {
-            "en": "Submit the FMEA for review",
-            "fa": "ارسال FMEA برای بازبینی"
-          },
-          "actionKey": "rcm-fmea-submit",
-          "columns": 2,
-          "fields": [
+        "title": { "en": "Submit the FMEA for review", "fa": "ارسال FMEA برای بازبینی" },
+        "submitLabel": { "en": "Submit the FMEA for review", "fa": "ارسال FMEA برای بازبینی" },
+        "save": {
+          "title": { "en": "Submit FMEA for review", "fa": "ارسال FMEA برای بازبینی" },
+          "permission": "RCMFMEA.Edit",
+          "success": { "en": "Submitted for review.", "fa": "برای بازبینی ارسال شد." },
+          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
+          "steps": [
             {
-              "name": "equipmentClassId",
-              "label": {
-                "en": "Equipment class id",
-                "fa": "شناسه کلاس تجهیز"
+              "as": "move",
+              "handler": "workflow.transition",
+              "parameters": {
+                "recordType": "reliability.fmea-analysis",
+                "deny": [{ "when": "row.state != 'draft'", "message": { "en": "This analysis is not in the DRAFT status.", "fa": "این تحلیل در وضعیت DRAFT نیست." } }],
+                "permission": "RCMFMEA.Edit"
               },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "fmeaAnalysisId",
-              "label": {
-                "en": "Id",
-                "fa": "شناسه"
-              },
-              "kind": "number",
-              "required": true
+              "values": { "id": "field:fmeaAnalysisId", "transition": "literal:submit" }
             }
           ]
-        }
+        },
+        "fields": [
+          { "name": "equipmentClassId", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "kind": "number", "required": true },
+          { "name": "fmeaAnalysisId", "label": { "en": "Id", "fa": "شناسه" }, "kind": "number", "required": true }
+        ]
       },
       "rcm-fmea-approve": {
-        "version": 1,
-        "title": {
-          "en": "Approve the FMEA",
-          "fa": "تأیید FMEA"
-        },
-        "description": {
-          "en": "Approve the FMEA",
-          "fa": "تأیید FMEA"
-        },
-        "payload": {
-          "id": "rcm-fmea-approve",
-          "title": {
-            "en": "Approve the FMEA",
-            "fa": "تأیید FMEA"
-          },
-          "submitLabel": {
-            "en": "Approve the FMEA",
-            "fa": "تأیید FMEA"
-          },
-          "actionKey": "rcm-fmea-approve",
-          "columns": 2,
-          "fields": [
+        "title": { "en": "Approve the FMEA", "fa": "تأیید FMEA" },
+        "submitLabel": { "en": "Approve the FMEA", "fa": "تأیید FMEA" },
+        "save": {
+          "title": { "en": "Approve FMEA", "fa": "تأیید FMEA" },
+          "permission": "RCMFMEA.Approve",
+          "success": { "en": "FMEA approved.", "fa": "FMEA تایید شد." },
+          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
+          "steps": [
             {
-              "name": "equipmentClassId",
-              "label": {
-                "en": "Equipment class id",
-                "fa": "شناسه کلاس تجهیز"
+              "as": "move",
+              "handler": "workflow.transition",
+              "parameters": {
+                "recordType": "reliability.fmea-analysis",
+                "deny": [{ "when": "row.state != 'under-review'", "message": { "en": "This analysis is not ready for approval.", "fa": "این تحلیل آماده‌ی تایید نیست." } }],
+                "permission": "RCMFMEA.Approve"
               },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "fmeaAnalysisId",
-              "label": {
-                "en": "Id",
-                "fa": "شناسه"
-              },
-              "kind": "number",
-              "required": true
+              "values": { "id": "field:fmeaAnalysisId", "transition": "literal:approve" }
             }
           ]
-        }
+        },
+        "fields": [
+          { "name": "equipmentClassId", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "kind": "number", "required": true },
+          { "name": "fmeaAnalysisId", "label": { "en": "Id", "fa": "شناسه" }, "kind": "number", "required": true }
+        ]
       },
       "rcm-fmea-reject": {
-        "version": 1,
-        "title": {
-          "en": "Reject the FMEA to draft",
-          "fa": "رد FMEA به پیش‌نویس"
-        },
-        "description": {
-          "en": "Reject the FMEA to draft",
-          "fa": "رد FMEA به پیش‌نویس"
-        },
-        "payload": {
-          "id": "rcm-fmea-reject",
-          "title": {
-            "en": "Reject the FMEA to draft",
-            "fa": "رد FMEA به پیش‌نویس"
-          },
-          "submitLabel": {
-            "en": "Reject the FMEA to draft",
-            "fa": "رد FMEA به پیش‌نویس"
-          },
-          "actionKey": "rcm-fmea-reject",
-          "columns": 2,
-          "fields": [
+        "title": { "en": "Reject the FMEA to draft", "fa": "رد FMEA به پیش‌نویس" },
+        "submitLabel": { "en": "Reject the FMEA to draft", "fa": "رد FMEA به پیش‌نویس" },
+        "save": {
+          "title": { "en": "Reject FMEA", "fa": "رد FMEA" },
+          "permission": "RCMFMEA.Approve",
+          "success": { "en": "Returned to DRAFT.", "fa": "به DRAFT بازگشت داده شد." },
+          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
+          "steps": [
             {
-              "name": "equipmentClassId",
-              "label": {
-                "en": "Equipment class id",
-                "fa": "شناسه کلاس تجهیز"
+              "as": "move",
+              "handler": "workflow.transition",
+              "parameters": {
+                "recordType": "reliability.fmea-analysis",
+                "deny": [{ "when": "row.state != 'under-review'", "message": { "en": "This analysis is not ready to be returned.", "fa": "این تحلیل آماده‌ی رد نیست." } }],
+                "permission": "RCMFMEA.Approve"
               },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "fmeaAnalysisId",
-              "label": {
-                "en": "Id",
-                "fa": "شناسه"
-              },
-              "kind": "number",
-              "required": true
+              "values": { "id": "field:fmeaAnalysisId", "transition": "literal:reject" }
             }
           ]
-        }
+        },
+        "fields": [
+          { "name": "equipmentClassId", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "kind": "number", "required": true },
+          { "name": "fmeaAnalysisId", "label": { "en": "Id", "fa": "شناسه" }, "kind": "number", "required": true }
+        ]
       }
     },
     "sources": {
       "rcm-draft-fmea-options": {
         "version": 1,
-        "title": {
-          "en": "rcm-draft-fmea-options",
-          "fa": "rcm-draft-fmea-options"
-        },
-        "description": {
-          "en": "rcm-draft-fmea-options",
-          "fa": "rcm-draft-fmea-options"
-        },
+        "title": { "en": "rcm-draft-fmea-options", "fa": "rcm-draft-fmea-options" },
+        "description": { "en": "rcm-draft-fmea-options", "fa": "rcm-draft-fmea-options" },
         "payload": {
           "kind": "grid",
           "provider": "record",
           "permission": "RCMFMEA.View",
           "parameters": {
             "recordType": "reliability.fmea-analysis",
-            "fields": [
-              "title",
-              "revision"
-            ],
-            "where": {
-              "equipment-class": "param:equipmentClassId",
-              "is-active": true,
-              "state": "draft"
-            },
-            "sort": [
-              "-revision"
-            ],
-            "labels": [
-              {
-                "name": "choice",
-                "template": "{title} (Rev. {revision})"
-              }
-            ],
+            "fields": ["title", "revision"],
+            "where": { "equipment-class": "param:equipmentClassId", "is-active": true, "state": "draft" },
+            "sort": ["-revision"],
+            "labels": [{ "name": "choice", "template": "{title} (Rev. {revision})" }],
             "value": "id",
             "label": "choice"
           }
@@ -428,38 +200,18 @@
       },
       "rcm-approved-fmea-options": {
         "version": 1,
-        "title": {
-          "en": "rcm-approved-fmea-options",
-          "fa": "rcm-approved-fmea-options"
-        },
-        "description": {
-          "en": "rcm-approved-fmea-options",
-          "fa": "rcm-approved-fmea-options"
-        },
+        "title": { "en": "rcm-approved-fmea-options", "fa": "rcm-approved-fmea-options" },
+        "description": { "en": "rcm-approved-fmea-options", "fa": "rcm-approved-fmea-options" },
         "payload": {
           "kind": "grid",
           "provider": "record",
           "permission": "RCMFMEA.View",
           "parameters": {
             "recordType": "reliability.fmea-analysis",
-            "fields": [
-              "title",
-              "revision"
-            ],
-            "where": {
-              "equipment-class": "param:equipmentClassId",
-              "is-active": true,
-              "state": "approved"
-            },
-            "sort": [
-              "-revision"
-            ],
-            "labels": [
-              {
-                "name": "choice",
-                "template": "{title} (Rev. {revision})"
-              }
-            ],
+            "fields": ["title", "revision"],
+            "where": { "equipment-class": "param:equipmentClassId", "is-active": true, "state": "approved" },
+            "sort": ["-revision"],
+            "labels": [{ "name": "choice", "template": "{title} (Rev. {revision})" }],
             "value": "id",
             "label": "choice"
           }
@@ -467,311 +219,52 @@
       },
       "rcm-fmea-analysis-rows": {
         "version": 1,
-        "title": {
-          "en": "FMEA analyses of a class, as stored",
-          "fa": "تحلیل‌های FMEA یک کلاس، چنان‌که ذخیره شده"
-        },
-        "description": {
-          "en": "FMEA analyses of a class, as stored",
-          "fa": "تحلیل‌های FMEA یک کلاس، چنان‌که ذخیره شده"
-        },
+        "title": { "en": "FMEA analyses of a class, as stored", "fa": "تحلیل‌های FMEA یک کلاس، چنان‌که ذخیره شده" },
+        "description": { "en": "FMEA analyses of a class, as stored", "fa": "تحلیل‌های FMEA یک کلاس، چنان‌که ذخیره شده" },
         "payload": {
           "kind": "grid",
           "provider": "record",
           "permission": "RCMFMEA.View",
           "parameters": {
             "recordType": "reliability.fmea-analysis",
-            "fields": [
-              "title",
-              "revision",
-              "state",
-              "prepared-by",
-              "approved-by",
-              "approved-at"
-            ],
-            "where": {
-              "equipment-class": "param:id",
-              "is-active": true
-            },
-            "sort": [
-              "-revision"
-            ],
-            "as": {
-              "preparedBy": "prepared-by",
-              "approvedBy": "approved-by",
-              "approvedAt": "approved-at"
-            }
+            "fields": ["title", "revision", "state", "prepared-by", "approved-by", "approved-at"],
+            "where": { "equipment-class": "param:id", "is-active": true },
+            "sort": ["-revision"],
+            "as": { "preparedBy": "prepared-by", "approvedBy": "approved-by", "approvedAt": "approved-at" }
           }
         }
       },
       "rcm-fmea-analyses": {
         "version": 1,
-        "title": {
-          "en": "rcm-fmea-analyses",
-          "fa": "rcm-fmea-analyses"
-        },
-        "description": {
-          "en": "rcm-fmea-analyses",
-          "fa": "rcm-fmea-analyses"
-        },
+        "title": { "en": "rcm-fmea-analyses", "fa": "rcm-fmea-analyses" },
+        "description": { "en": "rcm-fmea-analyses", "fa": "rcm-fmea-analyses" },
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
           "permission": "RCMFMEA.View",
           "parameters": {
             "source": "rcm-fmea-analysis-rows",
-            "args": {
-              "id": "param:id"
-            },
-            "stages": [
-              {
-                "compute": {
-                  "status": "if(row.state == 'draft', 'DRAFT', if(row.state == 'under-review', 'UNDER_REVIEW', upper(row.state)))"
-                }
-              }
-            ]
+            "args": { "id": "param:id" },
+            "stages": [{ "compute": { "status": "if(row.state == 'draft', 'DRAFT', if(row.state == 'under-review', 'UNDER_REVIEW', upper(row.state)))" } }]
           }
         }
       },
       "rcm-class-fmea-counts": {
         "version": 1,
-        "title": {
-          "en": "FMEA analyses per equipment class",
-          "fa": "شمار تحلیل‌های FMEA هر کلاس تجهیز"
-        },
-        "description": {
-          "en": "FMEA analyses per equipment class",
-          "fa": "شمار تحلیل‌های FMEA هر کلاس تجهیز"
-        },
+        "title": { "en": "FMEA analyses per equipment class", "fa": "شمار تحلیل‌های FMEA هر کلاس تجهیز" },
+        "description": { "en": "FMEA analyses per equipment class", "fa": "شمار تحلیل‌های FMEA هر کلاس تجهیز" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
           "parameters": {
             "recordType": "reliability.fmea-analysis",
-            "where": {
-              "is-active": true
-            },
-            "groupBy": [
-              "equipment-class"
-            ],
+            "where": { "is-active": true },
+            "groupBy": ["equipment-class"],
             "measures": [
-              {
-                "name": "approved",
-                "fn": "count",
-                "where": {
-                  "state": "approved"
-                }
-              },
-              {
-                "name": "draft",
-                "fn": "count",
-                "where": {
-                  "state": {
-                    "in": [
-                      "draft",
-                      "under-review"
-                    ]
-                  }
-                }
-              }
+              { "name": "approved", "fn": "count", "where": { "state": "approved" } },
+              { "name": "draft", "fn": "count", "where": { "state": { "in": ["draft", "under-review"] } } }
             ]
           }
-        }
-      }
-    },
-    "actions": {
-      "rcm-fmea-create-draft": {
-        "version": 1,
-        "title": {
-          "en": "Create FMEA draft",
-          "fa": "ایجاد پیش‌نویس FMEA"
-        },
-        "description": {
-          "en": "Create FMEA draft",
-          "fa": "ایجاد پیش‌نویس FMEA"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "permission": "RCMFMEA.Edit",
-          "parameters": {
-            "steps": [
-              {
-                "as": "new",
-                "handler": "record.create",
-                "parameters": {
-                  "recordType": "reliability.fmea-analysis",
-                  "gate": "create",
-                  "map": {
-                    "equipmentClassId": "equipment-class",
-                    "title": "title",
-                    "description": "description"
-                  },
-                  "defaults": {
-                    "prepared-by": "$user"
-                  },
-                  "deny": [
-                    {
-                      "when": "isEmpty(trim(text(values.title)))",
-                      "message": {
-                        "en": "The title of the FMEA analysis is required.",
-                        "fa": "عنوان تحلیل FMEA الزامی است."
-                      }
-                    }
-                  ]
-                },
-                "values": {
-                  "id": "literal:",
-                  "equipmentClassId": "field:equipmentClassId",
-                  "title": "field:title",
-                  "description": "field:description"
-                }
-              }
-            ]
-          },
-          "success": {
-            "en": "FMEA draft created.",
-            "fa": "پیش‌نویس FMEA ساخته شد."
-          },
-          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}"
-        }
-      },
-      "rcm-fmea-submit": {
-        "version": 1,
-        "title": {
-          "en": "Submit FMEA for review",
-          "fa": "ارسال FMEA برای بازبینی"
-        },
-        "description": {
-          "en": "Submit FMEA for review",
-          "fa": "ارسال FMEA برای بازبینی"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "permission": "RCMFMEA.Edit",
-          "parameters": {
-            "steps": [
-              {
-                "as": "move",
-                "handler": "workflow.transition",
-                "parameters": {
-                  "recordType": "reliability.fmea-analysis",
-                  "deny": [
-                    {
-                      "when": "row.state != 'draft'",
-                      "message": {
-                        "en": "This analysis is not in the DRAFT status.",
-                        "fa": "این تحلیل در وضعیت DRAFT نیست."
-                      }
-                    }
-                  ],
-                  "permission": "RCMFMEA.Edit"
-                },
-                "values": {
-                  "id": "field:fmeaAnalysisId",
-                  "transition": "literal:submit"
-                }
-              }
-            ]
-          },
-          "success": {
-            "en": "Submitted for review.",
-            "fa": "برای بازبینی ارسال شد."
-          },
-          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}"
-        }
-      },
-      "rcm-fmea-approve": {
-        "version": 1,
-        "title": {
-          "en": "Approve FMEA",
-          "fa": "تأیید FMEA"
-        },
-        "description": {
-          "en": "Approve FMEA",
-          "fa": "تأیید FMEA"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "permission": "RCMFMEA.Approve",
-          "parameters": {
-            "steps": [
-              {
-                "as": "move",
-                "handler": "workflow.transition",
-                "parameters": {
-                  "recordType": "reliability.fmea-analysis",
-                  "deny": [
-                    {
-                      "when": "row.state != 'under-review'",
-                      "message": {
-                        "en": "This analysis is not ready for approval.",
-                        "fa": "این تحلیل آماده‌ی تایید نیست."
-                      }
-                    }
-                  ],
-                  "permission": "RCMFMEA.Approve"
-                },
-                "values": {
-                  "id": "field:fmeaAnalysisId",
-                  "transition": "literal:approve"
-                }
-              }
-            ]
-          },
-          "success": {
-            "en": "FMEA approved.",
-            "fa": "FMEA تایید شد."
-          },
-          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}"
-        }
-      },
-      "rcm-fmea-reject": {
-        "version": 1,
-        "title": {
-          "en": "Reject FMEA",
-          "fa": "رد FMEA"
-        },
-        "description": {
-          "en": "Reject FMEA",
-          "fa": "رد FMEA"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "permission": "RCMFMEA.Approve",
-          "parameters": {
-            "steps": [
-              {
-                "as": "move",
-                "handler": "workflow.transition",
-                "parameters": {
-                  "recordType": "reliability.fmea-analysis",
-                  "deny": [
-                    {
-                      "when": "row.state != 'under-review'",
-                      "message": {
-                        "en": "This analysis is not ready to be returned.",
-                        "fa": "این تحلیل آماده‌ی رد نیست."
-                      }
-                    }
-                  ],
-                  "permission": "RCMFMEA.Approve"
-                },
-                "values": {
-                  "id": "field:fmeaAnalysisId",
-                  "transition": "literal:reject"
-                }
-              }
-            ]
-          },
-          "success": {
-            "en": "Returned to DRAFT.",
-            "fa": "به DRAFT بازگشت داده شد."
-          },
-          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}"
         }
       }
     }
