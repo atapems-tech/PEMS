@@ -16,276 +16,65 @@
       "module": "km",
       "slug": "suggestion",
       "titleField": "title",
-      "legacy": {
-        "recordType": "km-suggestion"
-      },
-      "origin": {
-        "kind": "record-type",
-        "key": "km-suggestion",
-        "props": [
-          "titleField",
-          "fields",
-          "permissions",
-          "listPage",
-          "unique"
-        ]
-      }
+      "legacy": { "recordType": "km-suggestion" },
+      "origin": { "kind": "record-type", "key": "km-suggestion", "props": ["titleField", "fields", "permissions", "listPage", "unique"] }
+    },
+    "menu": {
+      "links": [
+        { "in": "km", "order": 120, "icon": "bi-chat-square-text", "page": "km-my-suggestions" },
+        { "in": "km", "order": 110, "icon": "bi-lightbulb", "page": "km-suggestions" }
+      ]
     },
     "fields": [
       {
         "name": "code",
         "type": "text",
-        "title": {
-          "fa": "کد",
-          "en": "Code"
-        },
+        "title": { "fa": "کد", "en": "Code" },
         "maxLength": 30,
         "unique": true,
         "numbering": "SG-{jyyyy}-{seq:4}",
         "searchable": true,
         "sortable": "desc"
       },
-      {
-        "name": "kind",
-        "type": "text",
-        "title": {
-          "fa": "نوع",
-          "en": "Kind"
-        },
-        "required": true,
-        "maxLength": 40
-      },
+      { "name": "kind", "type": "text", "title": { "fa": "نوع", "en": "Kind" }, "required": true, "maxLength": 40 },
       {
         "name": "kindFa",
         "type": "text",
         "maxLength": 60,
-        "title": {
-          "fa": "نوع (فارسی)",
-          "en": "Kind (Persian)"
-        },
+        "title": { "fa": "نوع (فارسی)", "en": "Kind (Persian)" },
         "compute": "values.kind == 'Suggestion' ? 'پیشنهاد' : (values.kind == 'Critique' ? 'انتقاد' : (''))"
       },
-      {
-        "name": "channel",
-        "type": "text",
-        "title": {
-          "fa": "مجرا",
-          "en": "Channel"
-        },
-        "required": true,
-        "maxLength": 40
-      },
+      { "name": "channel", "type": "text", "title": { "fa": "مجرا", "en": "Channel" }, "required": true, "maxLength": 40 },
       {
         "name": "channelFa",
         "type": "text",
         "maxLength": 60,
-        "title": {
-          "fa": "مجرا (فارسی)",
-          "en": "Channel (Persian)"
-        },
+        "title": { "fa": "مجرا (فارسی)", "en": "Channel (Persian)" },
         "compute": "values.channel == 'Electronic' ? 'سامانه' : (values.channel == 'Box' ? 'صندوق' : (values.channel == 'Booklet' ? 'دفترچه' : (values.channel == 'VisitorForm' ? 'فرم بازدیدکننده' : (''))))"
       },
-      {
-        "name": "anonymous",
-        "type": "bool",
-        "title": {
-          "fa": "بی‌نام",
-          "en": "Anonymous"
-        }
-      },
-      {
-        "name": "externalName",
-        "type": "text",
-        "title": {
-          "fa": "نام ارائه‌دهنده‌ی بیرونی",
-          "en": "External submitter name"
-        },
-        "maxLength": 150
-      },
-      {
-        "name": "unit",
-        "type": "text",
-        "title": {
-          "fa": "واحد",
-          "en": "Unit"
-        },
-        "maxLength": 120,
-        "required": true,
-        "searchable": true
-      },
-      {
-        "name": "unitFa",
-        "type": "text",
-        "title": {
-          "fa": "واحد (فارسی)",
-          "en": "Unit (Persian)"
-        },
-        "maxLength": 120,
-        "required": true
-      },
-      {
-        "name": "title",
-        "type": "text",
-        "title": {
-          "fa": "عنوان",
-          "en": "Title"
-        },
-        "maxLength": 200,
-        "required": true,
-        "searchable": true
-      },
-      {
-        "name": "titleFa",
-        "type": "text",
-        "title": {
-          "fa": "عنوان (فارسی)",
-          "en": "Title (Persian)"
-        },
-        "maxLength": 200,
-        "required": true
-      },
-      {
-        "name": "currentSituation",
-        "type": "text",
-        "title": {
-          "fa": "وضع موجود",
-          "en": "Current situation"
-        },
-        "multiline": true,
-        "required": true
-      },
-      {
-        "name": "currentSituationFa",
-        "type": "text",
-        "title": {
-          "fa": "وضع موجود (فارسی)",
-          "en": "Current situation (Persian)"
-        },
-        "multiline": true,
-        "required": true
-      },
-      {
-        "name": "proposal",
-        "type": "text",
-        "title": {
-          "fa": "پیشنهاد",
-          "en": "Proposal"
-        },
-        "multiline": true,
-        "required": true
-      },
-      {
-        "name": "proposalFa",
-        "type": "text",
-        "title": {
-          "fa": "پیشنهاد (فارسی)",
-          "en": "Proposal (Persian)"
-        },
-        "multiline": true,
-        "required": true
-      },
-      {
-        "name": "expectedBenefit",
-        "type": "text",
-        "title": {
-          "fa": "مزایای مورد انتظار",
-          "en": "Expected benefit"
-        },
-        "multiline": true
-      },
-      {
-        "name": "quantitative",
-        "type": "bool",
-        "title": {
-          "fa": "صرفه قابل سنجش است",
-          "en": "Saving can be measured"
-        }
-      },
-      {
-        "name": "costBefore",
-        "type": "decimal",
-        "title": {
-          "fa": "هزینه‌ی واحد پیش از اجرا (A)",
-          "en": "Unit cost before (A)"
-        },
-        "precision": 18,
-        "scale": 2,
-        "min": 0
-      },
-      {
-        "name": "costAfter",
-        "type": "decimal",
-        "title": {
-          "fa": "هزینه‌ی واحد پس از اجرا (B)",
-          "en": "Unit cost after (B)"
-        },
-        "precision": 18,
-        "scale": 2,
-        "min": 0
-      },
-      {
-        "name": "yearlyQuantity",
-        "type": "decimal",
-        "title": {
-          "fa": "مقدار سالانه (Q)",
-          "en": "Yearly quantity (Q)"
-        },
-        "precision": 18,
-        "scale": 2,
-        "min": 0
-      },
-      {
-        "name": "otherSaving",
-        "type": "decimal",
-        "title": {
-          "fa": "صرفه‌ی سالانه‌ی دیگر (R)",
-          "en": "Other yearly saving (R)"
-        },
-        "precision": 18,
-        "scale": 2,
-        "min": 0
-      },
-      {
-        "name": "runningCost",
-        "type": "decimal",
-        "title": {
-          "fa": "هزینه‌ی جاری سالانه (C)",
-          "en": "Yearly running cost (C)"
-        },
-        "precision": 18,
-        "scale": 2,
-        "min": 0
-      },
-      {
-        "name": "investment",
-        "type": "decimal",
-        "title": {
-          "fa": "سرمایه‌گذاری یک‌باره (I)",
-          "en": "One-off investment (I)"
-        },
-        "precision": 18,
-        "scale": 2,
-        "min": 0
-      },
-      {
-        "name": "confidence",
-        "type": "decimal",
-        "title": {
-          "fa": "ضریب اطمینان",
-          "en": "Confidence factor"
-        },
-        "precision": 4,
-        "scale": 2,
-        "min": 0,
-        "max": 1
-      },
+      { "name": "anonymous", "type": "bool", "title": { "fa": "بی‌نام", "en": "Anonymous" } },
+      { "name": "externalName", "type": "text", "title": { "fa": "نام ارائه‌دهنده‌ی بیرونی", "en": "External submitter name" }, "maxLength": 150 },
+      { "name": "unit", "type": "text", "title": { "fa": "واحد", "en": "Unit" }, "maxLength": 120, "required": true, "searchable": true },
+      { "name": "unitFa", "type": "text", "title": { "fa": "واحد (فارسی)", "en": "Unit (Persian)" }, "maxLength": 120, "required": true },
+      { "name": "title", "type": "text", "title": { "fa": "عنوان", "en": "Title" }, "maxLength": 200, "required": true, "searchable": true },
+      { "name": "titleFa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" }, "maxLength": 200, "required": true },
+      { "name": "currentSituation", "type": "text", "title": { "fa": "وضع موجود", "en": "Current situation" }, "multiline": true, "required": true },
+      { "name": "currentSituationFa", "type": "text", "title": { "fa": "وضع موجود (فارسی)", "en": "Current situation (Persian)" }, "multiline": true, "required": true },
+      { "name": "proposal", "type": "text", "title": { "fa": "پیشنهاد", "en": "Proposal" }, "multiline": true, "required": true },
+      { "name": "proposalFa", "type": "text", "title": { "fa": "پیشنهاد (فارسی)", "en": "Proposal (Persian)" }, "multiline": true, "required": true },
+      { "name": "expectedBenefit", "type": "text", "title": { "fa": "مزایای مورد انتظار", "en": "Expected benefit" }, "multiline": true },
+      { "name": "quantitative", "type": "bool", "title": { "fa": "صرفه قابل سنجش است", "en": "Saving can be measured" } },
+      { "name": "costBefore", "type": "decimal", "title": { "fa": "هزینه‌ی واحد پیش از اجرا (A)", "en": "Unit cost before (A)" }, "precision": 18, "scale": 2, "min": 0 },
+      { "name": "costAfter", "type": "decimal", "title": { "fa": "هزینه‌ی واحد پس از اجرا (B)", "en": "Unit cost after (B)" }, "precision": 18, "scale": 2, "min": 0 },
+      { "name": "yearlyQuantity", "type": "decimal", "title": { "fa": "مقدار سالانه (Q)", "en": "Yearly quantity (Q)" }, "precision": 18, "scale": 2, "min": 0 },
+      { "name": "otherSaving", "type": "decimal", "title": { "fa": "صرفه‌ی سالانه‌ی دیگر (R)", "en": "Other yearly saving (R)" }, "precision": 18, "scale": 2, "min": 0 },
+      { "name": "runningCost", "type": "decimal", "title": { "fa": "هزینه‌ی جاری سالانه (C)", "en": "Yearly running cost (C)" }, "precision": 18, "scale": 2, "min": 0 },
+      { "name": "investment", "type": "decimal", "title": { "fa": "سرمایه‌گذاری یک‌باره (I)", "en": "One-off investment (I)" }, "precision": 18, "scale": 2, "min": 0 },
+      { "name": "confidence", "type": "decimal", "title": { "fa": "ضریب اطمینان", "en": "Confidence factor" }, "precision": 4, "scale": 2, "min": 0, "max": 1 },
       {
         "name": "grossSaving",
         "type": "decimal",
-        "title": {
-          "fa": "صرفه‌ی ناخالص سالانه",
-          "en": "Gross yearly saving"
-        },
+        "title": { "fa": "صرفه‌ی ناخالص سالانه", "en": "Gross yearly saving" },
         "precision": 18,
         "scale": 2,
         "compute": "(coalesce(values.costBefore, 0) - coalesce(values.costAfter, 0)) * coalesce(values.yearlyQuantity, 0) + coalesce(values.otherSaving, 0)"
@@ -293,10 +82,7 @@
       {
         "name": "netSaving",
         "type": "decimal",
-        "title": {
-          "fa": "صرفه‌ی خالص سالانه",
-          "en": "Net yearly saving"
-        },
+        "title": { "fa": "صرفه‌ی خالص سالانه", "en": "Net yearly saving" },
         "precision": 18,
         "scale": 2,
         "compute": "values.grossSaving - coalesce(values.runningCost, 0)"
@@ -304,10 +90,7 @@
       {
         "name": "adjustedSaving",
         "type": "decimal",
-        "title": {
-          "fa": "صرفه‌ی سالانه‌ی تعدیل‌شده",
-          "en": "Adjusted yearly saving"
-        },
+        "title": { "fa": "صرفه‌ی سالانه‌ی تعدیل‌شده", "en": "Adjusted yearly saving" },
         "precision": 18,
         "scale": 2,
         "compute": "round(values.netSaving * coalesce(values.confidence, 1), 2)"
@@ -315,10 +98,7 @@
       {
         "name": "paybackMonths",
         "type": "decimal",
-        "title": {
-          "fa": "دوره‌ی بازگشت (ماه)",
-          "en": "Payback (months)"
-        },
+        "title": { "fa": "دوره‌ی بازگشت (ماه)", "en": "Payback (months)" },
         "precision": 10,
         "scale": 1,
         "compute": "values.adjustedSaving > 0 ? round(coalesce(values.investment, 0) / (values.adjustedSaving / 12), 1) : 0"
@@ -326,10 +106,7 @@
       {
         "name": "horizonSaving",
         "type": "decimal",
-        "title": {
-          "fa": "صرفه در افق (سال‌های تنظیمات)",
-          "en": "Saving over the horizon (years in settings)"
-        },
+        "title": { "fa": "صرفه در افق (سال‌های تنظیمات)", "en": "Saving over the horizon (years in settings)" },
         "precision": 18,
         "scale": 2,
         "compute": "values.adjustedSaving * coalesce(settings.horizonYears, 3) - coalesce(values.investment, 0)",
@@ -338,313 +115,176 @@
       {
         "name": "savingScore",
         "type": "number",
-        "title": {
-          "fa": "امتیاز صرفه (SC-1)",
-          "en": "Saving score (SC-1)"
-        },
+        "title": { "fa": "امتیاز صرفه (SC-1)", "en": "Saving score (SC-1)" },
         "compute": "values.adjustedSaving >= settings.savingTier4 ? settings.savingPoints4 : (values.adjustedSaving >= settings.savingTier3 ? settings.savingPoints3 : (values.adjustedSaving >= settings.savingTier2 ? settings.savingPoints2 : (values.adjustedSaving >= settings.savingTier1 ? settings.savingPoints1 : 0)))",
         "settings": "km-settings"
       },
-      {
-        "name": "decision",
-        "type": "text",
-        "title": {
-          "fa": "تصمیم",
-          "en": "Decision"
-        },
-        "maxLength": 40
-      },
+      { "name": "decision", "type": "text", "title": { "fa": "تصمیم", "en": "Decision" }, "maxLength": 40 },
       {
         "name": "decisionFa",
         "type": "text",
         "maxLength": 60,
-        "title": {
-          "fa": "تصمیم (فارسی)",
-          "en": "Decision (Persian)"
-        },
+        "title": { "fa": "تصمیم (فارسی)", "en": "Decision (Persian)" },
         "compute": "values.decision == 'Accepted' ? 'پذیرفته' : (values.decision == 'Rejected' ? 'مردود' : (values.decision == 'NeedsExpertReview' ? 'نیازمند کارشناسی' : ('')))"
       },
-      {
-        "name": "rejectionReasonId",
-        "type": "lookup",
-        "title": {
-          "fa": "دلیل رد",
-          "en": "Rejection reason"
-        },
-        "target": "km-rejection-reason"
-      },
-      {
-        "name": "implementer",
-        "type": "user",
-        "title": {
-          "fa": "مجری (نام کاربری)",
-          "en": "Implementer (user name)"
-        }
-      },
-      {
-        "name": "followUpMember",
-        "type": "user",
-        "title": {
-          "fa": "عضو پیگیری (نام کاربری)",
-          "en": "Follow-up member (user name)"
-        }
-      },
-      {
-        "name": "dueDate",
-        "type": "date",
-        "title": {
-          "fa": "سررسید اجرا",
-          "en": "Implementation due"
-        }
-      },
+      { "name": "rejectionReasonId", "type": "lookup", "title": { "fa": "دلیل رد", "en": "Rejection reason" }, "target": "km-rejection-reason" },
+      { "name": "implementer", "type": "user", "title": { "fa": "مجری (نام کاربری)", "en": "Implementer (user name)" } },
+      { "name": "followUpMember", "type": "user", "title": { "fa": "عضو پیگیری (نام کاربری)", "en": "Follow-up member (user name)" } },
+      { "name": "dueDate", "type": "date", "title": { "fa": "سررسید اجرا", "en": "Implementation due" } },
       {
         "name": "realSaving",
         "type": "decimal",
-        "title": {
-          "fa": "صرفه‌ی واقعی سالانه (پس از ۳ ماه)",
-          "en": "Real yearly saving (after 3 months)"
-        },
+        "title": { "fa": "صرفه‌ی واقعی سالانه (پس از ۳ ماه)", "en": "Real yearly saving (after 3 months)" },
         "precision": 18,
         "scale": 2,
         "min": 0
       },
-      {
-        "name": "sentToHrOn",
-        "type": "date",
-        "title": {
-          "fa": "تاریخ ارسال به منابع انسانی",
-          "en": "Sent to HR on"
-        }
-      },
-      {
-        "name": "hrAnswer",
-        "type": "text",
-        "title": {
-          "fa": "پاسخ منابع انسانی (پاداش)",
-          "en": "HR answer (reward)"
-        },
-        "multiline": true
-      },
-      {
-        "name": "status",
-        "type": "status",
-        "title": {
-          "fa": "وضعیت",
-          "en": "Status"
-        },
-        "workflow": "km-suggestion"
-      }
+      { "name": "sentToHrOn", "type": "date", "title": { "fa": "تاریخ ارسال به منابع انسانی", "en": "Sent to HR on" } },
+      { "name": "hrAnswer", "type": "text", "title": { "fa": "پاسخ منابع انسانی (پاداش)", "en": "HR answer (reward)" }, "multiline": true },
+      { "name": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" }, "workflow": "km-suggestion" }
     ],
-    "rules": {
-      "unique": [
-        {
-          "fields": [
-            "code"
-          ],
-          "message": {
-            "fa": "این کد قبلاً ثبت شده است.",
-            "en": "This code already exists."
-          },
-          "ignoreEmpty": true
-        }
-      ]
-    },
-    "access": {
-      "permissions": {
-        "read": "Knowledge.SuggestionView",
-        "create": "Knowledge.SuggestionCreate",
-        "edit": "Knowledge.SuggestionReview",
-        "delete": "Knowledge.Admin"
-      }
-    },
+    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." }, "ignoreEmpty": true }] },
+    "access": { "permissions": { "read": "Knowledge.SuggestionView", "create": "Knowledge.SuggestionCreate", "edit": "Knowledge.SuggestionReview", "delete": "Knowledge.Admin" } },
     "list": {
-      "page": "/p/km-suggestions"
+      "page": "/p/km-suggestions",
+      "km-my-suggestions": {
+        "title": { "fa": "پیشنهادهای من", "en": "My suggestions" },
+        "description": { "fa": "پیشنهادها و انتقادهایی که ثبت کرده‌ام و وضعیت آن‌ها.", "en": "The suggestions and critiques I submitted and their status." },
+        "columns": [
+          { "key": "code", "header": null },
+          { "key": "kind", "width": 120 },
+          { "key": "title", "width": 320, "header": null },
+          { "key": "status", "width": 160, "header": null },
+          { "key": "createdAtUtc", "header": { "fa": "تاریخ ثبت", "en": "Submitted" }, "type": "date" }
+        ],
+        "width": 140,
+        "args": { "newUrl": "/f/km-suggestion", "newLabel": { "fa": "پیشنهاد جدید", "en": "New suggestion" } },
+        "rows": {
+          "description": { "fa": "پیشنهادهایی که کاربر واردشده ثبت کرده است.", "en": "Suggestions the signed-in user submitted." },
+          "fields": ["code", "kind", "kindFa", "title", "titleFa", "status", "createdAtUtc"],
+          "search": ["code", "title"],
+          "sort": ["-code"],
+          "where": { "createdBy": "$user" }
+        }
+      },
+      "km-suggestions": {
+        "title": { "fa": "پیشنهادها و انتقادها", "en": "Suggestions and critiques" },
+        "description": { "fa": "پیشنهادها و انتقادها (مدیریت دانش).", "en": "Suggestions and critiques (knowledge management)." },
+        "columns": [
+          { "key": "code", "width": 150, "header": null },
+          { "key": "kind", "width": 150 },
+          { "key": "channel", "width": 150 },
+          { "key": "anonymous", "width": 110 },
+          { "key": "externalName", "width": 150 },
+          { "key": "unit", "width": 150, "header": null },
+          { "key": "title", "width": 220, "header": null },
+          { "key": "quantitative", "width": 110 },
+          "costBefore",
+          "costAfter",
+          "yearlyQuantity",
+          "otherSaving",
+          "runningCost",
+          "investment",
+          "confidence",
+          "grossSaving",
+          "netSaving",
+          "adjustedSaving",
+          "paybackMonths",
+          { "key": "horizonSaving", "header": { "fa": "صرفه‌ی سه‌ساله", "en": "Saving over 3 years" } },
+          "savingScore",
+          { "key": "decision", "width": 150 },
+          { "key": "rejectionReasonLabel", "width": 200 },
+          { "key": "implementer", "width": 150 },
+          { "key": "followUpMember", "width": 150 },
+          { "key": "dueDate", "width": 130 },
+          "realSaving",
+          { "key": "sentToHrOn", "width": 130 },
+          { "key": "status", "width": 150, "header": null },
+          { "key": "isActive", "width": 90 }
+        ],
+        "width": 120,
+        "buttons": [
+          { "key": "view", "label": { "fa": "باز کردن", "en": "Open" }, "url": "/p/km-suggestion-view?id={id}" },
+          { "key": "edit", "url": "/f/km-suggestion/{id}" },
+          { "key": "toggle", "url": "/a/km-suggestion-toggle" }
+        ],
+        "args": { "newUrl": "/f/km-suggestion", "newLabel": { "fa": "جدید", "en": "New" } },
+        "rows": {
+          "key": "km-suggestion-grid",
+          "title": { "fa": "ردیف‌های پیشنهاد یا انتقاد", "en": "Suggestion or critique rows" },
+          "description": { "fa": "ردیف‌های جدول پیشنهاد یا انتقاد.", "en": "Grid rows of suggestion or critique." },
+          "fields": [
+            "code",
+            "kind",
+            "channel",
+            "anonymous",
+            "externalName",
+            "unit",
+            "title",
+            "quantitative",
+            "costBefore",
+            "costAfter",
+            "yearlyQuantity",
+            "otherSaving",
+            "runningCost",
+            "investment",
+            "confidence",
+            "grossSaving",
+            "netSaving",
+            "adjustedSaving",
+            "paybackMonths",
+            "horizonSaving",
+            "savingScore",
+            "decision",
+            "rejectionReasonId",
+            "implementer",
+            "followUpMember",
+            "dueDate",
+            "realSaving",
+            "sentToHrOn",
+            "status",
+            "isActive"
+          ],
+          "search": ["code", "unit", "title"],
+          "sort": ["-code"],
+          "lookups": { "rejectionReasonLabel": "rejectionReasonId.title" }
+        }
+      }
     },
     "sources": {
-      "km-my-suggestions-grid": {
-        "version": 1,
-        "title": {
-          "fa": "پیشنهادهای من",
-          "en": "My suggestions"
-        },
-        "description": {
-          "fa": "پیشنهادهایی که کاربر واردشده ثبت کرده است.",
-          "en": "Suggestions the signed-in user submitted."
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "km-suggestion",
-            "fields": [
-              "code",
-              "kind",
-              "kindFa",
-              "title",
-              "titleFa",
-              "status",
-              "createdAtUtc"
-            ],
-            "search": [
-              "code",
-              "title"
-            ],
-            "sort": [
-              "-code"
-            ],
-            "where": {
-              "createdBy": "$user"
-            }
-          }
-        }
-      },
-      "km-suggestion-grid": {
-        "version": 1,
-        "title": {
-          "fa": "ردیف‌های پیشنهاد یا انتقاد",
-          "en": "Suggestion or critique rows"
-        },
-        "description": {
-          "fa": "ردیف‌های جدول پیشنهاد یا انتقاد.",
-          "en": "Grid rows of suggestion or critique."
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "km-suggestion",
-            "fields": [
-              "code",
-              "kind",
-              "channel",
-              "anonymous",
-              "externalName",
-              "unit",
-              "title",
-              "quantitative",
-              "costBefore",
-              "costAfter",
-              "yearlyQuantity",
-              "otherSaving",
-              "runningCost",
-              "investment",
-              "confidence",
-              "grossSaving",
-              "netSaving",
-              "adjustedSaving",
-              "paybackMonths",
-              "horizonSaving",
-              "savingScore",
-              "decision",
-              "rejectionReasonId",
-              "implementer",
-              "followUpMember",
-              "dueDate",
-              "realSaving",
-              "sentToHrOn",
-              "status",
-              "isActive"
-            ],
-            "search": [
-              "code",
-              "unit",
-              "title"
-            ],
-            "sort": [
-              "-code"
-            ],
-            "lookups": [
-              {
-                "name": "rejectionReasonLabel",
-                "field": "rejectionReasonId",
-                "label": "title"
-              }
-            ]
-          }
-        }
-      },
       "km-suggestion-workflow": {
         "version": 1,
-        "title": {
-          "fa": "گردش‌کار پیشنهاد",
-          "en": "Workflow of the suggestion"
-        },
-        "description": {
-          "fa": "مراحل، اقدام‌های در انتظار و تاریخچه‌ی گردش‌کار یک پیشنهاد.",
-          "en": "Stages, waiting actions and history of the workflow of one suggestion."
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-workflow",
-          "parameters": {
-            "recordType": "km-suggestion",
-            "workflow": "km-suggestion"
-          }
-        }
+        "title": { "fa": "گردش‌کار پیشنهاد", "en": "Workflow of the suggestion" },
+        "description": { "fa": "مراحل، اقدام‌های در انتظار و تاریخچه‌ی گردش‌کار یک پیشنهاد.", "en": "Stages, waiting actions and history of the workflow of one suggestion." },
+        "payload": { "kind": "grid", "provider": "record-workflow", "parameters": { "recordType": "km-suggestion", "workflow": "km-suggestion" } }
       },
       "km-suggestions-by-status": {
         "version": 1,
-        "title": {
-          "fa": "پیشنهادها به تفکیک وضعیت",
-          "en": "Suggestions by status"
-        },
-        "description": {
-          "fa": "پیشنهادها به تفکیک وضعیت (داشبورد).",
-          "en": "Suggestions by status (dashboard)."
-        },
+        "title": { "fa": "پیشنهادها به تفکیک وضعیت", "en": "Suggestions by status" },
+        "description": { "fa": "پیشنهادها به تفکیک وضعیت (داشبورد).", "en": "Suggestions by status (dashboard)." },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
           "parameters": {
             "recordType": "km-suggestion",
             "groupBy": "status",
-            "measures": [
-              {
-                "name": "suggestions",
-                "fn": "count"
-              },
-              {
-                "name": "adjustedSaving",
-                "fn": "sum",
-                "field": "adjustedSaving"
-              }
-            ],
-            "where": {
-              "isActive": true
-            }
+            "measures": [{ "name": "suggestions", "fn": "count" }, { "name": "adjustedSaving", "fn": "sum", "field": "adjustedSaving" }],
+            "where": { "isActive": true }
           }
         }
       },
       "km-total-suggestions": {
         "version": 1,
-        "title": {
-          "fa": "پیشنهادها",
-          "en": "Suggestions"
-        },
-        "description": {
-          "fa": "پیشنهادها (داشبورد).",
-          "en": "Suggestions (dashboard)."
-        },
+        "title": { "fa": "پیشنهادها", "en": "Suggestions" },
+        "description": { "fa": "پیشنهادها (داشبورد).", "en": "Suggestions (dashboard)." },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
           "parameters": {
             "recordType": "km-suggestion",
             "groupBy": "isActive",
-            "measures": [
-              {
-                "name": "value",
-                "fn": "count"
-              },
-              {
-                "name": "saving",
-                "fn": "sum",
-                "field": "adjustedSaving"
-              }
-            ],
-            "where": {
-              "isActive": true
-            }
+            "measures": [{ "name": "value", "fn": "count" }, { "name": "saving", "fn": "sum", "field": "adjustedSaving" }],
+            "where": { "isActive": true }
           }
         }
       }
@@ -652,24 +292,15 @@
     "actions": {
       "km-suggestion-edit": {
         "version": 1,
-        "title": {
-          "fa": "ویرایش پیشنهاد یا انتقاد",
-          "en": "Edit suggestion or critique"
-        },
-        "description": {
-          "fa": "پیشنهاد یا انتقاد را ذخیره می‌کند.",
-          "en": "Saves a suggestion or critique."
-        },
+        "title": { "fa": "ویرایش پیشنهاد یا انتقاد", "en": "Edit suggestion or critique" },
+        "description": { "fa": "پیشنهاد یا انتقاد را ذخیره می‌کند.", "en": "Saves a suggestion or critique." },
         "payload": {
           "kind": "convention",
           "parameters": {
             "deny": [
               {
                 "when": "(row.status == 'completed' or row.status == 'rejected') and not ('SystemAdmin' in user.roles) and not ('Knowledge.ProcessOwner' in user.roles)",
-                "message": {
-                  "fa": "رکورد پایان‌یافته را فقط متولی فرآیند می‌تواند تغییر دهد.",
-                  "en": "A finished record can be changed only by the process owner."
-                }
+                "message": { "fa": "رکورد پایان‌یافته را فقط متولی فرآیند می‌تواند تغییر دهد.", "en": "A finished record can be changed only by the process owner." }
               }
             ]
           }

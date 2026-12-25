@@ -16,365 +16,92 @@
       "module": "km",
       "slug": "transfer-plan",
       "titleField": "code",
-      "legacy": {
-        "recordType": "km-transfer-plan"
-      },
-      "origin": {
-        "kind": "record-type",
-        "key": "km-transfer-plan",
-        "props": [
-          "titleField",
-          "fields",
-          "permissions",
-          "listPage",
-          "unique"
-        ]
-      }
+      "legacy": { "recordType": "km-transfer-plan" },
+      "origin": { "kind": "record-type", "key": "km-transfer-plan", "props": ["titleField", "fields", "permissions", "listPage", "unique"] }
     },
-    "menu": { "in": "km", "order": 50, "title": {"en": "Transfer plans", "fa": "برنامه‌های انتقال"}, "icon": "bi-arrow-left-right" },
+    "menu": { "in": "km", "order": 50, "title": { "en": "Transfer plans", "fa": "برنامه‌های انتقال" }, "icon": "bi-arrow-left-right" },
     "fields": [
       {
         "name": "code",
         "type": "text",
-        "title": {
-          "fa": "کد",
-          "en": "Code"
-        },
+        "title": { "fa": "کد", "en": "Code" },
         "maxLength": 30,
         "unique": true,
         "numbering": "KT-{seq:3}",
         "searchable": true,
         "sortable": "desc"
       },
-      {
-        "name": "keyEmployeeId",
-        "type": "lookup",
-        "title": {
-          "fa": "کارمند کلیدی",
-          "en": "Key employee"
-        },
-        "required": true,
-        "target": "km-key-employee"
-      },
-      {
-        "name": "successor",
-        "type": "user",
-        "title": {
-          "fa": "جانشین (نام کاربری)",
-          "en": "Successor (user name)"
-        },
-        "required": true
-      },
-      {
-        "name": "startDate",
-        "type": "date",
-        "title": {
-          "fa": "تاریخ شروع",
-          "en": "Start date"
-        },
-        "required": true
-      },
-      {
-        "name": "planStatus",
-        "type": "text",
-        "title": {
-          "fa": "وضعیت برنامه",
-          "en": "Plan status"
-        },
-        "required": true,
-        "maxLength": 40
-      },
+      { "name": "keyEmployeeId", "type": "lookup", "title": { "fa": "کارمند کلیدی", "en": "Key employee" }, "required": true, "target": "km-key-employee" },
+      { "name": "successor", "type": "user", "title": { "fa": "جانشین (نام کاربری)", "en": "Successor (user name)" }, "required": true },
+      { "name": "startDate", "type": "date", "title": { "fa": "تاریخ شروع", "en": "Start date" }, "required": true },
+      { "name": "planStatus", "type": "text", "title": { "fa": "وضعیت برنامه", "en": "Plan status" }, "required": true, "maxLength": 40 },
       {
         "name": "planStatusFa",
         "type": "text",
         "maxLength": 60,
-        "title": {
-          "fa": "وضعیت برنامه (فارسی)",
-          "en": "Plan status (Persian)"
-        },
+        "title": { "fa": "وضعیت برنامه (فارسی)", "en": "Plan status (Persian)" },
         "compute": "values.planStatus == 'NotStarted' ? 'شروع‌نشده' : (values.planStatus == 'InProgress' ? 'در جریان' : (values.planStatus == 'Completed' ? 'تکمیل‌شده' : ('')))"
       }
     ],
-    "rules": {
-      "unique": [
-        {
-          "fields": [
-            "code"
-          ],
-          "message": {
-            "fa": "این کد قبلاً ثبت شده است.",
-            "en": "This code already exists."
-          },
-          "ignoreEmpty": true
-        }
-      ]
-    },
-    "access": {
-      "permissions": {
-        "read": "Knowledge.View",
-        "create": "Knowledge.Edit",
-        "edit": "Knowledge.Edit",
-        "delete": "Knowledge.Admin"
-      }
-    },
+    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." }, "ignoreEmpty": true }] },
+    "access": { "permissions": { "read": "Knowledge.View", "create": "Knowledge.Edit", "edit": "Knowledge.Edit", "delete": "Knowledge.Admin" } },
     "list": {
-      "page": "/p/km-transfer-plans"
-    },
-    "pages": {
+      "page": "/p/km-transfer-plans",
       "km-transfer-plans": {
-        "version": 1,
-        "title": {
-          "fa": "برنامه‌های انتقال دانش",
-          "en": "Knowledge transfer plans"
-        },
-        "description": {
-          "fa": "برنامه‌های انتقال دانش (مدیریت دانش).",
-          "en": "Knowledge transfer plans (knowledge management)."
-        },
-        "payload": {
-          "layout": "list-page",
-          "route": "km-transfer-plans",
-          "template": "entity-list",
-          "args": {
-            "url": "/d/km-transfer-plan-grid",
-            "viewsKey": "km-transfer-plans",
-            "columns": [
-              {
-                "key": "code",
-                "width": 150
-              },
-              {
-                "key": "keyEmployeeLabel",
-                "header": {
-                  "fa": "کارمند کلیدی",
-                  "en": "Key employee"
-                },
-                "width": 200
-              },
-              {
-                "key": "successor",
-                "header": {
-                  "fa": "جانشین (نام کاربری)",
-                  "en": "Successor (user name)"
-                },
-                "width": 150
-              },
-              {
-                "key": "startDate",
-                "header": {
-                  "fa": "تاریخ شروع",
-                  "en": "Start date"
-                },
-                "width": 130,
-                "type": "date"
-              },
-              {
-                "key": "planStatus",
-                "header": {
-                  "fa": "وضعیت برنامه",
-                  "en": "Plan status"
-                },
-                "width": 150
-              },
-              {
-                "key": "isActive",
-                "width": 90,
-                "type": "bool"
-              },
-              {
-                "key": "_actions",
-                "type": "actions",
-                "width": 260,
-                "sortable": false,
-                "filterable": false,
-                "actions": [
-                  {
-                    "key": "view",
-                    "label": {
-                      "fa": "باز کردن",
-                      "en": "Open"
-                    },
-                    "url": "/p/km-transfer-plan-view?id={id}",
-                    "method": "get"
-                  },
-                  {
-                    "key": "edit",
-                    "url": "/f/km-transfer-plan/{id}",
-                    "method": "get"
-                  },
-                  {
-                    "key": "toggle",
-                    "url": "/a/km-transfer-plan-toggle",
-                    "method": "post",
-                    "confirm": {
-                      "fa": "وضعیت تغییر کند؟",
-                      "en": "Change the status?"
-                    }
-                  }
-                ]
-              }
-            ],
-            "newUrl": "/f/km-transfer-plan",
-            "newLabel": {
-              "fa": "جدید",
-              "en": "New"
-            },
-            "variant": "minimal",
-            "fit": "viewport",
-            "density": "compact"
-          }
+        "title": { "fa": "برنامه‌های انتقال دانش", "en": "Knowledge transfer plans" },
+        "description": { "fa": "برنامه‌های انتقال دانش (مدیریت دانش).", "en": "Knowledge transfer plans (knowledge management)." },
+        "columns": [
+          { "key": "code", "header": null },
+          { "key": "keyEmployeeLabel", "width": 200 },
+          "successor",
+          { "key": "startDate", "width": 130 },
+          "planStatus",
+          { "key": "isActive", "width": 90 }
+        ],
+        "width": 150,
+        "buttons": [
+          { "key": "view", "label": { "fa": "باز کردن", "en": "Open" }, "url": "/p/km-transfer-plan-view?id={id}" },
+          { "key": "edit", "url": "/f/km-transfer-plan/{id}" },
+          { "key": "toggle", "url": "/a/km-transfer-plan-toggle" }
+        ],
+        "args": { "newUrl": "/f/km-transfer-plan", "newLabel": { "fa": "جدید", "en": "New" } },
+        "rows": {
+          "key": "km-transfer-plan-grid",
+          "title": { "fa": "ردیف‌های برنامه‌ی انتقال دانش", "en": "Knowledge transfer plan rows" },
+          "description": { "fa": "ردیف‌های جدول برنامه‌ی انتقال دانش.", "en": "Grid rows of knowledge transfer plan." },
+          "fields": ["code", "keyEmployeeId", "successor", "startDate", "planStatus", "isActive"],
+          "search": ["code"],
+          "sort": ["-code"],
+          "lookups": { "keyEmployeeLabel": "keyEmployeeId.code" }
         }
       }
     },
-    "forms": {
+    "form": {
       "km-transfer-plan": {
-        "version": 1,
-        "title": {
-          "fa": "ثبت برنامه‌ی انتقال دانش",
-          "en": "New knowledge transfer plan"
-        },
         "description": {
           "en": "New knowledge transfer plan / Edit knowledge transfer plan (one form, create and edit modes)",
           "fa": "ثبت برنامه‌ی انتقال دانش / ویرایش برنامه‌ی انتقال دانش (یک فرم، حالت ایجاد و ویرایش)"
         },
-        "payload": {
-          "id": "km-transfer-plan",
-          "openIn": "dialog",
-          "columns": 2,
-          "warnOnLeave": true,
-          "fields": [
-            {
-              "name": "code",
-              "label": {
-                "fa": "کد",
-                "en": "Code"
-              },
-              "kind": "text",
-              "maxLength": 30
-            },
-            {
-              "name": "keyEmployeeId",
-              "label": {
-                "fa": "کارمند کلیدی",
-                "en": "Key employee"
-              },
-              "kind": "select",
-              "optionsFrom": "km-key-employee-options",
-              "required": true
-            },
-            {
-              "name": "successor",
-              "label": {
-                "fa": "جانشین",
-                "en": "Successor"
-              },
-              "kind": "select",
-              "required": true,
-              "optionsFrom": "erm-user-options"
-            },
-            {
-              "name": "startDate",
-              "label": {
-                "fa": "تاریخ شروع",
-                "en": "Start date"
-              },
-              "kind": "date",
-              "required": true
-            },
-            {
-              "name": "planStatus",
-              "label": {
-                "fa": "وضعیت برنامه",
-                "en": "Plan status"
-              },
-              "kind": "select",
-              "options": [
-                {
-                  "value": "NotStarted",
-                  "label": {
-                    "fa": "شروع‌نشده",
-                    "en": "Not started"
-                  }
-                },
-                {
-                  "value": "InProgress",
-                  "label": {
-                    "fa": "در جریان",
-                    "en": "In progress"
-                  }
-                },
-                {
-                  "value": "Completed",
-                  "label": {
-                    "fa": "تکمیل‌شده",
-                    "en": "Completed"
-                  }
-                }
-              ],
-              "required": true
-            }
-          ],
-          "modes": {
-            "create": {
-              "title": {
-                "fa": "ثبت برنامه‌ی انتقال دانش",
-                "en": "New knowledge transfer plan"
-              },
-              "actionKey": "km-transfer-plan-create"
-            },
-            "edit": {
-              "title": {
-                "fa": "ویرایش برنامه‌ی انتقال دانش",
-                "en": "Edit knowledge transfer plan"
-              },
-              "actionKey": "km-transfer-plan-edit",
-              "fields": {
-                "code": null
-              }
-            }
+        "openIn": "dialog",
+        "warnOnLeave": true,
+        "create": { "title": { "fa": "ثبت برنامه‌ی انتقال دانش", "en": "New knowledge transfer plan" } },
+        "edit": { "title": { "fa": "ویرایش برنامه‌ی انتقال دانش", "en": "Edit knowledge transfer plan" }, "fields": { "code": null } },
+        "fields": [
+          "code",
+          "keyEmployeeId",
+          { "name": "successor", "label": { "fa": "جانشین", "en": "Successor" }, "optionsFrom": "erm-user-options" },
+          "startDate",
+          {
+            "name": "planStatus",
+            "kind": "select",
+            "options": [
+              { "value": "NotStarted", "label": { "fa": "شروع‌نشده", "en": "Not started" } },
+              { "value": "InProgress", "label": { "fa": "در جریان", "en": "In progress" } },
+              { "value": "Completed", "label": { "fa": "تکمیل‌شده", "en": "Completed" } }
+            ],
+            "maxLength": null
           }
-        }
-      }
-    },
-    "sources": {
-      "km-transfer-plan-grid": {
-        "version": 1,
-        "title": {
-          "fa": "ردیف‌های برنامه‌ی انتقال دانش",
-          "en": "Knowledge transfer plan rows"
-        },
-        "description": {
-          "fa": "ردیف‌های جدول برنامه‌ی انتقال دانش.",
-          "en": "Grid rows of knowledge transfer plan."
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "km-transfer-plan",
-            "fields": [
-              "code",
-              "keyEmployeeId",
-              "successor",
-              "startDate",
-              "planStatus",
-              "isActive"
-            ],
-            "search": [
-              "code"
-            ],
-            "sort": [
-              "-code"
-            ],
-            "lookups": [
-              {
-                "name": "keyEmployeeLabel",
-                "field": "keyEmployeeId",
-                "label": "code"
-              }
-            ]
-          }
-        }
+        ]
       }
     }
   }

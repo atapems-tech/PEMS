@@ -12,17 +12,10 @@
     "fa": "فایل با آنچه هوش مصنوعی از آن خوانده و جایش در صف دریافت (جدول DocumentAttachments). دارنده‌ی مجوز بازبینی همه‌ی فایل‌ها را می‌بیند و بارگذارنده فایل‌های خودش در صف را."
   },
   "payload": {
-    "model": {
-      "module": "ai",
-      "slug": "file",
-      "titleField": "file-name"
-    },
+    "model": { "module": "ai", "slug": "file", "titleField": "file-name" },
     "storage": {
       "adopt": {
-        "table": {
-          "name": "DocumentAttachments",
-          "key": "AttachmentId"
-        },
+        "table": { "name": "DocumentAttachments", "key": "AttachmentId" },
         "columns": {
           "document": "DocumentId",
           "letter": "LetterId",
@@ -48,348 +41,80 @@
           "official": "IsOfficial",
           "file-hash": "FileHash"
         },
-        "system": {
-          "is-active": "IsActive",
-          "created-at": "UploadDate",
-          "created-by": null,
-          "updated-at": null,
-          "updated-by": null
-        },
+        "system": { "is-active": "IsActive", "created-at": "UploadDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
     },
     "fields": [
-      {
-        "slug": "document",
-        "type": "lookup",
-        "title": {
-          "en": "Document",
-          "fa": "مدرک"
-        },
-        "target": "documents.item"
-      },
-      {
-        "slug": "letter",
-        "type": "lookup",
-        "title": {
-          "en": "Letter",
-          "fa": "نامه"
-        },
-        "target": "correspondence.letter"
-      },
-      {
-        "slug": "project",
-        "type": "lookup",
-        "title": {
-          "en": "Project",
-          "fa": "پروژه"
-        },
-        "target": "entity:Project",
-        "targetLabel": "ProjectName",
-        "labelWith": "model"
-      },
-      {
-        "slug": "file-name",
-        "type": "text",
-        "title": {
-          "en": "File name",
-          "fa": "نام فایل"
-        },
-        "maxLength": 500,
-        "required": true
-      },
-      {
-        "slug": "file-extension",
-        "type": "text",
-        "title": {
-          "en": "Extension",
-          "fa": "پسوند"
-        },
-        "maxLength": 200
-      },
-      {
-        "slug": "file-path",
-        "type": "text",
-        "title": {
-          "en": "Path",
-          "fa": "مسیر"
-        }
-      },
-      {
-        "slug": "file-size",
-        "type": "number",
-        "title": {
-          "en": "Size",
-          "fa": "اندازه"
-        }
-      },
-      {
-        "slug": "mime-type",
-        "type": "text",
-        "title": {
-          "en": "File type",
-          "fa": "نوع فایل"
-        },
-        "maxLength": 200
-      },
+      { "slug": "document", "type": "lookup", "title": { "en": "Document", "fa": "مدرک" }, "target": "documents.item" },
+      { "slug": "letter", "type": "lookup", "title": { "en": "Letter", "fa": "نامه" }, "target": "correspondence.letter" },
+      { "slug": "project", "type": "lookup", "title": { "en": "Project", "fa": "پروژه" }, "target": "entity:Project", "targetLabel": "ProjectName", "labelWith": "model" },
+      { "slug": "file-name", "type": "text", "title": { "en": "File name", "fa": "نام فایل" }, "maxLength": 500, "required": true },
+      { "slug": "file-extension", "type": "text", "title": { "en": "Extension", "fa": "پسوند" }, "maxLength": 200 },
+      { "slug": "file-path", "type": "text", "title": { "en": "Path", "fa": "مسیر" } },
+      { "slug": "file-size", "type": "number", "title": { "en": "Size", "fa": "اندازه" } },
+      { "slug": "mime-type", "type": "text", "title": { "en": "File type", "fa": "نوع فایل" }, "maxLength": 200 },
       {
         "slug": "uploaded-by",
         "type": "lookup",
-        "title": {
-          "en": "Uploaded by",
-          "fa": "بارگذارنده"
-        },
+        "title": { "en": "Uploaded by", "fa": "بارگذارنده" },
         "target": "entity:Employee",
         "targetLabel": "{FirstName} {LastName}",
         "labelWith": "model",
         "default": "$employee"
       },
-      {
-        "slug": "intake-stage",
-        "type": "text",
-        "title": {
-          "en": "Intake stage",
-          "fa": "مرحله‌ی دریافت"
-        },
-        "maxLength": 50
-      },
-      {
-        "slug": "routed-module",
-        "type": "text",
-        "title": {
-          "en": "Routed to",
-          "fa": "مسیریابی به"
-        },
-        "maxLength": 50
-      },
-      {
-        "slug": "routed-id",
-        "type": "number",
-        "title": {
-          "en": "Routed record",
-          "fa": "رکورد مقصد"
-        }
-      },
-      {
-        "slug": "ai-status",
-        "type": "text",
-        "title": {
-          "en": "AI status",
-          "fa": "وضعیت هوش مصنوعی"
-        },
-        "maxLength": 50,
-        "default": "Pending"
-      },
-      {
-        "slug": "ai-summary",
-        "type": "text",
-        "title": {
-          "en": "Summary",
-          "fa": "خلاصه"
-        }
-      },
-      {
-        "slug": "ai-keywords",
-        "type": "text",
-        "title": {
-          "en": "Keywords",
-          "fa": "کلیدواژه‌ها"
-        }
-      },
-      {
-        "slug": "ai-tags",
-        "type": "text",
-        "title": {
-          "en": "Tags",
-          "fa": "برچسب‌ها"
-        }
-      },
-      {
-        "slug": "ai-confidence",
-        "type": "decimal",
-        "title": {
-          "en": "Confidence",
-          "fa": "اطمینان"
-        }
-      },
-      {
-        "slug": "ai-error",
-        "type": "text",
-        "title": {
-          "en": "AI error",
-          "fa": "خطای هوش مصنوعی"
-        }
-      },
-      {
-        "slug": "ai-processed-at",
-        "type": "datetime",
-        "title": {
-          "en": "Analysed at",
-          "fa": "زمان تحلیل"
-        }
-      },
-      {
-        "slug": "revision",
-        "type": "lookup",
-        "title": {
-          "en": "Revision",
-          "fa": "ویرایش"
-        },
-        "target": "documents.revision"
-      },
-      {
-        "slug": "file-role",
-        "type": "text",
-        "title": {
-          "en": "File role",
-          "fa": "نقش فایل"
-        },
-        "maxLength": 50
-      },
-      {
-        "slug": "official",
-        "type": "bool",
-        "title": {
-          "en": "Official file",
-          "fa": "فایل رسمی"
-        },
-        "default": false
-      },
-      {
-        "slug": "file-hash",
-        "type": "text",
-        "title": {
-          "en": "Content hash",
-          "fa": "درهم‌ساز محتوا"
-        },
-        "maxLength": 128
-      }
+      { "slug": "intake-stage", "type": "text", "title": { "en": "Intake stage", "fa": "مرحله‌ی دریافت" }, "maxLength": 50 },
+      { "slug": "routed-module", "type": "text", "title": { "en": "Routed to", "fa": "مسیریابی به" }, "maxLength": 50 },
+      { "slug": "routed-id", "type": "number", "title": { "en": "Routed record", "fa": "رکورد مقصد" } },
+      { "slug": "ai-status", "type": "text", "title": { "en": "AI status", "fa": "وضعیت هوش مصنوعی" }, "maxLength": 50, "default": "Pending" },
+      { "slug": "ai-summary", "type": "text", "title": { "en": "Summary", "fa": "خلاصه" } },
+      { "slug": "ai-keywords", "type": "text", "title": { "en": "Keywords", "fa": "کلیدواژه‌ها" } },
+      { "slug": "ai-tags", "type": "text", "title": { "en": "Tags", "fa": "برچسب‌ها" } },
+      { "slug": "ai-confidence", "type": "decimal", "title": { "en": "Confidence", "fa": "اطمینان" } },
+      { "slug": "ai-error", "type": "text", "title": { "en": "AI error", "fa": "خطای هوش مصنوعی" } },
+      { "slug": "ai-processed-at", "type": "datetime", "title": { "en": "Analysed at", "fa": "زمان تحلیل" } },
+      { "slug": "revision", "type": "lookup", "title": { "en": "Revision", "fa": "ویرایش" }, "target": "documents.revision" },
+      { "slug": "file-role", "type": "text", "title": { "en": "File role", "fa": "نقش فایل" }, "maxLength": 50 },
+      { "slug": "official", "type": "bool", "title": { "en": "Official file", "fa": "فایل رسمی" }, "default": false },
+      { "slug": "file-hash", "type": "text", "title": { "en": "Content hash", "fa": "درهم‌ساز محتوا" }, "maxLength": 128 }
     ],
     "access": {
-      "everyone": [
-        "read",
-        "create",
-        "edit"
-      ],
-      "derivedOff": [
-        "read",
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
+      "everyone": ["read", "create", "edit"],
+      "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"],
       "rowAccess": {
         "default": "none",
-        "rules": [
-          {
-            "permission": "AIExtraction.View"
-          },
-          {
-            "everyone": true,
-            "where": {
-              "uploaded-by": "$userEmployee",
-              "intake-stage": {
-                "null": false
-              }
-            }
-          }
-        ]
+        "rules": [{ "permission": "AIExtraction.View" }, { "everyone": true, "where": { "uploaded-by": "$userEmployee", "intake-stage": { "null": false } } }]
       },
       "gates": {
-        "retry": {
-          "permission": "OCRProcessing.Create"
-        },
-        "attach": {
-          "permission": "EngineeringDocuments.Edit",
-          "where": {
-            "document": {
-              "null": false
-            }
-          }
-        },
-        "analyse": {
-          "anyOf": [
-            "retry",
-            "attach"
-          ],
-          "message": {
-            "en": "You may not have this file analysed.",
-            "fa": "اجازه‌ی تحلیل این فایل را ندارید."
-          }
-        }
+        "retry": { "permission": "OCRProcessing.Create" },
+        "attach": { "permission": "EngineeringDocuments.Edit", "where": { "document": { "null": false } } },
+        "analyse": { "anyOf": ["retry", "attach"], "message": { "en": "You may not have this file analysed.", "fa": "اجازه‌ی تحلیل این فایل را ندارید." } }
       }
+    },
+    "search": {
+      "type": "Attachment",
+      "title": { "en": "Attachments", "fa": "پیوست‌ها" },
+      "icon": "bi-paperclip",
+      "fields": ["file-name", "ai-keywords", "ai-tags", "ai-summary"],
+      "weights": [1, 0.6, 0.6, 0.4],
+      "label": "file-name",
+      "subLabel": ["ai-summary"],
+      "url": ["/EngineeringDocuments/Details/{document}", "/Letter/Details/{letter}"],
+      "project": "project",
+      "order": ["-created-at"]
     },
     "index": {
       "target": "knowledge-base",
       "type": "Attachment",
-      "text": [
-        "file-name",
-        "ai-summary",
-        "ai-keywords",
-        "ai-tags"
-      ],
+      "text": ["file-name", "ai-summary", "ai-keywords", "ai-tags"],
       "when": "not isEmpty(row['intake-stage'])",
-      "parents": [
-        {
-          "field": "document"
-        },
-        {
-          "field": "letter"
-        },
-        {
-          "field": "routed-id",
-          "model": "vdr.item",
-          "where": {
-            "routed-module": "VDR"
-          }
-        }
-      ]
-    },
-    "search": {
-      "type": "Attachment",
-      "title": {
-        "en": "Attachments",
-        "fa": "پیوست‌ها"
-      },
-      "icon": "bi-paperclip",
-      "fields": [
-        "file-name",
-        "ai-keywords",
-        "ai-tags",
-        "ai-summary"
-      ],
-      "weights": [
-        1,
-        0.6,
-        0.6,
-        0.4
-      ],
-      "label": "file-name",
-      "subLabel": [
-        "ai-summary"
-      ],
-      "url": [
-        "/EngineeringDocuments/Details/{document}",
-        "/Letter/Details/{letter}"
-      ],
-      "project": "project",
-      "order": [
-        "-created-at"
-      ]
+      "parents": [{ "field": "document" }, { "field": "letter" }, { "field": "routed-id", "model": "vdr.item", "where": { "routed-module": "VDR" } }]
     },
     "sources": {
       "eng-doc-files": {
         "version": 1,
-        "title": {
-          "en": "Files of a document",
-          "fa": "فایل‌های مدرک"
-        },
-        "description": {
-          "en": "Files of a document",
-          "fa": "فایل‌های مدرک"
-        },
+        "title": { "en": "Files of a document", "fa": "فایل‌های مدرک" },
+        "description": { "en": "Files of a document", "fa": "فایل‌های مدرک" },
         "payload": {
           "kind": "grid",
           "provider": "record",
@@ -406,104 +131,41 @@
                   "without": "EngineeringDocuments.ViewAllDisciplines",
                   "where": {
                     "$or": [
-                      {
-                        "document.discipline": "$userDisciplines"
-                      },
-                      {
-                        "document.discipline": null
-                      },
-                      {
-                        "notExists": {
-                          "entity": "Employee",
-                          "employee": "EmployeeId",
-                          "where": {
-                            "EmployeeId": {
-                              "ne": 0
-                            }
-                          }
-                        }
-                      }
+                      { "document.discipline": "$userDisciplines" },
+                      { "document.discipline": null },
+                      { "notExists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
                     ]
                   }
                 }
               ]
             },
-            "sort": [
-              "id"
-            ],
+            "sort": ["id"],
             "fields": [
               "id",
               "file-name",
               "file-role",
               "ai-status",
               "created-at",
-              {
-                "name": "revision",
-                "hidden": true
-              },
-              {
-                "name": "official",
-                "hidden": true
-              },
-              {
-                "name": "file-size",
-                "hidden": true
-              },
-              {
-                "name": "file-hash",
-                "hidden": true
-              }
+              { "name": "revision", "hidden": true },
+              { "name": "official", "hidden": true },
+              { "name": "file-size", "hidden": true },
+              { "name": "file-hash", "hidden": true }
             ],
-            "lookups": [
-              {
-                "name": "revisionNo",
-                "field": "revision",
-                "label": "revision-no"
-              }
-            ],
+            "lookups": [{ "name": "revisionNo", "field": "revision", "label": "revision-no" }],
             "computed": [
-              {
-                "name": "officialText",
-                "expression": "row.official ? 'Official' : ''",
-                "texts": {
-                  "Official": {
-                    "en": "Official",
-                    "fa": "رسمی"
-                  }
-                }
-              },
-              {
-                "name": "size",
-                "expression": "before(text(coalesce(row['file-size'], 0) / 1024), '.') + ' KB'"
-              },
-              {
-                "name": "aiDone",
-                "expression": "row['ai-status'] == 'Completed'"
-              },
-              {
-                "name": "verified",
-                "expression": "isEmpty(row['file-hash']) ? '' : 'SHA-256 ' + left(row['file-hash'], 8)"
-              }
+              { "name": "officialText", "expression": "row.official ? 'Official' : ''", "texts": { "Official": { "en": "Official", "fa": "رسمی" } } },
+              { "name": "size", "expression": "before(text(coalesce(row['file-size'], 0) / 1024), '.') + ' KB'" },
+              { "name": "aiDone", "expression": "row['ai-status'] == 'Completed'" },
+              { "name": "verified", "expression": "isEmpty(row['file-hash']) ? '' : 'SHA-256 ' + left(row['file-hash'], 8)" }
             ],
-            "as": {
-              "fileName": "file-name",
-              "role": "file-role",
-              "aiStatus": "ai-status",
-              "uploaded": "created-at"
-            }
+            "as": { "fileName": "file-name", "role": "file-role", "aiStatus": "ai-status", "uploaded": "created-at" }
           }
         }
       },
       "eng-doc-preview": {
         "version": 1,
-        "title": {
-          "en": "The newest PDF of a document",
-          "fa": "تازه‌ترین PDF مدرک"
-        },
-        "description": {
-          "en": "The newest PDF of a document",
-          "fa": "تازه‌ترین PDF مدرک"
-        },
+        "title": { "en": "The newest PDF of a document", "fa": "تازه‌ترین PDF مدرک" },
+        "description": { "en": "The newest PDF of a document", "fa": "تازه‌ترین PDF مدرک" },
         "payload": {
           "kind": "grid",
           "provider": "record",
@@ -521,50 +183,19 @@
                   "without": "EngineeringDocuments.ViewAllDisciplines",
                   "where": {
                     "$or": [
-                      {
-                        "document.discipline": "$userDisciplines"
-                      },
-                      {
-                        "document.discipline": null
-                      },
-                      {
-                        "notExists": {
-                          "entity": "Employee",
-                          "employee": "EmployeeId",
-                          "where": {
-                            "EmployeeId": {
-                              "ne": 0
-                            }
-                          }
-                        }
-                      }
+                      { "document.discipline": "$userDisciplines" },
+                      { "document.discipline": null },
+                      { "notExists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
                     ]
                   }
                 }
               ]
             },
-            "sort": [
-              "-created-at",
-              "-id"
-            ],
+            "sort": ["-created-at", "-id"],
             "limit": 1,
-            "fields": [
-              "id",
-              "file-name",
-              {
-                "name": "created-at",
-                "hidden": true
-              }
-            ],
-            "computed": [
-              {
-                "name": "src",
-                "expression": "'/Files/Preview/' + text(row.id)"
-              }
-            ],
-            "as": {
-              "title": "file-name"
-            }
+            "fields": ["id", "file-name", { "name": "created-at", "hidden": true }],
+            "computed": [{ "name": "src", "expression": "'/Files/Preview/' + text(row.id)" }],
+            "as": { "title": "file-name" }
           }
         }
       }
@@ -572,14 +203,8 @@
     "actions": {
       "eng-doc-delete-attachment": {
         "version": 1,
-        "title": {
-          "en": "Delete an attachment",
-          "fa": "حذف پیوست"
-        },
-        "description": {
-          "en": "Delete an attachment",
-          "fa": "حذف پیوست"
-        },
+        "title": { "en": "Delete an attachment", "fa": "حذف پیوست" },
+        "description": { "en": "Delete an attachment", "fa": "حذف پیوست" },
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
@@ -592,45 +217,20 @@
                 "parameters": {
                   "recordType": "ai.file",
                   "permission": "EngineeringDocuments.Edit",
-                  "match": {
-                    "id": "id",
-                    "document": "document"
-                  },
-                  "where": {
-                    "is-active": true
-                  },
-                  "missing": {
-                    "en": "The file was not found.",
-                    "fa": "فایل یافت نشد."
-                  }
+                  "match": { "id": "id", "document": "document" },
+                  "where": { "is-active": true },
+                  "missing": { "en": "The file was not found.", "fa": "فایل یافت نشد." }
                 },
-                "values": {
-                  "id": "field:attachmentId",
-                  "document": "field:documentId"
-                }
+                "values": { "id": "field:attachmentId", "document": "field:documentId" }
               },
               {
                 "handler": "record.update-where",
-                "parameters": {
-                  "recordType": "ai.file",
-                  "permission": "EngineeringDocuments.Edit",
-                  "where": {
-                    "id": "param:id"
-                  },
-                  "set": {
-                    "is-active": "false"
-                  }
-                },
-                "values": {
-                  "id": "step:f.id"
-                }
+                "parameters": { "recordType": "ai.file", "permission": "EngineeringDocuments.Edit", "where": { "id": "param:id" }, "set": { "is-active": "false" } },
+                "values": { "id": "step:f.id" }
               }
             ]
           },
-          "success": {
-            "en": "The file was deleted.",
-            "fa": "فایل حذف شد."
-          },
+          "success": { "en": "The file was deleted.", "fa": "فایل حذف شد." },
           "redirect": "/p/eng-doc-details?id={documentId}"
         }
       }

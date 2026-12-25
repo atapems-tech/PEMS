@@ -16,208 +16,31 @@
       "module": "core",
       "slug": "staged-import-row",
       "titleField": "previewTitle",
-      "legacy": {
-        "recordType": "staged-import-row"
-      },
-      "origin": {
-        "kind": "record-type",
-        "key": "staged-import-row",
-        "props": [
-          "titleField",
-          "fields",
-          "rules",
-          "rowAccess"
-        ]
-      }
+      "legacy": { "recordType": "staged-import-row" },
+      "origin": { "kind": "record-type", "key": "staged-import-row", "props": ["titleField", "fields", "rules", "rowAccess"] }
     },
     "fields": [
-      {
-        "name": "batchId",
-        "type": "lookup",
-        "title": {
-          "fa": "دسته",
-          "en": "Batch"
-        },
-        "target": "staged-import-batch",
-        "required": true
-      },
-      {
-        "name": "rowNumber",
-        "type": "number",
-        "title": {
-          "fa": "شماره ردیف",
-          "en": "Row number"
-        },
-        "required": true
-      },
-      {
-        "name": "identityKey",
-        "type": "text",
-        "title": {
-          "fa": "کلید یکتا",
-          "en": "Identity key"
-        },
-        "maxLength": 400
-      },
-      {
-        "name": "classification",
-        "type": "text",
-        "title": {
-          "fa": "طبقه‌بندی",
-          "en": "Classification"
-        },
-        "maxLength": 30,
-        "required": true
-      },
-      {
-        "name": "decision",
-        "type": "text",
-        "title": {
-          "fa": "تصمیم بازبینی",
-          "en": "Review decision"
-        },
-        "maxLength": 20,
-        "required": true,
-        "default": "Include"
-      },
-      {
-        "name": "validationErrors",
-        "type": "text",
-        "title": {
-          "fa": "خطاهای اعتبارسنجی",
-          "en": "Validation errors"
-        },
-        "multiline": true
-      },
-      {
-        "name": "payloadJson",
-        "type": "text",
-        "title": {
-          "fa": "داده‌ی نگاشت‌شده",
-          "en": "Mapped payload"
-        },
-        "multiline": true
-      },
-      {
-        "name": "previewTitle",
-        "type": "text",
-        "title": {
-          "fa": "عنوان پیش‌نمایش",
-          "en": "Preview title"
-        },
-        "maxLength": 300
-      },
-      {
-        "name": "previewSubtitle",
-        "type": "text",
-        "title": {
-          "fa": "زیرعنوان پیش‌نمایش",
-          "en": "Preview subtitle"
-        },
-        "maxLength": 300
-      },
-      {
-        "name": "committedRecordId",
-        "type": "number",
-        "title": {
-          "fa": "شناسه رکورد ثبت‌شده",
-          "en": "Committed record ID"
-        }
-      },
-      {
-        "name": "level",
-        "type": "text",
-        "title": {
-          "fa": "سطح",
-          "en": "Level"
-        },
-        "maxLength": 10
-      },
-      {
-        "name": "rowStatus",
-        "type": "text",
-        "title": {
-          "fa": "وضعیت ردیف",
-          "en": "Row status"
-        },
-        "maxLength": 40
-      },
-      {
-        "name": "rowAction",
-        "type": "text",
-        "title": {
-          "fa": "اقدام",
-          "en": "Action"
-        },
-        "maxLength": 30
-      },
-      {
-        "name": "sourceRowNumber",
-        "type": "number",
-        "title": {
-          "fa": "شماره ردیف در فایل",
-          "en": "Source row number"
-        }
-      },
-      {
-        "name": "sheetName",
-        "type": "text",
-        "title": {
-          "fa": "برگه",
-          "en": "Sheet"
-        },
-        "maxLength": 100
-      },
-      {
-        "name": "targetRecordId",
-        "type": "number",
-        "title": {
-          "fa": "شناسه رکورد موجود",
-          "en": "Existing record ID"
-        }
-      },
-      {
-        "name": "replaceExisting",
-        "type": "bool",
-        "title": {
-          "fa": "جایگزینی مقدار موجود",
-          "en": "Replace the existing value"
-        }
-      },
-      {
-        "name": "groupKey",
-        "type": "text",
-        "title": {
-          "fa": "کلید گروه",
-          "en": "Group key"
-        },
-        "maxLength": 200
-      },
-      {
-        "name": "resolvedJson",
-        "type": "text",
-        "title": {
-          "fa": "نتیجه‌ی تطبیق",
-          "en": "Resolved data"
-        },
-        "multiline": true
-      },
-      {
-        "name": "reviewedBy",
-        "type": "user",
-        "title": {
-          "fa": "بازبین",
-          "en": "Reviewed by"
-        }
-      },
-      {
-        "name": "reviewedAt",
-        "type": "datetime",
-        "title": {
-          "fa": "زمان بازبینی",
-          "en": "Reviewed at"
-        }
-      }
+      { "name": "batchId", "type": "lookup", "title": { "fa": "دسته", "en": "Batch" }, "target": "staged-import-batch", "required": true },
+      { "name": "rowNumber", "type": "number", "title": { "fa": "شماره ردیف", "en": "Row number" }, "required": true },
+      { "name": "identityKey", "type": "text", "title": { "fa": "کلید یکتا", "en": "Identity key" }, "maxLength": 400 },
+      { "name": "classification", "type": "text", "title": { "fa": "طبقه‌بندی", "en": "Classification" }, "maxLength": 30, "required": true },
+      { "name": "decision", "type": "text", "title": { "fa": "تصمیم بازبینی", "en": "Review decision" }, "maxLength": 20, "required": true, "default": "Include" },
+      { "name": "validationErrors", "type": "text", "title": { "fa": "خطاهای اعتبارسنجی", "en": "Validation errors" }, "multiline": true },
+      { "name": "payloadJson", "type": "text", "title": { "fa": "داده‌ی نگاشت‌شده", "en": "Mapped payload" }, "multiline": true },
+      { "name": "previewTitle", "type": "text", "title": { "fa": "عنوان پیش‌نمایش", "en": "Preview title" }, "maxLength": 300 },
+      { "name": "previewSubtitle", "type": "text", "title": { "fa": "زیرعنوان پیش‌نمایش", "en": "Preview subtitle" }, "maxLength": 300 },
+      { "name": "committedRecordId", "type": "number", "title": { "fa": "شناسه رکورد ثبت‌شده", "en": "Committed record ID" } },
+      { "name": "level", "type": "text", "title": { "fa": "سطح", "en": "Level" }, "maxLength": 10 },
+      { "name": "rowStatus", "type": "text", "title": { "fa": "وضعیت ردیف", "en": "Row status" }, "maxLength": 40 },
+      { "name": "rowAction", "type": "text", "title": { "fa": "اقدام", "en": "Action" }, "maxLength": 30 },
+      { "name": "sourceRowNumber", "type": "number", "title": { "fa": "شماره ردیف در فایل", "en": "Source row number" } },
+      { "name": "sheetName", "type": "text", "title": { "fa": "برگه", "en": "Sheet" }, "maxLength": 100 },
+      { "name": "targetRecordId", "type": "number", "title": { "fa": "شناسه رکورد موجود", "en": "Existing record ID" } },
+      { "name": "replaceExisting", "type": "bool", "title": { "fa": "جایگزینی مقدار موجود", "en": "Replace the existing value" } },
+      { "name": "groupKey", "type": "text", "title": { "fa": "کلید گروه", "en": "Group key" }, "maxLength": 200 },
+      { "name": "resolvedJson", "type": "text", "title": { "fa": "نتیجه‌ی تطبیق", "en": "Resolved data" }, "multiline": true },
+      { "name": "reviewedBy", "type": "user", "title": { "fa": "بازبین", "en": "Reviewed by" } },
+      { "name": "reviewedAt", "type": "datetime", "title": { "fa": "زمان بازبینی", "en": "Reviewed at" } }
     ],
     "rules": {
       "validation": [
@@ -232,29 +55,12 @@
       ]
     },
     "access": {
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "roles": [
-              "SystemAdmin"
-            ]
-          }
-        ],
-        "grant": {
-          "field": "batchId",
-          "through": "profileKey",
-          "source": "staged-import.read"
-        }
-      }
+      "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }], "grant": { "field": "batchId", "through": "profileKey", "source": "staged-import.read" } }
     },
     "sources": {
       "avl-import-rows-grid": {
         "version": 1,
-        "title": {
-          "fa": "ردیف‌های بازبینی ایمپورت AVL",
-          "en": "AVL staged import review rows"
-        },
+        "title": { "fa": "ردیف‌های بازبینی ایمپورت AVL", "en": "AVL staged import review rows" },
         "description": {
           "fa": "ردیف‌های مرحله‌ای یک دسته‌ی ایمپورت AVL برای بررسی خطاها، موارد تکراری و انتخاب پذیرش/حذف پیش از ثبت نهایی.",
           "en": "Staged rows of an AVL import batch for reviewing validation errors, duplicates and include/exclude decisions before commit."
@@ -264,35 +70,15 @@
           "provider": "record",
           "parameters": {
             "recordType": "staged-import-row",
-            "fields": [
-              "batchId",
-              "rowNumber",
-              "previewTitle",
-              "previewSubtitle",
-              "classification",
-              "decision",
-              "validationErrors",
-              "identityKey",
-              "committedRecordId"
-            ],
-            "search": [
-              "previewTitle",
-              "previewSubtitle",
-              "identityKey",
-              "validationErrors"
-            ],
-            "sort": [
-              "rowNumber"
-            ]
+            "fields": ["batchId", "rowNumber", "previewTitle", "previewSubtitle", "classification", "decision", "validationErrors", "identityKey", "committedRecordId"],
+            "search": ["previewTitle", "previewSubtitle", "identityKey", "validationErrors"],
+            "sort": ["rowNumber"]
           }
         }
       },
       "staged-import-group-counts": {
         "version": 1,
-        "title": {
-          "fa": "شمار ردیف‌های وابسته‌ی ایمپورت",
-          "en": "Import related row counts"
-        },
+        "title": { "fa": "شمار ردیف‌های وابسته‌ی ایمپورت", "en": "Import related row counts" },
         "description": {
           "fa": "شمار ردیف‌های وابسته‌ی جدید، تغییریافته و بدون تغییر یک دسته‌ی ایمپورت، برای پروفایلی که tally دارد.",
           "en": "How many related rows of an import batch are new, changed or unchanged, for a profile with tally."
@@ -302,41 +88,18 @@
           "provider": "record-aggregate",
           "parameters": {
             "recordType": "staged-import-row",
-            "filterable": [
-              "batchId"
-            ],
+            "filterable": ["batchId"],
             "measures": [
-              {
-                "name": "newRows",
-                "fn": "count",
-                "where": {
-                  "groupKey": "new"
-                }
-              },
-              {
-                "name": "changedRows",
-                "fn": "count",
-                "where": {
-                  "groupKey": "changed"
-                }
-              },
-              {
-                "name": "sameRows",
-                "fn": "count",
-                "where": {
-                  "groupKey": "same"
-                }
-              }
+              { "name": "newRows", "fn": "count", "where": { "groupKey": "new" } },
+              { "name": "changedRows", "fn": "count", "where": { "groupKey": "changed" } },
+              { "name": "sameRows", "fn": "count", "where": { "groupKey": "same" } }
             ]
           }
         }
       },
       "staged-import-review-rows": {
         "version": 1,
-        "title": {
-          "fa": "ردیف‌های بازبینی ایمپورت",
-          "en": "Import review rows"
-        },
+        "title": { "fa": "ردیف‌های بازبینی ایمپورت", "en": "Import review rows" },
         "description": {
           "fa": "ردیف‌های مرحله‌ای یک دسته‌ی ایمپورت با سطح، وضعیت، اقدام و پیام‌ها، برای بازبینی پیش از ثبت نهایی.",
           "en": "The staged rows of an import batch with their level, status, action and messages, for review before commit."
@@ -364,17 +127,8 @@
               "reviewedBy",
               "reviewedAt"
             ],
-            "search": [
-              "previewTitle",
-              "previewSubtitle",
-              "identityKey",
-              "validationErrors",
-              "rowStatus"
-            ],
-            "sort": [
-              "sheetName",
-              "rowNumber"
-            ]
+            "search": ["previewTitle", "previewSubtitle", "identityKey", "validationErrors", "rowStatus"],
+            "sort": ["sheetName", "rowNumber"]
           }
         }
       }
@@ -382,394 +136,156 @@
     "actions": {
       "avl-import-row-exclude": {
         "version": 1,
-        "title": {
-          "fa": "حذف ردیف از ثبت نهایی",
-          "en": "Exclude row from commit"
-        },
-        "description": {
-          "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Exclude قرار می‌دهد.",
-          "en": "Marks a staged import row as Exclude."
-        },
+        "title": { "fa": "حذف ردیف از ثبت نهایی", "en": "Exclude row from commit" },
+        "description": { "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Exclude قرار می‌دهد.", "en": "Marks a staged import row as Exclude." },
         "payload": {
           "kind": "handler",
           "handler": "record.update",
-          "parameters": {
-            "recordType": "staged-import-row",
-            "map": {
-              "decision": "decision"
-            },
-            "defaults": {
-              "decision": "Exclude"
-            }
-          },
-          "success": {
-            "fa": "ردیف از ثبت نهایی کنار گذاشته شد.",
-            "en": "Row excluded from commit."
-          }
+          "parameters": { "recordType": "staged-import-row", "map": { "decision": "decision" }, "defaults": { "decision": "Exclude" } },
+          "success": { "fa": "ردیف از ثبت نهایی کنار گذاشته شد.", "en": "Row excluded from commit." }
         }
       },
       "avl-import-row-include": {
         "version": 1,
-        "title": {
-          "fa": "پذیرش ردیف برای ثبت نهایی",
-          "en": "Include row for commit"
-        },
-        "description": {
-          "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Include قرار می‌دهد.",
-          "en": "Marks a staged import row as Include."
-        },
+        "title": { "fa": "پذیرش ردیف برای ثبت نهایی", "en": "Include row for commit" },
+        "description": { "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Include قرار می‌دهد.", "en": "Marks a staged import row as Include." },
         "payload": {
           "kind": "handler",
           "handler": "record.update",
-          "parameters": {
-            "recordType": "staged-import-row",
-            "map": {
-              "decision": "decision"
-            },
-            "defaults": {
-              "decision": "Include"
-            }
-          },
-          "success": {
-            "fa": "ردیف برای ثبت نهایی انتخاب شد.",
-            "en": "Row included for commit."
-          }
+          "parameters": { "recordType": "staged-import-row", "map": { "decision": "decision" }, "defaults": { "decision": "Include" } },
+          "success": { "fa": "ردیف برای ثبت نهایی انتخاب شد.", "en": "Row included for commit." }
         }
       },
       "vdr-import-row-include": {
         "version": 1,
-        "title": {
-          "fa": "پذیرش ردیف برای ثبت نهایی",
-          "en": "Include row for commit"
-        },
-        "description": {
-          "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Include قرار می‌دهد.",
-          "en": "Marks a staged import row as Include."
-        },
+        "title": { "fa": "پذیرش ردیف برای ثبت نهایی", "en": "Include row for commit" },
+        "description": { "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Include قرار می‌دهد.", "en": "Marks a staged import row as Include." },
         "payload": {
           "kind": "handler",
           "handler": "record.update",
-          "parameters": {
-            "recordType": "staged-import-row",
-            "map": {
-              "decision": "decision"
-            },
-            "defaults": {
-              "decision": "Include"
-            }
-          },
-          "success": {
-            "fa": "ردیف برای ثبت نهایی انتخاب شد.",
-            "en": "Row included for commit."
-          }
+          "parameters": { "recordType": "staged-import-row", "map": { "decision": "decision" }, "defaults": { "decision": "Include" } },
+          "success": { "fa": "ردیف برای ثبت نهایی انتخاب شد.", "en": "Row included for commit." }
         }
       },
       "vdr-import-row-exclude": {
         "version": 1,
-        "title": {
-          "fa": "حذف ردیف از ثبت نهایی",
-          "en": "Exclude row from commit"
-        },
-        "description": {
-          "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Exclude قرار می‌دهد.",
-          "en": "Marks a staged import row as Exclude."
-        },
+        "title": { "fa": "حذف ردیف از ثبت نهایی", "en": "Exclude row from commit" },
+        "description": { "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Exclude قرار می‌دهد.", "en": "Marks a staged import row as Exclude." },
         "payload": {
           "kind": "handler",
           "handler": "record.update",
-          "parameters": {
-            "recordType": "staged-import-row",
-            "map": {
-              "decision": "decision"
-            },
-            "defaults": {
-              "decision": "Exclude"
-            }
-          },
-          "success": {
-            "fa": "ردیف از ثبت نهایی کنار گذاشته شد.",
-            "en": "Row excluded from commit."
-          }
+          "parameters": { "recordType": "staged-import-row", "map": { "decision": "decision" }, "defaults": { "decision": "Exclude" } },
+          "success": { "fa": "ردیف از ثبت نهایی کنار گذاشته شد.", "en": "Row excluded from commit." }
         }
-      },
+      },
       "mdr-import-row-include": {
         "version": 1,
-        "title": {
-          "fa": "پذیرش ردیف برای ثبت نهایی",
-          "en": "Include row for commit"
-        },
-        "description": {
-          "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Include قرار می‌دهد.",
-          "en": "Marks a staged import row as Include."
-        },
+        "title": { "fa": "پذیرش ردیف برای ثبت نهایی", "en": "Include row for commit" },
+        "description": { "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Include قرار می‌دهد.", "en": "Marks a staged import row as Include." },
         "payload": {
           "kind": "handler",
           "handler": "record.update",
-          "parameters": {
-            "recordType": "staged-import-row",
-            "map": {
-              "decision": "decision"
-            },
-            "defaults": {
-              "decision": "Include"
-            }
-          },
-          "success": {
-            "fa": "ردیف برای ثبت نهایی انتخاب شد.",
-            "en": "Row included for commit."
-          }
+          "parameters": { "recordType": "staged-import-row", "map": { "decision": "decision" }, "defaults": { "decision": "Include" } },
+          "success": { "fa": "ردیف برای ثبت نهایی انتخاب شد.", "en": "Row included for commit." }
         }
       },
       "mdr-import-row-exclude": {
         "version": 1,
-        "title": {
-          "fa": "حذف ردیف از ثبت نهایی",
-          "en": "Exclude row from commit"
-        },
-        "description": {
-          "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Exclude قرار می‌دهد.",
-          "en": "Marks a staged import row as Exclude."
-        },
+        "title": { "fa": "حذف ردیف از ثبت نهایی", "en": "Exclude row from commit" },
+        "description": { "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Exclude قرار می‌دهد.", "en": "Marks a staged import row as Exclude." },
         "payload": {
           "kind": "handler",
           "handler": "record.update",
-          "parameters": {
-            "recordType": "staged-import-row",
-            "map": {
-              "decision": "decision"
-            },
-            "defaults": {
-              "decision": "Exclude"
-            }
-          },
-          "success": {
-            "fa": "ردیف از ثبت نهایی کنار گذاشته شد.",
-            "en": "Row excluded from commit."
-          }
+          "parameters": { "recordType": "staged-import-row", "map": { "decision": "decision" }, "defaults": { "decision": "Exclude" } },
+          "success": { "fa": "ردیف از ثبت نهایی کنار گذاشته شد.", "en": "Row excluded from commit." }
         }
       },
       "history-import-row-include": {
         "version": 1,
-        "title": {
-          "fa": "پذیرش ردیف برای ثبت نهایی",
-          "en": "Include row for commit"
-        },
-        "description": {
-          "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Include قرار می‌دهد.",
-          "en": "Marks a staged import row as Include."
-        },
+        "title": { "fa": "پذیرش ردیف برای ثبت نهایی", "en": "Include row for commit" },
+        "description": { "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Include قرار می‌دهد.", "en": "Marks a staged import row as Include." },
         "payload": {
           "kind": "handler",
           "handler": "record.update",
-          "parameters": {
-            "recordType": "staged-import-row",
-            "map": {
-              "decision": "decision"
-            },
-            "defaults": {
-              "decision": "Include"
-            }
-          },
-          "success": {
-            "fa": "ردیف برای ثبت نهایی انتخاب شد.",
-            "en": "Row included for commit."
-          }
+          "parameters": { "recordType": "staged-import-row", "map": { "decision": "decision" }, "defaults": { "decision": "Include" } },
+          "success": { "fa": "ردیف برای ثبت نهایی انتخاب شد.", "en": "Row included for commit." }
         }
       },
       "history-import-row-exclude": {
         "version": 1,
-        "title": {
-          "fa": "حذف ردیف از ثبت نهایی",
-          "en": "Exclude row from commit"
-        },
-        "description": {
-          "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Exclude قرار می‌دهد.",
-          "en": "Marks a staged import row as Exclude."
-        },
+        "title": { "fa": "حذف ردیف از ثبت نهایی", "en": "Exclude row from commit" },
+        "description": { "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Exclude قرار می‌دهد.", "en": "Marks a staged import row as Exclude." },
         "payload": {
           "kind": "handler",
           "handler": "record.update",
-          "parameters": {
-            "recordType": "staged-import-row",
-            "map": {
-              "decision": "decision"
-            },
-            "defaults": {
-              "decision": "Exclude"
-            }
-          },
-          "success": {
-            "fa": "ردیف از ثبت نهایی کنار گذاشته شد.",
-            "en": "Row excluded from commit."
-          }
+          "parameters": { "recordType": "staged-import-row", "map": { "decision": "decision" }, "defaults": { "decision": "Exclude" } },
+          "success": { "fa": "ردیف از ثبت نهایی کنار گذاشته شد.", "en": "Row excluded from commit." }
         }
       },
       "reading-import-row-include": {
         "version": 1,
-        "title": {
-          "fa": "پذیرش ردیف برای ثبت نهایی",
-          "en": "Include row for commit"
-        },
-        "description": {
-          "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Include قرار می‌دهد.",
-          "en": "Marks a staged import row as Include."
-        },
+        "title": { "fa": "پذیرش ردیف برای ثبت نهایی", "en": "Include row for commit" },
+        "description": { "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Include قرار می‌دهد.", "en": "Marks a staged import row as Include." },
         "payload": {
           "kind": "handler",
           "handler": "record.update",
-          "parameters": {
-            "recordType": "staged-import-row",
-            "map": {
-              "decision": "decision"
-            },
-            "defaults": {
-              "decision": "Include"
-            }
-          },
-          "success": {
-            "fa": "ردیف برای ثبت نهایی انتخاب شد.",
-            "en": "Row included for commit."
-          }
+          "parameters": { "recordType": "staged-import-row", "map": { "decision": "decision" }, "defaults": { "decision": "Include" } },
+          "success": { "fa": "ردیف برای ثبت نهایی انتخاب شد.", "en": "Row included for commit." }
         }
       },
       "reading-import-row-exclude": {
         "version": 1,
-        "title": {
-          "fa": "حذف ردیف از ثبت نهایی",
-          "en": "Exclude row from commit"
-        },
-        "description": {
-          "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Exclude قرار می‌دهد.",
-          "en": "Marks a staged import row as Exclude."
-        },
+        "title": { "fa": "حذف ردیف از ثبت نهایی", "en": "Exclude row from commit" },
+        "description": { "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Exclude قرار می‌دهد.", "en": "Marks a staged import row as Exclude." },
         "payload": {
           "kind": "handler",
           "handler": "record.update",
-          "parameters": {
-            "recordType": "staged-import-row",
-            "map": {
-              "decision": "decision"
-            },
-            "defaults": {
-              "decision": "Exclude"
-            }
-          },
-          "success": {
-            "fa": "ردیف از ثبت نهایی کنار گذاشته شد.",
-            "en": "Row excluded from commit."
-          }
+          "parameters": { "recordType": "staged-import-row", "map": { "decision": "decision" }, "defaults": { "decision": "Exclude" } },
+          "success": { "fa": "ردیف از ثبت نهایی کنار گذاشته شد.", "en": "Row excluded from commit." }
         }
       },
       "strategy-import-row-include": {
         "version": 1,
-        "title": {
-          "fa": "پذیرش ردیف برای ثبت نهایی",
-          "en": "Include row for commit"
-        },
-        "description": {
-          "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Include قرار می‌دهد.",
-          "en": "Marks a staged import row as Include."
-        },
+        "title": { "fa": "پذیرش ردیف برای ثبت نهایی", "en": "Include row for commit" },
+        "description": { "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Include قرار می‌دهد.", "en": "Marks a staged import row as Include." },
         "payload": {
           "kind": "handler",
           "handler": "record.update",
-          "parameters": {
-            "recordType": "staged-import-row",
-            "map": {
-              "decision": "decision"
-            },
-            "defaults": {
-              "decision": "Include"
-            }
-          },
-          "success": {
-            "fa": "ردیف برای ثبت نهایی انتخاب شد.",
-            "en": "Row included for commit."
-          }
+          "parameters": { "recordType": "staged-import-row", "map": { "decision": "decision" }, "defaults": { "decision": "Include" } },
+          "success": { "fa": "ردیف برای ثبت نهایی انتخاب شد.", "en": "Row included for commit." }
         }
       },
       "strategy-import-row-exclude": {
         "version": 1,
-        "title": {
-          "fa": "حذف ردیف از ثبت نهایی",
-          "en": "Exclude row from commit"
-        },
-        "description": {
-          "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Exclude قرار می‌دهد.",
-          "en": "Marks a staged import row as Exclude."
-        },
+        "title": { "fa": "حذف ردیف از ثبت نهایی", "en": "Exclude row from commit" },
+        "description": { "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Exclude قرار می‌دهد.", "en": "Marks a staged import row as Exclude." },
         "payload": {
           "kind": "handler",
           "handler": "record.update",
-          "parameters": {
-            "recordType": "staged-import-row",
-            "map": {
-              "decision": "decision"
-            },
-            "defaults": {
-              "decision": "Exclude"
-            }
-          },
-          "success": {
-            "fa": "ردیف از ثبت نهایی کنار گذاشته شد.",
-            "en": "Row excluded from commit."
-          }
+          "parameters": { "recordType": "staged-import-row", "map": { "decision": "decision" }, "defaults": { "decision": "Exclude" } },
+          "success": { "fa": "ردیف از ثبت نهایی کنار گذاشته شد.", "en": "Row excluded from commit." }
         }
       },
       "strategy-assignment-import-row-include": {
         "version": 1,
-        "title": {
-          "fa": "پذیرش ردیف برای ثبت نهایی",
-          "en": "Include row for commit"
-        },
-        "description": {
-          "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Include قرار می‌دهد.",
-          "en": "Marks a staged import row as Include."
-        },
+        "title": { "fa": "پذیرش ردیف برای ثبت نهایی", "en": "Include row for commit" },
+        "description": { "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Include قرار می‌دهد.", "en": "Marks a staged import row as Include." },
         "payload": {
           "kind": "handler",
           "handler": "record.update",
-          "parameters": {
-            "recordType": "staged-import-row",
-            "map": {
-              "decision": "decision"
-            },
-            "defaults": {
-              "decision": "Include"
-            }
-          },
-          "success": {
-            "fa": "ردیف برای ثبت نهایی انتخاب شد.",
-            "en": "Row included for commit."
-          }
+          "parameters": { "recordType": "staged-import-row", "map": { "decision": "decision" }, "defaults": { "decision": "Include" } },
+          "success": { "fa": "ردیف برای ثبت نهایی انتخاب شد.", "en": "Row included for commit." }
         }
       },
       "strategy-assignment-import-row-exclude": {
         "version": 1,
-        "title": {
-          "fa": "حذف ردیف از ثبت نهایی",
-          "en": "Exclude row from commit"
-        },
-        "description": {
-          "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Exclude قرار می‌دهد.",
-          "en": "Marks a staged import row as Exclude."
-        },
+        "title": { "fa": "حذف ردیف از ثبت نهایی", "en": "Exclude row from commit" },
+        "description": { "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Exclude قرار می‌دهد.", "en": "Marks a staged import row as Exclude." },
         "payload": {
           "kind": "handler",
           "handler": "record.update",
-          "parameters": {
-            "recordType": "staged-import-row",
-            "map": {
-              "decision": "decision"
-            },
-            "defaults": {
-              "decision": "Exclude"
-            }
-          },
-          "success": {
-            "fa": "ردیف از ثبت نهایی کنار گذاشته شد.",
-            "en": "Row excluded from commit."
-          }
+          "parameters": { "recordType": "staged-import-row", "map": { "decision": "decision" }, "defaults": { "decision": "Exclude" } },
+          "success": { "fa": "ردیف از ثبت نهایی کنار گذاشته شد.", "en": "Row excluded from commit." }
         }
       }
     }

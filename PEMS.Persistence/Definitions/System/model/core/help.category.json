@@ -12,141 +12,39 @@
     "en": "The categories of the Help Center on the HelpCategories table (read only): the filter of the Help Center and the category of an article."
   },
   "payload": {
-    "model": {
-      "module": "help",
-      "slug": "category",
-      "titleField": "name"
-    },
+    "model": { "module": "help", "slug": "category", "titleField": "name" },
     "storage": {
       "adopt": {
-        "table": {
-          "name": "HelpCategories",
-          "key": "HelpCategoryId"
-        },
-        "columns": {
-          "code": "Code",
-          "name": "NameEn",
-          "name-fa": "NameFa",
-          "icon": "IconCssClass",
-          "display-order": "DisplayOrder"
-        },
-        "system": {
-          "is-active": "IsActive",
-          "created-at": null,
-          "created-by": "CreatedBy",
-          "updated-at": null,
-          "updated-by": "ModifiedBy"
-        },
+        "table": { "name": "HelpCategories", "key": "HelpCategoryId" },
+        "columns": { "code": "Code", "name": "NameEn", "name-fa": "NameFa", "icon": "IconCssClass", "display-order": "DisplayOrder" },
+        "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }
     },
     "fields": [
-      {
-        "slug": "code",
-        "type": "text",
-        "title": {
-          "fa": "کد",
-          "en": "Code"
-        },
-        "maxLength": 50,
-        "unique": true
-      },
-      {
-        "slug": "name",
-        "type": "text",
-        "title": {
-          "fa": "نام",
-          "en": "Name"
-        },
-        "maxLength": 150,
-        "twin": "name-fa"
-      },
-      {
-        "slug": "name-fa",
-        "type": "text",
-        "title": {
-          "fa": "نام فارسی",
-          "en": "Persian name"
-        },
-        "maxLength": 150
-      },
-      {
-        "slug": "icon",
-        "type": "text",
-        "title": {
-          "fa": "نشانه",
-          "en": "Icon"
-        },
-        "maxLength": 50
-      },
-      {
-        "slug": "display-order",
-        "type": "number",
-        "title": {
-          "fa": "ترتیب نمایش",
-          "en": "Display order"
-        }
-      }
+      { "slug": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 50, "unique": true },
+      { "slug": "name", "type": "text", "title": { "fa": "نام", "en": "Name" }, "maxLength": 150, "twin": "name-fa" },
+      { "slug": "name-fa", "type": "text", "title": { "fa": "نام فارسی", "en": "Persian name" }, "maxLength": 150 },
+      { "slug": "icon", "type": "text", "title": { "fa": "نشانه", "en": "Icon" }, "maxLength": 50 },
+      { "slug": "display-order", "type": "number", "title": { "fa": "ترتیب نمایش", "en": "Display order" } }
     ],
-    "access": {
-      "everyone": [
-        "read"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition",
-        "read"
-      ]
-    },
+    "access": { "everyone": ["read"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
     "sources": {
       "help-categories": {
         "version": 1,
-        "title": {
-          "en": "Help categories",
-          "fa": "دسته‌های راهنما"
-        },
-        "description": {
-          "en": "Help categories",
-          "fa": "دسته‌های راهنما"
-        },
+        "title": { "en": "Help categories", "fa": "دسته‌های راهنما" },
+        "description": { "en": "Help categories", "fa": "دسته‌های راهنما" },
         "payload": {
           "kind": "grid",
           "provider": "record",
           "parameters": {
             "recordType": "help.category",
-            "fields": [
-              "name",
-              "display-order"
-            ],
-            "where": {
-              "is-active": true
-            },
-            "sort": [
-              "display-order"
-            ],
-            "counts": [
-              {
-                "name": "articleCount",
-                "recordType": "help.article",
-                "parent": "category",
-                "where": {
-                  "is-published": true
-                }
-              }
-            ],
-            "labels": [
-              {
-                "name": "label",
-                "template": "{name} ({articleCount})"
-              }
-            ],
-            "as": {
-              "value": "id"
-            }
+            "fields": ["name", "display-order"],
+            "where": { "is-active": true },
+            "sort": ["display-order"],
+            "counts": [{ "name": "articleCount", "recordType": "help.article", "parent": "category", "where": { "is-published": true } }],
+            "labels": [{ "name": "label", "template": "{name} ({articleCount})" }],
+            "as": { "value": "id" }
           }
         }
       }

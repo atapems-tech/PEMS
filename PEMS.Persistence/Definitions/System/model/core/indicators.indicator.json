@@ -18,34 +18,12 @@
       "titleField": "name",
       "legacy": {
         "recordType": "indicators-indicator",
-        "columns": {
-          "nameFa": "name-fa"
-        },
+        "columns": { "nameFa": "name-fa" },
         "choices": [
-          {
-            "column": "direction",
-            "field": "direction-choice",
-            "recordType": "indicators-option",
-            "value": "code"
-          },
-          {
-            "column": "period",
-            "field": "period-choice",
-            "recordType": "indicators-option",
-            "value": "code"
-          },
-          {
-            "column": "source",
-            "field": "source-choice",
-            "recordType": "indicators-option",
-            "value": "code"
-          },
-          {
-            "column": "approval",
-            "field": "approval-choice",
-            "recordType": "indicators-option",
-            "value": "code"
-          }
+          { "column": "direction", "field": "direction-choice", "recordType": "indicators-option", "value": "code" },
+          { "column": "period", "field": "period-choice", "recordType": "indicators-option", "value": "code" },
+          { "column": "source", "field": "source-choice", "recordType": "indicators-option", "value": "code" },
+          { "column": "approval", "field": "approval-choice", "recordType": "indicators-option", "value": "code" }
         ],
         "views": [
           {
@@ -63,323 +41,85 @@
           }
         ]
       },
-      "origin": {
-        "kind": "model",
-        "key": "indicators.indicator",
-        "props": [
-          "titleField",
-          "fields",
-          "unique",
-          "legacy"
-        ]
-      }
+      "origin": { "kind": "model", "key": "indicators.indicator", "props": ["titleField", "fields", "unique", "legacy"] }
     },
     "menu": {
       "links": [
-        {
-          "in": "erm",
-          "order": 52,
-          "key": "erm-indicators-link",
-          "title": {
-            "en": "Indicators",
-            "fa": "شاخص‌ها"
-          },
-          "icon": "bi-graph-up"
-        },
-        {
-          "in": "indicators",
-          "order": 1,
-          "key": "indicators-bank",
-          "title": {
-            "en": "Indicators",
-            "fa": "شاخص‌ها"
-          }
-        },
-        {
-          "in": "km",
-          "order": 190,
-          "key": "km-indicators",
-          "title": {
-            "en": "Indicators",
-            "fa": "شاخص‌ها"
-          },
-          "icon": "bi-graph-up"
-        }
+        { "in": "erm", "order": 52, "key": "erm-indicators-link", "title": { "en": "Indicators", "fa": "شاخص‌ها" }, "icon": "bi-graph-up" },
+        { "in": "indicators", "order": 1, "key": "indicators-bank", "title": { "en": "Indicators", "fa": "شاخص‌ها" } },
+        { "in": "km", "order": 190, "key": "km-indicators", "title": { "en": "Indicators", "fa": "شاخص‌ها" }, "icon": "bi-graph-up" }
       ]
     },
     "fields": [
-      {
-        "slug": "code",
-        "type": "text",
-        "title": {
-          "en": "Code",
-          "fa": "کد"
-        },
-        "maxLength": 30,
-        "required": true,
-        "unique": true
-      },
-      {
-        "slug": "process",
-        "type": "text",
-        "title": {
-          "en": "Process",
-          "fa": "فرآیند"
-        },
-        "maxLength": 100,
-        "required": true
-      },
-      {
-        "slug": "name",
-        "type": "text",
-        "title": {
-          "en": "Indicator",
-          "fa": "شاخص"
-        },
-        "maxLength": 300,
-        "required": true
-      },
-      {
-        "slug": "name-fa",
-        "type": "text",
-        "title": {
-          "en": "Indicator (Persian)",
-          "fa": "شاخص (فارسی)"
-        },
-        "maxLength": 300
-      },
-      {
-        "slug": "formula",
-        "type": "text",
-        "title": {
-          "en": "Formula",
-          "fa": "فرمول"
-        },
-        "multiline": true
-      },
-      {
-        "slug": "uom",
-        "type": "text",
-        "title": {
-          "en": "Unit",
-          "fa": "واحد"
-        },
-        "maxLength": 50
-      },
+      { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "maxLength": 30, "required": true, "unique": true },
+      { "slug": "process", "type": "text", "title": { "en": "Process", "fa": "فرآیند" }, "maxLength": 100, "required": true },
+      { "slug": "name", "type": "text", "title": { "en": "Indicator", "fa": "شاخص" }, "maxLength": 300, "required": true },
+      { "slug": "name-fa", "type": "text", "title": { "en": "Indicator (Persian)", "fa": "شاخص (فارسی)" }, "maxLength": 300 },
+      { "slug": "formula", "type": "text", "title": { "en": "Formula", "fa": "فرمول" }, "multiline": true },
+      { "slug": "uom", "type": "text", "title": { "en": "Unit", "fa": "واحد" }, "maxLength": 50 },
       {
         "slug": "direction-choice",
         "type": "choice",
-        "title": {
-          "en": "Direction",
-          "fa": "جهت مطلوب"
-        },
+        "title": { "en": "Direction", "fa": "جهت مطلوب" },
         "choices": [
-          {
-            "slug": "up",
-            "title": {
-              "en": "Higher is better",
-              "fa": "بیشتر بهتر"
-            }
-          },
-          {
-            "slug": "down",
-            "title": {
-              "en": "Lower is better",
-              "fa": "کمتر بهتر"
-            }
-          },
-          {
-            "slug": "range",
-            "title": {
-              "en": "Within a range",
-              "fa": "در بازه"
-            }
-          }
+          { "slug": "up", "title": { "en": "Higher is better", "fa": "بیشتر بهتر" } },
+          { "slug": "down", "title": { "en": "Lower is better", "fa": "کمتر بهتر" } },
+          { "slug": "range", "title": { "en": "Within a range", "fa": "در بازه" } }
         ]
       },
-      {
-        "slug": "owner",
-        "type": "user",
-        "title": {
-          "en": "Owner",
-          "fa": "مالک"
-        }
-      },
+      { "slug": "owner", "type": "user", "title": { "en": "Owner", "fa": "مالک" } },
       {
         "slug": "period-choice",
         "type": "choice",
-        "title": {
-          "en": "Period",
-          "fa": "دوره"
-        },
+        "title": { "en": "Period", "fa": "دوره" },
         "required": true,
         "choices": [
-          {
-            "slug": "month",
-            "title": {
-              "en": "Monthly",
-              "fa": "ماهانه"
-            }
-          },
-          {
-            "slug": "quarter",
-            "title": {
-              "en": "Quarterly",
-              "fa": "فصلی"
-            }
-          },
-          {
-            "slug": "half",
-            "title": {
-              "en": "Half-yearly",
-              "fa": "شش‌ماهه"
-            }
-          },
-          {
-            "slug": "year",
-            "title": {
-              "en": "Yearly",
-              "fa": "سالانه"
-            }
-          }
+          { "slug": "month", "title": { "en": "Monthly", "fa": "ماهانه" } },
+          { "slug": "quarter", "title": { "en": "Quarterly", "fa": "فصلی" } },
+          { "slug": "half", "title": { "en": "Half-yearly", "fa": "شش‌ماهه" } },
+          { "slug": "year", "title": { "en": "Yearly", "fa": "سالانه" } }
         ]
       },
-      {
-        "slug": "target",
-        "type": "decimal",
-        "title": {
-          "en": "Target",
-          "fa": "هدف"
-        },
-        "precision": 18,
-        "scale": 4
-      },
+      { "slug": "target", "type": "decimal", "title": { "en": "Target", "fa": "هدف" }, "precision": 18, "scale": 4 },
       {
         "slug": "source-choice",
         "type": "choice",
-        "title": {
-          "en": "Source",
-          "fa": "منبع"
-        },
-        "choices": [
-          {
-            "slug": "bank",
-            "title": {
-              "en": "Indicator bank",
-              "fa": "بانک شاخص"
-            }
-          },
-          {
-            "slug": "proposed",
-            "title": {
-              "en": "Proposed",
-              "fa": "پیشنهادی"
-            }
-          }
-        ]
+        "title": { "en": "Source", "fa": "منبع" },
+        "choices": [{ "slug": "bank", "title": { "en": "Indicator bank", "fa": "بانک شاخص" } }, { "slug": "proposed", "title": { "en": "Proposed", "fa": "پیشنهادی" } }]
       },
       {
         "slug": "approval-choice",
         "type": "choice",
-        "title": {
-          "en": "Approval",
-          "fa": "تصویب"
-        },
+        "title": { "en": "Approval", "fa": "تصویب" },
         "choices": [
-          {
-            "slug": "draft",
-            "title": {
-              "en": "Draft",
-              "fa": "پیش‌نویس"
-            }
-          },
-          {
-            "slug": "approved",
-            "title": {
-              "en": "Approved",
-              "fa": "تصویب‌شده"
-            }
-          },
-          {
-            "slug": "retired",
-            "title": {
-              "en": "Retired",
-              "fa": "کنارگذاشته"
-            }
-          }
+          { "slug": "draft", "title": { "en": "Draft", "fa": "پیش‌نویس" } },
+          { "slug": "approved", "title": { "en": "Approved", "fa": "تصویب‌شده" } },
+          { "slug": "retired", "title": { "en": "Retired", "fa": "کنارگذاشته" } }
         ]
       }
     ],
-    "rules": {
-      "unique": [
-        {
-          "fields": [
-            "code"
-          ],
-          "message": {
-            "en": "This code already exists.",
-            "fa": "این کد قبلاً ثبت شده است."
-          }
-        }
-      ]
-    },
+    "rules": { "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد قبلاً ثبت شده است." } }] },
     "sources": {
       "indicators.indicator.by-process": {
         "version": 1,
-        "title": {
-          "en": "Indicators by process",
-          "fa": "شاخص‌ها به تفکیک فرآیند"
-        },
-        "description": {
-          "en": "Aggregate read over indicators.indicator (SCRUM-1309).",
-          "fa": "خواندن تجمیعی روی indicators.indicator (SCRUM-1309)."
-        },
+        "title": { "en": "Indicators by process", "fa": "شاخص‌ها به تفکیک فرآیند" },
+        "description": { "en": "Aggregate read over indicators.indicator (SCRUM-1309).", "fa": "خواندن تجمیعی روی indicators.indicator (SCRUM-1309)." },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
           "permission": "indicators.indicator.read",
-          "parameters": {
-            "recordType": "indicators.indicator",
-            "groupBy": "process",
-            "measures": [
-              {
-                "name": "indicators",
-                "fn": "count"
-              }
-            ],
-            "where": {
-              "is-active": true
-            }
-          }
+          "parameters": { "recordType": "indicators.indicator", "groupBy": "process", "measures": [{ "name": "indicators", "fn": "count" }], "where": { "is-active": true } }
         }
       },
       "indicators.indicator.total": {
         "version": 1,
-        "title": {
-          "en": "Indicator count",
-          "fa": "تعداد شاخص‌ها"
-        },
-        "description": {
-          "en": "Aggregate read over indicators.indicator (SCRUM-1309).",
-          "fa": "خواندن تجمیعی روی indicators.indicator (SCRUM-1309)."
-        },
+        "title": { "en": "Indicator count", "fa": "تعداد شاخص‌ها" },
+        "description": { "en": "Aggregate read over indicators.indicator (SCRUM-1309).", "fa": "خواندن تجمیعی روی indicators.indicator (SCRUM-1309)." },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
           "permission": "indicators.indicator.read",
-          "parameters": {
-            "recordType": "indicators.indicator",
-            "groupBy": "is-active",
-            "measures": [
-              {
-                "name": "value",
-                "fn": "count"
-              }
-            ],
-            "where": {
-              "is-active": true
-            }
-          }
+          "parameters": { "recordType": "indicators.indicator", "groupBy": "is-active", "measures": [{ "name": "value", "fn": "count" }], "where": { "is-active": true } }
         }
       }
     }
