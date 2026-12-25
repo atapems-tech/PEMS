@@ -398,62 +398,53 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "action.steps",
           "parameters": {
-            "entity": "Finding",
-            "map": {
-              "inspectionRecordId": "InspectionRecordId",
-              "description": "Description",
-              "recommendedAction": "RecommendedAction",
-              "failureModeId": "FailureModeId",
-              "failureCauseId": "FailureCauseId"
-            },
-            "required": [
-              "InspectionRecordId",
-              "Description"
-            ],
-            "transform": {
-              "EquipmentId": [
-                {
-                  "kind": "copyFrom",
-                  "entity": "InspectionRecord",
-                  "key": "inspectionRecordId",
-                  "property": "EquipmentId"
-                }
-              ],
-              "ObservedAt": [
-                {
-                  "kind": "copyFrom",
-                  "entity": "InspectionRecord",
-                  "key": "inspectionRecordId",
-                  "property": "InspectionDate"
-                }
-              ],
-              "Condition": [
-                {
-                  "kind": "copyFrom",
-                  "entity": "InspectionRecord",
-                  "key": "inspectionRecordId",
-                  "property": "Condition"
+            "steps": [
+              {
+                "as": "inspection",
+                "handler": "record.read",
+                "parameters": { "recordType": "assets.inspection", "missing": { "en": "The related record was not found.", "fa": "رکورد مرتبط پیدا نشد." } },
+                "values": { "id": "field:inspectionRecordId" }
+              },
+              {
+                "as": "found",
+                "handler": "values.compute",
+                "parameters": {
+                  "values": { "condition": "if(not isEmpty(values.condition), values.condition, if(not isEmpty(values.result), values.result, 'Unknown'))" }
                 },
-                {
-                  "kind": "copyFrom",
-                  "entity": "InspectionRecord",
-                  "key": "inspectionRecordId",
-                  "property": "Result",
-                  "whenBlank": true
+                "values": { "condition": "step:inspection.condition", "result": "step:inspection.result" }
+              },
+              {
+                "as": "finding",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "reliability.finding",
+                  "gate": "create",
+                  "map": {
+                    "inspectionRecordId": "inspection-record",
+                    "description": "description",
+                    "recommendedAction": "recommended-action",
+                    "failureModeId": "failure-mode",
+                    "failureCauseId": "failure-cause",
+                    "equipment": "equipment",
+                    "observedAt": "observed-at",
+                    "condition": "condition"
+                  },
+                  "required": ["inspection-record", "description"]
                 },
-                {
-                  "kind": "default",
-                  "value": "Unknown"
+                "values": {
+                  "inspectionRecordId": "field:inspectionRecordId",
+                  "description": "field:description",
+                  "recommendedAction": "field:recommendedAction",
+                  "failureModeId": "field:failureModeId",
+                  "failureCauseId": "field:failureCauseId",
+                  "equipment": "step:inspection.equipment",
+                  "observedAt": "step:inspection.inspection-date",
+                  "condition": "step:found.condition"
                 }
-              ]
-            },
-            "defaults": {
-              "Status": "Open",
-              "IsActive": true,
-              "CreatedDate": "$now"
-            }
+              }
+            ]
           },
           "success": {
             "en": "The finding was recorded.",

@@ -49,9 +49,23 @@
       { "slug": "prepared-date", "type": "datetime", "title": { "fa": "تاریخ آماده‌سازی", "en": "Prepared on" } },
       { "slug": "acknowledged-date", "type": "datetime", "title": { "en": "Acknowledged at", "fa": "زمان تأیید" } },
       { "slug": "completed-date", "type": "datetime", "title": { "en": "Completed at", "fa": "زمان تکمیل" } },
-      { "slug": "incoming-employee", "type": "lookup", "title": { "en": "Incoming", "fa": "تحویل‌گیرنده" }, "target": "organization.employee", "required": true },
+      {
+        "slug": "incoming-employee",
+        "type": "lookup",
+        "title": { "en": "Incoming", "fa": "تحویل‌گیرنده" },
+        "target": "organization.employee",
+        "required": true,
+        "requireActive": true
+      },
       { "slug": "notes", "type": "text", "title": { "en": "Notes", "fa": "یادداشت" }, "multiline": true },
-      { "slug": "outgoing-employee", "type": "lookup", "title": { "en": "Outgoing", "fa": "تحویل‌دهنده" }, "target": "organization.employee", "required": true }
+      {
+        "slug": "outgoing-employee",
+        "type": "lookup",
+        "title": { "en": "Outgoing", "fa": "تحویل‌دهنده" },
+        "target": "organization.employee",
+        "required": true,
+        "requireActive": true
+      }
     ],
     "access": {
       "everyone": [

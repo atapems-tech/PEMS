@@ -260,11 +260,8 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.toggle",
-          "parameters": {
-            "entity": "Vendor",
-            "property": "IsActive"
-          },
+          "handler": "record.toggle",
+          "parameters": { "recordType": "core.vendor", "permission": "Vendors.Edit" },
           "success": {
             "en": "The vendor status was updated.",
             "fa": "وضعیت فروشنده به‌روز شد."

@@ -396,23 +396,14 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.update",
+          "handler": "record.update",
           "parameters": {
-            "entity": "Finding",
-            "map": {
-              "status": "Status"
-            },
-            "required": [
-              "Status"
-            ],
+            "recordType": "reliability.finding",
+            "permission": "CMFinding.Create",
+            "map": { "status": "status" },
+            "required": ["status"],
             "deny": [
-              {
-                "when": "not (values.status == 'Closed')",
-                "message": {
-                  "en": "A finding can only be closed here.",
-                  "fa": "در این فرم فقط می‌توان یافته را بست."
-                }
-              }
+              { "when": "not (values.status == 'Closed')", "message": { "en": "A finding can only be closed here.", "fa": "در این فرم فقط می‌توان یافته را بست." } }
             ]
           },
           "success": {
@@ -524,15 +515,8 @@
               },
               {
                 "as": "link",
-                "handler": "entity.update",
-                "parameters": {
-                  "entity": "Finding",
-                  "permission": "WorkRequest.Create",
-                  "map": {
-                    "workRequestId": "WorkRequestId",
-                    "status": "Status"
-                  }
-                },
+                "handler": "record.update",
+                "parameters": { "recordType": "reliability.finding", "permission": "WorkRequest.Create", "map": { "workRequestId": "work-request", "status": "status" } },
                 "values": {
                   "id": "field:findingId",
                   "workRequestId": "step:wr.id",

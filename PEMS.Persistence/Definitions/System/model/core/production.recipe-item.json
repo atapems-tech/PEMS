@@ -38,7 +38,7 @@
     },
     "fields": [
       { "slug": "production-recipe", "type": "lookup", "title": {"en": "Recipe ID", "fa": "فرمول"}, "target": "production.recipe", "required": true },
-      { "slug": "sequence-no", "type": "number", "title": {"en": "Sequence", "fa": "ترتیب"}, "default": 10 },
+      { "slug": "sequence-no", "type": "number", "title": { "en": "Sequence", "fa": "ترتیب" }, "default": 10, "min": 1, "defaultInsteadOfRefuse": true },
       { "slug": "material-code", "type": "text", "title": {"en": "Component code", "fa": "کد قلم"}, "maxLength": 64, "required": true },
       { "slug": "material-name", "type": "text", "title": {"en": "Component name", "fa": "نام قلم"}, "maxLength": 200, "required": true },
       { "slug": "item-type", "type": "text", "title": {"en": "Item type", "fa": "نوع قلم"}, "maxLength": 32, "default": "Input" },

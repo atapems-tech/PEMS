@@ -1136,24 +1136,12 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "FunctionalFailure",
-            "map": {
-              "functionalRequirementId": "FunctionalRequirementId",
-              "code": "Code",
-              "title": "Title",
-              "failureDefinition": "FailureDefinition"
-            },
-            "required": [
-              "FunctionalRequirementId",
-              "Code",
-              "Title"
-            ],
-            "defaults": {
-              "IsActive": true,
-              "CreatedDate": "$now"
-            }
+            "recordType": "reliability.functional-failure",
+            "gate": "create",
+            "map": { "functionalRequirementId": "functional-requirement", "code": "code", "title": "title", "failureDefinition": "failure-definition" },
+            "required": ["functional-requirement", "code", "title"]
           },
           "success": {
             "en": "Functional failure created.",
@@ -1174,31 +1162,15 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "FunctionalRequirement",
-            "map": {
-              "code": "Code",
-              "title": "Title",
-              "equipmentClassId": "EquipmentClassId",
-              "description": "Description",
-              "requiredFunction": "RequiredFunction"
-            },
-            "required": [
-              "EquipmentClassId",
-              "Code",
-              "Title"
-            ],
-            "defaults": {
-              "IsActive": true,
-              "CreatedDate": "$now"
-            },
+            "recordType": "reliability.functional-requirement",
+            "gate": "create",
+            "map": { "code": "code", "title": "title", "equipmentClassId": "equipment-class", "description": "description", "requiredFunction": "required-function" },
+            "required": ["equipment-class", "code", "title"],
             "unique": [
               {
-                "fields": [
-                  "EquipmentClassId",
-                  "Code"
-                ],
+                "fields": ["equipment-class", "code"],
                 "message": {
                   "en": "A functional requirement with this code already exists on this class.",
                   "fa": "Functional Requirement ای با همین کد از قبل روی این کلاس وجود دارد."

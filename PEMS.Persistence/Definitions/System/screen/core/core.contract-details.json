@@ -1030,28 +1030,20 @@
               },
               {
                 "as": "doc",
-                "handler": "entity.create",
+                "handler": "record.create",
                 "parameters": {
-                  "entity": "ContractDocument",
+                  "recordType": "supply.contract-document",
+                  "gate": "create",
                   "map": {
-                    "contractId": "ContractId",
-                    "projectId": "ProjectId",
-                    "documentNo": "DocumentNo",
-                    "title": "Title",
-                    "documentType": "DocumentType",
-                    "clauseReference": "ClauseReference"
+                    "contractId": "contract",
+                    "projectId": "project",
+                    "documentNo": "document-no",
+                    "title": "title",
+                    "documentType": "document-type",
+                    "clauseReference": "clause-reference"
                   },
-                  "required": [
-                    "ContractId",
-                    "ProjectId",
-                    "DocumentNo",
-                    "Title",
-                    "DocumentType"
-                  ],
-                  "defaults": {
-                    "DocumentKind": "Contract",
-                    "Status": "Draft"
-                  }
+                  "required": ["contract", "project", "document-no", "title", "document-type"],
+                  "defaults": { "document-kind": "Contract" }
                 },
                 "values": {
                   "contractId": "field:contractId",

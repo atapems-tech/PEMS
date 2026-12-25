@@ -490,38 +490,20 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "Project",
+            "recordType": "core.project",
             "map": {
-              "projectCode": "ProjectCode",
-              "projectName": "ProjectName",
-              "clientName": "ClientName",
-              "location": "Location",
-              "startDate": "StartDate",
-              "endDate": "EndDate",
-              "status": "Status"
+              "projectCode": "project-code",
+              "projectName": "project-name",
+              "clientName": "client-name",
+              "location": "location",
+              "startDate": "start-date",
+              "endDate": "end-date",
+              "status": "status"
             },
-            "required": [
-              "ProjectCode",
-              "ProjectName",
-              "Status"
-            ],
-            "defaults": {
-              "IsActive": true,
-              "CreatedDate": "$now"
-            },
-            "unique": [
-              {
-                "fields": [
-                  "ProjectCode"
-                ],
-                "message": {
-                  "en": "A project with this code already exists.",
-                  "fa": "پروژه‌ای با این کد از قبل وجود دارد."
-                }
-              }
-            ]
+            "required": ["project-code", "project-name", "status"],
+            "unique": [{ "fields": ["project-code"], "message": { "en": "A project with this code already exists.", "fa": "پروژه‌ای با این کد از قبل وجود دارد." } }]
           },
           "success": {
             "en": "Project created.",
@@ -542,37 +524,23 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.update",
+          "handler": "record.update",
           "parameters": {
-            "entity": "Project",
+            "recordType": "core.project",
             "map": {
-              "projectCode": "ProjectCode",
-              "projectName": "ProjectName",
-              "clientName": "ClientName",
-              "location": "Location",
-              "startDate": "StartDate",
-              "endDate": "EndDate",
-              "status": "Status",
-              "plantCode": "PlantCode",
-              "unitCode": "UnitCode",
-              "jobNumber": "JobNumber"
+              "projectCode": "project-code",
+              "projectName": "project-name",
+              "clientName": "client-name",
+              "location": "location",
+              "startDate": "start-date",
+              "endDate": "end-date",
+              "status": "status",
+              "plantCode": "plant-code",
+              "unitCode": "unit-code",
+              "jobNumber": "job-number"
             },
-            "required": [
-              "ProjectCode",
-              "ProjectName",
-              "Status"
-            ],
-            "unique": [
-              {
-                "fields": [
-                  "ProjectCode"
-                ],
-                "message": {
-                  "en": "A project with this code already exists.",
-                  "fa": "پروژه‌ای با این کد از قبل وجود دارد."
-                }
-              }
-            ]
+            "required": ["project-code", "project-name", "status"],
+            "unique": [{ "fields": ["project-code"], "message": { "en": "A project with this code already exists.", "fa": "پروژه‌ای با این کد از قبل وجود دارد." } }]
           },
           "success": {
             "en": "Project saved.",
@@ -593,11 +561,8 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.toggle",
-          "parameters": {
-            "entity": "Project",
-            "property": "IsActive"
-          },
+          "handler": "record.toggle",
+          "parameters": { "recordType": "core.project" },
           "success": {
             "en": "Status updated.",
             "fa": "وضعیت به‌روز شد."

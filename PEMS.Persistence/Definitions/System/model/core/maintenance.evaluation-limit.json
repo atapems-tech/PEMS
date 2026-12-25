@@ -33,7 +33,14 @@
       }
     },
     "fields": [
-      { "slug": "evaluation-profile", "type": "lookup", "title": {"en": "Evaluation profile", "fa": "پروفایل ارزیابی"}, "target": "maintenance.evaluation-profile", "required": true },
+      {
+        "slug": "evaluation-profile",
+        "type": "lookup",
+        "title": { "en": "Evaluation profile", "fa": "پروفایل ارزیابی" },
+        "target": "maintenance.evaluation-profile",
+        "required": true,
+        "requireActive": true
+      },
       { "slug": "status", "type": "text", "title": {"en": "Status", "fa": "وضعیت"}, "multiline": true, "required": true },
       { "slug": "low-value", "type": "decimal", "title": {"en": "Low value", "fa": "مقدار پایین"}, "precision": 18, "scale": 2 },
       { "slug": "high-value", "type": "decimal", "title": {"en": "High value", "fa": "مقدار بالا"}, "precision": 18, "scale": 2 },

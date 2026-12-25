@@ -236,21 +236,21 @@
           "steps": [
             { "as": "item", "handler": "record.read", "parameters": { "recordType": "vdr.item" }, "values": { "id": "field:id" } },
             {
-              "handler": "entity.update",
+              "handler": "record.update",
               "when": "!isEmpty(values.vendorCode) && !isEmpty(steps.item.vendor)",
-              "parameters": { "entity": "Vendor", "permission": "VDR.Edit", "map": { "vendorCode": "VendorCode" } },
+              "parameters": { "recordType": "core.vendor", "permission": "VDR.Edit", "map": { "vendorCode": "vendor-code" } },
               "values": { "id": "step:item.vendor", "vendorCode": "field:vendorCode" }
             },
             {
-              "handler": "entity.update",
+              "handler": "record.update",
               "when": "!isEmpty(values.plantCode) && !isEmpty(steps.item.project)",
-              "parameters": { "entity": "Project", "permission": "VDR.Edit", "map": { "plantCode": "PlantCode" } },
+              "parameters": { "recordType": "core.project", "permission": "VDR.Edit", "map": { "plantCode": "plant-code" } },
               "values": { "id": "step:item.project", "plantCode": "field:plantCode" }
             },
             {
-              "handler": "entity.update",
+              "handler": "record.update",
               "when": "!isEmpty(values.unitCode) && !isEmpty(steps.item.project)",
-              "parameters": { "entity": "Project", "permission": "VDR.Edit", "map": { "unitCode": "UnitCode" } },
+              "parameters": { "recordType": "core.project", "permission": "VDR.Edit", "map": { "unitCode": "unit-code" } },
               "values": { "id": "step:item.project", "unitCode": "field:unitCode" }
             },
             {
@@ -300,15 +300,15 @@
           "steps": [
             { "as": "item", "handler": "record.read", "parameters": { "recordType": "vdr.item" }, "values": { "id": "field:id" } },
             {
-              "handler": "entity.update",
+              "handler": "record.update",
               "when": "!isEmpty(values.jobNumber) && !isEmpty(steps.item.project)",
-              "parameters": { "entity": "Project", "permission": "VDR.Edit", "map": { "jobNumber": "JobNumber" } },
+              "parameters": { "recordType": "core.project", "permission": "VDR.Edit", "map": { "jobNumber": "job-number" } },
               "values": { "id": "step:item.project", "jobNumber": "field:jobNumber" }
             },
             {
-              "handler": "entity.update",
+              "handler": "record.update",
               "when": "!isEmpty(values.unitCode) && !isEmpty(steps.item.project)",
-              "parameters": { "entity": "Project", "permission": "VDR.Edit", "map": { "unitCode": "UnitCode" } },
+              "parameters": { "recordType": "core.project", "permission": "VDR.Edit", "map": { "unitCode": "unit-code" } },
               "values": { "id": "step:item.project", "unitCode": "field:unitCode" }
             },
             {

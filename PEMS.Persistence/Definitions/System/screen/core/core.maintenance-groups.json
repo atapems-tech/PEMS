@@ -326,43 +326,15 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "MaintenanceGroup",
-            "map": {
-              "code": "Code",
-              "name": "Name",
-              "disciplineId": "DisciplineId",
-              "description": "Description"
-            },
-            "required": [
-              "Code",
-              "Name",
-              "DisciplineId"
-            ],
-            "defaults": {
-              "IsActive": true,
-              "CreatedDate": "$now"
-            },
+            "recordType": "organization.maintenance-group",
+            "gate": "create",
+            "map": { "code": "code", "name": "name", "disciplineId": "discipline", "description": "description" },
+            "required": ["code", "name", "discipline"],
             "unique": [
-              {
-                "fields": [
-                  "Name"
-                ],
-                "message": {
-                  "en": "A maintenance group with this name already exists.",
-                  "fa": "گروه تعمیراتی با همین نام از قبل وجود دارد."
-                }
-              },
-              {
-                "fields": [
-                  "Code"
-                ],
-                "message": {
-                  "en": "A maintenance group with this code already exists.",
-                  "fa": "گروه تعمیراتی با همین کد از قبل وجود دارد."
-                }
-              }
+              { "fields": ["name"], "message": { "en": "A maintenance group with this name already exists.", "fa": "گروه تعمیراتی با همین نام از قبل وجود دارد." } },
+              { "fields": ["code"], "message": { "en": "A maintenance group with this code already exists.", "fa": "گروه تعمیراتی با همین کد از قبل وجود دارد." } }
             ]
           },
           "success": {
@@ -384,37 +356,15 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.update",
+          "handler": "record.update",
           "parameters": {
-            "entity": "MaintenanceGroup",
-            "map": {
-              "name": "Name",
-              "disciplineId": "DisciplineId",
-              "description": "Description"
-            },
-            "required": [
-              "Name",
-              "DisciplineId"
-            ],
+            "recordType": "organization.maintenance-group",
+            "permission": "MaintenanceMasterData.Edit",
+            "map": { "name": "name", "disciplineId": "discipline", "description": "description" },
+            "required": ["name", "discipline"],
             "unique": [
-              {
-                "fields": [
-                  "Name"
-                ],
-                "message": {
-                  "en": "A maintenance group with this name already exists.",
-                  "fa": "گروه تعمیراتی با همین نام از قبل وجود دارد."
-                }
-              },
-              {
-                "fields": [
-                  "Code"
-                ],
-                "message": {
-                  "en": "A maintenance group with this code already exists.",
-                  "fa": "گروه تعمیراتی با همین کد از قبل وجود دارد."
-                }
-              }
+              { "fields": ["name"], "message": { "en": "A maintenance group with this name already exists.", "fa": "گروه تعمیراتی با همین نام از قبل وجود دارد." } },
+              { "fields": ["code"], "message": { "en": "A maintenance group with this code already exists.", "fa": "گروه تعمیراتی با همین کد از قبل وجود دارد." } }
             ]
           },
           "success": {
@@ -436,11 +386,8 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.toggle",
-          "parameters": {
-            "entity": "MaintenanceGroup",
-            "property": "IsActive"
-          },
+          "handler": "record.toggle",
+          "parameters": { "recordType": "organization.maintenance-group", "permission": "MaintenanceMasterData.Edit" },
           "success": {
             "en": "Status updated.",
             "fa": "وضعیت به‌روز شد."

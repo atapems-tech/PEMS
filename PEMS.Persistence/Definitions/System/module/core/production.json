@@ -464,35 +464,13 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "ProductionWorkCenter",
-            "map": {
-              "code": "Code",
-              "name": "Name",
-              "functionalLocationId": "FunctionalLocationId",
-              "equipmentId": "EquipmentId",
-              "description": "Description"
-            },
-            "required": [
-              "Code",
-              "Name",
-              "FunctionalLocationId"
-            ],
-            "unique": [
-              {
-                "fields": [
-                  "Code"
-                ],
-                "message": {
-                  "en": "A work center with this code already exists.",
-                  "fa": "مرکز کاری با این کد از قبل وجود دارد."
-                }
-              }
-            ],
-            "defaults": {
-              "CreatedDate": "$utcnow"
-            }
+            "recordType": "production.work-center",
+            "gate": "create",
+            "map": { "code": "code", "name": "name", "functionalLocationId": "functional-location", "equipmentId": "equipment", "description": "description" },
+            "required": ["code", "name", "functional-location"],
+            "unique": [{ "fields": ["code"], "message": { "en": "A work center with this code already exists.", "fa": "مرکز کاری با این کد از قبل وجود دارد." } }]
           },
           "success": {
             "en": "The work center was created.",

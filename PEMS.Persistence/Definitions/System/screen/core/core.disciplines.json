@@ -404,20 +404,16 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.update",
+          "handler": "action.steps",
           "parameters": {
-            "entity": "Discipline",
-            "map": {
-              "isActive": "IsActive"
-            },
-            "transform": {
-              "IsActive": [
-                {
-                  "kind": "default",
-                  "value": true
-                }
-              ]
-            }
+            "steps": [
+              {
+                "as": "discipline",
+                "handler": "record.update",
+                "parameters": { "recordType": "organization.discipline", "permission": "DisciplineMaster.Edit", "map": { "active": "is-active" } },
+                "values": { "id": "field:id", "active": "literal:true" }
+              }
+            ]
           },
           "success": {
             "en": "Discipline reactivated.",
@@ -438,93 +434,34 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "Discipline",
-            "map": {
-              "code": "Code",
-              "name": "Name",
-              "description": "Description",
-              "importAliases": "ImportAliases",
-              "transmittalCode": "TransmittalCode"
-            },
-            "required": [
-              "Code",
-              "Name"
-            ],
-            "transform": {
-              "Code": [
-                {
-                  "kind": "upper"
-                }
-              ],
-              "TransmittalCode": [
-                {
-                  "kind": "upper"
-                }
-              ],
-              "ImportAliases": [
-                {
-                  "kind": "list",
-                  "separator": ",",
-                  "join": ", "
-                }
-              ]
-            },
-            "defaults": {
-              "IsActive": true,
-              "CreatedDate": "$now"
-            },
-            "deny": [
-              {
-                "when": "len(trim(values.code)) > 20 or len(trim(values.name)) > 150",
-                "message": {
-                  "en": "Code or name is too long.",
-                  "fa": "کد یا نام بیش از حد طولانی است."
-                }
-              },
-              {
-                "when": "not isEmpty(trim(values.transmittalCode)) and (len(trim(values.transmittalCode)) != 1 or not isLetter(trim(values.transmittalCode)))",
-                "message": {
-                  "en": "Transmittal code must be a single letter.",
-                  "fa": "کد ترانسمیتال باید یک حرف باشد."
-                }
-              }
-            ],
+            "recordType": "organization.discipline",
+            "gate": "create",
+            "map": { "code": "code", "name": "name", "description": "description", "importAliases": "import-aliases", "transmittalCode": "transmittal-code" },
+            "required": ["code", "name"],
             "unique": [
+              { "fields": ["code"], "message": { "en": "Another discipline already uses this code.", "fa": "دیسیپلین دیگری از این کد استفاده می‌کند." } },
+              { "fields": ["name"], "message": { "en": "Another discipline already uses this name.", "fa": "دیسیپلین دیگری با این نام وجود دارد." } },
               {
-                "fields": [
-                  "Code"
-                ],
-                "message": {
-                  "en": "Another discipline already uses this code.",
-                  "fa": "دیسیپلین دیگری از این کد استفاده می‌کند."
-                }
-              },
-              {
-                "fields": [
-                  "Name"
-                ],
-                "message": {
-                  "en": "Another discipline already uses this name.",
-                  "fa": "دیسیپلین دیگری با این نام وجود دارد."
-                }
-              },
-              {
-                "fields": [
-                  "ImportAliases"
-                ],
+                "fields": ["import-aliases"],
                 "separator": ",",
-                "against": [
-                  "Code",
-                  "Name",
-                  "ImportAliases"
-                ],
+                "against": ["code", "name", "import-aliases"],
                 "ignoreEmpty": true,
                 "message": {
                   "en": "An import alias clashes with another discipline code, name or alias.",
                   "fa": "یک Alias با کد، نام یا Alias دیسیپلین دیگری تداخل دارد."
                 }
+              }
+            ],
+            "deny": [
+              {
+                "when": "len(trim(values.code)) > 20 or len(trim(values.name)) > 150",
+                "message": { "en": "Code or name is too long.", "fa": "کد یا نام بیش از حد طولانی است." }
+              },
+              {
+                "when": "not isEmpty(trim(values.transmittalCode)) and (len(trim(values.transmittalCode)) != 1 or not isLetter(trim(values.transmittalCode)))",
+                "message": { "en": "Transmittal code must be a single letter.", "fa": "کد ترانسمیتال باید یک حرف باشد." }
               }
             ]
           },
@@ -547,20 +484,16 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.update",
+          "handler": "action.steps",
           "parameters": {
-            "entity": "Discipline",
-            "map": {
-              "isActive": "IsActive"
-            },
-            "transform": {
-              "IsActive": [
-                {
-                  "kind": "default",
-                  "value": false
-                }
-              ]
-            }
+            "steps": [
+              {
+                "as": "discipline",
+                "handler": "record.update",
+                "parameters": { "recordType": "organization.discipline", "permission": "DisciplineMaster.Edit", "map": { "active": "is-active" } },
+                "values": { "id": "field:id", "active": "literal:false" }
+              }
+            ]
           },
           "success": {
             "en": "Discipline deactivated.",
@@ -581,89 +514,34 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.update",
+          "handler": "record.update",
           "parameters": {
-            "entity": "Discipline",
-            "map": {
-              "code": "Code",
-              "name": "Name",
-              "description": "Description",
-              "importAliases": "ImportAliases",
-              "transmittalCode": "TransmittalCode"
-            },
-            "required": [
-              "Code",
-              "Name"
-            ],
-            "transform": {
-              "Code": [
-                {
-                  "kind": "upper"
-                }
-              ],
-              "TransmittalCode": [
-                {
-                  "kind": "upper"
-                }
-              ],
-              "ImportAliases": [
-                {
-                  "kind": "list",
-                  "separator": ",",
-                  "join": ", "
-                }
-              ]
-            },
-            "deny": [
-              {
-                "when": "len(trim(values.code)) > 20 or len(trim(values.name)) > 150",
-                "message": {
-                  "en": "Code or name is too long.",
-                  "fa": "کد یا نام بیش از حد طولانی است."
-                }
-              },
-              {
-                "when": "not isEmpty(trim(values.transmittalCode)) and (len(trim(values.transmittalCode)) != 1 or not isLetter(trim(values.transmittalCode)))",
-                "message": {
-                  "en": "Transmittal code must be a single letter.",
-                  "fa": "کد ترانسمیتال باید یک حرف باشد."
-                }
-              }
-            ],
+            "recordType": "organization.discipline",
+            "permission": "DisciplineMaster.Edit",
+            "map": { "code": "code", "name": "name", "description": "description", "importAliases": "import-aliases", "transmittalCode": "transmittal-code" },
+            "required": ["code", "name"],
             "unique": [
+              { "fields": ["code"], "message": { "en": "Another discipline already uses this code.", "fa": "دیسیپلین دیگری از این کد استفاده می‌کند." } },
+              { "fields": ["name"], "message": { "en": "Another discipline already uses this name.", "fa": "دیسیپلین دیگری با این نام وجود دارد." } },
               {
-                "fields": [
-                  "Code"
-                ],
-                "message": {
-                  "en": "Another discipline already uses this code.",
-                  "fa": "دیسیپلین دیگری از این کد استفاده می‌کند."
-                }
-              },
-              {
-                "fields": [
-                  "Name"
-                ],
-                "message": {
-                  "en": "Another discipline already uses this name.",
-                  "fa": "دیسیپلین دیگری با این نام وجود دارد."
-                }
-              },
-              {
-                "fields": [
-                  "ImportAliases"
-                ],
+                "fields": ["import-aliases"],
                 "separator": ",",
-                "against": [
-                  "Code",
-                  "Name",
-                  "ImportAliases"
-                ],
+                "against": ["code", "name", "import-aliases"],
                 "ignoreEmpty": true,
                 "message": {
                   "en": "An import alias clashes with another discipline code, name or alias.",
                   "fa": "یک Alias با کد، نام یا Alias دیسیپلین دیگری تداخل دارد."
                 }
+              }
+            ],
+            "deny": [
+              {
+                "when": "len(trim(values.code)) > 20 or len(trim(values.name)) > 150",
+                "message": { "en": "Code or name is too long.", "fa": "کد یا نام بیش از حد طولانی است." }
+              },
+              {
+                "when": "not isEmpty(trim(values.transmittalCode)) and (len(trim(values.transmittalCode)) != 1 or not isLetter(trim(values.transmittalCode)))",
+                "message": { "en": "Transmittal code must be a single letter.", "fa": "کد ترانسمیتال باید یک حرف باشد." }
               }
             ]
           },

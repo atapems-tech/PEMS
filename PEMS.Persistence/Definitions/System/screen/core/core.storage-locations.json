@@ -383,34 +383,16 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "StorageLocation",
-            "map": {
-              "code": "Code",
-              "name": "Name",
-              "warehouseId": "WarehouseId",
-              "parentLocationId": "ParentLocationId"
-            },
-            "required": [
-              "Code",
-              "Name",
-              "WarehouseId"
-            ],
-            "defaults": {
-              "IsActive": true,
-              "CreatedDate": "$now"
-            },
+            "recordType": "warehouse.storage-location",
+            "gate": "create",
+            "map": { "code": "code", "name": "name", "warehouseId": "warehouse", "parentLocationId": "parent-location" },
+            "required": ["code", "name", "warehouse"],
             "unique": [
               {
-                "fields": [
-                  "WarehouseId",
-                  "Code"
-                ],
-                "message": {
-                  "en": "A location with this code already exists in this warehouse.",
-                  "fa": "محل نگهداری با همین کد در این انبار از قبل وجود دارد."
-                }
+                "fields": ["warehouse", "code"],
+                "message": { "en": "A location with this code already exists in this warehouse.", "fa": "محل نگهداری با همین کد در این انبار از قبل وجود دارد." }
               }
             ]
           },
@@ -433,26 +415,16 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.update",
+          "handler": "record.update",
           "parameters": {
-            "entity": "StorageLocation",
-            "map": {
-              "name": "Name",
-              "parentLocationId": "ParentLocationId"
-            },
-            "required": [
-              "Name"
-            ],
+            "recordType": "warehouse.storage-location",
+            "permission": "InventoryMasterData.Edit",
+            "map": { "name": "name", "parentLocationId": "parent-location" },
+            "required": ["name"],
             "unique": [
               {
-                "fields": [
-                  "WarehouseId",
-                  "Code"
-                ],
-                "message": {
-                  "en": "A location with this code already exists in this warehouse.",
-                  "fa": "محل نگهداری با همین کد در این انبار از قبل وجود دارد."
-                }
+                "fields": ["warehouse", "code"],
+                "message": { "en": "A location with this code already exists in this warehouse.", "fa": "محل نگهداری با همین کد در این انبار از قبل وجود دارد." }
               }
             ]
           },
@@ -475,11 +447,8 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.toggle",
-          "parameters": {
-            "entity": "StorageLocation",
-            "property": "IsActive"
-          },
+          "handler": "record.toggle",
+          "parameters": { "recordType": "warehouse.storage-location", "permission": "InventoryMasterData.Edit" },
           "success": {
             "en": "Status updated.",
             "fa": "وضعیت به‌روز شد."

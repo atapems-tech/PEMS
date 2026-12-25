@@ -1000,34 +1000,20 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "DisciplineTask",
+            "recordType": "workspace.discipline-task",
+            "gate": "create",
             "map": {
-              "disciplineId": "DisciplineId",
-              "title": "Title",
-              "type": "Type",
-              "projectId": "ProjectId",
-              "description": "Description",
-              "responsibleEmployeeId": "ResponsibleEmployeeId",
-              "dueDate": "DueDate"
+              "disciplineId": "discipline",
+              "title": "title",
+              "type": "type",
+              "projectId": "project",
+              "description": "description",
+              "responsibleEmployeeId": "responsible-employee",
+              "dueDate": "due-date"
             },
-            "required": [
-              "DisciplineId",
-              "Title"
-            ],
-            "transform": {
-              "Type": [
-                {
-                  "kind": "default",
-                  "value": "Task"
-                }
-              ]
-            },
-            "defaults": {
-              "Status": "Open",
-              "CreatedDate": "$now"
-            }
+            "required": ["discipline", "title"]
           },
           "success": {
             "en": "Task added.",
@@ -1048,27 +1034,20 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.update",
+          "handler": "action.steps",
           "parameters": {
-            "entity": "DisciplineTask",
-            "map": {
-              "status": "Status",
-              "completedDate": "CompletedDate"
-            },
-            "transform": {
-              "Status": [
-                {
-                  "kind": "default",
-                  "value": "Completed"
-                }
-              ],
-              "CompletedDate": [
-                {
-                  "kind": "default",
-                  "value": "$now"
-                }
-              ]
-            }
+            "steps": [
+              {
+                "as": "task",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "workspace.discipline-task",
+                  "permission": "DisciplineWorkspace.Edit",
+                  "map": { "status": "status", "completedDate": "completed-date" }
+                },
+                "values": { "id": "field:id", "status": "literal:Completed", "completedDate": "literal:$now" }
+              }
+            ]
           },
           "success": {
             "en": "Status changed.",
@@ -1088,20 +1067,16 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.update",
+          "handler": "action.steps",
           "parameters": {
-            "entity": "DisciplineTask",
-            "map": {
-              "status": "Status"
-            },
-            "transform": {
-              "Status": [
-                {
-                  "kind": "default",
-                  "value": "InProgress"
-                }
-              ]
-            }
+            "steps": [
+              {
+                "as": "task",
+                "handler": "record.update",
+                "parameters": { "recordType": "workspace.discipline-task", "permission": "DisciplineWorkspace.Edit", "map": { "status": "status" } },
+                "values": { "id": "field:id", "status": "literal:InProgress" }
+              }
+            ]
           },
           "success": {
             "en": "Status changed.",
@@ -1121,20 +1096,16 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.update",
+          "handler": "action.steps",
           "parameters": {
-            "entity": "DisciplineTask",
-            "map": {
-              "status": "Status"
-            },
-            "transform": {
-              "Status": [
-                {
-                  "kind": "default",
-                  "value": "Open"
-                }
-              ]
-            }
+            "steps": [
+              {
+                "as": "task",
+                "handler": "record.update",
+                "parameters": { "recordType": "workspace.discipline-task", "permission": "DisciplineWorkspace.Edit", "map": { "status": "status" } },
+                "values": { "id": "field:id", "status": "literal:Open" }
+              }
+            ]
           },
           "success": {
             "en": "Status changed.",

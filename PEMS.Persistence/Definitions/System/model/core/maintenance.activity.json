@@ -71,7 +71,8 @@
         "target": "entity:MaintenanceGroup",
         "targetLabel": "Name",
         "labelWith": "model",
-        "required": true
+        "required": true,
+        "requireActive": true
       },
       { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
       { "slug": "display-order", "type": "number", "title": { "en": "Order", "fa": "ترتیب" }, "default": 0 },

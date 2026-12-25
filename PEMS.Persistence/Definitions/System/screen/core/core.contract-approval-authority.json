@@ -475,11 +475,8 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.toggle",
-          "parameters": {
-            "entity": "ContractApprovalAuthorityRule",
-            "property": "IsActive"
-          },
+          "handler": "record.toggle",
+          "parameters": { "recordType": "supply.contract-approval-rule", "gate": "edit" },
           "success": {
             "en": "Status updated.",
             "fa": "وضعیت به‌روز شد."

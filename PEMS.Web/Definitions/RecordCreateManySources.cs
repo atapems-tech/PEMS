@@ -7,17 +7,18 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1350: a source of entity.createMany that reads the rows of a model (or record type), so a snapshot into a child list needs no catalog row for the tables it reads:
+// SCRUM-1350, SCRUM-1398: the sources of record.createMany. The rows of a model (or record type):
 //   { "recordType": "shop.test", "where": { "is-active": true, "valid-until": { "gte": "$now" }, "kind": "param:kind" }, "sort": "-valid-until", "limit": 50,
-//     "map": { "ParentId": { "input": "id" }, "Kind": { "value": "Test" }, "ReferenceId": { "from": "id" }, "Text": { "text": "{order.number} - {place} - until {valid-until:yyyy-MM-dd HH:mm}" } } }
-// where is the record where (operators, $now, paths, exists; param:name is a value of the step, a missing one keeps no row). from is a field of the row or id. text has the places of the
-// entity source: {field}, {field:format}, and {lookup.field} for a field of the row a lookup to a model points to; every place is replaced, an empty one by nothing. {state.stored} is a status or
-// choice of an adopted table as the table keeps it ("UnderReview", not "under-review").
+//     "map": { "parent": { "input": "id" }, "kind": { "value": "Test" }, "reference": { "from": "id" }, "text": { "text": "{order.number} - {place} - until {valid-until:yyyy-MM-dd HH:mm}" } } }
+// where is the record where (operators, $now, paths, exists; param:name is a value of the step, a missing one keeps no row). from is a field of the row or id. text has the places {field},
+// {field:format} and {lookup.field} for a field of the row a lookup to a model points to; every place is replaced, an empty one by nothing. {state.stored} is a status or choice of an adopted
+// table as the table keeps it ("UnderReview", not "under-review").
+// Or the lines of a text: { "lines": "notes", "map": { "parent": { "input": "id" }, "kind": { "value": "Note" }, "text": { "from": "line" } } }: one row for each line that is not empty.
 // Rights: the step's "permission" stands for the read of the rows and of the rows they point to; without it each model is read under its own read right and row access. A field the user may
 // not read is empty.
 
-/// <summary>The model source of <c>entity.createMany</c> (<c>recordType</c> in place of <c>entity</c>).</summary>
-public static class EntityCreateManyModels
+/// <summary>The sources of <c>record.createMany</c>: the rows of a model (<c>recordType</c>) or the lines of a text (<c>lines</c>).</summary>
+public static class RecordCreateManySources
 {
     public const string Property = "recordType";
     /// <summary>SCRUM-1120: <c>{state.stored}</c>, the value of a status or choice field as the table keeps it.</summary>
@@ -28,34 +29,42 @@ public static class EntityCreateManyModels
     /// <summary>The rows of a source: each with its fields, and the rows its lookups point to by lookup and id.</summary>
     public sealed record Read(IReadOnlyList<Dictionary<string, object?>> Rows, IReadOnlyDictionary<string, IReadOnlyDictionary<int, Dictionary<string, object?>>> Pointed);
 
-    public static bool Is(JsonObject source) => source[Property] is not null;
+    /// <summary>Whether a source is the lines of a text (<c>lines</c> in place of <c>recordType</c>).</summary>
+    public static bool IsLines(JsonObject source) => source["lines"] is not null;
 
-    /// <summary>The checks of a model source that need no model: the shape of the parts and the names. A name the model does not have is refused when the step runs.</summary>
-    public static IEnumerable<DefinitionFieldError> Check(JsonObject source, EntityRegistration child, string at, int maxRows)
+    /// <summary>The lines of a text that are not empty, trimmed, in their order.</summary>
+    public static string[] Lines(string? text) => string.IsNullOrWhiteSpace(text) ? [] : text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+    /// <summary>The checks of a source that need no model: the shape of the parts and the names. A name the model does not have is refused when the step runs.</summary>
+    public static IEnumerable<DefinitionFieldError> Check(JsonObject source, string at)
     {
-        foreach (var p in source) if (!CatalogInputs.Of("action:entity.createMany.model").Contains(p.Key)) yield return new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a model source.");
-        if (!RecordSql.IsTypeKey(EntityJson.Str(source[Property]))) yield return new($"{at}/{Property}", "required", "Def_Err_Required", "recordType is the address of the model (module.model) whose rows are read.");
+        var lines = IsLines(source);
+        foreach (var p in source) if (!CatalogInputs.Of(lines ? "action:record.createMany.lines" : "action:record.createMany.source").Contains(p.Key)) yield return new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of this source.");
+        if (lines ? string.IsNullOrWhiteSpace(EntityJson.Str(source["lines"])) : !RecordSql.IsTypeKey(EntityJson.Str(source[Property])))
+            yield return new($"{at}/{Property}", "required", "Def_Err_Required", "A source is recordType, the address of the model (module.model) whose rows are read, or lines, the name of a value whose text lines become rows.");
         if (source["where"] is { } where && !RecordFilter.IsWhere(where)) yield return new($"{at}/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape);
         if (source["sort"] is { } sort && !RecordSql.IsName(EntityJson.Str(sort)?.TrimStart('-'))) yield return new($"{at}/sort", "invalid-name", "Def_Err_Key", "sort is a field of the model, with - for descending.");
-        if (source["limit"] is { } limit && !(limit is JsonValue v && v.TryGetValue<int>(out var most) && most >= 1 && most <= maxRows)) yield return new($"{at}/limit", "out-of-range", "Def_Err_Range", $"limit is a whole number from 1 to {maxRows}.");
-        if (source["map"] is not JsonObject { Count: > 0 } map) { yield return new($"{at}/map", "required", "Def_Err_Required", "map is required: property of the new row to its value."); yield break; }
-        foreach (var (prop, spec) in map)
+        if (source["limit"] is { } limit && DefinitionChecks.WholeNumber(limit) is not >= 1) yield return new($"{at}/limit", "out-of-range", "Def_Err_Range", "limit is a whole number of 1 or more.");
+        if (source["map"] is not JsonObject { Count: > 0 } map) { yield return new($"{at}/map", "required", "Def_Err_Required", "map is required: field of the new row to its value."); yield break; }
+        foreach (var (field, spec) in map)
         {
-            var pi = child.ClrType.GetProperty(prop);
-            if (!child.Writable.Contains(prop) || pi is null || !EntityJson.Supported(pi.PropertyType))
-                yield return new($"{at}/map/{prop}", "not-writable", "Def_Err_NotWritable", $"'{prop}' is not a writable property of {child.Name}.");
-            var kind = spec is JsonObject { Count: 1 } one ? one.First().Key : null;
-            var node = kind is null ? null : ((JsonObject)spec!)[kind];
-            var fits = kind switch
-            {
-                "from" => RecordSql.IsName(EntityJson.Str(node)),
-                "value" => node is null or JsonValue,
-                "input" => !string.IsNullOrWhiteSpace(EntityJson.Str(node)),
-                "text" => Fits(EntityJson.Str(node)),
-                _ => false,
-            };
-            if (!fits) yield return new($"{at}/map/{prop}", "wrong-type", "Def_Err_Type", "A map value of a model source is one of { from: field }, { value }, { input } or { text: \"{field} - {lookup.field}\" }.");
+            if (!RecordSql.IsName(field)) yield return new($"{at}/map/{field}", "invalid-name", "Def_Err_Key", "map names fields of the new row.");
+            if (!FitsMap(spec, lines)) yield return new($"{at}/map/{field}", "wrong-type", "Def_Err_Type", "A map value is one of { from: field }, { value }, { input } or { text: \"{field} - {lookup.field}\" }; for lines { from: \"line\" }, { value } or { input }.");
         }
+    }
+
+    private static bool FitsMap(JsonNode? spec, bool lines)
+    {
+        if (spec is not JsonObject { Count: 1 } one) return false;
+        var (kind, node) = one.First();
+        return kind switch
+        {
+            "from" => lines ? EntityJson.Str(node) == "line" : RecordSql.IsName(EntityJson.Str(node)),
+            "value" => node is null or JsonValue,
+            "input" => !string.IsNullOrWhiteSpace(EntityJson.Str(node)),
+            "text" => !lines && Fits(EntityJson.Str(node)),
+            _ => false,
+        };
     }
 
     private static bool Fits(string? text) => !string.IsNullOrWhiteSpace(text) && Place.IsMatch(text) && !Place.Replace(text, "").Any(c => c is '{' or '}');
@@ -160,7 +169,7 @@ public static class EntityCreateManyModels
     }
 
     /// <summary>The text of one map value for one row; null stays null. Pure.</summary>
-    public static string? Value(JsonObject spec, Dictionary<string, object?> row, Read read, IReadOnlyDictionary<string, string?> values)
+    public static string? Value(JsonObject spec, Dictionary<string, object?> row, Read? read, IReadOnlyDictionary<string, string?> values)
     {
         var (kind, node) = spec.First();
         return kind switch
@@ -172,7 +181,7 @@ public static class EntityCreateManyModels
             {
                 if (place.Groups[2].Value == Stored) return EntityJson.Show(row.GetValueOrDefault($"{place.Groups[1].Value}.{Stored}"));
                 var from = !place.Groups[2].Success ? row
-                    : RecordLookups.Id(row.GetValueOrDefault(place.Groups[1].Value)) is { } key ? read.Pointed.GetValueOrDefault(place.Groups[1].Value)?.GetValueOrDefault(key) : null;
+                    : RecordLookups.Id(row.GetValueOrDefault(place.Groups[1].Value)) is { } key ? read?.Pointed.GetValueOrDefault(place.Groups[1].Value)?.GetValueOrDefault(key) : null;
                 var value = from?.GetValueOrDefault(place.Groups[2].Success ? place.Groups[2].Value : place.Groups[1].Value);
                 return place.Groups[3].Success && value is IFormattable formattable ? formattable.ToString(place.Groups[3].Value, CultureInfo.InvariantCulture) : EntityJson.Show(value);
             }),

@@ -504,62 +504,32 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "ProductionRecipeItem",
+            "recordType": "production.recipe-item",
+            "gate": "create",
             "map": {
-              "productionRecipeId": "ProductionRecipeId",
-              "sequence": "SequenceNo",
-              "componentCode": "MaterialCode",
-              "componentName": "MaterialName",
-              "itemType": "ItemType",
-              "quantityPerBaseOutput": "StandardQuantityPerBase",
-              "unit": "Unit",
-              "scrapAllowancePercent": "ScrapAllowancePercent",
-              "isCritical": "IsCritical",
-              "notes": "Notes"
+              "productionRecipeId": "production-recipe",
+              "sequence": "sequence-no",
+              "componentCode": "material-code",
+              "componentName": "material-name",
+              "itemType": "item-type",
+              "quantityPerBaseOutput": "standard-quantity-per-base",
+              "unit": "unit",
+              "scrapAllowancePercent": "scrap-allowance-percent",
+              "isCritical": "is-critical",
+              "notes": "notes"
             },
-            "required": [
-              "ProductionRecipeId",
-              "MaterialCode",
-              "MaterialName",
-              "StandardQuantityPerBase"
-            ],
-            "transform": {
-              "SequenceNo": [
-                {
-                  "kind": "default",
-                  "value": 10,
-                  "blankBelow": 1
-                }
-              ],
-              "ItemType": [
-                {
-                  "kind": "default",
-                  "value": "RawMaterial"
-                }
-              ],
-              "Unit": [
-                {
-                  "kind": "default",
-                  "value": "KG"
-                }
-              ]
-            },
+            "required": ["production-recipe", "material-code", "material-name", "standard-quantity-per-base"],
+            "defaults": { "item-type": "RawMaterial" },
             "deny": [
               {
                 "when": "number(values.quantityPerBaseOutput) != null and number(values.quantityPerBaseOutput) <= 0",
-                "message": {
-                  "en": "Standard quantity per base must be greater than zero.",
-                  "fa": "مقدار استاندارد به ازای خروجی پایه باید بیشتر از صفر باشد."
-                }
+                "message": { "en": "Standard quantity per base must be greater than zero.", "fa": "مقدار استاندارد به ازای خروجی پایه باید بیشتر از صفر باشد." }
               },
               {
                 "when": "number(values.scrapAllowancePercent) != null and (number(values.scrapAllowancePercent) < 0 or number(values.scrapAllowancePercent) > 100)",
-                "message": {
-                  "en": "Scrap allowance percent must be between 0 and 100.",
-                  "fa": "درصد مجاز پرت باید بین ۰ و ۱۰۰ باشد."
-                }
+                "message": { "en": "Scrap allowance percent must be between 0 and 100.", "fa": "درصد مجاز پرت باید بین ۰ و ۱۰۰ باشد." }
               }
             ]
           },

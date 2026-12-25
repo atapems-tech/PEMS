@@ -457,8 +457,8 @@
                 "values": { "packageId": "field:packageId" }
               },
               {
-                "handler": "entity.update",
-                "parameters": { "entity": "MaterialRequisition", "permission": "ProcurementPackage.Edit", "map": { "packageId": "ProcurementPackageId" } },
+                "handler": "record.update",
+                "parameters": { "recordType": "supply.material-requisition", "permission": "ProcurementPackage.Edit", "map": { "packageId": "package" } },
                 "values": { "id": "field:mrId", "packageId": "field:packageId" }
               }
             ]

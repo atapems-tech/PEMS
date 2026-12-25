@@ -503,23 +503,16 @@
       "description": { "description": { "en": "A description, in fa and en where it is shown.", "fa": "توضیح؛ اگر نشان داده شود به فارسی و انگلیسی." } },
       "payload": { "description": { "en": "The data of the block.", "fa": "داده این بلوک." } }
     } },
-    "action:entity.createMany.lines": { "type": "object", "description": { "en": "The inputs of action:entity.createMany.lines.", "fa": "ورودی‌های action:entity.createMany.lines." }, "properties": {
+    "action:record.createMany.lines": { "type": "object", "description": { "en": "The inputs of action:record.createMany.lines.", "fa": "ورودی‌های action:record.createMany.lines." }, "properties": {
       "lines": { "type": "string", "description": { "en": "The value whose text lines become rows.", "fa": "مقداری که خط‌های متنش ردیف می‌شوند." } },
-      "map": { "type": "object", "description": { "en": "Property of the new row to its value.", "fa": "ویژگی ردیف جدید به مقدار آن." } }
+      "map": { "type": "object", "description": { "en": "Field of the new row to its value.", "fa": "فیلد ردیف جدید به مقدار آن." } }
     } },
-    "action:entity.createMany.model": { "type": "object", "description": { "en": "A source of action:entity.createMany that reads the rows of a model.", "fa": "منبعی از action:entity.createMany که ردیف‌های یک مدل را می‌خواند." }, "properties": {
+    "action:record.createMany.source": { "type": "object", "description": { "en": "A source of action:record.createMany that reads the rows of a model.", "fa": "منبعی از action:record.createMany که ردیف‌های یک مدل را می‌خواند." }, "properties": {
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) whose rows are read.", "fa": "مدل یا نوع رکوردی (module.slug) که ردیف‌هایش خوانده می‌شود." } },
       "where": { "type": "object", "description": { "en": "A condition on the rows: field to value or operator; param:name is a value of the step.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر؛ param:name یک مقدار گام است." } },
       "sort": { "type": "string", "description": { "en": "The field the rows are ordered by, with - for descending.", "fa": "فیلدی که ردیف‌ها با آن مرتب می‌شوند، با - برای نزولی." } },
       "limit": { "type": "integer", "description": { "en": "The largest number of rows.", "fa": "بیشترین تعداد ردیف." } },
-      "map": { "type": "object", "description": { "en": "Property of the new row to its value: from, value, input or text. A text shows {field}, {field:format}, {lookup.field} and, for a status or choice, {field.stored} as the table keeps it.", "fa": "ویژگی ردیف جدید به مقدار آن: from، value، input یا text. متن {field}، {field:format}، {lookup.field} و برای وضعیت یا گزینه {field.stored} را همان‌طور که جدول نگه می‌دارد نشان می‌دهد." } }
-    } },
-    "action:entity.createMany.source": { "type": "object", "description": { "en": "The inputs of action:entity.createMany.source.", "fa": "ورودی‌های action:entity.createMany.source." }, "properties": {
-      "entity": { "description": { "en": "The registered platform entity this part reads or writes.", "fa": "موجودیت ثبت‌شده سکو که این بخش می‌خواند یا می‌نویسد." } },
-      "where": { "description": { "en": "A condition on the rows: field to value or operator; param:name is a value of the step.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر؛ param:name یک مقدار گام است." } },
-      "sort": { "description": { "en": "The default order: field names, with - for descending.", "fa": "ترتیب پیش‌فرض: نام فیلدها، با - برای نزولی." } },
-      "limit": { "description": { "en": "The largest number of rows.", "fa": "بیشترین تعداد ردیف." } },
-      "map": { "description": { "en": "A mapping from one name to another: posted value, column or option to field.", "fa": "نگاشت یک نام به نام دیگر: مقدار ارسالی، ستون یا گزینه به فیلد." } }
+      "map": { "type": "object", "description": { "en": "Field of the new row to its value: from, value, input or text. A text shows {field}, {field:format}, {lookup.field} and, for a status or choice, {field.stored} as the table keeps it.", "fa": "فیلد ردیف جدید به مقدار آن: from، value، input یا text. متن {field}، {field:format}، {lookup.field} و برای وضعیت یا گزینه {field.stored} را همان‌طور که جدول نگه می‌دارد نشان می‌دهد." } }
     } },
     "action:entity.import": { "type": "object", "description": { "en": "The parameters of the action handler entity.import.", "fa": "پارامترهای هندلر کنش entity.import." }, "properties": {
       "entity": { "type": "string", "description": { "en": "The registered platform entity this part reads or writes.", "fa": "موجودیت ثبت‌شده سکو که این بخش می‌خواند یا می‌نویسد." } },
@@ -2129,12 +2122,12 @@
       "except": { "type": "object", "description": { "en": "Rows left out: field to the list of its values.", "fa": "ردیف‌هایی که کنار گذاشته می‌شوند: فیلد به فهرست مقدارهایش." } },
       "over": { "type": "string", "description": { "en": "page (the default): the rows of the page; all: every row the list holds, whatever the page.", "fa": "page (پیش‌فرض): ردیف‌های همین صفحه؛ all: همه‌ی ردیف‌های فهرست، جدا از صفحه." } }
     } },
-    "action:entity.createMany": { "type": "object", "description": { "en": "The inputs of action:entity.createMany.", "fa": "ورودی‌های action:entity.createMany." }, "properties": {
-      "sources": { "type": "array", "items": { "$ref": "#/inputs/action:entity.createMany.source" }, "description": { "en": "The sources rows are read from, each with its own map.", "fa": "منبع‌هایی که ردیف‌ها از آن‌ها خوانده می‌شوند، هرکدام با نگاشت خود." } },
-      "limit": { "type": "integer", "description": { "en": "The most rows created; more refuses the step (5000 when left out, none with batch).", "fa": "بیشترین ردیفی که ساخته می‌شود؛ بیشتر گام را رد می‌کند (بدون آن ۵۰۰۰، همراه batch بدون سقف)." } },
-      "batch": { "type": "integer", "description": { "en": "The rows of one save (1 to 5000): any number of rows is written, batch by batch in one transaction.", "fa": "ردیف‌های یک ذخیره (۱ تا ۵۰۰۰): هر تعداد ردیف، دسته‌به‌دسته در یک تراکنش نوشته می‌شود." } },
-      "entity": { "type": "string", "description": { "en": "The registered platform entity this part reads or writes.", "fa": "موجودیت ثبت‌شده سکو که این بخش می‌خواند یا می‌نویسد." } },
-      "permission": { "type": "string", "description": { "en": "The permission a user needs for this part.", "fa": "مجوزی که کاربر برای این بخش لازم دارد." } }
+    "action:record.createMany": { "type": "object", "description": { "en": "The parameters of the action handler record.createMany.", "fa": "پارامترهای هندلر کنش record.createMany." }, "properties": {
+      "recordType": { "type": "string", "required": true, "description": { "en": "The model or record type (module.slug) the new rows are of.", "fa": "مدل یا نوع رکوردی (module.slug) که ردیف‌های جدید از آن‌اند." } },
+      "permission": { "type": "string", "description": { "en": "The permission (Module.Action) of the action the step belongs to; it stands for the read of the sources.", "fa": "مجوز (Module.Action) کنشی که گام از آن است؛ جای حق خواندن منبع‌ها را می‌گیرد." } },
+      "sources": { "type": "array", "required": true, "items": { "$ref": "#/inputs/action:record.createMany.source" }, "description": { "en": "The sources rows are read from, each with its own map: the rows of a model, or the lines of a text.", "fa": "منبع‌هایی که ردیف‌ها از آن‌ها خوانده می‌شوند، هرکدام با نگاشت خود: ردیف‌های یک مدل یا خط‌های یک متن." } },
+      "defaults": { "type": "object", "description": { "en": "Values a new row gets when none is mapped: field to value.", "fa": "مقدارهایی که ردیف جدید بدون نگاشت می‌گیرد: فیلد به مقدار." } },
+      "limit": { "type": "integer", "description": { "en": "The most rows created; more refuses the step.", "fa": "بیشترین ردیفی که ساخته می‌شود؛ بیشتر گام را رد می‌کند." } }
     } },
     "model.palette.action": { "type": "object", "description": { "en": "The inputs of model.palette.action.", "fa": "ورودی‌های model.palette.action." }, "properties": {
       "url": { "type": "string", "description": { "en": "A local address.", "fa": "یک نشانی محلی." } },

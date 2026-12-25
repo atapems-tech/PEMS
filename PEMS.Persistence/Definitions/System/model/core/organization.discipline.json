@@ -43,10 +43,16 @@
     },
     "fields": [
       { "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "multiline": true, "required": true },
-      { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "multiline": true, "required": true },
+      { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "multiline": true, "required": true, "normalize": ["trim", "upper"] },
       { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "توضیحات" }, "multiline": true },
-      { "slug": "import-aliases", "type": "text", "title": { "en": "Names in imports", "fa": "نام‌ها در ورود اطلاعات" }, "multiline": true },
-      { "slug": "transmittal-code", "type": "text", "title": { "en": "Transmittal code", "fa": "کد ترانسمیتال" }, "multiline": true }
+      {
+        "slug": "import-aliases",
+        "type": "text",
+        "title": { "en": "Names in imports", "fa": "نام‌ها در ورود اطلاعات" },
+        "multiline": true,
+        "normalize": [{ "list": "," }]
+      },
+      { "slug": "transmittal-code", "type": "text", "title": { "en": "Transmittal code", "fa": "کد ترانسمیتال" }, "multiline": true, "normalize": ["trim", "upper"] }
     ],
     "access": {
       "everyone": [

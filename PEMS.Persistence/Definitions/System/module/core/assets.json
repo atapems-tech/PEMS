@@ -1722,50 +1722,30 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "Asset",
+            "recordType": "assets.asset",
             "map": {
-              "assetNumber": "AssetNumber",
-              "status": "Status",
-              "functionalLocationId": "FunctionalLocationId",
-              "maintenanceClass": "MaintenanceClass",
-              "functionalLocation": "FunctionalLocation",
-              "commissioningDate": "CommissioningDate",
-              "description": "Description",
-              "equipmentId": "EquipmentId"
+              "assetNumber": "asset-number",
+              "status": "status",
+              "functionalLocationId": "functional-location",
+              "maintenanceClass": "maintenance-class",
+              "functionalLocation": "location-text",
+              "commissioningDate": "commissioning-date",
+              "description": "description",
+              "equipmentId": "equipment"
             },
-            "required": [
-              "EquipmentId",
-              "AssetNumber"
-            ],
-            "defaults": {
-              "IsActive": true
-            },
+            "required": ["equipment", "asset-number"],
             "unique": [
               {
-                "fields": [
-                  "EquipmentId"
-                ],
-                "where": {
-                  "IsActive": true
-                },
-                "message": {
-                  "en": "This equipment already has an asset.",
-                  "fa": "این تجهیز از قبل یک Asset دارد."
-                }
+                "fields": ["equipment"],
+                "where": { "is-active": true },
+                "message": { "en": "This equipment already has an asset.", "fa": "این تجهیز از قبل یک Asset دارد." }
               },
               {
-                "fields": [
-                  "AssetNumber"
-                ],
-                "where": {
-                  "IsActive": true
-                },
-                "message": {
-                  "en": "This asset number is already used.",
-                  "fa": "این شماره Asset قبلاً استفاده شده است."
-                }
+                "fields": ["asset-number"],
+                "where": { "is-active": true },
+                "message": { "en": "This asset number is already used.", "fa": "این شماره Asset قبلاً استفاده شده است." }
               }
             ]
           },
@@ -1788,33 +1768,24 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.update",
+          "handler": "record.update",
           "parameters": {
-            "entity": "Asset",
+            "recordType": "assets.asset",
             "map": {
-              "assetNumber": "AssetNumber",
-              "status": "Status",
-              "functionalLocationId": "FunctionalLocationId",
-              "maintenanceClass": "MaintenanceClass",
-              "functionalLocation": "FunctionalLocation",
-              "commissioningDate": "CommissioningDate",
-              "description": "Description"
+              "assetNumber": "asset-number",
+              "status": "status",
+              "functionalLocationId": "functional-location",
+              "maintenanceClass": "maintenance-class",
+              "functionalLocation": "location-text",
+              "commissioningDate": "commissioning-date",
+              "description": "description"
             },
-            "required": [
-              "AssetNumber"
-            ],
+            "required": ["asset-number"],
             "unique": [
               {
-                "fields": [
-                  "AssetNumber"
-                ],
-                "where": {
-                  "IsActive": true
-                },
-                "message": {
-                  "en": "This asset number is already used.",
-                  "fa": "این شماره Asset قبلاً استفاده شده است."
-                }
+                "fields": ["asset-number"],
+                "where": { "is-active": true },
+                "message": { "en": "This asset number is already used.", "fa": "این شماره Asset قبلاً استفاده شده است." }
               }
             ]
           },
