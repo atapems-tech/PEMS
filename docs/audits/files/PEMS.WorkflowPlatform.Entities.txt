@@ -1,6 +1,6 @@
 # path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
 PEMS.WorkflowPlatform/Entities/WorkflowBinding.cs | clean | cc9bca2906 |  | 
-PEMS.WorkflowPlatform/Entities/WorkflowConfigAudit.cs | clean | 5682bb3952 |  | 
+PEMS.WorkflowPlatform/Entities/WorkflowConfigAudit.cs | clean | f0469b625a |  | 
 PEMS.WorkflowPlatform/Entities/WorkflowDefinition.cs | clean | 9f88028fd9 |  | 
 PEMS.WorkflowPlatform/Entities/WorkflowHistory.cs | clean | 243975126d |  | 
 PEMS.WorkflowPlatform/Entities/WorkflowInstance.cs | clean | bbb898fc4b |  | 

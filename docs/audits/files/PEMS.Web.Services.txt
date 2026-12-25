@@ -2,7 +2,6 @@
 PEMS.Web/Services/AuthorizationReportService.cs | clean | 7483789a7e |  | 
 PEMS.Web/Services/BuildEntitlementService.cs | clean | 9f47eb6c92 |  | 
 PEMS.Web/Services/DefinitionPackages.cs | clean | 26394d4b75 |  | 
-PEMS.Web/Services/DocumentService.cs | fix | 3f7f28dfef | module-names 1 | 
 PEMS.Web/Services/LetterheadSettings.cs | clean | 63ea5f75c3 |  | 
 PEMS.Web/Services/LicencePageService.cs | clean | ed47409c84 |  | 
 PEMS.Web/Services/MigratorCenter.cs | clean | f163f4494f |  | 
@@ -10,7 +9,6 @@ PEMS.Web/Services/NavigationMenuPageService.cs | clean | 5b0ec7a9a2 |  |
 PEMS.Web/Services/NavigationVisibilityPageService.cs | ok | 32a115ab87 |  | SCRUM-1387
 PEMS.Web/Services/NumberingPageService.cs | clean | 359eb04bc6 |  | 
 PEMS.Web/Services/PackageBuilder.cs | clean | c914b8590e |  | 
-PEMS.Web/Services/PermissionMatrixPageService.cs | clean | 43f11187d3 |  | 
-PEMS.Web/Services/ReportService.cs.cs | clean | ab8e48ab04 |  | 
+PEMS.Web/Services/PermissionMatrixPageService.cs | clean | 31d418fd03 |  | 
 PEMS.Web/Services/UserAdminPageService.cs | clean | 1d721716ab |  | 
 PEMS.Web/Services/WorkflowManagementPageService.cs | clean | a136a405f9 |  | 
