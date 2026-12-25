@@ -9,7 +9,8 @@ namespace PEMS.Web.Definitions;
 // SCRUM-1303 (redesign C2), SCRUM-1399: the cut-over of the approvals of the old workflow tables to a flow. The flow's `legacy` block says which they were: the object types their instances were bound
 // to, the module and context of the old workflow (left out: every instance of the types), the status of each old stage by its key or name, and the ends:
 //   "legacy": { "recordType": "<old record type>" (or "objectTypes": [..]), "module": "..", "context": "..", "stages": { "<stage>": "<status>" }, "completed": "..", "rejected": "..", "returned": "..", "cancelled": "..",
-//     "permissions": ["<a permission the old steps asked for and the delivered ones leave to their roles>"] }
+//     "permissions": ["<a permission the old steps asked for and the delivered ones leave to their roles>"],
+//     "keepsStatus": true (the record had this approval in its own status already: only the history moves) }
 // A block with `entity` is an EF entity flow (E2 IC1), cut over by its own check and step: both here skip it.
 // Each record's new status is decided by its newest instance first (running: its stage; else the instance's end), then by the stored value (Map 1: business status, stage name cut to 100 or
 // stage key of every version's stage rows), and a never-started record gets the initial status (ruling 1: on a responsible initial status it is started as record.create starts it). Anything no
@@ -28,6 +29,12 @@ public sealed record CutoverLegacy(IReadOnlyList<string> ObjectTypes, IReadOnlyD
     /// <summary>SCRUM-1399: the permissions of the old workflow the delivered steps give to their roles alone.</summary>
     public IReadOnlyList<string> Permissions { get; init; } = [];
 
+    /// <summary>
+    /// SCRUM-1399: <c>"keepsStatus": true</c>: the record carried this approval in its own status already, beside the old run. Only the history moves: the status is not written, and a run that is
+    /// still open goes on in the record.
+    /// </summary>
+    public bool KeepsStatus { get; init; }
+
     /// <summary>The block of a flow root: null when there is none, or for a block with <c>entity</c> (an EF entity flow, E2 IC1, left to its own cut-over).</summary>
     public static CutoverLegacy? Of(JsonNode? root)
     {
@@ -39,6 +46,7 @@ public sealed record CutoverLegacy(IReadOnlyList<string> ObjectTypes, IReadOnlyD
         {
             Workflow = EntityJson.Str(legacy["module"]) is { } module && EntityJson.Str(legacy["context"]) is { } context ? (module, context) : null,
             Permissions = (legacy["permissions"] as JsonArray ?? []).Select(EntityJson.Str).OfType<string>().ToList(),
+            KeepsStatus = legacy["keepsStatus"] is JsonValue keeps && keeps.TryGetValue<bool>(out var on) && on,
         };
     }
 
@@ -90,6 +98,9 @@ public interface ICutoverTarget
 
     /// <summary>Opens the task of the record's status, with the old stage's resolution state and details; returns its id.</summary>
     Task<int> OpenTaskAsync(int id, string status, DateTime enteredAtUtc, string? state, string? details, CancellationToken ct);
+
+    /// <summary>SCRUM-1399: whether the record has an open task of this flow.</summary>
+    Task<bool> HasTaskAsync(int id, CancellationToken ct);
 
     Task AddCandidateAsync(int task, FlowCandidate candidate, CancellationToken ct);
 

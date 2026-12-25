@@ -29,9 +29,10 @@ public sealed class ModelFlowCutoverRun(PEMSDbContext db, RecordType type, Model
         {
             if (ModelFlowActors.Employee(row.GetValueOrDefault("id")) is not { } id) continue;
             var mine = byRecord[id].OrderByDescending(i => i.StartDate).ThenByDescending(i => i.WorkflowInstanceId).ToList();
-            if (mine.Count == 0 && type.Beside is not null) continue;   // SCRUM-1399: a flow beside the record that never ran
+            if (mine.Count == 0 && (type.Beside is not null || legacy.KeepsStatus)) continue;   // SCRUM-1399: a flow beside the record that never ran
             _report.Records++;
-            await RecordAsync(row, id, mine, map, ct);
+            if (legacy.KeepsStatus) await HistoryOnlyAsync(row, id, mine, ct);
+            else await RecordAsync(row, id, mine, map, ct);
         }
         await db.SaveChangesAsync(ct);
         await target.LedgerAsync(_report, ct);
@@ -72,14 +73,7 @@ public sealed class ModelFlowCutoverRun(PEMSDbContext db, RecordType type, Model
         if (newest is null && stored is null && flow.Status(status) is { Responsible: true }) { await StartAsync(row, id, status, ct); return; }
         if (type.Beside is null && !Equals(stored, status)) { await target.SetStatusAsync(id, status, ct); _report.Changed++; }
 
-        var byInstance = _history.ToLookup(h => h.WorkflowInstanceId);
-        foreach (var (h, instance) in mine.SelectMany(i => byInstance[i.WorkflowInstanceId], (i, h) => (h, i)).OrderBy(x => x.h.ActionDate).ThenBy(x => x.h.WorkflowHistoryId))
-        {
-            var carried = ModelFlowCutover.HistoryRow(h, instance, _statuses, legacy, flow, _userNames);
-            await target.AddHistoryAsync(id, carried, ct);
-            _report.History++;
-            if (carried.CreatedBy is null) _report.HistoryWithoutUser++;
-        }
+        await HistoryAsync(id, mine, ct);
         foreach (var instance in mine.Where(i => i.Status == "Running"))
         {
             var open = _lines[instance.WorkflowInstanceId].Where(s => s.Status == "Pending").ToList();
@@ -88,6 +82,38 @@ public sealed class ModelFlowCutoverRun(PEMSDbContext db, RecordType type, Model
         }
         if (before is not null) await GoOnAsync(row, id, status, newest!, ct);
         else if (type.Beside is not null && newest is { Status: not "Migrated" }) await target.OpenTaskAsync(id, status, Utc(newest.CompletionDate ?? newest.StartDate), null, null, ct);   // the end of the run
+    }
+
+    /// <summary>The history of the instances of one record, in the order it was written.</summary>
+    private async Task HistoryAsync(int id, List<WorkflowInstance> mine, CancellationToken ct)
+    {
+        var byInstance = _history.ToLookup(h => h.WorkflowInstanceId);
+        foreach (var (h, instance) in mine.SelectMany(i => byInstance[i.WorkflowInstanceId], (i, h) => (h, i)).OrderBy(x => x.h.ActionDate).ThenBy(x => x.h.WorkflowHistoryId))
+        {
+            var carried = ModelFlowCutover.HistoryRow(h, instance, _statuses, legacy, flow, _userNames);
+            await target.AddHistoryAsync(id, carried, ct);
+            _report.History++;
+            if (carried.CreatedBy is null) _report.HistoryWithoutUser++;
+        }
+    }
+
+    /// <summary>
+    /// SCRUM-1399 (<see cref="CutoverLegacy.KeepsStatus"/>): the history of the runs, and for one that is still open a last row that says where it goes on. The record waits at its own status as
+    /// before; the task My Work lists it by is opened when it has none (it entered that status before the flow engine), and nobody is told again.
+    /// </summary>
+    private async Task HistoryOnlyAsync(Dictionary<string, object?> row, int id, List<WorkflowInstance> mine, CancellationToken ct)
+    {
+        await HistoryAsync(id, mine, ct);
+        var running = mine.Where(i => i.Status == "Running").ToList();
+        if (running.Count == 0) return;
+        var status = flow.Current(row.GetValueOrDefault(_field.Name));
+        await target.AddHistoryAsync(id, new CutoverHistoryRow(null, status, status, null, null, null, DateTime.UtcNow, null, true, "Migrate"), ct);
+        if (flow.Status(status) is { Final: false } && !await target.HasTaskAsync(id, ct))
+        {
+            await target.OpenTaskAsync(id, status!, Utc(running[0].StartDate), null, null, ct);
+            _report.Tasks++;
+        }
+        foreach (var instance in running) Close(instance, _lines[instance.WorkflowInstanceId].Where(s => s.Status == "Pending").ToList());
     }
 
     /// <summary>Ruling 1: a never-started record whose initial status is responsible starts as record.create starts it, by its creator.</summary>
@@ -183,6 +209,8 @@ public sealed class SqlCutoverTarget(IServiceProvider services, PEMSDbContext db
 
     public async Task<int> OpenTaskAsync(int id, string status, DateTime enteredAtUtc, string? state, string? details, CancellationToken ct)
         => ModelFlowActors.Employee(await RecordDb.ScalarAsync(db, TaskInsert, [Module, Model, id, status, enteredAtUtc, state, details, Actor], ct))!.Value;
+
+    public async Task<bool> HasTaskAsync(int id, CancellationToken ct) => await ModelFlowActors.OpenTaskAsync(db, type, id, ct) is not null;
 
     public Task AddCandidateAsync(int task, FlowCandidate candidate, CancellationToken ct)
         => RecordDb.ExecuteAsync(db, ModelFlowActors.CandidateInsert, [task, candidate.Employee, candidate.Selected, candidate.Reason, Actor], ct);

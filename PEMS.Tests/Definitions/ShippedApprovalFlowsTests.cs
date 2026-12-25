@@ -39,7 +39,6 @@ public sealed class ShippedApprovalFlowsTests
         { "supply.purchase-order-approval", "approval [votes all]: Approve>completed, Reject>rejected" },
         { "supply.purchase-route", "review [Supply.Manager]: Approve>completed, Reject>rejected" },
         { "supply.supplier-evaluation", "submitted [Supply.Manager]: Approve>completed, Reject>rejected" },
-        { "warehouse.irn-disposition", "qadispositionapproval [SystemAdmin|QAManager]: Approve>completed, Reject>rejected" },
         { "warehouse.irn-hold-resolution", "holdresolution [WH.Manager]: Cancel>cancelled, Complete>completed" },
         { "warehouse.warehouse-intake", "warehouseintake [WH.Manager|WH.Storekeeper]: Cancel>cancelled, Complete>completed" },
         { "work.work-order-review", "discipline-review [votes all]: Approve>completed, Reject>rejected" },

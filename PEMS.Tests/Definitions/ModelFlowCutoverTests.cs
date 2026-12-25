@@ -113,6 +113,8 @@ public sealed class ModelFlowCutoverTests : IDisposable
         public Task<int> OpenTaskAsync(int id, string status, DateTime enteredAtUtc, string? state, string? details, CancellationToken ct) { Tasks.Add((id, status, enteredAtUtc, state)); return Task.FromResult(Tasks.Count); }
         public List<(int Task, CarriedVote Vote)> Votes { get; } = [];
         public Task AddVoteAsync(int task, int id, string status, CarriedVote vote, CancellationToken ct) { Votes.Add((task, vote)); return Task.CompletedTask; }
+        public HashSet<int> WithTask { get; } = [];
+        public Task<bool> HasTaskAsync(int id, CancellationToken ct) => Task.FromResult(WithTask.Contains(id));
         public Task AddCandidateAsync(int task, FlowCandidate candidate, CancellationToken ct) { Candidates.Add((task, candidate)); return Task.CompletedTask; }
         public Task<ActionOutcome?> StartAsync(Dictionary<string, object?> row, string userName, CancellationToken ct) { Starts.Add((Convert.ToInt32(row["id"], CultureInfo.InvariantCulture), userName)); return Task.FromResult(StartRefusal); }
         public List<(int Id, string Status, int? Initiator)> Entered { get; } = [];
@@ -451,6 +453,51 @@ public sealed class ModelFlowCutoverTests : IDisposable
         Assert.Equal(new[] { ("role:Unit:3", "Approve"), ("role:Unit:4", "Pending") }, target.Votes.Select(v => (v.Vote.Participant, v.Vote.Decision)));
         Assert.Equal("Migrated", Ctx.WorkflowInstances.Single(i => i.WorkflowInstanceId == running.WorkflowInstanceId).Status);
         Assert.Equal("Completed", Ctx.WorkflowInstances.Single(i => i.WorkflowInstanceId == ended.WorkflowInstanceId).Status);
+    }
+
+    /// <summary>SCRUM-1399: the disposition approval of a goods receipt ran beside the receipt, which carries the same decision in its own status.</summary>
+    [Fact]
+    public async Task An_approval_the_record_carries_itself_moves_its_history_only_and_goes_on_in_the_record()
+    {
+        var root = JsonNode.Parse(ShippedFlows.Head("warehouse.irn").PayloadJson)!.AsObject();
+        var (flow, legacy) = (ModelFlow.Parse("warehouse.irn", root.ToJsonString())!, CutoverLegacy.Of(root)!);
+        Assert.Empty(ModelFlowCutover.Problems(root, flow));
+        var definition = new WorkflowDefinition { Name = "IRN disposition", Category = "DispositionApproval", Module = "IRN" };
+        var version = new WorkflowVersion { Definition = definition, VersionNumber = 1, Status = "Published" };
+        Ctx.WorkflowVersions.Add(version);
+        Ctx.SaveChanges();
+        var qa = new WorkflowStage { WorkflowVersionId = version.WorkflowVersionId, Name = "QADispositionApproval", StageOrder = 1, ResponsibleRole = "SystemAdmin,QAManager" };
+        Ctx.WorkflowStages.Add(qa);
+        Ctx.SaveChanges();
+        WorkflowInstance Run(int record, string status)
+        {
+            var run = Instance(record, status, status == "Running" ? qa : null, "IrnReceiptDisposition");
+            run.WorkflowVersionId = version.WorkflowVersionId;
+            History(run, null, qa, "Start", 7);
+            return run;
+        }
+        var open = Run(1, "Running");
+        Ctx.WorkflowInstanceStages.Add(new WorkflowInstanceStage { WorkflowInstanceId = open.WorkflowInstanceId, WorkflowStageId = qa.WorkflowStageId, AssignedToRole = "QAManager", Status = "Pending", AssignedDate = Now });
+        var ended = Run(2, "Completed");
+        History(ended, qa, null, "Approve", 21, Now.AddHours(1));
+        var listed = Run(3, "Running");
+        Dictionary<string, object?> Receipt(int id, string state) => new() { ["id"] = id, ["state"] = state };
+        var target = new Target(Receipt(1, "pending-approval"), Receipt(2, "closed"), Receipt(3, "pending-approval"), Receipt(4, "draft")) { WithTask = { 3 } };
+
+        var report = await new ModelFlowCutoverRun(Ctx, ModelRecords.Parse("warehouse", "irn", ShippedDefinitions.Payload("model", "warehouse.irn").ToJsonString()), flow, legacy, target).RunAsync(default);
+
+        Assert.True(report.Complete);
+        Assert.Equal(3, report.Records);   // the fourth never ran
+        Assert.Empty(target.Statuses);
+        Assert.Empty(target.Votes);
+        Assert.Empty(target.Candidates);
+        Assert.Equal((1, "pending-approval"), Assert.Single(target.Tasks.Select(t => (t.Id, t.Status))));   // the receipt's own step, which My Work lists it by; the third has it
+        Assert.Equal(new[] { "Start", "Migrate" }, target.History.Where(h => h.Id == 1).Select(h => h.Row.Action));
+        Assert.Equal(new[] { null, "approve" }, target.History.Where(h => h.Id == 2).Select(h => h.Row.Transition));
+        Assert.Equal("Goes on in the record", PEMS.Web.Models.WorkflowComponents.Taken("Migrate", false).Title);
+        Assert.All(new[] { open, listed }, r => Assert.Equal("Migrated", Ctx.WorkflowInstances.Single(i => i.WorkflowInstanceId == r.WorkflowInstanceId).Status));
+        Assert.Equal("Completed", Ctx.WorkflowInstances.Single(i => i.WorkflowInstanceId == ended.WorkflowInstanceId).Status);
+        Assert.All(flow.Leaving("pending-approval"), t => Assert.Equal("SystemAdmin|QAManager", string.Join("|", t.Roles)));   // the same people decide
     }
 
     // ---- the keyed check

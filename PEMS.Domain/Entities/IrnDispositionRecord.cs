@@ -5,7 +5,7 @@ namespace PEMS.Domain.Entities;
 /// <summary>
 /// طبق ممیزی Material Management (Gap B) + Step 3: یک رکورد Disposition برای یک IrnReceipt -
 /// تصمیم فنی بازرس (Accepted/Rejected/Hold به‌ازای هر خط، روی IrnReceiptLine ثبت می‌شود) + تایید
-/// رسمی (گردش‌کار warehouse.irn-disposition کنار رسید). اگر تایید Reject شود، بازرس باید Disposition را دوباره ثبت کند - پس ممکن است
+/// رسمی (گام‌های approve و reject خود گردش‌کار warehouse.irn). اگر تایید Reject شود، بازرس باید Disposition را دوباره ثبت کند - پس ممکن است
 /// چند IrnDispositionRecord برای یک IrnReceipt وجود داشته باشد (آخرین رکورد با WorkflowOutcome
 /// هنوز null یا "Approved"، معتبر است). وضعیت تأیید در تاریخچه‌ی همان گردش‌کار است، نه این‌جا.
 /// </summary>

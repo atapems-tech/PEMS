@@ -22,7 +22,8 @@
           "slug",
           "model",
           "statuses",
-          "transitions"
+          "transitions",
+          "legacy"
         ]
       }
     },
@@ -727,6 +728,22 @@
           }
         ]
       }
-    ]
+    ],
+    "legacy": {
+      "module": "IRN",
+      "context": "DispositionApproval",
+      "objectTypes": [
+        "IrnReceiptDisposition"
+      ],
+      "keepsStatus": true,
+      "stages": {
+        "qadispositionapproval": "pending-approval",
+        "QADispositionApproval": "pending-approval"
+      },
+      "completed": "closed",
+      "rejected": "submitted",
+      "returned": "pending-approval",
+      "cancelled": "submitted"
+    }
   }
 }

@@ -1,3 +1,3 @@
 # path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
 PEMS.Web/Models/ErrorViewModel.cs | clean | 06b77e963e |  | 
-PEMS.Web/Models/WorkflowComponents.cs | clean | 85765f3e77 |  | 
+PEMS.Web/Models/WorkflowComponents.cs | clean | 480ed2112c |  | 

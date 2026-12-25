@@ -155,7 +155,7 @@ public class MyWorkInboxTests
     [InlineData("permits.permit", "permits.permit-approval", 7, "/Permit/Details/7")]
     [InlineData("documents.technical-query", "documents.technical-query-response", 9, "/p/technical-query-details?id=9")]
     [InlineData("supply.contract", "supply.contract-finalization", 14, "/p/contract-details?id=14")]
-    [InlineData("warehouse.irn", "warehouse.irn-disposition", 15, "/Warehouse/IrnReceipt/Details/15")]
+    [InlineData("warehouse.irn", "warehouse.irn-hold-resolution", 15, "/Warehouse/IrnReceipt/Details/15")]
     [InlineData("work.work-order", "work.work-order-review", 18, "/WorkOrder/Details/18")]
     [InlineData("work.work-order", null, 16, "/work/work-order/16")]   // the flow of the model itself: its record
     public void Links_open_the_page_of_the_flow_beside_a_record_or_the_record(string type, string? flow, int id, string expected)

@@ -15,6 +15,7 @@ public static class WorkflowComponents
         ["Cancel"] = ("Cancelled", "لغو شد", "danger"),
         ["Reopen"] = ("Reopened", "بازگشایی شد", "warning"),
         ["Start"] = ("Started", "شروع شد", "info"),
+        ["Migrate"] = ("Goes on in the record", "در خود رکورد ادامه دارد", "info"),
     };
 
     /// <summary>The line of an act that was taken; an act without a text of its own shows its name.</summary>

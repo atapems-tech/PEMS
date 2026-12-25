@@ -21,6 +21,13 @@ public static class LegacyFlowChanges
     public static async Task<(ModelFlow Flow, CutoverLegacy Legacy)?> PublishAsync(IServiceProvider services, PEMSDbContext db, PublishedDefinition published, CutoverLegacy legacy, ILogger logger, CancellationToken ct)
     {
         if (legacy.Workflow is not { } old || await InForceAsync(db, legacy, ct) is not { } version || JsonNode.Parse(published.PayloadJson) is not JsonObject delivered) return null;
+        if (legacy.KeepsStatus)   // the steps are the record's own: a stage of the old workflow has no place of its own in them
+        {
+            if (version is { VersionNumber: > 1 } && version.ChangeSummary?.StartsWith("shipped:", StringComparison.Ordinal) != true)
+                logger.LogWarning("The flow {Flow} took the place of the workflow {Module}/{Context}; the changes of this installation were not carried over and stay readable in the old workflow tables.",
+                    published.Key, old.Module, old.Context);
+            return null;
+        }
         var mine = new Overlay(delivered, legacy, published.Key);
         mine.Lay(version);
         var was = new Overlay(delivered, legacy, published.Key);

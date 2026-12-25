@@ -10,7 +10,6 @@ public static class ShippedFlows
     public const string Contract = "supply.contract-finalization";
     public const string Permit = "permits.permit-approval";
     public const string WorkOrderReview = "work.work-order-review";
-    public const string IrnDisposition = "warehouse.irn-disposition";
     public const string IrnHoldResolution = "warehouse.irn-hold-resolution";
     public const string MaintenanceStrategy = "maintenance.strategy-approval";
     public const string PreProcurement = "supply.pre-procurement";
