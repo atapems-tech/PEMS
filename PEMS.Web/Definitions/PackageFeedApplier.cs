@@ -2,11 +2,8 @@ using System.ComponentModel.DataAnnotations;
 using System.Reflection;
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
-using PEMS.Application.Definitions;
 using PEMS.Application.Migration;
-using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
-using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
@@ -51,7 +48,7 @@ public sealed class PackageFeedApplier(IServiceScopeFactory scopes, EntityCatalo
     /// Applies the data sets of a verified package. <paramref name="dryRun"/> only plans. With <paramref name="allOrNothing"/> (the default) nothing is written when any row of any data set is refused.
     /// The caller's roles must hold the create permission of every entity that gets a new row and the edit permission of every entity that gets a changed row.
     /// </summary>
-    public async Task<FeedApplyResult> ApplyAsync(PackageManifest manifest, IReadOnlyDictionary<string, byte[]> files, string packageHash, IReadOnlyCollection<string> roles, string? userName,
+    public async Task<FeedApplyResult> ApplyAsync(PackageManifest manifest, IReadOnlyDictionary<string, byte[]> files, IReadOnlyCollection<string> roles,
         bool dryRun = false, bool allOrNothing = true, CancellationToken ct = default)
     {
         var results = new List<FeedDataSetResult>();

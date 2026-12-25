@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Reflection;
-using System.Security.Claims;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
@@ -704,8 +703,7 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
     private async Task<IReadOnlyList<string>> VisibleMenuAsync(IReadOnlyCollection<string> roles)
     {
         var builder = new PEMS.Web.Navigation.DynamicSidebarBuilder(world.Services.GetRequiredService<PEMS.Application.Interfaces.INavigationMenuService>(), world.MenuVisibility, null, world.Modules);
-        var user = new ClaimsPrincipal(new ClaimsIdentity(roles.Select(r => new Claim(ClaimTypes.Role, r)).Append(new Claim(ClaimTypes.Name, SurfaceWorld.Probe)), "surface"));
-        var nodes = await builder.BuildAsync(user, roles.ToList(), new PEMS.Web.Navigation.SidebarRouteContext(null, "", ""), i => i.ExternalPath, k => k);
+        var nodes = await builder.BuildAsync(roles.ToList(), new PEMS.Web.Navigation.SidebarRouteContext(null, "", ""), i => i.ExternalPath, k => k);
         return nodes.SelectMany(n => new[] { n }.Concat(n.Descendants())).Select(n => n.Key).Distinct().Order(StringComparer.Ordinal).ToList();
     }
 

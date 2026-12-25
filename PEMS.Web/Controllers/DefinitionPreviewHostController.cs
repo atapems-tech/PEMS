@@ -45,7 +45,7 @@ public sealed class DefinitionPreviewHostController(PageRenderer renderer, Compo
         var manifest = catalog.All().FirstOrDefault(m => string.Equals(m.Key, key, StringComparison.OrdinalIgnoreCase));
         if (manifest is null) return NotFound();
         var page = SamplePage(manifest.Key, manifest.Sample);
-        return await RenderAsync("component", manifest.Key, page, null, PreviewOptions.From(culture, dir, theme), $"/preview/component/{Uri.EscapeDataString(manifest.Key)}", ct);
+        return await RenderAsync(manifest.Key, page, null, PreviewOptions.From(culture, dir, theme), $"/preview/component/{Uri.EscapeDataString(manifest.Key)}", ct);
     }
 
     /// <summary>A version of a page definition (<c>ref</c> = appKey:kind:key, <c>version</c> a number, the draft when absent): the draft is rendered as it would be after publish.</summary>
@@ -65,13 +65,13 @@ public sealed class DefinitionPreviewHostController(PageRenderer renderer, Compo
         var root = JsonNode.Parse(document) as JsonObject;
         if (root is null) return BadRequest();
         var query = version is null ? "" : "&version=" + version;
-        return await RenderAsync("page", summary.Key, root, summary.TitleJson, PreviewOptions.From(culture, dir, theme), $"/preview/definition?ref={Uri.EscapeDataString(@ref!)}{query}".Replace("&&", "&"), ct, parts[0]);
+        return await RenderAsync(summary.Key, root, summary.TitleJson, PreviewOptions.From(culture, dir, theme), $"/preview/definition?ref={Uri.EscapeDataString(@ref!)}{query}".Replace("&&", "&"), ct, parts[0]);
     }
 
     private async Task<bool> MayAsync(CancellationToken ct)
         => await access.CanOpenAsync(Permission, User.Claims.Where(c => c.Type == System.Security.Claims.ClaimTypes.Role).Select(c => c.Value).ToList(), ct);
 
-    private async Task<IActionResult> RenderAsync(string kind, string key, JsonObject root, string? titleJson, PreviewOptions options, string baseUrl, CancellationToken ct, string appKey = "core")
+    private async Task<IActionResult> RenderAsync(string key, JsonObject root, string? titleJson, PreviewOptions options, string baseUrl, CancellationToken ct, string appKey = "core")
     {
         var culture = CultureInfo.GetCultureInfo(options.Culture);
         CultureInfo.CurrentUICulture = culture;

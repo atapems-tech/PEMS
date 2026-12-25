@@ -42,7 +42,7 @@ public abstract partial class EntityWriteAction
         }
         CheckTransform(p["transform"], entity, errors);
         foreach (var (rule, at) in Objects(p["unique"], "/unique", "A unique rule is an object.", errors)) CheckUnique(rule, at, entity, errors);
-        errors.AddRange(EntityJson.CheckDeny(p["deny"], entity));
+        errors.AddRange(EntityJson.CheckDeny(p["deny"], []));
         CheckExists(p["exists"], entity, errors);
         CheckFallbacks(p["fallbacks"], entity, errors);
         if (p["tree"] is { } tree && !IsTree(tree, entity)) errors.Add(UnknownField("/tree/parent", $"tree is {{ parent }}: a nullable property of {entity.Name} holding the key of its parent row."));

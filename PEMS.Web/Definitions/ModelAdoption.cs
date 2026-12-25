@@ -320,8 +320,6 @@ public static class ModelAdoptions
     /// <summary>Records the resolved table of an adopted model (at start; a test sets one directly).</summary>
     public static void Set(string key, AdoptedTable table) => Tables[key] = table;
 
-    private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
-
     internal static string Literal(string text) => "N'" + text.Replace("'", "''", StringComparison.Ordinal) + "'";
 
     /// <summary>SCRUM-1250 (P2): what a system slug mapped to null reads as: every row is active, none has a creation time. A sub-select, so an ORDER BY may name it (SQL Server refuses a constant there).</summary>

@@ -1,6 +1,5 @@
 using System.Globalization;
 using PEMS.Application.ActorResolution;
-using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
 using PEMS.WorkflowPlatform.Entities;
 using PEMS.WorkflowPlatform.Interfaces;

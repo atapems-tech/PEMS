@@ -1,5 +1,3 @@
-using PEMS.Licensing.Formats;
-
 namespace PEMS.Licensing.Fingerprint;
 
 /// <summary>

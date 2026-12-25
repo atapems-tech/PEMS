@@ -33,7 +33,7 @@ public class AccessControlParityTests
 
         var accessControl = new AccessControlService(ctx);
         var permissionService = new PermissionService(ctx, accessControl);
-        var roleModuleActionService = new RoleModuleActionService(ctx, accessControl);
+        var roleModuleActionService = new RoleModuleActionService(accessControl);
 
         await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx);
 

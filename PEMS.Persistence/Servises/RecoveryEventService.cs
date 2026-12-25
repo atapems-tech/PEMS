@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using PEMS.Application.Common;
@@ -16,7 +15,6 @@ public class RecoveryEventService : IRecoveryEventService
 {
     public const string SecurityEventsUrl = "/Admin/SecurityEvents";
     public const string NotificationRelatedType = "SecurityEvent";
-    private const int MaxPageSize = 200;
 
     private readonly PEMSDbContext _ctx;
     private readonly UserManager<ApplicationUser> _users;

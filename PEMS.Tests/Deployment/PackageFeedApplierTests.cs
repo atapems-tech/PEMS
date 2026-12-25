@@ -4,7 +4,6 @@ using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Definitions;
 using PEMS.Application.Migration;
 using PEMS.Domain.Entities;
-using PEMS.Persistence.Context;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 using PEMS.Web.Services;
@@ -52,7 +51,7 @@ public sealed class PackageFeedApplierTests
     }
 
     private static Task<FeedApplyResult> Apply(PackageFeedApplier a, (PackageManifest Manifest, IReadOnlyDictionary<string, byte[]> Files) p, bool dryRun = false)
-        => a.ApplyAsync(p.Manifest, p.Files, "hash", ["SystemAdmin"], "hamid", dryRun);
+        => a.ApplyAsync(p.Manifest, p.Files, ["SystemAdmin"], dryRun);
 
     [Fact]
     public async Task A_feed_adds_its_rows_and_a_second_run_of_the_same_package_changes_nothing()
@@ -122,7 +121,7 @@ public sealed class PackageFeedApplierTests
     public async Task An_entity_the_catalog_does_not_register_is_refused()
     {
         var manifest = new PackageManifest(1, PackageKind.Feed, null, "1.1.0", null, [], [new PackageDataSet("Users", "append", "data/Users.json", 1)], new Dictionary<string, string>(), "vendor-1", "sig");
-        var result = await Applier().ApplyAsync(manifest, new Dictionary<string, byte[]> { ["data/Users.json"] = Encoding.UTF8.GetBytes("""{ "keyFields": ["Id"], "rows": [ { "Id": "1" } ] }""") }, "h", ["SystemAdmin"], "hamid");
+        var result = await Applier().ApplyAsync(manifest, new Dictionary<string, byte[]> { ["data/Users.json"] = Encoding.UTF8.GetBytes("""{ "keyFields": ["Id"], "rows": [ { "Id": "1" } ] }""") }, ["SystemAdmin"]);
         Assert.False(result.Ok);
         Assert.Contains("not one a feed may write", result.Error);
     }

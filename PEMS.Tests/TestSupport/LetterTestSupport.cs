@@ -3,7 +3,6 @@ using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
-using PEMS.Persistence.Services;
 using Microsoft.AspNetCore.Identity;
 
 namespace PEMS.Tests.TestSupport;

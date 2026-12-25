@@ -87,7 +87,7 @@ public sealed class RecordWritesTests
     [Fact]
     public void A_status_move_recomputes_and_refreshes_rollups_but_checks_no_save_rule()
     {
-        Assert.Equal(["compute", "rollups"], RecordWrites.AfterStatusMoveSteps(Type()));
-        Assert.DoesNotContain("rules", RecordWrites.AfterStatusMoveSteps(Type()));
+        Assert.Equal(["compute", "rollups"], RecordWrites.AfterStatusMoveSteps);
+        Assert.DoesNotContain("rules", RecordWrites.AfterStatusMoveSteps);
     }
 }

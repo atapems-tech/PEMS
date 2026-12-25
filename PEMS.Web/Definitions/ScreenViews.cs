@@ -205,7 +205,7 @@ public static class ScreenViews
     {
         var kind = Kind(view);
         if (kind == "preview") return PreviewInstance(screenKey, view);   // SCRUM-1294 IB6b
-        if (kind == "attachments") return AttachmentsInstance(screenKey, view);   // SCRUM-1294 IB5
+        if (kind == "attachments") return AttachmentsInstance(screenKey);   // SCRUM-1294 IB5
         var id = screenKey.Replace('.', '-') + "-view";
         var itemUrl = model.Address + "/{id}";
         var title = Shown(model, Str(view["title"]) ?? model.TitleField ?? "id")!;
@@ -563,7 +563,7 @@ public static class ScreenViews
         };
     }
 
-    private static JsonObject AttachmentsInstance(string screenKey, JsonObject view) => new()
+    private static JsonObject AttachmentsInstance(string screenKey) => new()
     {
         ["id"] = InstanceId,
         ["component"] = "def:related-table",

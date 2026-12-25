@@ -159,7 +159,7 @@ public class WorkflowDefinitionService : IWorkflowDefinitionService
     private async Task SaveAsync(CancellationToken ct)
     {
         try { await _db.SaveChangesAsync(ct); }
-        catch (DbUpdateConcurrencyException ex)
+        catch (DbUpdateConcurrencyException)
         {
             if (_db is DbContext c) c.ChangeTracker.Clear();
             throw new WorkflowConcurrencyConflictException(T("این Draft گردش‌کار هم‌زمان توسط مدیر دیگری تغییر کرد؛ صفحه را دوباره بارگذاری کنید.", "This workflow draft was changed by another administrator. Reload before continuing."));

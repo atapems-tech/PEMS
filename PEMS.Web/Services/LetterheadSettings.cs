@@ -1,5 +1,3 @@
-using Microsoft.Extensions.Configuration;
-
 namespace PEMS.Web.Services;
 
 /// <summary>The letterhead of the company for the letter PDF; read from the section "Letterhead" of appsettings (default: PEMS).</summary>

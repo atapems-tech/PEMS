@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using PEMS.Application.Definitions;
 using PEMS.Persistence.Context;
 using PEMS.UI.Abstractions;
 
@@ -54,7 +53,7 @@ public static class RecordWrites
     private static string[] Integrity(RecordType type) => type.Fields.Any(f => f.RequireActive || f.MustExist is not null) ? [LookupsExist] : [];
 
     /// <summary>The steps after a workflow moved a record's status: the computed fields and the rollups follow; no save rule is checked (a move never ran them).</summary>
-    public static IReadOnlyList<string> AfterStatusMoveSteps(RecordType type) => [Compute, Rollups];
+    public static readonly IReadOnlyList<string> AfterStatusMoveSteps = [Compute, Rollups];
 
     /// <summary>
     /// Creates one row (<paramref name="row"/>: the posted values; on success it also holds the new <c>id</c> and the number of a numbered field) with every step of <see cref="CreateSteps"/>.
@@ -196,7 +195,7 @@ public static class RecordWrites
     public static async Task<ActionOutcome?> AfterStatusMoveAsync(IServiceProvider services, PEMSDbContext db, RecordType type, IReadOnlyDictionary<string, object?> before, Dictionary<string, object?> after,
         string? userName, CancellationToken ct)
     {
-        foreach (var step in AfterStatusMoveSteps(type))
+        foreach (var step in AfterStatusMoveSteps)
         {
             ActionOutcome? refused = null;
             if (step == Compute && type.Fields.Any(f => f.Compute is not null))
