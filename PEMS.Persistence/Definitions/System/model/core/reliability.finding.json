@@ -1,0 +1,60 @@
+{
+  "kind": "model",
+  "key": "reliability.finding",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Finding",
+    "fa": "یافته"
+  },
+  "description": {
+    "en": "What a condition reading or an inspection found on an equipment, on the Findings table.",
+    "fa": "آنچه یک قرائت پایش وضعیت یا بازرسی روی تجهیز یافته است، روی جدول Findings."
+  },
+  "payload": {
+    "model": {
+      "module": "reliability",
+      "slug": "finding",
+      "titleField": "description"
+    },
+    "storage": {
+      "adopt": {
+        "table": { "name": "Findings", "key": "FindingId" },
+        "write": true,
+        "columns": {
+          "equipment": "EquipmentId",
+          "condition-reading": "ConditionReadingId",
+          "inspection-record": "InspectionRecordId",
+          "observed-at": "ObservedAt",
+          "description": "Description",
+          "recommended-action": "RecommendedAction",
+          "condition": "Condition",
+          "failure-mode": "FailureModeId",
+          "failure-cause": "FailureCauseId",
+          "work-request": "WorkRequestId",
+          "status": "Status"
+        },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+      }
+    },
+    "fields": [
+      { "slug": "equipment", "type": "lookup", "title": {"en": "Equipment", "fa": "تجهیز"}, "target": "assets.equipment", "required": true },
+      { "slug": "condition-reading", "type": "lookup", "title": {"en": "Condition reading", "fa": "قرائت"}, "target": "reliability.condition-reading" },
+      { "slug": "inspection-record", "type": "lookup", "title": {"en": "Inspection record", "fa": "بازرسی"}, "target": "assets.inspection" },
+      { "slug": "observed-at", "type": "datetime", "title": {"en": "Observed on", "fa": "تاریخ مشاهده"}, "default": "$now" },
+      { "slug": "description", "type": "text", "title": {"en": "Description", "fa": "توضیح"}, "multiline": true, "required": true },
+      { "slug": "recommended-action", "type": "text", "title": {"en": "Recommended action", "fa": "اقدام پیشنهادی"}, "multiline": true },
+      { "slug": "condition", "type": "text", "title": {"en": "Condition", "fa": "وضعیت"}, "multiline": true, "required": true },
+      { "slug": "failure-mode", "type": "lookup", "title": {"en": "Failure mode", "fa": "حالت خرابی"}, "target": "maintenance.failure-mode" },
+      { "slug": "failure-cause", "type": "lookup", "title": {"en": "Failure cause", "fa": "علت خرابی"}, "target": "maintenance.failure-cause" },
+      { "slug": "work-request", "type": "lookup", "title": {"en": "Work request", "fa": "درخواست کار"}, "target": "work.work-request" },
+      { "slug": "status", "type": "text", "title": {"en": "Status", "fa": "وضعیت"}, "multiline": true, "default": "Open" }
+    ],
+    "access": {
+      "everyone": ["read", "create", "edit"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "rowAccess": { "default": "none", "rules": [{"permission": "CMFinding.View"}] },
+      "gates": { "create": {"permission": "CMFinding.Create"}, "edit": {"permission": "CMFinding.Create"} }
+    }
+  }
+}

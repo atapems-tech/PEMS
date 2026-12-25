@@ -1,0 +1,40 @@
+{
+  "kind": "model",
+  "key": "maintenance.skill",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Skill",
+    "fa": "مهارت"
+  },
+  "description": {
+    "en": "The skills employees have and jobs ask for, on the Skills table.",
+    "fa": "مهارت‌هایی که کارکنان دارند و کارها لازم دارند، روی جدول Skills."
+  },
+  "payload": {
+    "model": {
+      "module": "maintenance",
+      "slug": "skill",
+      "titleField": "name"
+    },
+    "storage": {
+      "adopt": {
+        "table": { "name": "Skills", "key": "SkillId" },
+        "write": true,
+        "columns": { "name": "Name", "discipline": "DisciplineId", "description": "Description" },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+      }
+    },
+    "fields": [
+      { "slug": "name", "type": "text", "title": {"en": "Name", "fa": "نام"}, "maxLength": 150, "required": true },
+      { "slug": "discipline", "type": "lookup", "title": {"en": "Discipline", "fa": "دیسیپلین"}, "target": "organization.discipline" },
+      { "slug": "description", "type": "text", "title": {"en": "Description", "fa": "شرح"}, "multiline": true }
+    ],
+    "access": {
+      "everyone": ["read", "create", "edit"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "rowAccess": { "default": "none", "rules": [{"permission": "MaintenanceMasterData.View"}] },
+      "gates": { "create": {"permission": "MaintenanceMasterData.Create"}, "edit": {"permission": "MaintenanceMasterData.Edit"} }
+    }
+  }
+}

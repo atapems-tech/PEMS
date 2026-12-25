@@ -1,0 +1,58 @@
+{
+  "kind": "model",
+  "key": "production.recipe-item",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Recipe item",
+    "fa": "قلم دستور ساخت"
+  },
+  "description": {
+    "en": "The materials of a recipe, on the ProductionRecipeItems table.",
+    "fa": "مواد یک دستور ساخت، روی جدول ProductionRecipeItems."
+  },
+  "payload": {
+    "model": {
+      "module": "production",
+      "slug": "recipe-item",
+      "titleField": "material-name"
+    },
+    "storage": {
+      "adopt": {
+        "table": { "name": "ProductionRecipeItems", "key": "ProductionRecipeItemId" },
+        "write": true,
+        "columns": {
+          "production-recipe": "ProductionRecipeId",
+          "sequence-no": "SequenceNo",
+          "material-code": "MaterialCode",
+          "material-name": "MaterialName",
+          "item-type": "ItemType",
+          "standard-quantity-per-base": "StandardQuantityPerBase",
+          "unit": "Unit",
+          "scrap-allowance-percent": "ScrapAllowancePercent",
+          "is-critical": "IsCritical",
+          "notes": "Notes"
+        },
+        "system": { "is-active": null, "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+      }
+    },
+    "fields": [
+      { "slug": "production-recipe", "type": "lookup", "title": {"en": "Recipe ID", "fa": "فرمول"}, "target": "production.recipe", "required": true },
+      { "slug": "sequence-no", "type": "number", "title": {"en": "Sequence", "fa": "ترتیب"}, "default": 10 },
+      { "slug": "material-code", "type": "text", "title": {"en": "Component code", "fa": "کد قلم"}, "maxLength": 64, "required": true },
+      { "slug": "material-name", "type": "text", "title": {"en": "Component name", "fa": "نام قلم"}, "maxLength": 200, "required": true },
+      { "slug": "item-type", "type": "text", "title": {"en": "Item type", "fa": "نوع قلم"}, "maxLength": 32, "default": "Input" },
+      { "slug": "standard-quantity-per-base", "type": "decimal", "title": {"en": "Quantity per base output", "fa": "مقدار به ازای خروجی پایه"}, "precision": 18, "scale": 4, "default": 0 },
+      { "slug": "unit", "type": "text", "title": {"en": "Unit", "fa": "واحد"}, "maxLength": 32, "default": "KG" },
+      { "slug": "scrap-allowance-percent", "type": "decimal", "title": {"en": "Scrap allowance (%)", "fa": "درصد پرت مجاز"}, "precision": 6, "scale": 2, "default": 0 },
+      { "slug": "is-critical", "type": "bool", "title": {"en": "Critical component", "fa": "قلم بحرانی"}, "default": false },
+      { "slug": "notes", "type": "text", "title": {"en": "Notes", "fa": "یادداشت"}, "maxLength": 500 }
+    ],
+    "access": {
+      "everyone": ["read", "create"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "rowAccess": { "default": "none", "rules": [{"permission": "Production.View"}] },
+      "gates": { "create": {"permission": "Production.Edit"} }
+    }
+  }
+}

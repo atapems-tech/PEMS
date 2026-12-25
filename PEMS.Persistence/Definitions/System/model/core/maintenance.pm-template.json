@@ -1,0 +1,70 @@
+{
+  "kind": "model",
+  "key": "maintenance.pm-template",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "PM template",
+    "fa": "الگوی نگهداری پیشگیرانه"
+  },
+  "description": {
+    "en": "The templates a maintenance plan is made from, on the PMTemplates table.",
+    "fa": "الگوهایی که برنامه‌ی نگهداری از آن‌ها ساخته می‌شود، روی جدول PMTemplates."
+  },
+  "payload": {
+    "model": {
+      "module": "maintenance",
+      "slug": "pm-template",
+      "titleField": "name"
+    },
+    "storage": {
+      "adopt": {
+        "table": { "name": "PMTemplates", "key": "PMTemplateId" },
+        "write": true,
+        "columns": {
+          "code": "Code",
+          "name": "Name",
+          "name-fa": "NameFa",
+          "description": "Description",
+          "equipment-class": "EquipmentClassId",
+          "maintenance-strategy-type": "MaintenanceStrategyTypeId",
+          "maintenance-type": "MaintenanceTypeId",
+          "job-plan": "JobPlanId",
+          "trigger-type": "TriggerType",
+          "interval-days": "IntervalDays",
+          "meter-type": "MeterType",
+          "meter-interval": "MeterInterval",
+          "applicable-criticality-classes": "ApplicableCriticalityClasses",
+          "standard-reference": "StandardReferenceId",
+          "is-system-default": "IsSystemDefault",
+          "display-order": "DisplayOrder"
+        },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+      }
+    },
+    "fields": [
+      { "slug": "code", "type": "text", "title": {"en": "Code", "fa": "کد"}, "maxLength": 50, "required": true },
+      { "slug": "name", "type": "text", "title": {"en": "Name", "fa": "نام"}, "maxLength": 200, "required": true },
+      { "slug": "name-fa", "type": "text", "title": {"en": "Persian name", "fa": "نام فارسی"}, "maxLength": 200 },
+      { "slug": "description", "type": "text", "title": {"en": "Description", "fa": "شرح"}, "multiline": true },
+      { "slug": "equipment-class", "type": "lookup", "title": {"en": "Equipment class", "fa": "کلاس تجهیز"}, "target": "assets.equipment-class" },
+      { "slug": "maintenance-strategy-type", "type": "lookup", "title": {"en": "Strategy type", "fa": "نوع استراتژی"}, "target": "maintenance.strategy-type" },
+      { "slug": "maintenance-type", "type": "lookup", "title": {"en": "Maintenance type", "fa": "نوع تعمیرات"}, "target": "maintenance.type" },
+      { "slug": "job-plan", "type": "lookup", "title": {"en": "Job plan", "fa": "طرح کار"}, "target": "work.job-plan" },
+      { "slug": "trigger-type", "type": "text", "title": {"en": "Trigger type", "fa": "نوع محرک"}, "maxLength": 20, "default": "Calendar" },
+      { "slug": "interval-days", "type": "number", "title": {"en": "Interval (days)", "fa": "بازه (روز)"} },
+      { "slug": "meter-type", "type": "text", "title": {"en": "Meter type", "fa": "نوع کنتور"}, "maxLength": 30 },
+      { "slug": "meter-interval", "type": "decimal", "title": {"en": "Meter interval", "fa": "بازه‌ی کنتور"}, "precision": 18, "scale": 2 },
+      { "slug": "applicable-criticality-classes", "type": "text", "title": {"en": "Criticality classes", "fa": "کلاس‌های بحرانی‌بودن"}, "maxLength": 30 },
+      { "slug": "standard-reference", "type": "lookup", "title": {"en": "Standard reference", "fa": "استاندارد مرجع"}, "target": "maintenance.standard-reference" },
+      { "slug": "is-system-default", "type": "bool", "title": {"en": "Shipped", "fa": "همراه سامانه"}, "default": false },
+      { "slug": "display-order", "type": "number", "title": {"en": "Order", "fa": "ترتیب"}, "default": 0 }
+    ],
+    "access": {
+      "everyone": ["read", "edit"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "rowAccess": { "default": "none", "rules": [{"permission": "MaintenanceMasterData.View"}] },
+      "gates": { "edit": {"permission": "MaintenanceMasterData.Edit"} }
+    }
+  }
+}

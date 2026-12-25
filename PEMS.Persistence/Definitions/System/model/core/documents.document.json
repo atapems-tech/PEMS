@@ -1,0 +1,38 @@
+{
+  "kind": "model",
+  "key": "documents.document",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Document",
+    "fa": "سند"
+  },
+  "description": {
+    "en": "The register of controlled documents other records refer to, on the Documents table; read only.",
+    "fa": "فهرست سندهای کنترل‌شده که رکوردهای دیگر به آن‌ها ارجاع می‌دهند، روی جدول Documents؛ فقط خواندنی."
+  },
+  "payload": {
+    "model": {
+      "module": "documents",
+      "slug": "document",
+      "titleField": "title"
+    },
+    "storage": {
+      "adopt": {
+        "table": { "name": "Documents", "key": "DocumentId" },
+        "write": false,
+        "columns": { "document-no": "DocumentNo", "title": "Title" },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+      }
+    },
+    "fields": [
+      { "slug": "document-no", "type": "text", "title": {"en": "Document no.", "fa": "شماره مدرک"}, "multiline": true, "required": true },
+      { "slug": "title", "type": "text", "title": {"en": "Title", "fa": "عنوان"}, "multiline": true, "required": true }
+    ],
+    "access": {
+      "everyone": ["read"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "rowAccess": { "default": "none", "rules": [{"roles": ["SystemAdmin"]}] }
+    }
+  }
+}

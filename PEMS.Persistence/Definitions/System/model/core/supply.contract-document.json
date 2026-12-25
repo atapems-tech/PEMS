@@ -1,0 +1,68 @@
+{
+  "kind": "model",
+  "key": "supply.contract-document",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Contract document",
+    "fa": "سند قرارداد"
+  },
+  "description": {
+    "en": "The documents listed under a contract, on the ContractDocuments table.",
+    "fa": "سندهای فهرست‌شده زیر یک قرارداد، روی جدول ContractDocuments."
+  },
+  "payload": {
+    "model": {
+      "module": "supply",
+      "slug": "contract-document",
+      "titleField": "title"
+    },
+    "storage": {
+      "adopt": {
+        "table": {
+          "name": "ContractDocuments",
+          "key": "DocumentId",
+          "base": {
+            "name": "Documents",
+            "key": "DocumentId",
+            "columns": ["AIWorkflowStage", "CreatedBy", "CreatedDate", "DocumentKind", "DocumentNo", "DocumentType", "IsActive", "IsFrozen", "IsOnHold", "ModifiedBy", "ProjectId", "Status", "Title"]
+          }
+        },
+        "write": true,
+        "columns": {
+          "contract": "ContractId",
+          "document-no": "DocumentNo",
+          "title": "Title",
+          "document-type": "DocumentType",
+          "clause-reference": "ClauseReference",
+          "status": "Status",
+          "project": "ProjectId",
+          "document-kind": "DocumentKind",
+          "ai-stage": "AIWorkflowStage",
+          "frozen": "IsFrozen",
+          "on-hold": "IsOnHold"
+        },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+      }
+    },
+    "fields": [
+      { "slug": "contract", "type": "lookup", "title": {"en": "Contract", "fa": "قرارداد"}, "target": "supply.contract", "required": true },
+      { "slug": "document-no", "type": "text", "title": {"en": "Document no", "fa": "شماره سند"}, "multiline": true, "required": true },
+      { "slug": "title", "type": "text", "title": {"en": "Title", "fa": "عنوان"}, "multiline": true, "required": true },
+      { "slug": "document-type", "type": "text", "title": {"en": "Document type", "fa": "نوع سند"}, "multiline": true, "required": true },
+      { "slug": "clause-reference", "type": "text", "title": {"en": "Clause reference", "fa": "ارجاع بند"}, "multiline": true },
+      { "slug": "status", "type": "text", "title": {"en": "Status", "fa": "وضعیت"}, "multiline": true, "default": "Draft" },
+      { "slug": "project", "type": "lookup", "title": {"en": "Project", "fa": "پروژه"}, "target": "core.project", "required": true },
+      { "slug": "document-kind", "type": "text", "title": {"en": "Document kind", "fa": "گونه مدرک"}, "multiline": true, "default": "Engineering" },
+      { "slug": "ai-stage", "type": "text", "title": {"en": "AI stage", "fa": "مرحله‌ی هوش مصنوعی"}, "multiline": true, "default": "Uploaded" },
+      { "slug": "frozen", "type": "bool", "title": {"en": "Frozen", "fa": "منجمد"}, "default": false },
+      { "slug": "on-hold", "type": "bool", "title": {"en": "On hold", "fa": "متوقف"}, "default": false }
+    ],
+    "access": {
+      "everyone": ["read", "create"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "rowAccess": { "default": "none", "rules": [{"permission": "Contracts.View"}] },
+      "gates": { "create": {"permission": "Contracts.Edit"} }
+    }
+  }
+}

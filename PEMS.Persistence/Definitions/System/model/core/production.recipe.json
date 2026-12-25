@@ -1,0 +1,58 @@
+{
+  "kind": "model",
+  "key": "production.recipe",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Recipe",
+    "fa": "دستور ساخت"
+  },
+  "description": {
+    "en": "How a product is made, on the ProductionRecipes table.",
+    "fa": "چگونگی ساخت یک محصول، روی جدول ProductionRecipes."
+  },
+  "payload": {
+    "model": {
+      "module": "production",
+      "slug": "recipe",
+      "titleField": "name"
+    },
+    "storage": {
+      "adopt": {
+        "table": { "name": "ProductionRecipes", "key": "ProductionRecipeId" },
+        "write": true,
+        "columns": {
+          "code": "Code",
+          "name": "Name",
+          "production-product": "ProductionProductId",
+          "product-code": "ProductCode",
+          "product-name": "ProductName",
+          "version-number": "VersionNumber",
+          "manufacturing-mode": "ManufacturingMode",
+          "base-output-quantity": "BaseOutputQuantity",
+          "base-output-unit": "BaseOutputUnit",
+          "notes": "Notes"
+        },
+        "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+      }
+    },
+    "fields": [
+      { "slug": "code", "type": "text", "title": {"en": "Recipe code", "fa": "کد فرمول"}, "maxLength": 64, "required": true },
+      { "slug": "name", "type": "text", "title": {"en": "Recipe name", "fa": "نام فرمول"}, "maxLength": 200, "required": true },
+      { "slug": "production-product", "type": "lookup", "title": {"en": "Product (Operations catalog)", "fa": "محصول تولیدی (بهره‌برداری)"}, "target": "production.product" },
+      { "slug": "product-code", "type": "text", "title": {"en": "Product code", "fa": "کد محصول"}, "maxLength": 64 },
+      { "slug": "product-name", "type": "text", "title": {"en": "Product name", "fa": "نام محصول"}, "maxLength": 200 },
+      { "slug": "version-number", "type": "number", "title": {"en": "Version", "fa": "نسخه"}, "default": 1 },
+      { "slug": "manufacturing-mode", "type": "text", "title": {"en": "Manufacturing mode", "fa": "حالت تولید"}, "maxLength": 32, "default": "Hybrid" },
+      { "slug": "base-output-quantity", "type": "decimal", "title": {"en": "Base output quantity", "fa": "مقدار پایه خروجی"}, "precision": 18, "scale": 4, "default": 1 },
+      { "slug": "base-output-unit", "type": "text", "title": {"en": "Base unit", "fa": "واحد پایه"}, "maxLength": 32, "default": "EA" },
+      { "slug": "notes", "type": "text", "title": {"en": "Notes", "fa": "یادداشت"}, "maxLength": 1000 }
+    ],
+    "access": {
+      "everyone": ["read", "create"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "rowAccess": { "default": "none", "rules": [{"permission": "Production.View"}] },
+      "gates": { "create": {"permission": "Production.Create"} }
+    }
+  }
+}

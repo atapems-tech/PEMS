@@ -1,0 +1,50 @@
+{
+  "kind": "model",
+  "key": "maintenance.evaluation-limit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Evaluation limit",
+    "fa": "حد ارزیابی"
+  },
+  "description": {
+    "en": "The range of values that gives a status in an evaluation profile, on the EvaluationLimits table.",
+    "fa": "بازه‌ی مقداری که در یک پروفایل ارزیابی یک وضعیت را می‌دهد، روی جدول EvaluationLimits."
+  },
+  "payload": {
+    "model": {
+      "module": "maintenance",
+      "slug": "evaluation-limit",
+      "titleField": "status"
+    },
+    "storage": {
+      "adopt": {
+        "table": { "name": "EvaluationLimits", "key": "EvaluationLimitId" },
+        "write": true,
+        "columns": {
+          "evaluation-profile": "EvaluationProfileId",
+          "status": "Status",
+          "low-value": "LowValue",
+          "high-value": "HighValue",
+          "low-inclusive": "LowInclusive",
+          "high-inclusive": "HighInclusive"
+        },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+      }
+    },
+    "fields": [
+      { "slug": "evaluation-profile", "type": "lookup", "title": {"en": "Evaluation profile", "fa": "پروفایل ارزیابی"}, "target": "maintenance.evaluation-profile", "required": true },
+      { "slug": "status", "type": "text", "title": {"en": "Status", "fa": "وضعیت"}, "multiline": true, "required": true },
+      { "slug": "low-value", "type": "decimal", "title": {"en": "Low value", "fa": "مقدار پایین"}, "precision": 18, "scale": 2 },
+      { "slug": "high-value", "type": "decimal", "title": {"en": "High value", "fa": "مقدار بالا"}, "precision": 18, "scale": 2 },
+      { "slug": "low-inclusive", "type": "bool", "title": {"en": "Low value included", "fa": "شامل مقدار پایین"}, "default": false },
+      { "slug": "high-inclusive", "type": "bool", "title": {"en": "High value included", "fa": "شامل مقدار بالا"}, "default": false }
+    ],
+    "access": {
+      "everyone": ["read", "create", "edit"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "rowAccess": { "default": "none", "rules": [{"permission": "MaintenanceMasterData.View"}] },
+      "gates": { "create": {"permission": "MaintenanceMasterData.Create"}, "edit": {"permission": "MaintenanceMasterData.Edit"} }
+    }
+  }
+}

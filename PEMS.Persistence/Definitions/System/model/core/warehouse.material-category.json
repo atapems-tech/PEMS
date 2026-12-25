@@ -1,0 +1,40 @@
+{
+  "kind": "model",
+  "key": "warehouse.material-category",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Material category",
+    "fa": "گروه کالا"
+  },
+  "description": {
+    "en": "The tree of material categories, on the MaterialCategories table.",
+    "fa": "درخت گروه‌های کالا، روی جدول MaterialCategories."
+  },
+  "payload": {
+    "model": {
+      "module": "warehouse",
+      "slug": "material-category",
+      "titleField": "name"
+    },
+    "storage": {
+      "adopt": {
+        "table": { "name": "MaterialCategories", "key": "MaterialCategoryId" },
+        "write": true,
+        "columns": { "code": "Code", "name": "Name", "description": "Description", "parent-category": "ParentCategoryId" },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+      }
+    },
+    "fields": [
+      { "slug": "code", "type": "text", "title": {"en": "Code", "fa": "کد"}, "maxLength": 30, "required": true },
+      { "slug": "name", "type": "text", "title": {"en": "Name", "fa": "نام"}, "maxLength": 150, "required": true },
+      { "slug": "description", "type": "text", "title": {"en": "Description", "fa": "توضیحات"}, "multiline": true },
+      { "slug": "parent-category", "type": "lookup", "title": {"en": "Parent category", "fa": "دسته‌ی والد"}, "target": "warehouse.material-category" }
+    ],
+    "access": {
+      "everyone": ["read", "create", "edit"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "gates": { "create": {"permission": "InventoryMasterData.Create"}, "edit": {"permission": "InventoryMasterData.Edit"} }
+    }
+  }
+}
