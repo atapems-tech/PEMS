@@ -26,7 +26,6 @@ public sealed partial class KindDesigner
             => rows.Add(new RightRow(m, $"{key}.{verb}", owner, text, string.Join(", ", given[$"{key}.{verb}"].SelectMany(r => r.Split(", ")).Distinct(StringComparer.Ordinal))));
         string Text((string En, string Fa) label) => culture?.StartsWith("fa", StringComparison.OrdinalIgnoreCase) == true ? label.Fa : label.En;
         bool Asked(string key) => Clean(permission) is not { } only || only.StartsWith(key + ".", StringComparison.Ordinal);
-        var flows = (await AllAsync(SlugKinds.Workflow)).Select(d => d.Key).ToHashSet(StringComparer.Ordinal);
 
         foreach (var model in (await AllAsync(SlugKinds.Model)).Where(d => InModule(SlugKinds.Model, d.Key, m) && Asked(d.Key)))
         {
@@ -34,7 +33,6 @@ public sealed partial class KindDesigner
             foreach (var (verb, en, fa) in ModelVerbs) Add(model.Key, owner, verb, Text((en, fa)));
             var (_, document, _) = await ReadAsync($"core:{SlugKinds.Model}:{model.Key}");
             foreach (var verb in (document?["rights"] as JsonArray ?? []).Select(Str).OfType<string>().Where(OwnVerbs.ContainsKey)) Add(model.Key, owner, verb, Text(OwnVerbs[verb]));
-            if (!flows.Contains(model.Key)) continue;
             var (_, flow, _) = await ReadAsync($"core:{SlugKinds.Workflow}:{model.Key}");
             foreach (var step in (flow?["transitions"] as JsonArray ?? []).OfType<JsonObject>())
                 if (Str(step["slug"]) is { } slug) Add(model.Key, owner, slug, Label(slug, step["title"], culture));

@@ -107,7 +107,7 @@ public static class DefinitionSections
     public static IReadOnlyList<string> Parts(string pointer) => pointer.Length == 0 ? [] : pointer.Split('/').Skip(1).Select(Unescape).ToList();
 
     // the head's old kind when it has no origin (a container written after the conversion): the container kind's own
-    private static readonly IReadOnlyDictionary<string, string> DefaultOrigin = new Dictionary<string, string>(StringComparer.Ordinal)
+    public static readonly IReadOnlyDictionary<string, string> DefaultOrigin = new Dictionary<string, string>(StringComparer.Ordinal)
     {
         [Model] = "model", [Flow] = "workflow", [Screen] = "screen", [Module] = "module",
     };

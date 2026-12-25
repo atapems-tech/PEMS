@@ -275,7 +275,7 @@
                     {
                       "key": "_actions",
                       "type": "actions",
-                      "width": 320,
+                      "width": 380,
                       "sortable": false,
                       "filterable": false,
                       "actions": [
@@ -283,6 +283,16 @@
                           "key": "edit",
                           "url": "/f/designer-workflow-status?ref=core:workflow:{{params.key|url}}&slug={raw.slug}&formMode=edit",
                           "method": "get"
+                        },
+                        {
+                          "key": "more",
+                          "label": {
+                            "en": "All its inputs",
+                            "fa": "همه‌ی ورودی‌هایش"
+                          },
+                          "url": "/p/definition-editor?ref=core:workflow:{{params.key|url}}&pointer=%2Fstatuses%2F{raw.index}",
+                          "method": "get",
+                          "icon": "bi-sliders"
                         },
                         {
                           "key": "up",
@@ -476,7 +486,7 @@
                     {
                       "key": "_actions",
                       "type": "actions",
-                      "width": 380,
+                      "width": 440,
                       "sortable": false,
                       "filterable": false,
                       "actions": [
@@ -484,6 +494,16 @@
                           "key": "edit",
                           "url": "/f/designer-workflow-transition?ref=core:workflow:{{params.key|url}}&slug={raw.slug}&formMode=edit",
                           "method": "get"
+                        },
+                        {
+                          "key": "more",
+                          "label": {
+                            "en": "All its inputs",
+                            "fa": "همه‌ی ورودی‌هایش"
+                          },
+                          "url": "/p/definition-editor?ref=core:workflow:{{params.key|url}}&pointer=%2Ftransitions%2F{raw.index}",
+                          "method": "get",
+                          "icon": "bi-sliders"
                         },
                         {
                           "key": "effects",
@@ -578,7 +598,7 @@
                 },
                 "inputs": {
                   "id": "parts",
-                  "url": "/d/definition-schema-grid?f.ref=eq:core:flow:{{params.key|url}}@stored&f.pointer=eq:/",
+                  "url": "/d/definition-schema-grid?f.ref=eq:core:workflow:{{params.key|url}}@stored&f.pointer=eq:/",
                   "idField": "rowId",
                   "columns": [
                     {

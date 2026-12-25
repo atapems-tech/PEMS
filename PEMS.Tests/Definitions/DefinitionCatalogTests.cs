@@ -191,6 +191,10 @@ public sealed class DefinitionCatalogTests
         Assert.True(JsonNode.DeepEquals(before["forms"], draft["forms"]));
         Assert.Equal(new[] { ("screen", "desk.old-board"), ("page", "old-board") }, DefinitionSections.Replaced("screen", "desk.board", draft));
 
+        // SCRUM-88: a flow is opened with all its sections by the name of the workflow it holds
+        var flow = await ServedDefinitions.FindAsync(world.New().Definitions, "core:workflow:desk-item-flow" + ServedDefinitions.StoredMark);
+        Assert.Equal(("flow", null), (flow!.Row.Kind, flow.Held));
+
         // a reference that names nothing is refused with the plain name
         var none = await world.New().Designer.SetValueAsync("core:screen:desk.none@stored", "/screen/replaces", "[]", User);
         Assert.False(none.Success);

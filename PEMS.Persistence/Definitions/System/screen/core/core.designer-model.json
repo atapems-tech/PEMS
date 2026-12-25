@@ -332,7 +332,7 @@
                     {
                       "key": "_actions",
                       "type": "actions",
-                      "width": 420,
+                      "width": 480,
                       "sortable": false,
                       "filterable": false,
                       "actions": [
@@ -340,6 +340,16 @@
                           "key": "edit",
                           "url": "/f/designer-model-field?ref=core:model:{{params.key|url}}&slug={raw.slug}&formMode=edit",
                           "method": "get"
+                        },
+                        {
+                          "key": "more",
+                          "label": {
+                            "en": "All its inputs",
+                            "fa": "همه‌ی ورودی‌هایش"
+                          },
+                          "url": "/p/definition-editor?ref=core:model:{{params.key|url}}&pointer=%2Ffields%2F{raw.index}",
+                          "method": "get",
+                          "icon": "bi-sliders"
                         },
                         {
                           "key": "choices",

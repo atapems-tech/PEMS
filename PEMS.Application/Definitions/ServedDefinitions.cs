@@ -68,9 +68,15 @@ public static class ServedDefinitions
             ? IsStored(reference) ? StoredAsync(definitions, appKey, kind, key, ct) : FindAsync(definitions, appKey, kind, key, drafts, ct)
             : Task.FromResult<ServedDefinition?>(null);
 
-    // SCRUM-1358: the row itself, read and changed as it is stored (nothing is held: the document is the row's payload)
+    // SCRUM-1358: the row itself, read and changed as it is stored (nothing is held: the document is the row's payload); SCRUM-88: the row that holds the definition, when it is held by another
     private static async Task<ServedDefinition?> StoredAsync(IDefinitionService definitions, string appKey, string kind, string key, CancellationToken ct)
-        => await definitions.FindAsync(appKey, kind, key, ct) is { } row ? new(row, null) : null;
+    {
+        var holder = await definitions.HolderAsync(appKey, kind, key, ct) is { SameRow: false } held ? await definitions.FindAsync(held.ContainerAppKey, held.ContainerKind, held.ContainerKey, ct) : null;
+        var row = holder ?? await definitions.FindAsync(appKey, kind, key, ct);
+        // a container whose head keeps an old key is found by its own key too
+        if (row is null && DefinitionSections.DefaultOrigin.FirstOrDefault(o => o.Value == kind).Key is { } container) row = await definitions.FindAsync(appKey, container, key, ct);
+        return row is null ? null : new(row, null);
+    }
 
     public static async Task<ServedDefinition?> FindAsync(IDefinitionService definitions, string appKey, string kind, string key, bool drafts = true, CancellationToken ct = default)
     {
