@@ -29,200 +29,46 @@
           "delayDays": "delay-days",
           "changeNeeded": "change-needed"
         },
-        "views": [
-          {
-            "key": "productivity-projects",
-            "columns": {
-              "inputIdName": "input",
-              "stageIdName": "stage"
-            }
-          }
-        ]
+        "views": [{ "key": "productivity-projects", "columns": { "inputIdName": "input", "stageIdName": "stage" } }]
       },
-      "origin": {
-        "kind": "model",
-        "key": "productivity.project",
-        "props": [
-          "titleField",
-          "fields",
-          "workflow",
-          "legacy"
-        ]
-      }
+      "origin": { "kind": "model", "key": "productivity.project", "props": ["titleField", "fields", "workflow", "legacy"] }
     },
-    "menu": { "in": "productivity", "order": 9, "key": "productivity-projects", "title": {"en": "Improvement projects", "fa": "پروژه‌های بهبود"} },
+    "menu": { "in": "productivity", "order": 9, "key": "productivity-projects", "title": { "en": "Improvement projects", "fa": "پروژه‌های بهبود" } },
     "fields": [
-      {
-        "slug": "code",
-        "type": "text",
-        "title": {
-          "en": "Number",
-          "fa": "شماره"
-        },
-        "maxLength": 30,
-        "unique": true,
-        "numbering": "BP-{seq:3}"
-      },
-      {
-        "slug": "project-title",
-        "type": "text",
-        "title": {
-          "en": "Title",
-          "fa": "عنوان"
-        },
-        "maxLength": 300,
-        "required": true
-      },
-      {
-        "slug": "unit",
-        "type": "text",
-        "title": {
-          "en": "Unit",
-          "fa": "واحد"
-        },
-        "maxLength": 100,
-        "required": true
-      },
-      {
-        "slug": "leader",
-        "type": "user",
-        "title": {
-          "en": "Project leader",
-          "fa": "رهبر پروژه"
-        },
-        "default": "$user"
-      },
-      {
-        "slug": "input",
-        "type": "lookup",
-        "title": {
-          "en": "Source input",
-          "fa": "ورودی منبع"
-        },
-        "target": "productivity.input"
-      },
+      { "slug": "code", "type": "text", "title": { "en": "Number", "fa": "شماره" }, "maxLength": 30, "unique": true, "numbering": "BP-{seq:3}" },
+      { "slug": "project-title", "type": "text", "title": { "en": "Title", "fa": "عنوان" }, "maxLength": 300, "required": true },
+      { "slug": "unit", "type": "text", "title": { "en": "Unit", "fa": "واحد" }, "maxLength": 100, "required": true },
+      { "slug": "leader", "type": "user", "title": { "en": "Project leader", "fa": "رهبر پروژه" }, "default": "$user" },
+      { "slug": "input", "type": "lookup", "title": { "en": "Source input", "fa": "ورودی منبع" }, "target": "productivity.input" },
       {
         "slug": "approach",
         "type": "choice",
-        "title": {
-          "en": "Approach",
-          "fa": "رویکرد"
-        },
+        "title": { "en": "Approach", "fa": "رویکرد" },
         "required": true,
         "choices": [
-          {
-            "slug": "pdca",
-            "title": {
-              "en": "PDCA",
-              "fa": "PDCA (طرح، اجرا، بررسی، اقدام)"
-            }
-          },
-          {
-            "slug": "dmaic",
-            "title": {
-              "en": "DMAIC",
-              "fa": "DMAIC (تعریف، اندازه‌گیری، تحلیل، بهبود، کنترل)"
-            }
-          }
+          { "slug": "pdca", "title": { "en": "PDCA", "fa": "PDCA (طرح، اجرا، بررسی، اقدام)" } },
+          { "slug": "dmaic", "title": { "en": "DMAIC", "fa": "DMAIC (تعریف، اندازه‌گیری، تحلیل، بهبود، کنترل)" } }
         ]
       },
       {
         "slug": "stage",
         "type": "lookup",
-        "title": {
-          "en": "Current stage",
-          "fa": "مرحله‌ی جاری"
-        },
+        "title": { "en": "Current stage", "fa": "مرحله‌ی جاری" },
         "target": "productivity.stage",
-        "filter": {
-          "approach": "approach"
-        }
+        "filter": { "approach": "approach" }
       },
-      {
-        "slug": "problem",
-        "type": "text",
-        "title": {
-          "en": "Problem and goal",
-          "fa": "مسئله و هدف"
-        },
-        "multiline": true,
-        "required": true
-      },
-      {
-        "slug": "scope",
-        "type": "text",
-        "title": {
-          "en": "Scope",
-          "fa": "دامنه"
-        },
-        "multiline": true
-      },
-      {
-        "slug": "indicator-name",
-        "type": "text",
-        "title": {
-          "en": "Target indicator",
-          "fa": "شاخص هدف"
-        },
-        "maxLength": 200,
-        "required": true
-      },
-      {
-        "slug": "uom",
-        "type": "text",
-        "title": {
-          "en": "Unit of measure",
-          "fa": "واحد اندازه"
-        },
-        "maxLength": 50
-      },
-      {
-        "slug": "baseline",
-        "type": "decimal",
-        "title": {
-          "en": "Baseline",
-          "fa": "مقدار مبنا"
-        },
-        "precision": 18,
-        "scale": 2,
-        "required": true
-      },
-      {
-        "slug": "target",
-        "type": "decimal",
-        "title": {
-          "en": "Target",
-          "fa": "مقدار هدف"
-        },
-        "precision": 18,
-        "scale": 2,
-        "required": true
-      },
-      {
-        "slug": "target-date",
-        "type": "date",
-        "title": {
-          "en": "Target date",
-          "fa": "تاریخ هدف"
-        }
-      },
-      {
-        "slug": "actual",
-        "type": "decimal",
-        "title": {
-          "en": "Actual",
-          "fa": "مقدار واقعی"
-        },
-        "precision": 18,
-        "scale": 2
-      },
+      { "slug": "problem", "type": "text", "title": { "en": "Problem and goal", "fa": "مسئله و هدف" }, "multiline": true, "required": true },
+      { "slug": "scope", "type": "text", "title": { "en": "Scope", "fa": "دامنه" }, "multiline": true },
+      { "slug": "indicator-name", "type": "text", "title": { "en": "Target indicator", "fa": "شاخص هدف" }, "maxLength": 200, "required": true },
+      { "slug": "uom", "type": "text", "title": { "en": "Unit of measure", "fa": "واحد اندازه" }, "maxLength": 50 },
+      { "slug": "baseline", "type": "decimal", "title": { "en": "Baseline", "fa": "مقدار مبنا" }, "precision": 18, "scale": 2, "required": true },
+      { "slug": "target", "type": "decimal", "title": { "en": "Target", "fa": "مقدار هدف" }, "precision": 18, "scale": 2, "required": true },
+      { "slug": "target-date", "type": "date", "title": { "en": "Target date", "fa": "تاریخ هدف" } },
+      { "slug": "actual", "type": "decimal", "title": { "en": "Actual", "fa": "مقدار واقعی" }, "precision": 18, "scale": 2 },
       {
         "slug": "attainment",
         "type": "decimal",
-        "title": {
-          "en": "Target attainment (%)",
-          "fa": "تحقق هدف (٪)"
-        },
+        "title": { "en": "Target attainment (%)", "fa": "تحقق هدف (٪)" },
         "precision": 7,
         "scale": 1,
         "formula": "if(values.baseline == values.target, 0, round((values.baseline - coalesce(values.actual, values.baseline)) / (values.baseline - values.target) * 100, 1))"
@@ -230,80 +76,31 @@
       {
         "slug": "success",
         "type": "bool",
-        "title": {
-          "en": "Target reached (80 % or more)",
-          "fa": "هدف محقق شد (۸۰٪ یا بیشتر)"
-        },
+        "title": { "en": "Target reached (80 % or more)", "fa": "هدف محقق شد (۸۰٪ یا بیشتر)" },
         "formula": "values.attainment >= settings['success-pct']",
         "settings": "productivity.settings"
       },
-      {
-        "slug": "risks",
-        "type": "text",
-        "title": {
-          "en": "Risks",
-          "fa": "ریسک‌ها"
-        },
-        "multiline": true
-      },
-      {
-        "slug": "actual-end",
-        "type": "date",
-        "title": {
-          "en": "Actual end",
-          "fa": "تاریخ پایان واقعی"
-        }
-      },
+      { "slug": "risks", "type": "text", "title": { "en": "Risks", "fa": "ریسک‌ها" }, "multiline": true },
+      { "slug": "actual-end", "type": "date", "title": { "en": "Actual end", "fa": "تاریخ پایان واقعی" } },
       {
         "slug": "delay-days",
         "type": "number",
-        "title": {
-          "en": "Delay (days)",
-          "fa": "تأخیر (روز)"
-        },
+        "title": { "en": "Delay (days)", "fa": "تأخیر (روز)" },
         "help": {
           "en": "Actual end minus target date; negative means early. Empty until both dates are set.",
           "fa": "پایان واقعی منهای تاریخ هدف؛ منفی یعنی زودتر. تا ثبت هر دو تاریخ خالی است."
         },
         "formula": "diffDays(values['actual-end'], values['target-date'])"
       },
-      {
-        "slug": "change-needed",
-        "type": "bool",
-        "title": {
-          "en": "Organizational change needed",
-          "fa": "نیاز به تغییر سازمانی"
-        }
-      },
-      {
-        "slug": "lessons",
-        "type": "text",
-        "title": {
-          "en": "Lessons learned",
-          "fa": "درس‌آموخته‌ها"
-        },
-        "multiline": true
-      },
-      {
-        "slug": "status",
-        "type": "status",
-        "title": {
-          "en": "Status",
-          "fa": "وضعیت"
-        }
-      }
+      { "slug": "change-needed", "type": "bool", "title": { "en": "Organizational change needed", "fa": "نیاز به تغییر سازمانی" } },
+      { "slug": "lessons", "type": "text", "title": { "en": "Lessons learned", "fa": "درس‌آموخته‌ها" }, "multiline": true },
+      { "slug": "status", "type": "status", "title": { "en": "Status", "fa": "وضعیت" } }
     ],
     "sources": {
       "productivity.project.by-approach": {
         "version": 1,
-        "title": {
-          "en": "Improvement projects by approach",
-          "fa": "پروژه‌های بهبود به تفکیک رویکرد"
-        },
-        "description": {
-          "en": "Improvement projects by approach (dashboard).",
-          "fa": "پروژه‌های بهبود به تفکیک رویکرد (داشبورد)."
-        },
+        "title": { "en": "Improvement projects by approach", "fa": "پروژه‌های بهبود به تفکیک رویکرد" },
+        "description": { "en": "Improvement projects by approach (dashboard).", "fa": "پروژه‌های بهبود به تفکیک رویکرد (داشبورد)." },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -311,34 +108,16 @@
           "parameters": {
             "recordType": "productivity.project",
             "groupBy": "approach",
-            "measures": [
-              {
-                "name": "projects",
-                "fn": "count"
-              }
-            ],
-            "where": {
-              "is-active": true
-            },
-            "lookups": [
-              {
-                "name": "approachName",
-                "field": "approach"
-              }
-            ]
+            "measures": [{ "name": "projects", "fn": "count" }],
+            "where": { "is-active": true },
+            "lookups": [{ "name": "approachName", "field": "approach" }]
           }
         }
       },
       "productivity.project.by-status": {
         "version": 1,
-        "title": {
-          "en": "Improvement projects by status",
-          "fa": "پروژه‌های بهبود به تفکیک وضعیت"
-        },
-        "description": {
-          "en": "Improvement projects by status (dashboard).",
-          "fa": "پروژه‌های بهبود به تفکیک وضعیت (داشبورد)."
-        },
+        "title": { "en": "Improvement projects by status", "fa": "پروژه‌های بهبود به تفکیک وضعیت" },
+        "description": { "en": "Improvement projects by status (dashboard).", "fa": "پروژه‌های بهبود به تفکیک وضعیت (داشبورد)." },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -346,34 +125,16 @@
           "parameters": {
             "recordType": "productivity.project",
             "groupBy": "status",
-            "measures": [
-              {
-                "name": "projects",
-                "fn": "count"
-              }
-            ],
-            "where": {
-              "is-active": true
-            },
-            "lookups": [
-              {
-                "name": "statusName",
-                "field": "status"
-              }
-            ]
+            "measures": [{ "name": "projects", "fn": "count" }],
+            "where": { "is-active": true },
+            "lookups": [{ "name": "statusName", "field": "status" }]
           }
         }
       },
       "productivity.project.by-unit": {
         "version": 1,
-        "title": {
-          "en": "Improvement projects by unit",
-          "fa": "پروژه‌های بهبود به تفکیک واحد"
-        },
-        "description": {
-          "en": "Improvement projects by unit (dashboard).",
-          "fa": "پروژه‌های بهبود به تفکیک واحد (داشبورد)."
-        },
+        "title": { "en": "Improvement projects by unit", "fa": "پروژه‌های بهبود به تفکیک واحد" },
+        "description": { "en": "Improvement projects by unit (dashboard).", "fa": "پروژه‌های بهبود به تفکیک واحد (داشبورد)." },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -381,33 +142,15 @@
           "parameters": {
             "recordType": "productivity.project",
             "groupBy": "unit",
-            "measures": [
-              {
-                "name": "projects",
-                "fn": "count"
-              },
-              {
-                "name": "attainment",
-                "fn": "avg",
-                "field": "attainment"
-              }
-            ],
-            "where": {
-              "is-active": true
-            }
+            "measures": [{ "name": "projects", "fn": "count" }, { "name": "attainment", "fn": "avg", "field": "attainment" }],
+            "where": { "is-active": true }
           }
         }
       },
       "productivity.project.successful": {
         "version": 1,
-        "title": {
-          "en": "Successful project count",
-          "fa": "تعداد پروژه‌های موفق"
-        },
-        "description": {
-          "en": "Successful project count (dashboard).",
-          "fa": "تعداد پروژه‌های موفق (داشبورد)."
-        },
+        "title": { "en": "Successful project count", "fa": "تعداد پروژه‌های موفق" },
+        "description": { "en": "Successful project count (dashboard).", "fa": "تعداد پروژه‌های موفق (داشبورد)." },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -415,46 +158,20 @@
           "parameters": {
             "recordType": "productivity.project",
             "groupBy": "is-active",
-            "measures": [
-              {
-                "name": "value",
-                "fn": "count"
-              }
-            ],
-            "where": {
-              "is-active": true,
-              "success": true
-            }
+            "measures": [{ "name": "value", "fn": "count" }],
+            "where": { "is-active": true, "success": true }
           }
         }
       },
       "productivity.project.total": {
         "version": 1,
-        "title": {
-          "en": "Improvement project count",
-          "fa": "تعداد پروژه‌های بهبود"
-        },
-        "description": {
-          "en": "Improvement project count (dashboard).",
-          "fa": "تعداد پروژه‌های بهبود (داشبورد)."
-        },
+        "title": { "en": "Improvement project count", "fa": "تعداد پروژه‌های بهبود" },
+        "description": { "en": "Improvement project count (dashboard).", "fa": "تعداد پروژه‌های بهبود (داشبورد)." },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
           "permission": "productivity.project.read",
-          "parameters": {
-            "recordType": "productivity.project",
-            "groupBy": "is-active",
-            "measures": [
-              {
-                "name": "value",
-                "fn": "count"
-              }
-            ],
-            "where": {
-              "is-active": true
-            }
-          }
+          "parameters": { "recordType": "productivity.project", "groupBy": "is-active", "measures": [{ "name": "value", "fn": "count" }], "where": { "is-active": true } }
         }
       }
     }

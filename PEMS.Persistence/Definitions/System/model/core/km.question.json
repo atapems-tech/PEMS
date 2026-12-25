@@ -16,274 +16,52 @@
       "module": "km",
       "slug": "question",
       "titleField": "title",
-      "legacy": {
-        "recordType": "km-question"
-      },
-      "origin": {
-        "kind": "record-type",
-        "key": "km-question",
-        "props": [
-          "titleField",
-          "fields",
-          "permissions",
-          "listPage",
-          "unique"
-        ]
-      }
+      "legacy": { "recordType": "km-question" },
+      "origin": { "kind": "record-type", "key": "km-question", "props": ["titleField", "fields", "permissions", "listPage", "unique"] }
     },
     "menu": { "in": "km", "order": 160, "icon": "bi-question-circle" },
     "fields": [
-      {
-        "name": "code",
-        "type": "text",
-        "title": {
-          "fa": "کد",
-          "en": "Code"
-        },
-        "maxLength": 30,
-        "required": true,
-        "unique": true,
-        "searchable": true,
-        "sortable": "desc"
-      },
-      {
-        "name": "title",
-        "type": "text",
-        "title": {
-          "fa": "عنوان",
-          "en": "Title"
-        },
-        "maxLength": 200,
-        "required": true,
-        "searchable": true
-      },
-      {
-        "name": "titleFa",
-        "type": "text",
-        "title": {
-          "fa": "عنوان (فارسی)",
-          "en": "Title (Persian)"
-        },
-        "maxLength": 200,
-        "required": true
-      },
-      {
-        "name": "displayOrder",
-        "type": "number",
-        "title": {
-          "fa": "ترتیب",
-          "en": "Order"
-        }
-      }
+      { "name": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 30, "required": true, "unique": true, "searchable": true, "sortable": "desc" },
+      { "name": "title", "type": "text", "title": { "fa": "عنوان", "en": "Title" }, "maxLength": 200, "required": true, "searchable": true },
+      { "name": "titleFa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" }, "maxLength": 200, "required": true },
+      { "name": "displayOrder", "type": "number", "title": { "fa": "ترتیب", "en": "Order" } }
     ],
-    "rules": {
-      "unique": [
-        {
-          "fields": [
-            "code"
-          ],
-          "message": {
-            "fa": "این کد قبلاً ثبت شده است.",
-            "en": "This code already exists."
-          },
-          "ignoreEmpty": true
-        }
-      ]
-    },
-    "access": {
-      "permissions": {
-        "read": "Knowledge.View",
-        "create": "Knowledge.Admin",
-        "edit": "Knowledge.Admin",
-        "delete": "Knowledge.Admin"
-      }
-    },
+    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." }, "ignoreEmpty": true }] },
+    "access": { "permissions": { "read": "Knowledge.View", "create": "Knowledge.Admin", "edit": "Knowledge.Admin", "delete": "Knowledge.Admin" } },
     "list": {
-      "page": "/p/km-question-list"
-    },
-    "pages": {
+      "page": "/p/km-question-list",
       "km-question-list": {
-        "version": 1,
-        "title": {
-          "fa": "پرسش‌های مصاحبه",
-          "en": "Interview questions"
-        },
-        "description": {
-          "fa": "پرسش‌های مصاحبه (مدیریت دانش).",
-          "en": "Interview questions (knowledge management)."
-        },
-        "payload": {
-          "layout": "list-page",
-          "route": "km-question-list",
-          "template": "entity-list",
-          "args": {
-            "url": "/d/km-question-grid",
-            "viewsKey": "km-question-list",
-            "columns": [
-              {
-                "key": "code",
-                "width": 150
-              },
-              {
-                "key": "title",
-                "width": 220
-              },
-              {
-                "key": "displayOrder",
-                "header": {
-                  "fa": "ترتیب",
-                  "en": "Order"
-                },
-                "width": 120,
-                "type": "number"
-              },
-              {
-                "key": "isActive",
-                "width": 90,
-                "type": "bool"
-              },
-              {
-                "key": "_actions",
-                "type": "actions",
-                "width": 260,
-                "sortable": false,
-                "filterable": false,
-                "actions": [
-                  {
-                    "key": "edit",
-                    "url": "/f/km-question/{id}",
-                    "method": "get"
-                  },
-                  {
-                    "key": "toggle",
-                    "url": "/a/km-question-toggle",
-                    "method": "post",
-                    "confirm": {
-                      "fa": "وضعیت تغییر کند؟",
-                      "en": "Change the status?"
-                    }
-                  }
-                ]
-              }
-            ],
-            "newUrl": "/f/km-question",
-            "newLabel": {
-              "fa": "جدید",
-              "en": "New"
-            },
-            "variant": "minimal",
-            "fit": "viewport",
-            "density": "compact"
-          }
+        "title": { "fa": "پرسش‌های مصاحبه", "en": "Interview questions" },
+        "description": { "fa": "پرسش‌های مصاحبه (مدیریت دانش).", "en": "Interview questions (knowledge management)." },
+        "columns": [
+          { "key": "code", "width": 150, "header": null },
+          { "key": "title", "width": 220, "header": null },
+          { "key": "displayOrder", "width": 120 },
+          { "key": "isActive", "width": 90 }
+        ],
+        "buttons": [{ "key": "edit", "url": "/f/km-question/{id}" }, { "key": "toggle", "url": "/a/km-question-toggle" }],
+        "args": { "newUrl": "/f/km-question", "newLabel": { "fa": "جدید", "en": "New" } },
+        "rows": {
+          "key": "km-question-grid",
+          "title": { "fa": "ردیف‌های پرسش‌های مصاحبه", "en": "Interview questions rows" },
+          "description": { "fa": "ردیف‌های جدول پرسش‌های مصاحبه.", "en": "Grid rows of interview questions." },
+          "fields": ["code", "title", "displayOrder", "isActive"],
+          "search": ["code", "title"],
+          "sort": ["-code"]
         }
       }
     },
-    "forms": {
+    "form": {
       "km-question": {
-        "version": 1,
-        "title": {
-          "fa": "ثبت پرسش‌های مصاحبه",
-          "en": "New interview questions"
-        },
         "description": {
           "en": "New interview questions / Edit interview questions (one form, create and edit modes)",
           "fa": "ثبت پرسش‌های مصاحبه / ویرایش پرسش‌های مصاحبه (یک فرم، حالت ایجاد و ویرایش)"
         },
-        "payload": {
-          "id": "km-question",
-          "openIn": "dialog",
-          "columns": 2,
-          "warnOnLeave": true,
-          "fields": [
-            {
-              "name": "code",
-              "label": {
-                "fa": "کد",
-                "en": "Code"
-              },
-              "kind": "text",
-              "maxLength": 30,
-              "required": true
-            },
-            {
-              "name": "title",
-              "label": {
-                "fa": "عنوان",
-                "en": "Title"
-              },
-              "kind": "text",
-              "maxLength": 200,
-              "required": true
-            },
-            {
-              "name": "titleFa",
-              "label": {
-                "fa": "عنوان (فارسی)",
-                "en": "Title (Persian)"
-              },
-              "kind": "text",
-              "maxLength": 200,
-              "required": true
-            },
-            {
-              "name": "displayOrder",
-              "label": {
-                "fa": "ترتیب",
-                "en": "Order"
-              },
-              "kind": "number"
-            }
-          ],
-          "modes": {
-            "create": {
-              "title": {
-                "fa": "ثبت پرسش‌های مصاحبه",
-                "en": "New interview questions"
-              },
-              "actionKey": "km-question-create"
-            },
-            "edit": {
-              "title": {
-                "fa": "ویرایش پرسش‌های مصاحبه",
-                "en": "Edit interview questions"
-              },
-              "actionKey": "km-question-edit"
-            }
-          }
-        }
-      }
-    },
-    "sources": {
-      "km-question-grid": {
-        "version": 1,
-        "title": {
-          "fa": "ردیف‌های پرسش‌های مصاحبه",
-          "en": "Interview questions rows"
-        },
-        "description": {
-          "fa": "ردیف‌های جدول پرسش‌های مصاحبه.",
-          "en": "Grid rows of interview questions."
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "km-question",
-            "fields": [
-              "code",
-              "title",
-              "displayOrder",
-              "isActive"
-            ],
-            "search": [
-              "code",
-              "title"
-            ],
-            "sort": [
-              "-code"
-            ]
-          }
-        }
+        "openIn": "dialog",
+        "warnOnLeave": true,
+        "create": { "title": { "fa": "ثبت پرسش‌های مصاحبه", "en": "New interview questions" } },
+        "edit": { "title": { "fa": "ویرایش پرسش‌های مصاحبه", "en": "Edit interview questions" } },
+        "fields": ["code", "title", "titleFa", "displayOrder"]
       }
     }
   }

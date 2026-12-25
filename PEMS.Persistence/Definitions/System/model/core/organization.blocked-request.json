@@ -12,154 +12,56 @@
     "fa": "سمت خواندن درخواست‌های کاتالوگ قطعه که مسیرشان به‌دلیل کمبود داده‌ی سازمانی متوقف شده است."
   },
   "payload": {
-    "model": {
-      "module": "organization",
-      "slug": "blocked-request"
-    },
+    "model": { "module": "organization", "slug": "blocked-request" },
     "storage": {
       "adopt": {
         "entity": "PartCatalogueRequest",
-        "table": {
-          "name": "PartCatalogueRequests",
-          "key": "PartCatalogueRequestId"
-        },
-        "columns": {
-          "request-number": "RequestNumber",
-          "status": "Status",
-          "requester": "RequesterEmployeeId",
-          "reason": "RoutingBlockReason",
-          "submitted-date": "SubmittedDate"
-        },
-        "system": {
-          "is-active": "IsActive",
-          "created-at": "CreatedDate",
-          "created-by": null,
-          "updated-at": null,
-          "updated-by": null
-        }
+        "table": { "name": "PartCatalogueRequests", "key": "PartCatalogueRequestId" },
+        "columns": { "request-number": "RequestNumber", "status": "Status", "requester": "RequesterEmployeeId", "reason": "RoutingBlockReason", "submitted-date": "SubmittedDate" },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
     "fields": [
-      {
-        "slug": "request-number",
-        "type": "text",
-        "title": {
-          "en": "Request number",
-          "fa": "شماره درخواست"
-        }
-      },
-      {
-        "slug": "status",
-        "type": "text",
-        "title": {
-          "en": "Status",
-          "fa": "وضعیت"
-        }
-      },
+      { "slug": "request-number", "type": "text", "title": { "en": "Request number", "fa": "شماره درخواست" } },
+      { "slug": "status", "type": "text", "title": { "en": "Status", "fa": "وضعیت" } },
       {
         "slug": "requester",
         "type": "lookup",
-        "title": {
-          "en": "Requester",
-          "fa": "درخواست‌دهنده"
-        },
+        "title": { "en": "Requester", "fa": "درخواست‌دهنده" },
         "target": "entity:Employee",
         "targetLabel": "{FirstName} {LastName}",
         "labelWith": "model"
       },
-      {
-        "slug": "reason",
-        "type": "text",
-        "title": {
-          "en": "Reason",
-          "fa": "علت"
-        }
-      },
-      {
-        "slug": "submitted-date",
-        "type": "datetime",
-        "title": {
-          "en": "Submitted",
-          "fa": "ثبت"
-        }
-      }
+      { "slug": "reason", "type": "text", "title": { "en": "Reason", "fa": "علت" } },
+      { "slug": "submitted-date", "type": "datetime", "title": { "en": "Submitted", "fa": "ثبت" } }
     ],
     "access": {
-      "everyone": [
-        "read"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition",
-        "read"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "roles": [
-              "SystemAdmin"
-            ]
-          }
-        ]
-      }
+      "everyone": ["read"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }] }
     },
-    "sources": {
-      "organization-blocked-rows": {
-        "version": 1,
-        "title": {
-          "en": "Blocked requests",
-          "fa": "درخواست‌های متوقف‌شده"
-        },
-        "description": {
-          "en": "Blocked requests",
-          "fa": "درخواست‌های متوقف‌شده"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "roles": [
-            "SystemAdmin"
-          ],
-          "parameters": {
-            "recordType": "organization.blocked-request",
-            "fields": [
-              "id",
-              "request-number",
-              "requester",
-              "reason",
-              "submitted-date"
-            ],
-            "where": {
-              "is-active": true,
-              "status": "OrgResolution"
-            },
-            "sort": [
-              "submitted-date"
-            ],
-            "as": {
-              "requestId": "id",
-              "requestNumber": "request-number",
-              "submittedDate": "submitted-date"
-            },
-            "lookups": [
-              {
-                "name": "requesterName",
-                "field": "requester",
-                "label": "{FirstName} {LastName}"
-              }
-            ],
-            "computed": [
-              {
-                "name": "module",
-                "expression": "'PartCatalogue'"
-              }
-            ]
-          }
+    "list": {
+      "organization-blocked": {
+        "title": { "en": "Requests blocked by the organization", "fa": "درخواست‌های متوقف‌شده" },
+        "description": { "en": "Requests blocked by the organization (page definition)", "fa": "درخواست‌های متوقف‌شده (تعریف صفحه)" },
+        "columns": [
+          { "key": "module", "header": { "en": "Module", "fa": "ماژول" }, "width": 140 },
+          { "key": "requestNumber", "header": { "en": "Request", "fa": "درخواست" }, "width": 160 },
+          { "key": "requesterName", "width": 220 },
+          { "key": "reason", "width": 360, "header": null },
+          { "key": "submittedDate", "header": { "en": "Submitted", "fa": "ارسال" }, "width": 150 }
+        ],
+        "args": { "idField": "requestId", "viewsKey": null },
+        "rows": {
+          "key": "organization-blocked-rows",
+          "title": { "en": "Blocked requests", "fa": "درخواست‌های متوقف‌شده" },
+          "roles": ["SystemAdmin"],
+          "fields": ["id", "request-number", "requester", "reason", "submitted-date"],
+          "where": { "is-active": true, "status": "OrgResolution" },
+          "sort": ["submitted-date"],
+          "as": { "requestId": "id", "requestNumber": "request-number", "submittedDate": "submitted-date" },
+          "lookups": { "requesterName": "requester.{FirstName} {LastName}" },
+          "computed": [{ "name": "module", "expression": "'PartCatalogue'" }]
         }
       }
     }

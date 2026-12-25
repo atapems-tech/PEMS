@@ -12,19 +12,11 @@
     "en": "A point whose energy is isolated, locked and verified before the work."
   },
   "payload": {
-    "model": {
-      "module": "permits",
-      "slug": "isolation-point",
-      "titleField": "location",
-      "workflow": "isolation-point"
-    },
+    "model": { "module": "permits", "slug": "isolation-point", "titleField": "location", "workflow": "isolation-point" },
     "storage": {
       "adopt": {
         "entity": "IsolationPoint",
-        "table": {
-          "name": "IsolationPoints",
-          "key": "IsolationPointId"
-        },
+        "table": { "name": "IsolationPoints", "key": "IsolationPointId" },
         "write": true,
         "columns": {
           "permit": "PermitId",
@@ -40,13 +32,7 @@
           "tag-number": "TagNumber",
           "state": {
             "column": "Status",
-            "values": {
-              "requested": "Requested",
-              "isolated": "Isolated",
-              "verified": "Verified",
-              "deisolated": "Deisolated",
-              "cancelled": "Cancelled"
-            }
+            "values": { "requested": "Requested", "isolated": "Isolated", "verified": "Verified", "deisolated": "Deisolated", "cancelled": "Cancelled" }
           },
           "isolated-by": "IsolatedByEmployeeId",
           "isolated-date": "IsolatedDate",
@@ -55,233 +41,294 @@
           "deisolated-by": "DeisolatedByEmployeeId",
           "deisolated-date": "DeisolatedDate"
         },
-        "system": {
-          "is-active": "IsActive",
-          "created-at": "CreatedDate",
-          "created-by": "CreatedBy",
-          "updated-at": null,
-          "updated-by": "ModifiedBy"
-        }
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
     },
     "fields": [
-      {
-        "slug": "permit",
-        "type": "lookup",
-        "title": {
-          "fa": "مجوز کار",
-          "en": "Permit"
-        },
-        "target": "permits.permit",
-        "required": true
-      },
+      { "slug": "permit", "type": "lookup", "title": { "fa": "مجوز کار", "en": "Permit" }, "target": "permits.permit", "required": true },
       {
         "slug": "equipment",
         "type": "lookup",
-        "title": {
-          "fa": "تجهیز",
-          "en": "Equipment"
-        },
+        "title": { "fa": "تجهیز", "en": "Equipment" },
         "target": "entity:Equipment",
         "targetLabel": "TagNumber",
         "labelWith": "model"
       },
-      {
-        "slug": "asset",
-        "type": "lookup",
-        "title": {
-          "fa": "دارایی",
-          "en": "Asset"
-        },
-        "target": "entity:Asset",
-        "targetLabel": "AssetNumber",
-        "labelWith": "model"
-      },
-      {
-        "slug": "functional-location",
-        "type": "lookup",
-        "title": {
-          "fa": "محل عملیاتی",
-          "en": "Functional location"
-        },
-        "target": "assets.functional-location"
-      },
-      {
-        "slug": "energy-type",
-        "type": "text",
-        "title": {
-          "fa": "نوع انرژی",
-          "en": "Energy type"
-        },
-        "required": true
-      },
-      {
-        "slug": "location",
-        "type": "text",
-        "title": {
-          "fa": "محل",
-          "en": "Location"
-        },
-        "required": true
-      },
-      {
-        "slug": "normal-state",
-        "type": "text",
-        "title": {
-          "fa": "وضعیت عادی",
-          "en": "Normal state"
-        }
-      },
-      {
-        "slug": "required-state",
-        "type": "text",
-        "title": {
-          "fa": "وضعیت لازم برای ایزوله",
-          "en": "Required isolation state"
-        }
-      },
-      {
-        "slug": "method",
-        "type": "text",
-        "title": {
-          "fa": "روش ایزوله‌سازی",
-          "en": "Isolation method"
-        }
-      },
-      {
-        "slug": "lock-number",
-        "type": "text",
-        "title": {
-          "fa": "شماره قفل",
-          "en": "Lock number"
-        }
-      },
-      {
-        "slug": "tag-number",
-        "type": "text",
-        "title": {
-          "fa": "شماره تگ",
-          "en": "Tag number"
-        }
-      },
-      {
-        "slug": "state",
-        "type": "status",
-        "title": {
-          "fa": "وضعیت",
-          "en": "Status"
-        }
-      },
+      { "slug": "asset", "type": "lookup", "title": { "fa": "دارایی", "en": "Asset" }, "target": "entity:Asset", "targetLabel": "AssetNumber", "labelWith": "model" },
+      { "slug": "functional-location", "type": "lookup", "title": { "fa": "محل عملیاتی", "en": "Functional location" }, "target": "assets.functional-location" },
+      { "slug": "energy-type", "type": "text", "title": { "fa": "نوع انرژی", "en": "Energy type" }, "required": true },
+      { "slug": "location", "type": "text", "title": { "fa": "محل", "en": "Location" }, "required": true },
+      { "slug": "normal-state", "type": "text", "title": { "fa": "وضعیت عادی", "en": "Normal state" } },
+      { "slug": "required-state", "type": "text", "title": { "fa": "وضعیت لازم برای ایزوله", "en": "Required isolation state" } },
+      { "slug": "method", "type": "text", "title": { "fa": "روش ایزوله‌سازی", "en": "Isolation method" } },
+      { "slug": "lock-number", "type": "text", "title": { "fa": "شماره قفل", "en": "Lock number" } },
+      { "slug": "tag-number", "type": "text", "title": { "fa": "شماره تگ", "en": "Tag number" } },
+      { "slug": "state", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } },
       {
         "slug": "isolated-by",
         "type": "lookup",
-        "title": {
-          "fa": "ایزوله‌کننده",
-          "en": "Isolated by"
-        },
+        "title": { "fa": "ایزوله‌کننده", "en": "Isolated by" },
         "target": "entity:Employee",
         "targetLabel": "{FirstName} {LastName}",
         "labelWith": "model"
       },
-      {
-        "slug": "isolated-date",
-        "type": "datetime",
-        "title": {
-          "fa": "تاریخ ایزوله",
-          "en": "Isolated on"
-        }
-      },
+      { "slug": "isolated-date", "type": "datetime", "title": { "fa": "تاریخ ایزوله", "en": "Isolated on" } },
       {
         "slug": "verified-by",
         "type": "lookup",
-        "title": {
-          "fa": "تأییدکننده",
-          "en": "Verified by"
-        },
+        "title": { "fa": "تأییدکننده", "en": "Verified by" },
         "target": "entity:Employee",
         "targetLabel": "{FirstName} {LastName}",
         "labelWith": "model"
       },
-      {
-        "slug": "verified-date",
-        "type": "datetime",
-        "title": {
-          "fa": "تاریخ تأیید",
-          "en": "Verified on"
-        }
-      },
+      { "slug": "verified-date", "type": "datetime", "title": { "fa": "تاریخ تأیید", "en": "Verified on" } },
       {
         "slug": "deisolated-by",
         "type": "lookup",
-        "title": {
-          "fa": "بردارنده‌ی ایزوله",
-          "en": "De-isolated by"
-        },
+        "title": { "fa": "بردارنده‌ی ایزوله", "en": "De-isolated by" },
         "target": "entity:Employee",
         "targetLabel": "{FirstName} {LastName}",
         "labelWith": "model"
       },
-      {
-        "slug": "deisolated-date",
-        "type": "datetime",
-        "title": {
-          "fa": "تاریخ برداشتن ایزوله",
-          "en": "De-isolated on"
-        }
-      }
+      { "slug": "deisolated-date", "type": "datetime", "title": { "fa": "تاریخ برداشتن ایزوله", "en": "De-isolated on" } }
     ],
     "access": {
-      "everyone": [
-        "read",
-        "create",
-        "edit",
-        "steps"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
+      "everyone": ["read", "create", "edit", "steps"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": { "default": "none", "rules": [{ "permission": "Permit.View" }] },
+      "gates": {
+        "create": { "permission": "LOTO.Create" },
+        "isolate": { "permission": "LOTO.Isolate" },
+        "verify": { "permission": "LOTO.Verify" },
+        "deisolate": { "permission": "LOTO.Deisolate" },
+        "cancel": { "permission": "LOTO.Cancel" }
+      }
+    },
+    "form": {
+      "isolation-cancel": {
+        "title": { "en": "Cancel the isolation point", "fa": "لغو نقطه‌ی ایزوله‌سازی" },
+        "submitLabel": { "en": "Cancel the point", "fa": "لغو نقطه" },
+        "warnOnLeave": true,
+        "save": {
+          "title": { "en": "Cancel isolation point", "fa": "لغو نقطه‌ی ایزوله‌سازی" },
+          "success": { "en": "The isolation point was cancelled.", "fa": "نقطه‌ی ایزوله‌سازی لغو شد." },
+          "redirect": "/Permit/Details/{permitId}",
+          "permission": "LOTO.Cancel",
+          "steps": [
+            {
+              "as": "move",
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "permits.isolation-point", "permission": "LOTO.Cancel" },
+              "values": { "id": "field:id", "transition": "literal:cancel", "reason": "field:reason" }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "id", "label": { "en": "Isolation point id", "fa": "شناسه‌ی نقطه" }, "kind": "number", "required": true },
+          { "name": "permitId", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "kind": "number", "required": true },
+          { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "maxLength": 1000 }
+        ],
+        "columns": 1
+      },
+      "isolation-create": {
+        "title": { "en": "New isolation point", "fa": "نقطه‌ی ایزوله‌سازی جدید" },
+        "submitLabel": { "en": "Add", "fa": "افزودن" },
+        "warnOnLeave": true,
+        "save": {
+          "title": { "en": "Add isolation point", "fa": "ثبت نقطه‌ی ایزوله‌سازی" },
+          "success": { "en": "The isolation point was recorded.", "fa": "نقطه‌ی ایزوله‌سازی ثبت شد." },
+          "redirect": "/Permit/Details/{permitId}",
+          "permission": "LOTO.Create",
+          "steps": [
+            {
+              "as": "permit",
+              "handler": "record.read",
+              "parameters": {
+                "recordType": "permits.permit",
+                "match": { "id": "rowId" },
+                "where": { "is-active": true },
+                "missing": { "fa": "Permit پیدا نشد.", "en": "The permit was not found." },
+                "permission": "LOTO.Create"
+              },
+              "values": { "rowId": "field:permitId" }
+            },
+            {
+              "as": "input",
+              "handler": "values.compute",
+              "parameters": {
+                "refuse": [
+                  {
+                    "when": "!(coalesce(values.energy, '') in ['Electrical', 'Mechanical', 'Hydraulic', 'Pneumatic', 'Pressure', 'Steam', 'Thermal', 'Chemical', 'Gravity', 'StoredEnergy', 'ProcessEnergy'])",
+                    "message": { "fa": "نوع انرژی نامعتبره.", "en": "The energy type is not valid." }
+                  },
+                  {
+                    "when": "isEmpty(trim(coalesce(values.location, '')))",
+                    "message": { "fa": "محل نقطه‌ی ایزوله‌سازی الزامی است.", "en": "The location of the isolation point is required." }
+                  }
+                ],
+                "values": { "location": "trim(values.location)" }
+              },
+              "values": { "energy": "field:energyType", "location": "field:location" }
+            },
+            {
+              "as": "made",
+              "handler": "record.create",
+              "parameters": {
+                "recordType": "permits.isolation-point",
+                "gate": "create",
+                "map": {
+                  "permitId": "permit",
+                  "energyType": "energy-type",
+                  "location": "location",
+                  "normalState": "normal-state",
+                  "requiredState": "required-state",
+                  "method": "method",
+                  "equipmentId": "equipment"
+                }
+              },
+              "values": {
+                "permitId": "field:permitId",
+                "energyType": "field:energyType",
+                "location": "step:input.location",
+                "normalState": "field:normalState",
+                "requiredState": "field:requiredIsolationState",
+                "method": "field:isolationMethod",
+                "equipmentId": "field:equipmentId"
+              }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "permitId", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "kind": "number", "required": true },
           {
-            "permission": "Permit.View"
-          }
+            "name": "energyType",
+            "label": { "en": "Energy type", "fa": "نوع انرژی" },
+            "kind": "select",
+            "options": [
+              { "value": "Electrical", "label": { "en": "Electrical", "fa": "Electrical" } },
+              { "value": "Mechanical", "label": { "en": "Mechanical", "fa": "Mechanical" } },
+              { "value": "Hydraulic", "label": { "en": "Hydraulic", "fa": "Hydraulic" } },
+              { "value": "Pneumatic", "label": { "en": "Pneumatic", "fa": "Pneumatic" } },
+              { "value": "Pressure", "label": { "en": "Pressure", "fa": "Pressure" } },
+              { "value": "Steam", "label": { "en": "Steam", "fa": "Steam" } },
+              { "value": "Thermal", "label": { "en": "Thermal", "fa": "Thermal" } },
+              { "value": "Chemical", "label": { "en": "Chemical", "fa": "Chemical" } },
+              { "value": "Gravity", "label": { "en": "Gravity", "fa": "Gravity" } },
+              { "value": "StoredEnergy", "label": { "en": "StoredEnergy", "fa": "StoredEnergy" } },
+              { "value": "ProcessEnergy", "label": { "en": "ProcessEnergy", "fa": "ProcessEnergy" } }
+            ],
+            "required": true
+          },
+          { "name": "location", "label": { "en": "Location", "fa": "مکان" }, "maxLength": 300 },
+          { "name": "normalState", "label": { "en": "Normal state", "fa": "وضعیت عادی" }, "maxLength": 200 },
+          { "name": "requiredIsolationState", "label": { "en": "Required isolation state", "fa": "وضعیت ایزوله‌ی لازم" }, "maxLength": 200 },
+          { "name": "isolationMethod", "label": { "en": "Method", "fa": "روش" }, "maxLength": 200 }
         ]
       },
-      "gates": {
-        "create": {
-          "permission": "LOTO.Create"
+      "isolation-deisolate": {
+        "title": { "en": "De-isolate the point", "fa": "برداشتن ایزوله‌سازی" },
+        "submitLabel": { "en": "De-isolate", "fa": "برداشتن" },
+        "warnOnLeave": true,
+        "save": {
+          "title": { "en": "De-isolate", "fa": "برداشتن ایزوله‌سازی" },
+          "success": { "en": "The isolation was removed.", "fa": "ایزوله‌سازی برداشته شد." },
+          "redirect": "/Permit/Details/{permitId}",
+          "permission": "LOTO.Deisolate",
+          "steps": [
+            {
+              "as": "move",
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "permits.isolation-point", "permission": "LOTO.Deisolate" },
+              "values": { "id": "field:id", "transition": "literal:deisolate", "reason": "field:reason" }
+            }
+          ]
         },
-        "isolate": {
-          "permission": "LOTO.Isolate"
+        "fields": [
+          { "name": "id", "label": { "en": "Isolation point id", "fa": "شناسه‌ی نقطه" }, "kind": "number", "required": true },
+          { "name": "permitId", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "kind": "number", "required": true },
+          { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "maxLength": 1000 }
+        ],
+        "columns": 1
+      },
+      "isolation-mark-isolated": {
+        "title": { "en": "Isolate the point", "fa": "ایزوله کردن نقطه" },
+        "submitLabel": { "en": "Isolate", "fa": "ایزوله" },
+        "warnOnLeave": true,
+        "save": {
+          "title": { "en": "Mark isolation point isolated", "fa": "ایزوله شدن نقطه" },
+          "success": { "en": "The point was isolated.", "fa": "نقطه ایزوله شد." },
+          "redirect": "/Permit/Details/{permitId}",
+          "permission": "LOTO.Isolate",
+          "steps": [
+            {
+              "as": "move",
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "permits.isolation-point", "permission": "LOTO.Isolate" },
+              "values": { "id": "field:id", "transition": "literal:isolate", "reason": "field:reason", "lock": "field:lockNumber", "tag": "field:tagNumber" }
+            }
+          ]
         },
-        "verify": {
-          "permission": "LOTO.Verify"
+        "fields": [
+          { "name": "id", "label": { "en": "Isolation point id", "fa": "شناسه‌ی نقطه" }, "kind": "number", "required": true },
+          { "name": "permitId", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "kind": "number", "required": true },
+          { "name": "lockNumber", "label": { "en": "Lock number", "fa": "شماره‌ی قفل" }, "maxLength": 100 },
+          { "name": "tagNumber", "label": { "en": "Tag number", "fa": "شماره‌ی تگ" }, "maxLength": 100 },
+          { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "maxLength": 1000 }
+        ],
+        "columns": 1
+      },
+      "isolation-verify": {
+        "title": { "en": "Verify the isolation", "fa": "تأیید ایزوله‌سازی" },
+        "submitLabel": { "en": "Verify", "fa": "تأیید" },
+        "warnOnLeave": true,
+        "save": {
+          "success": { "en": "The isolation was verified.", "fa": "ایزوله‌سازی تایید شد." },
+          "redirect": "/Permit/Details/{permitId}",
+          "permission": "LOTO.Verify",
+          "stepUp": { "resource": "LOTO", "action": "Verify" },
+          "steps": [
+            {
+              "as": "authority",
+              "handler": "rows.read",
+              "parameters": { "source": "permit-authority-check", "args": { "id": "param:id", "case": "param:case" }, "first": { "failed": "failed", "text": "text" } },
+              "values": { "id": "field:permitId", "case": "literal:verify" }
+            },
+            {
+              "as": "allowed",
+              "handler": "values.compute",
+              "parameters": {
+                "refuse": [
+                  {
+                    "when": "isEmpty(values.failed)",
+                    "message": { "fa": "قواعد اختیار مجوز این اقدام را نمی‌پذیرد.", "en": "The permit authority rules do not allow this action." }
+                  },
+                  { "when": "values.failed != '0'", "message": { "fa": "{text}", "en": "{text}" } }
+                ],
+                "values": { "ok": "true" }
+              },
+              "values": { "failed": "step:authority.failed", "text": "step:authority.text" }
+            },
+            {
+              "as": "move",
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "permits.isolation-point", "permission": "LOTO.Verify" },
+              "values": { "id": "field:id", "transition": "literal:verify", "reason": "field:reason" }
+            }
+          ]
         },
-        "deisolate": {
-          "permission": "LOTO.Deisolate"
-        },
-        "cancel": {
-          "permission": "LOTO.Cancel"
-        }
+        "fields": [
+          { "name": "id", "label": { "en": "Isolation point id", "fa": "شناسه‌ی نقطه" }, "kind": "number", "required": true },
+          { "name": "permitId", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "kind": "number", "required": true },
+          { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "maxLength": 1000 }
+        ],
+        "columns": 1
       }
     },
     "sources": {
       "permit-isolation": {
         "version": 1,
-        "title": {
-          "fa": "نقاط ایزوله‌سازی مجوز",
-          "en": "Isolation points of a permit"
-        },
-        "description": {
-          "fa": "نقاط ایزوله‌سازی مجوز",
-          "en": "Isolation points of a permit"
-        },
+        "title": { "fa": "نقاط ایزوله‌سازی مجوز", "en": "Isolation points of a permit" },
+        "description": { "fa": "نقاط ایزوله‌سازی مجوز", "en": "Isolation points of a permit" },
         "payload": {
           "kind": "grid",
           "provider": "record",
@@ -299,54 +346,18 @@
               "isolated-date",
               "verified-date",
               "permit",
-              {
-                "name": "state",
-                "hidden": true
-              },
-              {
-                "name": "equipment",
-                "hidden": true
-              },
-              {
-                "name": "isolated-by",
-                "hidden": true
-              },
-              {
-                "name": "verified-by",
-                "hidden": true
-              },
-              {
-                "name": "created-at",
-                "hidden": true
-              }
+              { "name": "state", "hidden": true },
+              { "name": "equipment", "hidden": true },
+              { "name": "isolated-by", "hidden": true },
+              { "name": "verified-by", "hidden": true },
+              { "name": "created-at", "hidden": true }
             ],
-            "where": {
-              "permit": "param:id",
-              "is-active": true
-            },
-            "sort": [
-              "created-at",
-              "id"
-            ],
+            "where": { "permit": "param:id", "is-active": true },
+            "sort": ["created-at", "id"],
             "lookups": [
-              {
-                "name": "equipmentTag",
-                "field": "equipment",
-                "label": "TagNumber",
-                "labelAccess": "grid"
-              },
-              {
-                "name": "isolatedByName",
-                "field": "isolated-by",
-                "label": "{FirstName} {LastName}",
-                "labelAccess": "grid"
-              },
-              {
-                "name": "verifiedByName",
-                "field": "verified-by",
-                "label": "{FirstName} {LastName}",
-                "labelAccess": "grid"
-              }
+              { "name": "equipmentTag", "field": "equipment", "label": "TagNumber", "labelAccess": "grid" },
+              { "name": "isolatedByName", "field": "isolated-by", "label": "{FirstName} {LastName}", "labelAccess": "grid" },
+              { "name": "verifiedByName", "field": "verified-by", "label": "{FirstName} {LastName}", "labelAccess": "grid" }
             ],
             "counts": [
               {
@@ -355,16 +366,7 @@
                 "parent": "id",
                 "on": "permit",
                 "measure": "count",
-                "where": {
-                  "state": {
-                    "notIn": [
-                      "closed",
-                      "cancelled",
-                      "rejected",
-                      "revoked"
-                    ]
-                  }
-                }
+                "where": { "state": { "notIn": ["closed", "cancelled", "rejected", "revoked"] } }
               }
             ],
             "computed": [
@@ -372,32 +374,14 @@
                 "name": "statusText",
                 "expression": "row.state",
                 "texts": {
-                  "requested": {
-                    "fa": "Requested",
-                    "en": "Requested"
-                  },
-                  "isolated": {
-                    "fa": "Isolated",
-                    "en": "Isolated"
-                  },
-                  "verified": {
-                    "fa": "Verified",
-                    "en": "Verified"
-                  },
-                  "deisolated": {
-                    "fa": "Deisolated",
-                    "en": "Deisolated"
-                  },
-                  "cancelled": {
-                    "fa": "Cancelled",
-                    "en": "Cancelled"
-                  }
+                  "requested": { "fa": "Requested", "en": "Requested" },
+                  "isolated": { "fa": "Isolated", "en": "Isolated" },
+                  "verified": { "fa": "Verified", "en": "Verified" },
+                  "deisolated": { "fa": "Deisolated", "en": "Deisolated" },
+                  "cancelled": { "fa": "Cancelled", "en": "Cancelled" }
                 }
               },
-              {
-                "name": "permitOpen",
-                "expression": "row.openPermits > 0"
-              }
+              { "name": "permitOpen", "expression": "row.openPermits > 0" }
             ],
             "as": {
               "permitId": "permit",
@@ -412,712 +396,6 @@
               "verifiedBy": "verifiedByName",
               "verifiedDate": "verified-date"
             }
-          }
-        }
-      }
-    },
-    "forms": {
-      "isolation-cancel": {
-        "version": 1,
-        "title": {
-          "en": "Cancel the isolation point",
-          "fa": "لغو نقطه‌ی ایزوله‌سازی"
-        },
-        "description": {
-          "en": "Cancel the isolation point",
-          "fa": "لغو نقطه‌ی ایزوله‌سازی"
-        },
-        "payload": {
-          "id": "isolation-cancel",
-          "title": {
-            "en": "Cancel the isolation point",
-            "fa": "لغو نقطه‌ی ایزوله‌سازی"
-          },
-          "submitLabel": {
-            "en": "Cancel the point",
-            "fa": "لغو نقطه"
-          },
-          "actionKey": "isolation-cancel",
-          "columns": 1,
-          "warnOnLeave": true,
-          "fields": [
-            {
-              "name": "id",
-              "label": {
-                "en": "Isolation point id",
-                "fa": "شناسه‌ی نقطه"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "permitId",
-              "label": {
-                "en": "Permit id",
-                "fa": "شناسه‌ی مجوز"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "reason",
-              "label": {
-                "en": "Reason",
-                "fa": "دلیل"
-              },
-              "kind": "text",
-              "maxLength": 1000
-            }
-          ]
-        }
-      },
-      "isolation-create": {
-        "version": 1,
-        "title": {
-          "en": "New isolation point",
-          "fa": "نقطه‌ی ایزوله‌سازی جدید"
-        },
-        "description": {
-          "en": "New isolation point",
-          "fa": "نقطه‌ی ایزوله‌سازی جدید"
-        },
-        "payload": {
-          "id": "isolation-create",
-          "title": {
-            "en": "New isolation point",
-            "fa": "نقطه‌ی ایزوله‌سازی جدید"
-          },
-          "submitLabel": {
-            "en": "Add",
-            "fa": "افزودن"
-          },
-          "actionKey": "isolation-create",
-          "columns": 2,
-          "warnOnLeave": true,
-          "fields": [
-            {
-              "name": "permitId",
-              "label": {
-                "en": "Permit id",
-                "fa": "شناسه‌ی مجوز"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "energyType",
-              "label": {
-                "en": "Energy type",
-                "fa": "نوع انرژی"
-              },
-              "kind": "select",
-              "options": [
-                {
-                  "value": "Electrical",
-                  "label": {
-                    "en": "Electrical",
-                    "fa": "Electrical"
-                  }
-                },
-                {
-                  "value": "Mechanical",
-                  "label": {
-                    "en": "Mechanical",
-                    "fa": "Mechanical"
-                  }
-                },
-                {
-                  "value": "Hydraulic",
-                  "label": {
-                    "en": "Hydraulic",
-                    "fa": "Hydraulic"
-                  }
-                },
-                {
-                  "value": "Pneumatic",
-                  "label": {
-                    "en": "Pneumatic",
-                    "fa": "Pneumatic"
-                  }
-                },
-                {
-                  "value": "Pressure",
-                  "label": {
-                    "en": "Pressure",
-                    "fa": "Pressure"
-                  }
-                },
-                {
-                  "value": "Steam",
-                  "label": {
-                    "en": "Steam",
-                    "fa": "Steam"
-                  }
-                },
-                {
-                  "value": "Thermal",
-                  "label": {
-                    "en": "Thermal",
-                    "fa": "Thermal"
-                  }
-                },
-                {
-                  "value": "Chemical",
-                  "label": {
-                    "en": "Chemical",
-                    "fa": "Chemical"
-                  }
-                },
-                {
-                  "value": "Gravity",
-                  "label": {
-                    "en": "Gravity",
-                    "fa": "Gravity"
-                  }
-                },
-                {
-                  "value": "StoredEnergy",
-                  "label": {
-                    "en": "StoredEnergy",
-                    "fa": "StoredEnergy"
-                  }
-                },
-                {
-                  "value": "ProcessEnergy",
-                  "label": {
-                    "en": "ProcessEnergy",
-                    "fa": "ProcessEnergy"
-                  }
-                }
-              ],
-              "required": true
-            },
-            {
-              "name": "location",
-              "label": {
-                "en": "Location",
-                "fa": "مکان"
-              },
-              "kind": "text",
-              "maxLength": 300,
-              "required": true
-            },
-            {
-              "name": "normalState",
-              "label": {
-                "en": "Normal state",
-                "fa": "وضعیت عادی"
-              },
-              "kind": "text",
-              "maxLength": 200
-            },
-            {
-              "name": "requiredIsolationState",
-              "label": {
-                "en": "Required isolation state",
-                "fa": "وضعیت ایزوله‌ی لازم"
-              },
-              "kind": "text",
-              "maxLength": 200
-            },
-            {
-              "name": "isolationMethod",
-              "label": {
-                "en": "Method",
-                "fa": "روش"
-              },
-              "kind": "text",
-              "maxLength": 200
-            }
-          ]
-        }
-      },
-      "isolation-deisolate": {
-        "version": 1,
-        "title": {
-          "en": "De-isolate the point",
-          "fa": "برداشتن ایزوله‌سازی"
-        },
-        "description": {
-          "en": "De-isolate the point",
-          "fa": "برداشتن ایزوله‌سازی"
-        },
-        "payload": {
-          "id": "isolation-deisolate",
-          "title": {
-            "en": "De-isolate the point",
-            "fa": "برداشتن ایزوله‌سازی"
-          },
-          "submitLabel": {
-            "en": "De-isolate",
-            "fa": "برداشتن"
-          },
-          "actionKey": "isolation-deisolate",
-          "columns": 1,
-          "warnOnLeave": true,
-          "fields": [
-            {
-              "name": "id",
-              "label": {
-                "en": "Isolation point id",
-                "fa": "شناسه‌ی نقطه"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "permitId",
-              "label": {
-                "en": "Permit id",
-                "fa": "شناسه‌ی مجوز"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "reason",
-              "label": {
-                "en": "Reason",
-                "fa": "دلیل"
-              },
-              "kind": "text",
-              "maxLength": 1000
-            }
-          ]
-        }
-      },
-      "isolation-mark-isolated": {
-        "version": 1,
-        "title": {
-          "en": "Isolate the point",
-          "fa": "ایزوله کردن نقطه"
-        },
-        "description": {
-          "en": "Isolate the point",
-          "fa": "ایزوله کردن نقطه"
-        },
-        "payload": {
-          "id": "isolation-mark-isolated",
-          "title": {
-            "en": "Isolate the point",
-            "fa": "ایزوله کردن نقطه"
-          },
-          "submitLabel": {
-            "en": "Isolate",
-            "fa": "ایزوله"
-          },
-          "actionKey": "isolation-mark-isolated",
-          "columns": 1,
-          "warnOnLeave": true,
-          "fields": [
-            {
-              "name": "id",
-              "label": {
-                "en": "Isolation point id",
-                "fa": "شناسه‌ی نقطه"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "permitId",
-              "label": {
-                "en": "Permit id",
-                "fa": "شناسه‌ی مجوز"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "lockNumber",
-              "label": {
-                "en": "Lock number",
-                "fa": "شماره‌ی قفل"
-              },
-              "kind": "text",
-              "maxLength": 100
-            },
-            {
-              "name": "tagNumber",
-              "label": {
-                "en": "Tag number",
-                "fa": "شماره‌ی تگ"
-              },
-              "kind": "text",
-              "maxLength": 100
-            },
-            {
-              "name": "reason",
-              "label": {
-                "en": "Reason",
-                "fa": "دلیل"
-              },
-              "kind": "text",
-              "maxLength": 1000
-            }
-          ]
-        }
-      },
-      "isolation-verify": {
-        "version": 1,
-        "title": {
-          "en": "Verify the isolation",
-          "fa": "تأیید ایزوله‌سازی"
-        },
-        "description": {
-          "en": "Verify the isolation",
-          "fa": "تأیید ایزوله‌سازی"
-        },
-        "payload": {
-          "id": "isolation-verify",
-          "title": {
-            "en": "Verify the isolation",
-            "fa": "تأیید ایزوله‌سازی"
-          },
-          "submitLabel": {
-            "en": "Verify",
-            "fa": "تأیید"
-          },
-          "actionKey": "isolation-verify",
-          "columns": 1,
-          "warnOnLeave": true,
-          "fields": [
-            {
-              "name": "id",
-              "label": {
-                "en": "Isolation point id",
-                "fa": "شناسه‌ی نقطه"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "permitId",
-              "label": {
-                "en": "Permit id",
-                "fa": "شناسه‌ی مجوز"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "reason",
-              "label": {
-                "en": "Reason",
-                "fa": "دلیل"
-              },
-              "kind": "text",
-              "maxLength": 1000
-            }
-          ]
-        }
-      }
-    },
-    "actions": {
-      "isolation-cancel": {
-        "version": 1,
-        "title": {
-          "en": "Cancel isolation point",
-          "fa": "لغو نقطه‌ی ایزوله‌سازی"
-        },
-        "description": {
-          "en": "Cancel isolation point",
-          "fa": "لغو نقطه‌ی ایزوله‌سازی"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              {
-                "as": "move",
-                "handler": "workflow.transition",
-                "parameters": {
-                  "recordType": "permits.isolation-point",
-                  "permission": "LOTO.Cancel"
-                },
-                "values": {
-                  "id": "field:id",
-                  "transition": "literal:cancel",
-                  "reason": "field:reason"
-                }
-              }
-            ]
-          },
-          "success": {
-            "en": "The isolation point was cancelled.",
-            "fa": "نقطه‌ی ایزوله‌سازی لغو شد."
-          },
-          "redirect": "/Permit/Details/{permitId}",
-          "permission": "LOTO.Cancel"
-        }
-      },
-      "isolation-create": {
-        "version": 1,
-        "title": {
-          "en": "Add isolation point",
-          "fa": "ثبت نقطه‌ی ایزوله‌سازی"
-        },
-        "description": {
-          "en": "Add isolation point",
-          "fa": "ثبت نقطه‌ی ایزوله‌سازی"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              {
-                "as": "permit",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "permits.permit",
-                  "match": {
-                    "id": "rowId"
-                  },
-                  "where": {
-                    "is-active": true
-                  },
-                  "missing": {
-                    "fa": "Permit پیدا نشد.",
-                    "en": "The permit was not found."
-                  },
-                  "permission": "LOTO.Create"
-                },
-                "values": {
-                  "rowId": "field:permitId"
-                }
-              },
-              {
-                "as": "input",
-                "handler": "values.compute",
-                "parameters": {
-                  "refuse": [
-                    {
-                      "when": "!(coalesce(values.energy, '') in ['Electrical', 'Mechanical', 'Hydraulic', 'Pneumatic', 'Pressure', 'Steam', 'Thermal', 'Chemical', 'Gravity', 'StoredEnergy', 'ProcessEnergy'])",
-                      "message": {
-                        "fa": "نوع انرژی نامعتبره.",
-                        "en": "The energy type is not valid."
-                      }
-                    },
-                    {
-                      "when": "isEmpty(trim(coalesce(values.location, '')))",
-                      "message": {
-                        "fa": "محل نقطه‌ی ایزوله‌سازی الزامی است.",
-                        "en": "The location of the isolation point is required."
-                      }
-                    }
-                  ],
-                  "values": {
-                    "location": "trim(values.location)"
-                  }
-                },
-                "values": {
-                  "energy": "field:energyType",
-                  "location": "field:location"
-                }
-              },
-              {
-                "as": "made",
-                "handler": "record.create",
-                "parameters": {
-                  "recordType": "permits.isolation-point",
-                  "gate": "create",
-                  "map": {
-                    "permitId": "permit",
-                    "energyType": "energy-type",
-                    "location": "location",
-                    "normalState": "normal-state",
-                    "requiredState": "required-state",
-                    "method": "method",
-                    "equipmentId": "equipment"
-                  }
-                },
-                "values": {
-                  "permitId": "field:permitId",
-                  "energyType": "field:energyType",
-                  "location": "step:input.location",
-                  "normalState": "field:normalState",
-                  "requiredState": "field:requiredIsolationState",
-                  "method": "field:isolationMethod",
-                  "equipmentId": "field:equipmentId"
-                }
-              }
-            ]
-          },
-          "success": {
-            "en": "The isolation point was recorded.",
-            "fa": "نقطه‌ی ایزوله‌سازی ثبت شد."
-          },
-          "redirect": "/Permit/Details/{permitId}",
-          "permission": "LOTO.Create"
-        }
-      },
-      "isolation-deisolate": {
-        "version": 1,
-        "title": {
-          "en": "De-isolate",
-          "fa": "برداشتن ایزوله‌سازی"
-        },
-        "description": {
-          "en": "De-isolate",
-          "fa": "برداشتن ایزوله‌سازی"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              {
-                "as": "move",
-                "handler": "workflow.transition",
-                "parameters": {
-                  "recordType": "permits.isolation-point",
-                  "permission": "LOTO.Deisolate"
-                },
-                "values": {
-                  "id": "field:id",
-                  "transition": "literal:deisolate",
-                  "reason": "field:reason"
-                }
-              }
-            ]
-          },
-          "success": {
-            "en": "The isolation was removed.",
-            "fa": "ایزوله‌سازی برداشته شد."
-          },
-          "redirect": "/Permit/Details/{permitId}",
-          "permission": "LOTO.Deisolate"
-        }
-      },
-      "isolation-mark-isolated": {
-        "version": 1,
-        "title": {
-          "en": "Mark isolation point isolated",
-          "fa": "ایزوله شدن نقطه"
-        },
-        "description": {
-          "en": "Mark isolation point isolated",
-          "fa": "ایزوله شدن نقطه"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              {
-                "as": "move",
-                "handler": "workflow.transition",
-                "parameters": {
-                  "recordType": "permits.isolation-point",
-                  "permission": "LOTO.Isolate"
-                },
-                "values": {
-                  "id": "field:id",
-                  "transition": "literal:isolate",
-                  "reason": "field:reason",
-                  "lock": "field:lockNumber",
-                  "tag": "field:tagNumber"
-                }
-              }
-            ]
-          },
-          "success": {
-            "en": "The point was isolated.",
-            "fa": "نقطه ایزوله شد."
-          },
-          "redirect": "/Permit/Details/{permitId}",
-          "permission": "LOTO.Isolate"
-        }
-      },
-      "isolation-verify": {
-        "version": 1,
-        "title": {
-          "en": "Verify the isolation",
-          "fa": "تأیید ایزوله‌سازی"
-        },
-        "description": {
-          "en": "Verify the isolation",
-          "fa": "تأیید ایزوله‌سازی"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              {
-                "as": "authority",
-                "handler": "rows.read",
-                "parameters": {
-                  "source": "permit-authority-check",
-                  "args": {
-                    "id": "param:id",
-                    "case": "param:case"
-                  },
-                  "first": {
-                    "failed": "failed",
-                    "text": "text"
-                  }
-                },
-                "values": {
-                  "id": "field:permitId",
-                  "case": "literal:verify"
-                }
-              },
-              {
-                "as": "allowed",
-                "handler": "values.compute",
-                "parameters": {
-                  "refuse": [
-                    {
-                      "when": "isEmpty(values.failed)",
-                      "message": {
-                        "fa": "قواعد اختیار مجوز این اقدام را نمی‌پذیرد.",
-                        "en": "The permit authority rules do not allow this action."
-                      }
-                    },
-                    {
-                      "when": "values.failed != '0'",
-                      "message": {
-                        "fa": "{text}",
-                        "en": "{text}"
-                      }
-                    }
-                  ],
-                  "values": {
-                    "ok": "true"
-                  }
-                },
-                "values": {
-                  "failed": "step:authority.failed",
-                  "text": "step:authority.text"
-                }
-              },
-              {
-                "as": "move",
-                "handler": "workflow.transition",
-                "parameters": {
-                  "recordType": "permits.isolation-point",
-                  "permission": "LOTO.Verify"
-                },
-                "values": {
-                  "id": "field:id",
-                  "transition": "literal:verify",
-                  "reason": "field:reason"
-                }
-              }
-            ]
-          },
-          "success": {
-            "en": "The isolation was verified.",
-            "fa": "ایزوله‌سازی تایید شد."
-          },
-          "redirect": "/Permit/Details/{permitId}",
-          "permission": "LOTO.Verify",
-          "stepUp": {
-            "resource": "LOTO",
-            "action": "Verify"
           }
         }
       }

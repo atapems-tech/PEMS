@@ -535,6 +535,20 @@ public sealed class DefinitionSectionsTests : IDisposable
     }
 
     [Fact]
+    public void SCRUM_1328_a_stored_screen_whose_page_moved_into_a_model_serves_nothing_not_even_its_menu_link()
+    {
+        static JsonObject Page(string menu) => O("""{ "pages": { "lines": { "version": 1, "title": { "en": "L", "fa": "ر" }, "payload": { "layout": "x" } } }, "menu": """ + menu + " }");
+        var model = Page("""{ "in": "m", "order": 2, "page": "lines" }""");
+        model["model"] = O("""{ "module": "m", "slug": "line" }""");
+        var old = new StoredContainer("screen", "m.lines", "core", 1, Page("""{ "in": "m", "order": 2 }""").ToJsonString(), null);
+
+        var index = DefinitionSectionIndex.Build([old, new StoredContainer("model", "m.line", "core", 1, model.ToJsonString(), null)]);
+        Assert.All(index.All, h => Assert.Equal("model", h.ContainerKind));   // so ArchiveUnshippedAsync takes the old screen out of publication
+        Assert.Equal("m.line-model-menu", Assert.Single(index.List("menu")).Key);
+        Assert.Equal("m.lines-screen-menu", Assert.Single(DefinitionSectionIndex.Build([old]).List("menu")).Key);
+    }
+
+    [Fact]
     public void SCRUM_1315_an_old_document_put_back_into_its_container_reads_back_as_edited_and_keeps_what_the_converter_added()
     {
         var (kind, key, payload) = SpecSections.Pack("record-type", "hr-employee", O("""{"titleField":"name","fields":[{"name":"name"}],"permissions":{"read":"R"},"rules":[]}"""));

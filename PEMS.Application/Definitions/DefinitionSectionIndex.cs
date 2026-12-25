@@ -20,7 +20,7 @@ public sealed record HeldDefinition(PublishedDefinition Definition, string Conta
 /// engines keep asking for the old (kind, key). This index answers them: built from the published container rows by the section loader (<see cref="DefinitionSections.Expand"/>), the same
 /// rule the files use, so a page, a form, a record type or a workflow is served from the container that holds it. Pure: the store builds it on load and again when a container kind's stamp
 /// moves (a publish). A container row of today's flat shape is not a container here; it is an old row and serves itself. A (kind, key) two containers give is served by the first one
-/// (ordered by kind and key), the order the loader would have refused at load.
+/// (ordered by kind and key), the order the loader would have refused at load; so a page that moved from a screen into its model is served by the model while the old screen is still stored.
 /// </summary>
 public sealed class DefinitionSectionIndex
 {
@@ -49,7 +49,11 @@ public sealed class DefinitionSectionIndex
             catch (JsonException) { continue; }
             if (payload is null || !DefinitionSections.IsSectioned(row.Kind, payload)) continue;
             containers.Add((row.AppKey, row.Kind, row.Key));
-            foreach (var d in DefinitionSections.Expand(row.Kind, row.Key, payload).Definitions)
+            var given = DefinitionSections.Expand(row.Kind, row.Key, payload).Definitions;
+            // SCRUM-1328: a stored screen whose pages a model serves now gives no menu place either: the model has it, and the link would stand twice
+            var pages = row.Kind == DefinitionSections.Screen ? given.Where(d => d.Kind == "page").ToList() : [];
+            var moved = pages.Count > 0 && pages.All(d => held.GetValueOrDefault((d.AppKey ?? row.AppKey, d.Kind, d.Key))?.ContainerKind == DefinitionSections.Model);
+            foreach (var d in given.Where(d => !moved || d.Kind != MenuSection.Kind))
             {
                 var appKey = d.AppKey ?? row.AppKey;
                 var id = (appKey, d.Kind, d.Key);

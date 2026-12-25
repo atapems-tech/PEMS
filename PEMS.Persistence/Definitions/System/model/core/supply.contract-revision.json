@@ -12,18 +12,11 @@
     "fa": "درخواست تغییر ارزش قراردادِ امضاشده یا اثربخش؛ ارزش جاری فقط با تأیید تغییر عوض می‌شود."
   },
   "payload": {
-    "model": {
-      "module": "supply",
-      "slug": "contract-revision",
-      "titleField": "revision-no"
-    },
+    "model": { "module": "supply", "slug": "contract-revision", "titleField": "revision-no" },
     "storage": {
       "adopt": {
         "entity": "ContractRevision",
-        "table": {
-          "name": "ContractRevisions",
-          "key": "ContractRevisionId"
-        },
+        "table": { "name": "ContractRevisions", "key": "ContractRevisionId" },
         "write": true,
         "columns": {
           "contract": "ContractId",
@@ -39,189 +32,51 @@
           "approved-date": "ApprovedDate",
           "status": "Status"
         },
-        "system": {
-          "is-active": "IsActive",
-          "created-by": "CreatedBy",
-          "updated-at": null,
-          "updated-by": "ModifiedBy",
-          "created-at": null
-        }
+        "system": { "is-active": "IsActive", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy", "created-at": null }
       }
     },
     "fields": [
-      {
-        "slug": "contract",
-        "type": "lookup",
-        "title": {
-          "en": "Contract",
-          "fa": "قرارداد"
-        },
-        "target": "supply.contract",
-        "required": true
-      },
-      {
-        "slug": "revision-no",
-        "type": "number",
-        "title": {
-          "en": "No",
-          "fa": "شماره"
-        },
-        "default": {
-          "next": {
-            "scope": [
-              "contract"
-            ]
-          }
-        }
-      },
-      {
-        "slug": "change-type",
-        "type": "text",
-        "title": {
-          "en": "Change type",
-          "fa": "نوع تغییر"
-        },
-        "maxLength": 50,
-        "default": "Variation"
-      },
-      {
-        "slug": "previous-value",
-        "type": "decimal",
-        "title": {
-          "en": "Previous value",
-          "fa": "ارزش قبلی"
-        },
-        "precision": 18,
-        "scale": 2
-      },
-      {
-        "slug": "new-value",
-        "type": "decimal",
-        "title": {
-          "en": "New value",
-          "fa": "ارزش جدید"
-        },
-        "precision": 18,
-        "scale": 2
-      },
-      {
-        "slug": "reason",
-        "type": "text",
-        "title": {
-          "en": "Reason",
-          "fa": "دلیل"
-        },
-        "multiline": true
-      },
-      {
-        "slug": "change-description",
-        "type": "text",
-        "title": {
-          "en": "Change description",
-          "fa": "شرح تغییر"
-        },
-        "multiline": true
-      },
+      { "slug": "contract", "type": "lookup", "title": { "en": "Contract", "fa": "قرارداد" }, "target": "supply.contract", "required": true },
+      { "slug": "revision-no", "type": "number", "title": { "en": "No", "fa": "شماره" }, "default": { "next": { "scope": ["contract"] } } },
+      { "slug": "change-type", "type": "text", "title": { "en": "Change type", "fa": "نوع تغییر" }, "maxLength": 50, "default": "Variation" },
+      { "slug": "previous-value", "type": "decimal", "title": { "en": "Previous value", "fa": "ارزش قبلی" }, "precision": 18, "scale": 2 },
+      { "slug": "new-value", "type": "decimal", "title": { "en": "New value", "fa": "ارزش جدید" }, "precision": 18, "scale": 2 },
+      { "slug": "reason", "type": "text", "title": { "en": "Reason", "fa": "دلیل" }, "multiline": true },
+      { "slug": "change-description", "type": "text", "title": { "en": "Change description", "fa": "شرح تغییر" }, "multiline": true },
       {
         "slug": "requested-by",
-        "title": {
-          "en": "Requested by",
-          "fa": "درخواست‌کننده"
-        },
+        "title": { "en": "Requested by", "fa": "درخواست‌کننده" },
         "type": "lookup",
         "target": "entity:Employee",
         "targetLabel": "{FirstName} {LastName}",
         "labelWith": "model"
       },
-      {
-        "slug": "requested-date",
-        "type": "datetime",
-        "title": {
-          "en": "Requested",
-          "fa": "تاریخ درخواست"
-        }
-      },
+      { "slug": "requested-date", "type": "datetime", "title": { "en": "Requested", "fa": "تاریخ درخواست" } },
       {
         "slug": "approved-by",
-        "title": {
-          "en": "Approved by",
-          "fa": "تأییدکننده"
-        },
+        "title": { "en": "Approved by", "fa": "تأییدکننده" },
         "type": "lookup",
         "target": "entity:Employee",
         "targetLabel": "{FirstName} {LastName}",
         "labelWith": "model"
       },
-      {
-        "slug": "approved-date",
-        "type": "datetime",
-        "title": {
-          "en": "Approved",
-          "fa": "تاریخ تأیید"
-        }
-      },
-      {
-        "slug": "status",
-        "type": "text",
-        "title": {
-          "en": "Status",
-          "fa": "وضعیت"
-        },
-        "maxLength": 30,
-        "default": "Pending"
-      }
+      { "slug": "approved-date", "type": "datetime", "title": { "en": "Approved", "fa": "تاریخ تأیید" } },
+      { "slug": "status", "type": "text", "title": { "en": "Status", "fa": "وضعیت" }, "maxLength": 30, "default": "Pending" }
     ],
     "access": {
-      "everyone": [
-        "read",
-        "create",
-        "edit",
-        "steps"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "permission": "Contracts.View"
-          }
-        ]
-      },
+      "everyone": ["read", "create", "edit", "steps"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": { "default": "none", "rules": [{ "permission": "Contracts.View" }] },
       "gates": {
-        "request": {
-          "permission": "Contracts.Edit",
-          "message": {
-            "en": "You are not allowed to do this.",
-            "fa": "شما مجاز به انجام این کار نیستید."
-          }
-        },
-        "approve": {
-          "permission": "Contracts.Approve",
-          "message": {
-            "en": "You are not allowed to do this.",
-            "fa": "شما مجاز به انجام این کار نیستید."
-          }
-        }
+        "request": { "permission": "Contracts.Edit", "message": { "en": "You are not allowed to do this.", "fa": "شما مجاز به انجام این کار نیستید." } },
+        "approve": { "permission": "Contracts.Approve", "message": { "en": "You are not allowed to do this.", "fa": "شما مجاز به انجام این کار نیستید." } }
       }
     },
     "sources": {
       "contract-revisions": {
         "version": 1,
-        "title": {
-          "en": "Contract: Revisions",
-          "fa": "قرارداد: بازنگری‌ها"
-        },
-        "description": {
-          "en": "Contract: Revisions",
-          "fa": "قرارداد: بازنگری‌ها"
-        },
+        "title": { "en": "Contract: Revisions", "fa": "قرارداد: بازنگری‌ها" },
+        "description": { "en": "Contract: Revisions", "fa": "قرارداد: بازنگری‌ها" },
         "payload": {
           "kind": "grid",
           "provider": "record",
@@ -237,32 +92,14 @@
               "requested-date",
               "approved-date",
               "status",
-              {
-                "name": "requested-by",
-                "hidden": true
-              },
-              {
-                "name": "approved-by",
-                "hidden": true
-              }
+              { "name": "requested-by", "hidden": true },
+              { "name": "approved-by", "hidden": true }
             ],
-            "where": {
-              "contract": "param:id"
-            },
-            "sort": [
-              "-revision-no"
-            ],
+            "where": { "contract": "param:id" },
+            "sort": ["-revision-no"],
             "lookups": [
-              {
-                "name": "requestedByName",
-                "field": "requested-by",
-                "label": "{FirstName} {LastName}"
-              },
-              {
-                "name": "approvedByName",
-                "field": "approved-by",
-                "label": "{FirstName} {LastName}"
-              }
+              { "name": "requestedByName", "field": "requested-by", "label": "{FirstName} {LastName}" },
+              { "name": "approvedByName", "field": "approved-by", "label": "{FirstName} {LastName}" }
             ],
             "as": {
               "revisionNo": "revision-no",

@@ -74,10 +74,12 @@
             "phaseAccess": { "$ref": "#/inputs/model.phaseAccess", "description": { "en": "What each phase of a record lets a user do with each part of it: hidden, read, edit or correct, by permission.", "fa": "در هر مرحله از رکورد، کاربر با هر بخش آن چه می‌تواند بکند: پنهان، خواندن، ویرایش یا اصلاح، بر پایه مجوز." } }
           }
         },
-        "list": { "type": "object", "description": { "en": "The list of the model; page is the page that shows it.", "fa": "فهرست مدل؛ page صفحه‌ای است که آن را نشان می‌دهد." }, "properties": { "page": { "type": "string" } } },
-        "form": { "description": { "en": "Reserved: the derived form of the model.", "fa": "رزرو: فرم مشتق‌شده مدل." } },
-        "detail": { "type": "object", "description": { "en": "The detail of a record; page is the address with {id} a record's links open.", "fa": "جزئیات رکورد؛ page نشانی‌ای با {id} است که پیوندهای رکورد باز می‌کنند." }, "properties": { "page": { "type": "string" } } },
-        "views": { "description": { "en": "Reserved: calendar, board, timeline and tree views.", "fa": "رزرو: نماهای تقویم، تابلو، خط زمان و درخت." } },
+        "list": { "type": "object", "description": { "en": "The list pages of the model by address, each written without what the fields already say.", "fa": "صفحه‌های فهرست مدل به تفکیک نشانی؛ هرکدام بدون آنچه فیلدها از پیش می‌گویند." },
+          "properties": { "page": { "type": "string", "description": { "en": "The page that shows the list when it is not here.", "fa": "صفحه‌ای که فهرست را نشان می‌دهد، وقتی خود آن اینجا نیست." } } }, "additionalProperties": { "$ref": "#/inputs/model.page" } },
+        "form": { "type": "object", "description": { "en": "The forms of the model by key, each with what it saves with.", "fa": "فرم‌های مدل به تفکیک کلید؛ هرکدام همراه با کنشی که با آن ذخیره می‌شود." }, "additionalProperties": { "$ref": "#/inputs/model.form" } },
+        "detail": { "type": "object", "description": { "en": "The pages of one record of the model, by address.", "fa": "صفحه‌های یک رکورد مدل، به تفکیک نشانی." },
+          "properties": { "page": { "type": "string", "description": { "en": "The address with {id} a record's links open.", "fa": "نشانی‌ای با {id} که پیوندهای رکورد باز می‌کنند." } } }, "additionalProperties": { "$ref": "#/inputs/model.page" } },
+        "views": { "type": "object", "description": { "en": "The other pages of the model by address: boards, calendars, reports.", "fa": "صفحه‌های دیگر مدل به تفکیک نشانی: تابلوها، تقویم‌ها، گزارش‌ها." }, "additionalProperties": { "$ref": "#/inputs/model.page" } },
         "pdf": { "description": { "en": "Reserved: the print template of a record.", "fa": "رزرو: قالب چاپ رکورد." } },
         "reminders": { "type": "array", "description": { "en": "Reminders sent for a record by a date field.", "fa": "یادآورهایی که بر پایه یک فیلد تاریخ برای رکورد فرستاده می‌شوند." } },
         "search": { "$ref": "#/inputs/search", "description": { "en": "How a record appears in the global search: fields, title, label, url, weights.", "fa": "نمایش رکورد در جست‌وجوی سراسری: fields، title، label، url، weights." } },
@@ -657,6 +659,44 @@
         "multiple": {"type": "boolean", "description": {"en": "Stores every file of the field.", "fa": "همه‌ی فایل‌های فیلد را ذخیره می‌کند."}},
         "optional": {"type": "boolean", "description": {"en": "Does nothing when no file was posted.", "fa": "اگر فایلی ارسال نشده باشد کاری نمی‌کند."}}
       } },
+    "model.page": { "type": "object", "include": [ "page" ], "description": { "en": "A page of a model under its address; what the fields say is left out.", "fa": "یک صفحه مدل زیر نشانی خودش؛ آنچه فیلدها می‌گویند نوشته نمی‌شود." }, "properties": {
+      "title": { "$ref": "#/definitions/texts", "description": { "en": "Its title in fa and en; left out, the title of the entry.", "fa": "عنوان آن به فارسی و انگلیسی؛ بدون آن، عنوان خود بخش." } },
+      "description": { "$ref": "#/definitions/texts", "description": { "en": "Its description; left out, its title; null for none.", "fa": "توضیح آن؛ بدون آن، عنوانش؛ null یعنی بدون توضیح." } },
+      "version": { "type": "integer", "description": { "en": "Its version; 1 when left out.", "fa": "نسخه آن؛ بدون آن ۱." } },
+      "rows": { "$ref": "#/inputs/model.rows", "description": { "en": "The source of the rows; its key is {key}-grid when it has none.", "fa": "منبع ردیف‌ها؛ بدون کلید، کلید آن ‎{key}-grid است." } },
+      "reads": { "type": "object", "additionalProperties": { "$ref": "#/inputs/model.rows" }, "description": { "en": "The other sources only this entry reads, by key.", "fa": "منبع‌های دیگری که فقط همین بخش می‌خواند، به تفکیک کلید." } },
+      "actions": { "type": "object", "additionalProperties": { "$ref": "#/inputs/model.action" }, "description": { "en": "The actions only this entry runs, by key.", "fa": "کنش‌هایی که فقط همین بخش اجرا می‌کند، به تفکیک کلید." } },
+      "columns": { "type": "array", "description": { "en": "The columns of a list: a field name, or an object with what differs from the field.", "fa": "ستون‌های فهرست: نام یک فیلد، یا شیئی با آنچه با فیلد فرق دارد." } },
+      "width": { "description": { "en": "The width of a column that names none.", "fa": "پهنای ستونی که خودش پهنا ندارد." } },
+      "buttons": { "type": "array", "description": { "en": "The buttons of a row: open, edit, toggle, delete by name, or an object.", "fa": "دکمه‌های هر ردیف: open، edit، toggle و delete با نام، یا یک شیء." } },
+      "buttonsWidth": { "type": "integer", "description": { "en": "The width of the column of the buttons; 260 when left out.", "fa": "پهنای ستون دکمه‌ها؛ بدون آن ۲۶۰." } },
+      "new": { "$ref": "#/definitions/texts", "description": { "en": "The text of the button that opens an empty form.", "fa": "متن دکمه‌ای که فرم خالی را باز می‌کند." } },
+      "record": { "type": "array", "description": { "en": "The fields a details page shows of one row of the list, each a name or an object.", "fa": "فیلدهایی که صفحه جزئیات از یک ردیف فهرست نشان می‌دهد؛ هرکدام یک نام یا یک شیء." } },
+      "parts": { "type": "object", "description": { "en": "The regions of any other page, each with its list of component instances.", "fa": "ناحیه‌های هر صفحه دیگر، هرکدام با فهرست نمونه‌های مؤلفه." } }
+    } },
+    "model.form": { "type": "object", "description": { "en": "A form of a model under its key; any other property is the form's own.", "fa": "یک فرم مدل زیر کلید خودش؛ هر ویژگی دیگر از آنِ خود فرم است." }, "properties": {
+      "name": { "$ref": "#/definitions/texts", "description": { "en": "The name of the form when it is not its heading.", "fa": "نام فرم وقتی با سرعنوان آن یکی نیست." } },
+      "description": { "$ref": "#/definitions/texts", "description": { "en": "Its description; left out, its title; null for none.", "fa": "توضیح آن؛ بدون آن، عنوانش؛ null یعنی بدون توضیح." } },
+      "version": { "type": "integer", "description": { "en": "Its version; 1 when left out.", "fa": "نسخه آن؛ بدون آن ۱." } },
+      "rows": { "$ref": "#/inputs/model.rows", "description": { "en": "The source of the rows; its key is {key}-grid when it has none.", "fa": "منبع ردیف‌ها؛ بدون کلید، کلید آن ‎{key}-grid است." } },
+      "reads": { "type": "object", "additionalProperties": { "$ref": "#/inputs/model.rows" }, "description": { "en": "The other sources only this entry reads, by key.", "fa": "منبع‌های دیگری که فقط همین بخش می‌خواند، به تفکیک کلید." } },
+      "actions": { "type": "object", "additionalProperties": { "$ref": "#/inputs/model.action" }, "description": { "en": "The actions only this entry runs, by key.", "fa": "کنش‌هایی که فقط همین بخش اجرا می‌کند، به تفکیک کلید." } },
+      "fields": { "type": "array", "description": { "en": "The fields of the form: a field name, or an object with what differs from the field.", "fa": "فیلدهای فرم: نام یک فیلد، یا شیئی با آنچه با فیلد فرق دارد." } },
+      "save": { "$ref": "#/inputs/model.action", "description": { "en": "The action the form saves with; its key is the key of the form.", "fa": "کنشی که فرم با آن ذخیره می‌شود؛ کلید آن همان کلید فرم است." } },
+      "create": { "type": "object", "description": { "en": "What the form is for a new record: its heading, its button, its save.", "fa": "فرم برای رکورد تازه: سرعنوان، دکمه و save آن." } },
+      "edit": { "type": "object", "description": { "en": "What the form is for an existing record: its heading, its button, its save.", "fa": "فرم برای رکورد موجود: سرعنوان، دکمه و save آن." } }
+    } },
+    "model.rows": { "type": "object", "include": [ "source" ], "description": { "en": "A source written in an entry: rows of the model with every field when it says nothing else; any other property is a parameter.", "fa": "منبعی که در یک بخش نوشته شده: اگر چیز دیگری نگوید، ردیف‌های مدل با همه فیلدها؛ هر ویژگی دیگر یک پارامتر است." }, "properties": {
+      "title": { "$ref": "#/definitions/texts", "description": { "en": "Its title in fa and en; left out, the title of the entry.", "fa": "عنوان آن به فارسی و انگلیسی؛ بدون آن، عنوان خود بخش." } },
+      "description": { "$ref": "#/definitions/texts", "description": { "en": "Its description; left out, its title; null for none.", "fa": "توضیح آن؛ بدون آن، عنوانش؛ null یعنی بدون توضیح." } },
+      "version": { "type": "integer", "description": { "en": "Its version; 1 when left out.", "fa": "نسخه آن؛ بدون آن ۱." } },
+      "key": { "type": "string", "description": { "en": "The key of the source of the rows.", "fa": "کلید منبع ردیف‌ها." } }
+    } },
+    "model.action": { "type": "object", "include": [ "action" ], "description": { "en": "An action written in an entry; any other property is a parameter of its handler.", "fa": "کنشی که در یک بخش نوشته شده؛ هر ویژگی دیگر پارامتر هندلر آن است." }, "properties": {
+      "title": { "$ref": "#/definitions/texts", "description": { "en": "Its title in fa and en; left out, the title of the entry.", "fa": "عنوان آن به فارسی و انگلیسی؛ بدون آن، عنوان خود بخش." } },
+      "description": { "$ref": "#/definitions/texts", "description": { "en": "Its description; left out, its title; null for none.", "fa": "توضیح آن؛ بدون آن، عنوانش؛ null یعنی بدون توضیح." } },
+      "version": { "type": "integer", "description": { "en": "Its version; 1 when left out.", "fa": "نسخه آن؛ بدون آن ۱." } }
+    } },
     "model.phaseAccess": { "type": "object", "description": { "en": "The inputs of model.phaseAccess.", "fa": "ورودی‌های model.phaseAccess." }, "properties": {
       "status": { "type": "string", "description": { "en": "The field that holds the status of a record.", "fa": "فیلدی که وضعیت رکورد را نگه می‌دارد." } },
       "stage": { "$ref": "#/inputs/model.phaseAccess.stage", "description": { "en": "The workflow instance whose current stage names the phase.", "fa": "نمونه گردش‌کاری که مرحله جاری آن فاز را تعیین می‌کند." } },

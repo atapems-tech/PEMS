@@ -16,329 +16,54 @@
       "module": "erm",
       "slug": "rbs",
       "titleField": "title",
-      "legacy": {
-        "recordType": "erm-rbs"
-      },
-      "origin": {
-        "kind": "record-type",
-        "key": "erm-rbs",
-        "props": [
-          "titleField",
-          "fields",
-          "permissions",
-          "unique"
-        ]
-      }
+      "legacy": { "recordType": "erm-rbs" },
+      "origin": { "kind": "record-type", "key": "erm-rbs", "props": ["titleField", "fields", "permissions", "unique"] }
     },
     "menu": { "in": "erm", "order": 2, "key": "erm-rbs-link" },
     "fields": [
-      {
-        "name": "code",
-        "type": "text",
-        "maxLength": 20,
-        "unique": true,
-        "title": {
-          "fa": "کد",
-          "en": "Code"
-        },
-        "required": true,
-        "searchable": true,
-        "sortable": "asc"
-      },
-      {
-        "name": "title",
-        "type": "text",
-        "title": {
-          "fa": "عنوان (انگلیسی)",
-          "en": "Title (English)"
-        },
-        "maxLength": 200,
-        "required": true,
-        "searchable": true
-      },
-      {
-        "name": "titleFa",
-        "type": "text",
-        "title": {
-          "fa": "عنوان (فارسی)",
-          "en": "Title (Persian)"
-        },
-        "maxLength": 200,
-        "required": true,
-        "searchable": true
-      },
-      {
-        "name": "parentId",
-        "type": "lookup",
-        "target": "erm-rbs",
-        "title": {
-          "fa": "والد",
-          "en": "Parent"
-        }
-      },
-      {
-        "name": "level",
-        "type": "number",
-        "title": {
-          "fa": "سطح",
-          "en": "Level"
-        },
-        "min": 1,
-        "max": 3
-      }
+      { "name": "code", "type": "text", "maxLength": 20, "unique": true, "title": { "fa": "کد", "en": "Code" }, "required": true, "searchable": true, "sortable": "asc" },
+      { "name": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 200, "required": true, "searchable": true },
+      { "name": "titleFa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" }, "maxLength": 200, "required": true, "searchable": true },
+      { "name": "parentId", "type": "lookup", "target": "erm-rbs", "title": { "fa": "والد", "en": "Parent" } },
+      { "name": "level", "type": "number", "title": { "fa": "سطح", "en": "Level" }, "min": 1, "max": 3 }
     ],
-    "rules": {
-      "unique": [
-        {
-          "fields": [
-            "code"
-          ],
-          "message": {
-            "fa": "این کد قبلا ثبت شده است.",
-            "en": "This code already exists."
-          }
-        }
-      ]
-    },
-    "access": {
-      "permissions": {
-        "read": "Erm.View",
-        "create": "Erm.Configure",
-        "edit": "Erm.Configure",
-        "delete": "Erm.Configure"
-      }
-    },
-    "pages": {
+    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
+    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Configure", "edit": "Erm.Configure", "delete": "Erm.Configure" } },
+    "list": {
       "erm-rbs": {
-        "version": 1,
-        "title": {
-          "fa": "ساختار شکست ریسک",
-          "en": "Risk breakdown structure"
-        },
-        "description": {
-          "fa": "درخت RBS: دسته‌های سطح ۱ و گروه‌ها و عنوان‌های آن.",
-          "en": "RBS tree: level 1 categories and their groups and titles."
-        },
-        "payload": {
-          "layout": "list-page",
-          "route": "erm-rbs",
-          "template": "entity-list",
-          "args": {
-            "url": "/d/erm-rbs-grid",
-            "viewsKey": "erm-rbs",
-            "columns": [
-              {
-                "key": "code",
-                "width": 140
-              },
-              {
-                "key": "treeLabel",
-                "header": {
-                  "fa": "عنوان",
-                  "en": "Title"
-                },
-                "width": 320,
-                "sortable": false,
-                "filterable": false
-              },
-              {
-                "key": "parentName",
-                "header": {
-                  "fa": "والد",
-                  "en": "Parent"
-                },
-                "width": 140
-              },
-              {
-                "key": "level",
-                "header": {
-                  "fa": "سطح",
-                  "en": "Level"
-                },
-                "width": 140,
-                "type": "number"
-              },
-              {
-                "key": "isActive",
-                "width": 140,
-                "type": "bool"
-              },
-              {
-                "key": "_actions",
-                "type": "actions",
-                "width": 260,
-                "sortable": false,
-                "filterable": false,
-                "actions": [
-                  {
-                    "key": "edit",
-                    "url": "/f/erm-rbs/{id}",
-                    "method": "get"
-                  },
-                  {
-                    "key": "add-under",
-                    "label": {
-                      "fa": "افزودن زیرمجموعه",
-                      "en": "Add under"
-                    },
-                    "url": "/f/erm-rbs?parentId={id}",
-                    "method": "get"
-                  },
-                  {
-                    "key": "toggle",
-                    "url": "/a/erm-rbs-toggle",
-                    "method": "post",
-                    "confirm": {
-                      "fa": "وضعیت تغییر کند؟",
-                      "en": "Change the status?"
-                    }
-                  }
-                ]
-              }
-            ],
-            "newUrl": "/f/erm-rbs",
-            "newLabel": {
-              "fa": "جدید: ساختار شکست ریسک",
-              "en": "New: Risk breakdown structure"
-            },
-            "variant": "minimal",
-            "fit": "viewport",
-            "density": "compact"
-          }
+        "title": { "fa": "ساختار شکست ریسک", "en": "Risk breakdown structure" },
+        "description": { "fa": "درخت RBS: دسته‌های سطح ۱ و گروه‌ها و عنوان‌های آن.", "en": "RBS tree: level 1 categories and their groups and titles." },
+        "columns": [
+          { "key": "code", "header": null },
+          { "key": "treeLabel", "header": { "fa": "عنوان", "en": "Title" }, "width": 320, "sortable": false, "filterable": false },
+          "parentName",
+          "level",
+          "isActive"
+        ],
+        "width": 140,
+        "buttons": ["edit", { "key": "add-under", "label": { "fa": "افزودن زیرمجموعه", "en": "Add under" }, "url": "/f/erm-rbs?parentId={id}" }, "toggle"],
+        "new": { "fa": "جدید: ساختار شکست ریسک", "en": "New: Risk breakdown structure" },
+        "rows": {
+          "title": { "fa": "فهرست ساختار شکست ریسک", "en": "Risk breakdown structure list" },
+          "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
+          "search": ["code", "title", "titleFa"],
+          "sort": ["code"],
+          "lookups": { "parentName": "parentId.title" },
+          "tree": { "parent": "parentId", "label": "title" }
         }
       }
     },
-    "forms": {
+    "form": {
       "erm-rbs": {
-        "version": 1,
-        "title": {
-          "fa": "جدید: ساختار شکست ریسک",
-          "en": "New: Risk breakdown structure"
-        },
         "description": {
           "en": "New: Risk breakdown structure / Edit: Risk breakdown structure (one form, create and edit modes)",
           "fa": "جدید: ساختار شکست ریسک / ویرایش: ساختار شکست ریسک (یک فرم، حالت ایجاد و ویرایش)"
         },
-        "payload": {
-          "id": "erm-rbs",
-          "openIn": "dialog",
-          "columns": 2,
-          "warnOnLeave": true,
-          "fields": [
-            {
-              "name": "code",
-              "label": {
-                "fa": "کد",
-                "en": "Code"
-              },
-              "kind": "text",
-              "required": true,
-              "maxLength": 20
-            },
-            {
-              "name": "title",
-              "label": {
-                "fa": "عنوان (انگلیسی)",
-                "en": "Title (English)"
-              },
-              "kind": "text",
-              "required": true,
-              "maxLength": 200
-            },
-            {
-              "name": "titleFa",
-              "label": {
-                "fa": "عنوان (فارسی)",
-                "en": "Title (Persian)"
-              },
-              "kind": "text",
-              "required": true,
-              "maxLength": 200
-            },
-            {
-              "name": "parentId",
-              "label": {
-                "fa": "والد",
-                "en": "Parent"
-              },
-              "kind": "select",
-              "optionsFrom": "erm-rbs-options"
-            },
-            {
-              "name": "level",
-              "label": {
-                "fa": "سطح",
-                "en": "Level"
-              },
-              "kind": "number",
-              "min": 1,
-              "max": 3
-            }
-          ],
-          "modes": {
-            "create": {
-              "title": {
-                "fa": "جدید: ساختار شکست ریسک",
-                "en": "New: Risk breakdown structure"
-              },
-              "actionKey": "erm-rbs-create"
-            },
-            "edit": {
-              "title": {
-                "fa": "ویرایش: ساختار شکست ریسک",
-                "en": "Edit: Risk breakdown structure"
-              },
-              "actionKey": "erm-rbs-update"
-            }
-          }
-        }
-      }
-    },
-    "sources": {
-      "erm-rbs-grid": {
-        "version": 1,
-        "title": {
-          "fa": "فهرست ساختار شکست ریسک",
-          "en": "Risk breakdown structure list"
-        },
-        "description": {
-          "fa": "خواندن فهرست برای صفحه.",
-          "en": "List read for the page."
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "erm-rbs",
-            "fields": [
-              "code",
-              "title",
-              "titleFa",
-              "parentId",
-              "level",
-              "isActive"
-            ],
-            "search": [
-              "code",
-              "title",
-              "titleFa"
-            ],
-            "sort": [
-              "code"
-            ],
-            "lookups": [
-              {
-                "name": "parentName",
-                "field": "parentId",
-                "label": "title"
-              }
-            ],
-            "tree": {
-              "parent": "parentId",
-              "label": "title"
-            }
-          }
-        }
+        "openIn": "dialog",
+        "warnOnLeave": true,
+        "create": { "title": { "fa": "جدید: ساختار شکست ریسک", "en": "New: Risk breakdown structure" } },
+        "edit": { "title": { "fa": "ویرایش: ساختار شکست ریسک", "en": "Edit: Risk breakdown structure" }, "actionKey": "erm-rbs-update" },
+        "fields": ["code", "title", "titleFa", "parentId", "level"]
       }
     }
   }

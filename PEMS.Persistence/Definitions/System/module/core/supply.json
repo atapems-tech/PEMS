@@ -61,17 +61,10 @@
         "supply.route-approval"
       ],
       "screens": [
-        "supply.annual-plans",
         "supply.audit",
-        "supply.awards",
-        "supply.blocked-suppliers",
         "supply.dashboard",
-        "supply.evaluations",
-        "supply.guarantees",
         "supply.opening",
-        "supply.openings",
-        "supply.plan",
-        "supply.routes"
+        "supply.plan"
       ]
     },
     "menu": {

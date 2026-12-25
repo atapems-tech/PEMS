@@ -18,183 +18,55 @@
       "titleField": "menu",
       "legacy": {
         "recordType": "services-menu-plan",
-        "columns": {
-          "menuDate": "menu-date",
-          "preparedBy": "prepared-by"
-        },
+        "columns": { "menuDate": "menu-date", "preparedBy": "prepared-by" },
         "choices": [
-          {
-            "column": "mealId",
-            "field": "meal",
-            "recordType": "services-meal",
-            "value": "code"
-          },
-          {
-            "column": "approvalId",
-            "field": "approval",
-            "recordType": "services-menu-approval",
-            "value": "code"
-          }
+          { "column": "mealId", "field": "meal", "recordType": "services-meal", "value": "code" },
+          { "column": "approvalId", "field": "approval", "recordType": "services-menu-approval", "value": "code" }
         ],
-        "views": [
-          {
-            "key": "services-menu-plan",
-            "columns": {
-              "mealName": "meal",
-              "approvalName": "approval"
-            }
-          }
-        ]
+        "views": [{ "key": "services-menu-plan", "columns": { "mealName": "meal", "approvalName": "approval" } }]
       },
-      "origin": {
-        "kind": "model",
-        "key": "services.menu-plan",
-        "props": [
-          "titleField",
-          "fields",
-          "legacy"
-        ]
-      }
+      "origin": { "kind": "model", "key": "services.menu-plan", "props": ["titleField", "fields", "legacy"] }
     },
     "menu": { "in": "services", "order": 31, "key": "services-menu-plan" },
     "fields": [
-      {
-        "slug": "menu-date",
-        "type": "date",
-        "title": {
-          "fa": "تاریخ",
-          "en": "Date"
-        },
-        "required": true
-      },
+      { "slug": "menu-date", "type": "date", "title": { "fa": "تاریخ", "en": "Date" }, "required": true },
       {
         "slug": "meal",
         "type": "choice",
-        "title": {
-          "fa": "وعده",
-          "en": "Meal"
-        },
+        "title": { "fa": "وعده", "en": "Meal" },
         "required": true,
         "choices": [
-          {
-            "slug": "breakfast",
-            "title": {
-              "fa": "صبحانه",
-              "en": "Breakfast"
-            }
-          },
-          {
-            "slug": "lunch",
-            "title": {
-              "fa": "ناهار",
-              "en": "Lunch"
-            }
-          },
-          {
-            "slug": "dinner",
-            "title": {
-              "fa": "شام",
-              "en": "Dinner"
-            }
-          },
-          {
-            "slug": "night",
-            "title": {
-              "fa": "وعده‌ی شب",
-              "en": "Night meal"
-            }
-          }
+          { "slug": "breakfast", "title": { "fa": "صبحانه", "en": "Breakfast" } },
+          { "slug": "lunch", "title": { "fa": "ناهار", "en": "Lunch" } },
+          { "slug": "dinner", "title": { "fa": "شام", "en": "Dinner" } },
+          { "slug": "night", "title": { "fa": "وعده‌ی شب", "en": "Night meal" } }
         ]
       },
-      {
-        "slug": "menu",
-        "type": "text",
-        "title": {
-          "fa": "منو",
-          "en": "Menu"
-        },
-        "maxLength": 300,
-        "required": true
-      },
+      { "slug": "menu", "type": "text", "title": { "fa": "منو", "en": "Menu" }, "maxLength": 300, "required": true },
       {
         "slug": "approval",
         "type": "choice",
-        "title": {
-          "fa": "تأیید",
-          "en": "Approval"
-        },
+        "title": { "fa": "تأیید", "en": "Approval" },
         "choices": [
-          {
-            "slug": "pending",
-            "title": {
-              "fa": "در انتظار",
-              "en": "Pending"
-            }
-          },
-          {
-            "slug": "approved",
-            "title": {
-              "fa": "تأیید",
-              "en": "Approved"
-            }
-          },
-          {
-            "slug": "needs-change",
-            "title": {
-              "fa": "نیاز به اصلاح",
-              "en": "Needs change"
-            }
-          }
+          { "slug": "pending", "title": { "fa": "در انتظار", "en": "Pending" } },
+          { "slug": "approved", "title": { "fa": "تأیید", "en": "Approved" } },
+          { "slug": "needs-change", "title": { "fa": "نیاز به اصلاح", "en": "Needs change" } }
         ]
       },
-      {
-        "slug": "note",
-        "type": "text",
-        "title": {
-          "fa": "توضیح",
-          "en": "Note"
-        },
-        "maxLength": 400
-      },
-      {
-        "slug": "prepared-by",
-        "type": "user",
-        "title": {
-          "fa": "تهیه‌کننده",
-          "en": "Prepared by"
-        },
-        "default": "$user"
-      }
+      { "slug": "note", "type": "text", "title": { "fa": "توضیح", "en": "Note" }, "maxLength": 400 },
+      { "slug": "prepared-by", "type": "user", "title": { "fa": "تهیه‌کننده", "en": "Prepared by" }, "default": "$user" }
     ],
     "actions": {
       "services.menu-plan.approve": {
         "version": 1,
-        "title": {
-          "fa": "تأیید ردیف منو",
-          "en": "Approve a menu row"
-        },
-        "description": {
-          "fa": "تأیید ردیف منو",
-          "en": "Approve a menu row"
-        },
+        "title": { "fa": "تأیید ردیف منو", "en": "Approve a menu row" },
+        "description": { "fa": "تأیید ردیف منو", "en": "Approve a menu row" },
         "payload": {
           "kind": "handler",
           "handler": "record.update",
           "permission": "services.settings.write",
-          "parameters": {
-            "recordType": "services.menu-plan",
-            "map": {
-              "approval": "approval",
-              "note": "note"
-            },
-            "required": [
-              "approval"
-            ]
-          },
-          "success": {
-            "fa": "ذخیره شد.",
-            "en": "Saved."
-          },
+          "parameters": { "recordType": "services.menu-plan", "map": { "approval": "approval", "note": "note" }, "required": ["approval"] },
+          "success": { "fa": "ذخیره شد.", "en": "Saved." },
           "redirect": "/services/menu-plan"
         }
       }

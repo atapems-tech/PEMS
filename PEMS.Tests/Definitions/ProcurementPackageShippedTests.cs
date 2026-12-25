@@ -169,6 +169,6 @@ public sealed class ProcurementPackageShippedTests
     public void The_pages_call_no_package_function_or_query()
     {
         foreach (var page in new[] { "procurement-packages", "procurement-package-details" })
-            Assert.DoesNotContain("supply.procurement-package", File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "screen", "core", "core." + page + ".json")));
+            Assert.DoesNotContain("supply.procurement-package", ShippedDefinitions.Text("page", page));
     }
 }

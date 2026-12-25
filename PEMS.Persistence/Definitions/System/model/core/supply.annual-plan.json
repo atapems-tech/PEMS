@@ -12,126 +12,94 @@
       "module": "supply",
       "slug": "annual-plan",
       "titleField": "title",
-      "legacy": {
-        "recordType": "supply-annual-plan"
-      },
-      "origin": {
-        "kind": "record-type",
-        "key": "supply-annual-plan",
-        "props": [
-          "titleField",
-          "fields",
-          "permissions",
-          "listPage"
-        ]
-      }
+      "legacy": { "recordType": "supply-annual-plan" },
+      "origin": { "kind": "record-type", "key": "supply-annual-plan", "props": ["titleField", "fields", "permissions", "listPage"] }
     },
+    "menu": { "in": "supply", "order": 13 },
     "fields": [
       {
         "name": "code",
         "type": "text",
-        "title": {
-          "fa": "شماره",
-          "en": "Number"
-        },
+        "title": { "fa": "شماره", "en": "Number" },
         "maxLength": 30,
         "unique": true,
         "numbering": "AP-{jyyyy}-{seq:4}",
         "searchable": true,
         "sortable": "desc"
       },
-      {
-        "name": "planYear",
-        "type": "number",
-        "title": {
-          "fa": "سال",
-          "en": "Year"
-        },
-        "required": true,
-        "min": 1300,
-        "max": 2100
-      },
-      {
-        "name": "title",
-        "type": "text",
-        "title": {
-          "fa": "عنوان",
-          "en": "Title"
-        },
-        "maxLength": 200,
-        "required": true,
-        "searchable": true
-      },
-      {
-        "name": "titleFa",
-        "type": "text",
-        "title": {
-          "fa": "عنوان فارسی",
-          "en": "Persian title"
-        },
-        "maxLength": 200,
-        "searchable": true
-      },
-      {
-        "name": "basis",
-        "type": "text",
-        "title": {
-          "fa": "مبنای برنامه‌ریزی",
-          "en": "Planning basis"
-        },
-        "multiline": true
-      },
-      {
-        "name": "status",
-        "type": "status",
-        "title": {
-          "fa": "وضعیت",
-          "en": "Status"
-        },
-        "workflow": "supply-plan-approval"
-      }
+      { "name": "planYear", "type": "number", "title": { "fa": "سال", "en": "Year" }, "required": true, "min": 1300, "max": 2100 },
+      { "name": "title", "type": "text", "title": { "fa": "عنوان", "en": "Title" }, "maxLength": 200, "required": true, "searchable": true },
+      { "name": "titleFa", "type": "text", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 200, "searchable": true },
+      { "name": "basis", "type": "text", "title": { "fa": "مبنای برنامه‌ریزی", "en": "Planning basis" }, "multiline": true },
+      { "name": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" }, "workflow": "supply-plan-approval" }
     ],
-    "access": {
-      "permissions": {
-        "read": "Supply.View",
-        "create": "Supply.Plan",
-        "edit": "Supply.Plan",
-        "delete": "Supply.Approve"
+    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Plan", "edit": "Supply.Plan", "delete": "Supply.Approve" } },
+    "list": {
+      "page": "/p/supply-annual-plans",
+      "supply-annual-plans": {
+        "title": { "fa": "برنامه‌های سالانه", "en": "Annual plans" },
+        "description": null,
+        "permission": "Supply.View",
+        "columns": [
+          "code",
+          { "key": "planYear", "width": 160 },
+          { "key": "title", "header": null },
+          "titleFa",
+          { "key": "status", "header": null },
+          { "key": "isActive", "width": 90 }
+        ],
+        "width": 200,
+        "buttons": [
+          { "key": "open", "url": "/p/supply-plan?id={id}" },
+          { "key": "edit", "url": "/f/supply-annual-plan/{id}" },
+          { "key": "toggle", "url": "/a/supply-annual-plan-toggle" }
+        ],
+        "buttonsWidth": 240,
+        "args": { "newUrl": "/f/supply-annual-plan", "newLabel": { "fa": "جدید", "en": "New" } },
+        "rows": {
+          "key": "supply-annual-plan-grid",
+          "title": { "fa": "فهرست برنامه‌ی سالانه‌ی تأمین", "en": "Annual procurement plan list" },
+          "description": null,
+          "fields": ["code", "planYear", "title", "titleFa", "status", "isActive"],
+          "search": ["code", "title", "titleFa"],
+          "sort": ["-code"]
+        }
       }
     },
-    "list": {
-      "page": "/p/supply-annual-plans"
-    },
-    "sources": {
-      "supply-annual-plan-grid": {
-        "version": 1,
-        "title": {
-          "fa": "فهرست برنامه‌ی سالانه‌ی تأمین",
-          "en": "Annual procurement plan list"
+    "form": {
+      "supply-annual-plan": {
+        "description": {
+          "en": "New annual procurement plan / Edit annual procurement plan (one form, create and edit modes)",
+          "fa": "برنامه‌ی سالانه‌ی تأمین جدید / ویرایش برنامه‌ی سالانه‌ی تأمین (یک فرم، حالت ایجاد و ویرایش)"
         },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "supply-annual-plan",
-            "fields": [
-              "code",
-              "planYear",
-              "title",
-              "titleFa",
-              "status",
-              "isActive"
-            ],
-            "search": [
-              "code",
-              "title",
-              "titleFa"
-            ],
-            "sort": [
-              "-code"
+        "openIn": "dialog",
+        "create": {
+          "title": { "fa": "برنامه‌ی سالانه‌ی تأمین جدید", "en": "New annual procurement plan" },
+          "submitLabel": { "fa": "ثبت", "en": "Save" },
+          "save": {
+            "description": null,
+            "success": { "fa": "برنامه‌ی سالانه‌ی تأمین ثبت شد.", "en": "Annual procurement plan saved." },
+            "redirect": "/p/supply-annual-plans",
+            "steps": [
+              {
+                "handler": "record.create",
+                "as": "rec",
+                "parameters": {
+                  "recordType": "supply-annual-plan",
+                  "map": { "planYear": "planYear", "title": "title", "titleFa": "titleFa", "basis": "basis" },
+                  "required": ["planYear", "title"]
+                }
+              },
+              {
+                "handler": "workflow.start",
+                "values": { "recordId": "step:rec.id" },
+                "parameters": { "workflow": "supply-plan-approval", "recordType": "supply-annual-plan" }
+              }
             ]
           }
-        }
+        },
+        "edit": { "title": { "fa": "ویرایش برنامه‌ی سالانه‌ی تأمین", "en": "Edit annual procurement plan" }, "warnOnLeave": true },
+        "fields": ["planYear", "title", "titleFa", { "name": "basis", "kind": "textArea" }]
       }
     }
   }

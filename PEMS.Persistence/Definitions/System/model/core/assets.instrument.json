@@ -12,11 +12,7 @@
     "en": "The instrument profile of an equipment on the Instruments table: the master list with its calibration status (overdue, due within 30 days, OK, unknown), the passport head, the counts, the calibration that also sets the last and next due date of the instrument, and the work request raised from a cause and effect are data."
   },
   "payload": {
-    "model": {
-      "module": "assets",
-      "slug": "instrument",
-      "titleField": "instrument-type"
-    },
+    "model": { "module": "assets", "slug": "instrument", "titleField": "instrument-type" },
     "storage": {
       "adopt": {
         "entity": "Instrument",
@@ -61,357 +57,63 @@
           "last-maintenance-date": "LastMaintenanceDate",
           "next-maintenance-due": "NextMaintenanceDue"
         },
-        "system": {
-          "is-active": "IsActive",
-          "created-at": "CreatedDate",
-          "created-by": null,
-          "updated-at": null,
-          "updated-by": null
-        }
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
     "fields": [
       {
         "slug": "equipment",
         "type": "lookup",
-        "title": {
-          "fa": "تجهیز",
-          "en": "Equipment"
-        },
+        "title": { "fa": "تجهیز", "en": "Equipment" },
         "target": "entity:Equipment",
         "targetLabel": "TagNumber",
         "labelWith": "model",
         "required": true
       },
-      {
-        "slug": "instrument-type",
-        "type": "text",
-        "title": {
-          "fa": "نوع ابزار",
-          "en": "Instrument type"
-        },
-        "required": true
-      },
-      {
-        "slug": "unit",
-        "type": "text",
-        "title": {
-          "fa": "واحد",
-          "en": "Unit"
-        }
-      },
-      {
-        "slug": "signal-type",
-        "type": "text",
-        "title": {
-          "fa": "نوع سیگنال",
-          "en": "Signal type"
-        }
-      },
-      {
-        "slug": "loop-number",
-        "type": "text",
-        "title": {
-          "fa": "شماره حلقه",
-          "en": "Loop number"
-        }
-      },
-      {
-        "slug": "system",
-        "type": "text",
-        "title": {
-          "fa": "سیستم",
-          "en": "System"
-        }
-      },
-      {
-        "slug": "signal-class",
-        "type": "text",
-        "title": {
-          "fa": "کلاس سیگنال",
-          "en": "Signal class"
-        }
-      },
-      {
-        "slug": "process-variable",
-        "type": "text",
-        "title": {
-          "fa": "متغیر فرآیندی",
-          "en": "Process variable"
-        }
-      },
-      {
-        "slug": "accuracy",
-        "type": "text",
-        "title": {
-          "fa": "دقت",
-          "en": "Accuracy"
-        }
-      },
-      {
-        "slug": "output-signal",
-        "type": "text",
-        "title": {
-          "fa": "سیگنال خروجی",
-          "en": "Output signal"
-        }
-      },
-      {
-        "slug": "power-supply",
-        "type": "text",
-        "title": {
-          "fa": "منبع تغذیه",
-          "en": "Power supply"
-        }
-      },
-      {
-        "slug": "communication",
-        "type": "text",
-        "title": {
-          "fa": "پروتکل ارتباطی",
-          "en": "Communication"
-        }
-      },
-      {
-        "slug": "ip-rating",
-        "type": "text",
-        "title": {
-          "fa": "درجه حفاظت",
-          "en": "IP rating"
-        }
-      },
-      {
-        "slug": "process-connection",
-        "type": "text",
-        "title": {
-          "fa": "اتصال فرآیندی",
-          "en": "Process connection"
-        }
-      },
-      {
-        "slug": "electrical-connection",
-        "type": "text",
-        "title": {
-          "fa": "اتصال الکتریکی",
-          "en": "Electrical connection"
-        }
-      },
-      {
-        "slug": "hazardous-area",
-        "type": "text",
-        "title": {
-          "fa": "ناحیه خطرناک",
-          "en": "Hazardous area"
-        }
-      },
-      {
-        "slug": "ex-protection",
-        "type": "text",
-        "title": {
-          "fa": "حفاظت Ex",
-          "en": "Ex protection"
-        }
-      },
-      {
-        "slug": "zone",
-        "type": "text",
-        "title": {
-          "fa": "زون",
-          "en": "Zone"
-        }
-      },
-      {
-        "slug": "gas-group",
-        "type": "text",
-        "title": {
-          "fa": "گروه گاز",
-          "en": "Gas group"
-        }
-      },
-      {
-        "slug": "temp-class",
-        "type": "text",
-        "title": {
-          "fa": "کلاس دما",
-          "en": "Temperature class"
-        }
-      },
-      {
-        "slug": "fail-action",
-        "type": "text",
-        "title": {
-          "fa": "وضعیت Fail-Safe",
-          "en": "Fail action"
-        }
-      },
-      {
-        "slug": "sil",
-        "type": "text",
-        "title": {
-          "fa": "SIL",
-          "en": "SIL"
-        }
-      },
-      {
-        "slug": "junction-box",
-        "type": "text",
-        "title": {
-          "fa": "جعبه تقسیم",
-          "en": "Junction box"
-        }
-      },
-      {
-        "slug": "marshalling-cabinet",
-        "type": "text",
-        "title": {
-          "fa": "کابینت مارشالینگ",
-          "en": "Marshalling cabinet"
-        }
-      },
-      {
-        "slug": "cable-number",
-        "type": "text",
-        "title": {
-          "fa": "شماره کابل",
-          "en": "Cable number"
-        }
-      },
-      {
-        "slug": "barrier-relay",
-        "type": "text",
-        "title": {
-          "fa": "بریر / رله",
-          "en": "Barrier / relay"
-        }
-      },
-      {
-        "slug": "io-card-channel",
-        "type": "text",
-        "title": {
-          "fa": "کارت / کانال IO",
-          "en": "IO card / channel"
-        }
-      },
-      {
-        "slug": "system-cabinet",
-        "type": "text",
-        "title": {
-          "fa": "کابینت سیستم",
-          "en": "System cabinet"
-        }
-      },
-      {
-        "slug": "current-status",
-        "type": "text",
-        "title": {
-          "fa": "وضعیت فعلی",
-          "en": "Current status"
-        }
-      },
-      {
-        "slug": "range-min",
-        "type": "decimal",
-        "title": {
-          "fa": "حداقل محدوده",
-          "en": "Range min"
-        },
-        "precision": 18,
-        "scale": 4
-      },
-      {
-        "slug": "range-max",
-        "type": "decimal",
-        "title": {
-          "fa": "حداکثر محدوده",
-          "en": "Range max"
-        },
-        "precision": 18,
-        "scale": 4
-      },
-      {
-        "slug": "alarm-setpoint",
-        "type": "decimal",
-        "title": {
-          "fa": "نقطه تنظیم آلارم",
-          "en": "Alarm setpoint"
-        },
-        "precision": 18,
-        "scale": 4
-      },
-      {
-        "slug": "trip-setpoint",
-        "type": "decimal",
-        "title": {
-          "fa": "نقطه تنظیم تریپ",
-          "en": "Trip setpoint"
-        },
-        "precision": 18,
-        "scale": 4
-      },
-      {
-        "slug": "calibration-interval",
-        "type": "number",
-        "title": {
-          "fa": "دوره کالیبراسیون (روز)",
-          "en": "Calibration interval (days)"
-        }
-      },
-      {
-        "slug": "last-calibration-date",
-        "type": "datetime",
-        "title": {
-          "fa": "آخرین کالیبراسیون",
-          "en": "Last calibration"
-        }
-      },
-      {
-        "slug": "next-calibration-due",
-        "type": "datetime",
-        "title": {
-          "fa": "سررسید کالیبراسیون بعدی",
-          "en": "Next calibration due"
-        }
-      },
-      {
-        "slug": "last-maintenance-date",
-        "type": "datetime",
-        "title": {
-          "fa": "آخرین نگهداری",
-          "en": "Last maintenance"
-        }
-      },
-      {
-        "slug": "next-maintenance-due",
-        "type": "datetime",
-        "title": {
-          "fa": "سررسید نگهداری بعدی",
-          "en": "Next maintenance due"
-        }
-      }
+      { "slug": "instrument-type", "type": "text", "title": { "fa": "نوع ابزار", "en": "Instrument type" }, "required": true },
+      { "slug": "unit", "type": "text", "title": { "fa": "واحد", "en": "Unit" } },
+      { "slug": "signal-type", "type": "text", "title": { "fa": "نوع سیگنال", "en": "Signal type" } },
+      { "slug": "loop-number", "type": "text", "title": { "fa": "شماره حلقه", "en": "Loop number" } },
+      { "slug": "system", "type": "text", "title": { "fa": "سیستم", "en": "System" } },
+      { "slug": "signal-class", "type": "text", "title": { "fa": "کلاس سیگنال", "en": "Signal class" } },
+      { "slug": "process-variable", "type": "text", "title": { "fa": "متغیر فرآیندی", "en": "Process variable" } },
+      { "slug": "accuracy", "type": "text", "title": { "fa": "دقت", "en": "Accuracy" } },
+      { "slug": "output-signal", "type": "text", "title": { "fa": "سیگنال خروجی", "en": "Output signal" } },
+      { "slug": "power-supply", "type": "text", "title": { "fa": "منبع تغذیه", "en": "Power supply" } },
+      { "slug": "communication", "type": "text", "title": { "fa": "پروتکل ارتباطی", "en": "Communication" } },
+      { "slug": "ip-rating", "type": "text", "title": { "fa": "درجه حفاظت", "en": "IP rating" } },
+      { "slug": "process-connection", "type": "text", "title": { "fa": "اتصال فرآیندی", "en": "Process connection" } },
+      { "slug": "electrical-connection", "type": "text", "title": { "fa": "اتصال الکتریکی", "en": "Electrical connection" } },
+      { "slug": "hazardous-area", "type": "text", "title": { "fa": "ناحیه خطرناک", "en": "Hazardous area" } },
+      { "slug": "ex-protection", "type": "text", "title": { "fa": "حفاظت Ex", "en": "Ex protection" } },
+      { "slug": "zone", "type": "text", "title": { "fa": "زون", "en": "Zone" } },
+      { "slug": "gas-group", "type": "text", "title": { "fa": "گروه گاز", "en": "Gas group" } },
+      { "slug": "temp-class", "type": "text", "title": { "fa": "کلاس دما", "en": "Temperature class" } },
+      { "slug": "fail-action", "type": "text", "title": { "fa": "وضعیت Fail-Safe", "en": "Fail action" } },
+      { "slug": "sil", "type": "text", "title": { "fa": "SIL", "en": "SIL" } },
+      { "slug": "junction-box", "type": "text", "title": { "fa": "جعبه تقسیم", "en": "Junction box" } },
+      { "slug": "marshalling-cabinet", "type": "text", "title": { "fa": "کابینت مارشالینگ", "en": "Marshalling cabinet" } },
+      { "slug": "cable-number", "type": "text", "title": { "fa": "شماره کابل", "en": "Cable number" } },
+      { "slug": "barrier-relay", "type": "text", "title": { "fa": "بریر / رله", "en": "Barrier / relay" } },
+      { "slug": "io-card-channel", "type": "text", "title": { "fa": "کارت / کانال IO", "en": "IO card / channel" } },
+      { "slug": "system-cabinet", "type": "text", "title": { "fa": "کابینت سیستم", "en": "System cabinet" } },
+      { "slug": "current-status", "type": "text", "title": { "fa": "وضعیت فعلی", "en": "Current status" } },
+      { "slug": "range-min", "type": "decimal", "title": { "fa": "حداقل محدوده", "en": "Range min" }, "precision": 18, "scale": 4 },
+      { "slug": "range-max", "type": "decimal", "title": { "fa": "حداکثر محدوده", "en": "Range max" }, "precision": 18, "scale": 4 },
+      { "slug": "alarm-setpoint", "type": "decimal", "title": { "fa": "نقطه تنظیم آلارم", "en": "Alarm setpoint" }, "precision": 18, "scale": 4 },
+      { "slug": "trip-setpoint", "type": "decimal", "title": { "fa": "نقطه تنظیم تریپ", "en": "Trip setpoint" }, "precision": 18, "scale": 4 },
+      { "slug": "calibration-interval", "type": "number", "title": { "fa": "دوره کالیبراسیون (روز)", "en": "Calibration interval (days)" } },
+      { "slug": "last-calibration-date", "type": "datetime", "title": { "fa": "آخرین کالیبراسیون", "en": "Last calibration" } },
+      { "slug": "next-calibration-due", "type": "datetime", "title": { "fa": "سررسید کالیبراسیون بعدی", "en": "Next calibration due" } },
+      { "slug": "last-maintenance-date", "type": "datetime", "title": { "fa": "آخرین نگهداری", "en": "Last maintenance" } },
+      { "slug": "next-maintenance-due", "type": "datetime", "title": { "fa": "سررسید نگهداری بعدی", "en": "Next maintenance due" } }
     ],
     "access": {
-      "everyone": [
-        "read",
-        "create",
-        "edit"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition",
-        "read"
-      ],
+      "everyone": ["read", "create", "edit"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
       "gates": {
         "import": {
-          "roles": [
-            "SystemAdmin",
-            "EngineeringManager",
-            "MaintenanceEngineer",
-            "EngineeringSupervisor"
-          ],
+          "roles": ["SystemAdmin", "EngineeringManager", "MaintenanceEngineer", "EngineeringSupervisor"],
           "message": {
             "en": "Only the roles that see this import in the import center may run it.",
             "fa": "فقط نقش‌هایی که این ایمپورت را در مرکز ورود اطلاعات می‌بینند می‌توانند آن را اجرا کنند."
@@ -422,50 +124,20 @@
     "sources": {
       "instrument-grid": {
         "version": 1,
-        "title": {
-          "en": "Instrument list",
-          "fa": "ابزار List"
-        },
-        "description": {
-          "en": "Instrument list",
-          "fa": "ابزار List"
-        },
+        "title": { "en": "Instrument list", "fa": "ابزار List" },
+        "description": { "en": "Instrument list", "fa": "ابزار List" },
         "payload": {
           "kind": "grid",
           "provider": "record",
           "parameters": {
             "recordType": "assets.instrument",
-            "fields": [
-              "id",
-              "equipment",
-              "instrument-type",
-              "loop-number",
-              "system",
-              "last-calibration-date",
-              "next-calibration-due"
-            ],
-            "where": {
-              "is-active": true
-            },
-            "sort": [
-              "equipment.TagNumber"
-            ],
+            "fields": ["id", "equipment", "instrument-type", "loop-number", "system", "last-calibration-date", "next-calibration-due"],
+            "where": { "is-active": true },
+            "sort": ["equipment.TagNumber"],
             "lookups": [
-              {
-                "name": "equipmentTag",
-                "field": "equipment",
-                "label": "TagNumber"
-              },
-              {
-                "name": "manufacturer",
-                "field": "equipment",
-                "label": "Manufacturer"
-              },
-              {
-                "name": "model",
-                "field": "equipment",
-                "label": "Model"
-              }
+              { "name": "equipmentTag", "field": "equipment", "label": "TagNumber" },
+              { "name": "manufacturer", "field": "equipment", "label": "Manufacturer" },
+              { "name": "model", "field": "equipment", "label": "Model" }
             ],
             "computed": [
               {
@@ -485,69 +157,32 @@
       },
       "instrument-counts": {
         "version": 1,
-        "title": {
-          "en": "instrument-counts",
-          "fa": "instrument-counts"
-        },
-        "description": {
-          "en": "instrument-counts",
-          "fa": "instrument-counts"
-        },
+        "title": { "en": "instrument-counts", "fa": "instrument-counts" },
+        "description": { "en": "instrument-counts", "fa": "instrument-counts" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
           "parameters": {
             "recordType": "assets.instrument",
-            "where": {
-              "is-active": true
-            },
+            "where": { "is-active": true },
             "measures": [
-              {
-                "name": "total",
-                "fn": "count"
-              },
-              {
-                "name": "overdue",
-                "fn": "count",
-                "where": {
-                  "next-calibration-due": {
-                    "lt": "$today"
-                  }
-                }
-              },
+              { "name": "total", "fn": "count" },
+              { "name": "overdue", "fn": "count", "where": { "next-calibration-due": { "lt": "$today" } } },
               {
                 "name": "dueSoon",
                 "fn": "count",
-                "where": {
-                  "$expr": "row['next-calibration-due'] != null && row['next-calibration-due'] >= today() && row['next-calibration-due'] < addDays(today(), 31)"
-                }
+                "where": { "$expr": "row['next-calibration-due'] != null && row['next-calibration-due'] >= today() && row['next-calibration-due'] < addDays(today(), 31)" }
               },
-              {
-                "name": "unknown",
-                "fn": "count",
-                "where": {
-                  "next-calibration-due": null
-                }
-              },
-              {
-                "name": "ok",
-                "fn": "expr",
-                "expr": "max(0, measures.total - measures.overdue - measures.dueSoon - measures.unknown)"
-              }
+              { "name": "unknown", "fn": "count", "where": { "next-calibration-due": null } },
+              { "name": "ok", "fn": "expr", "expr": "max(0, measures.total - measures.overdue - measures.dueSoon - measures.unknown)" }
             ]
           }
         }
       },
       "instrument-head": {
         "version": 1,
-        "title": {
-          "en": "Instrument head",
-          "fa": "ابزار Head"
-        },
-        "description": {
-          "en": "Instrument head",
-          "fa": "ابزار Head"
-        },
+        "title": { "en": "Instrument head", "fa": "ابزار Head" },
+        "description": { "en": "Instrument head", "fa": "ابزار Head" },
         "payload": {
           "kind": "grid",
           "provider": "record",
@@ -593,35 +228,13 @@
               "io-card-channel",
               "system-cabinet"
             ],
-            "where": {
-              "id": "param:id"
-            },
+            "where": { "id": "param:id" },
             "lookups": [
-              {
-                "name": "equipmentTag",
-                "field": "equipment",
-                "label": "TagNumber"
-              },
-              {
-                "name": "equipmentName",
-                "field": "equipment",
-                "label": "Name"
-              },
-              {
-                "name": "manufacturer",
-                "field": "equipment",
-                "label": "Manufacturer"
-              },
-              {
-                "name": "model",
-                "field": "equipment",
-                "label": "Model"
-              },
-              {
-                "name": "description",
-                "field": "equipment",
-                "label": "Description"
-              }
+              { "name": "equipmentTag", "field": "equipment", "label": "TagNumber" },
+              { "name": "equipmentName", "field": "equipment", "label": "Name" },
+              { "name": "manufacturer", "field": "equipment", "label": "Manufacturer" },
+              { "name": "model", "field": "equipment", "label": "Model" },
+              { "name": "description", "field": "equipment", "label": "Description" }
             ],
             "counts": [
               {
@@ -668,10 +281,7 @@
                 "name": "setpoints",
                 "expression": "(isEmpty(row['alarm-setpoint']) and isEmpty(row['trip-setpoint'])) ? '' : (text(row['alarm-setpoint']) + ' / ' + text(row['trip-setpoint']))"
               },
-              {
-                "name": "latestMaintenance",
-                "expression": "isEmpty(row.latestAction) ? row.latestDescription : row.latestAction"
-              }
+              { "name": "latestMaintenance", "expression": "isEmpty(row.latestAction) ? row.latestDescription : row.latestAction" }
             ],
             "as": {
               "equipmentId": "equipment",
@@ -707,36 +317,16 @@
       },
       "equipment-instrument": {
         "version": 1,
-        "title": {
-          "en": "equipment instrument",
-          "fa": "equipment instrument"
-        },
-        "description": {
-          "en": "equipment instrument",
-          "fa": "equipment instrument"
-        },
+        "title": { "en": "equipment instrument", "fa": "equipment instrument" },
+        "description": { "en": "equipment instrument", "fa": "equipment instrument" },
         "payload": {
           "kind": "grid",
           "provider": "record",
           "parameters": {
             "recordType": "assets.instrument",
-            "fields": [
-              "id",
-              "instrument-type",
-              "loop-number",
-              "system",
-              "process-variable",
-              "unit",
-              "last-calibration-date",
-              "next-calibration-due",
-              "current-status"
-            ],
-            "where": {
-              "equipment": "param:id"
-            },
-            "sort": [
-              "id"
-            ],
+            "fields": ["id", "instrument-type", "loop-number", "system", "process-variable", "unit", "last-calibration-date", "next-calibration-due", "current-status"],
+            "where": { "equipment": "param:id" },
+            "sort": ["id"],
             "limit": 1,
             "computed": [
               {
@@ -761,40 +351,19 @@
     "actions": {
       "instrument-add-calibration": {
         "version": 1,
-        "title": {
-          "en": "Record calibration",
-          "fa": "ثبت کالیبراسیون"
-        },
-        "description": {
-          "en": "Record calibration",
-          "fa": "ثبت کالیبراسیون"
-        },
+        "title": { "en": "Record calibration", "fa": "ثبت کالیبراسیون" },
+        "description": { "en": "Record calibration", "fa": "ثبت کالیبراسیون" },
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
           "parameters": {
             "steps": [
-              {
-                "as": "inst",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "assets.instrument"
-                },
-                "values": {
-                  "id": "field:instrumentId"
-                }
-              },
+              { "as": "inst", "handler": "record.read", "parameters": { "recordType": "assets.instrument" }, "values": { "id": "field:instrumentId" } },
               {
                 "as": "due",
                 "handler": "values.compute",
-                "parameters": {
-                  "values": {
-                    "nextDue": "isEmpty(values.interval) ? '' : addDays(values.calibrationDate, number(values.interval))"
-                  }
-                },
-                "values": {
-                  "interval": "step:inst.calibration-interval"
-                }
+                "parameters": { "values": { "nextDue": "isEmpty(values.interval) ? '' : addDays(values.calibrationDate, number(values.interval))" } },
+                "values": { "interval": "step:inst.calibration-interval" }
               },
               {
                 "as": "cal",
@@ -814,97 +383,38 @@
                     "nextDue": "next-due",
                     "remarks": "remarks"
                   },
-                  "defaults": {
-                    "calibration-type": "Routine",
-                    "result": "Pass"
-                  }
+                  "defaults": { "calibration-type": "Routine", "result": "Pass" }
                 },
-                "values": {
-                  "nextDue": "step:due.nextDue"
-                }
+                "values": { "nextDue": "step:due.nextDue" }
               },
               {
                 "handler": "record.update",
-                "parameters": {
-                  "recordType": "assets.instrument",
-                  "map": {
-                    "lastCalibrationDate": "last-calibration-date",
-                    "nextCalibrationDue": "next-calibration-due"
-                  }
-                },
-                "values": {
-                  "id": "field:instrumentId",
-                  "lastCalibrationDate": "field:calibrationDate",
-                  "nextCalibrationDue": "step:due.nextDue"
-                }
+                "parameters": { "recordType": "assets.instrument", "map": { "lastCalibrationDate": "last-calibration-date", "nextCalibrationDue": "next-calibration-due" } },
+                "values": { "id": "field:instrumentId", "lastCalibrationDate": "field:calibrationDate", "nextCalibrationDue": "step:due.nextDue" }
               }
             ]
           },
-          "success": {
-            "en": "Calibration recorded.",
-            "fa": "کالیبراسیون ثبت شد."
-          },
+          "success": { "en": "Calibration recorded.", "fa": "کالیبراسیون ثبت شد." },
           "redirect": "/p/instrument-passport?id={instrumentId}"
         }
       },
       "instrument-raise-work-request": {
         "version": 1,
-        "title": {
-          "en": "Raise a work request from a cause and effect",
-          "fa": "ثبت درخواست کار از علت و معلول"
-        },
-        "description": {
-          "en": "Raise a work request from a cause and effect",
-          "fa": "ثبت درخواست کار از علت و معلول"
-        },
+        "title": { "en": "Raise a work request from a cause and effect", "fa": "ثبت درخواست کار از علت و معلول" },
+        "description": { "en": "Raise a work request from a cause and effect", "fa": "ثبت درخواست کار از علت و معلول" },
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
           "parameters": {
             "steps": [
-              {
-                "as": "ce",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "assets.cause-effect"
-                },
-                "values": {
-                  "id": "field:id"
-                }
-              },
-              {
-                "as": "alarm",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "assets.alarm"
-                },
-                "values": {
-                  "id": "step:ce.alarm"
-                }
-              },
-              {
-                "as": "inst",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "assets.instrument"
-                },
-                "values": {
-                  "id": "step:alarm.instrument"
-                }
-              },
+              { "as": "ce", "handler": "record.read", "parameters": { "recordType": "assets.cause-effect" }, "values": { "id": "field:id" } },
+              { "as": "alarm", "handler": "record.read", "parameters": { "recordType": "assets.alarm" }, "values": { "id": "step:ce.alarm" } },
+              { "as": "inst", "handler": "record.read", "parameters": { "recordType": "assets.instrument" }, "values": { "id": "step:alarm.instrument" } },
               {
                 "as": "text",
                 "handler": "values.compute",
                 "parameters": {
-                  "refuse": [
-                    {
-                      "when": "isEmpty(values.employee)",
-                      "message": {
-                        "fa": "کارمند مرتبط با این کاربر پیدا نشد.",
-                        "en": "No employee is linked to this user."
-                      }
-                    }
-                  ],
+                  "refuse": [{ "when": "isEmpty(values.employee)", "message": { "fa": "کارمند مرتبط با این کاربر پیدا نشد.", "en": "No employee is linked to this user." } }],
                   "values": {
                     "title": "'I&C Alarm/Trip - ' + values.alarmTag + ' - Equipment #' + values.equipment",
                     "condition": "'آلارم ' + values.alarmTag + ' (' + values.alarmType + '): علت «' + values.cause + '» → نتیجه «' + values.effect + '»' + (isEmpty(values.actionType) ? '' : (' - اقدام: ' + values.actionType)) + (isEmpty(values.tripSignal) ? '' : (' (سیگنال: ' + values.tripSignal + ')')) + '.'",
@@ -948,10 +458,7 @@
               }
             ]
           },
-          "success": {
-            "en": "The work request was created.",
-            "fa": "درخواست کار ساخته شد."
-          },
+          "success": { "en": "The work request was created.", "fa": "درخواست کار ساخته شد." },
           "redirect": "/p/instruments",
           "redirectBack": true
         }

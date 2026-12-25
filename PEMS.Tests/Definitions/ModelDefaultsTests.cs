@@ -103,6 +103,22 @@ public sealed class ModelDefaultsTests
     }
 
     [Fact]
+    public void A_list_and_a_detail_page_show_an_arranged_system_column_and_a_form_does_not()   // SCRUM-1274
+    {
+        var list = ScreenArrangement.From(JsonNode.Parse("""{ "fields": ["title", "created-at", "is-active", "row-version"], "sort": "-updated-at" }""")!.AsObject());
+        var detail = ScreenArrangement.From(JsonNode.Parse("""{ "fields": ["title", "updated-at"] }""")!.AsObject());
+        var columns = ModelDefaults.ListPage(Info(), list)["args"]!["columns"]!.AsArray();
+        Assert.Equal(new[] { "title", "created-at", "is-active", "_actions" }, columns.Select(c => (string?)c!["key"]));
+        Assert.Equal(("Created on", "تاریخ ثبت", "datetime"), ((string?)columns[1]!["header"]!["en"], (string?)columns[1]!["header"]!["fa"], (string?)columns[1]!["type"]));
+        Assert.Equal("Updated on", (string?)ModelDefaults.DetailPage(Info(), detail)["args"]!["fields"]![1]!["label"]!["en"]);
+
+        var grid = ModelDefaults.Grid(Info(), list, null, detail)["parameters"]!;
+        Assert.Equal(new[] { "is-active", "created-at", "updated-at" }, grid["fields"]!.AsArray().Select(f => (string?)f).TakeLast(3));
+        Assert.Equal("-updated-at", (string?)grid["sort"]![0]);
+        Assert.Equal(new[] { "title" }, ModelDefaults.Form(Info(), list)["fields"]!.AsArray().Select(f => (string?)f!["name"]));
+    }
+
+    [Fact]
     public void A_screen_gives_its_own_texts_to_the_derived_screen()   // SCRUM-1270
     {
         var list = ScreenArrangement.From(JsonNode.Parse("""

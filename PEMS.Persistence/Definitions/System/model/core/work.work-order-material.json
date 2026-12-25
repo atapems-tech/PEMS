@@ -12,43 +12,21 @@
     "en": "A required material of a work order on the table WorkOrderMaterials, with how it is supplied: from stock or by direct purchase."
   },
   "payload": {
-    "model": {
-      "module": "work",
-      "slug": "work-order-material",
-      "titleField": "supply-code"
-    },
+    "model": { "module": "work", "slug": "work-order-material", "titleField": "supply-code" },
     "storage": {
       "adopt": {
         "entity": "WorkOrderMaterial",
-        "table": {
-          "name": "WorkOrderMaterials",
-          "key": "WorkOrderMaterialId"
-        },
+        "table": { "name": "WorkOrderMaterials", "key": "WorkOrderMaterialId" },
         "write": true,
-        "columns": {
-          "work-order": "WorkOrderId",
-          "material-item": "MaterialItemId",
-          "required-quantity": "RequiredQuantity",
-          "uom": "UomId",
-          "supply-code": "SupplyCode"
-        },
-        "system": {
-          "is-active": null,
-          "created-at": "CreatedDate",
-          "created-by": null,
-          "updated-at": null,
-          "updated-by": null
-        }
+        "columns": { "work-order": "WorkOrderId", "material-item": "MaterialItemId", "required-quantity": "RequiredQuantity", "uom": "UomId", "supply-code": "SupplyCode" },
+        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
     "fields": [
       {
         "slug": "work-order",
         "type": "lookup",
-        "title": {
-          "fa": "دستور کار",
-          "en": "Work order"
-        },
+        "title": { "fa": "دستور کار", "en": "Work order" },
         "required": true,
         "target": "entity:WorkOrder",
         "targetLabel": "WorkOrderNumber",
@@ -57,44 +35,15 @@
       {
         "slug": "material-item",
         "type": "lookup",
-        "title": {
-          "fa": "متریال",
-          "en": "Material"
-        },
+        "title": { "fa": "متریال", "en": "Material" },
         "required": true,
         "target": "entity:MaterialItem",
         "targetLabel": "{MaterialCode} - {Description}",
         "labelWith": "model"
       },
-      {
-        "slug": "required-quantity",
-        "type": "decimal",
-        "title": {
-          "fa": "مقدار مورد نیاز",
-          "en": "Required quantity"
-        },
-        "precision": 18,
-        "scale": 3,
-        "required": true
-      },
-      {
-        "slug": "uom",
-        "type": "number",
-        "title": {
-          "fa": "واحد",
-          "en": "Unit of measure"
-        }
-      },
-      {
-        "slug": "supply-code",
-        "type": "text",
-        "title": {
-          "fa": "نوع تأمین",
-          "en": "Supply"
-        },
-        "maxLength": 20,
-        "default": "Stock"
-      }
+      { "slug": "required-quantity", "type": "decimal", "title": { "fa": "مقدار مورد نیاز", "en": "Required quantity" }, "precision": 18, "scale": 3, "required": true },
+      { "slug": "uom", "type": "number", "title": { "fa": "واحد", "en": "Unit of measure" } },
+      { "slug": "supply-code", "type": "text", "title": { "fa": "نوع تأمین", "en": "Supply" }, "maxLength": 20, "default": "Stock" }
     ],
     "rules": {
       "validation": [
@@ -102,10 +51,7 @@
           "on": "update",
           "when": "values['supply-code'] != 'Stock' and values['supply-code'] != 'DirectPurchase'",
           "field": "supply-code",
-          "message": {
-            "fa": "نوع تأمین نامعتبر است.",
-            "en": "Unknown supply code."
-          }
+          "message": { "fa": "نوع تأمین نامعتبر است.", "en": "Unknown supply code." }
         },
         {
           "on": "update",
@@ -114,19 +60,8 @@
           "counts": {
             "linked": {
               "recordType": "warehouse.store-requisition-line",
-              "match": {
-                "work-order-material": "id"
-              },
-              "where": {
-                "is-active": true,
-                "store-requisition.is-active": true,
-                "store-requisition.state": {
-                  "notIn": [
-                    "rejected",
-                    "cancelled"
-                  ]
-                }
-              }
+              "match": { "work-order-material": "id" },
+              "where": { "is-active": true, "store-requisition.is-active": true, "store-requisition.state": { "notIn": ["rejected", "cancelled"] } }
             }
           },
           "message": {
@@ -137,46 +72,16 @@
       ]
     },
     "access": {
-      "everyone": [
-        "read",
-        "create",
-        "edit",
-        "steps",
-        "delete"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "permission": "WorkOrder.View"
-          }
-        ]
-      },
-      "gates": {
-        "add": {
-          "permission": "WorkOrder.Edit"
-        }
-      }
+      "everyone": ["read", "create", "edit", "steps", "delete"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": { "default": "none", "rules": [{ "permission": "WorkOrder.View" }] },
+      "gates": { "add": { "permission": "WorkOrder.Edit" } }
     },
     "sources": {
       "work-order-intake-lines": {
         "version": 1,
-        "title": {
-          "fa": "تأمین متریال دستور کار از انبار",
-          "en": "Warehouse supply of the materials of a work order"
-        },
-        "description": {
-          "fa": "تأمین متریال دستور کار از انبار",
-          "en": "Warehouse supply of the materials of a work order"
-        },
+        "title": { "fa": "تأمین متریال دستور کار از انبار", "en": "Warehouse supply of the materials of a work order" },
+        "description": { "fa": "تأمین متریال دستور کار از انبار", "en": "Warehouse supply of the materials of a work order" },
         "payload": {
           "kind": "grid",
           "provider": "record-sets",
@@ -185,180 +90,66 @@
             "sets": {
               "orders": {
                 "entity": "WorkOrder",
-                "fields": {
-                  "id": "WorkOrderId",
-                  "number": "WorkOrderNumber",
-                  "status": "Status"
-                },
-                "where": {
-                  "WorkOrderId": "param:id",
-                  "IsActive": true
-                }
+                "fields": { "id": "WorkOrderId", "number": "WorkOrderNumber", "status": "Status" },
+                "where": { "WorkOrderId": "param:id", "IsActive": true }
               },
               "needs": {
                 "model": "work.work-order-material",
-                "fields": {
-                  "id": "id",
-                  "order": "work-order",
-                  "item": "material-item",
-                  "uom": "uom",
-                  "supply": "supply-code",
-                  "quantity": "required-quantity"
-                },
-                "by": {
-                  "field": "work-order",
-                  "set": "orders",
-                  "column": "id"
-                },
-                "sort": [
-                  "id"
-                ]
+                "fields": { "id": "id", "order": "work-order", "item": "material-item", "uom": "uom", "supply": "supply-code", "quantity": "required-quantity" },
+                "by": { "field": "work-order", "set": "orders", "column": "id" },
+                "sort": ["id"]
               },
               "materials": {
                 "model": "warehouse.material-item",
-                "fields": {
-                  "id": "id",
-                  "code": "material-code",
-                  "description": "description",
-                  "uom": "uom"
-                },
-                "by": {
-                  "field": "id",
-                  "set": "needs",
-                  "column": "item"
-                }
+                "fields": { "id": "id", "code": "material-code", "description": "description", "uom": "uom" },
+                "by": { "field": "id", "set": "needs", "column": "item" }
               },
-              "units": {
-                "entity": "MaterialUOM",
-                "fields": {
-                  "id": "MaterialUOMId",
-                  "name": "Name"
-                }
-              },
+              "units": { "entity": "MaterialUOM", "fields": { "id": "MaterialUOMId", "name": "Name" } },
               "linked": {
                 "model": "warehouse.store-requisition-line",
-                "fields": {
-                  "id": "id",
-                  "requisition": "store-requisition",
-                  "need": "work-order-material",
-                  "requested": "requested-quantity",
-                  "approved": "approved-quantity"
-                },
-                "where": {
-                  "is-active": true
-                },
-                "by": {
-                  "field": "work-order-material",
-                  "set": "needs",
-                  "column": "id"
-                }
+                "fields": { "id": "id", "requisition": "store-requisition", "need": "work-order-material", "requested": "requested-quantity", "approved": "approved-quantity" },
+                "where": { "is-active": true },
+                "by": { "field": "work-order-material", "set": "needs", "column": "id" }
               },
               "requisitions": {
                 "model": "warehouse.store-requisition",
-                "fields": {
-                  "id": "id",
-                  "number": "requisition-number",
-                  "state": "state",
-                  "warehouse": "warehouse"
-                },
-                "where": {
-                  "is-active": true,
-                  "state": {
-                    "notIn": [
-                      "rejected",
-                      "cancelled"
-                    ]
-                  }
-                },
-                "by": {
-                  "field": "id",
-                  "set": "linked",
-                  "column": "requisition"
-                }
+                "fields": { "id": "id", "number": "requisition-number", "state": "state", "warehouse": "warehouse" },
+                "where": { "is-active": true, "state": { "notIn": ["rejected", "cancelled"] } },
+                "by": { "field": "id", "set": "linked", "column": "requisition" }
               },
-              "sites": {
-                "entity": "Warehouse",
-                "fields": {
-                  "id": "WarehouseId",
-                  "code": "Code"
-                }
-              },
+              "sites": { "entity": "Warehouse", "fields": { "id": "WarehouseId", "code": "Code" } },
               "supplies": {
                 "from": "linked",
-                "join": {
-                  "head": {
-                    "set": "requisitions",
-                    "on": "row.requisition"
-                  },
-                  "site": {
-                    "set": "sites",
-                    "on": "head.warehouse"
-                  }
-                },
+                "join": { "head": { "set": "requisitions", "on": "row.requisition" }, "site": { "set": "sites", "on": "head.warehouse" } },
                 "when": "not isEmpty(head)",
                 "add": {
                   "quantity": "coalesce(row.approved, row.requested)",
                   "full": "head.number + ' · ' + coalesce(site.code, '') + ' · ' + (head.state == 'draft' ? 'Draft' : head.state == 'submitted' ? 'Submitted' : head.state == 'approved' ? 'Approved' : head.state == 'reserved' ? 'Reserved' : head.state == 'partially-issued' ? 'PartiallyIssued' : head.state == 'issued' ? 'Issued' : 'Closed') + ' · ' + text(row.quantity)",
                   "short": "head.number + ' (' + coalesce(site.code, '') + ')'"
                 },
-                "sort": [
-                  "id"
-                ],
+                "sort": ["id"],
                 "group": {
-                  "by": [
-                    "need"
-                  ],
+                  "by": ["need"],
                   "measures": {
-                    "quantity": {
-                      "fn": "sum",
-                      "expr": "row.quantity"
-                    },
-                    "full": {
-                      "fn": "join",
-                      "expr": "row.full",
-                      "separator": "; "
-                    },
-                    "short": {
-                      "fn": "join",
-                      "expr": "row.short",
-                      "separator": ", "
-                    }
+                    "quantity": { "fn": "sum", "expr": "row.quantity" },
+                    "full": { "fn": "join", "expr": "row.full", "separator": "; " },
+                    "short": { "fn": "join", "expr": "row.short", "separator": ", " }
                   }
                 }
               },
               "instances": {
                 "entity": "WorkflowInstance",
-                "fields": {
-                  "id": "WorkflowInstanceId",
-                  "status": "Status",
-                  "started": "StartDate"
-                },
-                "where": {
-                  "BusinessObjectType": "WorkOrderMaterialIntake",
-                  "BusinessObjectId": "param:id"
-                },
-                "sort": [
-                  "-started"
-                ],
+                "fields": { "id": "WorkflowInstanceId", "status": "Status", "started": "StartDate" },
+                "where": { "BusinessObjectType": "WorkOrderMaterialIntake", "BusinessObjectId": "param:id" },
+                "sort": ["-started"],
                 "limit": 1
               },
               "lines": {
                 "from": "needs",
                 "join": {
-                  "item": {
-                    "set": "materials",
-                    "on": "row.item"
-                  },
-                  "unit": {
-                    "set": "units",
-                    "on": "coalesce(row.uom, item.uom)"
-                  },
-                  "got": {
-                    "set": "supplies",
-                    "on": {
-                      "need": "row.id"
-                    }
-                  }
+                  "item": { "set": "materials", "on": "row.item" },
+                  "unit": { "set": "units", "on": "coalesce(row.uom, item.uom)" },
+                  "got": { "set": "supplies", "on": { "need": "row.id" } }
                 },
                 "add": {
                   "workOrderMaterialId": "row.id",
@@ -374,10 +165,7 @@
                   "intakeOpen": "sets.instances.first.status == 'Running'"
                 }
               },
-              "open": {
-                "from": "lines",
-                "when": "row.unsourced > 0"
-              },
+              "open": { "from": "lines", "when": "row.unsourced > 0" },
               "answer": {
                 "from": "lines",
                 "add": {
@@ -386,16 +174,7 @@
               }
             },
             "rows": "answer",
-            "columns": [
-              "workOrderMaterialId",
-              "supply",
-              "unsourced",
-              "progress",
-              "requisitionNumbers",
-              "intakeOpen",
-              "refusal",
-              "material"
-            ]
+            "columns": ["workOrderMaterialId", "supply", "unsourced", "progress", "requisitionNumbers", "intakeOpen", "refusal", "material"]
           },
           "permission": "WorkOrder.View"
         }
@@ -419,96 +198,30 @@
             "sets": {
               "orders": {
                 "entity": "WorkOrder",
-                "fields": {
-                  "id": "WorkOrderId",
-                  "number": "WorkOrderNumber"
-                },
-                "where": {
-                  "WorkOrderId": "param:id",
-                  "IsActive": true,
-                  "Status": {
-                    "in": [
-                      "Assigned",
-                      "InProgress",
-                      "OnHold"
-                    ]
-                  }
-                }
+                "fields": { "id": "WorkOrderId", "number": "WorkOrderNumber" },
+                "where": { "WorkOrderId": "param:id", "IsActive": true, "Status": { "in": ["Assigned", "InProgress", "OnHold"] } }
               },
               "needs": {
                 "model": "work.work-order-material",
-                "fields": {
-                  "id": "id",
-                  "order": "work-order",
-                  "item": "material-item",
-                  "uom": "uom",
-                  "quantity": "required-quantity"
-                },
-                "where": {
-                  "supply-code": "DirectPurchase",
-                  "required-quantity": {
-                    "gt": 0
-                  }
-                },
-                "by": {
-                  "field": "work-order",
-                  "set": "orders",
-                  "column": "id"
-                },
-                "sort": [
-                  "id"
-                ]
+                "fields": { "id": "id", "order": "work-order", "item": "material-item", "uom": "uom", "quantity": "required-quantity" },
+                "where": { "supply-code": "DirectPurchase", "required-quantity": { "gt": 0 } },
+                "by": { "field": "work-order", "set": "orders", "column": "id" },
+                "sort": ["id"]
               },
               "materials": {
                 "model": "warehouse.material-item",
-                "fields": {
-                  "id": "id",
-                  "code": "material-code",
-                  "description": "description",
-                  "uom": "uom"
-                },
-                "by": {
-                  "field": "id",
-                  "set": "needs",
-                  "column": "item"
-                }
+                "fields": { "id": "id", "code": "material-code", "description": "description", "uom": "uom" },
+                "by": { "field": "id", "set": "needs", "column": "item" }
               },
               "raised": {
                 "model": "supply.demand",
-                "fields": {
-                  "id": "id",
-                  "source": "source-row"
-                },
-                "where": {
-                  "source-type": "WorkOrderDirectPurchase",
-                  "status": {
-                    "in": [
-                      "Open",
-                      "Converted",
-                      "Accepted"
-                    ]
-                  }
-                },
-                "by": {
-                  "field": "source-row",
-                  "set": "needs",
-                  "column": "id"
-                }
+                "fields": { "id": "id", "source": "source-row" },
+                "where": { "source-type": "WorkOrderDirectPurchase", "status": { "in": ["Open", "Converted", "Accepted"] } },
+                "by": { "field": "source-row", "set": "needs", "column": "id" }
               },
               "lines": {
                 "from": "needs",
-                "join": {
-                  "item": {
-                    "set": "materials",
-                    "on": "row.item"
-                  },
-                  "live": {
-                    "set": "raised",
-                    "on": {
-                      "source": "row.id"
-                    }
-                  }
-                },
+                "join": { "item": { "set": "materials", "on": "row.item" }, "live": { "set": "raised", "on": { "source": "row.id" } } },
                 "when": "isEmpty(live)",
                 "add": {
                   "unit": "coalesce(row.uom, item.uom)",
@@ -517,115 +230,53 @@
               }
             },
             "rows": "lines",
-            "columns": [
-              "id",
-              "order",
-              "item",
-              "quantity",
-              "unit",
-              "description"
-            ]
+            "columns": ["id", "order", "item", "quantity", "unit", "description"]
           }
         }
       },
       "work-order-material-rows": {
         "version": 1,
-        "title": {
-          "en": "Required materials of a work order",
-          "fa": "متریال موردنیاز یک دستور کار"
-        },
-        "description": {
-          "en": "Required materials of a work order",
-          "fa": "متریال موردنیاز یک دستور کار"
-        },
+        "title": { "en": "Required materials of a work order", "fa": "متریال موردنیاز یک دستور کار" },
+        "description": { "en": "Required materials of a work order", "fa": "متریال موردنیاز یک دستور کار" },
         "payload": {
           "kind": "grid",
           "provider": "record",
           "permission": "WorkOrder.View",
           "parameters": {
             "recordType": "work.work-order-material",
-            "fields": [
-              "work-order",
-              "material-item",
-              "required-quantity",
-              "supply-code"
-            ],
-            "where": {
-              "work-order": "param:id"
-            },
-            "lookups": [
-              {
-                "name": "material",
-                "field": "material-item",
-                "label": "{MaterialCode} - {Description}",
-                "labelAccess": "grid"
-              }
-            ],
-            "phase": {
-              "recordType": "work.work-order",
-              "record": "work-order",
-              "columns": {
-                "canRemove": "controls:RequiredMaterials"
-              }
-            }
+            "fields": ["work-order", "material-item", "required-quantity", "supply-code"],
+            "where": { "work-order": "param:id" },
+            "lookups": [{ "name": "material", "field": "material-item", "label": "{MaterialCode} - {Description}", "labelAccess": "grid" }],
+            "phase": { "recordType": "work.work-order", "record": "work-order", "columns": { "canRemove": "controls:RequiredMaterials" } }
           }
         }
       },
       "work-order-materials": {
         "version": 1,
-        "title": {
-          "en": "Work order required materials",
-          "fa": "مواد موردنیاز دستورکار"
-        },
-        "description": {
-          "en": "Work order required materials",
-          "fa": "مواد موردنیاز دستورکار"
-        },
+        "title": { "en": "Work order required materials", "fa": "مواد موردنیاز دستورکار" },
+        "description": { "en": "Work order required materials", "fa": "مواد موردنیاز دستورکار" },
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
           "permission": "WorkOrder.View",
           "parameters": {
             "source": "work-order-material-rows",
-            "args": {
-              "id": "param:id"
-            },
+            "args": { "id": "param:id" },
             "stages": [
               {
                 "join": {
                   "source": "work-order-intake-lines",
-                  "args": {
-                    "id": "param:id"
-                  },
-                  "match": {
-                    "id": "workOrderMaterialId"
-                  },
-                  "columns": {
-                    "sourced": "progress",
-                    "requisitions": "requisitionNumbers"
-                  }
+                  "args": { "id": "param:id" },
+                  "match": { "id": "workOrderMaterialId" },
+                  "columns": { "sourced": "progress", "requisitions": "requisitionNumbers" }
                 }
               },
-              {
-                "compute": {
-                  "sourced": "coalesce(row.sourced, '-')",
-                  "canSetSupply": "row.canRemove and coalesce(row.requisitions, '') == ''"
-                }
-              },
+              { "compute": { "sourced": "coalesce(row.sourced, '-')", "canSetSupply": "row.canRemove and coalesce(row.requisitions, '') == ''" } },
               {
                 "texts": {
                   "supplyCode": {
                     "of": "supply-code",
-                    "texts": {
-                      "Stock": {
-                        "en": "From stock",
-                        "fa": "از انبار"
-                      },
-                      "DirectPurchase": {
-                        "en": "Direct purchase",
-                        "fa": "خرید مستقیم"
-                      }
-                    }
+                    "texts": { "Stock": { "en": "From stock", "fa": "از انبار" }, "DirectPurchase": { "en": "Direct purchase", "fa": "خرید مستقیم" } }
                   }
                 }
               },
@@ -647,47 +298,18 @@
       },
       "work-order-intake": {
         "version": 1,
-        "title": {
-          "en": "Warehouse intake of a work order",
-          "fa": "دریافت انبار دستورکار"
-        },
-        "description": {
-          "en": "Warehouse intake of a work order",
-          "fa": "دریافت انبار دستورکار"
-        },
+        "title": { "en": "Warehouse intake of a work order", "fa": "دریافت انبار دستورکار" },
+        "description": { "en": "Warehouse intake of a work order", "fa": "دریافت انبار دستورکار" },
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
           "permission": "WorkOrder.View",
           "parameters": {
             "source": "work-order-intake-lines",
-            "args": {
-              "id": "param:id"
-            },
+            "args": { "id": "param:id" },
             "stages": [
-              {
-                "compute": {
-                  "id": "number(param.id)",
-                  "needed": "row.unsourced > 0 or row.supply == 'DirectPurchase'"
-                }
-              },
-              {
-                "group": {
-                  "by": [
-                    "id"
-                  ],
-                  "measures": {
-                    "open": {
-                      "calc": "count",
-                      "when": "row.intakeOpen"
-                    },
-                    "needs": {
-                      "calc": "count",
-                      "when": "row.needed"
-                    }
-                  }
-                }
-              },
+              { "compute": { "id": "number(param.id)", "needed": "row.unsourced > 0 or row.supply == 'DirectPurchase'" } },
+              { "group": { "by": ["id"], "measures": { "open": { "calc": "count", "when": "row.intakeOpen" }, "needs": { "calc": "count", "when": "row.needed" } } } },
               {
                 "compute": {
                   "isOpen": "row.open > 0",
@@ -700,30 +322,14 @@
                   "state": {
                     "of": "key",
                     "texts": {
-                      "open": {
-                        "en": "Waiting for the warehouse",
-                        "fa": "در انتظار انبار"
-                      },
-                      "sourced": {
-                        "en": "All stock lines sourced",
-                        "fa": "همه‌ی ردیف‌های انباری تأمین شده"
-                      },
-                      "not-requested": {
-                        "en": "Not requested",
-                        "fa": "درخواست نشده"
-                      }
+                      "open": { "en": "Waiting for the warehouse", "fa": "در انتظار انبار" },
+                      "sourced": { "en": "All stock lines sourced", "fa": "همه‌ی ردیف‌های انباری تأمین شده" },
+                      "not-requested": { "en": "Not requested", "fa": "درخواست نشده" }
                     }
                   }
                 }
               },
-              {
-                "select": {
-                  "id": "id",
-                  "state": "state",
-                  "canRequest": "canRequest",
-                  "isOpen": "isOpen"
-                }
-              }
+              { "select": { "id": "id", "state": "state", "canRequest": "canRequest", "isOpen": "isOpen" } }
             ]
           }
         }

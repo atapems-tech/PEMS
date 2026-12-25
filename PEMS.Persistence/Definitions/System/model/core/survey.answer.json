@@ -30,169 +30,33 @@
           "weightedScore": "weighted-score",
           "answeredWeight": "answered-weight"
         },
-        "choices": [
-          {
-            "column": "kindId",
-            "field": "kind",
-            "recordType": "survey-question-kind",
-            "value": "code"
-          }
-        ]
+        "choices": [{ "column": "kindId", "field": "kind", "recordType": "survey-question-kind", "value": "code" }]
       },
-      "origin": {
-        "kind": "model",
-        "key": "survey.answer",
-        "props": [
-          "titleField",
-          "fields",
-          "rules",
-          "rowAccess",
-          "legacy"
-        ]
-      }
+      "origin": { "kind": "model", "key": "survey.answer", "props": ["titleField", "fields", "rules", "rowAccess", "legacy"] }
     },
     "fields": [
-      {
-        "slug": "response",
-        "type": "lookup",
-        "title": {
-          "fa": "پاسخ",
-          "en": "Response"
-        },
-        "required": true,
-        "target": "survey.response"
-      },
-      {
-        "slug": "campaign",
-        "type": "lookup",
-        "title": {
-          "fa": "دوره",
-          "en": "Campaign"
-        },
-        "target": "survey.campaign"
-      },
-      {
-        "slug": "questionnaire",
-        "type": "lookup",
-        "title": {
-          "fa": "پرسشنامه",
-          "en": "Questionnaire"
-        },
-        "target": "survey.questionnaire"
-      },
-      {
-        "slug": "question",
-        "type": "lookup",
-        "title": {
-          "fa": "پرسش",
-          "en": "Question"
-        },
-        "target": "survey.campaign-question"
-      },
-      {
-        "slug": "item-order",
-        "type": "number",
-        "title": {
-          "fa": "ترتیب",
-          "en": "Order"
-        }
-      },
-      {
-        "slug": "group-name",
-        "type": "text",
-        "title": {
-          "fa": "گروه",
-          "en": "Group"
-        },
-        "maxLength": 100
-      },
-      {
-        "slug": "group-name-fa",
-        "type": "text",
-        "title": {
-          "fa": "گروه فارسی",
-          "en": "Persian group"
-        },
-        "maxLength": 100
-      },
+      { "slug": "response", "type": "lookup", "title": { "fa": "پاسخ", "en": "Response" }, "required": true, "target": "survey.response" },
+      { "slug": "campaign", "type": "lookup", "title": { "fa": "دوره", "en": "Campaign" }, "target": "survey.campaign" },
+      { "slug": "questionnaire", "type": "lookup", "title": { "fa": "پرسشنامه", "en": "Questionnaire" }, "target": "survey.questionnaire" },
+      { "slug": "question", "type": "lookup", "title": { "fa": "پرسش", "en": "Question" }, "target": "survey.campaign-question" },
+      { "slug": "item-order", "type": "number", "title": { "fa": "ترتیب", "en": "Order" } },
+      { "slug": "group-name", "type": "text", "title": { "fa": "گروه", "en": "Group" }, "maxLength": 100 },
+      { "slug": "group-name-fa", "type": "text", "title": { "fa": "گروه فارسی", "en": "Persian group" }, "maxLength": 100 },
       {
         "slug": "kind",
         "type": "choice",
-        "title": {
-          "fa": "نوع",
-          "en": "Kind"
-        },
-        "choices": [
-          {
-            "slug": "rating",
-            "title": {
-              "fa": "امتیاز روی مقیاس",
-              "en": "Rating on a scale"
-            }
-          },
-          {
-            "slug": "text",
-            "title": {
-              "fa": "متن آزاد",
-              "en": "Free text"
-            }
-          }
-        ]
+        "title": { "fa": "نوع", "en": "Kind" },
+        "choices": [{ "slug": "rating", "title": { "fa": "امتیاز روی مقیاس", "en": "Rating on a scale" } }, { "slug": "text", "title": { "fa": "متن آزاد", "en": "Free text" } }]
       },
-      {
-        "slug": "scale-max",
-        "type": "number",
-        "title": {
-          "fa": "مقیاس (بیشترین امتیاز)",
-          "en": "Scale (highest score)"
-        }
-      },
-      {
-        "slug": "weight",
-        "type": "decimal",
-        "title": {
-          "fa": "وزن",
-          "en": "Weight"
-        },
-        "precision": 6,
-        "scale": 2
-      },
-      {
-        "slug": "respondent",
-        "type": "user",
-        "title": {
-          "fa": "پاسخ‌دهنده",
-          "en": "Respondent"
-        },
-        "default": "$user"
-      },
-      {
-        "slug": "rating",
-        "type": "number",
-        "title": {
-          "fa": "امتیاز",
-          "en": "Score"
-        },
-        "min": 1,
-        "max": 10
-      },
-      {
-        "slug": "comment",
-        "type": "text",
-        "title": {
-          "fa": "پاسخ یا توضیح",
-          "en": "Answer or comment"
-        },
-        "maxLength": 2000,
-        "multiline": true
-      },
+      { "slug": "scale-max", "type": "number", "title": { "fa": "مقیاس (بیشترین امتیاز)", "en": "Scale (highest score)" } },
+      { "slug": "weight", "type": "decimal", "title": { "fa": "وزن", "en": "Weight" }, "precision": 6, "scale": 2 },
+      { "slug": "respondent", "type": "user", "title": { "fa": "پاسخ‌دهنده", "en": "Respondent" }, "default": "$user" },
+      { "slug": "rating", "type": "number", "title": { "fa": "امتیاز", "en": "Score" }, "min": 1, "max": 10 },
+      { "slug": "comment", "type": "text", "title": { "fa": "پاسخ یا توضیح", "en": "Answer or comment" }, "maxLength": 2000, "multiline": true },
       {
         "slug": "pct",
         "type": "decimal",
-        "title": {
-          "fa": "درصد از بیشترین امتیاز",
-          "en": "Percent of the highest score"
-        },
+        "title": { "fa": "درصد از بیشترین امتیاز", "en": "Percent of the highest score" },
         "precision": 5,
         "scale": 1,
         "formula": "if(values.rating == null, null, round(values.rating * 100 / coalesce(values['scale-max'], 5), 1))"
@@ -200,10 +64,7 @@
       {
         "slug": "weighted-score",
         "type": "decimal",
-        "title": {
-          "fa": "درصد وزنی",
-          "en": "Weighted percent"
-        },
+        "title": { "fa": "درصد وزنی", "en": "Weighted percent" },
         "precision": 12,
         "scale": 2,
         "formula": "if(values.rating == null, null, round(values.rating * 100 / coalesce(values['scale-max'], 5), 1) * coalesce(values.weight, 1))"
@@ -211,10 +72,7 @@
       {
         "slug": "answered-weight",
         "type": "decimal",
-        "title": {
-          "fa": "وزن پرسش پاسخ‌داده",
-          "en": "Weight of an answered question"
-        },
+        "title": { "fa": "وزن پرسش پاسخ‌داده", "en": "Weight of an answered question" },
         "precision": 6,
         "scale": 2,
         "formula": "if(values.rating == null, null, coalesce(values.weight, 1))"
@@ -225,63 +83,27 @@
         {
           "when": "values.rating != null && values.rating > coalesce(values['scale-max'], 5)",
           "field": "rating",
-          "message": {
-            "fa": "امتیاز از مقیاس پرسش بیشتر است.",
-            "en": "The score is higher than the scale of the question."
-          }
+          "message": { "fa": "امتیاز از مقیاس پرسش بیشتر است.", "en": "The score is higher than the scale of the question." }
         },
         {
           "when": "values.rating != null && values.kind == 'text'",
           "field": "rating",
-          "message": {
-            "fa": "این پرسش با متن پاسخ داده می‌شود، بدون امتیاز.",
-            "en": "This question is answered in text, without a score."
-          }
+          "message": { "fa": "این پرسش با متن پاسخ داده می‌شود، بدون امتیاز.", "en": "This question is answered in text, without a score." }
         },
         {
           "when": "diffDays(today(), lookups.campaign['open-date']) < 0 || diffDays(lookups.campaign['close-date'], today()) < 0",
           "field": "rating",
-          "lookups": {
-            "campaign": "campaign"
-          },
-          "message": {
-            "fa": "دوره‌ی نظرسنجی امروز باز نیست.",
-            "en": "The campaign is not open today."
-          }
+          "lookups": { "campaign": "campaign" },
+          "message": { "fa": "دوره‌ی نظرسنجی امروز باز نیست.", "en": "The campaign is not open today." }
         }
       ]
     },
-    "access": {
-      "rowAccess": [
-        {
-          "roles": [
-            "SystemAdmin",
-            "Admin",
-            "Survey.Manager",
-            "Survey.Analyst"
-          ]
-        },
-        {
-          "roles": [
-            "Survey.Respondent"
-          ],
-          "where": {
-            "respondent": "$user"
-          }
-        }
-      ]
-    },
+    "access": { "rowAccess": [{ "roles": ["SystemAdmin", "Admin", "Survey.Manager", "Survey.Analyst"] }, { "roles": ["Survey.Respondent"], "where": { "respondent": "$user" } }] },
     "sources": {
       "survey.answer.response-score": {
         "version": 1,
-        "title": {
-          "fa": "امتیاز یک پاسخ نظرسنجی",
-          "en": "Score of a survey response"
-        },
-        "description": {
-          "fa": "امتیاز یک پاسخ نظرسنجی",
-          "en": "Score of a survey response"
-        },
+        "title": { "fa": "امتیاز یک پاسخ نظرسنجی", "en": "Score of a survey response" },
+        "description": { "fa": "امتیاز یک پاسخ نظرسنجی", "en": "Score of a survey response" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -289,53 +111,21 @@
           "parameters": {
             "recordType": "survey.answer",
             "measures": [
-              {
-                "name": "answers",
-                "fn": "count"
-              },
-              {
-                "name": "avgRating",
-                "fn": "avg",
-                "field": "rating"
-              },
-              {
-                "name": "avgPct",
-                "fn": "avg",
-                "field": "pct"
-              },
-              {
-                "name": "sumWeighted",
-                "fn": "sum",
-                "field": "weighted-score"
-              },
-              {
-                "name": "sumWeight",
-                "fn": "sum",
-                "field": "answered-weight"
-              },
-              {
-                "name": "weightedPct",
-                "fn": "ratio",
-                "of": "sumWeighted",
-                "by": "sumWeight"
-              }
+              { "name": "answers", "fn": "count" },
+              { "name": "avgRating", "fn": "avg", "field": "rating" },
+              { "name": "avgPct", "fn": "avg", "field": "pct" },
+              { "name": "sumWeighted", "fn": "sum", "field": "weighted-score" },
+              { "name": "sumWeight", "fn": "sum", "field": "answered-weight" },
+              { "name": "weightedPct", "fn": "ratio", "of": "sumWeighted", "by": "sumWeight" }
             ],
-            "filterable": [
-              "response"
-            ]
+            "filterable": ["response"]
           }
         }
       },
       "survey.answer.results-by-campaign": {
         "version": 1,
-        "title": {
-          "fa": "نتایج نظرسنجی به تفکیک دوره (روند)",
-          "en": "Survey results by campaign (trend)"
-        },
-        "description": {
-          "fa": "نتایج نظرسنجی به تفکیک دوره (روند)",
-          "en": "Survey results by campaign (trend)"
-        },
+        "title": { "fa": "نتایج نظرسنجی به تفکیک دوره (روند)", "en": "Survey results by campaign (trend)" },
+        "description": { "fa": "نتایج نظرسنجی به تفکیک دوره (روند)", "en": "Survey results by campaign (trend)" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -344,118 +134,45 @@
             "recordType": "survey.answer",
             "groupBy": "campaign",
             "measures": [
-              {
-                "name": "answers",
-                "fn": "count"
-              },
-              {
-                "name": "avgRating",
-                "fn": "avg",
-                "field": "rating"
-              },
-              {
-                "name": "avgPct",
-                "fn": "avg",
-                "field": "pct"
-              },
-              {
-                "name": "sumWeighted",
-                "fn": "sum",
-                "field": "weighted-score"
-              },
-              {
-                "name": "sumWeight",
-                "fn": "sum",
-                "field": "answered-weight"
-              },
-              {
-                "name": "weightedPct",
-                "fn": "ratio",
-                "of": "sumWeighted",
-                "by": "sumWeight"
-              }
+              { "name": "answers", "fn": "count" },
+              { "name": "avgRating", "fn": "avg", "field": "rating" },
+              { "name": "avgPct", "fn": "avg", "field": "pct" },
+              { "name": "sumWeighted", "fn": "sum", "field": "weighted-score" },
+              { "name": "sumWeight", "fn": "sum", "field": "answered-weight" },
+              { "name": "weightedPct", "fn": "ratio", "of": "sumWeighted", "by": "sumWeight" }
             ],
-            "lookups": [
-              {
-                "name": "campaignName",
-                "field": "campaign",
-                "label": "title"
-              }
-            ],
-            "filterable": [
-              "questionnaire"
-            ]
+            "lookups": [{ "name": "campaignName", "field": "campaign", "label": "title" }],
+            "filterable": ["questionnaire"]
           }
         }
       },
       "survey.answer.results-by-group": {
         "version": 1,
-        "title": {
-          "fa": "نتایج نظرسنجی به تفکیک گروه",
-          "en": "Survey results by group"
-        },
-        "description": {
-          "fa": "نتایج نظرسنجی به تفکیک گروه",
-          "en": "Survey results by group"
-        },
+        "title": { "fa": "نتایج نظرسنجی به تفکیک گروه", "en": "Survey results by group" },
+        "description": { "fa": "نتایج نظرسنجی به تفکیک گروه", "en": "Survey results by group" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
           "permission": "survey.answer.read",
           "parameters": {
             "recordType": "survey.answer",
-            "groupBy": [
-              "group-name",
-              "group-name-fa"
-            ],
+            "groupBy": ["group-name", "group-name-fa"],
             "measures": [
-              {
-                "name": "answers",
-                "fn": "count"
-              },
-              {
-                "name": "avgRating",
-                "fn": "avg",
-                "field": "rating"
-              },
-              {
-                "name": "avgPct",
-                "fn": "avg",
-                "field": "pct"
-              },
-              {
-                "name": "sumWeighted",
-                "fn": "sum",
-                "field": "weighted-score"
-              },
-              {
-                "name": "sumWeight",
-                "fn": "sum",
-                "field": "answered-weight"
-              },
-              {
-                "name": "weightedPct",
-                "fn": "ratio",
-                "of": "sumWeighted",
-                "by": "sumWeight"
-              }
+              { "name": "answers", "fn": "count" },
+              { "name": "avgRating", "fn": "avg", "field": "rating" },
+              { "name": "avgPct", "fn": "avg", "field": "pct" },
+              { "name": "sumWeighted", "fn": "sum", "field": "weighted-score" },
+              { "name": "sumWeight", "fn": "sum", "field": "answered-weight" },
+              { "name": "weightedPct", "fn": "ratio", "of": "sumWeighted", "by": "sumWeight" }
             ],
-            "filterable": [
-              "campaign"
-            ]
+            "filterable": ["campaign"]
           }
         }
       },
       "survey.answer.results-by-question": {
         "version": 1,
-        "title": {
-          "fa": "نتایج نظرسنجی به تفکیک پرسش",
-          "en": "Survey results by question"
-        },
-        "description": {
-          "fa": "نتایج نظرسنجی به تفکیک پرسش",
-          "en": "Survey results by question"
-        },
+        "title": { "fa": "نتایج نظرسنجی به تفکیک پرسش", "en": "Survey results by question" },
+        "description": { "fa": "نتایج نظرسنجی به تفکیک پرسش", "en": "Survey results by question" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -463,45 +180,16 @@
           "parameters": {
             "recordType": "survey.answer",
             "groupBy": "question",
-            "measures": [
-              {
-                "name": "answers",
-                "fn": "count"
-              },
-              {
-                "name": "avgRating",
-                "fn": "avg",
-                "field": "rating"
-              },
-              {
-                "name": "avgPct",
-                "fn": "avg",
-                "field": "pct"
-              }
-            ],
-            "lookups": [
-              {
-                "name": "questionName",
-                "field": "question",
-                "label": "text"
-              }
-            ],
-            "filterable": [
-              "campaign"
-            ]
+            "measures": [{ "name": "answers", "fn": "count" }, { "name": "avgRating", "fn": "avg", "field": "rating" }, { "name": "avgPct", "fn": "avg", "field": "pct" }],
+            "lookups": [{ "name": "questionName", "field": "question", "label": "text" }],
+            "filterable": ["campaign"]
           }
         }
       },
       "survey.answer.results-overall": {
         "version": 1,
-        "title": {
-          "fa": "نتیجه‌ی کلی نظرسنجی",
-          "en": "Survey results overall"
-        },
-        "description": {
-          "fa": "نتیجه‌ی کلی نظرسنجی",
-          "en": "Survey results overall"
-        },
+        "title": { "fa": "نتیجه‌ی کلی نظرسنجی", "en": "Survey results overall" },
+        "description": { "fa": "نتیجه‌ی کلی نظرسنجی", "en": "Survey results overall" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -509,40 +197,14 @@
           "parameters": {
             "recordType": "survey.answer",
             "measures": [
-              {
-                "name": "answers",
-                "fn": "count"
-              },
-              {
-                "name": "avgRating",
-                "fn": "avg",
-                "field": "rating"
-              },
-              {
-                "name": "avgPct",
-                "fn": "avg",
-                "field": "pct"
-              },
-              {
-                "name": "sumWeighted",
-                "fn": "sum",
-                "field": "weighted-score"
-              },
-              {
-                "name": "sumWeight",
-                "fn": "sum",
-                "field": "answered-weight"
-              },
-              {
-                "name": "weightedPct",
-                "fn": "ratio",
-                "of": "sumWeighted",
-                "by": "sumWeight"
-              }
+              { "name": "answers", "fn": "count" },
+              { "name": "avgRating", "fn": "avg", "field": "rating" },
+              { "name": "avgPct", "fn": "avg", "field": "pct" },
+              { "name": "sumWeighted", "fn": "sum", "field": "weighted-score" },
+              { "name": "sumWeight", "fn": "sum", "field": "answered-weight" },
+              { "name": "weightedPct", "fn": "ratio", "of": "sumWeighted", "by": "sumWeight" }
             ],
-            "filterable": [
-              "campaign"
-            ]
+            "filterable": ["campaign"]
           }
         }
       }
@@ -550,29 +212,14 @@
     "actions": {
       "survey.answer.save-back": {
         "version": 1,
-        "title": {
-          "fa": "پاسخ به پرسش",
-          "en": "Answer a question"
-        },
-        "description": {
-          "fa": "پاسخ به پرسش",
-          "en": "Answer a question"
-        },
+        "title": { "fa": "پاسخ به پرسش", "en": "Answer a question" },
+        "description": { "fa": "پاسخ به پرسش", "en": "Answer a question" },
         "payload": {
           "kind": "handler",
           "handler": "record.update",
           "permission": "survey.answer.write",
-          "parameters": {
-            "recordType": "survey.answer",
-            "map": {
-              "rating": "rating",
-              "comment": "comment"
-            }
-          },
-          "success": {
-            "fa": "پاسخ ثبت شد.",
-            "en": "Answer saved."
-          },
+          "parameters": { "recordType": "survey.answer", "map": { "rating": "rating", "comment": "comment" } },
+          "success": { "fa": "پاسخ ثبت شد.", "en": "Answer saved." },
           "redirect": "/survey/response",
           "redirectBack": true
         }

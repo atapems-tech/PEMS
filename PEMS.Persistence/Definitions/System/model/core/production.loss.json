@@ -12,18 +12,11 @@
     "en": "The losses of a run on the ProductionLosses table with their category."
   },
   "payload": {
-    "model": {
-      "module": "production",
-      "slug": "loss",
-      "titleField": "quantity"
-    },
+    "model": { "module": "production", "slug": "loss", "titleField": "quantity" },
     "storage": {
       "adopt": {
         "entity": "ProductionLoss",
-        "table": {
-          "name": "ProductionLosses",
-          "key": "ProductionLossId"
-        },
+        "table": { "name": "ProductionLosses", "key": "ProductionLossId" },
         "write": true,
         "columns": {
           "run": "ProductionRunId",
@@ -34,398 +27,128 @@
           "transaction-date": "TransactionDate",
           "notes": "Notes"
         },
-        "system": {
-          "is-active": null,
-          "created-at": null,
-          "created-by": null,
-          "updated-at": null,
-          "updated-by": null
-        }
+        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
     "fields": [
-      {
-        "slug": "run",
-        "type": "lookup",
-        "title": {
-          "fa": "اجرای تولید",
-          "en": "Production run"
-        },
-        "target": "production.run",
-        "required": true
-      },
-      {
-        "slug": "quantity",
-        "type": "decimal",
-        "title": {
-          "fa": "مقدار",
-          "en": "Quantity"
-        },
-        "required": true
-      },
-      {
-        "slug": "category",
-        "type": "text",
-        "title": {
-          "fa": "دسته",
-          "en": "Category"
-        },
-        "maxLength": 50,
-        "required": true
-      },
-      {
-        "slug": "uom",
-        "type": "lookup",
-        "title": {
-          "fa": "واحد",
-          "en": "Unit"
-        },
-        "target": "entity:MaterialUOM",
-        "targetLabel": "Code",
-        "labelWith": "model"
-      },
+      { "slug": "run", "type": "lookup", "title": { "fa": "اجرای تولید", "en": "Production run" }, "target": "production.run", "required": true },
+      { "slug": "quantity", "type": "decimal", "title": { "fa": "مقدار", "en": "Quantity" }, "required": true },
+      { "slug": "category", "type": "text", "title": { "fa": "دسته", "en": "Category" }, "maxLength": 50, "required": true },
+      { "slug": "uom", "type": "lookup", "title": { "fa": "واحد", "en": "Unit" }, "target": "entity:MaterialUOM", "targetLabel": "Code", "labelWith": "model" },
       {
         "slug": "employee",
         "type": "lookup",
-        "title": {
-          "fa": "ثبت‌کننده",
-          "en": "Recorded by"
-        },
+        "title": { "fa": "ثبت‌کننده", "en": "Recorded by" },
         "target": "entity:Employee",
         "targetLabel": "LastName",
         "labelWith": "model"
       },
-      {
-        "slug": "transaction-date",
-        "type": "datetime",
-        "title": {
-          "fa": "تاریخ",
-          "en": "Date"
-        },
-        "default": "$now"
-      },
-      {
-        "slug": "notes",
-        "type": "text",
-        "title": {
-          "fa": "یادداشت",
-          "en": "Notes"
-        },
-        "maxLength": 1000,
-        "multiline": true
-      }
+      { "slug": "transaction-date", "type": "datetime", "title": { "fa": "تاریخ", "en": "Date" }, "default": "$now" },
+      { "slug": "notes", "type": "text", "title": { "fa": "یادداشت", "en": "Notes" }, "maxLength": 1000, "multiline": true }
     ],
     "rules": {
       "validation": [
         {
           "when": "values.quantity <= 0",
           "field": "quantity",
-          "message": {
-            "fa": "مقدار افت باید بزرگ‌تر از صفر باشد.",
-            "en": "The loss quantity must be greater than zero."
-          }
+          "message": { "fa": "مقدار افت باید بزرگ‌تر از صفر باشد.", "en": "The loss quantity must be greater than zero." }
         },
         {
           "when": "values.category != 'ProcessLoss' and values.category != 'MaterialLoss' and values.category != 'Reject' and values.category != 'Waste' and values.category != 'Rework' and values.category != 'Other'",
           "field": "category",
-          "message": {
-            "fa": "دسته‌بندی افت نامعتبر است.",
-            "en": "The loss category is not valid."
-          }
+          "message": { "fa": "دسته‌بندی افت نامعتبر است.", "en": "The loss category is not valid." }
         },
         {
           "when": "lookups.run.status != 'in-progress'",
           "on": "create",
-          "lookups": {
-            "run": "run"
-          },
-          "message": {
-            "fa": "ثبت افت فقط برای اجرای در حال انجام (InProgress) مجاز است.",
-            "en": "A loss is recorded only on a run in progress."
-          }
+          "lookups": { "run": "run" },
+          "message": { "fa": "ثبت افت فقط برای اجرای در حال انجام (InProgress) مجاز است.", "en": "A loss is recorded only on a run in progress." }
         }
       ]
     },
     "access": {
-      "everyone": [
-        "read",
-        "create",
-        "edit",
-        "steps"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
+      "everyone": ["read", "create", "edit", "steps"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
       "rowAccess": {
         "default": "none",
         "rules": [
-          {
-            "permission": "Production.View"
-          },
-          {
-            "permission": "Production.Create"
-          },
-          {
-            "permission": "Production.Edit"
-          },
-          {
-            "permission": "Production.Approve"
-          },
-          {
-            "permission": "Production.Hold"
-          },
-          {
-            "permission": "Production.ReleaseHold"
-          },
-          {
-            "permission": "Production.Delete"
-          }
+          { "permission": "Production.View" },
+          { "permission": "Production.Create" },
+          { "permission": "Production.Edit" },
+          { "permission": "Production.Approve" },
+          { "permission": "Production.Hold" },
+          { "permission": "Production.ReleaseHold" },
+          { "permission": "Production.Delete" }
         ]
       },
       "gates": {
-        "create": {
-          "permission": "Production.Create",
-          "message": {
-            "fa": "شما مجاز به انجام این کار نیستید.",
-            "en": "You are not allowed to do this."
-          }
-        },
-        "edit": {
-          "permission": "Production.Edit",
-          "message": {
-            "fa": "شما مجاز به انجام این کار نیستید.",
-            "en": "You are not allowed to do this."
-          }
-        },
-        "approve": {
-          "permission": "Production.Approve",
-          "message": {
-            "fa": "شما مجاز به انجام این کار نیستید.",
-            "en": "You are not allowed to do this."
-          }
-        },
-        "hold": {
-          "permission": "Production.Hold",
-          "message": {
-            "fa": "شما مجاز به انجام این کار نیستید.",
-            "en": "You are not allowed to do this."
-          }
-        },
-        "release-hold": {
-          "permission": "Production.ReleaseHold",
-          "message": {
-            "fa": "شما مجاز به انجام این کار نیستید.",
-            "en": "You are not allowed to do this."
-          }
-        },
-        "delete": {
-          "permission": "Production.Delete",
-          "message": {
-            "fa": "شما مجاز به انجام این کار نیستید.",
-            "en": "You are not allowed to do this."
-          }
-        }
+        "create": { "permission": "Production.Create", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
+        "edit": { "permission": "Production.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
+        "approve": { "permission": "Production.Approve", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
+        "hold": { "permission": "Production.Hold", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
+        "release-hold": { "permission": "Production.ReleaseHold", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
+        "delete": { "permission": "Production.Delete", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } }
       }
     },
-    "forms": {
+    "form": {
       "production-run-record-loss": {
-        "version": 1,
-        "title": {
-          "en": "Record a loss",
-          "fa": "ثبت افت"
-        },
-        "description": {
-          "en": "Record a loss",
-          "fa": "ثبت افت"
-        },
-        "payload": {
-          "id": "production-run-record-loss",
-          "title": {
-            "en": "Record a loss",
-            "fa": "ثبت افت"
-          },
-          "submitLabel": {
-            "en": "Record",
-            "fa": "ثبت"
-          },
-          "actionKey": "production-run-record-loss",
-          "columns": 1,
-          "fields": [
+        "title": { "en": "Record a loss", "fa": "ثبت افت" },
+        "submitLabel": { "en": "Record", "fa": "ثبت" },
+        "save": {
+          "success": { "en": "The loss was recorded.", "fa": "افت ثبت شد." },
+          "redirect": "/ProductionRun/Details/{productionRunId}",
+          "permission": "Production.Create",
+          "steps": [
+            { "as": "run", "handler": "record.read", "parameters": { "recordType": "production.run" }, "values": { "id": "field:productionRunId" } },
             {
-              "name": "productionRunId",
-              "label": {
-                "en": "Run id",
-                "fa": "شناسه‌ی اجرا"
+              "as": "new",
+              "handler": "record.create",
+              "parameters": {
+                "recordType": "production.loss",
+                "gate": "create",
+                "map": { "productionRunId": "run", "quantity": "quantity", "uomId": "uom", "lossCategory": "category", "notes": "notes", "employeeId": "employee" }
               },
-              "kind": "number",
-              "required": true
+              "values": { "id": "literal:", "employeeId": "context:employeeId" }
             },
             {
-              "name": "quantity",
-              "label": {
-                "en": "Quantity",
-                "fa": "مقدار"
+              "as": "log",
+              "handler": "record.create",
+              "parameters": {
+                "recordType": "production.event",
+                "map": { "employeeId": "employee", "eventType": "event-type", "orderId": "order", "runId": "run", "details": "details" }
               },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "uomId",
-              "label": {
-                "en": "Unit",
-                "fa": "واحد"
-              },
-              "kind": "select",
-              "optionsFrom": "production-uoms"
-            },
-            {
-              "name": "lossCategory",
-              "label": {
-                "en": "Category",
-                "fa": "دسته"
-              },
-              "kind": "select",
-              "required": true,
-              "options": [
-                {
-                  "value": "ProcessLoss",
-                  "label": {
-                    "en": "Process loss",
-                    "fa": "افت فرایندی"
-                  }
-                },
-                {
-                  "value": "MaterialLoss",
-                  "label": {
-                    "en": "Material loss",
-                    "fa": "افت مواد"
-                  }
-                },
-                {
-                  "value": "Reject",
-                  "label": {
-                    "en": "Reject",
-                    "fa": "مردودی"
-                  }
-                },
-                {
-                  "value": "Waste",
-                  "label": {
-                    "en": "Waste",
-                    "fa": "ضایعات"
-                  }
-                },
-                {
-                  "value": "Rework",
-                  "label": {
-                    "en": "Rework",
-                    "fa": "دوباره‌کاری"
-                  }
-                },
-                {
-                  "value": "Other",
-                  "label": {
-                    "en": "Other",
-                    "fa": "سایر"
-                  }
-                }
-              ]
-            },
-            {
-              "name": "notes",
-              "label": {
-                "en": "Notes",
-                "fa": "یادداشت"
-              },
-              "kind": "text",
-              "maxLength": 1000
+              "values": {
+                "id": "literal:",
+                "employeeId": "context:employeeId",
+                "orderId": "step:run.order",
+                "runId": "field:productionRunId",
+                "eventType": "literal:LossRecorded",
+                "details": "text:{quantity} ({lossCategory})"
+              }
             }
           ]
-        }
-      }
-    },
-    "actions": {
-      "production-run-record-loss": {
-        "version": 1,
-        "title": {
-          "en": "Record a loss",
-          "fa": "ثبت افت"
         },
-        "description": {
-          "en": "Record a loss",
-          "fa": "ثبت افت"
-        },
-        "payload": {
-          "success": {
-            "en": "The loss was recorded.",
-            "fa": "افت ثبت شد."
-          },
-          "redirect": "/ProductionRun/Details/{productionRunId}",
-          "kind": "handler",
-          "handler": "action.steps",
-          "permission": "Production.Create",
-          "parameters": {
-            "steps": [
-              {
-                "as": "run",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "production.run"
-                },
-                "values": {
-                  "id": "field:productionRunId"
-                }
-              },
-              {
-                "as": "new",
-                "handler": "record.create",
-                "parameters": {
-                  "recordType": "production.loss",
-                  "gate": "create",
-                  "map": {
-                    "productionRunId": "run",
-                    "quantity": "quantity",
-                    "uomId": "uom",
-                    "lossCategory": "category",
-                    "notes": "notes",
-                    "employeeId": "employee"
-                  }
-                },
-                "values": {
-                  "id": "literal:",
-                  "employeeId": "context:employeeId"
-                }
-              },
-              {
-                "as": "log",
-                "handler": "record.create",
-                "parameters": {
-                  "recordType": "production.event",
-                  "map": {
-                    "employeeId": "employee",
-                    "eventType": "event-type",
-                    "orderId": "order",
-                    "runId": "run",
-                    "details": "details"
-                  }
-                },
-                "values": {
-                  "id": "literal:",
-                  "employeeId": "context:employeeId",
-                  "orderId": "step:run.order",
-                  "runId": "field:productionRunId",
-                  "eventType": "literal:LossRecorded",
-                  "details": "text:{quantity} ({lossCategory})"
-                }
-              }
+        "fields": [
+          { "name": "productionRunId", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "kind": "number", "required": true },
+          "quantity",
+          { "name": "uomId", "label": { "en": "Unit", "fa": "واحد" }, "kind": "select", "optionsFrom": "production-uoms" },
+          {
+            "name": "lossCategory",
+            "label": { "en": "Category", "fa": "دسته" },
+            "kind": "select",
+            "required": true,
+            "options": [
+              { "value": "ProcessLoss", "label": { "en": "Process loss", "fa": "افت فرایندی" } },
+              { "value": "MaterialLoss", "label": { "en": "Material loss", "fa": "افت مواد" } },
+              { "value": "Reject", "label": { "en": "Reject", "fa": "مردودی" } },
+              { "value": "Waste", "label": { "en": "Waste", "fa": "ضایعات" } },
+              { "value": "Rework", "label": { "en": "Rework", "fa": "دوباره‌کاری" } },
+              { "value": "Other", "label": { "en": "Other", "fa": "سایر" } }
             ]
-          }
-        }
+          },
+          { "name": "notes", "kind": "text", "span": null }
+        ],
+        "columns": 1
       }
     }
   }

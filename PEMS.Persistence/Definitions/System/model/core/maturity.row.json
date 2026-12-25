@@ -18,103 +18,24 @@
       "titleField": "sub-process",
       "legacy": {
         "recordType": "maturity-row",
-        "columns": {
-          "assessmentId": "assessment",
-          "subProcess": "sub-process",
-          "currentLevel": "current-level",
-          "targetLevel": "target-level"
-        },
-        "views": [
-          {
-            "key": "maturity-rows",
-            "columns": {
-              "assessmentIdName": "assessment"
-            }
-          }
-        ]
+        "columns": { "assessmentId": "assessment", "subProcess": "sub-process", "currentLevel": "current-level", "targetLevel": "target-level" },
+        "views": [{ "key": "maturity-rows", "columns": { "assessmentIdName": "assessment" } }]
       },
-      "origin": {
-        "kind": "model",
-        "key": "maturity.row",
-        "props": [
-          "titleField",
-          "fields",
-          "legacy"
-        ]
-      }
+      "origin": { "kind": "model", "key": "maturity.row", "props": ["titleField", "fields", "legacy"] }
     },
     "fields": [
-      {
-        "slug": "assessment",
-        "type": "lookup",
-        "title": {
-          "en": "Assessment",
-          "fa": "ارزیابی"
-        },
-        "required": true,
-        "target": "maturity.assessment"
-      },
-      {
-        "slug": "sub-process",
-        "type": "text",
-        "title": {
-          "en": "Sub-process",
-          "fa": "زیرفرآیند"
-        },
-        "maxLength": 200,
-        "required": true
-      },
-      {
-        "slug": "current-level",
-        "type": "number",
-        "title": {
-          "en": "Current level",
-          "fa": "سطح فعلی"
-        },
-        "required": true,
-        "min": 1,
-        "max": 5
-      },
-      {
-        "slug": "evidence",
-        "type": "text",
-        "title": {
-          "en": "Evidence (document, record, indicator)",
-          "fa": "شواهد (سند، سابقه، شاخص)"
-        },
-        "multiline": true
-      },
-      {
-        "slug": "target-level",
-        "type": "number",
-        "title": {
-          "en": "Target level",
-          "fa": "سطح هدف"
-        },
-        "min": 1,
-        "max": 5
-      },
-      {
-        "slug": "action",
-        "type": "text",
-        "title": {
-          "en": "Action to rise",
-          "fa": "اقدام ارتقا"
-        },
-        "multiline": true
-      }
+      { "slug": "assessment", "type": "lookup", "title": { "en": "Assessment", "fa": "ارزیابی" }, "required": true, "target": "maturity.assessment" },
+      { "slug": "sub-process", "type": "text", "title": { "en": "Sub-process", "fa": "زیرفرآیند" }, "maxLength": 200, "required": true },
+      { "slug": "current-level", "type": "number", "title": { "en": "Current level", "fa": "سطح فعلی" }, "required": true, "min": 1, "max": 5 },
+      { "slug": "evidence", "type": "text", "title": { "en": "Evidence (document, record, indicator)", "fa": "شواهد (سند، سابقه، شاخص)" }, "multiline": true },
+      { "slug": "target-level", "type": "number", "title": { "en": "Target level", "fa": "سطح هدف" }, "min": 1, "max": 5 },
+      { "slug": "action", "type": "text", "title": { "en": "Action to rise", "fa": "اقدام ارتقا" }, "multiline": true }
     ],
     "sources": {
       "maturity.row.level-mix": {
         "version": 1,
-        "title": {
-          "en": "Sub-processes of one assessment by current level",
-          "fa": "زیرفرآیندهای یک ارزیابی به تفکیک سطح فعلی"
-        },
-        "description": {
-          "en": "Aggregate read over maturity.row (SCRUM-1309).",
-          "fa": "خواندن تجمیعی روی maturity.row (SCRUM-1309)."
-        },
+        "title": { "en": "Sub-processes of one assessment by current level", "fa": "زیرفرآیندهای یک ارزیابی به تفکیک سطح فعلی" },
+        "description": { "en": "Aggregate read over maturity.row (SCRUM-1309).", "fa": "خواندن تجمیعی روی maturity.row (SCRUM-1309)." },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -122,18 +43,9 @@
           "parameters": {
             "recordType": "maturity.row",
             "groupBy": "current-level",
-            "measures": [
-              {
-                "name": "rows",
-                "fn": "count"
-              }
-            ],
-            "where": {
-              "is-active": true
-            },
-            "filterable": [
-              "assessment"
-            ]
+            "measures": [{ "name": "rows", "fn": "count" }],
+            "where": { "is-active": true },
+            "filterable": ["assessment"]
           }
         }
       }

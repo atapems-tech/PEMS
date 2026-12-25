@@ -12,30 +12,13 @@
     "en": "A skill of an employee with its proficiency; one row per employee and skill, switched off and on again."
   },
   "payload": {
-    "model": {
-      "module": "organization",
-      "slug": "employee-skill"
-    },
+    "model": { "module": "organization", "slug": "employee-skill" },
     "storage": {
       "adopt": {
         "entity": "EmployeeSkill",
-        "table": {
-          "name": "EmployeeSkills",
-          "key": "EmployeeSkillId"
-        },
-        "columns": {
-          "employee": "EmployeeId",
-          "skill": "SkillId",
-          "proficiency-level": "ProficiencyLevel",
-          "certified-date": "CertifiedDate"
-        },
-        "system": {
-          "is-active": "IsActive",
-          "created-at": "CreatedDate",
-          "created-by": null,
-          "updated-at": null,
-          "updated-by": null
-        },
+        "table": { "name": "EmployeeSkills", "key": "EmployeeSkillId" },
+        "columns": { "employee": "EmployeeId", "skill": "SkillId", "proficiency-level": "ProficiencyLevel", "certified-date": "CertifiedDate" },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
     },
@@ -43,10 +26,7 @@
       {
         "slug": "employee",
         "type": "lookup",
-        "title": {
-          "fa": "کارمند",
-          "en": "Employee"
-        },
+        "title": { "fa": "کارمند", "en": "Employee" },
         "target": "entity:Employee",
         "targetLabel": "{FirstName} {LastName}",
         "labelWith": "model",
@@ -55,317 +35,133 @@
       {
         "slug": "skill",
         "type": "lookup",
-        "title": {
-          "fa": "مهارت",
-          "en": "Skill"
-        },
+        "title": { "fa": "مهارت", "en": "Skill" },
         "target": "entity:Skill",
         "targetLabel": "Name",
         "labelWith": "model",
         "required": true
       },
-      {
-        "slug": "proficiency-level",
-        "type": "text",
-        "title": {
-          "fa": "سطح",
-          "en": "Proficiency"
-        },
-        "required": true,
-        "default": "Basic"
-      },
-      {
-        "slug": "certified-date",
-        "type": "date",
-        "title": {
-          "fa": "تاریخ گواهی",
-          "en": "Certified on"
-        }
-      }
+      { "slug": "proficiency-level", "type": "text", "title": { "fa": "سطح", "en": "Proficiency" }, "required": true, "default": "Basic" },
+      { "slug": "certified-date", "type": "date", "title": { "fa": "تاریخ گواهی", "en": "Certified on" } }
     ],
     "access": {
-      "everyone": [
-        "read",
-        "create",
-        "edit"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition",
-        "read"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "roles": [
-              "SystemAdmin",
-              "EngineeringManager"
-            ]
-          }
-        ]
-      }
+      "everyone": ["read", "create", "edit"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin", "EngineeringManager"] }] }
     },
-    "forms": {
+    "form": {
       "employee-skill-add": {
-        "version": 1,
-        "title": {
-          "en": "Add a skill",
-          "fa": "افزودن مهارت"
-        },
-        "description": {
-          "en": "Add a skill to an employee",
-          "fa": "افزودن مهارت به کارمند"
-        },
-        "payload": {
-          "id": "employee-skill-add",
-          "openIn": "dialog",
-          "title": {
-            "en": "Skill",
-            "fa": "مهارت"
-          },
-          "submitLabel": {
-            "en": "Add",
-            "fa": "افزودن"
-          },
-          "actionKey": "employee-skill-add",
-          "columns": 2,
-          "fields": [
+        "title": { "en": "Skill", "fa": "مهارت" },
+        "name": { "en": "Add a skill", "fa": "افزودن مهارت" },
+        "description": { "en": "Add a skill to an employee", "fa": "افزودن مهارت به کارمند" },
+        "openIn": "dialog",
+        "submitLabel": { "en": "Add", "fa": "افزودن" },
+        "save": {
+          "success": { "fa": "مهارت اضافه شد.", "en": "Skill added." },
+          "redirect": "/p/employee-details?id={employeeId}",
+          "steps": [
             {
-              "name": "employeeId",
-              "label": {
-                "en": "Employee id",
-                "fa": "شناسه کارمند"
+              "as": "m",
+              "handler": "record.measure",
+              "parameters": {
+                "measures": [
+                  {
+                    "name": "active",
+                    "recordType": "organization.employee-skill",
+                    "where": { "employee": "param:employeeId", "skill": "param:skillId", "is-active": true }
+                  }
+                ]
               },
-              "kind": "number",
-              "required": true,
-              "messages": {
-                "required": {
-                  "en": "Employee id is required.",
-                  "fa": "شناسه کارمند الزامی است."
-                }
+              "values": { "employeeId": "field:employeeId", "skillId": "field:skillId" }
+            },
+            {
+              "as": "skill",
+              "handler": "record.save",
+              "parameters": {
+                "recordType": "organization.employee-skill",
+                "key": ["employee", "skill"],
+                "onExisting": "update",
+                "map": { "employeeId": "employee", "skillId": "skill", "proficiencyLevel": "proficiency-level", "certifiedDate": "certified-date", "isActive": "is-active" },
+                "deny": [
+                  {
+                    "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)",
+                    "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
+                  },
+                  {
+                    "when": "number(values.active) > 0",
+                    "message": { "fa": "این مهارت از قبل به این کارمند تخصیص داده شده.", "en": "This skill is already assigned to this employee." }
+                  }
+                ]
+              },
+              "values": {
+                "id": "literal:",
+                "employeeId": "field:employeeId",
+                "skillId": "field:skillId",
+                "proficiencyLevel": "field:proficiencyLevel",
+                "certifiedDate": "field:certifiedDate",
+                "isActive": "literal:true",
+                "active": "step:m.active"
               }
-            },
-            {
-              "name": "skillId",
-              "label": {
-                "en": "Skill",
-                "fa": "مهارت"
-              },
-              "kind": "select",
-              "optionsFrom": "job-plan-skills",
-              "required": true,
-              "messages": {
-                "required": {
-                  "en": "Skill is required.",
-                  "fa": "مهارت الزامی است."
-                }
-              }
-            },
-            {
-              "name": "proficiencyLevel",
-              "label": {
-                "en": "Proficiency",
-                "fa": "سطح تسلط"
-              },
-              "kind": "select",
-              "required": true,
-              "options": [
-                {
-                  "value": "Basic",
-                  "label": {
-                    "en": "Basic",
-                    "fa": "مقدماتی"
-                  }
-                },
-                {
-                  "value": "Intermediate",
-                  "label": {
-                    "en": "Intermediate",
-                    "fa": "متوسط"
-                  }
-                },
-                {
-                  "value": "Advanced",
-                  "label": {
-                    "en": "Advanced",
-                    "fa": "پیشرفته"
-                  }
-                },
-                {
-                  "value": "Expert",
-                  "label": {
-                    "en": "Expert",
-                    "fa": "خبره"
-                  }
-                }
-              ]
-            },
-            {
-              "name": "certifiedDate",
-              "label": {
-                "en": "Certified on",
-                "fa": "تاریخ گواهی"
-              },
-              "kind": "date"
             }
           ]
-        }
+        },
+        "fields": [
+          {
+            "name": "employeeId",
+            "label": { "en": "Employee id", "fa": "شناسه کارمند" },
+            "kind": "number",
+            "required": true,
+            "messages": { "required": { "en": "Employee id is required.", "fa": "شناسه کارمند الزامی است." } }
+          },
+          {
+            "name": "skillId",
+            "label": { "en": "Skill", "fa": "مهارت" },
+            "kind": "select",
+            "optionsFrom": "job-plan-skills",
+            "required": true,
+            "messages": { "required": { "en": "Skill is required.", "fa": "مهارت الزامی است." } }
+          },
+          {
+            "name": "proficiencyLevel",
+            "label": { "en": "Proficiency", "fa": "سطح تسلط" },
+            "kind": "select",
+            "required": true,
+            "options": [
+              { "value": "Basic", "label": { "en": "Basic", "fa": "مقدماتی" } },
+              { "value": "Intermediate", "label": { "en": "Intermediate", "fa": "متوسط" } },
+              { "value": "Advanced", "label": { "en": "Advanced", "fa": "پیشرفته" } },
+              { "value": "Expert", "label": { "en": "Expert", "fa": "خبره" } }
+            ]
+          },
+          { "name": "certifiedDate", "label": { "en": "Certified on", "fa": "تاریخ گواهی" }, "kind": "date" }
+        ]
       }
     },
     "sources": {
       "employee-skills": {
         "version": 1,
-        "title": {
-          "en": "Employee skills",
-          "fa": "مهارت‌های کارمند"
-        },
-        "description": {
-          "en": "Employee skills",
-          "fa": "مهارت‌های کارمند"
-        },
+        "title": { "en": "Employee skills", "fa": "مهارت‌های کارمند" },
+        "description": { "en": "Employee skills", "fa": "مهارت‌های کارمند" },
         "payload": {
           "kind": "grid",
           "provider": "record",
           "parameters": {
             "recordType": "organization.employee-skill",
-            "fields": [
-              "skill",
-              "proficiency-level",
-              "certified-date"
-            ],
-            "where": {
-              "employee": "param:id",
-              "is-active": true
-            },
-            "sort": [
-              "skill.Name"
-            ],
-            "lookups": [
-              {
-                "name": "skillName",
-                "field": "skill",
-                "label": "Name"
-              }
-            ],
-            "computed": [
-              {
-                "name": "certifiedDate",
-                "expression": "row['certified-date'] == null ? '' : left(text(row['certified-date']), 10)"
-              }
-            ],
-            "as": {
-              "skill": "skillName",
-              "proficiency": "proficiency-level"
-            }
+            "fields": ["skill", "proficiency-level", "certified-date"],
+            "where": { "employee": "param:id", "is-active": true },
+            "sort": ["skill.Name"],
+            "lookups": [{ "name": "skillName", "field": "skill", "label": "Name" }],
+            "computed": [{ "name": "certifiedDate", "expression": "row['certified-date'] == null ? '' : left(text(row['certified-date']), 10)" }],
+            "as": { "skill": "skillName", "proficiency": "proficiency-level" }
           }
         }
       }
     },
     "actions": {
-      "employee-skill-add": {
-        "version": 1,
-        "title": {
-          "en": "Add a skill",
-          "fa": "افزودن مهارت"
-        },
-        "description": {
-          "en": "Add a skill",
-          "fa": "افزودن مهارت"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              {
-                "as": "m",
-                "handler": "record.measure",
-                "parameters": {
-                  "measures": [
-                    {
-                      "name": "active",
-                      "recordType": "organization.employee-skill",
-                      "where": {
-                        "employee": "param:employeeId",
-                        "skill": "param:skillId",
-                        "is-active": true
-                      }
-                    }
-                  ]
-                },
-                "values": {
-                  "employeeId": "field:employeeId",
-                  "skillId": "field:skillId"
-                }
-              },
-              {
-                "as": "skill",
-                "handler": "record.save",
-                "parameters": {
-                  "recordType": "organization.employee-skill",
-                  "key": [
-                    "employee",
-                    "skill"
-                  ],
-                  "onExisting": "update",
-                  "map": {
-                    "employeeId": "employee",
-                    "skillId": "skill",
-                    "proficiencyLevel": "proficiency-level",
-                    "certifiedDate": "certified-date",
-                    "isActive": "is-active"
-                  },
-                  "deny": [
-                    {
-                      "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)",
-                      "message": {
-                        "fa": "اجازه‌ی انجام این کار را ندارید.",
-                        "en": "You may not do this."
-                      }
-                    },
-                    {
-                      "when": "number(values.active) > 0",
-                      "message": {
-                        "fa": "این مهارت از قبل به این کارمند تخصیص داده شده.",
-                        "en": "This skill is already assigned to this employee."
-                      }
-                    }
-                  ]
-                },
-                "values": {
-                  "id": "literal:",
-                  "employeeId": "field:employeeId",
-                  "skillId": "field:skillId",
-                  "proficiencyLevel": "field:proficiencyLevel",
-                  "certifiedDate": "field:certifiedDate",
-                  "isActive": "literal:true",
-                  "active": "step:m.active"
-                }
-              }
-            ]
-          },
-          "success": {
-            "fa": "مهارت اضافه شد.",
-            "en": "Skill added."
-          },
-          "redirect": "/p/employee-details?id={employeeId}"
-        }
-      },
       "employee-skill-remove": {
         "version": 1,
-        "title": {
-          "en": "Remove a skill",
-          "fa": "حذف مهارت"
-        },
-        "description": {
-          "en": "Remove a skill",
-          "fa": "حذف مهارت"
-        },
+        "title": { "en": "Remove a skill", "fa": "حذف مهارت" },
+        "description": { "en": "Remove a skill", "fa": "حذف مهارت" },
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
@@ -376,30 +172,19 @@
                 "handler": "record.update",
                 "parameters": {
                   "recordType": "organization.employee-skill",
-                  "map": {
-                    "isActive": "is-active"
-                  },
+                  "map": { "isActive": "is-active" },
                   "deny": [
                     {
                       "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)",
-                      "message": {
-                        "fa": "اجازه‌ی انجام این کار را ندارید.",
-                        "en": "You may not do this."
-                      }
+                      "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
                     }
                   ]
                 },
-                "values": {
-                  "id": "field:id",
-                  "isActive": "literal:false"
-                }
+                "values": { "id": "field:id", "isActive": "literal:false" }
               }
             ]
           },
-          "success": {
-            "fa": "مهارت حذف شد.",
-            "en": "Skill removed."
-          }
+          "success": { "fa": "مهارت حذف شد.", "en": "Skill removed." }
         }
       }
     }

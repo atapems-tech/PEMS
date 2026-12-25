@@ -12,427 +12,63 @@
       "module": "supply",
       "slug": "demand-line",
       "titleField": "item",
-      "legacy": {
-        "recordType": "supply-demand-line"
-      },
-      "origin": {
-        "kind": "record-type",
-        "key": "supply-demand-line",
-        "props": [
-          "titleField",
-          "fields",
-          "permissions",
-          "listPage"
-        ]
-      }
+      "legacy": { "recordType": "supply-demand-line" },
+      "origin": { "kind": "record-type", "key": "supply-demand-line", "props": ["titleField", "fields", "permissions", "listPage"] }
     },
     "menu": { "in": "supply", "order": 15 },
     "fields": [
-      {
-        "name": "planId",
-        "type": "lookup",
-        "title": {
-          "fa": "برنامه",
-          "en": "Plan"
-        },
-        "target": "supply-annual-plan",
-        "required": true
-      },
-      {
-        "name": "unitName",
-        "type": "text",
-        "title": {
-          "fa": "واحد",
-          "en": "Unit"
-        },
-        "maxLength": 150,
-        "required": true,
-        "searchable": true
-      },
-      {
-        "name": "item",
-        "type": "text",
-        "title": {
-          "fa": "کالا یا خدمت",
-          "en": "Item or service"
-        },
-        "maxLength": 200,
-        "required": true,
-        "searchable": true
-      },
-      {
-        "name": "quantity",
-        "type": "decimal",
-        "title": {
-          "fa": "مقدار",
-          "en": "Quantity"
-        },
-        "precision": 18,
-        "scale": 3,
-        "min": 0
-      },
-      {
-        "name": "unitOfMeasure",
-        "type": "text",
-        "title": {
-          "fa": "واحد سنجش",
-          "en": "Unit of measure"
-        },
-        "maxLength": 30,
-        "searchable": true
-      },
-      {
-        "name": "needDate",
-        "type": "date",
-        "title": {
-          "fa": "تاریخ نیاز",
-          "en": "Need date"
-        }
-      },
-      {
-        "name": "estimatedValue",
-        "type": "decimal",
-        "title": {
-          "fa": "مبلغ برآوردی",
-          "en": "Estimated value"
-        },
-        "precision": 18,
-        "scale": 2,
-        "min": 0
-      },
-      {
-        "name": "priority",
-        "type": "number",
-        "title": {
-          "fa": "اولویت (۱ بالا - ۳ پایین)",
-          "en": "Priority (1 high - 3 low)"
-        },
-        "min": 1,
-        "max": 3,
-        "default": 2
-      },
-      {
-        "name": "packageId",
-        "type": "lookup",
-        "title": {
-          "fa": "بسته‌ی برنامه",
-          "en": "Plan package"
-        },
-        "target": "supply-plan-package"
-      }
+      { "name": "planId", "type": "lookup", "title": { "fa": "برنامه", "en": "Plan" }, "target": "supply-annual-plan", "required": true },
+      { "name": "unitName", "type": "text", "title": { "fa": "واحد", "en": "Unit" }, "maxLength": 150, "required": true, "searchable": true },
+      { "name": "item", "type": "text", "title": { "fa": "کالا یا خدمت", "en": "Item or service" }, "maxLength": 200, "required": true, "searchable": true },
+      { "name": "quantity", "type": "decimal", "title": { "fa": "مقدار", "en": "Quantity" }, "precision": 18, "scale": 3, "min": 0 },
+      { "name": "unitOfMeasure", "type": "text", "title": { "fa": "واحد سنجش", "en": "Unit of measure" }, "maxLength": 30, "searchable": true },
+      { "name": "needDate", "type": "date", "title": { "fa": "تاریخ نیاز", "en": "Need date" } },
+      { "name": "estimatedValue", "type": "decimal", "title": { "fa": "مبلغ برآوردی", "en": "Estimated value" }, "precision": 18, "scale": 2, "min": 0 },
+      { "name": "priority", "type": "number", "title": { "fa": "اولویت (۱ بالا - ۳ پایین)", "en": "Priority (1 high - 3 low)" }, "min": 1, "max": 3, "default": 2 },
+      { "name": "packageId", "type": "lookup", "title": { "fa": "بسته‌ی برنامه", "en": "Plan package" }, "target": "supply-plan-package" }
     ],
-    "access": {
-      "permissions": {
-        "read": "Supply.View",
-        "create": "Supply.Plan",
-        "edit": "Supply.Plan",
-        "delete": "Supply.Plan"
-      }
-    },
+    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Plan", "edit": "Supply.Plan", "delete": "Supply.Plan" } },
     "list": {
-      "page": "/p/supply-demand"
-    },
-    "pages": {
+      "page": "/p/supply-demand",
       "supply-demand": {
-        "version": 1,
-        "title": {
-          "fa": "نیاز سالانه‌ی واحدها",
-          "en": "Unit annual demand"
-        },
-        "payload": {
-          "layout": "list-page",
-          "route": "supply-demand",
-          "permission": "Supply.View",
-          "template": "entity-list",
-          "args": {
-            "url": "/d/supply-demand-line-grid",
-            "viewsKey": "supply-demand",
-            "columns": [
-              {
-                "key": "planIdName",
-                "header": {
-                  "fa": "برنامه",
-                  "en": "Plan"
-                },
-                "width": 200
-              },
-              {
-                "key": "unitName",
-                "header": {
-                  "fa": "واحد",
-                  "en": "Unit"
-                },
-                "width": 200
-              },
-              {
-                "key": "item",
-                "header": {
-                  "fa": "کالا یا خدمت",
-                  "en": "Item or service"
-                },
-                "width": 200
-              },
-              {
-                "key": "quantity",
-                "header": {
-                  "fa": "مقدار",
-                  "en": "Quantity"
-                },
-                "width": 160,
-                "type": "number"
-              },
-              {
-                "key": "unitOfMeasure",
-                "header": {
-                  "fa": "واحد سنجش",
-                  "en": "Unit of measure"
-                },
-                "width": 200
-              },
-              {
-                "key": "needDate",
-                "header": {
-                  "fa": "تاریخ نیاز",
-                  "en": "Need date"
-                },
-                "width": 160,
-                "type": "date"
-              },
-              {
-                "key": "estimatedValue",
-                "header": {
-                  "fa": "مبلغ برآوردی",
-                  "en": "Estimated value"
-                },
-                "width": 160,
-                "type": "number"
-              },
-              {
-                "key": "priority",
-                "header": {
-                  "fa": "اولویت (۱ بالا - ۳ پایین)",
-                  "en": "Priority (1 high - 3 low)"
-                },
-                "width": 160,
-                "type": "number"
-              },
-              {
-                "key": "packageIdName",
-                "header": {
-                  "fa": "بسته‌ی برنامه",
-                  "en": "Plan package"
-                },
-                "width": 200
-              },
-              {
-                "key": "isActive",
-                "width": 90,
-                "type": "bool"
-              },
-              {
-                "key": "_actions",
-                "type": "actions",
-                "width": 240,
-                "sortable": false,
-                "filterable": false,
-                "actions": [
-                  {
-                    "key": "edit",
-                    "url": "/f/supply-demand-line/{id}",
-                    "method": "get"
-                  },
-                  {
-                    "key": "toggle",
-                    "url": "/a/supply-demand-line-toggle",
-                    "method": "post",
-                    "confirm": {
-                      "fa": "وضعیت تغییر کند؟",
-                      "en": "Change the status?"
-                    }
-                  }
-                ]
-              }
-            ],
-            "newUrl": "/f/supply-demand-line",
-            "newLabel": {
-              "fa": "جدید",
-              "en": "New"
-            },
-            "variant": "minimal",
-            "fit": "viewport",
-            "density": "compact"
-          }
+        "title": { "fa": "نیاز سالانه‌ی واحدها", "en": "Unit annual demand" },
+        "description": null,
+        "permission": "Supply.View",
+        "columns": [
+          "planIdName",
+          "unitName",
+          "item",
+          { "key": "quantity", "width": 160 },
+          "unitOfMeasure",
+          { "key": "needDate", "width": 160 },
+          { "key": "estimatedValue", "width": 160 },
+          { "key": "priority", "width": 160 },
+          "packageIdName",
+          { "key": "isActive", "width": 90 }
+        ],
+        "width": 200,
+        "buttons": [{ "key": "edit", "url": "/f/supply-demand-line/{id}" }, { "key": "toggle", "url": "/a/supply-demand-line-toggle" }],
+        "buttonsWidth": 240,
+        "args": { "newUrl": "/f/supply-demand-line", "newLabel": { "fa": "جدید", "en": "New" } },
+        "rows": {
+          "key": "supply-demand-line-grid",
+          "title": { "fa": "فهرست نیاز سالانه‌ی واحد", "en": "Unit annual demand list" },
+          "description": null,
+          "search": ["unitName", "item", "unitOfMeasure"],
+          "lookups": { "planIdName": "planId.title", "packageIdName": "packageId.title" }
         }
       }
     },
-    "forms": {
+    "form": {
       "supply-demand-line": {
-        "version": 1,
-        "title": {
-          "fa": "نیاز سالانه‌ی واحد جدید",
-          "en": "New unit annual demand"
-        },
         "description": {
           "en": "New unit annual demand / Edit unit annual demand (one form, create and edit modes)",
           "fa": "نیاز سالانه‌ی واحد جدید / ویرایش نیاز سالانه‌ی واحد (یک فرم، حالت ایجاد و ویرایش)"
         },
-        "payload": {
-          "id": "supply-demand-line",
-          "openIn": "dialog",
-          "columns": 2,
-          "fields": [
-            {
-              "name": "planId",
-              "label": {
-                "fa": "برنامه",
-                "en": "Plan"
-              },
-              "kind": "select",
-              "optionsFrom": "supply-annual-plan-options",
-              "required": true
-            },
-            {
-              "name": "unitName",
-              "label": {
-                "fa": "واحد",
-                "en": "Unit"
-              },
-              "kind": "text",
-              "maxLength": 150,
-              "required": true
-            },
-            {
-              "name": "item",
-              "label": {
-                "fa": "کالا یا خدمت",
-                "en": "Item or service"
-              },
-              "kind": "text",
-              "maxLength": 200,
-              "required": true
-            },
-            {
-              "name": "quantity",
-              "label": {
-                "fa": "مقدار",
-                "en": "Quantity"
-              },
-              "kind": "number",
-              "min": 0
-            },
-            {
-              "name": "unitOfMeasure",
-              "label": {
-                "fa": "واحد سنجش",
-                "en": "Unit of measure"
-              },
-              "kind": "text",
-              "maxLength": 30
-            },
-            {
-              "name": "needDate",
-              "label": {
-                "fa": "تاریخ نیاز",
-                "en": "Need date"
-              },
-              "kind": "date"
-            },
-            {
-              "name": "estimatedValue",
-              "label": {
-                "fa": "مبلغ برآوردی",
-                "en": "Estimated value"
-              },
-              "kind": "number",
-              "min": 0
-            },
-            {
-              "name": "priority",
-              "label": {
-                "fa": "اولویت (۱ بالا - ۳ پایین)",
-                "en": "Priority (1 high - 3 low)"
-              },
-              "kind": "number",
-              "min": 1,
-              "max": 3
-            },
-            {
-              "name": "packageId",
-              "label": {
-                "fa": "بسته‌ی برنامه",
-                "en": "Plan package"
-              },
-              "kind": "select",
-              "optionsFrom": "supply-plan-package-options"
-            }
-          ],
-          "modes": {
-            "create": {
-              "title": {
-                "fa": "نیاز سالانه‌ی واحد جدید",
-                "en": "New unit annual demand"
-              },
-              "submitLabel": {
-                "fa": "ثبت",
-                "en": "Save"
-              },
-              "actionKey": "supply-demand-line-create"
-            },
-            "edit": {
-              "title": {
-                "fa": "ویرایش نیاز سالانه‌ی واحد",
-                "en": "Edit unit annual demand"
-              },
-              "actionKey": "supply-demand-line-edit",
-              "warnOnLeave": true
-            }
-          }
-        }
-      }
-    },
-    "sources": {
-      "supply-demand-line-grid": {
-        "version": 1,
-        "title": {
-          "fa": "فهرست نیاز سالانه‌ی واحد",
-          "en": "Unit annual demand list"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "supply-demand-line",
-            "fields": [
-              "planId",
-              "unitName",
-              "item",
-              "quantity",
-              "unitOfMeasure",
-              "needDate",
-              "estimatedValue",
-              "priority",
-              "packageId",
-              "isActive"
-            ],
-            "search": [
-              "unitName",
-              "item",
-              "unitOfMeasure"
-            ],
-            "lookups": [
-              {
-                "name": "planIdName",
-                "field": "planId",
-                "label": "title"
-              },
-              {
-                "name": "packageIdName",
-                "field": "packageId",
-                "label": "title"
-              }
-            ]
-          }
-        }
+        "openIn": "dialog",
+        "create": { "title": { "fa": "نیاز سالانه‌ی واحد جدید", "en": "New unit annual demand" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
+        "edit": { "title": { "fa": "ویرایش نیاز سالانه‌ی واحد", "en": "Edit unit annual demand" }, "warnOnLeave": true },
+        "fields": ["planId", "unitName", "item", "quantity", "unitOfMeasure", "needDate", "estimatedValue", "priority", "packageId"]
       }
     }
   }

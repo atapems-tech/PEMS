@@ -12,11 +12,7 @@
     "en": "The mechanical passport of an equipment on the MechanicalEquipments table: its head with the sub-class (rotating, static or unclassified) and the counts of the list are data."
   },
   "payload": {
-    "model": {
-      "module": "assets",
-      "slug": "mechanical-equipment",
-      "titleField": "tag-number"
-    },
+    "model": { "module": "assets", "slug": "mechanical-equipment", "titleField": "tag-number" },
     "storage": {
       "adopt": {
         "entity": "MechanicalEquipment",
@@ -34,214 +30,62 @@
           "model": "Model",
           "description": "Description"
         },
-        "system": {
-          "is-active": "IsActive",
-          "created-at": "CreatedDate",
-          "created-by": null,
-          "updated-at": null,
-          "updated-by": null
-        }
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
     "fields": [
       {
         "slug": "equipment",
         "type": "lookup",
-        "title": {
-          "fa": "رکورد تجهیز",
-          "en": "Equipment record"
-        },
+        "title": { "fa": "رکورد تجهیز", "en": "Equipment record" },
         "target": "entity:Equipment",
         "targetLabel": "TagNumber",
         "labelWith": "model"
       },
-      {
-        "slug": "tag-number",
-        "type": "text",
-        "title": {
-          "fa": "تگ",
-          "en": "Tag"
-        },
-        "maxLength": 100,
-        "required": true
-      },
-      {
-        "slug": "equipment-type",
-        "type": "text",
-        "title": {
-          "fa": "نوع",
-          "en": "Type"
-        },
-        "maxLength": 100,
-        "required": true
-      },
-      {
-        "slug": "design-pressure",
-        "type": "decimal",
-        "title": {
-          "fa": "فشار طراحی",
-          "en": "Design pressure"
-        },
-        "precision": 18,
-        "scale": 4
-      },
-      {
-        "slug": "design-temperature",
-        "type": "decimal",
-        "title": {
-          "fa": "دمای طراحی",
-          "en": "Design temperature"
-        },
-        "precision": 18,
-        "scale": 4
-      },
-      {
-        "slug": "operating-pressure",
-        "type": "decimal",
-        "title": {
-          "fa": "فشار عملیاتی",
-          "en": "Operating pressure"
-        },
-        "precision": 18,
-        "scale": 4
-      },
-      {
-        "slug": "operating-temperature",
-        "type": "decimal",
-        "title": {
-          "fa": "دمای عملیاتی",
-          "en": "Operating temperature"
-        },
-        "precision": 18,
-        "scale": 4
-      },
-      {
-        "slug": "material",
-        "type": "text",
-        "title": {
-          "fa": "جنس",
-          "en": "Material"
-        },
-        "maxLength": 200
-      },
-      {
-        "slug": "manufacturer",
-        "type": "text",
-        "title": {
-          "fa": "سازنده",
-          "en": "Manufacturer"
-        },
-        "maxLength": 200
-      },
-      {
-        "slug": "model",
-        "type": "text",
-        "title": {
-          "fa": "مدل",
-          "en": "Model"
-        },
-        "maxLength": 200
-      },
-      {
-        "slug": "description",
-        "type": "text",
-        "title": {
-          "fa": "توضیحات",
-          "en": "Description"
-        },
-        "maxLength": 2000,
-        "multiline": true
-      }
+      { "slug": "tag-number", "type": "text", "title": { "fa": "تگ", "en": "Tag" }, "maxLength": 100, "required": true },
+      { "slug": "equipment-type", "type": "text", "title": { "fa": "نوع", "en": "Type" }, "maxLength": 100, "required": true },
+      { "slug": "design-pressure", "type": "decimal", "title": { "fa": "فشار طراحی", "en": "Design pressure" }, "precision": 18, "scale": 4 },
+      { "slug": "design-temperature", "type": "decimal", "title": { "fa": "دمای طراحی", "en": "Design temperature" }, "precision": 18, "scale": 4 },
+      { "slug": "operating-pressure", "type": "decimal", "title": { "fa": "فشار عملیاتی", "en": "Operating pressure" }, "precision": 18, "scale": 4 },
+      { "slug": "operating-temperature", "type": "decimal", "title": { "fa": "دمای عملیاتی", "en": "Operating temperature" }, "precision": 18, "scale": 4 },
+      { "slug": "material", "type": "text", "title": { "fa": "جنس", "en": "Material" }, "maxLength": 200 },
+      { "slug": "manufacturer", "type": "text", "title": { "fa": "سازنده", "en": "Manufacturer" }, "maxLength": 200 },
+      { "slug": "model", "type": "text", "title": { "fa": "مدل", "en": "Model" }, "maxLength": 200 },
+      { "slug": "description", "type": "text", "title": { "fa": "توضیحات", "en": "Description" }, "maxLength": 2000, "multiline": true }
     ],
-    "access": {
-      "everyone": [
-        "read",
-        "create",
-        "edit"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition",
-        "read"
-      ]
-    },
+    "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
     "sources": {
       "mechanical-equipment-counts": {
         "version": 1,
-        "title": {
-          "en": "mechanical-equipment-counts",
-          "fa": "mechanical-equipment-counts"
-        },
-        "description": {
-          "en": "mechanical-equipment-counts",
-          "fa": "mechanical-equipment-counts"
-        },
+        "title": { "en": "mechanical-equipment-counts", "fa": "mechanical-equipment-counts" },
+        "description": { "en": "mechanical-equipment-counts", "fa": "mechanical-equipment-counts" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
           "parameters": {
             "recordType": "assets.mechanical-equipment",
-            "where": {
-              "is-active": true
-            },
+            "where": { "is-active": true },
             "measures": [
-              {
-                "name": "total",
-                "fn": "count"
-              },
+              { "name": "total", "fn": "count" },
               {
                 "name": "rotating",
                 "fn": "count",
-                "where": {
-                  "exists": {
-                    "model": "assets.rotating-equipment",
-                    "match": {
-                      "mechanical-equipment": "id"
-                    },
-                    "where": {
-                      "is-active": true
-                    }
-                  }
-                }
+                "where": { "exists": { "model": "assets.rotating-equipment", "match": { "mechanical-equipment": "id" }, "where": { "is-active": true } } }
               },
               {
                 "name": "static",
                 "fn": "count",
-                "where": {
-                  "exists": {
-                    "model": "assets.static-equipment",
-                    "match": {
-                      "mechanical-equipment": "id"
-                    },
-                    "where": {
-                      "is-active": true
-                    }
-                  }
-                }
+                "where": { "exists": { "model": "assets.static-equipment", "match": { "mechanical-equipment": "id" }, "where": { "is-active": true } } }
               },
-              {
-                "name": "unclassified",
-                "fn": "expr",
-                "expr": "max(0, measures.total - measures.rotating - measures.static)"
-              }
+              { "name": "unclassified", "fn": "expr", "expr": "max(0, measures.total - measures.rotating - measures.static)" }
             ]
           }
         }
       },
       "mechanical-equipment-head": {
         "version": 1,
-        "title": {
-          "en": "Mechanical equipment head",
-          "fa": "تجهیز مکانیکی Head"
-        },
-        "description": {
-          "en": "Mechanical equipment head",
-          "fa": "تجهیز مکانیکی Head"
-        },
+        "title": { "en": "Mechanical equipment head", "fa": "تجهیز مکانیکی Head" },
+        "description": { "en": "Mechanical equipment head", "fa": "تجهیز مکانیکی Head" },
         "payload": {
           "kind": "grid",
           "provider": "record",
@@ -262,40 +106,13 @@
               "description",
               "is-active"
             ],
-            "where": {
-              "id": "param:id"
-            },
-            "lookups": [
-              {
-                "name": "equipmentTag",
-                "field": "equipment",
-                "label": "TagNumber"
-              }
-            ],
+            "where": { "id": "param:id" },
+            "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "TagNumber" }],
             "counts": [
-              {
-                "name": "rotatingCount",
-                "recordType": "assets.rotating-equipment",
-                "parent": "mechanical-equipment",
-                "where": {
-                  "is-active": true
-                }
-              },
-              {
-                "name": "staticCount",
-                "recordType": "assets.static-equipment",
-                "parent": "mechanical-equipment",
-                "where": {
-                  "is-active": true
-                }
-              }
+              { "name": "rotatingCount", "recordType": "assets.rotating-equipment", "parent": "mechanical-equipment", "where": { "is-active": true } },
+              { "name": "staticCount", "recordType": "assets.static-equipment", "parent": "mechanical-equipment", "where": { "is-active": true } }
             ],
-            "computed": [
-              {
-                "name": "subType",
-                "expression": "row.rotatingCount > 0 ? 'Rotating' : (row.staticCount > 0 ? 'Static' : 'Unclassified')"
-              }
-            ],
+            "computed": [{ "name": "subType", "expression": "row.rotatingCount > 0 ? 'Rotating' : (row.staticCount > 0 ? 'Static' : 'Unclassified')" }],
             "as": {
               "tagNumber": "tag-number",
               "equipmentType": "equipment-type",
@@ -311,63 +128,27 @@
       },
       "equipment-mechanical": {
         "version": 1,
-        "title": {
-          "en": "equipment mechanical",
-          "fa": "equipment mechanical"
-        },
-        "description": {
-          "en": "equipment mechanical",
-          "fa": "equipment mechanical"
-        },
+        "title": { "en": "equipment mechanical", "fa": "equipment mechanical" },
+        "description": { "en": "equipment mechanical", "fa": "equipment mechanical" },
         "payload": {
           "kind": "grid",
           "provider": "record",
           "parameters": {
             "recordType": "assets.mechanical-equipment",
-            "fields": [
-              "id",
-              "tag-number",
-              "equipment-type",
-              "design-pressure",
-              "design-temperature",
-              "material"
-            ],
-            "where": {
-              "equipment": "param:id",
-              "is-active": true
-            },
-            "sort": [
-              "id"
-            ],
+            "fields": ["id", "tag-number", "equipment-type", "design-pressure", "design-temperature", "material"],
+            "where": { "equipment": "param:id", "is-active": true },
+            "sort": ["id"],
             "limit": 1,
             "counts": [
-              {
-                "name": "rotatingCount",
-                "recordType": "assets.rotating-equipment",
-                "parent": "mechanical-equipment",
-                "where": {
-                  "is-active": true
-                },
-                "everyRow": true
-              },
-              {
-                "name": "staticCount",
-                "recordType": "assets.static-equipment",
-                "parent": "mechanical-equipment",
-                "where": {
-                  "is-active": true
-                },
-                "everyRow": true
-              },
+              { "name": "rotatingCount", "recordType": "assets.rotating-equipment", "parent": "mechanical-equipment", "where": { "is-active": true }, "everyRow": true },
+              { "name": "staticCount", "recordType": "assets.static-equipment", "parent": "mechanical-equipment", "where": { "is-active": true }, "everyRow": true },
               {
                 "name": "flowRate",
                 "recordType": "assets.rotating-equipment",
                 "parent": "mechanical-equipment",
                 "measure": "latest",
                 "field": "flow-rate",
-                "where": {
-                  "is-active": true
-                },
+                "where": { "is-active": true },
                 "everyRow": true
               },
               {
@@ -376,9 +157,7 @@
                 "parent": "mechanical-equipment",
                 "measure": "latest",
                 "field": "speed-rpm",
-                "where": {
-                  "is-active": true
-                },
+                "where": { "is-active": true },
                 "everyRow": true
               },
               {
@@ -387,9 +166,7 @@
                 "parent": "mechanical-equipment",
                 "measure": "latest",
                 "field": "power-kw",
-                "where": {
-                  "is-active": true
-                },
+                "where": { "is-active": true },
                 "everyRow": true
               },
               {
@@ -398,21 +175,13 @@
                 "parent": "mechanical-equipment",
                 "measure": "latest",
                 "field": "volume",
-                "where": {
-                  "is-active": true
-                },
+                "where": { "is-active": true },
                 "everyRow": true
               }
             ],
             "computed": [
-              {
-                "name": "subType",
-                "expression": "row.rotatingCount > 0 ? 'Rotating' : (row.staticCount > 0 ? 'Static' : 'Unclassified')"
-              },
-              {
-                "name": "volume",
-                "expression": "row.rotatingCount > 0 ? null : row.staticVolume"
-              }
+              { "name": "subType", "expression": "row.rotatingCount > 0 ? 'Rotating' : (row.staticCount > 0 ? 'Static' : 'Unclassified')" },
+              { "name": "volume", "expression": "row.rotatingCount > 0 ? null : row.staticVolume" }
             ],
             "allRows": true,
             "as": {

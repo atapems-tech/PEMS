@@ -14,11 +14,24 @@ public sealed record SectionedDefinition(string Kind, string Key, string Payload
     /// <summary>True for the container's own head, false for an old definition it holds.</summary>
     public bool Own => Pointer.Length == 0;
 
+    /// <summary>SCRUM-1328: true for a definition an entry of a readable section gives (<see cref="ModelSections"/>, <see cref="ModelImportSection"/>): its place is the whole entry, its document is made.</summary>
+    public bool Made => !Own && !MenuSection.Holds(this) && DefinitionSections.Parts(Pointer).Count == 2;
+
+    /// <summary>The definition as an entry of a member section.</summary>
+    public JsonObject Entry()
+    {
+        var entry = new JsonObject { ["version"] = Version ?? 1, ["title"] = JsonNode.Parse(TitleJson ?? "{}") };
+        if (DescriptionJson is not null) entry["description"] = JsonNode.Parse(DescriptionJson);
+        if (AppKey is not null) entry["appKey"] = AppKey;
+        entry["payload"] = JsonNode.Parse(PayloadJson);
+        return entry;
+    }
+
     /// <summary>The place in the container of a pointer into this definition's document (a menu section is written in another shape, so its pointers are translated: <see cref="MenuSection"/>).</summary>
-    public string At(string pointer) => MenuSection.Holds(this) ? MenuSection.ToSection(this, pointer) : Pointer + pointer;
+    public string At(string pointer) => MenuSection.Holds(this) ? MenuSection.ToSection(this, pointer) : Made ? Pointer : Pointer + pointer;
 
     /// <summary>The reverse of <see cref="At"/>: the pointer into this definition's document of a place in the container at or under <see cref="Pointer"/>.</summary>
-    public string Inside(string place) => MenuSection.Holds(this) ? MenuSection.ToItems(this, place) : place[Pointer.Length..];
+    public string Inside(string place) => MenuSection.Holds(this) ? MenuSection.ToItems(this, place) : Made ? "" : place[Pointer.Length..];
 }
 
 /// <summary>SCRUM-1250 (N5): a place of a container that nothing reads (<see cref="DefinitionSections.Unread"/>): a whole section, or an unknown property inside a read one.</summary>
@@ -84,6 +97,15 @@ public static class DefinitionSections
             ["module"] = Rows(("enabled", "module", "enabled"), ("enabledFrom", "module", "enabledFrom"), ("order", "module", "order"), ("settings", "settings", null)),   // SCRUM-1250 (wave 2f): the shell reads the settings groups (ModuleSettings)
         };
 
+    /// <summary>The member section that holds the definitions of an old kind.</summary>
+    public static string MemberSection(string oldKind) => Contained.First(c => c.Value == oldKind).Key;
+
+    /// <summary>The place of an entry of a section (a JSON Pointer), and back: the names of a pointer.</summary>
+    public static string PlaceOf(string section, string key) => "/" + section + "/" + Escape(key);
+
+    /// <summary>The names a pointer goes through, unescaped.</summary>
+    public static IReadOnlyList<string> Parts(string pointer) => pointer.Length == 0 ? [] : pointer.Split('/').Skip(1).Select(Unescape).ToList();
+
     // the head's old kind when it has no origin (a container written after the conversion): the container kind's own
     private static readonly IReadOnlyDictionary<string, string> DefaultOrigin = new Dictionary<string, string>(StringComparer.Ordinal)
     {
@@ -132,13 +154,14 @@ public static class DefinitionSections
         if (Head(kind, key, payload, problems) is { } own) found.Add(own);
         if (MenuSection.Read(kind, key, payload, problems) is { } menu) found.Add(menu);
         if (kind == Model && Sections[Model].Contains(ModelImportSection.Name)) found.AddRange(ModelImportSection.Read(key, payload, problems));   // SCRUM-1250 (E1): the staged import's six actions
+        if (kind == Model) found.AddRange(ModelSections.Read(payload, problems));   // SCRUM-1328: the pages, forms, sources and actions of list, detail, views and form
         foreach (var (section, oldKind) in Contained)
         {
             if (!Sections[kind].Contains(section) || payload[section] is not { } node) continue;
             if (node is not JsonObject entries) { problems.Add(new("/" + section, "wrong-type", "Def_Err_Type", $"{section} maps an old key to {{ version, title, description, payload }}.")); continue; }
             foreach (var (oldKey, value) in entries)
             {
-                var at = "/" + section + "/" + Escape(oldKey);
+                var at = PlaceOf(section, oldKey);
                 if (string.IsNullOrWhiteSpace(oldKey)) { problems.Add(new(at, "invalid-key", "Def_Err_Key", "An old key is not empty.")); continue; }
                 if (value is not JsonObject entry || entry["payload"] is not JsonObject held) { problems.Add(new(at, "wrong-type", "Def_Err_Type", "A held definition is { version, title, description, payload } with its old payload unchanged.")); continue; }
                 if (entry["title"] is not JsonObject title) { problems.Add(new(at + "/title", "required", "Def_Err_Required", "title is required as a text in fa and en (the old definition's title).")); continue; }
@@ -151,6 +174,8 @@ public static class DefinitionSections
                 found.Add(new(oldKind, oldKey, held.ToJsonString(), title.ToJsonString(), entry["description"]?.ToJsonString(), version, at + "/payload", appKey));
             }
         }
+        foreach (var twice in found.Where(d => !d.Own).GroupBy(d => (d.Kind, d.Key, d.AppKey)).Where(g => g.Count() > 1))
+            problems.Add(new(twice.Last().Pointer, "duplicate-key", "Def_Err_Duplicate", $"The {twice.Key.Kind} '{twice.Key.Key}' stands twice in this {kind}."));
         return new(kind, key, found, problems);
     }
 
@@ -294,8 +319,8 @@ public static class DefinitionSections
         if (MenuSection.Holds(held)) return MenuSection.Replace(containerKind, held, payload, flat);
         if (!held.Own)
         {
-            var parts = held.Pointer.Split('/');   // "", section, old key, "payload"
-            if (parts.Length != 4 || payload[parts[1]] is not JsonObject entries || entries[Unescape(parts[2])] is not JsonObject entry)
+            if (held.Made) ModelSections.Unfold(payload, held.Kind, held.Key);   // SCRUM-1328: the edited document no longer follows from the entry
+            if (payload[MemberSection(held.Kind)] is not JsonObject entries || entries[held.Key] is not JsonObject entry)
                 return $"The {held.Kind} '{held.Key}' is not in the {containerKind} any more.";
             entry["payload"] = flat.DeepClone();
             return null;
@@ -381,13 +406,14 @@ public static class DefinitionSections
         {
             if (node is not JsonObject o) return;
             foreach (var (prop, inner) in o)
-                if (inner is not null && !allowed.Contains(prop) && !SameAt(published, [section, .. path, prop], inner)) found.Add(new(place + "/" + Escape(prop), prop, false));
+                if (!(inner is null || (inner is JsonObject && ModelSections.Is(kind, section))) && !allowed.Contains(prop) && !SameAt(published, [section, .. path, prop], inner)) found.Add(new(place + "/" + Escape(prop), prop, false));
         }
         foreach (var (name, value) in payload)
         {
             if (!Sections[kind].Contains(name) || Contained.ContainsKey(name) || !Filled(value)) continue;   // an unknown section is told by Expand; a member section by its old kind
             if (kind == Model && name == ModelImportSection.Name) continue;   // SCRUM-1250 (E1): read whole by ModelImportSection
             var at = "/" + Escape(name);
+            if (ModelSections.Is(kind, name)) { Unknown(value, name, [], parts.GetValueOrDefault(name) ?? new HashSet<string>(StringComparer.Ordinal), at); continue; }   // SCRUM-1328: its entries are read by ModelSections
             if (MenuSection.In(kind) && name == MenuSection.Name)
             {
                 var (list, inside, around) = kind == Module ? ("items", MenuSection.ItemProperties, MenuSection.SectionProperties)

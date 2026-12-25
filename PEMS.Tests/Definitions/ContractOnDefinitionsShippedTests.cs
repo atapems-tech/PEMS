@@ -17,9 +17,9 @@ public sealed class ContractOnDefinitionsShippedTests
     private static Dictionary<string, JsonObject> Transitions()
         => ShippedDefinitions.Load("workflow", "supply.contract")["payload"]!["transitions"]!.AsArray().ToDictionary(t => t!["slug"]!.GetValue<string>(), t => t!.AsObject());
 
-    /// <summary>The sectioned container as the package ships it (the sections of a model or a screen, before they are flattened for the engines).</summary>
+    /// <summary>The container as the package ships it, its pages, forms, sources and actions by their keys.</summary>
     private static JsonObject Container(string kind, string key)
-        => JsonNode.Parse(File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, kind, "core", key + ".json")))!["payload"]!.AsObject();
+        => ShippedDefinitions.Members(kind, key);
 
     /// <summary>The JSON text with its quotes as written (the default writer escapes the single quote of an expression).</summary>
     private static string Plain(JsonNode node)

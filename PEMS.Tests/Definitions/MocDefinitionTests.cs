@@ -15,7 +15,7 @@ public sealed class MocDefinitionTests
     public void The_risk_assessment_needs_its_text_before_the_step_moves_the_status()
     {
         // the old AssessRiskAsync refused an empty text before anything else; the steps run in one transaction, so the refusal also leaves the status alone
-        var steps = Model()["actions"]!["moc-assess-risk"]!["payload"]!["parameters"]!["steps"]!.AsArray();
+        var steps = PEMS.Tests.TestSupport.ShippedDefinitions.Payload("action", "moc-assess-risk")["parameters"]!["steps"]!.AsArray();
         Assert.Equal("record.update", (string?)steps[0]!["handler"]);
         Assert.Contains("risk-assessment-text", steps[0]!["parameters"]!["required"]!.AsArray().Select(n => (string?)n));
         Assert.Equal("workflow.transition", (string?)steps[1]!["handler"]);
@@ -42,6 +42,6 @@ public sealed class MocDefinitionTests
     {
         var model = Model();
         Assert.Equal("/p/moc.change-details?id={id}", (string?)model["detail"]!["page"]);
-        Assert.NotNull(model["pages"]!["moc.change-details"]);
+        Assert.NotNull(model["detail"]!["moc.change-details"]);
     }
 }

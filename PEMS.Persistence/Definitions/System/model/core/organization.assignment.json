@@ -12,17 +12,11 @@
     "fa": "حضور یک کارمند در یک سمت برای یک بازه: هر سمت حداکثر یک تخصیص فعال و هر کارمند حداکثر یک تخصیص اصلی فعال دارد."
   },
   "payload": {
-    "model": {
-      "module": "organization",
-      "slug": "assignment"
-    },
+    "model": { "module": "organization", "slug": "assignment" },
     "storage": {
       "adopt": {
         "entity": "EmployeeAssignment",
-        "table": {
-          "name": "EmployeeAssignments",
-          "key": "EmployeeAssignmentId"
-        },
+        "table": { "name": "EmployeeAssignments", "key": "EmployeeAssignmentId" },
         "columns": {
           "position": "PositionId",
           "employee": "EmployeeId",
@@ -32,1169 +26,455 @@
           "assignment-type": "AssignmentType",
           "notes": "Notes"
         },
-        "system": {
-          "is-active": "IsActive",
-          "created-at": "CreatedDate",
-          "created-by": null,
-          "updated-at": null,
-          "updated-by": null
-        },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
     },
     "fields": [
-      {
-        "slug": "position",
-        "type": "lookup",
-        "title": {
-          "en": "Position",
-          "fa": "سمت"
-        },
-        "target": "organization.position",
-        "required": true
-      },
+      { "slug": "position", "type": "lookup", "title": { "en": "Position", "fa": "سمت" }, "target": "organization.position", "required": true },
       {
         "slug": "employee",
         "type": "lookup",
-        "title": {
-          "en": "Employee",
-          "fa": "کارمند"
-        },
+        "title": { "en": "Employee", "fa": "کارمند" },
         "target": "entity:Employee",
         "targetLabel": "{FirstName} {LastName}",
         "labelWith": "model",
         "required": true,
-        "mustExist": {
-          "message": {
-            "en": "Employee not found.",
-            "fa": "کارمند یافت نشد."
-          }
-        }
+        "mustExist": { "message": { "en": "Employee not found.", "fa": "کارمند یافت نشد." } }
       },
-      {
-        "slug": "start-date",
-        "type": "datetime",
-        "title": {
-          "en": "Start date",
-          "fa": "تاریخ شروع"
-        },
-        "required": true,
-        "default": "$now"
-      },
-      {
-        "slug": "end-date",
-        "type": "datetime",
-        "title": {
-          "en": "End date",
-          "fa": "تاریخ پایان"
-        }
-      },
-      {
-        "slug": "is-primary",
-        "type": "bool",
-        "title": {
-          "en": "Primary position",
-          "fa": "سمت اصلی"
-        }
-      },
-      {
-        "slug": "assignment-type",
-        "type": "text",
-        "title": {
-          "en": "Kind",
-          "fa": "نوع"
-        },
-        "required": true,
-        "maxLength": 20,
-        "default": "Primary"
-      },
-      {
-        "slug": "notes",
-        "type": "text",
-        "title": {
-          "en": "Notes",
-          "fa": "توضیحات"
-        },
-        "maxLength": 500
-      }
+      { "slug": "start-date", "type": "datetime", "title": { "en": "Start date", "fa": "تاریخ شروع" }, "required": true, "default": "$now" },
+      { "slug": "end-date", "type": "datetime", "title": { "en": "End date", "fa": "تاریخ پایان" } },
+      { "slug": "is-primary", "type": "bool", "title": { "en": "Primary position", "fa": "سمت اصلی" } },
+      { "slug": "assignment-type", "type": "text", "title": { "en": "Kind", "fa": "نوع" }, "required": true, "maxLength": 20, "default": "Primary" },
+      { "slug": "notes", "type": "text", "title": { "en": "Notes", "fa": "توضیحات" }, "maxLength": 500 }
     ],
     "access": {
-      "everyone": [
-        "read",
-        "create",
-        "edit"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition",
-        "read"
-      ],
+      "everyone": ["read", "create", "edit"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
       "rowAccess": {
         "default": "none",
         "rules": [
-          {
-            "roles": [
-              "SystemAdmin",
-              "EngineeringManager"
-            ]
-          },
-          {
-            "permission": "Team.View",
-            "where": {
-              "position.team.maintenance-group.discipline": "$userDisciplines"
-            }
-          },
-          {
-            "permission": "Team.Edit",
-            "where": {
-              "position.team.maintenance-group.discipline": "$userDisciplines"
-            }
-          },
-          {
-            "permission": "Team.Create",
-            "where": {
-              "position.team.maintenance-group.discipline": "$userDisciplines"
-            }
-          }
+          { "roles": ["SystemAdmin", "EngineeringManager"] },
+          { "permission": "Team.View", "where": { "position.team.maintenance-group.discipline": "$userDisciplines" } },
+          { "permission": "Team.Edit", "where": { "position.team.maintenance-group.discipline": "$userDisciplines" } },
+          { "permission": "Team.Create", "where": { "position.team.maintenance-group.discipline": "$userDisciplines" } }
         ]
       }
     },
-    "forms": {
+    "form": {
       "organization-assign": {
-        "version": 1,
-        "title": {
-          "en": "Assign a holder",
-          "fa": "تعیین دارنده"
-        },
-        "description": {
-          "en": "Assign a holder",
-          "fa": "تعیین دارنده"
-        },
-        "payload": {
-          "id": "organization-assign",
-          "title": {
-            "en": "Assign a holder",
-            "fa": "تعیین دارنده"
-          },
-          "submitLabel": {
-            "en": "Assign",
-            "fa": "تعیین"
-          },
-          "actionKey": "organization-assign",
-          "columns": 2,
-          "warnOnLeave": true,
-          "fields": [
+        "title": { "en": "Assign a holder", "fa": "تعیین دارنده" },
+        "submitLabel": { "en": "Assign", "fa": "تعیین" },
+        "warnOnLeave": true,
+        "save": {
+          "roles": ["SystemAdmin"],
+          "success": { "en": "Holder assigned.", "fa": "دارنده تعیین شد." },
+          "redirect": "/p/organization-positions",
+          "steps": [
+            { "as": "post", "handler": "record.read", "parameters": { "recordType": "organization.position" } },
+            { "as": "person", "handler": "record.read", "parameters": { "recordType": "organization.employee" }, "values": { "id": "field:employeeId" } },
             {
-              "name": "employeeId",
-              "label": {
-                "en": "Employee",
-                "fa": "کارمند"
-              },
-              "kind": "select",
-              "required": true,
-              "optionsFrom": "organization-employees",
-              "searched": true
+              "as": "m",
+              "handler": "record.measure",
+              "parameters": {
+                "measures": [
+                  { "name": "holders", "recordType": "organization.assignment", "where": { "position": "param:id", "is-active": true } },
+                  { "name": "primaries", "recordType": "organization.assignment", "where": { "employee": "param:employeeId", "is-active": true, "is-primary": true } }
+                ]
+              }
             },
             {
-              "name": "isPrimary",
-              "label": {
-                "en": "Primary position",
-                "fa": "سمت اصلی"
-              },
-              "kind": "switch"
+              "as": "kind",
+              "handler": "values.compute",
+              "parameters": { "values": { "primary": "values.isPrimary == 'true'", "type": "values.isPrimary == 'true' ? 'Primary' : 'Secondary'" } }
             },
             {
-              "name": "startDate",
-              "label": {
-                "en": "Start date",
-                "fa": "تاریخ شروع"
+              "as": "assignment",
+              "handler": "record.create",
+              "parameters": {
+                "recordType": "organization.assignment",
+                "map": {
+                  "positionId": "position",
+                  "employeeId": "employee",
+                  "primary": "is-primary",
+                  "type": "assignment-type",
+                  "startDate": "start-date",
+                  "endDate": "end-date",
+                  "notes": "notes"
+                },
+                "deny": [
+                  { "when": "values.postActive == 'false'", "message": { "en": "The position is inactive.", "fa": "سمت غیرفعال است." } },
+                  { "when": "values.personActive == 'false'", "message": { "en": "The employee is inactive.", "fa": "کارمند غیرفعال است." } },
+                  {
+                    "when": "values.startDate != null and values.endDate != null and values.startDate > values.endDate",
+                    "message": { "en": "Effective-to must not be earlier than effective-from.", "fa": "تاریخ پایان نباید قبل از تاریخ شروع باشد." }
+                  },
+                  {
+                    "when": "number(values.holders) > 0",
+                    "message": { "en": "The position already has a holder; end that assignment first.", "fa": "سمت هم‌اکنون دارنده دارد؛ ابتدا آن تخصیص را پایان دهید." }
+                  },
+                  {
+                    "when": "values.primary == 'true' and number(values.primaries) > 0",
+                    "message": { "en": "The employee already has an active primary position.", "fa": "کارمند هم‌اکنون یک سمت اصلیِ فعال دارد." }
+                  }
+                ]
               },
-              "kind": "date",
-              "required": true
-            },
-            {
-              "name": "endDate",
-              "label": {
-                "en": "End date",
-                "fa": "تاریخ پایان"
-              },
-              "kind": "date"
-            },
-            {
-              "name": "notes",
-              "label": {
-                "en": "Notes",
-                "fa": "توضیحات"
-              },
-              "maxLength": 500,
-              "span": 2
+              "values": {
+                "id": "literal:",
+                "positionId": "field:id",
+                "primary": "step:kind.primary",
+                "type": "step:kind.type",
+                "postActive": "step:post.is-active",
+                "personActive": "step:person.is-active",
+                "holders": "step:m.holders",
+                "primaries": "step:m.primaries"
+              }
             }
           ]
-        }
+        },
+        "fields": [
+          {
+            "name": "employeeId",
+            "label": { "en": "Employee", "fa": "کارمند" },
+            "kind": "select",
+            "required": true,
+            "optionsFrom": "organization-employees",
+            "searched": true
+          },
+          { "name": "isPrimary", "label": { "en": "Primary position", "fa": "سمت اصلی" }, "kind": "switch" },
+          { "name": "startDate", "label": { "en": "Start date", "fa": "تاریخ شروع" }, "kind": "date", "required": true },
+          { "name": "endDate", "label": { "en": "End date", "fa": "تاریخ پایان" }, "kind": "date" },
+          { "name": "notes", "span": 2, "kind": null }
+        ]
       },
       "organization-assignment-edit": {
-        "version": 1,
-        "title": {
-          "en": "Edit an assignment",
-          "fa": "ویرایش تخصیص"
-        },
-        "description": {
-          "en": "Edit an assignment",
-          "fa": "ویرایش تخصیص"
-        },
-        "payload": {
-          "id": "organization-assignment-edit",
-          "title": {
-            "en": "Edit an assignment",
-            "fa": "ویرایش تخصیص"
-          },
-          "actionKey": "organization-assignment-edit",
-          "columns": 2,
-          "warnOnLeave": true,
-          "fields": [
+        "title": { "en": "Edit an assignment", "fa": "ویرایش تخصیص" },
+        "warnOnLeave": true,
+        "load": { "source": "organization-assignment-of", "args": { "id": "param:id" } },
+        "save": {
+          "roles": ["SystemAdmin"],
+          "success": { "en": "Assignment updated.", "fa": "تخصیص به‌روز شد." },
+          "redirect": "/p/organization-positions",
+          "steps": [
             {
-              "name": "isPrimary",
-              "label": {
-                "en": "Primary position",
-                "fa": "سمت اصلی"
-              },
-              "kind": "switch"
+              "as": "current",
+              "handler": "record.read",
+              "parameters": {
+                "recordType": "organization.assignment",
+                "match": { "position": "id" },
+                "where": { "is-active": true },
+                "missing": { "en": "The change was rejected.", "fa": "تغییر پذیرفته نشد." }
+              }
             },
             {
-              "name": "startDate",
-              "label": {
-                "en": "Start date",
-                "fa": "تاریخ شروع"
-              },
-              "kind": "date",
-              "required": true
+              "as": "kind",
+              "handler": "values.compute",
+              "parameters": { "values": { "primary": "values.isPrimary == 'true'", "type": "values.isPrimary == 'true' ? 'Primary' : 'Secondary'" } }
             },
             {
-              "name": "endDate",
-              "label": {
-                "en": "End date",
-                "fa": "تاریخ پایان"
+              "as": "m",
+              "handler": "record.measure",
+              "parameters": {
+                "measures": [{ "name": "primaries", "recordType": "organization.assignment", "where": { "employee": "param:employeeId", "is-active": true, "is-primary": true } }]
               },
-              "kind": "date"
+              "values": { "employeeId": "step:current.employee" }
+            },
+            {
+              "as": "assignment",
+              "handler": "record.update",
+              "parameters": {
+                "recordType": "organization.assignment",
+                "map": { "primary": "is-primary", "type": "assignment-type", "startDate": "start-date", "endDate": "end-date" },
+                "deny": [
+                  {
+                    "when": "values.startDate != null and values.endDate != null and values.startDate > values.endDate",
+                    "message": { "en": "Effective-to must not be earlier than effective-from.", "fa": "تاریخ پایان نباید قبل از تاریخ شروع باشد." }
+                  },
+                  {
+                    "when": "values.primary == 'true' and values.wasPrimary != 'true' and number(values.primaries) > 0",
+                    "message": { "en": "The employee already has an active primary position.", "fa": "کارمند هم‌اکنون یک سمت اصلیِ فعال دارد." }
+                  }
+                ]
+              },
+              "values": {
+                "id": "step:current.id",
+                "primary": "step:kind.primary",
+                "type": "step:kind.type",
+                "wasPrimary": "step:current.is-primary",
+                "primaries": "step:m.primaries"
+              }
             }
-          ],
-          "load": {
-            "source": "organization-assignment-of",
-            "args": {
-              "id": "param:id"
-            }
+          ]
+        },
+        "fields": [
+          { "name": "isPrimary", "label": { "en": "Primary position", "fa": "سمت اصلی" }, "kind": "switch" },
+          { "name": "startDate", "label": { "en": "Start date", "fa": "تاریخ شروع" }, "kind": "date", "required": true },
+          { "name": "endDate", "label": { "en": "End date", "fa": "تاریخ پایان" }, "kind": "date" }
+        ],
+        "reads": {
+          "organization-assignment-of": {
+            "title": { "en": "The assignment of a position", "fa": "تخصیص یک سمت" },
+            "roles": ["SystemAdmin"],
+            "fields": ["id", "is-primary", "start-date", "end-date"],
+            "where": { "position": "param:id", "is-active": true },
+            "sort": ["id"],
+            "limit": 1,
+            "as": { "isPrimary": "is-primary" },
+            "computed": [
+              { "name": "startDate", "expression": "left(text(row['start-date']), 10)" },
+              { "name": "endDate", "expression": "row['end-date'] == null ? '' : left(text(row['end-date']), 10)" }
+            ]
           }
         }
       },
       "organization-assignment-end": {
-        "version": 1,
-        "title": {
-          "en": "End an assignment",
-          "fa": "پایان تخصیص"
-        },
-        "description": {
-          "en": "End an assignment",
-          "fa": "پایان تخصیص"
-        },
-        "payload": {
-          "id": "organization-assignment-end",
-          "title": {
-            "en": "End an assignment",
-            "fa": "پایان تخصیص"
-          },
-          "submitLabel": {
-            "en": "End the assignment",
-            "fa": "پایان تخصیص"
-          },
-          "actionKey": "organization-assignment-end",
-          "columns": 2,
-          "warnOnLeave": true,
-          "fields": [
+        "title": { "en": "End an assignment", "fa": "پایان تخصیص" },
+        "submitLabel": { "en": "End the assignment", "fa": "پایان تخصیص" },
+        "warnOnLeave": true,
+        "save": {
+          "roles": ["SystemAdmin"],
+          "success": { "en": "Assignment ended.", "fa": "تخصیص پایان یافت." },
+          "redirect": "/p/organization-positions",
+          "steps": [
             {
-              "name": "notes",
-              "label": {
-                "en": "Notes",
-                "fa": "توضیحات"
+              "as": "current",
+              "handler": "record.read",
+              "parameters": {
+                "recordType": "organization.assignment",
+                "match": { "position": "id" },
+                "where": { "is-active": true },
+                "missing": { "en": "The change was rejected.", "fa": "تغییر پذیرفته نشد." }
+              }
+            },
+            {
+              "as": "ended",
+              "handler": "record.update-where",
+              "parameters": {
+                "recordType": "organization.assignment",
+                "where": { "id": "param:assignmentId" },
+                "set": { "is-active": "false", "end-date": "now()", "notes": "isEmpty(values.notes) ? row.notes : values.notes" }
               },
-              "kind": "textArea",
-              "maxLength": 500,
-              "span": 2
+              "values": { "assignmentId": "step:current.id" }
             }
           ]
-        }
+        },
+        "fields": [{ "name": "notes", "kind": "textArea", "span": 2 }]
       }
     },
     "sources": {
       "organization-issue-assignment-expired": {
         "version": 1,
-        "title": {
-          "en": "Organization check: assignment-expired",
-          "fa": "Organization check: assignment-expired"
-        },
-        "description": {
-          "en": "Organization check: assignment-expired",
-          "fa": "Organization check: assignment-expired"
-        },
+        "title": { "en": "Organization check: assignment-expired", "fa": "Organization check: assignment-expired" },
+        "description": { "en": "Organization check: assignment-expired", "fa": "Organization check: assignment-expired" },
         "payload": {
           "kind": "grid",
           "provider": "record",
-          "roles": [
-            "SystemAdmin"
-          ],
+          "roles": ["SystemAdmin"],
           "parameters": {
             "recordType": "organization.assignment",
-            "fields": [
-              "id",
-              "position",
-              "employee",
-              "start-date",
-              "end-date"
-            ],
-            "where": {
-              "is-active": true,
-              "$expr": "row['end-date'] != null and row['end-date'] < now()"
-            },
-            "sort": [
-              "id"
-            ],
+            "fields": ["id", "position", "employee", "start-date", "end-date"],
+            "where": { "is-active": true, "$expr": "row['end-date'] != null and row['end-date'] < now()" },
+            "sort": ["id"],
             "lookups": [
-              {
-                "name": "subject",
-                "field": "position",
-                "label": "{title} ({position-code})"
-              },
-              {
-                "name": "holder",
-                "field": "employee",
-                "label": "{FirstName} {LastName}"
-              }
+              { "name": "subject", "field": "position", "label": "{title} ({position-code})" },
+              { "name": "holder", "field": "employee", "label": "{FirstName} {LastName}" }
             ],
-            "as": {
-              "positionId": "position"
-            },
+            "as": { "positionId": "position" },
             "computed": [
-              {
-                "name": "severity",
-                "expression": "'P2'"
-              },
-              {
-                "name": "code",
-                "expression": "'ASSIGNMENT_EXPIRED'"
-              },
-              {
-                "name": "message",
-                "expression": "'Active assignment of ' + row.holder + ' ended on ' + left(text(row['end-date']), 10) + '.'"
-              }
+              { "name": "severity", "expression": "'P2'" },
+              { "name": "code", "expression": "'ASSIGNMENT_EXPIRED'" },
+              { "name": "message", "expression": "'Active assignment of ' + row.holder + ' ended on ' + left(text(row['end-date']), 10) + '.'" }
             ]
           }
         }
       },
       "organization-issue-assignment-early": {
         "version": 1,
-        "title": {
-          "en": "Organization check: assignment-early",
-          "fa": "Organization check: assignment-early"
-        },
-        "description": {
-          "en": "Organization check: assignment-early",
-          "fa": "Organization check: assignment-early"
-        },
+        "title": { "en": "Organization check: assignment-early", "fa": "Organization check: assignment-early" },
+        "description": { "en": "Organization check: assignment-early", "fa": "Organization check: assignment-early" },
         "payload": {
           "kind": "grid",
           "provider": "record",
-          "roles": [
-            "SystemAdmin"
-          ],
+          "roles": ["SystemAdmin"],
           "parameters": {
             "recordType": "organization.assignment",
-            "fields": [
-              "id",
-              "position",
-              "employee",
-              "start-date",
-              "end-date"
-            ],
-            "where": {
-              "is-active": true,
-              "$expr": "row['start-date'] > now() and (row['end-date'] == null or row['end-date'] >= now())"
-            },
-            "sort": [
-              "id"
-            ],
+            "fields": ["id", "position", "employee", "start-date", "end-date"],
+            "where": { "is-active": true, "$expr": "row['start-date'] > now() and (row['end-date'] == null or row['end-date'] >= now())" },
+            "sort": ["id"],
             "lookups": [
-              {
-                "name": "subject",
-                "field": "position",
-                "label": "{title} ({position-code})"
-              },
-              {
-                "name": "holder",
-                "field": "employee",
-                "label": "{FirstName} {LastName}"
-              }
+              { "name": "subject", "field": "position", "label": "{title} ({position-code})" },
+              { "name": "holder", "field": "employee", "label": "{FirstName} {LastName}" }
             ],
-            "as": {
-              "positionId": "position"
-            },
+            "as": { "positionId": "position" },
             "computed": [
-              {
-                "name": "severity",
-                "expression": "'P3'"
-              },
-              {
-                "name": "code",
-                "expression": "'ASSIGNMENT_NOT_YET_EFFECTIVE'"
-              },
-              {
-                "name": "message",
-                "expression": "'Assignment of ' + row.holder + ' starts on ' + left(text(row['start-date']), 10) + '.'"
-              }
+              { "name": "severity", "expression": "'P3'" },
+              { "name": "code", "expression": "'ASSIGNMENT_NOT_YET_EFFECTIVE'" },
+              { "name": "message", "expression": "'Assignment of ' + row.holder + ' starts on ' + left(text(row['start-date']), 10) + '.'" }
             ]
           }
         }
       },
       "organization-issue-holder-inactive": {
         "version": 1,
-        "title": {
-          "en": "Organization check: holder-inactive",
-          "fa": "Organization check: holder-inactive"
-        },
-        "description": {
-          "en": "Organization check: holder-inactive",
-          "fa": "Organization check: holder-inactive"
-        },
+        "title": { "en": "Organization check: holder-inactive", "fa": "Organization check: holder-inactive" },
+        "description": { "en": "Organization check: holder-inactive", "fa": "Organization check: holder-inactive" },
         "payload": {
           "kind": "grid",
           "provider": "record",
-          "roles": [
-            "SystemAdmin"
-          ],
+          "roles": ["SystemAdmin"],
           "parameters": {
             "recordType": "organization.assignment",
-            "fields": [
-              "id",
-              "position",
-              "employee",
-              "start-date",
-              "end-date"
-            ],
+            "fields": ["id", "position", "employee", "start-date", "end-date"],
             "where": {
               "is-active": true,
               "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
-              "exists": {
-                "entity": "Employee",
-                "match": {
-                  "EmployeeId": "employee"
-                },
-                "where": {
-                  "IsActive": false
-                }
-              }
+              "exists": { "entity": "Employee", "match": { "EmployeeId": "employee" }, "where": { "IsActive": false } }
             },
-            "sort": [
-              "id"
-            ],
+            "sort": ["id"],
             "lookups": [
-              {
-                "name": "subject",
-                "field": "position",
-                "label": "{title} ({position-code})"
-              },
-              {
-                "name": "holder",
-                "field": "employee",
-                "label": "{FirstName} {LastName}"
-              }
+              { "name": "subject", "field": "position", "label": "{title} ({position-code})" },
+              { "name": "holder", "field": "employee", "label": "{FirstName} {LastName}" }
             ],
-            "as": {
-              "positionId": "position"
-            },
+            "as": { "positionId": "position" },
             "computed": [
-              {
-                "name": "severity",
-                "expression": "'P1'"
-              },
-              {
-                "name": "code",
-                "expression": "'HOLDER_EMPLOYEE_INACTIVE'"
-              },
-              {
-                "name": "message",
-                "expression": "'Holder ' + row.holder + ' is inactive.'"
-              }
+              { "name": "severity", "expression": "'P1'" },
+              { "name": "code", "expression": "'HOLDER_EMPLOYEE_INACTIVE'" },
+              { "name": "message", "expression": "'Holder ' + row.holder + ' is inactive.'" }
             ]
           }
         }
       },
       "organization-issue-primary-inactive": {
         "version": 1,
-        "title": {
-          "en": "Organization check: primary-inactive",
-          "fa": "Organization check: primary-inactive"
-        },
-        "description": {
-          "en": "Organization check: primary-inactive",
-          "fa": "Organization check: primary-inactive"
-        },
+        "title": { "en": "Organization check: primary-inactive", "fa": "Organization check: primary-inactive" },
+        "description": { "en": "Organization check: primary-inactive", "fa": "Organization check: primary-inactive" },
         "payload": {
           "kind": "grid",
           "provider": "record",
-          "roles": [
-            "SystemAdmin"
-          ],
+          "roles": ["SystemAdmin"],
           "parameters": {
             "recordType": "organization.assignment",
-            "fields": [
-              "id",
-              "position",
-              "employee",
-              "start-date",
-              "end-date"
-            ],
+            "fields": ["id", "position", "employee", "start-date", "end-date"],
             "where": {
               "is-active": true,
               "is-primary": true,
               "position.is-active": false,
               "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
             },
-            "sort": [
-              "id"
-            ],
+            "sort": ["id"],
             "lookups": [
-              {
-                "name": "subject",
-                "field": "position",
-                "label": "{title} ({position-code})"
-              },
-              {
-                "name": "holder",
-                "field": "employee",
-                "label": "{FirstName} {LastName}"
-              }
+              { "name": "subject", "field": "position", "label": "{title} ({position-code})" },
+              { "name": "holder", "field": "employee", "label": "{FirstName} {LastName}" }
             ],
-            "as": {
-              "positionId": "position"
-            },
+            "as": { "positionId": "position" },
             "computed": [
-              {
-                "name": "severity",
-                "expression": "'P1'"
-              },
-              {
-                "name": "code",
-                "expression": "'PRIMARY_POSITION_INACTIVE'"
-              },
-              {
-                "name": "message",
-                "expression": "'Primary position of ' + row.holder + ' is inactive.'"
-              }
-            ]
-          }
-        }
-      },
-      "organization-assignment-of": {
-        "version": 1,
-        "title": {
-          "en": "The assignment of a position",
-          "fa": "تخصیص یک سمت"
-        },
-        "description": {
-          "en": "The assignment of a position",
-          "fa": "تخصیص یک سمت"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "roles": [
-            "SystemAdmin"
-          ],
-          "parameters": {
-            "recordType": "organization.assignment",
-            "fields": [
-              "id",
-              "is-primary",
-              "start-date",
-              "end-date"
-            ],
-            "where": {
-              "position": "param:id",
-              "is-active": true
-            },
-            "sort": [
-              "id"
-            ],
-            "limit": 1,
-            "as": {
-              "isPrimary": "is-primary"
-            },
-            "computed": [
-              {
-                "name": "startDate",
-                "expression": "left(text(row['start-date']), 10)"
-              },
-              {
-                "name": "endDate",
-                "expression": "row['end-date'] == null ? '' : left(text(row['end-date']), 10)"
-              }
+              { "name": "severity", "expression": "'P1'" },
+              { "name": "code", "expression": "'PRIMARY_POSITION_INACTIVE'" },
+              { "name": "message", "expression": "'Primary position of ' + row.holder + ' is inactive.'" }
             ]
           }
         }
       },
       "team-assignment-history-base": {
         "version": 1,
-        "title": {
-          "en": "Assignment history of a team, all rows",
-          "fa": "تاریخچه‌ی تخصیص تیم، همه‌ی ردیف‌ها"
-        },
-        "description": {
-          "en": "Assignment history of a team, all rows",
-          "fa": "تاریخچه‌ی تخصیص تیم، همه‌ی ردیف‌ها"
-        },
+        "title": { "en": "Assignment history of a team, all rows", "fa": "تاریخچه‌ی تخصیص تیم، همه‌ی ردیف‌ها" },
+        "description": { "en": "Assignment history of a team, all rows", "fa": "تاریخچه‌ی تخصیص تیم، همه‌ی ردیف‌ها" },
         "payload": {
           "kind": "grid",
           "provider": "record",
           "permission": "Team.View",
           "parameters": {
             "recordType": "organization.assignment",
-            "fields": [
-              "position",
-              "employee",
-              "start-date",
-              "end-date",
-              "notes"
-            ],
-            "where": {
-              "position.team": "param:teamId"
-            },
-            "sort": [
-              "-start-date"
-            ],
-            "lookups": [
-              {
-                "name": "positionTitle",
-                "field": "position",
-                "label": "title"
-              },
-              {
-                "name": "employeeName",
-                "field": "employee",
-                "label": "{FirstName} {LastName}"
-              }
-            ],
-            "as": {
-              "position": "positionTitle",
-              "employee": "employeeName"
-            },
+            "fields": ["position", "employee", "start-date", "end-date", "notes"],
+            "where": { "position.team": "param:teamId" },
+            "sort": ["-start-date"],
+            "lookups": [{ "name": "positionTitle", "field": "position", "label": "title" }, { "name": "employeeName", "field": "employee", "label": "{FirstName} {LastName}" }],
+            "as": { "position": "positionTitle", "employee": "employeeName" },
             "computed": [
-              {
-                "name": "started",
-                "expression": "left(text(row['start-date']), 10)"
-              },
-              {
-                "name": "ended",
-                "expression": "row['end-date'] == null ? '' : left(text(row['end-date']), 10)"
-              }
+              { "name": "started", "expression": "left(text(row['start-date']), 10)" },
+              { "name": "ended", "expression": "row['end-date'] == null ? '' : left(text(row['end-date']), 10)" }
             ]
           }
         }
       },
       "team-assignment-history": {
         "version": 1,
-        "title": {
-          "en": "Assignment history",
-          "fa": "تاریخچه تخصیص"
-        },
-        "description": {
-          "en": "Assignment history",
-          "fa": "تاریخچه تخصیص"
-        },
+        "title": { "en": "Assignment history", "fa": "تاریخچه تخصیص" },
+        "description": { "en": "Assignment history", "fa": "تاریخچه تخصیص" },
         "payload": {
           "kind": "grid",
           "provider": "rows-union",
           "permission": "Team.View",
-          "parameters": {
-            "sources": [
-              "team-assignment-history-base"
-            ],
-            "pass": [
-              "teamId"
-            ],
-            "sort": [
-              "-started"
-            ]
-          }
+          "parameters": { "sources": ["team-assignment-history-base"], "pass": ["teamId"], "sort": ["-started"] }
         }
       },
       "employee-primary-position": {
         "version": 1,
-        "title": {
-          "en": "The primary position of an employee",
-          "fa": "سمت اصلی یک کارمند"
-        },
-        "description": {
-          "en": "The primary position of an employee",
-          "fa": "سمت اصلی یک کارمند"
-        },
+        "title": { "en": "The primary position of an employee", "fa": "سمت اصلی یک کارمند" },
+        "description": { "en": "The primary position of an employee", "fa": "سمت اصلی یک کارمند" },
         "payload": {
           "kind": "grid",
           "provider": "record",
-          "roles": [
-            "SystemAdmin",
-            "EngineeringManager"
-          ],
+          "roles": ["SystemAdmin", "EngineeringManager"],
           "parameters": {
             "recordType": "organization.assignment",
-            "fields": [
-              "position"
-            ],
+            "fields": ["position"],
             "where": {
               "employee": "param:id",
               "is-active": true,
               "is-primary": true,
               "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
             },
-            "sort": [
-              "id"
-            ],
-            "lookups": [
-              {
-                "name": "positionTitle",
-                "field": "position",
-                "label": "title",
-                "columns": {
-                  "parentPosition": "parent-position",
-                  "positionActive": "is-active"
-                }
-              }
-            ]
+            "sort": ["id"],
+            "lookups": [{ "name": "positionTitle", "field": "position", "label": "title", "columns": { "parentPosition": "parent-position", "positionActive": "is-active" } }]
           }
         }
       }
     },
     "actions": {
-      "organization-assign": {
-        "version": 1,
-        "title": {
-          "en": "Assign a holder",
-          "fa": "تعیین دارنده"
-        },
-        "description": {
-          "en": "Assign a holder",
-          "fa": "تعیین دارنده"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "roles": [
-            "SystemAdmin"
-          ],
-          "parameters": {
-            "steps": [
-              {
-                "as": "post",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "organization.position"
-                }
-              },
-              {
-                "as": "person",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "organization.employee"
-                },
-                "values": {
-                  "id": "field:employeeId"
-                }
-              },
-              {
-                "as": "m",
-                "handler": "record.measure",
-                "parameters": {
-                  "measures": [
-                    {
-                      "name": "holders",
-                      "recordType": "organization.assignment",
-                      "where": {
-                        "position": "param:id",
-                        "is-active": true
-                      }
-                    },
-                    {
-                      "name": "primaries",
-                      "recordType": "organization.assignment",
-                      "where": {
-                        "employee": "param:employeeId",
-                        "is-active": true,
-                        "is-primary": true
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "as": "kind",
-                "handler": "values.compute",
-                "parameters": {
-                  "values": {
-                    "primary": "values.isPrimary == 'true'",
-                    "type": "values.isPrimary == 'true' ? 'Primary' : 'Secondary'"
-                  }
-                }
-              },
-              {
-                "as": "assignment",
-                "handler": "record.create",
-                "parameters": {
-                  "recordType": "organization.assignment",
-                  "map": {
-                    "positionId": "position",
-                    "employeeId": "employee",
-                    "primary": "is-primary",
-                    "type": "assignment-type",
-                    "startDate": "start-date",
-                    "endDate": "end-date",
-                    "notes": "notes"
-                  },
-                  "deny": [
-                    {
-                      "when": "values.postActive == 'false'",
-                      "message": {
-                        "en": "The position is inactive.",
-                        "fa": "سمت غیرفعال است."
-                      }
-                    },
-                    {
-                      "when": "values.personActive == 'false'",
-                      "message": {
-                        "en": "The employee is inactive.",
-                        "fa": "کارمند غیرفعال است."
-                      }
-                    },
-                    {
-                      "when": "values.startDate != null and values.endDate != null and values.startDate > values.endDate",
-                      "message": {
-                        "en": "Effective-to must not be earlier than effective-from.",
-                        "fa": "تاریخ پایان نباید قبل از تاریخ شروع باشد."
-                      }
-                    },
-                    {
-                      "when": "number(values.holders) > 0",
-                      "message": {
-                        "en": "The position already has a holder; end that assignment first.",
-                        "fa": "سمت هم‌اکنون دارنده دارد؛ ابتدا آن تخصیص را پایان دهید."
-                      }
-                    },
-                    {
-                      "when": "values.primary == 'true' and number(values.primaries) > 0",
-                      "message": {
-                        "en": "The employee already has an active primary position.",
-                        "fa": "کارمند هم‌اکنون یک سمت اصلیِ فعال دارد."
-                      }
-                    }
-                  ]
-                },
-                "values": {
-                  "id": "literal:",
-                  "positionId": "field:id",
-                  "primary": "step:kind.primary",
-                  "type": "step:kind.type",
-                  "postActive": "step:post.is-active",
-                  "personActive": "step:person.is-active",
-                  "holders": "step:m.holders",
-                  "primaries": "step:m.primaries"
-                }
-              }
-            ]
-          },
-          "success": {
-            "en": "Holder assigned.",
-            "fa": "دارنده تعیین شد."
-          },
-          "redirect": "/p/organization-positions"
-        }
-      },
-      "organization-assignment-edit": {
-        "version": 1,
-        "title": {
-          "en": "Edit an assignment",
-          "fa": "ویرایش تخصیص"
-        },
-        "description": {
-          "en": "Edit an assignment",
-          "fa": "ویرایش تخصیص"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "roles": [
-            "SystemAdmin"
-          ],
-          "parameters": {
-            "steps": [
-              {
-                "as": "current",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "organization.assignment",
-                  "match": {
-                    "position": "id"
-                  },
-                  "where": {
-                    "is-active": true
-                  },
-                  "missing": {
-                    "en": "The change was rejected.",
-                    "fa": "تغییر پذیرفته نشد."
-                  }
-                }
-              },
-              {
-                "as": "kind",
-                "handler": "values.compute",
-                "parameters": {
-                  "values": {
-                    "primary": "values.isPrimary == 'true'",
-                    "type": "values.isPrimary == 'true' ? 'Primary' : 'Secondary'"
-                  }
-                }
-              },
-              {
-                "as": "m",
-                "handler": "record.measure",
-                "parameters": {
-                  "measures": [
-                    {
-                      "name": "primaries",
-                      "recordType": "organization.assignment",
-                      "where": {
-                        "employee": "param:employeeId",
-                        "is-active": true,
-                        "is-primary": true
-                      }
-                    }
-                  ]
-                },
-                "values": {
-                  "employeeId": "step:current.employee"
-                }
-              },
-              {
-                "as": "assignment",
-                "handler": "record.update",
-                "parameters": {
-                  "recordType": "organization.assignment",
-                  "map": {
-                    "primary": "is-primary",
-                    "type": "assignment-type",
-                    "startDate": "start-date",
-                    "endDate": "end-date"
-                  },
-                  "deny": [
-                    {
-                      "when": "values.startDate != null and values.endDate != null and values.startDate > values.endDate",
-                      "message": {
-                        "en": "Effective-to must not be earlier than effective-from.",
-                        "fa": "تاریخ پایان نباید قبل از تاریخ شروع باشد."
-                      }
-                    },
-                    {
-                      "when": "values.primary == 'true' and values.wasPrimary != 'true' and number(values.primaries) > 0",
-                      "message": {
-                        "en": "The employee already has an active primary position.",
-                        "fa": "کارمند هم‌اکنون یک سمت اصلیِ فعال دارد."
-                      }
-                    }
-                  ]
-                },
-                "values": {
-                  "id": "step:current.id",
-                  "primary": "step:kind.primary",
-                  "type": "step:kind.type",
-                  "wasPrimary": "step:current.is-primary",
-                  "primaries": "step:m.primaries"
-                }
-              }
-            ]
-          },
-          "success": {
-            "en": "Assignment updated.",
-            "fa": "تخصیص به‌روز شد."
-          },
-          "redirect": "/p/organization-positions"
-        }
-      },
-      "organization-assignment-end": {
-        "version": 1,
-        "title": {
-          "en": "End an assignment",
-          "fa": "پایان تخصیص"
-        },
-        "description": {
-          "en": "End an assignment",
-          "fa": "پایان تخصیص"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "roles": [
-            "SystemAdmin"
-          ],
-          "parameters": {
-            "steps": [
-              {
-                "as": "current",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "organization.assignment",
-                  "match": {
-                    "position": "id"
-                  },
-                  "where": {
-                    "is-active": true
-                  },
-                  "missing": {
-                    "en": "The change was rejected.",
-                    "fa": "تغییر پذیرفته نشد."
-                  }
-                }
-              },
-              {
-                "as": "ended",
-                "handler": "record.update-where",
-                "parameters": {
-                  "recordType": "organization.assignment",
-                  "where": {
-                    "id": "param:assignmentId"
-                  },
-                  "set": {
-                    "is-active": "false",
-                    "end-date": "now()",
-                    "notes": "isEmpty(values.notes) ? row.notes : values.notes"
-                  }
-                },
-                "values": {
-                  "assignmentId": "step:current.id"
-                }
-              }
-            ]
-          },
-          "success": {
-            "en": "Assignment ended.",
-            "fa": "تخصیص پایان یافت."
-          },
-          "redirect": "/p/organization-positions"
-        }
-      },
       "team-position-assign": {
         "version": 1,
-        "title": {
-          "en": "Assign an employee to a position",
-          "fa": "تخصیص کارمند به سمت"
-        },
-        "description": {
-          "en": "Assign an employee to a position",
-          "fa": "تخصیص کارمند به سمت"
-        },
+        "title": { "en": "Assign an employee to a position", "fa": "تخصیص کارمند به سمت" },
+        "description": { "en": "Assign an employee to a position", "fa": "تخصیص کارمند به سمت" },
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
           "permission": "Team.Edit",
           "parameters": {
             "steps": [
-              {
-                "as": "to",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "organization.position",
-                  "gate": "scope"
-                },
-                "values": {
-                  "id": "field:positionId"
-                }
-              },
-              {
-                "as": "person",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "organization.employee"
-                },
-                "values": {
-                  "id": "field:employeeId"
-                }
-              },
+              { "as": "to", "handler": "record.read", "parameters": { "recordType": "organization.position", "gate": "scope" }, "values": { "id": "field:positionId" } },
+              { "as": "person", "handler": "record.read", "parameters": { "recordType": "organization.employee" }, "values": { "id": "field:employeeId" } },
               {
                 "as": "m",
                 "handler": "record.measure",
                 "parameters": {
                   "measures": [
-                    {
-                      "name": "holders",
-                      "recordType": "organization.assignment",
-                      "where": {
-                        "position": "param:toPosition",
-                        "is-active": true
-                      }
-                    },
-                    {
-                      "name": "primaries",
-                      "recordType": "organization.assignment",
-                      "where": {
-                        "employee": "param:toEmployee",
-                        "is-active": true,
-                        "is-primary": true
-                      }
-                    }
+                    { "name": "holders", "recordType": "organization.assignment", "where": { "position": "param:toPosition", "is-active": true } },
+                    { "name": "primaries", "recordType": "organization.assignment", "where": { "employee": "param:toEmployee", "is-active": true, "is-primary": true } }
                   ]
                 },
-                "values": {
-                  "toPosition": "field:positionId",
-                  "toEmployee": "field:employeeId"
-                }
+                "values": { "toPosition": "field:positionId", "toEmployee": "field:employeeId" }
               },
               {
                 "as": "kind",
                 "handler": "values.compute",
-                "parameters": {
-                  "values": {
-                    "primary": "number(values.primaries) == 0",
-                    "type": "number(values.primaries) == 0 ? 'Primary' : 'Secondary'"
-                  }
-                },
-                "values": {
-                  "primaries": "step:m.primaries"
-                }
+                "parameters": { "values": { "primary": "number(values.primaries) == 0", "type": "number(values.primaries) == 0 ? 'Primary' : 'Secondary'" } },
+                "values": { "primaries": "step:m.primaries" }
               },
               {
                 "as": "assignment",
                 "handler": "record.create",
                 "parameters": {
                   "recordType": "organization.assignment",
-                  "map": {
-                    "toPosition": "position",
-                    "toEmployee": "employee",
-                    "primary": "is-primary",
-                    "type": "assignment-type",
-                    "notes": "notes"
-                  },
+                  "map": { "toPosition": "position", "toEmployee": "employee", "primary": "is-primary", "type": "assignment-type", "notes": "notes" },
                   "deny": [
                     {
                       "when": "values.positionActive == 'false'",
-                      "message": {
-                        "en": "This position is inactive and cannot take a new assignment.",
-                        "fa": "این سمت غیرفعال است و نمی‌تواند تخصیص جدید بگیرد."
-                      }
+                      "message": { "en": "This position is inactive and cannot take a new assignment.", "fa": "این سمت غیرفعال است و نمی‌تواند تخصیص جدید بگیرد." }
                     },
                     {
                       "when": "values.personActive == 'false'",
-                      "message": {
-                        "en": "This employee is inactive and cannot be assigned to a position.",
-                        "fa": "این کارمند غیرفعال است و نمی‌تواند به سمتی تخصیص یابد."
-                      }
+                      "message": { "en": "This employee is inactive and cannot be assigned to a position.", "fa": "این کارمند غیرفعال است و نمی‌تواند به سمتی تخصیص یابد." }
                     },
                     {
                       "when": "number(values.holders) > 0",
@@ -1218,96 +498,51 @@
               }
             ]
           },
-          "success": {
-            "en": "Employee assigned.",
-            "fa": "کارمند تخصیص یافت."
-          },
+          "success": { "en": "Employee assigned.", "fa": "کارمند تخصیص یافت." },
           "redirect": "/p/team-details?teamId={returnTeamId}"
         }
       },
       "team-position-vacate": {
         "version": 1,
-        "title": {
-          "en": "Make a position vacant",
-          "fa": "خالی کردن سمت"
-        },
-        "description": {
-          "en": "Make a position vacant",
-          "fa": "خالی کردن سمت"
-        },
+        "title": { "en": "Make a position vacant", "fa": "خالی کردن سمت" },
+        "description": { "en": "Make a position vacant", "fa": "خالی کردن سمت" },
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
           "permission": "Team.Edit",
           "parameters": {
             "steps": [
-              {
-                "as": "post",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "organization.position",
-                  "gate": "scope"
-                },
-                "values": {
-                  "id": "field:id"
-                }
-              },
+              { "as": "post", "handler": "record.read", "parameters": { "recordType": "organization.position", "gate": "scope" }, "values": { "id": "field:id" } },
               {
                 "as": "current",
                 "handler": "record.read",
                 "parameters": {
                   "recordType": "organization.assignment",
-                  "match": {
-                    "position": "heldPosition"
-                  },
-                  "where": {
-                    "is-active": true
-                  },
-                  "missing": {
-                    "en": "This position is already vacant.",
-                    "fa": "این سمت هم‌اکنون خالی (Vacant) است."
-                  }
+                  "match": { "position": "heldPosition" },
+                  "where": { "is-active": true },
+                  "missing": { "en": "This position is already vacant.", "fa": "این سمت هم‌اکنون خالی (Vacant) است." }
                 },
-                "values": {
-                  "heldPosition": "field:id"
-                }
+                "values": { "heldPosition": "field:id" }
               },
               {
                 "as": "ended",
                 "handler": "record.update-where",
                 "parameters": {
                   "recordType": "organization.assignment",
-                  "where": {
-                    "position": "param:heldPosition",
-                    "is-active": true
-                  },
-                  "set": {
-                    "is-active": "false",
-                    "end-date": "now()"
-                  }
+                  "where": { "position": "param:heldPosition", "is-active": true },
+                  "set": { "is-active": "false", "end-date": "now()" }
                 },
-                "values": {
-                  "heldPosition": "field:id"
-                }
+                "values": { "heldPosition": "field:id" }
               }
             ]
           },
-          "success": {
-            "en": "Position is vacant.",
-            "fa": "سمت خالی شد."
-          }
+          "success": { "en": "Position is vacant.", "fa": "سمت خالی شد." }
         }
       },
       "team-position-move-employee": {
         "version": 1,
-        "title": {
-          "en": "Move an employee between positions",
-          "fa": "جابه‌جایی کارمند بین سمت‌ها"
-        },
-        "description": {
-          "en": "Move an employee between positions",
-          "fa": "جابه‌جایی کارمند بین سمت‌ها"
-        },
+        "title": { "en": "Move an employee between positions", "fa": "جابه‌جایی کارمند بین سمت‌ها" },
+        "description": { "en": "Move an employee between positions", "fa": "جابه‌جایی کارمند بین سمت‌ها" },
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
@@ -1317,142 +552,63 @@
               {
                 "as": "post",
                 "handler": "record.read",
-                "parameters": {
-                  "recordType": "organization.position",
-                  "gate": "scope"
-                },
-                "values": {
-                  "id": "field:fromPositionId"
-                }
+                "parameters": { "recordType": "organization.position", "gate": "scope" },
+                "values": { "id": "field:fromPositionId" }
               },
               {
                 "as": "current",
                 "handler": "record.read",
                 "parameters": {
                   "recordType": "organization.assignment",
-                  "match": {
-                    "position": "heldPosition"
-                  },
-                  "where": {
-                    "is-active": true
-                  },
-                  "missing": {
-                    "en": "The first position is vacant, so nobody can be moved.",
-                    "fa": "سمت مبدأ هم‌اکنون خالی است؛ جابه‌جایی ممکن نیست."
-                  }
+                  "match": { "position": "heldPosition" },
+                  "where": { "is-active": true },
+                  "missing": { "en": "The first position is vacant, so nobody can be moved.", "fa": "سمت مبدأ هم‌اکنون خالی است؛ جابه‌جایی ممکن نیست." }
                 },
-                "values": {
-                  "heldPosition": "field:fromPositionId"
-                }
+                "values": { "heldPosition": "field:fromPositionId" }
               },
               {
                 "as": "ended",
                 "handler": "record.update-where",
                 "parameters": {
                   "recordType": "organization.assignment",
-                  "where": {
-                    "position": "param:heldPosition",
-                    "is-active": true
-                  },
-                  "set": {
-                    "is-active": "false",
-                    "end-date": "now()",
-                    "notes": "isEmpty(values.notes) ? row.notes : values.notes"
-                  }
+                  "where": { "position": "param:heldPosition", "is-active": true },
+                  "set": { "is-active": "false", "end-date": "now()", "notes": "isEmpty(values.notes) ? row.notes : values.notes" }
                 },
-                "values": {
-                  "heldPosition": "field:fromPositionId"
-                }
+                "values": { "heldPosition": "field:fromPositionId" }
               },
-              {
-                "as": "to",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "organization.position",
-                  "gate": "scope"
-                },
-                "values": {
-                  "id": "field:toPositionId"
-                }
-              },
-              {
-                "as": "person",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "organization.employee"
-                },
-                "values": {
-                  "id": "step:current.employee"
-                }
-              },
+              { "as": "to", "handler": "record.read", "parameters": { "recordType": "organization.position", "gate": "scope" }, "values": { "id": "field:toPositionId" } },
+              { "as": "person", "handler": "record.read", "parameters": { "recordType": "organization.employee" }, "values": { "id": "step:current.employee" } },
               {
                 "as": "m",
                 "handler": "record.measure",
                 "parameters": {
                   "measures": [
-                    {
-                      "name": "holders",
-                      "recordType": "organization.assignment",
-                      "where": {
-                        "position": "param:toPosition",
-                        "is-active": true
-                      }
-                    },
-                    {
-                      "name": "primaries",
-                      "recordType": "organization.assignment",
-                      "where": {
-                        "employee": "param:toEmployee",
-                        "is-active": true,
-                        "is-primary": true
-                      }
-                    }
+                    { "name": "holders", "recordType": "organization.assignment", "where": { "position": "param:toPosition", "is-active": true } },
+                    { "name": "primaries", "recordType": "organization.assignment", "where": { "employee": "param:toEmployee", "is-active": true, "is-primary": true } }
                   ]
                 },
-                "values": {
-                  "toPosition": "field:toPositionId",
-                  "toEmployee": "step:current.employee"
-                }
+                "values": { "toPosition": "field:toPositionId", "toEmployee": "step:current.employee" }
               },
               {
                 "as": "kind",
                 "handler": "values.compute",
-                "parameters": {
-                  "values": {
-                    "primary": "number(values.primaries) == 0",
-                    "type": "number(values.primaries) == 0 ? 'Primary' : 'Secondary'"
-                  }
-                },
-                "values": {
-                  "primaries": "step:m.primaries"
-                }
+                "parameters": { "values": { "primary": "number(values.primaries) == 0", "type": "number(values.primaries) == 0 ? 'Primary' : 'Secondary'" } },
+                "values": { "primaries": "step:m.primaries" }
               },
               {
                 "as": "assignment",
                 "handler": "record.create",
                 "parameters": {
                   "recordType": "organization.assignment",
-                  "map": {
-                    "toPosition": "position",
-                    "toEmployee": "employee",
-                    "primary": "is-primary",
-                    "type": "assignment-type",
-                    "notes": "notes"
-                  },
+                  "map": { "toPosition": "position", "toEmployee": "employee", "primary": "is-primary", "type": "assignment-type", "notes": "notes" },
                   "deny": [
                     {
                       "when": "values.positionActive == 'false'",
-                      "message": {
-                        "en": "This position is inactive and cannot take a new assignment.",
-                        "fa": "این سمت غیرفعال است و نمی‌تواند تخصیص جدید بگیرد."
-                      }
+                      "message": { "en": "This position is inactive and cannot take a new assignment.", "fa": "این سمت غیرفعال است و نمی‌تواند تخصیص جدید بگیرد." }
                     },
                     {
                       "when": "values.personActive == 'false'",
-                      "message": {
-                        "en": "This employee is inactive and cannot be assigned to a position.",
-                        "fa": "این کارمند غیرفعال است و نمی‌تواند به سمتی تخصیص یابد."
-                      }
+                      "message": { "en": "This employee is inactive and cannot be assigned to a position.", "fa": "این کارمند غیرفعال است و نمی‌تواند به سمتی تخصیص یابد." }
                     },
                     {
                       "when": "number(values.holders) > 0",
@@ -1476,10 +632,7 @@
               }
             ]
           },
-          "success": {
-            "en": "Employee moved.",
-            "fa": "کارمند منتقل شد."
-          },
+          "success": { "en": "Employee moved.", "fa": "کارمند منتقل شد." },
           "redirect": "/p/team-details?teamId={returnTeamId}"
         }
       }

@@ -115,9 +115,13 @@ public static class MenuSection
         return whole;
     }
 
-    /// <summary>What a container opens by itself: its only page, else its slug address.</summary>
+    /// <summary>What a container opens by itself: its only page (the details page of a page it has is opened from there), else its slug address.</summary>
     private static (string Target, string? Key) OwnTarget(string kind, string key, JsonObject container)
-        => container["pages"] is JsonObject { Count: 1 } pages ? ("page", pages.First().Key) : (kind, key);
+    {
+        var pages = ModelSections.Pages(kind, container);
+        var own = pages.Where(p => !pages.Any(other => p == other + PageDetails.Suffix)).ToList();
+        return own.Count == 1 ? ("page", own[0]) : (kind, key);
+    }
 
     private static void Copy(JsonObject from, JsonObject to, Func<string, bool> takes)
     {

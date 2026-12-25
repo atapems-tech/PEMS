@@ -16,232 +16,62 @@
       "module": "km",
       "slug": "suggestion-score",
       "titleField": "comment",
-      "legacy": {
-        "recordType": "km-suggestion-score"
-      },
-      "origin": {
-        "kind": "record-type",
-        "key": "km-suggestion-score",
-        "props": [
-          "titleField",
-          "fields",
-          "permissions",
-          "rules",
-          "listPage"
-        ]
-      }
+      "legacy": { "recordType": "km-suggestion-score" },
+      "origin": { "kind": "record-type", "key": "km-suggestion-score", "props": ["titleField", "fields", "permissions", "rules", "listPage"] }
     },
     "fields": [
-      {
-        "name": "suggestionId",
-        "type": "lookup",
-        "title": {
-          "fa": "پیشنهاد",
-          "en": "Suggestion"
-        },
-        "required": true,
-        "target": "km-suggestion",
-        "sortable": "asc"
-      },
-      {
-        "name": "criterionId",
-        "type": "lookup",
-        "title": {
-          "fa": "معیار",
-          "en": "Criterion"
-        },
-        "required": true,
-        "target": "km-criterion"
-      },
+      { "name": "suggestionId", "type": "lookup", "title": { "fa": "پیشنهاد", "en": "Suggestion" }, "required": true, "target": "km-suggestion", "sortable": "asc" },
+      { "name": "criterionId", "type": "lookup", "title": { "fa": "معیار", "en": "Criterion" }, "required": true, "target": "km-criterion" },
       {
         "name": "score",
         "type": "number",
-        "title": {
-          "fa": "امتیاز (در سقف معیار)",
-          "en": "Score (within the criterion maximum)"
-        },
+        "title": { "fa": "امتیاز (در سقف معیار)", "en": "Score (within the criterion maximum)" },
         "required": true,
         "min": 0,
         "max": 32
       },
-      {
-        "name": "comment",
-        "type": "text",
-        "title": {
-          "fa": "نظر",
-          "en": "Comment"
-        },
-        "maxLength": 500
-      }
+      { "name": "comment", "type": "text", "title": { "fa": "نظر", "en": "Comment" }, "maxLength": 500 }
     ],
     "rules": {
       "validation": [
         {
           "when": "values.score != null && lookups.criterion.maxScore != null && values.score > lookups.criterion.maxScore",
           "field": "score",
-          "lookups": {
-            "criterion": "criterionId"
-          },
-          "message": {
-            "fa": "امتیاز از سقف امتیاز این معیار بیشتر است.",
-            "en": "The score is higher than the maximum score of this criterion."
-          }
+          "lookups": { "criterion": "criterionId" },
+          "message": { "fa": "امتیاز از سقف امتیاز این معیار بیشتر است.", "en": "The score is higher than the maximum score of this criterion." }
         }
       ]
     },
-    "access": {
-      "permissions": {
-        "read": "Knowledge.SuggestionReview",
-        "create": "Knowledge.SuggestionReview",
-        "edit": "Knowledge.SuggestionReview",
-        "delete": "Knowledge.Admin"
-      }
-    },
-    "list": {
-      "page": "/p/km-suggestions"
-    },
-    "forms": {
+    "access": { "permissions": { "read": "Knowledge.SuggestionReview", "create": "Knowledge.SuggestionReview", "edit": "Knowledge.SuggestionReview", "delete": "Knowledge.Admin" } },
+    "list": { "page": "/p/km-suggestions" },
+    "form": {
       "km-suggestion-score": {
-        "version": 1,
-        "title": {
-          "fa": "ثبت امتیاز پیشنهاد",
-          "en": "New suggestion score"
-        },
         "description": {
           "en": "New suggestion score / Edit suggestion score (one form, create and edit modes)",
           "fa": "ثبت امتیاز پیشنهاد / ویرایش امتیاز پیشنهاد (یک فرم، حالت ایجاد و ویرایش)"
         },
-        "payload": {
-          "id": "km-suggestion-score",
-          "openIn": "dialog",
-          "columns": 2,
-          "warnOnLeave": true,
-          "fields": [
-            {
-              "name": "suggestionId",
-              "label": {
-                "fa": "پیشنهاد",
-                "en": "Suggestion"
-              },
-              "kind": "select",
-              "optionsFrom": "km-suggestion-options",
-              "required": true
-            },
-            {
-              "name": "criterionId",
-              "label": {
-                "fa": "معیار",
-                "en": "Criterion"
-              },
-              "kind": "select",
-              "optionsFrom": "km-criterion-options",
-              "required": true
-            },
-            {
-              "name": "score",
-              "label": {
-                "fa": "امتیاز (در سقف معیار)",
-                "en": "Score (within the criterion maximum)"
-              },
-              "kind": "number",
-              "min": 0,
-              "max": 32,
-              "required": true
-            },
-            {
-              "name": "comment",
-              "label": {
-                "fa": "نظر",
-                "en": "Comment"
-              },
-              "kind": "text",
-              "maxLength": 500
-            }
-          ],
-          "modes": {
-            "create": {
-              "title": {
-                "fa": "ثبت امتیاز پیشنهاد",
-                "en": "New suggestion score"
-              },
-              "actionKey": "km-suggestion-score-create"
-            },
-            "edit": {
-              "title": {
-                "fa": "ویرایش امتیاز پیشنهاد",
-                "en": "Edit suggestion score"
-              },
-              "actionKey": "km-suggestion-score-edit"
-            }
-          }
-        }
+        "openIn": "dialog",
+        "warnOnLeave": true,
+        "create": { "title": { "fa": "ثبت امتیاز پیشنهاد", "en": "New suggestion score" } },
+        "edit": { "title": { "fa": "ویرایش امتیاز پیشنهاد", "en": "Edit suggestion score" } },
+        "fields": ["suggestionId", "criterionId", "score", "comment"]
       }
     },
     "sources": {
       "km-suggestion-score-grid": {
         "version": 1,
-        "title": {
-          "fa": "ردیف‌های امتیاز پیشنهاد",
-          "en": "Suggestion score rows"
-        },
-        "description": {
-          "fa": "ردیف‌های جدول امتیاز پیشنهاد.",
-          "en": "Grid rows of suggestion score."
-        },
+        "title": { "fa": "ردیف‌های امتیاز پیشنهاد", "en": "Suggestion score rows" },
+        "description": { "fa": "ردیف‌های جدول امتیاز پیشنهاد.", "en": "Grid rows of suggestion score." },
         "payload": {
           "kind": "grid",
           "provider": "record",
           "parameters": {
             "recordType": "km-suggestion-score",
-            "fields": [
-              "suggestionId",
-              "criterionId",
-              "score",
-              "comment",
-              "isActive"
-            ],
+            "fields": ["suggestionId", "criterionId", "score", "comment", "isActive"],
             "search": [],
-            "sort": [
-              "suggestionId"
-            ],
-            "lookups": [
-              {
-                "name": "suggestionLabel",
-                "field": "suggestionId",
-                "label": "title"
-              },
-              {
-                "name": "criterionLabel",
-                "field": "criterionId",
-                "label": "title"
-              }
-            ]
+            "sort": ["suggestionId"],
+            "lookups": [{ "name": "suggestionLabel", "field": "suggestionId", "label": "title" }, { "name": "criterionLabel", "field": "criterionId", "label": "title" }]
           }
-        }
-      }
-    },
-    "actions": {
-      "km-suggestion-score-toggle": {
-        "version": 1,
-        "title": {
-          "fa": "فعال یا غیرفعال کردن امتیاز پیشنهاد",
-          "en": "Activate or deactivate suggestion score"
-        },
-        "description": {
-          "fa": "فعال‌بودن یک ردیف را تغییر می‌دهد.",
-          "en": "Switches the active flag of a row."
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "record.toggle",
-          "parameters": {
-            "recordType": "km-suggestion-score"
-          },
-          "success": {
-            "fa": "وضعیت تغییر کرد.",
-            "en": "Status changed."
-          },
-          "redirect": "/p/km-suggestions"
         }
       }
     }

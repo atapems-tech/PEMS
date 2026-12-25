@@ -12,315 +12,54 @@
       "module": "supply",
       "slug": "purchase-model",
       "titleField": "title",
-      "legacy": {
-        "recordType": "supply-purchase-model"
-      },
-      "origin": {
-        "kind": "record-type",
-        "key": "supply-purchase-model",
-        "props": [
-          "titleField",
-          "fields",
-          "permissions",
-          "listPage"
-        ]
-      }
+      "legacy": { "recordType": "supply-purchase-model" },
+      "origin": { "kind": "record-type", "key": "supply-purchase-model", "props": ["titleField", "fields", "permissions", "listPage"] }
     },
     "menu": { "in": "supply", "order": 17 },
     "fields": [
-      {
-        "name": "code",
-        "type": "text",
-        "title": {
-          "fa": "کد",
-          "en": "Code"
-        },
-        "maxLength": 30,
-        "required": true,
-        "unique": true,
-        "searchable": true,
-        "sortable": "desc"
-      },
-      {
-        "name": "title",
-        "type": "text",
-        "title": {
-          "fa": "عنوان",
-          "en": "Title"
-        },
-        "maxLength": 100,
-        "required": true,
-        "searchable": true
-      },
-      {
-        "name": "titleFa",
-        "type": "text",
-        "title": {
-          "fa": "عنوان فارسی",
-          "en": "Persian title"
-        },
-        "maxLength": 100,
-        "searchable": true
-      },
-      {
-        "name": "documents",
-        "type": "text",
-        "title": {
-          "fa": "مدارک لازم",
-          "en": "Required documents"
-        },
-        "maxLength": 400
-      },
-      {
-        "name": "documentsFa",
-        "type": "text",
-        "title": {
-          "fa": "مدارک لازم (فارسی)",
-          "en": "Required documents (fa)"
-        },
-        "maxLength": 400
-      },
-      {
-        "name": "sortOrder",
-        "type": "number",
-        "title": {
-          "fa": "ترتیب",
-          "en": "Order"
-        }
-      }
+      { "name": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 30, "required": true, "unique": true, "searchable": true, "sortable": "desc" },
+      { "name": "title", "type": "text", "title": { "fa": "عنوان", "en": "Title" }, "maxLength": 100, "required": true, "searchable": true },
+      { "name": "titleFa", "type": "text", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 100, "searchable": true },
+      { "name": "documents", "type": "text", "title": { "fa": "مدارک لازم", "en": "Required documents" }, "maxLength": 400 },
+      { "name": "documentsFa", "type": "text", "title": { "fa": "مدارک لازم (فارسی)", "en": "Required documents (fa)" }, "maxLength": 400 },
+      { "name": "sortOrder", "type": "number", "title": { "fa": "ترتیب", "en": "Order" } }
     ],
-    "access": {
-      "permissions": {
-        "read": "Supply.View",
-        "create": "Supply.Admin",
-        "edit": "Supply.Admin",
-        "delete": "Supply.Admin"
-      }
-    },
+    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Admin", "edit": "Supply.Admin", "delete": "Supply.Admin" } },
     "list": {
-      "page": "/p/supply-purchase-models"
-    },
-    "pages": {
+      "page": "/p/supply-purchase-models",
       "supply-purchase-models": {
-        "version": 1,
-        "title": {
-          "fa": "مدل‌های خرید",
-          "en": "Purchase models"
-        },
-        "payload": {
-          "layout": "list-page",
-          "route": "supply-purchase-models",
-          "permission": "Supply.View",
-          "template": "entity-list",
-          "args": {
-            "url": "/d/supply-purchase-model-grid",
-            "viewsKey": "supply-purchase-models",
-            "columns": [
-              {
-                "key": "code",
-                "width": 200
-              },
-              {
-                "key": "title",
-                "width": 200
-              },
-              {
-                "key": "titleFa",
-                "header": {
-                  "fa": "عنوان فارسی",
-                  "en": "Persian title"
-                },
-                "width": 200
-              },
-              {
-                "key": "documents",
-                "header": {
-                  "fa": "مدارک لازم",
-                  "en": "Required documents"
-                },
-                "width": 200
-              },
-              {
-                "key": "documentsFa",
-                "header": {
-                  "fa": "مدارک لازم (فارسی)",
-                  "en": "Required documents (fa)"
-                },
-                "width": 200
-              },
-              {
-                "key": "sortOrder",
-                "width": 160,
-                "type": "number"
-              },
-              {
-                "key": "isActive",
-                "width": 90,
-                "type": "bool"
-              },
-              {
-                "key": "_actions",
-                "type": "actions",
-                "width": 240,
-                "sortable": false,
-                "filterable": false,
-                "actions": [
-                  {
-                    "key": "edit",
-                    "url": "/f/supply-purchase-model/{id}",
-                    "method": "get"
-                  },
-                  {
-                    "key": "toggle",
-                    "url": "/a/supply-purchase-model-toggle",
-                    "method": "post",
-                    "confirm": {
-                      "fa": "وضعیت تغییر کند؟",
-                      "en": "Change the status?"
-                    }
-                  }
-                ]
-              }
-            ],
-            "newUrl": "/f/supply-purchase-model",
-            "newLabel": {
-              "fa": "جدید",
-              "en": "New"
-            },
-            "variant": "minimal",
-            "fit": "viewport",
-            "density": "compact"
-          }
+        "title": { "fa": "مدل‌های خرید", "en": "Purchase models" },
+        "description": null,
+        "permission": "Supply.View",
+        "columns": [
+          { "key": "code", "header": null },
+          { "key": "title", "header": null },
+          "titleFa",
+          "documents",
+          "documentsFa",
+          { "key": "sortOrder", "width": 160, "header": null },
+          { "key": "isActive", "width": 90 }
+        ],
+        "width": 200,
+        "buttons": [{ "key": "edit", "url": "/f/supply-purchase-model/{id}" }, { "key": "toggle", "url": "/a/supply-purchase-model-toggle" }],
+        "buttonsWidth": 240,
+        "args": { "newUrl": "/f/supply-purchase-model", "newLabel": { "fa": "جدید", "en": "New" } },
+        "rows": {
+          "key": "supply-purchase-model-grid",
+          "title": { "fa": "فهرست مدل خرید", "en": "Purchase model list" },
+          "description": null,
+          "search": ["code", "title", "titleFa"],
+          "sort": ["-code"]
         }
       }
     },
-    "forms": {
+    "form": {
       "supply-purchase-model": {
-        "version": 1,
-        "title": {
-          "fa": "مدل خرید جدید",
-          "en": "New purchase model"
-        },
-        "description": {
-          "en": "New purchase model / Edit purchase model (one form, create and edit modes)",
-          "fa": "مدل خرید جدید / ویرایش مدل خرید (یک فرم، حالت ایجاد و ویرایش)"
-        },
-        "payload": {
-          "id": "supply-purchase-model",
-          "openIn": "dialog",
-          "columns": 2,
-          "fields": [
-            {
-              "name": "code",
-              "label": {
-                "fa": "کد",
-                "en": "Code"
-              },
-              "kind": "text",
-              "maxLength": 30,
-              "required": true
-            },
-            {
-              "name": "title",
-              "label": {
-                "fa": "عنوان",
-                "en": "Title"
-              },
-              "kind": "text",
-              "maxLength": 100,
-              "required": true
-            },
-            {
-              "name": "titleFa",
-              "label": {
-                "fa": "عنوان فارسی",
-                "en": "Persian title"
-              },
-              "kind": "text",
-              "maxLength": 100
-            },
-            {
-              "name": "documents",
-              "label": {
-                "fa": "مدارک لازم",
-                "en": "Required documents"
-              },
-              "kind": "text",
-              "maxLength": 400
-            },
-            {
-              "name": "documentsFa",
-              "label": {
-                "fa": "مدارک لازم (فارسی)",
-                "en": "Required documents (fa)"
-              },
-              "kind": "text",
-              "maxLength": 400
-            },
-            {
-              "name": "sortOrder",
-              "label": {
-                "fa": "ترتیب",
-                "en": "Order"
-              },
-              "kind": "number"
-            }
-          ],
-          "modes": {
-            "create": {
-              "title": {
-                "fa": "مدل خرید جدید",
-                "en": "New purchase model"
-              },
-              "submitLabel": {
-                "fa": "ثبت",
-                "en": "Save"
-              },
-              "actionKey": "supply-purchase-model-create"
-            },
-            "edit": {
-              "title": {
-                "fa": "ویرایش مدل خرید",
-                "en": "Edit purchase model"
-              },
-              "actionKey": "supply-purchase-model-edit",
-              "warnOnLeave": true
-            }
-          }
-        }
-      }
-    },
-    "sources": {
-      "supply-purchase-model-grid": {
-        "version": 1,
-        "title": {
-          "fa": "فهرست مدل خرید",
-          "en": "Purchase model list"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "supply-purchase-model",
-            "fields": [
-              "code",
-              "title",
-              "titleFa",
-              "documents",
-              "documentsFa",
-              "sortOrder",
-              "isActive"
-            ],
-            "search": [
-              "code",
-              "title",
-              "titleFa"
-            ],
-            "sort": [
-              "-code"
-            ]
-          }
-        }
+        "description": { "en": "New purchase model / Edit purchase model (one form, create and edit modes)", "fa": "مدل خرید جدید / ویرایش مدل خرید (یک فرم، حالت ایجاد و ویرایش)" },
+        "openIn": "dialog",
+        "create": { "title": { "fa": "مدل خرید جدید", "en": "New purchase model" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
+        "edit": { "title": { "fa": "ویرایش مدل خرید", "en": "Edit purchase model" }, "warnOnLeave": true },
+        "fields": ["code", "title", "titleFa", "documents", "documentsFa", "sortOrder"]
       }
     }
   }

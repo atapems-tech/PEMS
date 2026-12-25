@@ -12,11 +12,7 @@
     "en": "The job plan on the JobPlans table: the required title, the number JP-sequence from the JobPlan counter (no year), the equipment class and the permit and LOTO needs; create and edit are record.create and record.update."
   },
   "payload": {
-    "model": {
-      "module": "work",
-      "slug": "job-plan",
-      "titleField": "title"
-    },
+    "model": { "module": "work", "slug": "job-plan", "titleField": "title" },
     "storage": {
       "adopt": {
         "entity": "JobPlan",
@@ -30,13 +26,7 @@
           "permit-required": "PermitRequired",
           "loto-required": "LOTORequired"
         },
-        "system": {
-          "is-active": "IsActive",
-          "created-at": "CreatedDate",
-          "created-by": "CreatedBy",
-          "updated-at": null,
-          "updated-by": "ModifiedBy"
-        },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }
     },
@@ -44,340 +34,46 @@
       {
         "slug": "job-plan-number",
         "type": "text",
-        "title": {
-          "fa": "شماره طرح کار",
-          "en": "Job plan number"
-        },
+        "title": { "fa": "شماره طرح کار", "en": "Job plan number" },
         "maxLength": 50,
         "numbering": "JP-{counter:JobPlan:GLOBAL:4}",
-        "numberingScheme": {
-          "type": "JobPlan"
-        }
+        "numberingScheme": { "type": "JobPlan" }
       },
-      {
-        "slug": "title",
-        "type": "text",
-        "title": {
-          "fa": "عنوان",
-          "en": "Title"
-        },
-        "required": true,
-        "maxLength": 200,
-        "normalize": [
-          "trim"
-        ]
-      },
-      {
-        "slug": "scope",
-        "type": "text",
-        "title": {
-          "fa": "محدوده",
-          "en": "Scope"
-        },
-        "multiline": true,
-        "maxLength": 2000
-      },
-      {
-        "slug": "estimated-duration-hours",
-        "type": "decimal",
-        "title": {
-          "fa": "ساعت تخمینی",
-          "en": "Estimated hours"
-        },
-        "precision": 9,
-        "scale": 2
-      },
-      {
-        "slug": "safety-requirements",
-        "type": "text",
-        "title": {
-          "fa": "الزامات ایمنی",
-          "en": "Safety requirements"
-        },
-        "multiline": true,
-        "maxLength": 2000
-      },
+      { "slug": "title", "type": "text", "title": { "fa": "عنوان", "en": "Title" }, "required": true, "maxLength": 200, "normalize": ["trim"] },
+      { "slug": "scope", "type": "text", "title": { "fa": "محدوده", "en": "Scope" }, "multiline": true, "maxLength": 2000 },
+      { "slug": "estimated-duration-hours", "type": "decimal", "title": { "fa": "ساعت تخمینی", "en": "Estimated hours" }, "precision": 9, "scale": 2 },
+      { "slug": "safety-requirements", "type": "text", "title": { "fa": "الزامات ایمنی", "en": "Safety requirements" }, "multiline": true, "maxLength": 2000 },
       {
         "slug": "equipment-class",
         "type": "lookup",
-        "title": {
-          "fa": "کلاس تجهیز",
-          "en": "Equipment class"
-        },
+        "title": { "fa": "کلاس تجهیز", "en": "Equipment class" },
         "target": "entity:EquipmentClass",
         "targetLabel": "Name",
         "labelWith": "model"
       },
-      {
-        "slug": "permit-required",
-        "type": "bool",
-        "title": {
-          "fa": "نیازمند مجوز کار",
-          "en": "Permit required"
-        },
-        "default": false
-      },
-      {
-        "slug": "loto-required",
-        "type": "bool",
-        "title": {
-          "fa": "نیازمند LOTO",
-          "en": "LOTO required"
-        },
-        "default": false
-      }
+      { "slug": "permit-required", "type": "bool", "title": { "fa": "نیازمند مجوز کار", "en": "Permit required" }, "default": false },
+      { "slug": "loto-required", "type": "bool", "title": { "fa": "نیازمند LOTO", "en": "LOTO required" }, "default": false }
     ],
-    "rules": {
-      "unique": [
-        {
-          "fields": [
-            "job-plan-number"
-          ],
-          "message": {
-            "fa": "این شماره‌ی طرح کار از قبل ثبت شده است.",
-            "en": "This job plan number is already registered."
-          }
-        }
-      ]
-    },
+    "rules": { "unique": [{ "fields": ["job-plan-number"], "message": { "fa": "این شماره‌ی طرح کار از قبل ثبت شده است.", "en": "This job plan number is already registered." } }] },
     "access": {
-      "everyone": [
-        "read",
-        "create",
-        "edit"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "roles": [
-              "SystemAdmin"
-            ]
-          },
-          {
-            "permission": "JobPlan.View"
-          },
-          {
-            "permission": "JobPlan.Edit"
-          }
-        ]
-      },
-      "gates": {
-        "create": {
-          "permission": "JobPlan.Create"
-        },
-        "edit": {
-          "permission": "JobPlan.Edit"
-        }
-      }
+      "everyone": ["read", "create", "edit"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "JobPlan.View" }, { "permission": "JobPlan.Edit" }] },
+      "gates": { "create": { "permission": "JobPlan.Create" }, "edit": { "permission": "JobPlan.Edit" } }
     },
-    "forms": {
+    "form": {
       "job-plan": {
-        "version": 1,
-        "title": {
-          "en": "New job plan",
-          "fa": "طرح کار جدید"
-        },
-        "description": {
-          "en": "New job plan / Edit the job plan (one form, create and edit modes)",
-          "fa": "طرح کار جدید / ویرایش طرح کار (یک فرم، حالت ایجاد و ویرایش)"
-        },
-        "payload": {
-          "id": "job-plan",
-          "openIn": "dialog",
-          "columns": 2,
-          "fields": [
-            {
-              "name": "jobPlanId",
-              "label": {
-                "en": "Job plan id",
-                "fa": "شناسه‌ی طرح کار"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "title",
-              "label": {
-                "en": "Title",
-                "fa": "عنوان"
-              },
-              "kind": "text",
-              "required": true,
-              "maxLength": 200
-            },
-            {
-              "name": "scope",
-              "label": {
-                "en": "Scope",
-                "fa": "محدوده"
-              },
-              "kind": "text",
-              "maxLength": 2000
-            },
-            {
-              "name": "estimatedDurationHours",
-              "label": {
-                "en": "Estimated hours",
-                "fa": "ساعت تخمینی"
-              },
-              "kind": "number"
-            },
-            {
-              "name": "safetyRequirements",
-              "label": {
-                "en": "Safety requirements",
-                "fa": "الزامات ایمنی"
-              },
-              "kind": "text",
-              "maxLength": 2000
-            },
-            {
-              "name": "equipmentClassId",
-              "label": {
-                "en": "Equipment class",
-                "fa": "کلاس تجهیز"
-              },
-              "kind": "select",
-              "optionsFrom": "job-plan-equipment-classes"
-            },
-            {
-              "name": "permitRequired",
-              "label": {
-                "en": "Permit required",
-                "fa": "نیازمند مجوز کار"
-              },
-              "kind": "checkbox"
-            },
-            {
-              "name": "lotoRequired",
-              "label": {
-                "en": "LOTO required",
-                "fa": "نیازمند LOTO"
-              },
-              "kind": "checkbox"
-            }
-          ],
-          "modes": {
-            "create": {
-              "title": {
-                "en": "New job plan",
-                "fa": "طرح کار جدید"
-              },
-              "submitLabel": {
-                "en": "Create",
-                "fa": "ایجاد"
-              },
-              "actionKey": "job-plan-create",
-              "fields": {
-                "jobPlanId": null
-              }
-            },
-            "edit": {
-              "title": {
-                "en": "Edit the job plan",
-                "fa": "ویرایش طرح کار"
-              },
-              "actionKey": "job-plan-edit",
-              "load": {
-                "source": "job-plan-form",
-                "args": {
-                  "id": "param:jobPlanId"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "sources": {
-      "job-plan-equipment-classes": {
-        "version": 1,
-        "title": {
-          "en": "Equipment classes",
-          "fa": "کلاس‌های تجهیز"
-        },
-        "description": {
-          "en": "Equipment classes",
-          "fa": "کلاس‌های تجهیز"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "EquipmentClass",
-            "value": "EquipmentClassId",
-            "label": "{Code} {Name}",
-            "active": "IsActive",
-            "orderBy": "Name"
-          }
-        }
-      },
-      "job-plan-form": {
-        "version": 1,
-        "title": {
-          "fa": "طرح کار",
-          "en": "Job plan"
-        },
-        "description": {
-          "fa": "مقادیر ذخیره‌شده‌ی یک طرح کار برای فرم ویرایش",
-          "en": "The saved values of one job plan for its edit form"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "JobPlan.Edit",
-          "parameters": {
-            "recordType": "work.job-plan",
-            "fields": [
-              "title",
-              "scope",
-              "estimated-duration-hours",
-              "safety-requirements",
-              "equipment-class",
-              "permit-required",
-              "loto-required"
-            ],
-            "where": {
-              "id": "param:id"
-            },
-            "asStored": true,
-            "as": {
-              "estimatedDurationHours": "estimated-duration-hours",
-              "safetyRequirements": "safety-requirements",
-              "equipmentClassId": "equipment-class",
-              "permitRequired": "permit-required",
-              "lotoRequired": "loto-required"
-            }
-          }
-        }
-      }
-    },
-    "actions": {
-      "job-plan-create": {
-        "version": 1,
-        "title": {
-          "en": "New job plan",
-          "fa": "طرح کار جدید"
-        },
-        "description": {
-          "en": "New job plan",
-          "fa": "طرح کار جدید"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "record.create",
-          "permission": "JobPlan.Create",
-          "parameters": {
-            "recordType": "work.job-plan",
+        "description": { "en": "New job plan / Edit the job plan (one form, create and edit modes)", "fa": "طرح کار جدید / ویرایش طرح کار (یک فرم، حالت ایجاد و ویرایش)" },
+        "openIn": "dialog",
+        "create": {
+          "title": { "en": "New job plan", "fa": "طرح کار جدید" },
+          "submitLabel": { "en": "Create", "fa": "ایجاد" },
+          "fields": { "jobPlanId": null },
+          "save": {
+            "permission": "JobPlan.Create",
+            "success": { "en": "The job plan was created.", "fa": "Job Plan ساخته شد." },
+            "redirect": "/p/job-plans",
+            "handler": "record.create",
             "gate": "create",
             "map": {
               "title": "title",
@@ -388,32 +84,17 @@
               "permitRequired": "permit-required",
               "lotoRequired": "loto-required"
             },
-            "required": [
-              "title"
-            ]
-          },
-          "success": {
-            "en": "The job plan was created.",
-            "fa": "Job Plan ساخته شد."
-          },
-          "redirect": "/p/job-plans"
-        }
-      },
-      "job-plan-edit": {
-        "version": 1,
-        "title": {
-          "en": "Edit the job plan",
-          "fa": "ویرایش طرح کار"
+            "required": ["title"]
+          }
         },
-        "description": {
-          "en": "Edit the job plan",
-          "fa": "ویرایش طرح کار"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "permission": "JobPlan.Edit",
-          "parameters": {
+        "edit": {
+          "title": { "en": "Edit the job plan", "fa": "ویرایش طرح کار" },
+          "load": { "source": "job-plan-form", "args": { "id": "param:jobPlanId" } },
+          "save": {
+            "title": { "en": "Edit the job plan", "fa": "ویرایش طرح کار" },
+            "permission": "JobPlan.Edit",
+            "success": { "en": "The job plan was updated.", "fa": "Job Plan ویرایش شد." },
+            "redirect": "/JobPlan/Details/{jobPlanId}",
             "steps": [
               {
                 "as": "plan",
@@ -430,21 +111,49 @@
                     "permitRequired": "permit-required",
                     "lotoRequired": "loto-required"
                   },
-                  "required": [
-                    "title"
-                  ]
+                  "required": ["title"]
                 },
-                "values": {
-                  "id": "field:jobPlanId"
-                }
+                "values": { "id": "field:jobPlanId" }
               }
             ]
+          }
+        },
+        "fields": [
+          { "name": "jobPlanId", "label": { "en": "Job plan id", "fa": "شناسه‌ی طرح کار" }, "kind": "number", "required": true },
+          "title",
+          { "name": "scope", "kind": "text", "span": null },
+          { "name": "estimatedDurationHours", "label": { "en": "Estimated hours", "fa": "ساعت تخمینی" }, "kind": "number" },
+          { "name": "safetyRequirements", "label": { "en": "Safety requirements", "fa": "الزامات ایمنی" }, "maxLength": 2000 },
+          { "name": "equipmentClassId", "label": { "en": "Equipment class", "fa": "کلاس تجهیز" }, "kind": "select", "optionsFrom": "job-plan-equipment-classes" },
+          { "name": "permitRequired", "label": { "en": "Permit required", "fa": "نیازمند مجوز کار" }, "kind": "checkbox" },
+          { "name": "lotoRequired", "label": { "en": "LOTO required", "fa": "نیازمند LOTO" }, "kind": "checkbox" }
+        ],
+        "reads": {
+          "job-plan-equipment-classes": {
+            "title": { "en": "Equipment classes", "fa": "کلاس‌های تجهیز" },
+            "kind": "provider",
+            "provider": "entity-options",
+            "entity": "EquipmentClass",
+            "value": "EquipmentClassId",
+            "label": "{Code} {Name}",
+            "active": "IsActive",
+            "orderBy": "Name"
           },
-          "success": {
-            "en": "The job plan was updated.",
-            "fa": "Job Plan ویرایش شد."
-          },
-          "redirect": "/JobPlan/Details/{jobPlanId}"
+          "job-plan-form": {
+            "title": { "fa": "طرح کار", "en": "Job plan" },
+            "description": { "fa": "مقادیر ذخیره‌شده‌ی یک طرح کار برای فرم ویرایش", "en": "The saved values of one job plan for its edit form" },
+            "permission": "JobPlan.Edit",
+            "fields": ["title", "scope", "estimated-duration-hours", "safety-requirements", "equipment-class", "permit-required", "loto-required"],
+            "where": { "id": "param:id" },
+            "asStored": true,
+            "as": {
+              "estimatedDurationHours": "estimated-duration-hours",
+              "safetyRequirements": "safety-requirements",
+              "equipmentClassId": "equipment-class",
+              "permitRequired": "permit-required",
+              "lotoRequired": "loto-required"
+            }
+          }
         }
       }
     }

@@ -12,151 +12,58 @@
     "en": "One staged MRS import row on the table MrsImportRows, read only: the import batches that made a material, on the material details page."
   },
   "payload": {
-    "model": {
-      "module": "warehouse",
-      "slug": "import-row",
-      "titleField": "raw-mrs-no"
-    },
+    "model": { "module": "warehouse", "slug": "import-row", "titleField": "raw-mrs-no" },
     "storage": {
       "adopt": {
         "entity": "MrsImportRow",
         "write": false,
-        "columns": {
-          "batch": "MrsImportBatchId",
-          "raw-mrs-no": "RawMrsNo",
-          "raw-supplier": "RawSupplier",
-          "raw-po-no": "RawPoNo",
-          "result-material-item": "ResultMaterialItemId"
-        },
-        "system": {
-          "is-active": null,
-          "created-at": "CreatedDate",
-          "created-by": null,
-          "updated-at": null,
-          "updated-by": null
-        }
+        "columns": { "batch": "MrsImportBatchId", "raw-mrs-no": "RawMrsNo", "raw-supplier": "RawSupplier", "raw-po-no": "RawPoNo", "result-material-item": "ResultMaterialItemId" },
+        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
     "fields": [
       {
         "slug": "batch",
         "type": "lookup",
-        "title": {
-          "fa": "دسته‌ی ورود",
-          "en": "Import batch"
-        },
+        "title": { "fa": "دسته‌ی ورود", "en": "Import batch" },
         "target": "entity:MrsImportBatch",
         "targetLabel": "SourceFileName",
         "labelWith": "model",
         "required": true
       },
-      {
-        "slug": "raw-mrs-no",
-        "type": "text",
-        "title": {
-          "fa": "شماره‌ی MRS",
-          "en": "MRS no"
-        },
-        "multiline": true
-      },
-      {
-        "slug": "raw-supplier",
-        "type": "text",
-        "title": {
-          "fa": "تأمین‌کننده",
-          "en": "Supplier"
-        },
-        "multiline": true
-      },
-      {
-        "slug": "raw-po-no",
-        "type": "text",
-        "title": {
-          "fa": "شماره‌ی سفارش",
-          "en": "PO no"
-        },
-        "multiline": true
-      },
+      { "slug": "raw-mrs-no", "type": "text", "title": { "fa": "شماره‌ی MRS", "en": "MRS no" }, "multiline": true },
+      { "slug": "raw-supplier", "type": "text", "title": { "fa": "تأمین‌کننده", "en": "Supplier" }, "multiline": true },
+      { "slug": "raw-po-no", "type": "text", "title": { "fa": "شماره‌ی سفارش", "en": "PO no" }, "multiline": true },
       {
         "slug": "result-material-item",
         "type": "lookup",
-        "title": {
-          "fa": "متریال",
-          "en": "Material"
-        },
+        "title": { "fa": "متریال", "en": "Material" },
         "target": "entity:MaterialItem",
         "targetLabel": "MaterialCode",
         "labelWith": "model"
       }
     ],
     "access": {
-      "everyone": [
-        "read"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "permission": "MaterialItem.View"
-          }
-        ]
-      }
+      "everyone": ["read"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": { "default": "none", "rules": [{ "permission": "MaterialItem.View" }] }
     },
     "sources": {
       "material-item-imports": {
         "version": 1,
-        "title": {
-          "fa": "منبع ورود یک ماده",
-          "en": "Import sources of a material"
-        },
-        "description": {
-          "fa": "منبع ورود یک ماده",
-          "en": "Import sources of a material"
-        },
+        "title": { "fa": "منبع ورود یک ماده", "en": "Import sources of a material" },
+        "description": { "fa": "منبع ورود یک ماده", "en": "Import sources of a material" },
         "payload": {
           "kind": "grid",
           "provider": "record",
           "permission": "MaterialItem.View",
           "parameters": {
             "recordType": "warehouse.import-row",
-            "fields": [
-              "id",
-              "batch",
-              "raw-mrs-no",
-              "raw-supplier",
-              "raw-po-no"
-            ],
-            "where": {
-              "result-material-item": "param:materialItemId"
-            },
-            "sort": [
-              "-batch.ImportDate",
-              "-id"
-            ],
-            "lookups": [
-              {
-                "name": "sourceFile",
-                "field": "batch",
-                "label": "SourceFileName",
-                "columns": {
-                  "importDate": "ImportDate"
-                }
-              }
-            ],
-            "as": {
-              "mrsImportBatchId": "batch",
-              "mrsNo": "raw-mrs-no",
-              "supplier": "raw-supplier",
-              "poNo": "raw-po-no"
-            }
+            "fields": ["id", "batch", "raw-mrs-no", "raw-supplier", "raw-po-no"],
+            "where": { "result-material-item": "param:materialItemId" },
+            "sort": ["-batch.ImportDate", "-id"],
+            "lookups": [{ "name": "sourceFile", "field": "batch", "label": "SourceFileName", "columns": { "importDate": "ImportDate" } }],
+            "as": { "mrsImportBatchId": "batch", "mrsNo": "raw-mrs-no", "supplier": "raw-supplier", "poNo": "raw-po-no" }
           }
         }
       }

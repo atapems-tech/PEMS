@@ -12,18 +12,11 @@
     "en": "One status change of a store requisition on the table StoreRequisitionStatusHistories, written by the steps of the flow."
   },
   "payload": {
-    "model": {
-      "module": "warehouse",
-      "slug": "store-requisition-history",
-      "titleField": "to-status"
-    },
+    "model": { "module": "warehouse", "slug": "store-requisition-history", "titleField": "to-status" },
     "storage": {
       "adopt": {
         "entity": "StoreRequisitionStatusHistory",
-        "table": {
-          "name": "StoreRequisitionStatusHistories",
-          "key": "StoreRequisitionStatusHistoryId"
-        },
+        "table": { "name": "StoreRequisitionStatusHistories", "key": "StoreRequisitionStatusHistoryId" },
         "write": true,
         "columns": {
           "store-requisition": "StoreRequisitionId",
@@ -34,151 +27,51 @@
           "reason": "Reason",
           "request-key": "RequestKey"
         },
-        "system": {
-          "is-active": null,
-          "created-at": null,
-          "created-by": null,
-          "updated-at": null,
-          "updated-by": null
-        }
+        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
     "fields": [
       {
         "slug": "store-requisition",
         "type": "lookup",
-        "title": {
-          "fa": "درخواست کالا",
-          "en": "Store requisition"
-        },
+        "title": { "fa": "درخواست کالا", "en": "Store requisition" },
         "target": "warehouse.store-requisition",
         "required": true
       },
-      {
-        "slug": "from-status",
-        "type": "text",
-        "title": {
-          "fa": "از",
-          "en": "From"
-        },
-        "maxLength": 50
-      },
-      {
-        "slug": "to-status",
-        "type": "text",
-        "title": {
-          "fa": "به",
-          "en": "To"
-        },
-        "maxLength": 50
-      },
+      { "slug": "from-status", "type": "text", "title": { "fa": "از", "en": "From" }, "maxLength": 50 },
+      { "slug": "to-status", "type": "text", "title": { "fa": "به", "en": "To" }, "maxLength": 50 },
       {
         "slug": "changed-by",
         "type": "lookup",
-        "title": {
-          "fa": "تغییردهنده",
-          "en": "Changed by"
-        },
+        "title": { "fa": "تغییردهنده", "en": "Changed by" },
         "target": "entity:Employee",
         "targetLabel": "{FirstName} {LastName}",
         "labelWith": "model"
       },
-      {
-        "slug": "changed-date",
-        "type": "datetime",
-        "title": {
-          "fa": "تاریخ تغییر",
-          "en": "Changed"
-        }
-      },
-      {
-        "slug": "reason",
-        "type": "text",
-        "title": {
-          "fa": "دلیل",
-          "en": "Reason"
-        },
-        "multiline": true
-      },
-      {
-        "slug": "request-key",
-        "type": "text",
-        "title": {
-          "fa": "کلید درخواست",
-          "en": "Request key"
-        },
-        "maxLength": 64
-      }
+      { "slug": "changed-date", "type": "datetime", "title": { "fa": "تاریخ تغییر", "en": "Changed" } },
+      { "slug": "reason", "type": "text", "title": { "fa": "دلیل", "en": "Reason" }, "multiline": true },
+      { "slug": "request-key", "type": "text", "title": { "fa": "کلید درخواست", "en": "Request key" }, "maxLength": 64 }
     ],
     "access": {
-      "everyone": [
-        "read",
-        "create",
-        "edit",
-        "steps"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "permission": "StoreRequisition.View"
-          }
-        ]
-      }
+      "everyone": ["read", "create", "edit", "steps"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": { "default": "none", "rules": [{ "permission": "StoreRequisition.View" }] }
     },
     "sources": {
       "store-requisition-history": {
         "version": 1,
-        "title": {
-          "fa": "تاریخچه‌ی وضعیت درخواست کالا",
-          "en": "Store requisition status history"
-        },
-        "description": {
-          "fa": "تاریخچه‌ی وضعیت درخواست کالا",
-          "en": "Store requisition status history"
-        },
+        "title": { "fa": "تاریخچه‌ی وضعیت درخواست کالا", "en": "Store requisition status history" },
+        "description": { "fa": "تاریخچه‌ی وضعیت درخواست کالا", "en": "Store requisition status history" },
         "payload": {
           "kind": "grid",
           "provider": "record",
           "parameters": {
             "recordType": "warehouse.store-requisition-history",
-            "fields": [
-              "id",
-              "changed-date",
-              "from-status",
-              "to-status",
-              "reason",
-              {
-                "name": "changed-by",
-                "hidden": true
-              }
-            ],
-            "where": {
-              "store-requisition": "param:id"
-            },
-            "sort": [
-              "-changed-date"
-            ],
-            "lookups": [
-              {
-                "name": "by",
-                "field": "changed-by",
-                "label": "{FirstName} {LastName}"
-              }
-            ],
-            "as": {
-              "date": "changed-date",
-              "from": "from-status",
-              "to": "to-status"
-            }
+            "fields": ["id", "changed-date", "from-status", "to-status", "reason", { "name": "changed-by", "hidden": true }],
+            "where": { "store-requisition": "param:id" },
+            "sort": ["-changed-date"],
+            "lookups": [{ "name": "by", "field": "changed-by", "label": "{FirstName} {LastName}" }],
+            "as": { "date": "changed-date", "from": "from-status", "to": "to-status" }
           },
           "permission": "StoreRequisition.View"
         }

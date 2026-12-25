@@ -12,86 +12,30 @@
       "module": "supply",
       "slug": "supplier-evaluation",
       "titleField": "code",
-      "legacy": {
-        "recordType": "supply-supplier-evaluation"
-      },
-      "origin": {
-        "kind": "record-type",
-        "key": "supply-supplier-evaluation",
-        "props": [
-          "titleField",
-          "fields",
-          "permissions",
-          "listPage",
-          "defaults"
-        ]
-      }
+      "legacy": { "recordType": "supply-supplier-evaluation" },
+      "origin": { "kind": "record-type", "key": "supply-supplier-evaluation", "props": ["titleField", "fields", "permissions", "listPage", "defaults"] }
     },
+    "menu": { "in": "supply", "order": 8 },
     "fields": [
       {
         "name": "code",
         "type": "text",
-        "title": {
-          "fa": "شماره",
-          "en": "Number"
-        },
+        "title": { "fa": "شماره", "en": "Number" },
         "maxLength": 30,
         "unique": true,
         "numbering": "SE-{jyyyy}-{seq:4}",
         "searchable": true,
         "sortable": "desc"
       },
-      {
-        "name": "vendorId",
-        "type": "number",
-        "title": {
-          "fa": "تأمین‌کننده",
-          "en": "Supplier"
-        },
-        "required": true
-      },
-      {
-        "name": "purchaseOrderId",
-        "type": "number",
-        "title": {
-          "fa": "سفارش خرید",
-          "en": "Purchase order"
-        }
-      },
-      {
-        "name": "kindId",
-        "type": "lookup",
-        "title": {
-          "fa": "نوع ارزیابی",
-          "en": "Evaluation kind"
-        },
-        "target": "supply-code",
-        "required": true
-      },
-      {
-        "name": "evaluationDate",
-        "type": "date",
-        "title": {
-          "fa": "تاریخ ارزیابی",
-          "en": "Evaluation date"
-        },
-        "required": true
-      },
-      {
-        "name": "evaluator",
-        "type": "user",
-        "title": {
-          "fa": "ارزیاب",
-          "en": "Evaluator"
-        }
-      },
+      { "name": "vendorId", "type": "number", "title": { "fa": "تأمین‌کننده", "en": "Supplier" }, "required": true },
+      { "name": "purchaseOrderId", "type": "number", "title": { "fa": "سفارش خرید", "en": "Purchase order" } },
+      { "name": "kindId", "type": "lookup", "title": { "fa": "نوع ارزیابی", "en": "Evaluation kind" }, "target": "supply-code", "required": true },
+      { "name": "evaluationDate", "type": "date", "title": { "fa": "تاریخ ارزیابی", "en": "Evaluation date" }, "required": true },
+      { "name": "evaluator", "type": "user", "title": { "fa": "ارزیاب", "en": "Evaluator" } },
       {
         "name": "qualityScore",
         "type": "decimal",
-        "title": {
-          "fa": "کیفیت (۳۰٪)",
-          "en": "Quality (30%)"
-        },
+        "title": { "fa": "کیفیت (۳۰٪)", "en": "Quality (30%)" },
         "precision": 5,
         "scale": 2,
         "min": 0,
@@ -101,10 +45,7 @@
       {
         "name": "deliveryScore",
         "type": "decimal",
-        "title": {
-          "fa": "زمان تحویل (۲۵٪)",
-          "en": "Delivery time (25%)"
-        },
+        "title": { "fa": "زمان تحویل (۲۵٪)", "en": "Delivery time (25%)" },
         "precision": 5,
         "scale": 2,
         "min": 0,
@@ -114,10 +55,7 @@
       {
         "name": "commercialScore",
         "type": "decimal",
-        "title": {
-          "fa": "شرایط تجاری (۱۵٪)",
-          "en": "Commercial terms (15%)"
-        },
+        "title": { "fa": "شرایط تجاری (۱۵٪)", "en": "Commercial terms (15%)" },
         "precision": 5,
         "scale": 2,
         "min": 0,
@@ -127,10 +65,7 @@
       {
         "name": "serviceScore",
         "type": "decimal",
-        "title": {
-          "fa": "خدمات و پاسخ‌گویی (۱۵٪)",
-          "en": "Service and response (15%)"
-        },
+        "title": { "fa": "خدمات و پاسخ‌گویی (۱۵٪)", "en": "Service and response (15%)" },
         "precision": 5,
         "scale": 2,
         "min": 0,
@@ -140,10 +75,7 @@
       {
         "name": "documentationScore",
         "type": "decimal",
-        "title": {
-          "fa": "مدارک (۱۰٪)",
-          "en": "Documents (10%)"
-        },
+        "title": { "fa": "مدارک (۱۰٪)", "en": "Documents (10%)" },
         "precision": 5,
         "scale": 2,
         "min": 0,
@@ -153,10 +85,7 @@
       {
         "name": "hseScore",
         "type": "decimal",
-        "title": {
-          "fa": "ایمنی و محیط‌زیست (۵٪)",
-          "en": "Safety and environment (5%)"
-        },
+        "title": { "fa": "ایمنی و محیط‌زیست (۵٪)", "en": "Safety and environment (5%)" },
         "precision": 5,
         "scale": 2,
         "min": 0,
@@ -166,10 +95,7 @@
       {
         "name": "surveyScore",
         "type": "decimal",
-        "title": {
-          "fa": "امتیاز نظرسنجی (اطلاعاتی)",
-          "en": "Survey score (information)"
-        },
+        "title": { "fa": "امتیاز نظرسنجی (اطلاعاتی)", "en": "Survey score (information)" },
         "precision": 5,
         "scale": 2,
         "min": 0,
@@ -178,10 +104,7 @@
       {
         "name": "totalScore",
         "type": "decimal",
-        "title": {
-          "fa": "امتیاز وزنی",
-          "en": "Weighted score"
-        },
+        "title": { "fa": "امتیاز وزنی", "en": "Weighted score" },
         "precision": 5,
         "scale": 2,
         "compute": "values.qualityScore * 0.30 + values.deliveryScore * 0.25 + values.commercialScore * 0.15 + values.serviceScore * 0.15 + values.documentationScore * 0.10 + values.hseScore * 0.05"
@@ -189,148 +112,159 @@
       {
         "name": "band",
         "type": "text",
-        "title": {
-          "fa": "سطح",
-          "en": "Level"
-        },
+        "title": { "fa": "سطح", "en": "Level" },
         "maxLength": 2,
         "compute": "values.totalScore >= 85 ? 'A' : values.totalScore >= 70 ? 'B' : values.totalScore >= 45 ? 'C' : 'D'",
         "searchable": true
       },
-      {
-        "name": "strengths",
-        "type": "text",
-        "title": {
-          "fa": "نقاط قوت",
-          "en": "Strengths"
-        },
-        "multiline": true
-      },
-      {
-        "name": "improvements",
-        "type": "text",
-        "title": {
-          "fa": "نیازهای بهبود",
-          "en": "Improvement needs"
-        },
-        "multiline": true
-      },
-      {
-        "name": "status",
-        "type": "status",
-        "title": {
-          "fa": "وضعیت",
-          "en": "Status"
-        },
-        "workflow": "supply-evaluation-approval"
-      }
+      { "name": "strengths", "type": "text", "title": { "fa": "نقاط قوت", "en": "Strengths" }, "multiline": true },
+      { "name": "improvements", "type": "text", "title": { "fa": "نیازهای بهبود", "en": "Improvement needs" }, "multiline": true },
+      { "name": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" }, "workflow": "supply-evaluation-approval" }
     ],
-    "access": {
-      "permissions": {
-        "read": "Supply.View",
-        "create": "Supply.Evaluate",
-        "edit": "Supply.Evaluate",
-        "delete": "Supply.Approve"
+    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Evaluate", "edit": "Supply.Evaluate", "delete": "Supply.Approve" } },
+    "list": {
+      "page": "/p/supply-evaluations",
+      "supply-evaluations": {
+        "title": { "fa": "ارزیابی تأمین‌کنندگان", "en": "Supplier evaluations" },
+        "description": null,
+        "permission": "Supply.View",
+        "columns": [
+          { "key": "code", "width": 200 },
+          "vendorId",
+          "purchaseOrderId",
+          { "key": "kindIdName", "width": 200 },
+          "evaluationDate",
+          { "key": "evaluator", "width": 200 },
+          "qualityScore",
+          "deliveryScore",
+          "commercialScore",
+          "serviceScore",
+          "documentationScore",
+          "hseScore",
+          "surveyScore",
+          "totalScore",
+          { "key": "band", "width": 200 },
+          { "key": "status", "width": 200, "header": null },
+          { "key": "isActive", "width": 90 }
+        ],
+        "width": 160,
+        "buttons": [{ "key": "edit", "url": "/f/supply-supplier-evaluation/{id}" }, { "key": "toggle", "url": "/a/supply-supplier-evaluation-toggle" }],
+        "buttonsWidth": 240,
+        "args": { "newUrl": "/f/supply-supplier-evaluation", "newLabel": { "fa": "جدید", "en": "New" } },
+        "rows": {
+          "key": "supply-supplier-evaluation-grid",
+          "title": { "fa": "فهرست ارزیابی عملکرد تأمین‌کننده", "en": "Supplier performance evaluation list" },
+          "description": null,
+          "fields": [
+            "code",
+            "vendorId",
+            "purchaseOrderId",
+            "kindId",
+            "evaluationDate",
+            "evaluator",
+            "qualityScore",
+            "deliveryScore",
+            "commercialScore",
+            "serviceScore",
+            "documentationScore",
+            "hseScore",
+            "surveyScore",
+            "totalScore",
+            "band",
+            "status",
+            "isActive"
+          ],
+          "search": ["code", "band"],
+          "sort": ["-code"],
+          "lookups": { "kindIdName": "kindId.title" }
+        }
       }
     },
-    "list": {
-      "page": "/p/supply-evaluations"
-    },
-    "defaults": {
-      "evaluator": "$user"
-    },
-    "sources": {
-      "supply-stats-evaluations": {
-        "version": 1,
-        "title": {
-          "fa": "میانگین ارزیابی",
-          "en": "Evaluation average"
+    "form": {
+      "supply-supplier-evaluation": {
+        "description": {
+          "en": "New supplier performance evaluation / Edit supplier performance evaluation (one form, create and edit modes)",
+          "fa": "ارزیابی عملکرد تأمین‌کننده جدید / ویرایش ارزیابی عملکرد تأمین‌کننده (یک فرم، حالت ایجاد و ویرایش)"
         },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "supply-supplier-evaluation",
-            "measures": [
+        "openIn": "dialog",
+        "create": {
+          "title": { "fa": "ارزیابی عملکرد تأمین‌کننده جدید", "en": "New supplier performance evaluation" },
+          "submitLabel": { "fa": "ثبت", "en": "Save" },
+          "save": {
+            "description": null,
+            "success": { "fa": "ارزیابی عملکرد تأمین‌کننده ثبت شد.", "en": "Supplier performance evaluation saved." },
+            "redirect": "/p/supply-evaluations",
+            "steps": [
               {
-                "name": "count",
-                "fn": "count"
+                "handler": "record.create",
+                "as": "rec",
+                "parameters": {
+                  "recordType": "supply-supplier-evaluation",
+                  "map": {
+                    "vendorId": "vendorId",
+                    "purchaseOrderId": "purchaseOrderId",
+                    "kindId": "kindId",
+                    "evaluationDate": "evaluationDate",
+                    "evaluator": "evaluator",
+                    "qualityScore": "qualityScore",
+                    "deliveryScore": "deliveryScore",
+                    "commercialScore": "commercialScore",
+                    "serviceScore": "serviceScore",
+                    "documentationScore": "documentationScore",
+                    "hseScore": "hseScore",
+                    "surveyScore": "surveyScore",
+                    "strengths": "strengths",
+                    "improvements": "improvements"
+                  },
+                  "required": ["vendorId", "kindId", "evaluationDate", "qualityScore", "deliveryScore", "commercialScore", "serviceScore", "documentationScore", "hseScore"],
+                  "defaults": { "evaluator": "$user" }
+                }
               },
               {
-                "name": "average",
-                "fn": "avg",
-                "field": "totalScore"
+                "handler": "workflow.start",
+                "values": { "recordId": "step:rec.id" },
+                "parameters": { "workflow": "supply-evaluation-approval", "recordType": "supply-supplier-evaluation" }
               }
             ]
           }
+        },
+        "edit": { "title": { "fa": "ویرایش ارزیابی عملکرد تأمین‌کننده", "en": "Edit supplier performance evaluation" }, "warnOnLeave": true },
+        "fields": [
+          { "name": "vendorId", "kind": "select", "optionsFrom": "po-vendors", "searched": true },
+          { "name": "purchaseOrderId", "kind": "select", "optionsFrom": "irn-purchase-orders", "searched": true },
+          { "name": "kindId", "optionsFrom": "supply-code-evaluation-kind-options" },
+          "evaluationDate",
+          { "name": "evaluator", "kind": "text" },
+          "qualityScore",
+          "deliveryScore",
+          "commercialScore",
+          "serviceScore",
+          "documentationScore",
+          "hseScore",
+          "surveyScore",
+          { "name": "strengths", "kind": "textArea" },
+          { "name": "improvements", "kind": "textArea" }
+        ]
+      }
+    },
+    "defaults": { "evaluator": "$user" },
+    "sources": {
+      "supply-stats-evaluations": {
+        "version": 1,
+        "title": { "fa": "میانگین ارزیابی", "en": "Evaluation average" },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": { "recordType": "supply-supplier-evaluation", "measures": [{ "name": "count", "fn": "count" }, { "name": "average", "fn": "avg", "field": "totalScore" }] }
         }
       },
       "supply-stats-evaluations-by-level": {
         "version": 1,
-        "title": {
-          "fa": "ارزیابی‌ها به تفکیک سطح",
-          "en": "Evaluations by level"
-        },
+        "title": { "fa": "ارزیابی‌ها به تفکیک سطح", "en": "Evaluations by level" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "supply-supplier-evaluation",
-            "measures": [
-              {
-                "name": "count",
-                "fn": "count"
-              }
-            ],
-            "groupBy": "band"
-          }
-        }
-      },
-      "supply-supplier-evaluation-grid": {
-        "version": 1,
-        "title": {
-          "fa": "فهرست ارزیابی عملکرد تأمین‌کننده",
-          "en": "Supplier performance evaluation list"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "supply-supplier-evaluation",
-            "fields": [
-              "code",
-              "vendorId",
-              "purchaseOrderId",
-              "kindId",
-              "evaluationDate",
-              "evaluator",
-              "qualityScore",
-              "deliveryScore",
-              "commercialScore",
-              "serviceScore",
-              "documentationScore",
-              "hseScore",
-              "surveyScore",
-              "totalScore",
-              "band",
-              "status",
-              "isActive"
-            ],
-            "search": [
-              "code",
-              "band"
-            ],
-            "sort": [
-              "-code"
-            ],
-            "lookups": [
-              {
-                "name": "kindIdName",
-                "field": "kindId",
-                "label": "title"
-              }
-            ]
-          }
+          "parameters": { "recordType": "supply-supplier-evaluation", "measures": [{ "name": "count", "fn": "count" }], "groupBy": "band" }
         }
       }
     }

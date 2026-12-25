@@ -12,18 +12,12 @@
     "en": "The procurement packages on the table ProcurementPackages: number, project, stage and status; the stage change, MR link, clarifications, approval and closeout are actions of this model."
   },
   "payload": {
-    "model": {
-      "module": "core",
-      "slug": "procurement-package",
-      "titleField": "package-number"
-    },
+    "model": { "module": "core", "slug": "procurement-package", "titleField": "package-number" },
+    "menu": { "in": "proc.sub.purchasing", "order": 20, "key": "proc.package", "title": { "en": "Procurement Package", "fa": "پکیج خرید" }, "icon": "bi-folder2-open" },
     "storage": {
       "adopt": {
         "entity": "ProcurementPackage",
-        "table": {
-          "name": "ProcurementPackages",
-          "key": "ProcurementPackageId"
-        },
+        "table": { "name": "ProcurementPackages", "key": "ProcurementPackageId" },
         "write": true,
         "columns": {
           "package-number": "PackageNumber",
@@ -39,38 +33,22 @@
           "inspection-notes": "InspectionNotes",
           "closed-date": "ClosedDate"
         },
-        "system": {
-          "is-active": "IsActive",
-          "created-at": "CreatedDate",
-          "created-by": "CreatedBy",
-          "updated-at": null,
-          "updated-by": "ModifiedBy"
-        }
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
     },
     "fields": [
       {
         "slug": "package-number",
         "type": "text",
-        "title": {
-          "fa": "شماره بسته",
-          "en": "Package number"
-        },
+        "title": { "fa": "شماره بسته", "en": "Package number" },
         "required": true,
         "maxLength": 50,
-        "numberingScheme": {
-          "type": "ProcurementPackage",
-          "project": "project",
-          "discipline": "discipline"
-        }
+        "numberingScheme": { "type": "ProcurementPackage", "project": "project", "discipline": "discipline" }
       },
       {
         "slug": "project",
         "type": "lookup",
-        "title": {
-          "fa": "پروژه",
-          "en": "Project"
-        },
+        "title": { "fa": "پروژه", "en": "Project" },
         "required": true,
         "target": "entity:Project",
         "targetLabel": "ProjectName",
@@ -79,109 +57,23 @@
       {
         "slug": "discipline",
         "type": "lookup",
-        "title": {
-          "fa": "دیسیپلین",
-          "en": "Discipline"
-        },
+        "title": { "fa": "دیسیپلین", "en": "Discipline" },
         "target": "entity:Discipline",
         "targetLabel": "Name",
         "labelWith": "model"
       },
-      {
-        "slug": "title",
-        "type": "text",
-        "title": {
-          "fa": "عنوان",
-          "en": "Title"
-        },
-        "required": true,
-        "maxLength": 300
-      },
-      {
-        "slug": "description",
-        "type": "text",
-        "title": {
-          "fa": "شرح",
-          "en": "Description"
-        },
-        "multiline": true,
-        "maxLength": 1000
-      },
-      {
-        "slug": "stage",
-        "type": "text",
-        "title": {
-          "fa": "مرحله",
-          "en": "Stage"
-        },
-        "maxLength": 50,
-        "default": "MR"
-      },
-      {
-        "slug": "package-status",
-        "type": "text",
-        "title": {
-          "fa": "وضعیت",
-          "en": "Status"
-        },
-        "maxLength": 50,
-        "default": "Open"
-      },
-      {
-        "slug": "criticality-class",
-        "type": "text",
-        "title": {
-          "fa": "کلاس بحرانیت",
-          "en": "Criticality class"
-        }
-      },
-      {
-        "slug": "risk-level",
-        "type": "text",
-        "title": {
-          "fa": "سطح ریسک",
-          "en": "Risk level"
-        }
-      },
-      {
-        "slug": "requires-inspection",
-        "type": "bool",
-        "title": {
-          "fa": "نیازمند بازرسی",
-          "en": "Requires inspection"
-        },
-        "default": false
-      },
-      {
-        "slug": "inspection-notes",
-        "type": "text",
-        "title": {
-          "fa": "یادداشت بازرسی",
-          "en": "Inspection notes"
-        },
-        "multiline": true
-      },
-      {
-        "slug": "closed-date",
-        "type": "datetime",
-        "title": {
-          "fa": "تاریخ بستن",
-          "en": "Closed"
-        }
-      }
+      { "slug": "title", "type": "text", "title": { "fa": "عنوان", "en": "Title" }, "required": true, "maxLength": 300 },
+      { "slug": "description", "type": "text", "title": { "fa": "شرح", "en": "Description" }, "multiline": true, "maxLength": 1000 },
+      { "slug": "stage", "type": "text", "title": { "fa": "مرحله", "en": "Stage" }, "maxLength": 50, "default": "MR" },
+      { "slug": "package-status", "type": "text", "title": { "fa": "وضعیت", "en": "Status" }, "maxLength": 50, "default": "Open" },
+      { "slug": "criticality-class", "type": "text", "title": { "fa": "کلاس بحرانیت", "en": "Criticality class" } },
+      { "slug": "risk-level", "type": "text", "title": { "fa": "سطح ریسک", "en": "Risk level" } },
+      { "slug": "requires-inspection", "type": "bool", "title": { "fa": "نیازمند بازرسی", "en": "Requires inspection" }, "default": false },
+      { "slug": "inspection-notes", "type": "text", "title": { "fa": "یادداشت بازرسی", "en": "Inspection notes" }, "multiline": true },
+      { "slug": "closed-date", "type": "datetime", "title": { "fa": "تاریخ بستن", "en": "Closed" } }
     ],
     "rules": {
-      "unique": [
-        {
-          "fields": [
-            "package-number"
-          ],
-          "message": {
-            "fa": "بسته‌ای با این شماره از قبل وجود دارد.",
-            "en": "A package with this number already exists."
-          }
-        }
-      ],
+      "unique": [{ "fields": ["package-number"], "message": { "fa": "بسته‌ای با این شماره از قبل وجود دارد.", "en": "A package with this number already exists." } }],
       "validation": [
         {
           "on": "update",
@@ -190,14 +82,7 @@
             "fa": "این بسته نیازمند کنترل‌های بازرسی الزامی است ولی هیچ ITP ای برایش تعریف نشده - Closeout مسدود است.",
             "en": "This package requires inspection but has no ITP - the closeout is blocked."
           },
-          "counts": {
-            "plans": {
-              "entity": "InspectionTestPlan",
-              "match": {
-                "ProcurementPackageId": "id"
-              }
-            }
-          }
+          "counts": { "plans": { "entity": "InspectionTestPlan", "match": { "ProcurementPackageId": "id" } } }
         },
         {
           "on": "update",
@@ -207,141 +92,270 @@
             "en": "Not every ITP of this package is Closed - the closeout is blocked until every required inspection is complete."
           },
           "counts": {
-            "plans": {
-              "entity": "InspectionTestPlan",
-              "match": {
-                "ProcurementPackageId": "id"
-              }
-            },
-            "closed": {
-              "entity": "InspectionTestPlan",
-              "match": {
-                "ProcurementPackageId": "id"
-              },
-              "where": {
-                "Status": "Closed"
-              }
-            }
+            "plans": { "entity": "InspectionTestPlan", "match": { "ProcurementPackageId": "id" } },
+            "closed": { "entity": "InspectionTestPlan", "match": { "ProcurementPackageId": "id" }, "where": { "Status": "Closed" } }
           }
         }
       ]
     },
     "access": {
-      "everyone": [
-        "read",
-        "create",
-        "edit",
-        "steps"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "permission": "ProcurementPackage.View"
-          }
-        ]
-      },
+      "everyone": ["read", "create", "edit", "steps"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": { "default": "none", "rules": [{ "permission": "ProcurementPackage.View" }] },
       "gates": {
-        "create": {
-          "permission": "ProcurementPackage.Create",
-          "message": {
-            "fa": "شما مجاز به انجام این کار نیستید.",
-            "en": "You are not allowed to do this."
-          }
+        "create": { "permission": "ProcurementPackage.Create", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
+        "edit": { "permission": "ProcurementPackage.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
+        "approve": { "permission": "ProcurementPackage.Approve", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
+        "clarify": { "permission": "Tender.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } }
+      }
+    },
+    "list": {
+      "procurement-packages": {
+        "title": { "en": "Procurement packages", "fa": "بسته‌های خرید" },
+        "description": {
+          "en": "MR, MRQ, vendor inquiries, clarifications and approvals in one package (page definition)",
+          "fa": "MR، MRQ، استعلام فروشنده، شفاف‌سازی و تأییدها در یک بسته (تعریف صفحه)"
         },
-        "edit": {
-          "permission": "ProcurementPackage.Edit",
-          "message": {
-            "fa": "شما مجاز به انجام این کار نیستید.",
-            "en": "You are not allowed to do this."
-          }
+        "permission": "ProcurementPackage.View",
+        "parts": {
+          "content": [
+            {
+              "id": "go",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "go",
+                "blocks": [
+                  { "type": "link", "href": "/p/material-requisitions", "text": { "en": "All MRs", "fa": "همه‌ی MRها" } },
+                  { "type": "link", "href": "/p/mr-quotations", "text": { "en": "All MRQs", "fa": "همه‌ی MRQها" } }
+                ]
+              }
+            },
+            {
+              "id": "packages",
+              "component": "def:entity-list",
+              "inputs": {
+                "id": "packages",
+                "url": "/d/procurement-packages-grid",
+                "idField": "procurementPackageId",
+                "columns": [
+                  { "key": "packageNumber", "header": { "en": "Package", "fa": "بسته" }, "width": 150 },
+                  { "key": "project", "width": 180 },
+                  { "key": "discipline", "width": 140 },
+                  { "key": "title", "width": 280 },
+                  { "key": "stage", "header": { "en": "Stage", "fa": "مرحله" }, "width": 120 },
+                  { "key": "status", "width": 110, "type": "badge", "tones": { "Closed": "success", "Open": "neutral", "InProgress": "warning", "Answered": "warning" } },
+                  { "key": "mrs", "header": { "en": "MRs", "fa": "MR" }, "width": 80, "type": "number" },
+                  { "key": "mrqs", "header": { "en": "MRQs", "fa": "MRQ" }, "width": 80, "type": "number" },
+                  { "key": "openCommunications", "header": { "en": "Open communications", "fa": "مکاتبات باز" }, "width": 140, "type": "number" },
+                  { "key": "createdDate", "header": { "en": "Created", "fa": "ایجاد" }, "width": 130, "type": "date" },
+                  {
+                    "key": "_actions",
+                    "type": "actions",
+                    "width": 120,
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [{ "key": "details", "url": "/p/procurement-package-details?id={id}", "method": "get" }]
+                  }
+                ],
+                "pageSize": 25,
+                "height": 560,
+                "viewsKey": "procurement-packages",
+                "newUrl": "/f/procurement-package-create",
+                "newLabel": { "en": "New procurement package", "fa": "بسته‌ی تدارکات جدید" },
+                "variant": "minimal",
+                "fit": "viewport",
+                "density": "compact"
+              }
+            }
+          ]
         },
-        "approve": {
-          "permission": "ProcurementPackage.Approve",
-          "message": {
-            "fa": "شما مجاز به انجام این کار نیستید.",
-            "en": "You are not allowed to do this."
-          }
-        },
-        "clarify": {
-          "permission": "Tender.Edit",
-          "message": {
-            "fa": "شما مجاز به انجام این کار نیستید.",
-            "en": "You are not allowed to do this."
+        "reads": {
+          "procurement-packages-grid": {
+            "title": { "fa": "بسته‌های تدارکات", "en": "Procurement packages" },
+            "permission": "ProcurementPackage.View",
+            "provider": "entity",
+            "entity": "ProcurementPackage",
+            "fields": ["PackageNumber", "ProjectId", "DisciplineId", "Title", "Stage", "Status", "CreatedDate", "IsActive"],
+            "lookups": [
+              { "name": "project", "entity": "Project", "foreignKey": "ProjectId", "label": "ProjectName" },
+              { "name": "discipline", "entity": "Discipline", "foreignKey": "DisciplineId", "label": "Name" }
+            ],
+            "counts": [
+              { "name": "mrs", "entity": "MaterialRequisition", "foreignKey": "ProcurementPackageId" },
+              { "name": "mrqs", "entity": "MaterialRequisitionQuotation", "foreignKey": "ProcurementPackageId" },
+              { "name": "openCommunications", "model": "core.procurement-communication", "foreignKey": "package", "where": { "action-status": { "ne": "Closed" } } }
+            ],
+            "where": { "IsActive": true },
+            "sort": ["-CreatedDate"]
           }
         }
       }
     },
-    "actions": {
+    "form": {
       "procurement-package-create": {
-        "version": 1,
-        "title": {
-          "fa": "بسته‌ی تدارکات جدید",
-          "en": "New procurement package"
-        },
-        "description": {
-          "fa": "بسته‌ی تدارکات جدید",
-          "en": "New procurement package"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
+        "title": { "en": "New procurement package", "fa": "بسته‌ی تدارکات جدید" },
+        "openIn": "dialog",
+        "submitLabel": { "en": "Create", "fa": "ایجاد" },
+        "save": {
           "permission": "ProcurementPackage.Create",
-          "parameters": {
-            "steps": [
-              {
-                "as": "package",
-                "handler": "record.create",
-                "parameters": {
-                  "recordType": "core.procurement-package",
-                  "gate": "create",
-                  "map": {
-                    "packageNumber": "package-number",
-                    "projectId": "project",
-                    "disciplineId": "discipline",
-                    "title": "title",
-                    "description": "description"
-                  }
-                }
-              },
-              {
-                "handler": "access.record",
-                "parameters": {
-                  "resource": "ProcurementPackage",
-                  "action": "Create",
-                  "reason": "Created the procurement package"
-                },
-                "values": {
-                  "resourceId": "step:package.id"
-                }
+          "success": { "fa": "بسته ساخته شد.", "en": "The package was created." },
+          "redirect": "/p/procurement-packages",
+          "steps": [
+            {
+              "as": "package",
+              "handler": "record.create",
+              "parameters": {
+                "recordType": "core.procurement-package",
+                "gate": "create",
+                "map": { "packageNumber": "package-number", "projectId": "project", "disciplineId": "discipline", "title": "title", "description": "description" }
               }
+            },
+            {
+              "handler": "access.record",
+              "parameters": { "resource": "ProcurementPackage", "action": "Create", "reason": "Created the procurement package" },
+              "values": { "resourceId": "step:package.id" }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "packageNumber", "label": { "en": "Package number", "fa": "شماره بسته" }, "required": true, "maxLength": 50 },
+          { "name": "projectId", "label": { "en": "Project", "fa": "پروژه" }, "kind": "select", "required": true, "optionsFrom": "procurement-package-projects" },
+          { "name": "disciplineId", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "kind": "select", "optionsFrom": "procurement-package-disciplines" },
+          "title",
+          { "name": "description", "kind": "textArea" }
+        ],
+        "reads": {
+          "procurement-package-disciplines": {
+            "title": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
+            "permission": "ProcurementPackage.Create",
+            "kind": "provider",
+            "provider": "entity-options",
+            "entity": "Discipline",
+            "value": "DisciplineId",
+            "label": "Name",
+            "active": "IsActive"
+          },
+          "procurement-package-projects": {
+            "title": { "en": "Projects", "fa": "پروژه‌ها" },
+            "permission": "ProcurementPackage.Create",
+            "kind": "provider",
+            "provider": "entity-options",
+            "entity": "Project",
+            "value": "ProjectId",
+            "label": "ProjectName",
+            "active": "IsActive"
+          }
+        }
+      }
+    },
+    "sources": {
+      "procurement-package-detail": {
+        "version": 1,
+        "title": { "fa": "بسته‌ی تدارکات", "en": "Procurement package" },
+        "description": { "fa": "بسته‌ی تدارکات", "en": "Procurement package" },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "permission": "ProcurementPackage.View",
+          "parameters": {
+            "entity": "ProcurementPackage",
+            "fields": ["PackageNumber", "ProjectId", "DisciplineId", "Title", "Stage", "Status", "CreatedDate", "IsActive"],
+            "lookups": [
+              { "name": "project", "entity": "Project", "foreignKey": "ProjectId", "label": "ProjectName" },
+              { "name": "discipline", "entity": "Discipline", "foreignKey": "DisciplineId", "label": "Name" }
+            ],
+            "counts": [
+              { "name": "mrs", "entity": "MaterialRequisition", "foreignKey": "ProcurementPackageId" },
+              { "name": "mrqs", "entity": "MaterialRequisitionQuotation", "foreignKey": "ProcurementPackageId" },
+              { "name": "openCommunications", "model": "core.procurement-communication", "foreignKey": "package", "where": { "action-status": { "ne": "Closed" } } }
+            ],
+            "computed": [
+              { "name": "isOpen", "expression": "Status != \"Closed\" and Status != \"Cancelled\"" },
+              { "name": "canCloseout", "expression": "Status != \"Closed\" and Status != \"Cancelled\" and Stage == \"Closeout\"" }
             ]
-          },
-          "success": {
-            "fa": "بسته ساخته شد.",
-            "en": "The package was created."
-          },
-          "redirect": "/p/procurement-packages"
+          }
         }
       },
+      "procurement-package-stages": {
+        "version": 1,
+        "title": { "fa": "پکیج تدارکات: مراحل", "en": "Procurement package: stages" },
+        "description": { "fa": "پکیج تدارکات: مراحل", "en": "Procurement package: stages" },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-steps",
+          "permission": "ProcurementPackage.View",
+          "parameters": {
+            "recordType": "core.procurement-package",
+            "field": "stage",
+            "steps": ["MR", "VendorInquiry", "TechnicalClarification", "MRQ", "Response", "Approval", "Closeout"],
+            "allDone": { "field": "package-status", "value": "Closed" }
+          }
+        }
+      },
+      "procurement-package-mrs": {
+        "version": 1,
+        "title": { "fa": "MRهای بسته", "en": "Package MRs" },
+        "description": { "fa": "MRهای بسته", "en": "Package MRs" },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "permission": "ProcurementPackage.View",
+          "parameters": {
+            "entity": "MaterialRequisition",
+            "fields": ["MRNumber", "Description", "Status", "RequiredDate", "ProcurementPackageId"],
+            "where": { "ProcurementPackageId": "param:id" }
+          }
+        }
+      },
+      "procurement-package-quotations": {
+        "version": 1,
+        "title": { "fa": "استعلام‌های بسته", "en": "Package quotations" },
+        "description": { "fa": "استعلام‌های بسته", "en": "Package quotations" },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "permission": "ProcurementPackage.View",
+          "parameters": {
+            "entity": "MaterialRequisitionQuotation",
+            "fields": ["MRQNumber", "MRId", "VendorName", "QuotedAmount", "QuotationStatus", "ApprovalStatus", "ProcurementPackageId"],
+            "where": { "ProcurementPackageId": "param:id" },
+            "lookups": [{ "name": "mrNumber", "entity": "MaterialRequisition", "foreignKey": "MRId", "label": "MRNumber" }]
+          }
+        }
+      },
+      "procurement-package-tenders": {
+        "version": 1,
+        "title": { "fa": "مناقصه‌های بسته", "en": "Package tenders" },
+        "description": { "fa": "مناقصه‌های بسته", "en": "Package tenders" },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "permission": "ProcurementPackage.View",
+          "parameters": {
+            "entity": "Tender",
+            "fields": ["TenderNumber", "Title", "Status", "AwardedBidId", "AwardedDate", "ContractId", "ProcurementPackageId"],
+            "where": { "ProcurementPackageId": "param:id" },
+            "lookups": [{ "name": "awardedBid", "entity": "Bid", "foreignKey": "AwardedBidId", "label": "BidNumber" }]
+          }
+        }
+      },
+      "procurement-package-unlinked-mrs": {
+        "version": 1,
+        "title": { "fa": "MRهای بدون بسته", "en": "MRs without a package" },
+        "description": { "fa": "MRهای بدون بسته", "en": "MRs without a package" },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "permission": "ProcurementPackage.Edit",
+          "parameters": { "entity": "MaterialRequisition", "value": "MRId", "label": "MRNumber", "where": { "ProcurementPackageId": { "null": true } } }
+        }
+      }
+    },
+    "actions": {
       "procurement-package-advance": {
         "version": 1,
-        "title": {
-          "fa": "رفتن بسته به مرحله",
-          "en": "Move the package to a stage"
-        },
-        "description": {
-          "fa": "رفتن بسته به مرحله",
-          "en": "Move the package to a stage"
-        },
+        "title": { "fa": "رفتن بسته به مرحله", "en": "Move the package to a stage" },
+        "description": { "fa": "رفتن بسته به مرحله", "en": "Move the package to a stage" },
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
@@ -354,17 +368,11 @@
                 "parameters": {
                   "recordType": "core.procurement-package",
                   "gate": "edit",
-                  "map": {
-                    "newStage": "stage",
-                    "status": "package-status"
-                  },
+                  "map": { "newStage": "stage", "status": "package-status" },
                   "deny": [
                     {
                       "when": "values.newStage != 'MR' and values.newStage != 'VendorInquiry' and values.newStage != 'TechnicalClarification' and values.newStage != 'MRQ' and values.newStage != 'Response' and values.newStage != 'Approval' and values.newStage != 'Closeout'",
-                      "message": {
-                        "fa": "مرحله‌ی نامعتبر.",
-                        "en": "The stage is not valid."
-                      }
+                      "message": { "fa": "مرحله‌ی نامعتبر.", "en": "The stage is not valid." }
                     },
                     {
                       "when": "values.newStage == 'Closeout'",
@@ -375,44 +383,26 @@
                     },
                     {
                       "when": "row['package-status'] == 'Closed'",
-                      "message": {
-                        "fa": "Package در وضعیت Closed است و مرحله‌ی آن دیگر قابل‌تغییر نیست.",
-                        "en": "The package is Closed and its stage can no longer change."
-                      }
+                      "message": { "fa": "Package در وضعیت Closed است و مرحله‌ی آن دیگر قابل‌تغییر نیست.", "en": "The package is Closed and its stage can no longer change." }
                     },
                     {
                       "when": "row['package-status'] == 'Cancelled'",
-                      "message": {
-                        "fa": "Package در وضعیت Cancelled است و مرحله‌ی آن دیگر قابل‌تغییر نیست.",
-                        "en": "The package is Cancelled and its stage can no longer change."
-                      }
+                      "message": { "fa": "Package در وضعیت Cancelled است و مرحله‌ی آن دیگر قابل‌تغییر نیست.", "en": "The package is Cancelled and its stage can no longer change." }
                     }
                   ]
                 },
-                "values": {
-                  "id": "field:packageId",
-                  "status": "literal:InProgress"
-                }
+                "values": { "id": "field:packageId", "status": "literal:InProgress" }
               }
             ]
           },
-          "success": {
-            "fa": "مرحله تغییر کرد.",
-            "en": "The stage was changed."
-          },
+          "success": { "fa": "مرحله تغییر کرد.", "en": "The stage was changed." },
           "redirect": "/p/procurement-package-details?id={packageId}"
         }
       },
       "procurement-package-closeout": {
         "version": 1,
-        "title": {
-          "fa": "بستن بسته",
-          "en": "Close out the package"
-        },
-        "description": {
-          "fa": "بستن بسته",
-          "en": "Close out the package"
-        },
+        "title": { "fa": "بستن بسته", "en": "Close out the package" },
+        "description": { "fa": "بستن بسته", "en": "Close out the package" },
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
@@ -421,14 +411,8 @@
             "steps": [
               {
                 "handler": "access.check",
-                "parameters": {
-                  "resource": "ProcurementPackage",
-                  "action": "Approve",
-                  "mode": "strict"
-                },
-                "values": {
-                  "resourceId": "field:packageId"
-                }
+                "parameters": { "resource": "ProcurementPackage", "action": "Approve", "mode": "strict" },
+                "values": { "resourceId": "field:packageId" }
               },
               {
                 "as": "package",
@@ -436,54 +420,30 @@
                 "parameters": {
                   "recordType": "core.procurement-package",
                   "gate": "approve",
-                  "map": {
-                    "stage": "stage",
-                    "status": "package-status",
-                    "closedDate": "closed-date"
-                  },
+                  "map": { "stage": "stage", "status": "package-status", "closedDate": "closed-date" },
                   "deny": [
                     {
                       "when": "row['package-status'] == 'Closed'",
-                      "message": {
-                        "fa": "Package در وضعیت Closed است و مرحله‌ی آن دیگر قابل‌تغییر نیست.",
-                        "en": "The package is Closed and its stage can no longer change."
-                      }
+                      "message": { "fa": "Package در وضعیت Closed است و مرحله‌ی آن دیگر قابل‌تغییر نیست.", "en": "The package is Closed and its stage can no longer change." }
                     },
                     {
                       "when": "row['package-status'] == 'Cancelled'",
-                      "message": {
-                        "fa": "Package در وضعیت Cancelled است و مرحله‌ی آن دیگر قابل‌تغییر نیست.",
-                        "en": "The package is Cancelled and its stage can no longer change."
-                      }
+                      "message": { "fa": "Package در وضعیت Cancelled است و مرحله‌ی آن دیگر قابل‌تغییر نیست.", "en": "The package is Cancelled and its stage can no longer change." }
                     }
                   ]
                 },
-                "values": {
-                  "id": "field:packageId",
-                  "stage": "literal:Closeout",
-                  "status": "literal:Closed",
-                  "closedDate": "literal:$now"
-                }
+                "values": { "id": "field:packageId", "stage": "literal:Closeout", "status": "literal:Closed", "closedDate": "literal:$now" }
               }
             ]
           },
-          "success": {
-            "fa": "بسته بسته شد.",
-            "en": "The package was closed out."
-          },
+          "success": { "fa": "بسته بسته شد.", "en": "The package was closed out." },
           "redirect": "/p/procurement-package-details?id={packageId}"
         }
       },
       "procurement-package-link-mr": {
         "version": 1,
-        "title": {
-          "fa": "پیوند MR",
-          "en": "Link an MR"
-        },
-        "description": {
-          "fa": "پیوند MR",
-          "en": "Link an MR"
-        },
+        "title": { "fa": "پیوند MR", "en": "Link an MR" },
+        "description": { "fa": "پیوند MR", "en": "Link an MR" },
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
@@ -493,53 +453,24 @@
               {
                 "as": "package",
                 "handler": "record.read",
-                "parameters": {
-                  "recordType": "core.procurement-package",
-                  "match": {
-                    "id": "packageId"
-                  },
-                  "missing": {
-                    "fa": "Package یافت نشد.",
-                    "en": "The package was not found."
-                  }
-                },
-                "values": {
-                  "packageId": "field:packageId"
-                }
+                "parameters": { "recordType": "core.procurement-package", "match": { "id": "packageId" }, "missing": { "fa": "Package یافت نشد.", "en": "The package was not found." } },
+                "values": { "packageId": "field:packageId" }
               },
               {
                 "handler": "entity.update",
-                "parameters": {
-                  "entity": "MaterialRequisition",
-                  "permission": "ProcurementPackage.Edit",
-                  "map": {
-                    "packageId": "ProcurementPackageId"
-                  }
-                },
-                "values": {
-                  "id": "field:mrId",
-                  "packageId": "field:packageId"
-                }
+                "parameters": { "entity": "MaterialRequisition", "permission": "ProcurementPackage.Edit", "map": { "packageId": "ProcurementPackageId" } },
+                "values": { "id": "field:mrId", "packageId": "field:packageId" }
               }
             ]
           },
-          "success": {
-            "fa": "MR به بسته پیوند شد.",
-            "en": "The MR was linked to the package."
-          },
+          "success": { "fa": "MR به بسته پیوند شد.", "en": "The MR was linked to the package." },
           "redirect": "/p/procurement-package-details?id={packageId}"
         }
       },
       "procurement-package-add-communication": {
         "version": 1,
-        "title": {
-          "fa": "افزودن شفاف‌سازی",
-          "en": "Add a clarification"
-        },
-        "description": {
-          "fa": "افزودن شفاف‌سازی",
-          "en": "Add a clarification"
-        },
+        "title": { "fa": "افزودن شفاف‌سازی", "en": "Add a clarification" },
+        "description": { "fa": "افزودن شفاف‌سازی", "en": "Add a clarification" },
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
@@ -549,19 +480,8 @@
               {
                 "as": "package",
                 "handler": "record.read",
-                "parameters": {
-                  "recordType": "core.procurement-package",
-                  "match": {
-                    "id": "packageId"
-                  },
-                  "missing": {
-                    "fa": "Package یافت نشد.",
-                    "en": "The package was not found."
-                  }
-                },
-                "values": {
-                  "packageId": "field:packageId"
-                }
+                "parameters": { "recordType": "core.procurement-package", "match": { "id": "packageId" }, "missing": { "fa": "Package یافت نشد.", "en": "The package was not found." } },
+                "values": { "packageId": "field:packageId" }
               },
               {
                 "as": "communication",
@@ -569,88 +489,38 @@
                 "parameters": {
                   "recordType": "core.procurement-communication",
                   "gate": "edit",
-                  "map": {
-                    "packageId": "package",
-                    "type": "type",
-                    "subject": "subject",
-                    "body": "body",
-                    "vendorId": "vendor"
-                  }
+                  "map": { "packageId": "package", "type": "type", "subject": "subject", "body": "body", "vendorId": "vendor" }
                 },
-                "values": {
-                  "packageId": "field:packageId"
-                }
+                "values": { "packageId": "field:packageId" }
               },
               {
                 "when": "values.type == 'VendorInquiry' and (steps.package.stage == 'MR')",
                 "handler": "record.update",
-                "parameters": {
-                  "recordType": "core.procurement-package",
-                  "gate": "edit",
-                  "map": {
-                    "stage": "stage",
-                    "status": "package-status"
-                  }
-                },
-                "values": {
-                  "id": "field:packageId",
-                  "stage": "literal:VendorInquiry",
-                  "status": "literal:InProgress"
-                }
+                "parameters": { "recordType": "core.procurement-package", "gate": "edit", "map": { "stage": "stage", "status": "package-status" } },
+                "values": { "id": "field:packageId", "stage": "literal:VendorInquiry", "status": "literal:InProgress" }
               },
               {
                 "when": "(values.type == 'TechnicalClarification' or values.type == 'EngineeringQuestion') and (steps.package.stage == 'MR' or steps.package.stage == 'VendorInquiry')",
                 "handler": "record.update",
-                "parameters": {
-                  "recordType": "core.procurement-package",
-                  "gate": "edit",
-                  "map": {
-                    "stage": "stage",
-                    "status": "package-status"
-                  }
-                },
-                "values": {
-                  "id": "field:packageId",
-                  "stage": "literal:TechnicalClarification",
-                  "status": "literal:InProgress"
-                }
+                "parameters": { "recordType": "core.procurement-package", "gate": "edit", "map": { "stage": "stage", "status": "package-status" } },
+                "values": { "id": "field:packageId", "stage": "literal:TechnicalClarification", "status": "literal:InProgress" }
               },
               {
                 "when": "values.type == 'Response' and (steps.package.stage == 'MR' or steps.package.stage == 'VendorInquiry' or steps.package.stage == 'TechnicalClarification' or steps.package.stage == 'MRQ')",
                 "handler": "record.update",
-                "parameters": {
-                  "recordType": "core.procurement-package",
-                  "gate": "edit",
-                  "map": {
-                    "stage": "stage",
-                    "status": "package-status"
-                  }
-                },
-                "values": {
-                  "id": "field:packageId",
-                  "stage": "literal:Response",
-                  "status": "literal:InProgress"
-                }
+                "parameters": { "recordType": "core.procurement-package", "gate": "edit", "map": { "stage": "stage", "status": "package-status" } },
+                "values": { "id": "field:packageId", "stage": "literal:Response", "status": "literal:InProgress" }
               }
             ]
           },
-          "success": {
-            "fa": "شفاف‌سازی افزوده شد.",
-            "en": "The clarification was added."
-          },
+          "success": { "fa": "شفاف‌سازی افزوده شد.", "en": "The clarification was added." },
           "redirect": "/p/procurement-package-details?id={packageId}"
         }
       },
       "procurement-package-respond": {
         "version": 1,
-        "title": {
-          "fa": "پاسخ به شفاف‌سازی",
-          "en": "Respond to a clarification"
-        },
-        "description": {
-          "fa": "پاسخ به شفاف‌سازی",
-          "en": "Respond to a clarification"
-        },
+        "title": { "fa": "پاسخ به شفاف‌سازی", "en": "Respond to a clarification" },
+        "description": { "fa": "پاسخ به شفاف‌سازی", "en": "Respond to a clarification" },
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
@@ -662,19 +532,10 @@
                 "handler": "record.read",
                 "parameters": {
                   "recordType": "core.procurement-communication",
-                  "match": {
-                    "id": "communicationId",
-                    "package": "packageId"
-                  },
-                  "missing": {
-                    "fa": "شفاف‌سازی در این بسته یافت نشد.",
-                    "en": "The clarification was not found in this package."
-                  }
+                  "match": { "id": "communicationId", "package": "packageId" },
+                  "missing": { "fa": "شفاف‌سازی در این بسته یافت نشد.", "en": "The clarification was not found in this package." }
                 },
-                "values": {
-                  "communicationId": "field:communicationId",
-                  "packageId": "field:packageId"
-                }
+                "values": { "communicationId": "field:communicationId", "packageId": "field:packageId" }
               },
               {
                 "as": "response",
@@ -682,14 +543,9 @@
                 "parameters": {
                   "recordType": "core.procurement-communication-response",
                   "gate": "edit",
-                  "map": {
-                    "communicationId": "communication",
-                    "responseText": "response-text"
-                  }
+                  "map": { "communicationId": "communication", "responseText": "response-text" }
                 },
-                "values": {
-                  "communicationId": "field:communicationId"
-                }
+                "values": { "communicationId": "field:communicationId" }
               },
               {
                 "as": "answered",
@@ -697,39 +553,20 @@
                 "parameters": {
                   "recordType": "core.procurement-communication",
                   "gate": "edit",
-                  "map": {
-                    "responseText": "response-text",
-                    "respondedBy": "responded-by-name",
-                    "responseDate": "response-date",
-                    "actionStatus": "action-status"
-                  }
+                  "map": { "responseText": "response-text", "respondedBy": "responded-by-name", "responseDate": "response-date", "actionStatus": "action-status" }
                 },
-                "values": {
-                  "id": "field:communicationId",
-                  "respondedBy": "step:response.responded-by-name",
-                  "responseDate": "literal:$now",
-                  "actionStatus": "literal:Answered"
-                }
+                "values": { "id": "field:communicationId", "respondedBy": "step:response.responded-by-name", "responseDate": "literal:$now", "actionStatus": "literal:Answered" }
               }
             ]
           },
-          "success": {
-            "fa": "پاسخ ثبت شد.",
-            "en": "The response was saved."
-          },
+          "success": { "fa": "پاسخ ثبت شد.", "en": "The response was saved." },
           "redirect": "/p/procurement-package-details?id={packageId}"
         }
       },
       "procurement-package-communication-status": {
         "version": 1,
-        "title": {
-          "fa": "تعیین وضعیت شفاف‌سازی",
-          "en": "Set the status of a clarification"
-        },
-        "description": {
-          "fa": "تعیین وضعیت شفاف‌سازی",
-          "en": "Set the status of a clarification"
-        },
+        "title": { "fa": "تعیین وضعیت شفاف‌سازی", "en": "Set the status of a clarification" },
+        "description": { "fa": "تعیین وضعیت شفاف‌سازی", "en": "Set the status of a clarification" },
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
@@ -741,52 +578,26 @@
                 "handler": "record.read",
                 "parameters": {
                   "recordType": "core.procurement-communication",
-                  "match": {
-                    "id": "communicationId",
-                    "package": "packageId"
-                  },
-                  "missing": {
-                    "fa": "شفاف‌سازی در این بسته یافت نشد.",
-                    "en": "The clarification was not found in this package."
-                  }
+                  "match": { "id": "communicationId", "package": "packageId" },
+                  "missing": { "fa": "شفاف‌سازی در این بسته یافت نشد.", "en": "The clarification was not found in this package." }
                 },
-                "values": {
-                  "communicationId": "field:communicationId",
-                  "packageId": "field:packageId"
-                }
+                "values": { "communicationId": "field:communicationId", "packageId": "field:packageId" }
               },
               {
                 "handler": "record.update",
-                "parameters": {
-                  "recordType": "core.procurement-communication",
-                  "gate": "edit",
-                  "map": {
-                    "actionStatus": "action-status"
-                  }
-                },
-                "values": {
-                  "id": "field:communicationId"
-                }
+                "parameters": { "recordType": "core.procurement-communication", "gate": "edit", "map": { "actionStatus": "action-status" } },
+                "values": { "id": "field:communicationId" }
               }
             ]
           },
-          "success": {
-            "fa": "وضعیت ثبت شد.",
-            "en": "The status was saved."
-          },
+          "success": { "fa": "وضعیت ثبت شد.", "en": "The status was saved." },
           "redirect": "/p/procurement-package-details?id={packageId}"
         }
       },
       "procurement-package-approve": {
         "version": 1,
-        "title": {
-          "fa": "ثبت تصمیم تأیید",
-          "en": "Record an approval decision"
-        },
-        "description": {
-          "fa": "ثبت تصمیم تأیید",
-          "en": "Record an approval decision"
-        },
+        "title": { "fa": "ثبت تصمیم تأیید", "en": "Record an approval decision" },
+        "description": { "fa": "ثبت تصمیم تأیید", "en": "Record an approval decision" },
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
@@ -795,383 +606,30 @@
             "steps": [
               {
                 "handler": "access.check",
-                "parameters": {
-                  "resource": "ProcurementPackage",
-                  "action": "Approve",
-                  "mode": "strict"
-                },
-                "values": {
-                  "resourceId": "field:packageId"
-                }
+                "parameters": { "resource": "ProcurementPackage", "action": "Approve", "mode": "strict" },
+                "values": { "resourceId": "field:packageId" }
               },
               {
                 "as": "package",
                 "handler": "record.read",
-                "parameters": {
-                  "recordType": "core.procurement-package",
-                  "match": {
-                    "id": "packageId"
-                  },
-                  "missing": {
-                    "fa": "Package یافت نشد.",
-                    "en": "The package was not found."
-                  }
-                },
-                "values": {
-                  "packageId": "field:packageId"
-                }
+                "parameters": { "recordType": "core.procurement-package", "match": { "id": "packageId" }, "missing": { "fa": "Package یافت نشد.", "en": "The package was not found." } },
+                "values": { "packageId": "field:packageId" }
               },
               {
                 "as": "approval",
                 "handler": "record.create",
-                "parameters": {
-                  "recordType": "core.procurement-approval",
-                  "gate": "approve",
-                  "map": {
-                    "packageId": "package",
-                    "decision": "decision",
-                    "comment": "comment"
-                  }
-                }
+                "parameters": { "recordType": "core.procurement-approval", "gate": "approve", "map": { "packageId": "package", "decision": "decision", "comment": "comment" } }
               },
               {
                 "when": "values.decision == 'Approved' and (steps.package.stage == 'MR' or steps.package.stage == 'VendorInquiry' or steps.package.stage == 'TechnicalClarification' or steps.package.stage == 'MRQ' or steps.package.stage == 'Response')",
                 "handler": "record.update",
-                "parameters": {
-                  "recordType": "core.procurement-package",
-                  "gate": "approve",
-                  "map": {
-                    "stage": "stage",
-                    "status": "package-status"
-                  }
-                },
-                "values": {
-                  "id": "field:packageId",
-                  "stage": "literal:Approval",
-                  "status": "literal:InProgress"
-                }
+                "parameters": { "recordType": "core.procurement-package", "gate": "approve", "map": { "stage": "stage", "status": "package-status" } },
+                "values": { "id": "field:packageId", "stage": "literal:Approval", "status": "literal:InProgress" }
               }
             ]
           },
-          "success": {
-            "fa": "تصمیم ثبت شد.",
-            "en": "The decision was recorded."
-          },
+          "success": { "fa": "تصمیم ثبت شد.", "en": "The decision was recorded." },
           "redirect": "/p/procurement-package-details?id={packageId}"
-        }
-      }
-    },
-    "sources": {
-      "procurement-packages-grid": {
-        "version": 1,
-        "title": {
-          "fa": "بسته‌های تدارکات",
-          "en": "Procurement packages"
-        },
-        "description": {
-          "fa": "بسته‌های تدارکات",
-          "en": "Procurement packages"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "entity",
-          "permission": "ProcurementPackage.View",
-          "parameters": {
-            "entity": "ProcurementPackage",
-            "fields": [
-              "PackageNumber",
-              "ProjectId",
-              "DisciplineId",
-              "Title",
-              "Stage",
-              "Status",
-              "CreatedDate",
-              "IsActive"
-            ],
-            "lookups": [
-              {
-                "name": "project",
-                "entity": "Project",
-                "foreignKey": "ProjectId",
-                "label": "ProjectName"
-              },
-              {
-                "name": "discipline",
-                "entity": "Discipline",
-                "foreignKey": "DisciplineId",
-                "label": "Name"
-              }
-            ],
-            "counts": [
-              {
-                "name": "mrs",
-                "entity": "MaterialRequisition",
-                "foreignKey": "ProcurementPackageId"
-              },
-              {
-                "name": "mrqs",
-                "entity": "MaterialRequisitionQuotation",
-                "foreignKey": "ProcurementPackageId"
-              },
-              {
-                "name": "openCommunications",
-                "model": "core.procurement-communication",
-                "foreignKey": "package",
-                "where": {
-                  "action-status": {
-                    "ne": "Closed"
-                  }
-                }
-              }
-            ],
-            "where": {
-              "IsActive": true
-            },
-            "sort": [
-              "-CreatedDate"
-            ]
-          }
-        }
-      },
-      "procurement-package-detail": {
-        "version": 1,
-        "title": {
-          "fa": "بسته‌ی تدارکات",
-          "en": "Procurement package"
-        },
-        "description": {
-          "fa": "بسته‌ی تدارکات",
-          "en": "Procurement package"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "entity",
-          "permission": "ProcurementPackage.View",
-          "parameters": {
-            "entity": "ProcurementPackage",
-            "fields": [
-              "PackageNumber",
-              "ProjectId",
-              "DisciplineId",
-              "Title",
-              "Stage",
-              "Status",
-              "CreatedDate",
-              "IsActive"
-            ],
-            "lookups": [
-              {
-                "name": "project",
-                "entity": "Project",
-                "foreignKey": "ProjectId",
-                "label": "ProjectName"
-              },
-              {
-                "name": "discipline",
-                "entity": "Discipline",
-                "foreignKey": "DisciplineId",
-                "label": "Name"
-              }
-            ],
-            "counts": [
-              {
-                "name": "mrs",
-                "entity": "MaterialRequisition",
-                "foreignKey": "ProcurementPackageId"
-              },
-              {
-                "name": "mrqs",
-                "entity": "MaterialRequisitionQuotation",
-                "foreignKey": "ProcurementPackageId"
-              },
-              {
-                "name": "openCommunications",
-                "model": "core.procurement-communication",
-                "foreignKey": "package",
-                "where": {
-                  "action-status": {
-                    "ne": "Closed"
-                  }
-                }
-              }
-            ],
-            "computed": [
-              {
-                "name": "isOpen",
-                "expression": "Status != \"Closed\" and Status != \"Cancelled\""
-              },
-              {
-                "name": "canCloseout",
-                "expression": "Status != \"Closed\" and Status != \"Cancelled\" and Stage == \"Closeout\""
-              }
-            ]
-          }
-        }
-      },
-      "procurement-package-stages": {
-        "version": 1,
-        "title": {
-          "fa": "پکیج تدارکات: مراحل",
-          "en": "Procurement package: stages"
-        },
-        "description": {
-          "fa": "پکیج تدارکات: مراحل",
-          "en": "Procurement package: stages"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-steps",
-          "permission": "ProcurementPackage.View",
-          "parameters": {
-            "recordType": "core.procurement-package",
-            "field": "stage",
-            "steps": [
-              "MR",
-              "VendorInquiry",
-              "TechnicalClarification",
-              "MRQ",
-              "Response",
-              "Approval",
-              "Closeout"
-            ],
-            "allDone": {
-              "field": "package-status",
-              "value": "Closed"
-            }
-          }
-        }
-      },
-      "procurement-package-mrs": {
-        "version": 1,
-        "title": {
-          "fa": "MRهای بسته",
-          "en": "Package MRs"
-        },
-        "description": {
-          "fa": "MRهای بسته",
-          "en": "Package MRs"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "entity",
-          "permission": "ProcurementPackage.View",
-          "parameters": {
-            "entity": "MaterialRequisition",
-            "fields": [
-              "MRNumber",
-              "Description",
-              "Status",
-              "RequiredDate",
-              "ProcurementPackageId"
-            ],
-            "where": {
-              "ProcurementPackageId": "param:id"
-            }
-          }
-        }
-      },
-      "procurement-package-quotations": {
-        "version": 1,
-        "title": {
-          "fa": "استعلام‌های بسته",
-          "en": "Package quotations"
-        },
-        "description": {
-          "fa": "استعلام‌های بسته",
-          "en": "Package quotations"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "entity",
-          "permission": "ProcurementPackage.View",
-          "parameters": {
-            "entity": "MaterialRequisitionQuotation",
-            "fields": [
-              "MRQNumber",
-              "MRId",
-              "VendorName",
-              "QuotedAmount",
-              "QuotationStatus",
-              "ApprovalStatus",
-              "ProcurementPackageId"
-            ],
-            "where": {
-              "ProcurementPackageId": "param:id"
-            },
-            "lookups": [
-              {
-                "name": "mrNumber",
-                "entity": "MaterialRequisition",
-                "foreignKey": "MRId",
-                "label": "MRNumber"
-              }
-            ]
-          }
-        }
-      },
-      "procurement-package-tenders": {
-        "version": 1,
-        "title": {
-          "fa": "مناقصه‌های بسته",
-          "en": "Package tenders"
-        },
-        "description": {
-          "fa": "مناقصه‌های بسته",
-          "en": "Package tenders"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "entity",
-          "permission": "ProcurementPackage.View",
-          "parameters": {
-            "entity": "Tender",
-            "fields": [
-              "TenderNumber",
-              "Title",
-              "Status",
-              "AwardedBidId",
-              "AwardedDate",
-              "ContractId",
-              "ProcurementPackageId"
-            ],
-            "where": {
-              "ProcurementPackageId": "param:id"
-            },
-            "lookups": [
-              {
-                "name": "awardedBid",
-                "entity": "Bid",
-                "foreignKey": "AwardedBidId",
-                "label": "BidNumber"
-              }
-            ]
-          }
-        }
-      },
-      "procurement-package-unlinked-mrs": {
-        "version": 1,
-        "title": {
-          "fa": "MRهای بدون بسته",
-          "en": "MRs without a package"
-        },
-        "description": {
-          "fa": "MRهای بدون بسته",
-          "en": "MRs without a package"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "entity-options",
-          "permission": "ProcurementPackage.Edit",
-          "parameters": {
-            "entity": "MaterialRequisition",
-            "value": "MRId",
-            "label": "MRNumber",
-            "where": {
-              "ProcurementPackageId": {
-                "null": true
-              }
-            }
-          }
         }
       }
     }

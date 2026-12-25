@@ -12,11 +12,7 @@
     "en": "The control loop on the ControlLoops table; an instrument has at most one active loop (a rule count refuses a second)."
   },
   "payload": {
-    "model": {
-      "module": "assets",
-      "slug": "control-loop",
-      "titleField": "loop-number"
-    },
+    "model": { "module": "assets", "slug": "control-loop", "titleField": "loop-number" },
     "storage": {
       "adopt": {
         "entity": "ControlLoop",
@@ -29,123 +25,34 @@
           "controller-system": "ControllerSystem",
           "instrument": "InstrumentId"
         },
-        "system": {
-          "is-active": "IsActive",
-          "created-at": "CreatedDate",
-          "created-by": null,
-          "updated-at": null,
-          "updated-by": null
-        }
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
     "fields": [
-      {
-        "slug": "loop-number",
-        "type": "text",
-        "title": {
-          "fa": "شماره حلقه",
-          "en": "Loop number"
-        },
-        "maxLength": 100,
-        "required": true
-      },
-      {
-        "slug": "description",
-        "type": "text",
-        "title": {
-          "fa": "توضیحات",
-          "en": "Description"
-        },
-        "maxLength": 200
-      },
-      {
-        "slug": "process-area",
-        "type": "text",
-        "title": {
-          "fa": "ناحیه فرآیند",
-          "en": "Process area"
-        },
-        "maxLength": 200
-      },
-      {
-        "slug": "controller-type",
-        "type": "text",
-        "title": {
-          "fa": "نوع کنترلر",
-          "en": "Controller type"
-        },
-        "maxLength": 200
-      },
-      {
-        "slug": "controller-system",
-        "type": "text",
-        "title": {
-          "fa": "سیستم کنترلر",
-          "en": "Controller system"
-        },
-        "maxLength": 200
-      },
-      {
-        "slug": "instrument",
-        "type": "lookup",
-        "title": {
-          "fa": "ابزار",
-          "en": "Instrument"
-        },
-        "target": "assets.instrument"
-      }
+      { "slug": "loop-number", "type": "text", "title": { "fa": "شماره حلقه", "en": "Loop number" }, "maxLength": 100, "required": true },
+      { "slug": "description", "type": "text", "title": { "fa": "توضیحات", "en": "Description" }, "maxLength": 200 },
+      { "slug": "process-area", "type": "text", "title": { "fa": "ناحیه فرآیند", "en": "Process area" }, "maxLength": 200 },
+      { "slug": "controller-type", "type": "text", "title": { "fa": "نوع کنترلر", "en": "Controller type" }, "maxLength": 200 },
+      { "slug": "controller-system", "type": "text", "title": { "fa": "سیستم کنترلر", "en": "Controller system" }, "maxLength": 200 },
+      { "slug": "instrument", "type": "lookup", "title": { "fa": "ابزار", "en": "Instrument" }, "target": "assets.instrument" }
     ],
-    "access": {
-      "everyone": [
-        "read",
-        "create",
-        "edit"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition",
-        "read"
-      ]
-    },
     "rules": {
       "validation": [
         {
           "on": "create",
           "when": "counts.active > 0",
           "field": "instrument",
-          "message": {
-            "fa": "این ابزار از قبل به یک حلقه کنترل وصل است.",
-            "en": "This instrument is already connected to a control loop."
-          },
-          "counts": {
-            "active": {
-              "recordType": "assets.control-loop",
-              "match": {
-                "instrument": "instrument"
-              },
-              "where": {
-                "is-active": true
-              }
-            }
-          }
+          "message": { "fa": "این ابزار از قبل به یک حلقه کنترل وصل است.", "en": "This instrument is already connected to a control loop." },
+          "counts": { "active": { "recordType": "assets.control-loop", "match": { "instrument": "instrument" }, "where": { "is-active": true } } }
         }
       ]
     },
+    "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
     "actions": {
       "instrument-assign-control-loop": {
         "version": 1,
-        "title": {
-          "en": "Assign control loop",
-          "fa": "تخصیص حلقه کنترل"
-        },
-        "description": {
-          "en": "Assign control loop",
-          "fa": "تخصیص حلقه کنترل"
-        },
+        "title": { "en": "Assign control loop", "fa": "تخصیص حلقه کنترل" },
+        "description": { "en": "Assign control loop", "fa": "تخصیص حلقه کنترل" },
         "payload": {
           "kind": "handler",
           "handler": "record.create",
@@ -159,14 +66,9 @@
               "controllerType": "controller-type",
               "controllerSystem": "controller-system"
             },
-            "required": [
-              "instrument"
-            ]
+            "required": ["instrument"]
           },
-          "success": {
-            "en": "Control loop recorded.",
-            "fa": "Control Loop ثبت شد."
-          },
+          "success": { "en": "Control loop recorded.", "fa": "Control Loop ثبت شد." },
           "redirect": "/p/instrument-passport?id={instrumentId}"
         }
       }

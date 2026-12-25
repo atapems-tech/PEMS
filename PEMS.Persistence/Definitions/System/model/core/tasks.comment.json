@@ -12,10 +12,7 @@
     "en": "The comments of a task on the WorkItemComments table; deleting a comment is soft and its text stays in the history."
   },
   "payload": {
-    "model": {
-      "module": "tasks",
-      "slug": "comment"
-    },
+    "model": { "module": "tasks", "slug": "comment" },
     "storage": {
       "adopt": {
         "entity": "WorkItemComment",
@@ -28,369 +25,103 @@
           "body": "Body",
           "is-deleted": "IsDeleted"
         },
-        "system": {
-          "is-active": null,
-          "created-at": "CreatedDate",
-          "created-by": "CreatedBy",
-          "updated-at": null,
-          "updated-by": "ModifiedBy"
-        },
+        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }
     },
     "fields": [
-      {
-        "slug": "item",
-        "type": "lookup",
-        "title": {
-          "fa": "وظیفه",
-          "en": "Task"
-        },
-        "target": "tasks.item",
-        "required": true
-      },
+      { "slug": "item", "type": "lookup", "title": { "fa": "وظیفه", "en": "Task" }, "target": "tasks.item", "required": true },
       {
         "type": "lookup",
         "target": "entity:Employee",
         "targetLabel": "{FirstName} {LastName}",
         "labelWith": "model",
         "slug": "author-employee",
-        "title": {
-          "fa": "نویسنده (کارمند)",
-          "en": "Author (employee)"
-        }
+        "title": { "fa": "نویسنده (کارمند)", "en": "Author (employee)" }
       },
-      {
-        "slug": "author-user",
-        "type": "number",
-        "title": {
-          "fa": "نویسنده (کاربر)",
-          "en": "Author (user)"
-        }
-      },
-      {
-        "slug": "author-name",
-        "type": "text",
-        "title": {
-          "fa": "نویسنده",
-          "en": "Author"
-        },
-        "maxLength": 200
-      },
-      {
-        "slug": "body",
-        "type": "text",
-        "title": {
-          "fa": "نظر",
-          "en": "Comment"
-        },
-        "multiline": true,
-        "required": true,
-        "maxLength": 4000
-      },
-      {
-        "slug": "is-deleted",
-        "type": "bool",
-        "title": {
-          "fa": "حذف‌شده",
-          "en": "Deleted"
-        }
-      }
+      { "slug": "author-user", "type": "number", "title": { "fa": "نویسنده (کاربر)", "en": "Author (user)" } },
+      { "slug": "author-name", "type": "text", "title": { "fa": "نویسنده", "en": "Author" }, "maxLength": 200 },
+      { "slug": "body", "type": "text", "title": { "fa": "نظر", "en": "Comment" }, "multiline": true, "required": true, "maxLength": 4000 },
+      { "slug": "is-deleted", "type": "bool", "title": { "fa": "حذف‌شده", "en": "Deleted" } }
     ],
     "access": {
-      "everyone": [
-        "read",
-        "create",
-        "edit"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "permission": "Task.View",
-            "from": "item"
-          }
-        ]
-      },
+      "everyone": ["read", "create", "edit"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": { "default": "none", "rules": [{ "permission": "Task.View", "from": "item" }] },
       "gates": {
-        "comment": {
-          "permission": "Task.Edit",
-          "message": {
-            "fa": "شما مجاز به انجام این کار نیستید.",
-            "en": "You are not allowed to do this."
-          }
-        },
+        "comment": { "permission": "Task.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
         "delete": {
           "permission": "Task.Edit",
-          "where": {
-            "is-deleted": false,
-            "author-user": "$userId"
-          },
-          "message": {
-            "fa": "شما مجاز به انجام این کار نیستید.",
-            "en": "You are not allowed to do this."
-          }
+          "where": { "is-deleted": false, "author-user": "$userId" },
+          "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." }
         }
       }
     },
-    "forms": {
+    "form": {
       "tm-comment": {
-        "version": 1,
-        "title": {
-          "en": "Add a comment",
-          "fa": "افزودن نظر"
-        },
-        "description": {
-          "en": "Add a comment",
-          "fa": "افزودن نظر"
-        },
-        "payload": {
-          "id": "tm-comment",
-          "title": {
-            "en": "Add a comment",
-            "fa": "افزودن نظر"
-          },
-          "submitLabel": {
-            "en": "Add a comment",
-            "fa": "افزودن نظر"
-          },
-          "actionKey": "tm-comment",
-          "columns": 2,
-          "fields": [
+        "title": { "en": "Add a comment", "fa": "افزودن نظر" },
+        "submitLabel": { "en": "Add a comment", "fa": "افزودن نظر" },
+        "save": {
+          "success": { "en": "The comment was added.", "fa": "نظر افزوده شد." },
+          "redirect": "/p/task-details?id={id}",
+          "redirectBack": true,
+          "steps": [
+            { "as": "item", "handler": "record.read", "parameters": { "recordType": "tasks.item" } },
             {
-              "name": "id",
-              "label": {
-                "en": "Task id",
-                "fa": "شناسه وظیفه"
+              "as": "comment",
+              "handler": "record.create",
+              "parameters": {
+                "recordType": "tasks.comment",
+                "gate": "comment",
+                "map": { "itemId": "item", "body": "body" },
+                "defaults": { "author-employee": "$employee", "author-user": "$userId", "author-name": "$user", "is-deleted": false },
+                "deny": [
+                  { "when": "isEmpty(trim(values.body))", "message": { "fa": "متن نظر الزامی است.", "en": "Comment text is required." } },
+                  { "when": "len(values.body) > 4000", "message": { "fa": "نظر بیش از حد طولانی است (حداکثر ۴۰۰۰).", "en": "Comment is too long (max 4000)." } }
+                ],
+                "after": [
+                  {
+                    "kind": "notify",
+                    "to": [{ "members": { "model": "tasks.watcher", "match": { "item": "item" }, "employee": "employee" } }],
+                    "exceptActor": true,
+                    "title": { "fa": "نظر جدید روی وظیفه", "en": "New comment on a task" },
+                    "text": { "fa": "{body}", "en": "{body}" },
+                    "link": "/Task/Details/{item}"
+                  }
+                ]
               },
-              "kind": "number",
-              "required": true
+              "values": { "itemId": "field:id", "body": "field:body", "id": "literal:" }
             },
             {
-              "name": "body",
-              "label": {
-                "en": "Comment",
-                "fa": "نظر"
-              },
-              "kind": "textarea",
-              "required": true,
-              "maxLength": 4000,
-              "span": 2
+              "as": "watch",
+              "handler": "record.save",
+              "parameters": { "recordType": "tasks.watcher", "gate": "watch", "key": ["item", "employee"], "onExisting": "keep", "map": { "itemId": "item", "employeeId": "employee" } },
+              "values": { "itemId": "field:id", "id": "literal:", "employeeId": "context:employeeId" }
             }
           ]
-        }
+        },
+        "fields": [{ "name": "id", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "kind": "number", "required": true }, "body"]
       },
       "tm-delete-comment": {
-        "version": 1,
-        "title": {
-          "en": "Delete the comment",
-          "fa": "حذف نظر"
-        },
-        "description": {
-          "en": "Delete the comment",
-          "fa": "حذف نظر"
-        },
-        "payload": {
-          "id": "tm-delete-comment",
-          "title": {
-            "en": "Delete the comment",
-            "fa": "حذف نظر"
-          },
-          "submitLabel": {
-            "en": "Delete the comment",
-            "fa": "حذف نظر"
-          },
-          "actionKey": "tm-delete-comment",
-          "columns": 2,
-          "fields": [
+        "title": { "en": "Delete the comment", "fa": "حذف نظر" },
+        "submitLabel": { "en": "Delete the comment", "fa": "حذف نظر" },
+        "save": {
+          "title": { "en": "Delete a comment", "fa": "حذف نظر" },
+          "success": { "en": "The comment was deleted.", "fa": "نظر حذف شد." },
+          "redirect": "/p/task-details?id={id}",
+          "redirectBack": true,
+          "steps": [
             {
-              "name": "id",
-              "label": {
-                "en": "Task id",
-                "fa": "شناسه وظیفه"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "commentId",
-              "label": {
-                "en": "Comment id",
-                "fa": "شناسه نظر"
-              },
-              "kind": "number",
-              "required": true
+              "handler": "record.update",
+              "parameters": { "recordType": "tasks.comment", "gate": "delete", "map": { "isDeleted": "is-deleted" } },
+              "values": { "id": "field:commentId", "isDeleted": "literal:true" }
             }
           ]
-        }
-      }
-    },
-    "actions": {
-      "tm-comment": {
-        "version": 1,
-        "title": {
-          "en": "Add a comment",
-          "fa": "افزودن نظر"
         },
-        "description": {
-          "en": "Add a comment",
-          "fa": "افزودن نظر"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              {
-                "as": "item",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "tasks.item"
-                }
-              },
-              {
-                "as": "comment",
-                "handler": "record.create",
-                "parameters": {
-                  "recordType": "tasks.comment",
-                  "gate": "comment",
-                  "map": {
-                    "itemId": "item",
-                    "body": "body"
-                  },
-                  "defaults": {
-                    "author-employee": "$employee",
-                    "author-user": "$userId",
-                    "author-name": "$user",
-                    "is-deleted": false
-                  },
-                  "deny": [
-                    {
-                      "when": "isEmpty(trim(values.body))",
-                      "message": {
-                        "fa": "متن نظر الزامی است.",
-                        "en": "Comment text is required."
-                      }
-                    },
-                    {
-                      "when": "len(values.body) > 4000",
-                      "message": {
-                        "fa": "نظر بیش از حد طولانی است (حداکثر ۴۰۰۰).",
-                        "en": "Comment is too long (max 4000)."
-                      }
-                    }
-                  ],
-                  "after": [
-                    {
-                      "kind": "notify",
-                      "to": [
-                        {
-                          "members": {
-                            "model": "tasks.watcher",
-                            "match": {
-                              "item": "item"
-                            },
-                            "employee": "employee"
-                          }
-                        }
-                      ],
-                      "exceptActor": true,
-                      "title": {
-                        "fa": "نظر جدید روی وظیفه",
-                        "en": "New comment on a task"
-                      },
-                      "text": {
-                        "fa": "{body}",
-                        "en": "{body}"
-                      },
-                      "link": "/Task/Details/{item}"
-                    }
-                  ]
-                },
-                "values": {
-                  "itemId": "field:id",
-                  "body": "field:body",
-                  "id": "literal:"
-                }
-              },
-              {
-                "as": "watch",
-                "handler": "record.save",
-                "parameters": {
-                  "recordType": "tasks.watcher",
-                  "gate": "watch",
-                  "key": [
-                    "item",
-                    "employee"
-                  ],
-                  "onExisting": "keep",
-                  "map": {
-                    "itemId": "item",
-                    "employeeId": "employee"
-                  }
-                },
-                "values": {
-                  "itemId": "field:id",
-                  "id": "literal:",
-                  "employeeId": "context:employeeId"
-                }
-              }
-            ]
-          },
-          "success": {
-            "en": "The comment was added.",
-            "fa": "نظر افزوده شد."
-          },
-          "redirect": "/p/task-details?id={id}",
-          "redirectBack": true
-        }
-      },
-      "tm-delete-comment": {
-        "version": 1,
-        "title": {
-          "en": "Delete a comment",
-          "fa": "حذف نظر"
-        },
-        "description": {
-          "en": "Delete a comment",
-          "fa": "حذف نظر"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              {
-                "handler": "record.update",
-                "parameters": {
-                  "recordType": "tasks.comment",
-                  "gate": "delete",
-                  "map": {
-                    "isDeleted": "is-deleted"
-                  }
-                },
-                "values": {
-                  "id": "field:commentId",
-                  "isDeleted": "literal:true"
-                }
-              }
-            ]
-          },
-          "success": {
-            "en": "The comment was deleted.",
-            "fa": "نظر حذف شد."
-          },
-          "redirect": "/p/task-details?id={id}",
-          "redirectBack": true
-        }
+        "fields": [
+          { "name": "id", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "kind": "number", "required": true },
+          { "name": "commentId", "label": { "en": "Comment id", "fa": "شناسه نظر" }, "kind": "number", "required": true }
+        ]
       }
     }
   }

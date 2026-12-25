@@ -12,18 +12,11 @@
     "en": "The outbox of the invitation emails of a tender, on the table TenderInvitationDispatches: one row per vendor with the text exactly as sent, the result, the attempts and the last error. Rows are never deleted; a resend adds a new row."
   },
   "payload": {
-    "model": {
-      "module": "core",
-      "slug": "tender-invitation-dispatch",
-      "titleField": "to-address"
-    },
+    "model": { "module": "core", "slug": "tender-invitation-dispatch", "titleField": "to-address" },
     "storage": {
       "adopt": {
         "entity": "TenderInvitationDispatch",
-        "table": {
-          "name": "TenderInvitationDispatches",
-          "key": "TenderInvitationDispatchId"
-        },
+        "table": { "name": "TenderInvitationDispatches", "key": "TenderInvitationDispatchId" },
         "write": true,
         "columns": {
           "tender": "TenderId",
@@ -39,168 +32,67 @@
           "queued-at": "QueuedAt",
           "sent-at": "SentAt"
         },
-        "system": {
-          "is-active": null,
-          "created-at": null,
-          "created-by": "CreatedBy",
-          "updated-at": null,
-          "updated-by": "ModifiedBy"
-        }
+        "system": { "is-active": null, "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
     },
     "fields": [
-      {
-        "slug": "tender",
-        "type": "lookup",
-        "title": {
-          "fa": "مناقصه",
-          "en": "Tender"
-        },
-        "target": "core.tender",
-        "required": true
-      },
+      { "slug": "tender", "type": "lookup", "title": { "fa": "مناقصه", "en": "Tender" }, "target": "core.tender", "required": true },
       {
         "slug": "vendor",
         "type": "lookup",
-        "title": {
-          "fa": "فروشنده",
-          "en": "Vendor"
-        },
+        "title": { "fa": "فروشنده", "en": "Vendor" },
         "required": true,
         "target": "entity:Vendor",
         "targetLabel": "Name",
         "labelWith": "model"
       },
-      {
-        "slug": "to-address",
-        "type": "text",
-        "title": {
-          "fa": "به",
-          "en": "To"
-        },
-        "required": true,
-        "maxLength": 256
-      },
-      {
-        "slug": "to-name",
-        "type": "text",
-        "title": {
-          "fa": "نام گیرنده",
-          "en": "Recipient name"
-        },
-        "maxLength": 256
-      },
-      {
-        "slug": "subject",
-        "type": "text",
-        "title": {
-          "fa": "موضوع",
-          "en": "Subject"
-        },
-        "required": true,
-        "maxLength": 400
-      },
-      {
-        "slug": "body",
-        "type": "text",
-        "title": {
-          "fa": "متن",
-          "en": "Body"
-        },
-        "required": true,
-        "multiline": true
-      },
-      {
-        "slug": "dispatch-status",
-        "type": "text",
-        "title": {
-          "fa": "وضعیت",
-          "en": "Status"
-        },
-        "required": true,
-        "maxLength": 20,
-        "default": "Queued"
-      },
-      {
-        "slug": "attempts",
-        "type": "number",
-        "title": {
-          "fa": "تلاش‌ها",
-          "en": "Attempts"
-        },
-        "default": 0
-      },
-      {
-        "slug": "last-error",
-        "type": "text",
-        "title": {
-          "fa": "آخرین خطا",
-          "en": "Last error"
-        },
-        "maxLength": 1000
-      },
-      {
-        "slug": "queued-by",
-        "type": "text",
-        "title": {
-          "fa": "ثبت‌کننده",
-          "en": "Queued by"
-        },
-        "maxLength": 256
-      },
-      {
-        "slug": "queued-at",
-        "type": "datetime",
-        "title": {
-          "fa": "زمان ثبت",
-          "en": "Queued"
-        },
-        "default": "$now"
-      },
-      {
-        "slug": "sent-at",
-        "type": "datetime",
-        "title": {
-          "fa": "زمان ارسال",
-          "en": "Sent"
-        }
-      }
+      { "slug": "to-address", "type": "text", "title": { "fa": "به", "en": "To" }, "required": true, "maxLength": 256 },
+      { "slug": "to-name", "type": "text", "title": { "fa": "نام گیرنده", "en": "Recipient name" }, "maxLength": 256 },
+      { "slug": "subject", "type": "text", "title": { "fa": "موضوع", "en": "Subject" }, "required": true, "maxLength": 400 },
+      { "slug": "body", "type": "text", "title": { "fa": "متن", "en": "Body" }, "required": true, "multiline": true },
+      { "slug": "dispatch-status", "type": "text", "title": { "fa": "وضعیت", "en": "Status" }, "required": true, "maxLength": 20, "default": "Queued" },
+      { "slug": "attempts", "type": "number", "title": { "fa": "تلاش‌ها", "en": "Attempts" }, "default": 0 },
+      { "slug": "last-error", "type": "text", "title": { "fa": "آخرین خطا", "en": "Last error" }, "maxLength": 1000 },
+      { "slug": "queued-by", "type": "text", "title": { "fa": "ثبت‌کننده", "en": "Queued by" }, "maxLength": 256 },
+      { "slug": "queued-at", "type": "datetime", "title": { "fa": "زمان ثبت", "en": "Queued" }, "default": "$now" },
+      { "slug": "sent-at", "type": "datetime", "title": { "fa": "زمان ارسال", "en": "Sent" } }
     ],
     "access": {
-      "everyone": [
-        "read",
-        "create",
-        "edit",
-        "steps"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "permission": "Tender.View"
-          },
-          {
-            "permission": "Tender.Edit"
-          },
-          {
-            "permission": "Tender.Approve"
-          }
-        ]
-      },
-      "gates": {
-        "edit": {
-          "permission": "Tender.Edit",
-          "message": {
-            "fa": "شما مجاز به انجام این کار نیستید.",
-            "en": "You are not allowed to do this."
+      "everyone": ["read", "create", "edit", "steps"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": { "default": "none", "rules": [{ "permission": "Tender.View" }, { "permission": "Tender.Edit" }, { "permission": "Tender.Approve" }] },
+      "gates": { "edit": { "permission": "Tender.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } } }
+    },
+    "sources": {
+      "tender-invitation-log": {
+        "version": 1,
+        "title": { "fa": "ایمیل‌های دعوت", "en": "Invitation emails" },
+        "description": { "fa": "ایمیل‌های دعوت", "en": "Invitation emails" },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "Tender.View",
+          "parameters": {
+            "recordType": "core.tender-invitation-dispatch",
+            "fields": ["id", "to-address", "dispatch-status", "attempts", "queued-by", "queued-at", "sent-at", "last-error", "vendor", { "name": "tender", "hidden": true }],
+            "where": { "tender": "param:id" },
+            "sort": ["-queued-at", "-id"],
+            "lookups": [{ "name": "vendorName", "field": "vendor", "label": "Name" }, { "name": "tenderStatus", "field": "tender", "label": "tender-status" }],
+            "computed": [
+              {
+                "name": "canResend",
+                "expression": "hasPermission('Tender.Edit') and site.mail and (row.tenderStatus == 'Draft' or row.tenderStatus == 'Open') and (row['dispatch-status'] == 'Failed' or row['dispatch-status'] == 'Skipped')"
+              }
+            ],
+            "as": {
+              "toAddress": "to-address",
+              "status": "dispatch-status",
+              "queuedBy": "queued-by",
+              "queuedAt": "queued-at",
+              "sentAt": "sent-at",
+              "lastError": "last-error",
+              "vendorId": "vendor"
+            }
           }
         }
       }
@@ -208,10 +100,7 @@
     "actions": {
       "tender-send-invitations": {
         "version": 1,
-        "title": {
-          "en": "Send the invitations",
-          "fa": "ارسال دعوت‌نامه‌ها"
-        },
+        "title": { "en": "Send the invitations", "fa": "ارسال دعوت‌نامه‌ها" },
         "description": {
           "fa": "برای هر فروشنده‌ی دعوت‌شده یک ردیف در صندوق ارسال می‌سازد (در صف، یا ردشده وقتی ایمیل تماس معتبر ندارد) و ارسال را به سرور ایمیل سازمان می‌سپارد.",
           "en": "Makes one outbox row per invited vendor (queued, or skipped when it has no valid contact email) and hands the sending to the mail server of the organisation."
@@ -222,61 +111,36 @@
           "permission": "Tender.Edit",
           "parameters": {
             "steps": [
-              {
-                "handler": "mail.check"
-              },
+              { "handler": "mail.check" },
               {
                 "as": "tender",
                 "handler": "record.read",
                 "parameters": {
                   "recordType": "core.tender",
-                  "match": {
-                    "id": "tenderKey"
-                  },
-                  "where": {
-                    "is-active": true
-                  },
-                  "missing": {
-                    "fa": "مناقصه پیدا نشد.",
-                    "en": "Tender not found."
-                  }
+                  "match": { "id": "tenderKey" },
+                  "where": { "is-active": true },
+                  "missing": { "fa": "مناقصه پیدا نشد.", "en": "Tender not found." }
                 },
-                "values": {
-                  "tenderKey": "field:tenderId"
-                }
+                "values": { "tenderKey": "field:tenderId" }
               },
               {
                 "as": "package",
                 "handler": "record.read",
-                "parameters": {
-                  "recordType": "core.procurement-package",
-                  "permission": "Tender.Edit"
-                },
-                "values": {
-                  "id": "step:tender.package"
-                }
+                "parameters": { "recordType": "core.procurement-package", "permission": "Tender.Edit" },
+                "values": { "id": "step:tender.package" }
               },
               {
                 "as": "x",
                 "handler": "values.compute",
                 "parameters": {
                   "texts": {
-                    "subject": {
-                      "fa": "دعوت به مناقصه‌ی {TenderNumber}: {Title}",
-                      "en": "Invitation to tender {TenderNumber}: {Title}"
-                    },
+                    "subject": { "fa": "دعوت به مناقصه‌ی {TenderNumber}: {Title}", "en": "Invitation to tender {TenderNumber}: {Title}" },
                     "body": {
                       "fa": "{Vendor} گرامی،\n\n{Company} از شما دعوت می‌کند برای مناقصه‌ی زیر پیشنهاد ارسال کنید.\n\nشماره‌ی مناقصه: {TenderNumber}\nعنوان: {Title}\nپکیج خرید: {Package}\nتاریخ انتشار: {IssueDate}\nمهلت ارسال پیشنهاد: {Deadline}\n\nالزامات:\n{Requirements}\n\nلطفاً دریافت این دعوت‌نامه را تأیید کنید و پیشنهاد خود را پیش از مهلت ارسال کنید. اسناد مناقصه را واحد تدارکات در اختیار شما می‌گذارد.\n\nبا احترام،\nتدارکات {Company}",
                       "en": "Dear {Vendor},\n\n{Company} invites you to submit a bid for the tender below.\n\nTender: {TenderNumber}\nTitle: {Title}\nProcurement package: {Package}\nIssue date: {IssueDate}\nBid deadline: {Deadline}\n\nRequirements:\n{Requirements}\n\nPlease confirm receipt and send your bid before the deadline. The tender documents are provided by the procurement team.\n\nRegards,\n{Company} procurement"
                     },
-                    "lang": {
-                      "fa": "fa",
-                      "en": "en"
-                    },
-                    "noAddress": {
-                      "fa": "فروشنده ایمیل تماس معتبر ندارد (فروشندگان > ویرایش).",
-                      "en": "The vendor has no valid contact email (Vendors > edit)."
-                    }
+                    "lang": { "fa": "fa", "en": "en" },
+                    "noAddress": { "fa": "فروشنده ایمیل تماس معتبر ندارد (فروشندگان > ویرایش).", "en": "The vendor has no valid contact email (Vendors > edit)." }
                   }
                 }
               },
@@ -344,47 +208,24 @@
                     "recordType": "core.vendor",
                     "order": "name",
                     "where": {
-                      "exists": {
-                        "model": "core.tender-invited-vendor",
-                        "match": {
-                          "vendor": "id"
-                        },
-                        "where": {
-                          "tender": "param:tenderId",
-                          "is-active": true
-                        }
-                      },
+                      "exists": { "model": "core.tender-invited-vendor", "match": { "vendor": "id" }, "where": { "tender": "param:tenderId", "is-active": true } },
                       "$when": [
-                        {
-                          "param": "one",
-                          "where": {
-                            "id": "param:vendorIds"
-                          }
-                        },
+                        { "param": "one", "where": { "id": "param:vendorIds" } },
                         {
                           "param": "all",
                           "where": {
                             "notExists": {
                               "model": "core.tender-invitation-dispatch",
-                              "match": {
-                                "vendor": "id"
-                              },
-                              "where": {
-                                "tender": "param:tenderId"
-                              },
+                              "match": { "vendor": "id" },
+                              "where": { "tender": "param:tenderId" },
                               "expr": "row['dispatch-status'] == 'Sent' or row['dispatch-status'] == 'Queued'"
                             },
                             "$or": [
                               {
                                 "notExists": {
                                   "model": "core.tender-invitation-dispatch",
-                                  "match": {
-                                    "vendor": "id"
-                                  },
-                                  "where": {
-                                    "tender": "param:tenderId",
-                                    "dispatch-status": "Skipped"
-                                  }
+                                  "match": { "vendor": "id" },
+                                  "where": { "tender": "param:tenderId", "dispatch-status": "Skipped" }
                                 }
                               },
                               {
@@ -397,9 +238,7 @@
                     },
                     "permission": "Tender.Edit"
                   },
-                  "map": {
-                    "name": "to-name"
-                  },
+                  "map": { "name": "to-name" },
                   "values": {
                     "tender": "values.tenderId",
                     "vendor": "source.id",
@@ -411,19 +250,9 @@
                     "last-error": "(matches(coalesce(trim(source['contact-email']), ''), '[^@\\\\s]+@[^@\\\\s.][^@\\\\s]*\\\\.[^@\\\\s]*') and len(trim(source['contact-email'])) <= 256) ? '' : values.noAddress",
                     "queued-at": "values.stamp"
                   },
-                  "defaults": {
-                    "queued-by": "$user",
-                    "attempts": 0
-                  }
+                  "defaults": { "queued-by": "$user", "attempts": 0 }
                 },
-                "values": {
-                  "all": "step:t.all",
-                  "one": "step:t.one",
-                  "stamp": "step:t.stamp",
-                  "subject": "step:m.subject",
-                  "body": "step:m.body",
-                  "noAddress": "step:x.noAddress"
-                }
+                "values": { "all": "step:t.all", "one": "step:t.one", "stamp": "step:t.stamp", "subject": "step:m.subject", "body": "step:m.body", "noAddress": "step:x.noAddress" }
               },
               {
                 "as": "n",
@@ -438,13 +267,9 @@
                       }
                     }
                   ],
-                  "values": {
-                    "rows": "values.count"
-                  }
+                  "values": { "rows": "values.count" }
                 },
-                "values": {
-                  "count": "step:rows.count"
-                }
+                "values": { "count": "step:rows.count" }
               },
               {
                 "as": "c",
@@ -454,36 +279,23 @@
                     {
                       "name": "queued",
                       "recordType": "core.tender-invitation-dispatch",
-                      "where": {
-                        "tender": "param:tenderId",
-                        "queued-at": "param:stamp",
-                        "dispatch-status": "Queued"
-                      }
+                      "where": { "tender": "param:tenderId", "queued-at": "param:stamp", "dispatch-status": "Queued" }
                     },
                     {
                       "name": "skipped",
                       "recordType": "core.tender-invitation-dispatch",
-                      "where": {
-                        "tender": "param:tenderId",
-                        "queued-at": "param:stamp",
-                        "dispatch-status": "Skipped"
-                      }
+                      "where": { "tender": "param:tenderId", "queued-at": "param:stamp", "dispatch-status": "Skipped" }
                     }
                   ]
                 },
-                "values": {
-                  "stamp": "step:t.stamp"
-                }
+                "values": { "stamp": "step:t.stamp" }
               },
               {
                 "as": "mail",
                 "handler": "record.mail",
                 "parameters": {
                   "recordType": "core.tender-invitation-dispatch",
-                  "where": {
-                    "tender": "param:tenderId",
-                    "queued-at": "param:stamp"
-                  },
+                  "where": { "tender": "param:tenderId", "queued-at": "param:stamp" },
                   "fields": {
                     "to": "to-address",
                     "toName": "to-name",
@@ -494,122 +306,27 @@
                     "error": "last-error",
                     "sentAt": "sent-at"
                   },
-                  "states": {
-                    "queued": "Queued",
-                    "sent": "Sent",
-                    "failed": "Failed"
-                  },
+                  "states": { "queued": "Queued", "sent": "Sent", "failed": "Failed" },
                   "maxAttempts": 3
                 },
-                "values": {
-                  "stamp": "step:t.stamp"
-                }
+                "values": { "stamp": "step:t.stamp" }
               },
               {
                 "handler": "record.note",
                 "when": "isEmpty(values.vendorIds)",
-                "parameters": {
-                  "recordType": "core.tender",
-                  "action": "SendInvitations",
-                  "text": "Queued: {queued}\nSkipped (no email): {skipped}"
-                },
-                "values": {
-                  "id": "field:tenderId",
-                  "queued": "step:c.queued",
-                  "skipped": "step:c.skipped"
-                }
+                "parameters": { "recordType": "core.tender", "action": "SendInvitations", "text": "Queued: {queued}\nSkipped (no email): {skipped}" },
+                "values": { "id": "field:tenderId", "queued": "step:c.queued", "skipped": "step:c.skipped" }
               },
               {
                 "handler": "record.note",
                 "when": "!isEmpty(values.vendorIds)",
-                "parameters": {
-                  "recordType": "core.tender",
-                  "action": "ResendInvitations",
-                  "text": "Queued: {queued}\nSkipped (no email): {skipped}\nVendor: {vendorIds}"
-                },
-                "values": {
-                  "id": "field:tenderId",
-                  "queued": "step:c.queued",
-                  "skipped": "step:c.skipped"
-                }
+                "parameters": { "recordType": "core.tender", "action": "ResendInvitations", "text": "Queued: {queued}\nSkipped (no email): {skipped}\nVendor: {vendorIds}" },
+                "values": { "id": "field:tenderId", "queued": "step:c.queued", "skipped": "step:c.skipped" }
               }
             ]
           },
-          "success": {
-            "en": "The invitations were queued.",
-            "fa": "دعوت‌نامه‌ها در صف ارسال قرار گرفتند."
-          },
+          "success": { "en": "The invitations were queued.", "fa": "دعوت‌نامه‌ها در صف ارسال قرار گرفتند." },
           "redirect": "/p/tender-details?id={tenderId}"
-        }
-      }
-    },
-    "sources": {
-      "tender-invitation-log": {
-        "version": 1,
-        "title": {
-          "fa": "ایمیل‌های دعوت",
-          "en": "Invitation emails"
-        },
-        "description": {
-          "fa": "ایمیل‌های دعوت",
-          "en": "Invitation emails"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "Tender.View",
-          "parameters": {
-            "recordType": "core.tender-invitation-dispatch",
-            "fields": [
-              "id",
-              "to-address",
-              "dispatch-status",
-              "attempts",
-              "queued-by",
-              "queued-at",
-              "sent-at",
-              "last-error",
-              "vendor",
-              {
-                "name": "tender",
-                "hidden": true
-              }
-            ],
-            "where": {
-              "tender": "param:id"
-            },
-            "sort": [
-              "-queued-at",
-              "-id"
-            ],
-            "lookups": [
-              {
-                "name": "vendorName",
-                "field": "vendor",
-                "label": "Name"
-              },
-              {
-                "name": "tenderStatus",
-                "field": "tender",
-                "label": "tender-status"
-              }
-            ],
-            "computed": [
-              {
-                "name": "canResend",
-                "expression": "hasPermission('Tender.Edit') and site.mail and (row.tenderStatus == 'Draft' or row.tenderStatus == 'Open') and (row['dispatch-status'] == 'Failed' or row['dispatch-status'] == 'Skipped')"
-              }
-            ],
-            "as": {
-              "toAddress": "to-address",
-              "status": "dispatch-status",
-              "queuedBy": "queued-by",
-              "queuedAt": "queued-at",
-              "sentAt": "sent-at",
-              "lastError": "last-error",
-              "vendorId": "vendor"
-            }
-          }
         }
       }
     }

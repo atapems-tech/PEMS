@@ -12,12 +12,7 @@
     "en": "The work request on the WorkRequests table: the rules of a new request (location, risk, derived priority and SLA dates, failure mode), the number WR-year-sequence and the HSE notice are data; requests are made by record.create actions."
   },
   "payload": {
-    "model": {
-      "module": "work",
-      "slug": "work-request",
-      "titleField": "title",
-      "workflow": "work-request"
-    },
+    "model": { "module": "work", "slug": "work-request", "titleField": "title", "workflow": "work-request" },
     "storage": {
       "adopt": {
         "entity": "WorkRequest",
@@ -68,13 +63,7 @@
           "rejection-reason": "RejectionReason",
           "linked-work-order": "LinkedWorkOrderId"
         },
-        "system": {
-          "is-active": "IsActive",
-          "created-at": "CreatedDate",
-          "created-by": "CreatedBy",
-          "updated-at": null,
-          "updated-by": "ModifiedBy"
-        },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }
     },
@@ -82,306 +71,125 @@
       {
         "slug": "request-number",
         "type": "text",
-        "title": {
-          "fa": "شماره درخواست",
-          "en": "Request number"
-        },
+        "title": { "fa": "شماره درخواست", "en": "Request number" },
         "maxLength": 50,
         "numbering": "WR-{yyyy}-{counter:WorkRequest:{yyyy}:4}",
-        "numberingScheme": {
-          "type": "WorkRequest"
-        }
+        "numberingScheme": { "type": "WorkRequest" }
       },
-      {
-        "slug": "title",
-        "type": "text",
-        "title": {
-          "fa": "عنوان",
-          "en": "Title"
-        },
-        "required": true,
-        "maxLength": 300
-      },
-      {
-        "slug": "description",
-        "type": "text",
-        "title": {
-          "fa": "شرح",
-          "en": "Description"
-        },
-        "multiline": true,
-        "maxLength": 4000
-      },
+      { "slug": "title", "type": "text", "title": { "fa": "عنوان", "en": "Title" }, "required": true, "maxLength": 300 },
+      { "slug": "description", "type": "text", "title": { "fa": "شرح", "en": "Description" }, "multiline": true, "maxLength": 4000 },
       {
         "slug": "requested-by",
         "type": "lookup",
-        "title": {
-          "fa": "درخواست‌کننده",
-          "en": "Requested by"
-        },
+        "title": { "fa": "درخواست‌کننده", "en": "Requested by" },
         "target": "entity:Employee",
         "targetLabel": "LastName",
         "labelWith": "model",
         "required": true,
         "default": "$employee",
-        "mustExist": {
-          "where": {
-            "IsActive": true
-          },
-          "message": {
-            "fa": "کارمند درخواست‌دهنده نامعتبر است.",
-            "en": "The requesting employee is invalid."
-          }
-        }
+        "mustExist": { "where": { "IsActive": true }, "message": { "fa": "کارمند درخواست‌دهنده نامعتبر است.", "en": "The requesting employee is invalid." } }
       },
-      {
-        "slug": "requested-date",
-        "type": "datetime",
-        "title": {
-          "fa": "تاریخ درخواست",
-          "en": "Requested date"
-        },
-        "formula": "coalesce(values['requested-date'], now())"
-      },
+      { "slug": "requested-date", "type": "datetime", "title": { "fa": "تاریخ درخواست", "en": "Requested date" }, "formula": "coalesce(values['requested-date'], now())" },
       {
         "slug": "equipment",
         "type": "lookup",
-        "title": {
-          "fa": "تجهیز",
-          "en": "Equipment"
-        },
+        "title": { "fa": "تجهیز", "en": "Equipment" },
         "target": "entity:Equipment",
         "targetLabel": "TagNumber",
         "labelWith": "model",
-        "mustExist": {
-          "message": {
-            "fa": "تجهیز انتخاب‌شده یافت نشد.",
-            "en": "The selected equipment was not found."
-          }
-        }
+        "mustExist": { "message": { "fa": "تجهیز انتخاب‌شده یافت نشد.", "en": "The selected equipment was not found." } }
       },
       {
         "slug": "asset",
         "type": "lookup",
-        "title": {
-          "fa": "دارایی",
-          "en": "Asset"
-        },
+        "title": { "fa": "دارایی", "en": "Asset" },
         "target": "entity:Asset",
         "targetLabel": "AssetNumber",
         "labelWith": "model",
-        "mustExist": {
-          "message": {
-            "fa": "Asset انتخاب‌شده یافت نشد.",
-            "en": "The selected asset was not found."
-          }
-        }
+        "mustExist": { "message": { "fa": "Asset انتخاب‌شده یافت نشد.", "en": "The selected asset was not found." } }
       },
       {
         "slug": "functional-location",
         "type": "lookup",
-        "title": {
-          "fa": "مکان عملکردی",
-          "en": "Functional location"
-        },
+        "title": { "fa": "مکان عملکردی", "en": "Functional location" },
         "target": "entity:FunctionalLocation",
         "targetLabel": "Code",
         "labelWith": "model",
-        "mustExist": {
-          "message": {
-            "fa": "Functional Location انتخاب‌شده یافت نشد.",
-            "en": "The selected functional location was not found."
-          }
-        }
+        "mustExist": { "message": { "fa": "Functional Location انتخاب‌شده یافت نشد.", "en": "The selected functional location was not found." } }
       },
-      {
-        "slug": "reported-condition",
-        "type": "text",
-        "title": {
-          "fa": "وضعیت گزارش‌شده",
-          "en": "Reported condition"
-        },
-        "multiline": true,
-        "maxLength": 2000
-      },
-      {
-        "slug": "requested-priority",
-        "type": "text",
-        "title": {
-          "fa": "اولویت اعلامی",
-          "en": "Requested priority"
-        },
-        "maxLength": 20
-      },
+      { "slug": "reported-condition", "type": "text", "title": { "fa": "وضعیت گزارش‌شده", "en": "Reported condition" }, "multiline": true, "maxLength": 2000 },
+      { "slug": "requested-priority", "type": "text", "title": { "fa": "اولویت اعلامی", "en": "Requested priority" }, "maxLength": 20 },
       {
         "slug": "suggested-discipline",
         "type": "lookup",
-        "title": {
-          "fa": "دیسیپلین پیشنهادی",
-          "en": "Suggested discipline"
-        },
+        "title": { "fa": "دیسیپلین پیشنهادی", "en": "Suggested discipline" },
         "target": "entity:Discipline",
         "targetLabel": "Name",
         "labelWith": "model"
       },
-      {
-        "slug": "status",
-        "type": "status",
-        "title": {
-          "fa": "وضعیت",
-          "en": "Status"
-        }
-      },
-      {
-        "slug": "source-type",
-        "type": "text",
-        "title": {
-          "fa": "منبع",
-          "en": "Source"
-        },
-        "maxLength": 30,
-        "default": "Manual"
-      },
-      {
-        "slug": "source-identifier",
-        "type": "text",
-        "title": {
-          "fa": "شناسه‌ی منبع",
-          "en": "Source identifier"
-        },
-        "maxLength": 100
-      },
-      {
-        "slug": "is-hse-related",
-        "type": "bool",
-        "title": {
-          "fa": "مرتبط با HSE",
-          "en": "HSE related"
-        },
-        "default": false
-      },
-      {
-        "slug": "is-emergency",
-        "type": "bool",
-        "title": {
-          "fa": "اضطراری",
-          "en": "Emergency"
-        },
-        "default": false
-      },
-      {
-        "slug": "risk-likelihood",
-        "type": "number",
-        "title": {
-          "fa": "احتمال ریسک",
-          "en": "Risk likelihood"
-        },
-        "min": 1,
-        "max": 5
-      },
-      {
-        "slug": "risk-severity",
-        "type": "number",
-        "title": {
-          "fa": "شدت ریسک",
-          "en": "Risk severity"
-        },
-        "min": 1,
-        "max": 5
-      },
+      { "slug": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } },
+      { "slug": "source-type", "type": "text", "title": { "fa": "منبع", "en": "Source" }, "maxLength": 30, "default": "Manual" },
+      { "slug": "source-identifier", "type": "text", "title": { "fa": "شناسه‌ی منبع", "en": "Source identifier" }, "maxLength": 100 },
+      { "slug": "is-hse-related", "type": "bool", "title": { "fa": "مرتبط با HSE", "en": "HSE related" }, "default": false },
+      { "slug": "is-emergency", "type": "bool", "title": { "fa": "اضطراری", "en": "Emergency" }, "default": false },
+      { "slug": "risk-likelihood", "type": "number", "title": { "fa": "احتمال ریسک", "en": "Risk likelihood" }, "min": 1, "max": 5 },
+      { "slug": "risk-severity", "type": "number", "title": { "fa": "شدت ریسک", "en": "Risk severity" }, "min": 1, "max": 5 },
       {
         "slug": "risk-score",
         "type": "number",
-        "title": {
-          "fa": "امتیاز ریسک",
-          "en": "Risk score"
-        },
+        "title": { "fa": "امتیاز ریسک", "en": "Risk score" },
         "formula": "isEmpty(values.id) ? (isEmpty(values['risk-likelihood']) or isEmpty(values['risk-severity']) ? null : values['risk-likelihood'] * values['risk-severity']) : values['risk-score']"
       },
       {
         "slug": "risk-level",
         "type": "text",
-        "title": {
-          "fa": "سطح ریسک",
-          "en": "Risk level"
-        },
+        "title": { "fa": "سطح ریسک", "en": "Risk level" },
         "maxLength": 20,
         "formula": "isEmpty(values.id) ? (isEmpty(values['risk-score']) ? null : (values['risk-score'] >= 15 ? 'Critical' : (values['risk-score'] >= 10 ? 'High' : (values['risk-score'] >= 5 ? 'Medium' : 'Low')))) : values['risk-level']"
       },
       {
         "slug": "priority",
         "type": "text",
-        "title": {
-          "fa": "اولویت",
-          "en": "Priority"
-        },
+        "title": { "fa": "اولویت", "en": "Priority" },
         "maxLength": 20,
         "formula": "isEmpty(values.id) ? (values['is-emergency'] == true ? 'Critical' : (max((lower(trim(coalesce(values['requested-priority'], ''))) == 'critical' ? 3 : (lower(trim(coalesce(values['requested-priority'], ''))) == 'high' ? 2 : (lower(trim(coalesce(values['requested-priority'], ''))) == 'low' ? 0 : 1))), (values['risk-level'] == 'Critical' ? 3 : (values['risk-level'] == 'High' ? 2 : (values['risk-level'] == 'Medium' ? 1 : 0))), (values['is-hse-related'] == true ? 2 : 0)) >= 3 ? 'Critical' : (max((lower(trim(coalesce(values['requested-priority'], ''))) == 'critical' ? 3 : (lower(trim(coalesce(values['requested-priority'], ''))) == 'high' ? 2 : (lower(trim(coalesce(values['requested-priority'], ''))) == 'low' ? 0 : 1))), (values['risk-level'] == 'Critical' ? 3 : (values['risk-level'] == 'High' ? 2 : (values['risk-level'] == 'Medium' ? 1 : 0))), (values['is-hse-related'] == true ? 2 : 0)) >= 2 ? 'High' : (max((lower(trim(coalesce(values['requested-priority'], ''))) == 'critical' ? 3 : (lower(trim(coalesce(values['requested-priority'], ''))) == 'high' ? 2 : (lower(trim(coalesce(values['requested-priority'], ''))) == 'low' ? 0 : 1))), (values['risk-level'] == 'Critical' ? 3 : (values['risk-level'] == 'High' ? 2 : (values['risk-level'] == 'Medium' ? 1 : 0))), (values['is-hse-related'] == true ? 2 : 0)) >= 1 ? 'Medium' : 'Low')))) : values.priority"
       },
       {
         "slug": "priority-rationale",
         "type": "text",
-        "title": {
-          "fa": "دلیل اولویت",
-          "en": "Priority rationale"
-        },
+        "title": { "fa": "دلیل اولویت", "en": "Priority rationale" },
         "maxLength": 500,
         "formula": "isEmpty(values.id) ? ('requested=' + (lower(trim(coalesce(values['requested-priority'], ''))) == 'critical' ? 'Critical' : (lower(trim(coalesce(values['requested-priority'], ''))) == 'high' ? 'High' : (lower(trim(coalesce(values['requested-priority'], ''))) == 'low' ? 'Low' : 'Medium'))) + (isEmpty(values['risk-score']) ? '' : '; risk ' + text(values['risk-likelihood']) + 'x' + text(values['risk-severity']) + '=' + text(values['risk-score']) + ' → ' + values['risk-level']) + (values['is-hse-related'] == true ? '; HSE → min High' : '') + (values['is-emergency'] == true ? '; Emergency → Critical' : '') + '; final=' + values.priority) : values['priority-rationale']"
       },
       {
         "slug": "response-due-date",
         "type": "datetime",
-        "title": {
-          "fa": "مهلت پاسخ",
-          "en": "Response due"
-        },
+        "title": { "fa": "مهلت پاسخ", "en": "Response due" },
         "formula": "isEmpty(values.id) ? (addHours(values['requested-date'], values.priority == 'Critical' ? 1 : (values.priority == 'High' ? 4 : (values.priority == 'Low' ? 72 : 24)))) : values['response-due-date']"
       },
       {
         "slug": "resolution-due-date",
         "type": "datetime",
-        "title": {
-          "fa": "مهلت رفع",
-          "en": "Resolution due"
-        },
+        "title": { "fa": "مهلت رفع", "en": "Resolution due" },
         "formula": "isEmpty(values.id) ? (addHours(values['requested-date'], values.priority == 'Critical' ? 8 : (values.priority == 'High' ? 24 : (values.priority == 'Low' ? 336 : 120)))) : values['resolution-due-date']"
       },
       {
         "slug": "failure-mode",
         "type": "lookup",
-        "title": {
-          "fa": "حالت خرابی",
-          "en": "Failure mode"
-        },
+        "title": { "fa": "حالت خرابی", "en": "Failure mode" },
         "target": "entity:FailureMode",
         "targetLabel": "Name",
         "labelWith": "model",
         "mustExist": {
-          "where": {
-            "IsActive": true
-          },
-          "message": {
-            "fa": "حالت خرابی انتخاب‌شده در کاتالوگ فعال نیست.",
-            "en": "The selected failure mode is not an active catalog entry."
-          }
+          "where": { "IsActive": true },
+          "message": { "fa": "حالت خرابی انتخاب‌شده در کاتالوگ فعال نیست.", "en": "The selected failure mode is not an active catalog entry." }
         }
       },
-      {
-        "slug": "failure-effect",
-        "type": "text",
-        "title": {
-          "fa": "اثر خرابی",
-          "en": "Failure effect"
-        },
-        "maxLength": 500
-      },
+      { "slug": "failure-effect", "type": "text", "title": { "fa": "اثر خرابی", "en": "Failure effect" }, "maxLength": 500 },
       {
         "slug": "reported-downtime-hours",
         "type": "decimal",
-        "title": {
-          "fa": "ساعت توقف گزارش‌شده",
-          "en": "Reported downtime hours"
-        },
+        "title": { "fa": "ساعت توقف گزارش‌شده", "en": "Reported downtime hours" },
         "precision": 9,
         "scale": 2,
         "min": 0
@@ -389,59 +197,23 @@
       {
         "slug": "reviewed-by",
         "type": "lookup",
-        "title": {
-          "fa": "بازبین",
-          "en": "Reviewed by"
-        },
+        "title": { "fa": "بازبین", "en": "Reviewed by" },
         "target": "entity:Employee",
         "targetLabel": "LastName",
         "labelWith": "model"
       },
-      {
-        "slug": "reviewed-date",
-        "type": "datetime",
-        "title": {
-          "fa": "تاریخ بازبینی",
-          "en": "Reviewed on"
-        }
-      },
+      { "slug": "reviewed-date", "type": "datetime", "title": { "fa": "تاریخ بازبینی", "en": "Reviewed on" } },
       {
         "slug": "approved-by",
         "type": "lookup",
-        "title": {
-          "fa": "تأییدکننده",
-          "en": "Approved by"
-        },
+        "title": { "fa": "تأییدکننده", "en": "Approved by" },
         "target": "entity:Employee",
         "targetLabel": "LastName",
         "labelWith": "model"
       },
-      {
-        "slug": "approved-date",
-        "type": "datetime",
-        "title": {
-          "fa": "تاریخ تأیید",
-          "en": "Approved on"
-        }
-      },
-      {
-        "slug": "rejection-reason",
-        "type": "text",
-        "title": {
-          "fa": "دلیل رد",
-          "en": "Rejection reason"
-        },
-        "multiline": true
-      },
-      {
-        "slug": "linked-work-order",
-        "type": "lookup",
-        "title": {
-          "fa": "دستور کار",
-          "en": "Work order"
-        },
-        "target": "work.work-order"
-      }
+      { "slug": "approved-date", "type": "datetime", "title": { "fa": "تاریخ تأیید", "en": "Approved on" } },
+      { "slug": "rejection-reason", "type": "text", "title": { "fa": "دلیل رد", "en": "Rejection reason" }, "multiline": true },
+      { "slug": "linked-work-order", "type": "lookup", "title": { "fa": "دستور کار", "en": "Work order" }, "target": "work.work-order" }
     ],
     "rules": {
       "validation": [
@@ -456,115 +228,42 @@
         {
           "when": "isEmpty(values.id) and ((isEmpty(values['risk-likelihood']) and not isEmpty(values['risk-severity'])) or (not isEmpty(values['risk-likelihood']) and isEmpty(values['risk-severity'])))",
           "field": "risk-likelihood",
-          "message": {
-            "fa": "برای ارزیابی ریسک هم احتمال و هم شدت لازم است.",
-            "en": "Both likelihood and severity are required for a risk assessment."
-          }
+          "message": { "fa": "برای ارزیابی ریسک هم احتمال و هم شدت لازم است.", "en": "Both likelihood and severity are required for a risk assessment." }
         }
       ],
-      "unique": [
-        {
-          "fields": [
-            "request-number"
-          ],
-          "message": {
-            "fa": "این شماره‌ی درخواست از قبل ثبت شده است.",
-            "en": "This request number is already registered."
-          }
-        }
-      ]
+      "unique": [{ "fields": ["request-number"], "message": { "fa": "این شماره‌ی درخواست از قبل ثبت شده است.", "en": "This request number is already registered." } }]
     },
     "access": {
-      "everyone": [
-        "read",
-        "create",
-        "steps"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "roles": [
-              "SystemAdmin"
-            ]
-          },
-          {
-            "permission": "WorkRequest.View"
-          }
-        ]
-      },
+      "everyone": ["read", "create", "steps"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "WorkRequest.View" }] },
       "gates": {
         "create": {
           "permission": "WorkRequest.Create",
-          "message": {
-            "fa": "شما مجوز این اقدام را ندارید (WorkRequest.Create).",
-            "en": "You do not have permission for this step (WorkRequest.Create)."
-          }
+          "message": { "fa": "شما مجوز این اقدام را ندارید (WorkRequest.Create).", "en": "You do not have permission for this step (WorkRequest.Create)." }
         },
         "approve": {
           "permission": "WorkRequest.Approve",
-          "message": {
-            "fa": "شما مجوز این اقدام را ندارید (WorkRequest.Approve).",
-            "en": "You do not have permission for this step (WorkRequest.Approve)."
-          }
+          "message": { "fa": "شما مجوز این اقدام را ندارید (WorkRequest.Approve).", "en": "You do not have permission for this step (WorkRequest.Approve)." }
         }
       }
     },
     "sources": {
       "equipment-work-requests": {
         "version": 1,
-        "title": {
-          "en": "equipment work requests",
-          "fa": "equipment work requests"
-        },
-        "description": {
-          "en": "equipment work requests",
-          "fa": "equipment work requests"
-        },
+        "title": { "en": "equipment work requests", "fa": "equipment work requests" },
+        "description": { "en": "equipment work requests", "fa": "equipment work requests" },
         "payload": {
           "kind": "grid",
           "provider": "record",
           "parameters": {
             "recordType": "work.work-request",
-            "fields": [
-              "id",
-              "request-number",
-              "title",
-              "status",
-              "priority",
-              "requested-date"
-            ],
+            "fields": ["id", "request-number", "title", "status", "priority", "requested-date"],
             "where": {
               "is-active": true,
-              "$or": [
-                {
-                  "equipment": "param:id"
-                },
-                {
-                  "exists": {
-                    "model": "assets.asset",
-                    "match": {
-                      "id": "asset"
-                    },
-                    "where": {
-                      "equipment": "param:id"
-                    }
-                  }
-                }
-              ]
+              "$or": [{ "equipment": "param:id" }, { "exists": { "model": "assets.asset", "match": { "id": "asset" }, "where": { "equipment": "param:id" } } }]
             },
-            "sort": [
-              "-requested-date",
-              "-id"
-            ],
+            "sort": ["-requested-date", "-id"],
             "counts": [
               {
                 "name": "linkedWorkOrderNo",
@@ -576,11 +275,7 @@
               }
             ],
             "allRows": true,
-            "as": {
-              "workRequestId": "id",
-              "requestNumber": "request-number",
-              "requestedDate": "requested-date"
-            }
+            "as": { "workRequestId": "id", "requestNumber": "request-number", "requestedDate": "requested-date" }
           }
         }
       }

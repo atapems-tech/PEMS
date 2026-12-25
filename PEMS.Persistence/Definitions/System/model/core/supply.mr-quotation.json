@@ -12,18 +12,11 @@
     "fa": "استعلام یک درخواست خرید روی جدول MaterialRequisitionQuotations: افزودن (ارسال‌شده) و ثبت ارزیابی (ارزیابی‌شده)."
   },
   "payload": {
-    "model": {
-      "module": "supply",
-      "slug": "mr-quotation",
-      "titleField": "mrq-number"
-    },
+    "model": { "module": "supply", "slug": "mr-quotation", "titleField": "mrq-number" },
     "storage": {
       "adopt": {
         "entity": "MaterialRequisitionQuotation",
-        "table": {
-          "name": "MaterialRequisitionQuotations",
-          "key": "MRQId"
-        },
+        "table": { "name": "MaterialRequisitionQuotations", "key": "MRQId" },
         "write": true,
         "columns": {
           "mrq-number": "MRQNumber",
@@ -39,189 +32,87 @@
           "approval": "ApprovalStatus",
           "notes": "Notes"
         },
-        "system": {
-          "is-active": "IsActive",
-          "created-at": "CreatedDate",
-          "created-by": null,
-          "updated-at": null,
-          "updated-by": null
-        }
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
     "fields": [
-      {
-        "slug": "mrq-number",
-        "type": "text",
-        "title": {
-          "en": "MRQ number",
-          "fa": "شماره MRQ"
-        },
-        "required": true,
-        "maxLength": 50
-      },
-      {
-        "slug": "requisition",
-        "type": "lookup",
-        "title": {
-          "en": "MR",
-          "fa": "MR"
-        },
-        "target": "supply.material-requisition",
-        "required": true
-      },
-      {
-        "slug": "package",
-        "type": "number",
-        "title": {
-          "en": "Procurement package",
-          "fa": "بسته‌ی تدارکاتی"
-        }
-      },
-      {
-        "slug": "vendor-name",
-        "type": "text",
-        "title": {
-          "en": "Vendor",
-          "fa": "تأمین‌کننده"
-        },
-        "required": true,
-        "maxLength": 200
-      },
-      {
-        "slug": "inquiry-date",
-        "type": "datetime",
-        "title": {
-          "en": "Inquiry date",
-          "fa": "تاریخ استعلام"
-        }
-      },
-      {
-        "slug": "quoted-amount",
-        "type": "decimal",
-        "title": {
-          "en": "Amount",
-          "fa": "مبلغ"
-        },
-        "precision": 18,
-        "scale": 2
-      },
-      {
-        "slug": "currency",
-        "type": "text",
-        "title": {
-          "en": "Currency",
-          "fa": "ارز"
-        },
-        "maxLength": 10,
-        "default": "USD"
-      },
-      {
-        "slug": "quotation-status",
-        "type": "text",
-        "title": {
-          "en": "Status",
-          "fa": "وضعیت"
-        },
-        "maxLength": 50,
-        "default": "Not Sent"
-      },
-      {
-        "slug": "technical",
-        "type": "text",
-        "title": {
-          "en": "Technical",
-          "fa": "فنی"
-        },
-        "maxLength": 50,
-        "default": "Pending"
-      },
-      {
-        "slug": "commercial",
-        "type": "text",
-        "title": {
-          "en": "Commercial",
-          "fa": "بازرگانی"
-        },
-        "maxLength": 50,
-        "default": "Pending"
-      },
-      {
-        "slug": "approval",
-        "type": "text",
-        "title": {
-          "en": "Approval",
-          "fa": "تأیید"
-        },
-        "maxLength": 50,
-        "default": "Pending"
-      },
-      {
-        "slug": "notes",
-        "type": "text",
-        "title": {
-          "en": "Notes",
-          "fa": "یادداشت"
-        },
-        "maxLength": 500
-      }
+      { "slug": "mrq-number", "type": "text", "title": { "en": "MRQ number", "fa": "شماره MRQ" }, "required": true, "maxLength": 50 },
+      { "slug": "requisition", "type": "lookup", "title": { "en": "MR", "fa": "MR" }, "target": "supply.material-requisition", "required": true },
+      { "slug": "package", "type": "number", "title": { "en": "Procurement package", "fa": "بسته‌ی تدارکاتی" } },
+      { "slug": "vendor-name", "type": "text", "title": { "en": "Vendor", "fa": "تأمین‌کننده" }, "required": true, "maxLength": 200 },
+      { "slug": "inquiry-date", "type": "datetime", "title": { "en": "Inquiry date", "fa": "تاریخ استعلام" } },
+      { "slug": "quoted-amount", "type": "decimal", "title": { "en": "Amount", "fa": "مبلغ" }, "precision": 18, "scale": 2 },
+      { "slug": "currency", "type": "text", "title": { "en": "Currency", "fa": "ارز" }, "maxLength": 10, "default": "USD" },
+      { "slug": "quotation-status", "type": "text", "title": { "en": "Status", "fa": "وضعیت" }, "maxLength": 50, "default": "Not Sent" },
+      { "slug": "technical", "type": "text", "title": { "en": "Technical", "fa": "فنی" }, "maxLength": 50, "default": "Pending" },
+      { "slug": "commercial", "type": "text", "title": { "en": "Commercial", "fa": "بازرگانی" }, "maxLength": 50, "default": "Pending" },
+      { "slug": "approval", "type": "text", "title": { "en": "Approval", "fa": "تأیید" }, "maxLength": 50, "default": "Pending" },
+      { "slug": "notes", "type": "text", "title": { "en": "Notes", "fa": "یادداشت" }, "maxLength": 500 }
     ],
     "rules": {
       "validation": [
         {
           "when": "true",
           "missing": true,
-          "lookups": {
-            "gone": "requisition"
-          },
+          "lookups": { "gone": "requisition" },
           "field": "requisition",
-          "message": {
-            "en": "The MR was not found.",
-            "fa": "MR پیدا نشد."
-          }
+          "message": { "en": "The MR was not found.", "fa": "MR پیدا نشد." }
         }
       ]
     },
     "access": {
-      "everyone": [
-        "read",
-        "create",
-        "edit",
-        "steps"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "permission": "MaterialRequisition.View"
-          }
-        ]
-      }
+      "everyone": ["read", "create", "edit", "steps"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": { "default": "none", "rules": [{ "permission": "MaterialRequisition.View" }] }
     },
-    "sources": {
-      "mrq-grid": {
-        "version": 1,
-        "title": {
-          "en": "All quotations (MRQ)",
-          "fa": "همه‌ی استعلام‌ها (MRQ)"
+    "list": {
+      "mr-quotations": {
+        "title": { "en": "MRQ Management", "fa": "مدیریت MRQ" },
+        "description": { "en": "Every quotation of every MR (page definition)", "fa": "همه‌ی استعلام‌های همه‌ی MRها (تعریف صفحه)" },
+        "permission": "MaterialRequisition.View",
+        "parts": {
+          "content": [
+            {
+              "id": "mrqs",
+              "component": "def:entity-list",
+              "inputs": {
+                "id": "mrqs",
+                "url": "/d/mrq-grid",
+                "idField": "mrqId",
+                "columns": [
+                  { "key": "mrqNumber", "header": { "en": "MRQ", "fa": "MRQ" }, "width": 130 },
+                  { "key": "mrNumber", "header": { "en": "MR", "fa": "MR" }, "width": 130 },
+                  { "key": "vendor", "width": 180 },
+                  { "key": "inquiryDate", "header": { "en": "Inquiry", "fa": "تاریخ استعلام" }, "width": 130, "type": "date" },
+                  { "key": "quotedAmount", "header": { "en": "Amount", "fa": "مبلغ" }, "width": 120, "type": "number" },
+                  { "key": "currency", "header": { "en": "Currency", "fa": "ارز" }, "width": 80 },
+                  { "key": "status", "width": 120, "type": "badge" },
+                  { "key": "technical", "header": { "en": "Technical", "fa": "فنی" }, "width": 120 },
+                  { "key": "commercial", "header": { "en": "Commercial", "fa": "بازرگانی" }, "width": 120 },
+                  { "key": "approval", "header": { "en": "Approval", "fa": "تأیید" }, "width": 120 },
+                  {
+                    "key": "_actions",
+                    "type": "actions",
+                    "width": 140,
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [{ "key": "mr", "label": { "en": "Open the MR", "fa": "باز کردن MR" }, "url": "/p/mr-details?id={raw.mrId}", "method": "get" }]
+                  }
+                ],
+                "pageSize": 25,
+                "height": 560,
+                "viewsKey": "mr-quotations",
+                "variant": "minimal",
+                "fit": "viewport",
+                "density": "compact"
+              }
+            }
+          ]
         },
-        "description": {
-          "en": "All quotations (MRQ)",
-          "fa": "همه‌ی استعلام‌ها (MRQ)"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "MaterialRequisition.View",
-          "parameters": {
-            "recordType": "supply.mr-quotation",
+        "reads": {
+          "mrq-grid": {
+            "title": { "en": "All quotations (MRQ)", "fa": "همه‌ی استعلام‌ها (MRQ)" },
+            "permission": "MaterialRequisition.View",
             "fields": [
               "id",
               "mrq-number",
@@ -235,22 +126,10 @@
               "commercial",
               "approval",
               "notes",
-              {
-                "name": "created-at",
-                "hidden": true
-              }
+              { "name": "created-at", "hidden": true }
             ],
-            "sort": [
-              "-created-at",
-              "-id"
-            ],
-            "lookups": [
-              {
-                "name": "mrNumber",
-                "field": "requisition",
-                "label": "mr-number"
-              }
-            ],
+            "sort": ["-created-at", "-id"],
+            "lookups": { "mrNumber": "requisition.mr-number" },
             "as": {
               "mrqId": "id",
               "mrqNumber": "mrq-number",
@@ -267,14 +146,8 @@
     "actions": {
       "mr-add-quotation": {
         "version": 1,
-        "title": {
-          "en": "Add a quotation (MRQ)",
-          "fa": "افزودن استعلام (MRQ)"
-        },
-        "description": {
-          "en": "Add a quotation (MRQ)",
-          "fa": "افزودن استعلام (MRQ)"
-        },
+        "title": { "en": "Add a quotation (MRQ)", "fa": "افزودن استعلام (MRQ)" },
+        "description": { "en": "Add a quotation (MRQ)", "fa": "افزودن استعلام (MRQ)" },
         "payload": {
           "kind": "handler",
           "handler": "record.create",
@@ -290,27 +163,16 @@
               "currency": "currency",
               "notes": "notes"
             },
-            "defaults": {
-              "quotation-status": "Sent"
-            }
+            "defaults": { "quotation-status": "Sent" }
           },
-          "success": {
-            "en": "The quotation was added.",
-            "fa": "استعلام افزوده شد."
-          },
+          "success": { "en": "The quotation was added.", "fa": "استعلام افزوده شد." },
           "redirect": "/p/mr-details?id={mrId}"
         }
       },
       "mr-update-quotation": {
         "version": 1,
-        "title": {
-          "en": "Evaluate a quotation",
-          "fa": "ارزیابی استعلام"
-        },
-        "description": {
-          "en": "Evaluate a quotation",
-          "fa": "ارزیابی استعلام"
-        },
+        "title": { "en": "Evaluate a quotation", "fa": "ارزیابی استعلام" },
+        "description": { "en": "Evaluate a quotation", "fa": "ارزیابی استعلام" },
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
@@ -322,12 +184,7 @@
                 "handler": "record.update",
                 "parameters": {
                   "recordType": "supply.mr-quotation",
-                  "map": {
-                    "technical": "technical",
-                    "commercial": "commercial",
-                    "approval": "approval",
-                    "quotationStatus": "quotation-status"
-                  }
+                  "map": { "technical": "technical", "commercial": "commercial", "approval": "approval", "quotationStatus": "quotation-status" }
                 },
                 "values": {
                   "id": "field:mrqId",
@@ -339,10 +196,7 @@
               }
             ]
           },
-          "success": {
-            "en": "The evaluation was updated.",
-            "fa": "ارزیابی به‌روز شد."
-          },
+          "success": { "en": "The evaluation was updated.", "fa": "ارزیابی به‌روز شد." },
           "redirect": "/p/mr-details?id={mrId}"
         }
       }

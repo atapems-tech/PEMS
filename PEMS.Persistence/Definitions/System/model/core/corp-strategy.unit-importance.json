@@ -16,412 +16,71 @@
       "module": "corp-strategy",
       "slug": "unit-importance",
       "titleField": "objectiveId",
-      "legacy": {
-        "recordType": "corp-strategy-unit-importance"
-      },
-      "origin": {
-        "kind": "record-type",
-        "key": "corp-strategy-unit-importance",
-        "props": [
-          "titleField",
-          "fields",
-          "permissions",
-          "rowAccess"
-        ]
-      }
+      "legacy": { "recordType": "corp-strategy-unit-importance" },
+      "origin": { "kind": "record-type", "key": "corp-strategy-unit-importance", "props": ["titleField", "fields", "permissions", "rowAccess"] }
     },
     "menu": { "in": "corp-strategy", "order": 35, "key": "corp-strategy-unit-importance-link" },
     "fields": [
       {
         "name": "objectiveId",
         "type": "lookup",
-        "title": {
-          "fa": "هدف راهبردی",
-          "en": "Strategic objective"
-        },
+        "title": { "fa": "هدف راهبردی", "en": "Strategic objective" },
         "target": "corp-strategy-objective",
         "required": true,
         "sortable": "asc"
       },
-      {
-        "name": "unitCode",
-        "type": "text",
-        "title": {
-          "fa": "کد واحد",
-          "en": "Unit code"
-        },
-        "maxLength": 30,
-        "searchable": true
-      },
-      {
-        "name": "unitId",
-        "type": "lookup",
-        "title": {
-          "fa": "واحد سازمانی",
-          "en": "Organisation unit"
-        },
-        "target": "entity:Department"
-      },
-      {
-        "name": "score",
-        "type": "number",
-        "title": {
-          "fa": "امتیاز اهمیت (۱ تا ۵)",
-          "en": "Importance (1-5)"
-        },
-        "min": 1,
-        "max": 5,
-        "required": true
-      }
+      { "name": "unitCode", "type": "text", "title": { "fa": "کد واحد", "en": "Unit code" }, "maxLength": 30, "searchable": true },
+      { "name": "unitId", "type": "lookup", "title": { "fa": "واحد سازمانی", "en": "Organisation unit" }, "target": "entity:Department" },
+      { "name": "score", "type": "number", "title": { "fa": "امتیاز اهمیت (۱ تا ۵)", "en": "Importance (1-5)" }, "min": 1, "max": 5, "required": true }
     ],
     "access": {
-      "permissions": {
-        "read": "CorpStrategy.View",
-        "create": "CorpStrategy.UnitEdit",
-        "edit": "CorpStrategy.UnitEdit",
-        "delete": "CorpStrategy.Edit"
-      },
+      "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.UnitEdit", "edit": "CorpStrategy.UnitEdit", "delete": "CorpStrategy.Edit" },
       "rowAccess": {
         "default": "all",
         "rules": [
-          {
-            "roles": [
-              "CorpStrategy.Office",
-              "CorpStrategy.Council",
-              "CorpStrategy.Committee",
-              "CorpStrategy.Viewer",
-              "Admin"
-            ]
-          },
-          {
-            "roles": [
-              "CorpStrategy.UnitManager",
-              "CorpStrategy.UnitRep"
-            ],
-            "where": {
-              "unitId": "$userDepartment"
-            }
-          }
+          { "roles": ["CorpStrategy.Office", "CorpStrategy.Council", "CorpStrategy.Committee", "CorpStrategy.Viewer", "Admin"] },
+          { "roles": ["CorpStrategy.UnitManager", "CorpStrategy.UnitRep"], "where": { "unitId": "$userDepartment" } }
         ]
       }
     },
-    "pages": {
+    "list": {
       "corp-strategy-unit-importance": {
-        "version": 1,
-        "title": {
-          "fa": "اهمیت هدف از دید واحد",
-          "en": "Objective importance by unit"
-        },
-        "description": {
-          "fa": "فهرست اهمیت هدف از دید واحد (تعریف صفحه)",
-          "en": "Objective importance by unit list (page definition)"
-        },
-        "payload": {
-          "layout": "list-page",
-          "route": "corp-strategy-unit-importance",
-          "template": "entity-list",
-          "args": {
-            "url": "/d/corp-strategy-unit-importance-grid",
-            "viewsKey": "corp-strategy-unit-importance",
-            "columns": [
-              {
-                "key": "objectiveName",
-                "header": {
-                  "fa": "هدف راهبردی",
-                  "en": "Strategic objective"
-                },
-                "width": 160
-              },
-              {
-                "key": "unitCode",
-                "header": {
-                  "fa": "کد واحد",
-                  "en": "Unit code"
-                },
-                "width": 160
-              },
-              {
-                "key": "unitName",
-                "header": {
-                  "fa": "واحد سازمانی",
-                  "en": "Organisation unit"
-                },
-                "width": 160
-              },
-              {
-                "key": "score",
-                "header": {
-                  "fa": "امتیاز اهمیت (۱ تا ۵)",
-                  "en": "Importance (1-5)"
-                },
-                "width": 160,
-                "type": "number"
-              },
-              {
-                "key": "isActive",
-                "width": 90,
-                "type": "bool"
-              },
-              {
-                "key": "_actions",
-                "type": "actions",
-                "width": 260,
-                "sortable": false,
-                "filterable": false,
-                "actions": [
-                  {
-                    "key": "open",
-                    "url": "/p/corp-strategy-unit-importance-details?id={id}",
-                    "method": "get"
-                  },
-                  {
-                    "key": "edit",
-                    "url": "/f/corp-strategy-unit-importance/{id}",
-                    "method": "get"
-                  },
-                  {
-                    "key": "toggle",
-                    "url": "/a/corp-strategy-unit-importance-toggle",
-                    "method": "post",
-                    "confirm": {
-                      "fa": "وضعیت تغییر کند؟",
-                      "en": "Change the status?"
-                    }
-                  }
-                ]
-              }
-            ],
-            "newUrl": "/f/corp-strategy-unit-importance",
-            "newLabel": {
-              "fa": "اهمیت هدف از دید واحد جدید",
-              "en": "New objective importance by unit"
-            },
-            "variant": "minimal",
-            "fit": "viewport",
-            "density": "compact"
-          },
-          "details": {
-            "title": {
-              "fa": "جزئیات اهمیت هدف از دید واحد",
-              "en": "Objective importance by unit: details"
-            },
-            "description": {
-              "fa": "رکورد با جدول‌های زیرمجموعه.",
-              "en": "Record with its child tables."
-            },
-            "payload": {
-              "layout": "detail-page",
-              "route": "corp-strategy-unit-importance-details",
-              "regions": {
-                "content": [
-                  {
-                    "id": "record",
-                    "component": "record-view",
-                    "inputs": {
-                      "id": "corp-strategy-unit-importance-record",
-                      "fields": [
-                        {
-                          "key": "objectiveName",
-                          "label": {
-                            "fa": "هدف راهبردی",
-                            "en": "Strategic objective"
-                          }
-                        },
-                        {
-                          "key": "unitCode",
-                          "label": {
-                            "fa": "کد واحد",
-                            "en": "Unit code"
-                          }
-                        },
-                        {
-                          "key": "unitName",
-                          "label": {
-                            "fa": "واحد سازمانی",
-                            "en": "Organisation unit"
-                          }
-                        },
-                        {
-                          "key": "score",
-                          "label": {
-                            "fa": "امتیاز اهمیت (۱ تا ۵)",
-                            "en": "Importance (1-5)"
-                          },
-                          "type": "number"
-                        },
-                        {
-                          "key": "isActive",
-                          "label": {
-                            "fa": "فعال",
-                            "en": "Active"
-                          },
-                          "type": "bool"
-                        }
-                      ]
-                    },
-                    "bindings": {
-                      "record": {
-                        "source": "/d/corp-strategy-unit-importance-grid",
-                        "idField": "id",
-                        "id": "{{params.id}}"
-                      }
-                    }
-                  },
-                  {
-                    "id": "actions",
-                    "component": "content-blocks",
-                    "inputs": {
-                      "id": "actions",
-                      "blocks": [
-                        {
-                          "type": "link",
-                          "href": "/f/corp-strategy-unit-importance/{{params.id}}",
-                          "text": {
-                            "fa": "ویرایش",
-                            "en": "Edit"
-                          }
-                        },
-                        {
-                          "type": "link",
-                          "href": "/p/corp-strategy-unit-importance",
-                          "text": {
-                            "fa": "بازگشت به فهرست",
-                            "en": "Back to the list"
-                          }
-                        }
-                      ]
-                    }
-                  }
-                ]
-              }
-            }
-          }
+        "title": { "fa": "اهمیت هدف از دید واحد", "en": "Objective importance by unit" },
+        "description": { "fa": "فهرست اهمیت هدف از دید واحد (تعریف صفحه)", "en": "Objective importance by unit list (page definition)" },
+        "columns": ["objectiveName", "unitCode", "unitName", "score", { "key": "isActive", "width": 90 }],
+        "width": 160,
+        "buttons": ["open", "edit", "toggle"],
+        "new": { "fa": "اهمیت هدف از دید واحد جدید", "en": "New objective importance by unit" },
+        "rows": {
+          "title": { "fa": "ردیف‌های اهمیت هدف از دید واحد", "en": "Objective importance by unit rows" },
+          "description": { "fa": "خواندن جدول اهمیت هدف از دید واحد", "en": "Reads the objective importance by unit table" },
+          "search": ["unitCode"],
+          "sort": ["objectiveId"],
+          "lookups": { "objectiveName": "objectiveId.title", "unitName": "unitId.Name" }
         }
       }
     },
-    "forms": {
+    "form": {
       "corp-strategy-unit-importance": {
-        "version": 1,
-        "title": {
-          "fa": "اهمیت هدف از دید واحد جدید",
-          "en": "New objective importance by unit"
-        },
         "description": {
           "en": "New objective importance by unit / Edit: Objective importance by unit (one form, create and edit modes)",
           "fa": "اهمیت هدف از دید واحد جدید / ویرایش: اهمیت هدف از دید واحد (یک فرم، حالت ایجاد و ویرایش)"
         },
-        "payload": {
-          "id": "corp-strategy-unit-importance",
-          "openIn": "dialog",
-          "columns": 2,
-          "fields": [
-            {
-              "name": "objectiveId",
-              "label": {
-                "fa": "هدف راهبردی",
-                "en": "Strategic objective"
-              },
-              "kind": "select",
-              "optionsFrom": "corp-strategy-objective-options",
-              "required": true
-            },
-            {
-              "name": "unitCode",
-              "label": {
-                "fa": "کد واحد",
-                "en": "Unit code"
-              },
-              "kind": "text",
-              "maxLength": 30
-            },
-            {
-              "name": "unitId",
-              "label": {
-                "fa": "واحد سازمانی",
-                "en": "Organisation unit"
-              },
-              "kind": "select",
-              "optionsFrom": "corp-strategy-department-options"
-            },
-            {
-              "name": "score",
-              "label": {
-                "fa": "امتیاز اهمیت (۱ تا ۵)",
-                "en": "Importance (1-5)"
-              },
-              "kind": "number",
-              "required": true,
-              "min": 1,
-              "max": 5
-            }
-          ],
-          "modes": {
-            "create": {
-              "title": {
-                "fa": "اهمیت هدف از دید واحد جدید",
-                "en": "New objective importance by unit"
-              },
-              "submitLabel": {
-                "fa": "ثبت",
-                "en": "Save"
-              },
-              "actionKey": "corp-strategy-unit-importance-create"
-            },
-            "edit": {
-              "title": {
-                "fa": "ویرایش: اهمیت هدف از دید واحد",
-                "en": "Edit: Objective importance by unit"
-              },
-              "actionKey": "corp-strategy-unit-importance-update",
-              "warnOnLeave": true
-            }
-          }
-        }
+        "openIn": "dialog",
+        "create": { "title": { "fa": "اهمیت هدف از دید واحد جدید", "en": "New objective importance by unit" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
+        "edit": {
+          "title": { "fa": "ویرایش: اهمیت هدف از دید واحد", "en": "Edit: Objective importance by unit" },
+          "actionKey": "corp-strategy-unit-importance-update",
+          "warnOnLeave": true
+        },
+        "fields": ["objectiveId", "unitCode", { "name": "unitId", "optionsFrom": "corp-strategy-department-options" }, "score"]
       }
     },
-    "sources": {
-      "corp-strategy-unit-importance-grid": {
-        "version": 1,
-        "title": {
-          "fa": "ردیف‌های اهمیت هدف از دید واحد",
-          "en": "Objective importance by unit rows"
-        },
-        "description": {
-          "fa": "خواندن جدول اهمیت هدف از دید واحد",
-          "en": "Reads the objective importance by unit table"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "corp-strategy-unit-importance",
-            "fields": [
-              "objectiveId",
-              "unitCode",
-              "unitId",
-              "score",
-              "isActive"
-            ],
-            "search": [
-              "unitCode"
-            ],
-            "sort": [
-              "objectiveId"
-            ],
-            "lookups": [
-              {
-                "name": "objectiveName",
-                "field": "objectiveId",
-                "label": "title"
-              },
-              {
-                "name": "unitName",
-                "field": "unitId",
-                "label": "Name"
-              }
-            ]
-          }
-        }
+    "detail": {
+      "corp-strategy-unit-importance-details": {
+        "title": { "fa": "جزئیات اهمیت هدف از دید واحد", "en": "Objective importance by unit: details" },
+        "description": { "fa": "رکورد با جدول‌های زیرمجموعه.", "en": "Record with its child tables." },
+        "record": ["objectiveName", "unitCode", "unitName", "score", "isActive"]
       }
     }
   }

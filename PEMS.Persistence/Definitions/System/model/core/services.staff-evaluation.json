@@ -19,145 +19,37 @@
       "workflow": "approval",
       "legacy": {
         "recordType": "services-staff-evaluation",
-        "columns": {
-          "staffName": "staff-name"
-        },
-        "choices": [
-          {
-            "column": "positionId",
-            "field": "position",
-            "recordType": "services-staff-position",
-            "value": "code"
-          }
-        ],
-        "views": [
-          {
-            "key": "services-staff-evaluation"
-          }
-        ]
+        "columns": { "staffName": "staff-name" },
+        "choices": [{ "column": "positionId", "field": "position", "recordType": "services-staff-position", "value": "code" }],
+        "views": [{ "key": "services-staff-evaluation" }]
       },
-      "origin": {
-        "kind": "model",
-        "key": "services.staff-evaluation",
-        "props": [
-          "titleField",
-          "fields",
-          "workflow",
-          "legacy"
-        ]
-      }
+      "origin": { "kind": "model", "key": "services.staff-evaluation", "props": ["titleField", "fields", "workflow", "legacy"] }
     },
     "menu": { "in": "services", "order": 54, "key": "services-staff-evaluation" },
     "fields": [
-      {
-        "slug": "number",
-        "type": "text",
-        "title": {
-          "fa": "شماره",
-          "en": "Number"
-        },
-        "maxLength": 30,
-        "numbering": "SE-{jyyyy}-{seq:4}"
-      },
-      {
-        "slug": "period",
-        "type": "text",
-        "title": {
-          "fa": "ماه (yyyy-mm)",
-          "en": "Month (yyyy-mm)"
-        },
-        "maxLength": 7,
-        "required": true
-      },
-      {
-        "slug": "staff-name",
-        "type": "text",
-        "title": {
-          "fa": "نیروی خدماتی",
-          "en": "Staff member"
-        },
-        "maxLength": 100,
-        "required": true
-      },
+      { "slug": "number", "type": "text", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "numbering": "SE-{jyyyy}-{seq:4}" },
+      { "slug": "period", "type": "text", "title": { "fa": "ماه (yyyy-mm)", "en": "Month (yyyy-mm)" }, "maxLength": 7, "required": true },
+      { "slug": "staff-name", "type": "text", "title": { "fa": "نیروی خدماتی", "en": "Staff member" }, "maxLength": 100, "required": true },
       {
         "slug": "position",
         "type": "choice",
-        "title": {
-          "fa": "سمت",
-          "en": "Position"
-        },
+        "title": { "fa": "سمت", "en": "Position" },
         "required": true,
-        "choices": [
-          {
-            "slug": "cleaner",
-            "title": {
-              "fa": "نظافت",
-              "en": "Cleaner"
-            }
-          },
-          {
-            "slug": "pantry",
-            "title": {
-              "fa": "آبدارخانه",
-              "en": "Pantry"
-            }
-          }
-        ]
+        "choices": [{ "slug": "cleaner", "title": { "fa": "نظافت", "en": "Cleaner" } }, { "slug": "pantry", "title": { "fa": "آبدارخانه", "en": "Pantry" } }]
       },
-      {
-        "slug": "evaluator",
-        "type": "user",
-        "title": {
-          "fa": "ارزیاب",
-          "en": "Evaluator"
-        },
-        "default": "$user"
-      },
-      {
-        "slug": "note",
-        "type": "text",
-        "title": {
-          "fa": "توضیح",
-          "en": "Note"
-        },
-        "maxLength": 400
-      },
-      {
-        "slug": "status",
-        "type": "status",
-        "title": {
-          "fa": "وضعیت",
-          "en": "Status"
-        }
-      }
+      { "slug": "evaluator", "type": "user", "title": { "fa": "ارزیاب", "en": "Evaluator" }, "default": "$user" },
+      { "slug": "note", "type": "text", "title": { "fa": "توضیح", "en": "Note" }, "maxLength": 400 },
+      { "slug": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } }
     ],
     "sources": {
       "services.staff-evaluation.total-staff-evaluations": {
         "version": 1,
-        "title": {
-          "fa": "ارزیابی‌های نیروها (کل)",
-          "en": "Staff evaluations (total)"
-        },
-        "description": {
-          "fa": "ارزیابی‌های نیروها (کل)",
-          "en": "Staff evaluations (total)"
-        },
+        "title": { "fa": "ارزیابی‌های نیروها (کل)", "en": "Staff evaluations (total)" },
+        "description": { "fa": "ارزیابی‌های نیروها (کل)", "en": "Staff evaluations (total)" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "services.staff-evaluation",
-            "groupBy": "is-active",
-            "measures": [
-              {
-                "name": "value",
-                "fn": "count"
-              }
-            ],
-            "where": {
-              "is-active": true
-            }
-          },
+          "parameters": { "recordType": "services.staff-evaluation", "groupBy": "is-active", "measures": [{ "name": "value", "fn": "count" }], "where": { "is-active": true } },
           "permission": "services.staff-evaluation.read"
         }
       }

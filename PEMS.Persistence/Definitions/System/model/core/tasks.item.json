@@ -12,11 +12,7 @@
     "en": "The tasks on the TaskItems table: a task of a space (with key, type, status, sprint and rank) or a personal task; seen by the members of its space, by who is involved in it and by its watchers."
   },
   "payload": {
-    "model": {
-      "module": "tasks",
-      "slug": "item",
-      "titleField": "title"
-    },
+    "model": { "module": "tasks", "slug": "item", "titleField": "title" },
     "storage": {
       "adopt": {
         "entity": "TaskItem",
@@ -29,15 +25,7 @@
           "assigned-by-name": "AssignedByName",
           "due-date": "DueDate",
           "priority": "Priority",
-          "status": {
-            "column": "Status",
-            "values": {
-              "open": "Open",
-              "in-progress": "InProgress",
-              "completed": "Completed",
-              "cancelled": "Cancelled"
-            }
-          },
+          "status": { "column": "Status", "values": { "open": "Open", "in-progress": "InProgress", "completed": "Completed", "cancelled": "Cancelled" } },
           "related-type": "RelatedType",
           "related-id": "RelatedId",
           "completed-date": "CompletedDate",
@@ -65,390 +53,124 @@
       }
     },
     "fields": [
-      {
-        "slug": "title",
-        "type": "text",
-        "title": {
-          "fa": "عنوان",
-          "en": "Title"
-        },
-        "maxLength": 300,
-        "required": true
-      },
-      {
-        "slug": "description",
-        "type": "text",
-        "title": {
-          "fa": "شرح",
-          "en": "Description"
-        },
-        "multiline": true,
-        "maxLength": 4000
-      },
+      { "slug": "title", "type": "text", "title": { "fa": "عنوان", "en": "Title" }, "maxLength": 300, "required": true },
+      { "slug": "description", "type": "text", "title": { "fa": "شرح", "en": "Description" }, "multiline": true, "maxLength": 4000 },
       {
         "type": "lookup",
         "target": "entity:Employee",
         "targetLabel": "{FirstName} {LastName}",
         "labelWith": "model",
         "slug": "assigned-to",
-        "title": {
-          "fa": "مسئول",
-          "en": "Assignee"
-        }
+        "title": { "fa": "مسئول", "en": "Assignee" }
       },
-      {
-        "slug": "assigned-by-user",
-        "type": "number",
-        "title": {
-          "fa": "محول‌کننده (کاربر)",
-          "en": "Assigned by (user)"
-        }
-      },
-      {
-        "slug": "assigned-by-name",
-        "type": "text",
-        "title": {
-          "fa": "محول‌کننده",
-          "en": "Assigned by"
-        },
-        "maxLength": 256
-      },
-      {
-        "slug": "due-date",
-        "type": "date",
-        "title": {
-          "fa": "سررسید",
-          "en": "Due date"
-        }
-      },
-      {
-        "slug": "priority",
-        "type": "text",
-        "title": {
-          "fa": "اولویت",
-          "en": "Priority"
-        },
-        "maxLength": 20,
-        "default": "Normal"
-      },
-      {
-        "slug": "status",
-        "type": "status",
-        "title": {
-          "fa": "وضعیت",
-          "en": "Status"
-        }
-      },
-      {
-        "slug": "related-type",
-        "type": "text",
-        "title": {
-          "fa": "مرتبط با",
-          "en": "Related to"
-        },
-        "maxLength": 50
-      },
-      {
-        "slug": "related-id",
-        "type": "number",
-        "title": {
-          "fa": "رکورد مرتبط",
-          "en": "Related record"
-        }
-      },
-      {
-        "slug": "completed-date",
-        "type": "datetime",
-        "title": {
-          "fa": "زمان تکمیل",
-          "en": "Completed at"
-        }
-      },
-      {
-        "slug": "completion-note",
-        "type": "text",
-        "title": {
-          "fa": "یادداشت تکمیل",
-          "en": "Completion note"
-        },
-        "maxLength": 2000
-      },
-      {
-        "slug": "work-space",
-        "type": "lookup",
-        "title": {
-          "fa": "فضا",
-          "en": "Space"
-        },
-        "target": "tasks.work-space"
-      },
-      {
-        "slug": "item-key",
-        "type": "text",
-        "title": {
-          "fa": "کلید",
-          "en": "Key"
-        },
-        "maxLength": 30
-      },
-      {
-        "slug": "type",
-        "type": "lookup",
-        "title": {
-          "fa": "نوع",
-          "en": "Type"
-        },
-        "target": "tasks.type"
-      },
-      {
-        "slug": "work-item-status",
-        "type": "lookup",
-        "title": {
-          "fa": "وضعیت",
-          "en": "Status"
-        },
-        "target": "tasks.status"
-      },
+      { "slug": "assigned-by-user", "type": "number", "title": { "fa": "محول‌کننده (کاربر)", "en": "Assigned by (user)" } },
+      { "slug": "assigned-by-name", "type": "text", "title": { "fa": "محول‌کننده", "en": "Assigned by" }, "maxLength": 256 },
+      { "slug": "due-date", "type": "date", "title": { "fa": "سررسید", "en": "Due date" } },
+      { "slug": "priority", "type": "text", "title": { "fa": "اولویت", "en": "Priority" }, "maxLength": 20, "default": "Normal" },
+      { "slug": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } },
+      { "slug": "related-type", "type": "text", "title": { "fa": "مرتبط با", "en": "Related to" }, "maxLength": 50 },
+      { "slug": "related-id", "type": "number", "title": { "fa": "رکورد مرتبط", "en": "Related record" } },
+      { "slug": "completed-date", "type": "datetime", "title": { "fa": "زمان تکمیل", "en": "Completed at" } },
+      { "slug": "completion-note", "type": "text", "title": { "fa": "یادداشت تکمیل", "en": "Completion note" }, "maxLength": 2000 },
+      { "slug": "work-space", "type": "lookup", "title": { "fa": "فضا", "en": "Space" }, "target": "tasks.work-space" },
+      { "slug": "item-key", "type": "text", "title": { "fa": "کلید", "en": "Key" }, "maxLength": 30 },
+      { "slug": "type", "type": "lookup", "title": { "fa": "نوع", "en": "Type" }, "target": "tasks.type" },
+      { "slug": "work-item-status", "type": "lookup", "title": { "fa": "وضعیت", "en": "Status" }, "target": "tasks.status" },
       {
         "type": "lookup",
         "target": "entity:Employee",
         "targetLabel": "{FirstName} {LastName}",
         "labelWith": "model",
         "slug": "reporter",
-        "title": {
-          "fa": "گزارش‌دهنده",
-          "en": "Reporter"
-        }
+        "title": { "fa": "گزارش‌دهنده", "en": "Reporter" }
       },
-      {
-        "slug": "start-date",
-        "type": "date",
-        "title": {
-          "fa": "تاریخ شروع",
-          "en": "Start date"
-        }
-      },
-      {
-        "slug": "parent",
-        "type": "lookup",
-        "title": {
-          "fa": "وظیفه‌ی والد",
-          "en": "Parent task"
-        },
-        "target": "tasks.item",
-        "tree": true,
-        "maxDepth": 50
-      },
-      {
-        "slug": "sprint",
-        "type": "lookup",
-        "title": {
-          "fa": "اسپرینت",
-          "en": "Sprint"
-        },
-        "target": "tasks.sprint"
-      },
+      { "slug": "start-date", "type": "date", "title": { "fa": "تاریخ شروع", "en": "Start date" } },
+      { "slug": "parent", "type": "lookup", "title": { "fa": "وظیفه‌ی والد", "en": "Parent task" }, "target": "tasks.item", "tree": true, "maxDepth": 50 },
+      { "slug": "sprint", "type": "lookup", "title": { "fa": "اسپرینت", "en": "Sprint" }, "target": "tasks.sprint" },
       {
         "slug": "rank",
         "type": "decimal",
-        "title": {
-          "fa": "رتبه",
-          "en": "Rank"
-        },
+        "title": { "fa": "رتبه", "en": "Rank" },
         "rank": {
-          "scope": [
-            "work-space",
-            "sprint"
-          ],
+          "scope": ["work-space", "sprint"],
           "active": "is-active",
           "gate": "rank",
-          "scopeTargets": {
-            "sprint": {
-              "where": {
-                "status": {
-                  "ne": "closed"
-                }
-              },
-              "same": "work-space",
-              "message": {
-                "fa": "اسپرینت نامعتبر است.",
-                "en": "Invalid sprint."
-              }
-            }
-          }
+          "scopeTargets": { "sprint": { "where": { "status": { "ne": "closed" } }, "same": "work-space", "message": { "fa": "اسپرینت نامعتبر است.", "en": "Invalid sprint." } } }
         },
-        "default": {
-          "next": {
-            "scope": [
-              "work-space"
-            ]
-          }
-        }
+        "default": { "next": { "scope": ["work-space"] } }
       },
-      {
-        "slug": "story-points",
-        "type": "decimal",
-        "title": {
-          "fa": "امتیاز تخمین",
-          "en": "Story points"
-        },
-        "min": 0,
-        "max": 1000
-      }
+      { "slug": "story-points", "type": "decimal", "title": { "fa": "امتیاز تخمین", "en": "Story points" }, "min": 0, "max": 1000 }
     ],
     "rules": {
       "validation": [
         {
           "when": "values['work-space'] == null and (values.type != null or values.parent != null or values.sprint != null or values['story-points'] != null)",
-          "message": {
-            "fa": "نوع، والد، اسپرینت و امتیاز فقط برای وظایف فضا معتبر است.",
-            "en": "Type, parent, sprint and story points apply only to space tasks."
-          }
+          "message": { "fa": "نوع، والد، اسپرینت و امتیاز فقط برای وظایف فضا معتبر است.", "en": "Type, parent, sprint and story points apply only to space tasks." }
         },
         {
           "when": "true",
           "missing": true,
-          "lookups": {
-            "typeGone": "type"
-          },
+          "lookups": { "typeGone": "type" },
           "field": "type",
-          "message": {
-            "fa": "نوع وظیفه نامعتبر است.",
-            "en": "Invalid work item type."
-          }
+          "message": { "fa": "نوع وظیفه نامعتبر است.", "en": "Invalid work item type." }
         },
         {
           "when": "true",
           "missing": true,
-          "lookups": {
-            "sprintGone": "sprint"
-          },
+          "lookups": { "sprintGone": "sprint" },
           "field": "sprint",
-          "message": {
-            "fa": "اسپرینت نامعتبر است.",
-            "en": "Invalid sprint."
-          }
+          "message": { "fa": "اسپرینت نامعتبر است.", "en": "Invalid sprint." }
         },
         {
           "when": "true",
           "missing": true,
-          "lookups": {
-            "parentGone": "parent"
-          },
+          "lookups": { "parentGone": "parent" },
           "field": "parent",
-          "message": {
-            "fa": "وظیفه‌ی والد نامعتبر است.",
-            "en": "Invalid parent task."
-          }
+          "message": { "fa": "وظیفه‌ی والد نامعتبر است.", "en": "Invalid parent task." }
         },
-        {
-          "when": "true",
-          "missing": true,
-          "lookups": {
-            "spaceGone": "work-space"
-          },
-          "field": "work-space",
-          "message": {
-            "fa": "یافت نشد.",
-            "en": "Not found."
-          }
-        },
+        { "when": "true", "missing": true, "lookups": { "spaceGone": "work-space" }, "field": "work-space", "message": { "fa": "یافت نشد.", "en": "Not found." } },
         {
           "when": "values.type != null and (row.type == null or values.type != row.type) and (lookups.typeRow['work-space'] != values['work-space'] or not lookups.typeRow['is-active'])",
           "field": "type",
-          "lookups": {
-            "typeRow": "type"
-          },
-          "message": {
-            "fa": "نوع وظیفه نامعتبر است.",
-            "en": "Invalid work item type."
-          }
+          "lookups": { "typeRow": "type" },
+          "message": { "fa": "نوع وظیفه نامعتبر است.", "en": "Invalid work item type." }
         },
         {
           "when": "values.type != null and values['work-space'] != null and values.parent == null and lookups.typeRow['is-subtask']",
           "field": "parent",
-          "lookups": {
-            "typeRow": "type"
-          },
-          "message": {
-            "fa": "زیروظیفه به وظیفه‌ی والد نیاز دارد.",
-            "en": "A subtask needs a parent task."
-          }
+          "lookups": { "typeRow": "type" },
+          "message": { "fa": "زیروظیفه به وظیفه‌ی والد نیاز دارد.", "en": "A subtask needs a parent task." }
         },
         {
           "when": "values.parent != null and (row.parent == null or values.parent != row.parent) and (lookups.parentRow['work-space'] != values['work-space'] or not lookups.parentRow['is-active'])",
           "field": "parent",
-          "lookups": {
-            "parentRow": "parent"
-          },
-          "message": {
-            "fa": "وظیفه‌ی والد نامعتبر است.",
-            "en": "Invalid parent task."
-          }
+          "lookups": { "parentRow": "parent" },
+          "message": { "fa": "وظیفه‌ی والد نامعتبر است.", "en": "Invalid parent task." }
         },
         {
           "when": "values['start-date'] != null and values['due-date'] != null and values['start-date'] > values['due-date']",
           "field": "start-date",
-          "message": {
-            "fa": "تاریخ شروع نباید بعد از تاریخ پایان/سررسید باشد.",
-            "en": "Start date must not be after the end/due date."
-          }
+          "message": { "fa": "تاریخ شروع نباید بعد از تاریخ پایان/سررسید باشد.", "en": "Start date must not be after the end/due date." }
         },
         {
           "when": "not isEmpty(values.priority) and values.priority != 'Low' and values.priority != 'Normal' and values.priority != 'High' and values.priority != 'Urgent'",
           "field": "priority",
-          "message": {
-            "fa": "اولویت نامعتبر است.",
-            "en": "Invalid priority."
-          }
+          "message": { "fa": "اولویت نامعتبر است.", "en": "Invalid priority." }
         },
         {
           "when": "values.sprint != null and (row.sprint == null or values.sprint != row.sprint) and (lookups.sprintRow['work-space'] != values['work-space'] or lookups.sprintRow.status == 'closed')",
           "field": "sprint",
-          "lookups": {
-            "sprintRow": "sprint"
-          },
-          "message": {
-            "fa": "اسپرینت نامعتبر است.",
-            "en": "Invalid sprint."
-          }
+          "lookups": { "sprintRow": "sprint" },
+          "message": { "fa": "اسپرینت نامعتبر است.", "en": "Invalid sprint." }
         },
         {
           "when": "values['work-space'] != null and values['assigned-to'] != null and (row['assigned-to'] == null or values['assigned-to'] != row['assigned-to'] or values['work-space'] != row['work-space']) and (counts.active == 0 or (counts.member == 0 and counts.department == 0))",
           "field": "assigned-to",
-          "lookups": {
-            "space": "work-space"
-          },
+          "lookups": { "space": "work-space" },
           "counts": {
-            "active": {
-              "entity": "Employee",
-              "match": {
-                "EmployeeId": "assigned-to"
-              },
-              "where": {
-                "IsActive": true
-              }
-            },
-            "member": {
-              "recordType": "tasks.member",
-              "match": {
-                "work-space": "work-space",
-                "employee": "assigned-to"
-              },
-              "where": {
-                "is-active": true
-              }
-            },
-            "department": {
-              "entity": "Employee",
-              "match": {
-                "EmployeeId": "assigned-to"
-              },
-              "where": {
-                "IsActive": true,
-                "DepartmentId": "lookups.space.owner-department"
-              }
-            }
+            "active": { "entity": "Employee", "match": { "EmployeeId": "assigned-to" }, "where": { "IsActive": true } },
+            "member": { "recordType": "tasks.member", "match": { "work-space": "work-space", "employee": "assigned-to" }, "where": { "is-active": true } },
+            "department": { "entity": "Employee", "match": { "EmployeeId": "assigned-to" }, "where": { "IsActive": true, "DepartmentId": "lookups.space.owner-department" } }
           },
           "message": {
             "fa": "مسئول باید کارمند فعال و عضو فضا یا عضو واحد مالک فضا باشد.",
@@ -458,39 +180,14 @@
         {
           "when": "values['work-space'] == null and values['assigned-to'] != null and (row['assigned-to'] == null or values['assigned-to'] != row['assigned-to'] or row['work-space'] != null) and counts.active == 0",
           "field": "assigned-to",
-          "counts": {
-            "active": {
-              "entity": "Employee",
-              "match": {
-                "EmployeeId": "assigned-to"
-              },
-              "where": {
-                "IsActive": true
-              }
-            }
-          },
-          "message": {
-            "fa": "مسئول باید کارمند فعال باشد.",
-            "en": "The assignee must be an active employee."
-          }
+          "counts": { "active": { "entity": "Employee", "match": { "EmployeeId": "assigned-to" }, "where": { "IsActive": true } } },
+          "message": { "fa": "مسئول باید کارمند فعال باشد.", "en": "The assignee must be an active employee." }
         }
       ]
     },
     "access": {
-      "everyone": [
-        "read",
-        "create",
-        "edit",
-        "steps"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
+      "everyone": ["read", "create", "edit", "steps"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
       "rowAccess": {
         "default": "none",
         "rules": [
@@ -498,94 +195,25 @@
             "permission": "Task.View",
             "where": {
               "work-space.is-active": true,
-              "exists": {
-                "model": "tasks.member",
-                "match": {
-                  "work-space": "work-space"
-                },
-                "employee": "employee",
-                "where": {
-                  "is-active": true
-                },
-                "activeEmployee": true
-              }
+              "exists": { "model": "tasks.member", "match": { "work-space": "work-space" }, "employee": "employee", "where": { "is-active": true }, "activeEmployee": true }
             }
           },
-          {
-            "permission": "Task.View",
-            "where": {
-              "work-space.is-active": true,
-              "work-space.owner-department": "$userDepartment",
-              "activeEmployee": true
-            }
-          },
-          {
-            "permission": "Task.View",
-            "where": {
-              "assigned-to": "$userEmployee"
-            }
-          },
-          {
-            "permission": "Task.View",
-            "where": {
-              "reporter": "$userEmployee"
-            }
-          },
-          {
-            "permission": "Task.View",
-            "where": {
-              "assigned-by-user": "$userId"
-            }
-          },
-          {
-            "permission": "Task.View",
-            "where": {
-              "exists": {
-                "model": "tasks.watcher",
-                "match": {
-                  "item": "id"
-                },
-                "employee": "employee"
-              }
-            }
-          }
+          { "permission": "Task.View", "where": { "work-space.is-active": true, "work-space.owner-department": "$userDepartment", "activeEmployee": true } },
+          { "permission": "Task.View", "where": { "assigned-to": "$userEmployee" } },
+          { "permission": "Task.View", "where": { "reporter": "$userEmployee" } },
+          { "permission": "Task.View", "where": { "assigned-by-user": "$userId" } },
+          { "permission": "Task.View", "where": { "exists": { "model": "tasks.watcher", "match": { "item": "id" }, "employee": "employee" } } }
         ]
       },
       "conditions": {
-        "involved": {
-          "$or": [
-            {
-              "assigned-to": "$userEmployee"
-            },
-            {
-              "reporter": "$userEmployee"
-            },
-            {
-              "assigned-by-user": "$userId"
-            }
-          ]
-        },
-        "owner": {
-          "$or": [
-            {
-              "reporter": "$userEmployee"
-            },
-            {
-              "assigned-by-user": "$userId"
-            }
-          ]
-        },
+        "involved": { "$or": [{ "assigned-to": "$userEmployee" }, { "reporter": "$userEmployee" }, { "assigned-by-user": "$userId" }] },
+        "owner": { "$or": [{ "reporter": "$userEmployee" }, { "assigned-by-user": "$userId" }] },
         "lead": {
           "exists": {
             "model": "tasks.member",
-            "match": {
-              "work-space": "work-space"
-            },
+            "match": { "work-space": "work-space" },
             "employee": "employee",
-            "where": {
-              "role": "Lead",
-              "is-active": true
-            },
+            "where": { "role": "Lead", "is-active": true },
             "activeEmployee": true
           }
         }
@@ -593,119 +221,170 @@
       "gates": {
         "edit": {
           "permission": "Task.Edit",
-          "where": {
-            "is-active": true
-          },
-          "any": [
-            "involved",
-            "lead"
-          ],
-          "message": {
-            "fa": "شما مجاز به انجام این کار نیستید.",
-            "en": "You are not allowed to do this."
-          }
+          "where": { "is-active": true },
+          "any": ["involved", "lead"],
+          "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." }
         },
         "transition": {
           "permission": "Task.Edit",
-          "where": {
-            "is-active": true
-          },
-          "any": [
-            "involved",
-            "lead"
-          ],
-          "message": {
-            "fa": "شما مجاز به انجام این کار نیستید.",
-            "en": "You are not allowed to do this."
-          }
+          "where": { "is-active": true },
+          "any": ["involved", "lead"],
+          "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." }
         },
         "assign": {
           "permission": "Task.Edit",
-          "where": {
-            "is-active": true
-          },
-          "any": [
-            "owner",
-            "lead"
-          ],
-          "message": {
-            "fa": "شما مجاز به انجام این کار نیستید.",
-            "en": "You are not allowed to do this."
-          }
+          "where": { "is-active": true },
+          "any": ["owner", "lead"],
+          "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." }
         },
-        "archive": {
-          "permission": "Task.Edit",
-          "any": [
-            "owner",
-            "lead"
-          ],
-          "message": {
-            "fa": "شما مجاز به انجام این کار نیستید.",
-            "en": "You are not allowed to do this."
-          }
-        },
-        "comment": {
-          "permission": "Task.Edit",
-          "message": {
-            "fa": "شما مجاز به انجام این کار نیستید.",
-            "en": "You are not allowed to do this."
-          }
-        },
-        "rank": {
-          "permission": "Task.Edit",
-          "any": [
-            "lead"
-          ],
-          "message": {
-            "fa": "شما مجاز به انجام این کار نیستید.",
-            "en": "You are not allowed to do this."
-          }
-        },
+        "archive": { "permission": "Task.Edit", "any": ["owner", "lead"], "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
+        "comment": { "permission": "Task.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
+        "rank": { "permission": "Task.Edit", "any": ["lead"], "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
         "create": {
           "permission": "Task.Create",
           "values": {
             "$or": [
               {
-                "exists": {
-                  "model": "tasks.member",
-                  "match": {
-                    "work-space": "work-space"
-                  },
-                  "employee": "employee",
-                  "where": {
-                    "is-active": true
-                  },
-                  "activeEmployee": true
-                }
+                "exists": { "model": "tasks.member", "match": { "work-space": "work-space" }, "employee": "employee", "where": { "is-active": true }, "activeEmployee": true }
               },
               {
                 "exists": {
                   "model": "tasks.work-space",
-                  "match": {
-                    "id": "work-space"
-                  },
-                  "where": {
-                    "owner-department": "$userDepartment",
-                    "is-active": true
-                  },
+                  "match": { "id": "work-space" },
+                  "where": { "owner-department": "$userDepartment", "is-active": true },
                   "activeEmployee": true
                 }
               },
-              {
-                "blank": "work-space"
-              }
+              { "blank": "work-space" }
             ]
           },
-          "message": {
-            "fa": "شما مجاز به انجام این کار نیستید.",
-            "en": "You are not allowed to do this."
-          }
+          "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." }
         },
-        "create-personal": {
-          "permission": "Task.Create",
-          "message": {
-            "fa": "شما مجاز به انجام این کار نیستید.",
-            "en": "You are not allowed to do this."
+        "create-personal": { "permission": "Task.Create", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } }
+      }
+    },
+    "list": {
+      "task-followup": {
+        "title": { "en": "Follow-up of tasks", "fa": "پیگیری وظایف" },
+        "permission": "Task.View",
+        "parts": {
+          "content": [
+            {
+              "id": "links",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "task-followup-links",
+                "blocks": [
+                  { "type": "link", "href": "/p/task-actions", "text": { "en": "Tasks to do", "fa": "اقدام وظایف" } },
+                  { "type": "link", "href": "/TaskManager", "text": { "en": "Task manager", "fa": "مدیریت وظایف" } }
+                ]
+              }
+            },
+            {
+              "id": "list",
+              "component": "def:entity-list",
+              "inputs": {
+                "id": "task-followup",
+                "url": "/d/task-followup-items",
+                "idField": "id",
+                "viewsKey": "task-followup",
+                "columns": [
+                  { "key": "key", "width": 100 },
+                  { "key": "title", "width": 260 },
+                  { "key": "assignedTo", "width": 160, "header": { "en": "Assigned To", "fa": "تخصیص‌یافته به" } },
+                  { "key": "due", "width": 120, "type": "date", "header": { "en": "Due", "fa": "سررسید" } },
+                  { "key": "priority", "width": 100 },
+                  { "key": "status", "width": 130 },
+                  { "key": "overdue", "width": 90, "type": "bool", "header": { "en": "Overdue", "fa": "عقب‌افتاده" } },
+                  { "key": "related", "width": 140, "header": { "en": "Related", "fa": "مرتبط" } },
+                  { "key": "completionNote", "width": 200, "header": { "en": "Completion Note", "fa": "یادداشت تکمیل" } },
+                  {
+                    "key": "_actions",
+                    "type": "actions",
+                    "width": 300,
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [
+                      { "key": "open", "url": "/Task/Details/{id}", "method": "get" },
+                      {
+                        "key": "move",
+                        "url": "/f/task-update-status?taskItemId={id}",
+                        "method": "get",
+                        "showWhen": "row.canMove == true",
+                        "label": { "en": "Move", "fa": "انتقال" }
+                      }
+                    ]
+                  }
+                ],
+                "variant": "minimal",
+                "fit": "viewport",
+                "density": "compact"
+              }
+            }
+          ]
+        },
+        "reads": {
+          "task-followup-items": {
+            "title": { "en": "Tasks I assigned", "fa": "پیگیری وظایف" },
+            "permission": "Task.View",
+            "sort": ["due-date"],
+            "fields": [
+              "item-key",
+              "title",
+              "description",
+              "work-space",
+              "work-item-status",
+              "status",
+              "priority",
+              { "name": "assigned-to", "hidden": true },
+              "due-date",
+              "related-type",
+              "related-id",
+              "completion-note",
+              "is-active"
+            ],
+            "where": { "assigned-by-user": "$userId", "is-active": true, "status": { "notIn": ["completed", "cancelled"] } },
+            "lookups": { "assigneeName": "assigned-to.{FirstName} {LastName}", "statusName": "work-item-status.{name}" },
+            "computed": [
+              {
+                "name": "statusText",
+                "expression": "coalesce(row.statusName, row.status)",
+                "texts": {
+                  "open": { "fa": "باز", "en": "Open" },
+                  "in-progress": { "fa": "در حال انجام", "en": "In progress" },
+                  "completed": { "fa": "تکمیل‌شده", "en": "Completed" },
+                  "cancelled": { "fa": "لغوشده", "en": "Cancelled" }
+                }
+              },
+              {
+                "name": "priorityText",
+                "expression": "row.priority",
+                "texts": {
+                  "Low": { "fa": "کم", "en": "Low" },
+                  "Normal": { "fa": "عادی", "en": "Normal" },
+                  "High": { "fa": "زیاد", "en": "High" },
+                  "Urgent": { "fa": "فوری", "en": "Urgent" }
+                }
+              },
+              {
+                "name": "overdue",
+                "expression": "row['due-date'] != null && row['due-date'] < today() && row['is-active'] == true && row.status != 'completed' && row.status != 'cancelled'"
+              },
+              { "name": "relatedText", "expression": "isEmpty(row['related-type']) ? null : row['related-type'] + ' #' + text(row['related-id'])" },
+              { "name": "canTransition", "gate": "transition" },
+              { "name": "canMove", "expression": "row.canTransition == true && row['work-space'] == null" }
+            ],
+            "as": {
+              "key": "item-key",
+              "assignedTo": "assigneeName",
+              "due": "due-date",
+              "priorityCode": "priority",
+              "priority": "priorityText",
+              "status": "statusText",
+              "related": "relatedText",
+              "completionNote": "completion-note",
+              "statusCode": "status"
+            }
           }
         }
       }
@@ -713,35 +392,13 @@
     "actions": {
       "tm-bulk-move": {
         "version": 1,
-        "title": {
-          "fa": "انتقال وظیفه",
-          "en": "Move a task"
-        },
-        "description": {
-          "fa": "انتقال وظیفه",
-          "en": "Move a task"
-        },
+        "title": { "fa": "انتقال وظیفه", "en": "Move a task" },
+        "description": { "fa": "انتقال وظیفه", "en": "Move a task" },
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              {
-                "handler": "workflow.transition",
-                "parameters": {
-                  "recordType": "tasks.item"
-                },
-                "values": {
-                  "id": "field:id",
-                  "to": "field:to"
-                }
-              }
-            ]
-          },
-          "success": {
-            "fa": "تغییر ذخیره شد.",
-            "en": "The change was saved."
-          }
+          "parameters": { "steps": [{ "handler": "workflow.transition", "parameters": { "recordType": "tasks.item" }, "values": { "id": "field:id", "to": "field:to" } }] },
+          "success": { "fa": "تغییر ذخیره شد.", "en": "The change was saved." }
         }
       }
     }

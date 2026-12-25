@@ -16,88 +16,22 @@
       "module": "corp-strategy",
       "slug": "direction",
       "titleField": "title",
-      "legacy": {
-        "recordType": "corp-strategy-direction"
-      },
-      "origin": {
-        "kind": "record-type",
-        "key": "corp-strategy-direction",
-        "props": [
-          "titleField",
-          "fields",
-          "permissions"
-        ]
-      }
+      "legacy": { "recordType": "corp-strategy-direction" },
+      "origin": { "kind": "record-type", "key": "corp-strategy-direction", "props": ["titleField", "fields", "permissions"] }
     },
     "fields": [
-      {
-        "name": "code",
-        "type": "text",
-        "maxLength": 30,
-        "required": true,
-        "unique": true,
-        "title": {
-          "fa": "کد",
-          "en": "Code"
-        }
-      },
-      {
-        "name": "title",
-        "type": "text",
-        "maxLength": 200,
-        "required": true,
-        "title": {
-          "fa": "عنوان (انگلیسی)",
-          "en": "Title (English)"
-        }
-      },
-      {
-        "name": "titleFa",
-        "type": "text",
-        "maxLength": 200,
-        "required": true,
-        "title": {
-          "fa": "عنوان (فارسی)",
-          "en": "Title (Persian)"
-        }
-      },
-      {
-        "name": "displayOrder",
-        "type": "number",
-        "title": {
-          "fa": "ترتیب نمایش",
-          "en": "Display order"
-        }
-      }
+      { "name": "code", "type": "text", "maxLength": 30, "required": true, "unique": true, "title": { "fa": "کد", "en": "Code" } },
+      { "name": "title", "type": "text", "maxLength": 200, "required": true, "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" } },
+      { "name": "titleFa", "type": "text", "maxLength": 200, "required": true, "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" } },
+      { "name": "displayOrder", "type": "number", "title": { "fa": "ترتیب نمایش", "en": "Display order" } }
     ],
-    "access": {
-      "permissions": {
-        "read": "CorpStrategy.View",
-        "create": "CorpStrategy.Edit",
-        "edit": "CorpStrategy.Edit",
-        "delete": "CorpStrategy.Edit"
-      }
-    },
+    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" } },
     "sources": {
       "corp-strategy-direction-options": {
         "version": 1,
-        "title": {
-          "fa": "گزینه‌های جهت شاخص",
-          "en": "Indicator direction options"
-        },
-        "description": {
-          "fa": "گزینه‌های فهرست مقادیر",
-          "en": "Choices of a value list"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "record-options",
-          "parameters": {
-            "recordType": "corp-strategy-direction",
-            "label": "title",
-            "order": "displayOrder"
-          }
-        }
+        "title": { "fa": "گزینه‌های جهت شاخص", "en": "Indicator direction options" },
+        "description": { "fa": "گزینه‌های فهرست مقادیر", "en": "Choices of a value list" },
+        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "corp-strategy-direction", "label": "title", "order": "displayOrder" } }
       }
     }
   }

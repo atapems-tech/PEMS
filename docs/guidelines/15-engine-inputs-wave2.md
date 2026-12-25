@@ -1745,6 +1745,12 @@ return await pages.ShowAsync(this, "change-password", new CodePageData { Values 
 - **`contract` of a flow with a workflow**: what the definitions rely on in the stages ([workflow contracts](../workflow/WORKFLOW_PLATFORM_MODULE_CONTRACTS.md)).
 - **`numbering` with a scheme skips a number that a record already has**, for every model. The engine asks the model's own field, so it needs no list of tables.
 
+## SCRUM-1328: the readable sections of a model, and SCRUM-1274
+
+- **Entries of `list`, `detail`, `views` and `form`**: [chapter 14, section 2a](14-four-kinds-structure.md). Inputs `model.page`, `model.form`, `model.rows` and `model.action` in the catalog; engine `ModelSections.cs` and `ModelFieldLines.cs`; test `ModelSectionsTests.cs`.
+- **Convert and prove**: `python tools/unify/readable.py --convert <module>` writes the old members of a module's models as entries and moves in the screens that show one model only; `--compare <revision>` compares every page, form, source, action and menu link with that revision; `--stays` writes the list of what stays.
+- **System columns in `fields` of a list or detail screen**: `is-active`, `created-at` and `updated-at` show with their header in fa and en, and a list may sort by them. A form leaves them out.
+
 ## SCRUM-1151: base roles are definitions
 
 A role of a `permission-set` takes four more inputs. The base roles of the platform are the set `platform-roles` in `module/core/admin.json`.

@@ -16,473 +16,59 @@
       "module": "corp-strategy",
       "slug": "body-member",
       "titleField": "post",
-      "legacy": {
-        "recordType": "corp-strategy-body-member"
-      },
-      "origin": {
-        "kind": "record-type",
-        "key": "corp-strategy-body-member",
-        "props": [
-          "titleField",
-          "fields",
-          "permissions"
-        ]
-      }
+      "legacy": { "recordType": "corp-strategy-body-member" },
+      "origin": { "kind": "record-type", "key": "corp-strategy-body-member", "props": ["titleField", "fields", "permissions"] }
     },
     "menu": { "in": "corp-strategy", "order": 14, "key": "corp-strategy-body-member-link" },
     "fields": [
       {
         "name": "body",
         "type": "lookup",
-        "title": {
-          "fa": "نهاد",
-          "en": "Body"
-        },
+        "title": { "fa": "نهاد", "en": "Body" },
         "target": "corp-strategy-governance-body",
         "required": true,
         "searchable": true,
         "sortable": "asc"
       },
-      {
-        "name": "post",
-        "type": "text",
-        "title": {
-          "fa": "سمت (انگلیسی)",
-          "en": "Post (English)"
-        },
-        "maxLength": 200,
-        "required": true
-      },
-      {
-        "name": "postFa",
-        "type": "text",
-        "title": {
-          "fa": "سمت (فارسی)",
-          "en": "Post (Persian)"
-        },
-        "maxLength": 200,
-        "required": true
-      },
-      {
-        "name": "bodyRole",
-        "type": "text",
-        "title": {
-          "fa": "نقش (انگلیسی)",
-          "en": "Role (English)"
-        },
-        "maxLength": 100
-      },
-      {
-        "name": "bodyRoleFa",
-        "type": "text",
-        "title": {
-          "fa": "نقش (فارسی)",
-          "en": "Role (Persian)"
-        },
-        "maxLength": 100
-      },
-      {
-        "name": "basis",
-        "type": "text",
-        "title": {
-          "fa": "مبنای عضویت (انگلیسی)",
-          "en": "Basis of membership (English)"
-        },
-        "multiline": true,
-        "maxLength": 2000
-      },
-      {
-        "name": "basisFa",
-        "type": "text",
-        "title": {
-          "fa": "مبنای عضویت (فارسی)",
-          "en": "Basis of membership (Persian)"
-        },
-        "multiline": true,
-        "maxLength": 2000
-      }
+      { "name": "post", "type": "text", "title": { "fa": "سمت (انگلیسی)", "en": "Post (English)" }, "maxLength": 200, "required": true },
+      { "name": "postFa", "type": "text", "title": { "fa": "سمت (فارسی)", "en": "Post (Persian)" }, "maxLength": 200, "required": true },
+      { "name": "bodyRole", "type": "text", "title": { "fa": "نقش (انگلیسی)", "en": "Role (English)" }, "maxLength": 100 },
+      { "name": "bodyRoleFa", "type": "text", "title": { "fa": "نقش (فارسی)", "en": "Role (Persian)" }, "maxLength": 100 },
+      { "name": "basis", "type": "text", "title": { "fa": "مبنای عضویت (انگلیسی)", "en": "Basis of membership (English)" }, "multiline": true, "maxLength": 2000 },
+      { "name": "basisFa", "type": "text", "title": { "fa": "مبنای عضویت (فارسی)", "en": "Basis of membership (Persian)" }, "multiline": true, "maxLength": 2000 }
     ],
-    "access": {
-      "permissions": {
-        "read": "CorpStrategy.View",
-        "create": "CorpStrategy.Edit",
-        "edit": "CorpStrategy.Edit",
-        "delete": "CorpStrategy.Edit"
-      }
-    },
-    "pages": {
+    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" } },
+    "list": {
       "corp-strategy-body-member": {
-        "version": 1,
-        "title": {
-          "fa": "عضو نهاد",
-          "en": "Body member"
-        },
-        "description": {
-          "fa": "فهرست عضو نهاد (تعریف صفحه)",
-          "en": "Body member list (page definition)"
-        },
-        "payload": {
-          "layout": "list-page",
-          "route": "corp-strategy-body-member",
-          "template": "entity-list",
-          "args": {
-            "url": "/d/corp-strategy-body-member-grid",
-            "viewsKey": "corp-strategy-body-member",
-            "columns": [
-              {
-                "key": "bodyName",
-                "header": {
-                  "fa": "نهاد",
-                  "en": "Body"
-                },
-                "width": 160
-              },
-              {
-                "key": "post",
-                "header": {
-                  "fa": "سمت (انگلیسی)",
-                  "en": "Post (English)"
-                },
-                "width": 160
-              },
-              {
-                "key": "postFa",
-                "header": {
-                  "fa": "سمت (فارسی)",
-                  "en": "Post (Persian)"
-                },
-                "width": 160
-              },
-              {
-                "key": "bodyRole",
-                "header": {
-                  "fa": "نقش (انگلیسی)",
-                  "en": "Role (English)"
-                },
-                "width": 160
-              },
-              {
-                "key": "bodyRoleFa",
-                "header": {
-                  "fa": "نقش (فارسی)",
-                  "en": "Role (Persian)"
-                },
-                "width": 160
-              },
-              {
-                "key": "isActive",
-                "width": 90,
-                "type": "bool"
-              },
-              {
-                "key": "_actions",
-                "type": "actions",
-                "width": 260,
-                "sortable": false,
-                "filterable": false,
-                "actions": [
-                  {
-                    "key": "open",
-                    "url": "/p/corp-strategy-body-member-details?id={id}",
-                    "method": "get"
-                  },
-                  {
-                    "key": "edit",
-                    "url": "/f/corp-strategy-body-member/{id}",
-                    "method": "get"
-                  },
-                  {
-                    "key": "toggle",
-                    "url": "/a/corp-strategy-body-member-toggle",
-                    "method": "post",
-                    "confirm": {
-                      "fa": "وضعیت تغییر کند؟",
-                      "en": "Change the status?"
-                    }
-                  }
-                ]
-              }
-            ],
-            "newUrl": "/f/corp-strategy-body-member",
-            "newLabel": {
-              "fa": "عضو نهاد جدید",
-              "en": "New body member"
-            },
-            "variant": "minimal",
-            "fit": "viewport",
-            "density": "compact"
-          },
-          "details": {
-            "title": {
-              "fa": "جزئیات عضو نهاد",
-              "en": "Body member: details"
-            },
-            "description": {
-              "fa": "رکورد با جدول‌های زیرمجموعه.",
-              "en": "Record with its child tables."
-            },
-            "payload": {
-              "layout": "detail-page",
-              "route": "corp-strategy-body-member-details",
-              "regions": {
-                "content": [
-                  {
-                    "id": "record",
-                    "component": "record-view",
-                    "inputs": {
-                      "id": "corp-strategy-body-member-record",
-                      "fields": [
-                        {
-                          "key": "bodyName",
-                          "label": {
-                            "fa": "نهاد",
-                            "en": "Body"
-                          }
-                        },
-                        {
-                          "key": "post",
-                          "label": {
-                            "fa": "سمت (انگلیسی)",
-                            "en": "Post (English)"
-                          }
-                        },
-                        {
-                          "key": "postFa",
-                          "label": {
-                            "fa": "سمت (فارسی)",
-                            "en": "Post (Persian)"
-                          }
-                        },
-                        {
-                          "key": "bodyRole",
-                          "label": {
-                            "fa": "نقش (انگلیسی)",
-                            "en": "Role (English)"
-                          }
-                        },
-                        {
-                          "key": "bodyRoleFa",
-                          "label": {
-                            "fa": "نقش (فارسی)",
-                            "en": "Role (Persian)"
-                          }
-                        },
-                        {
-                          "key": "basis",
-                          "label": {
-                            "fa": "مبنای عضویت (انگلیسی)",
-                            "en": "Basis of membership (English)"
-                          },
-                          "wide": true
-                        },
-                        {
-                          "key": "basisFa",
-                          "label": {
-                            "fa": "مبنای عضویت (فارسی)",
-                            "en": "Basis of membership (Persian)"
-                          },
-                          "wide": true
-                        },
-                        {
-                          "key": "isActive",
-                          "label": {
-                            "fa": "فعال",
-                            "en": "Active"
-                          },
-                          "type": "bool"
-                        }
-                      ]
-                    },
-                    "bindings": {
-                      "record": {
-                        "source": "/d/corp-strategy-body-member-grid",
-                        "idField": "id",
-                        "id": "{{params.id}}"
-                      }
-                    }
-                  },
-                  {
-                    "id": "actions",
-                    "component": "content-blocks",
-                    "inputs": {
-                      "id": "actions",
-                      "blocks": [
-                        {
-                          "type": "link",
-                          "href": "/f/corp-strategy-body-member/{{params.id}}",
-                          "text": {
-                            "fa": "ویرایش",
-                            "en": "Edit"
-                          }
-                        },
-                        {
-                          "type": "link",
-                          "href": "/p/corp-strategy-body-member",
-                          "text": {
-                            "fa": "بازگشت به فهرست",
-                            "en": "Back to the list"
-                          }
-                        }
-                      ]
-                    }
-                  }
-                ]
-              }
-            }
-          }
+        "title": { "fa": "عضو نهاد", "en": "Body member" },
+        "description": { "fa": "فهرست عضو نهاد (تعریف صفحه)", "en": "Body member list (page definition)" },
+        "columns": ["bodyName", "post", "postFa", "bodyRole", "bodyRoleFa", { "key": "isActive", "width": 90 }],
+        "width": 160,
+        "buttons": ["open", "edit", "toggle"],
+        "new": { "fa": "عضو نهاد جدید", "en": "New body member" },
+        "rows": {
+          "title": { "fa": "ردیف‌های عضو نهاد", "en": "Body member rows" },
+          "description": { "fa": "خواندن جدول عضو نهاد", "en": "Reads the body member table" },
+          "search": ["body"],
+          "sort": ["body"],
+          "lookups": { "bodyName": "body.title" }
         }
       }
     },
-    "forms": {
+    "form": {
       "corp-strategy-body-member": {
-        "version": 1,
-        "title": {
-          "fa": "عضو نهاد جدید",
-          "en": "New body member"
-        },
-        "description": {
-          "en": "New body member / Edit: Body member (one form, create and edit modes)",
-          "fa": "عضو نهاد جدید / ویرایش: عضو نهاد (یک فرم، حالت ایجاد و ویرایش)"
-        },
-        "payload": {
-          "id": "corp-strategy-body-member",
-          "openIn": "dialog",
-          "columns": 2,
-          "fields": [
-            {
-              "name": "body",
-              "label": {
-                "fa": "نهاد",
-                "en": "Body"
-              },
-              "kind": "select",
-              "optionsFrom": "corp-strategy-governance-body-options",
-              "required": true
-            },
-            {
-              "name": "post",
-              "label": {
-                "fa": "سمت (انگلیسی)",
-                "en": "Post (English)"
-              },
-              "kind": "text",
-              "required": true,
-              "maxLength": 200
-            },
-            {
-              "name": "postFa",
-              "label": {
-                "fa": "سمت (فارسی)",
-                "en": "Post (Persian)"
-              },
-              "kind": "text",
-              "required": true,
-              "maxLength": 200
-            },
-            {
-              "name": "bodyRole",
-              "label": {
-                "fa": "نقش (انگلیسی)",
-                "en": "Role (English)"
-              },
-              "kind": "text",
-              "maxLength": 100
-            },
-            {
-              "name": "bodyRoleFa",
-              "label": {
-                "fa": "نقش (فارسی)",
-                "en": "Role (Persian)"
-              },
-              "kind": "text",
-              "maxLength": 100
-            },
-            {
-              "name": "basis",
-              "label": {
-                "fa": "مبنای عضویت (انگلیسی)",
-                "en": "Basis of membership (English)"
-              },
-              "kind": "textarea",
-              "span": 2,
-              "maxLength": 2000
-            },
-            {
-              "name": "basisFa",
-              "label": {
-                "fa": "مبنای عضویت (فارسی)",
-                "en": "Basis of membership (Persian)"
-              },
-              "kind": "textarea",
-              "span": 2,
-              "maxLength": 2000
-            }
-          ],
-          "modes": {
-            "create": {
-              "title": {
-                "fa": "عضو نهاد جدید",
-                "en": "New body member"
-              },
-              "submitLabel": {
-                "fa": "ثبت",
-                "en": "Save"
-              },
-              "actionKey": "corp-strategy-body-member-create"
-            },
-            "edit": {
-              "title": {
-                "fa": "ویرایش: عضو نهاد",
-                "en": "Edit: Body member"
-              },
-              "actionKey": "corp-strategy-body-member-update",
-              "warnOnLeave": true
-            }
-          }
-        }
+        "description": { "en": "New body member / Edit: Body member (one form, create and edit modes)", "fa": "عضو نهاد جدید / ویرایش: عضو نهاد (یک فرم، حالت ایجاد و ویرایش)" },
+        "openIn": "dialog",
+        "create": { "title": { "fa": "عضو نهاد جدید", "en": "New body member" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
+        "edit": { "title": { "fa": "ویرایش: عضو نهاد", "en": "Edit: Body member" }, "actionKey": "corp-strategy-body-member-update", "warnOnLeave": true },
+        "fields": ["body", "post", "postFa", "bodyRole", "bodyRoleFa", "basis", "basisFa"]
       }
     },
-    "sources": {
-      "corp-strategy-body-member-grid": {
-        "version": 1,
-        "title": {
-          "fa": "ردیف‌های عضو نهاد",
-          "en": "Body member rows"
-        },
-        "description": {
-          "fa": "خواندن جدول عضو نهاد",
-          "en": "Reads the body member table"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "corp-strategy-body-member",
-            "fields": [
-              "body",
-              "post",
-              "postFa",
-              "bodyRole",
-              "bodyRoleFa",
-              "basis",
-              "basisFa",
-              "isActive"
-            ],
-            "search": [
-              "body"
-            ],
-            "sort": [
-              "body"
-            ],
-            "lookups": [
-              {
-                "name": "bodyName",
-                "field": "body",
-                "label": "title"
-              }
-            ]
-          }
-        }
+    "detail": {
+      "corp-strategy-body-member-details": {
+        "title": { "fa": "جزئیات عضو نهاد", "en": "Body member: details" },
+        "description": { "fa": "رکورد با جدول‌های زیرمجموعه.", "en": "Record with its child tables." },
+        "record": ["bodyName", "post", "postFa", "bodyRole", "bodyRoleFa", "basis", "basisFa", "isActive"]
       }
     }
   }

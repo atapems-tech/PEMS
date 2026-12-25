@@ -26,141 +26,32 @@
           "textFa": "text-fa",
           "scaleMax": "scale-max"
         },
-        "choices": [
-          {
-            "column": "kindId",
-            "field": "kind",
-            "recordType": "survey-question-kind",
-            "value": "code"
-          }
-        ]
+        "choices": [{ "column": "kindId", "field": "kind", "recordType": "survey-question-kind", "value": "code" }]
       },
-      "origin": {
-        "kind": "model",
-        "key": "survey.question",
-        "props": [
-          "titleField",
-          "fields",
-          "legacy"
-        ]
-      }
+      "origin": { "kind": "model", "key": "survey.question", "props": ["titleField", "fields", "legacy"] }
     },
     "fields": [
-      {
-        "slug": "questionnaire",
-        "type": "lookup",
-        "title": {
-          "fa": "پرسشنامه",
-          "en": "Questionnaire"
-        },
-        "required": true,
-        "target": "survey.questionnaire"
-      },
-      {
-        "slug": "item-order",
-        "type": "number",
-        "title": {
-          "fa": "ترتیب",
-          "en": "Order"
-        }
-      },
-      {
-        "slug": "group-name",
-        "type": "text",
-        "title": {
-          "fa": "گروه",
-          "en": "Group"
-        },
-        "maxLength": 100
-      },
-      {
-        "slug": "group-name-fa",
-        "type": "text",
-        "title": {
-          "fa": "گروه فارسی",
-          "en": "Persian group"
-        },
-        "maxLength": 100
-      },
-      {
-        "slug": "text",
-        "type": "text",
-        "title": {
-          "fa": "پرسش",
-          "en": "Question"
-        },
-        "maxLength": 400,
-        "required": true
-      },
-      {
-        "slug": "text-fa",
-        "type": "text",
-        "title": {
-          "fa": "پرسش فارسی",
-          "en": "Persian question"
-        },
-        "maxLength": 400
-      },
+      { "slug": "questionnaire", "type": "lookup", "title": { "fa": "پرسشنامه", "en": "Questionnaire" }, "required": true, "target": "survey.questionnaire" },
+      { "slug": "item-order", "type": "number", "title": { "fa": "ترتیب", "en": "Order" } },
+      { "slug": "group-name", "type": "text", "title": { "fa": "گروه", "en": "Group" }, "maxLength": 100 },
+      { "slug": "group-name-fa", "type": "text", "title": { "fa": "گروه فارسی", "en": "Persian group" }, "maxLength": 100 },
+      { "slug": "text", "type": "text", "title": { "fa": "پرسش", "en": "Question" }, "maxLength": 400, "required": true },
+      { "slug": "text-fa", "type": "text", "title": { "fa": "پرسش فارسی", "en": "Persian question" }, "maxLength": 400 },
       {
         "slug": "kind",
         "type": "choice",
-        "title": {
-          "fa": "نوع",
-          "en": "Kind"
-        },
-        "choices": [
-          {
-            "slug": "rating",
-            "title": {
-              "fa": "امتیاز روی مقیاس",
-              "en": "Rating on a scale"
-            }
-          },
-          {
-            "slug": "text",
-            "title": {
-              "fa": "متن آزاد",
-              "en": "Free text"
-            }
-          }
-        ],
+        "title": { "fa": "نوع", "en": "Kind" },
+        "choices": [{ "slug": "rating", "title": { "fa": "امتیاز روی مقیاس", "en": "Rating on a scale" } }, { "slug": "text", "title": { "fa": "متن آزاد", "en": "Free text" } }],
         "required": true
       },
-      {
-        "slug": "scale-max",
-        "type": "number",
-        "title": {
-          "fa": "مقیاس (بیشترین امتیاز)",
-          "en": "Scale (highest score)"
-        },
-        "default": 5,
-        "min": 2,
-        "max": 10
-      },
-      {
-        "slug": "weight",
-        "type": "decimal",
-        "title": {
-          "fa": "وزن",
-          "en": "Weight"
-        },
-        "precision": 6,
-        "scale": 2,
-        "default": 1,
-        "min": 0
-      }
+      { "slug": "scale-max", "type": "number", "title": { "fa": "مقیاس (بیشترین امتیاز)", "en": "Scale (highest score)" }, "default": 5, "min": 2, "max": 10 },
+      { "slug": "weight", "type": "decimal", "title": { "fa": "وزن", "en": "Weight" }, "precision": 6, "scale": 2, "default": 1, "min": 0 }
     ],
     "actions": {
       "survey.question.save-back": {
         "version": 1,
-        "title": {
-          "fa": "ثبت پرسش",
-          "en": "Save a question"
-        },
-        "description": {
-          "fa": "ثبت پرسش",
-          "en": "Save a question"
-        },
+        "title": { "fa": "ثبت پرسش", "en": "Save a question" },
+        "description": { "fa": "ثبت پرسش", "en": "Save a question" },
         "payload": {
           "kind": "handler",
           "handler": "record.save",
@@ -179,10 +70,7 @@
               "weight": "weight"
             }
           },
-          "success": {
-            "fa": "پرسش ثبت شد.",
-            "en": "Question saved."
-          },
+          "success": { "fa": "پرسش ثبت شد.", "en": "Question saved." },
           "redirect": "/survey/question",
           "redirectBack": true
         }

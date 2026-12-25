@@ -10,7 +10,7 @@ public sealed class ListsAndFormsShippedTests
 {
     private static JsonObject At(string kind, string key, string path)
     {
-        JsonNode node = ShippedDefinitions.ContainerPayload(kind, key);
+        JsonNode node = ShippedDefinitions.Members(kind, key);
         foreach (var part in path.Split('/')) node = node[part] ?? throw new InvalidOperationException($"{key}: {part} of {path} is missing.");
         return (JsonObject)node;
     }
@@ -58,7 +58,7 @@ public sealed class ListsAndFormsShippedTests
     {
         foreach (var page in new[] { "qc", "qc-itp-details", "qc-ncr-details" })
         {
-            var list = Assert.Single(Objects(ShippedDefinitions.ContainerPayload("screen", "core." + page)), o => (string?)o["component"] == "content-blocks");
+            var list = Assert.Single(Objects(ShippedDefinitions.Payload("page", page)), o => (string?)o["component"] == "content-blocks");
             foreach (var link in ((JsonArray)list["inputs"]!["blocks"]!).OfType<JsonObject>().Where(b => ((string?)b["href"])?.StartsWith("/f/", StringComparison.Ordinal) == true))
                 Assert.True(link["permission"] is not null || link["showWhen"] is not null, $"{page}: {link["href"]}");
         }

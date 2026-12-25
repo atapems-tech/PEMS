@@ -16,19 +16,8 @@
       "module": "erm",
       "slug": "report",
       "titleField": "title",
-      "legacy": {
-        "recordType": "erm-report"
-      },
-      "origin": {
-        "kind": "record-type",
-        "key": "erm-report",
-        "props": [
-          "titleField",
-          "fields",
-          "permissions",
-          "unique"
-        ]
-      }
+      "legacy": { "recordType": "erm-report" },
+      "origin": { "kind": "record-type", "key": "erm-report", "props": ["titleField", "fields", "permissions", "unique"] }
     },
     "fields": [
       {
@@ -36,181 +25,47 @@
         "type": "text",
         "maxLength": 20,
         "unique": true,
-        "title": {
-          "fa": "کد",
-          "en": "Code"
-        },
+        "title": { "fa": "کد", "en": "Code" },
         "numbering": "RPT-{jyyyy}-{seq:3}",
         "searchable": true,
         "sortable": "asc"
       },
-      {
-        "name": "title",
-        "type": "text",
-        "title": {
-          "fa": "عنوان (انگلیسی)",
-          "en": "Title (English)"
-        },
-        "maxLength": 300,
-        "required": true,
-        "searchable": true
-      },
-      {
-        "name": "titleFa",
-        "type": "text",
-        "title": {
-          "fa": "عنوان (فارسی)",
-          "en": "Title (Persian)"
-        },
-        "maxLength": 300,
-        "required": true,
-        "searchable": true
-      },
-      {
-        "name": "reportDate",
-        "type": "date",
-        "title": {
-          "fa": "تاریخ",
-          "en": "Date"
-        }
-      },
-      {
-        "name": "author",
-        "type": "user",
-        "title": {
-          "fa": "تهیه‌کننده",
-          "en": "Author"
-        }
-      },
-      {
-        "name": "framework",
-        "type": "text",
-        "maxLength": 100,
-        "title": {
-          "fa": "چارچوب",
-          "en": "Framework"
-        },
-        "searchable": true
-      },
-      {
-        "name": "file",
-        "type": "file",
-        "title": {
-          "fa": "فایل",
-          "en": "File"
-        }
-      },
-      {
-        "name": "validity",
-        "type": "choice",
-        "list": "erm-report-validity",
-        "title": {
-          "fa": "اعتبار",
-          "en": "Validity"
-        }
-      },
-      {
-        "name": "remark",
-        "type": "text",
-        "multiline": true,
-        "title": {
-          "fa": "ملاحظه",
-          "en": "Remark"
-        }
-      },
+      { "name": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 300, "required": true, "searchable": true },
+      { "name": "titleFa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" }, "maxLength": 300, "required": true, "searchable": true },
+      { "name": "reportDate", "type": "date", "title": { "fa": "تاریخ", "en": "Date" } },
+      { "name": "author", "type": "user", "title": { "fa": "تهیه‌کننده", "en": "Author" } },
+      { "name": "framework", "type": "text", "maxLength": 100, "title": { "fa": "چارچوب", "en": "Framework" }, "searchable": true },
+      { "name": "file", "type": "file", "title": { "fa": "فایل", "en": "File" } },
+      { "name": "validity", "type": "choice", "list": "erm-report-validity", "title": { "fa": "اعتبار", "en": "Validity" } },
+      { "name": "remark", "type": "text", "multiline": true, "title": { "fa": "ملاحظه", "en": "Remark" } },
       {
         "name": "lineCount",
         "type": "number",
-        "title": {
-          "fa": "ردیف‌های ثبت در عکس فوری",
-          "en": "Register rows in the snapshot"
-        },
-        "rollup": {
-          "recordType": "erm-report-line",
-          "parent": "reportId",
-          "measure": "count",
-          "where": {
-            "isActive": true
-          }
-        }
+        "title": { "fa": "ردیف‌های ثبت در عکس فوری", "en": "Register rows in the snapshot" },
+        "rollup": { "recordType": "erm-report-line", "parent": "reportId", "measure": "count", "where": { "isActive": true } }
       },
       {
         "name": "highCount",
         "type": "number",
-        "title": {
-          "fa": "ریسک‌های بالا در عکس فوری",
-          "en": "High risks in the snapshot"
-        },
-        "rollup": {
-          "recordType": "erm-report-line",
-          "parent": "reportId",
-          "measure": "count",
-          "where": {
-            "isActive": true,
-            "level": "HIGH"
-          }
-        }
+        "title": { "fa": "ریسک‌های بالا در عکس فوری", "en": "High risks in the snapshot" },
+        "rollup": { "recordType": "erm-report-line", "parent": "reportId", "measure": "count", "where": { "isActive": true, "level": "HIGH" } }
       }
     ],
-    "rules": {
-      "unique": [
-        {
-          "fields": [
-            "code"
-          ],
-          "message": {
-            "fa": "این کد قبلا ثبت شده است.",
-            "en": "This code already exists."
-          }
-        }
-      ]
-    },
-    "access": {
-      "permissions": {
-        "read": "Erm.View",
-        "create": "Erm.Manage",
-        "edit": "Erm.Manage",
-        "delete": "Erm.Manage"
-      }
-    },
+    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
+    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Manage", "edit": "Erm.Manage", "delete": "Erm.Manage" } },
     "sources": {
       "erm-report-grid": {
         "version": 1,
-        "title": {
-          "fa": "فهرست فهرست گزارش‌های ریسک",
-          "en": "Risk report register list"
-        },
-        "description": {
-          "fa": "خواندن فهرست برای صفحه.",
-          "en": "List read for the page."
-        },
+        "title": { "fa": "فهرست فهرست گزارش‌های ریسک", "en": "Risk report register list" },
+        "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
         "payload": {
           "kind": "grid",
           "provider": "record",
           "parameters": {
             "recordType": "erm-report",
-            "fields": [
-              "code",
-              "title",
-              "titleFa",
-              "reportDate",
-              "author",
-              "framework",
-              "validity",
-              "remark",
-              "lineCount",
-              "highCount",
-              "isActive"
-            ],
-            "search": [
-              "code",
-              "title",
-              "framework",
-              "titleFa"
-            ],
-            "sort": [
-              "code"
-            ]
+            "fields": ["code", "title", "titleFa", "reportDate", "author", "framework", "validity", "remark", "lineCount", "highCount", "isActive"],
+            "search": ["code", "title", "framework", "titleFa"],
+            "sort": ["code"]
           }
         }
       }

@@ -29,190 +29,36 @@
           "returnDestination": "return-destination",
           "returnAt": "return-at"
         },
-        "views": [
-          {
-            "key": "services-taxi-request"
-          }
-        ]
+        "views": [{ "key": "services-taxi-request" }]
       },
-      "origin": {
-        "kind": "model",
-        "key": "services.taxi-request",
-        "props": [
-          "titleField",
-          "fields",
-          "workflow",
-          "rowAccess",
-          "legacy"
-        ]
-      }
+      "origin": { "kind": "model", "key": "services.taxi-request", "props": ["titleField", "fields", "workflow", "rowAccess", "legacy"] }
     },
     "menu": { "in": "services", "order": 13, "key": "services-taxi-request" },
     "fields": [
-      {
-        "slug": "number",
-        "type": "text",
-        "title": {
-          "fa": "شماره",
-          "en": "Number"
-        },
-        "maxLength": 30,
-        "unique": true,
-        "numbering": "TX-{jyyyy}-{seq:4}"
-      },
-      {
-        "slug": "request-date",
-        "type": "date",
-        "title": {
-          "fa": "تاریخ درخواست",
-          "en": "Request date"
-        },
-        "default": "$now"
-      },
-      {
-        "slug": "for-person",
-        "type": "text",
-        "title": {
-          "fa": "برای شخص",
-          "en": "For person"
-        },
-        "maxLength": 100,
-        "required": true
-      },
-      {
-        "slug": "unit",
-        "type": "text",
-        "title": {
-          "fa": "واحد",
-          "en": "Unit"
-        },
-        "maxLength": 100,
-        "required": true
-      },
-      {
-        "slug": "requester",
-        "type": "user",
-        "title": {
-          "fa": "درخواست‌کننده",
-          "en": "Requester"
-        },
-        "default": "$user"
-      },
-      {
-        "slug": "out-origin",
-        "type": "text",
-        "title": {
-          "fa": "مبدأ رفت",
-          "en": "Outbound origin"
-        },
-        "maxLength": 200,
-        "required": true
-      },
-      {
-        "slug": "out-destination",
-        "type": "text",
-        "title": {
-          "fa": "مقصد رفت",
-          "en": "Outbound destination"
-        },
-        "maxLength": 200,
-        "required": true
-      },
-      {
-        "slug": "out-at",
-        "type": "datetime",
-        "title": {
-          "fa": "زمان رفت",
-          "en": "Outbound time"
-        },
-        "required": true
-      },
-      {
-        "slug": "return-origin",
-        "type": "text",
-        "title": {
-          "fa": "مبدأ برگشت",
-          "en": "Return origin"
-        },
-        "maxLength": 200
-      },
-      {
-        "slug": "return-destination",
-        "type": "text",
-        "title": {
-          "fa": "مقصد برگشت",
-          "en": "Return destination"
-        },
-        "maxLength": 200
-      },
-      {
-        "slug": "return-at",
-        "type": "datetime",
-        "title": {
-          "fa": "زمان برگشت",
-          "en": "Return time"
-        }
-      },
-      {
-        "slug": "notes",
-        "type": "text",
-        "title": {
-          "fa": "توضیحات",
-          "en": "Notes"
-        },
-        "multiline": true
-      },
-      {
-        "slug": "status",
-        "type": "status",
-        "title": {
-          "fa": "وضعیت",
-          "en": "Status"
-        }
-      }
+      { "slug": "number", "type": "text", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "TX-{jyyyy}-{seq:4}" },
+      { "slug": "request-date", "type": "date", "title": { "fa": "تاریخ درخواست", "en": "Request date" }, "default": "$now" },
+      { "slug": "for-person", "type": "text", "title": { "fa": "برای شخص", "en": "For person" }, "maxLength": 100, "required": true },
+      { "slug": "unit", "type": "text", "title": { "fa": "واحد", "en": "Unit" }, "maxLength": 100, "required": true },
+      { "slug": "requester", "type": "user", "title": { "fa": "درخواست‌کننده", "en": "Requester" }, "default": "$user" },
+      { "slug": "out-origin", "type": "text", "title": { "fa": "مبدأ رفت", "en": "Outbound origin" }, "maxLength": 200, "required": true },
+      { "slug": "out-destination", "type": "text", "title": { "fa": "مقصد رفت", "en": "Outbound destination" }, "maxLength": 200, "required": true },
+      { "slug": "out-at", "type": "datetime", "title": { "fa": "زمان رفت", "en": "Outbound time" }, "required": true },
+      { "slug": "return-origin", "type": "text", "title": { "fa": "مبدأ برگشت", "en": "Return origin" }, "maxLength": 200 },
+      { "slug": "return-destination", "type": "text", "title": { "fa": "مقصد برگشت", "en": "Return destination" }, "maxLength": 200 },
+      { "slug": "return-at", "type": "datetime", "title": { "fa": "زمان برگشت", "en": "Return time" } },
+      { "slug": "notes", "type": "text", "title": { "fa": "توضیحات", "en": "Notes" }, "multiline": true },
+      { "slug": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } }
     ],
-    "access": {
-      "rowAccess": {
-        "default": "all",
-        "rules": [
-          {
-            "roles": [
-              "Services.Requester"
-            ],
-            "where": {
-              "requester": "$user"
-            }
-          }
-        ]
-      }
-    },
+    "access": { "rowAccess": { "default": "all", "rules": [{ "roles": ["Services.Requester"], "where": { "requester": "$user" } }] } },
     "sources": {
       "services.taxi-request.total-taxi-requests": {
         "version": 1,
-        "title": {
-          "fa": "درخواست‌های آژانس (کل)",
-          "en": "Taxi requests (total)"
-        },
-        "description": {
-          "fa": "درخواست‌های آژانس (کل)",
-          "en": "Taxi requests (total)"
-        },
+        "title": { "fa": "درخواست‌های آژانس (کل)", "en": "Taxi requests (total)" },
+        "description": { "fa": "درخواست‌های آژانس (کل)", "en": "Taxi requests (total)" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "services.taxi-request",
-            "groupBy": "is-active",
-            "measures": [
-              {
-                "name": "value",
-                "fn": "count"
-              }
-            ],
-            "where": {
-              "is-active": true
-            }
-          },
+          "parameters": { "recordType": "services.taxi-request", "groupBy": "is-active", "measures": [{ "name": "value", "fn": "count" }], "where": { "is-active": true } },
           "permission": "services.taxi-request.read"
         }
       }

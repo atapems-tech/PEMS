@@ -32,7 +32,7 @@ public sealed class QualityRightsShippedTests
     private static readonly IServiceProvider Services = new ServiceCollection().AddSingleton<IDefinitionAccess>(Access).BuildServiceProvider();
 
     private static readonly string[] Models = ["itp", "itp-line", "ncr"];
-    private static readonly string[] Screens = ["core.qc", "core.qc-kpi", "core.qc-itps", "core.qc-itp-details", "core.qc-ncrs", "core.qc-ncr-details"];
+    private static readonly string[] Screens = ["core.qc", "core.qc-itp-details"];
 
     private static RecordType Type(string slug)
     {
@@ -42,7 +42,7 @@ public sealed class QualityRightsShippedTests
         return type;
     }
 
-    private static IEnumerable<(string Key, string? Right)> Rights(string section) => Models.Select(m => ShippedDefinitions.ContainerPayload("model", "quality." + m))
+    private static IEnumerable<(string Key, string? Right)> Rights(string section) => Models.Select(m => ShippedDefinitions.Members("model", "quality." + m))
         .Concat(Screens.Select(s => ShippedDefinitions.ContainerPayload("screen", s)))
         .SelectMany(p => p[section] as JsonObject ?? []).Select(d => (d.Key, d.Value!["payload"]!["permission"]?.GetValue<string>()));
 

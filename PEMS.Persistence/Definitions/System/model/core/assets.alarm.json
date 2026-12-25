@@ -12,11 +12,7 @@
     "en": "The alarm of an instrument on the Alarms table."
   },
   "payload": {
-    "model": {
-      "module": "assets",
-      "slug": "alarm",
-      "titleField": "alarm-tag"
-    },
+    "model": { "module": "assets", "slug": "alarm", "titleField": "alarm-tag" },
     "storage": {
       "adopt": {
         "entity": "Alarm",
@@ -31,123 +27,25 @@
           "description": "Description",
           "action": "Action"
         },
-        "system": {
-          "is-active": "IsActive",
-          "created-at": "CreatedDate",
-          "created-by": null,
-          "updated-at": null,
-          "updated-by": null
-        }
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
     "fields": [
-      {
-        "slug": "instrument",
-        "type": "lookup",
-        "title": {
-          "fa": "ابزار",
-          "en": "Instrument"
-        },
-        "target": "assets.instrument",
-        "required": true
-      },
-      {
-        "slug": "alarm-tag",
-        "type": "text",
-        "title": {
-          "fa": "تگ آلارم",
-          "en": "Alarm tag"
-        },
-        "maxLength": 100,
-        "required": true
-      },
-      {
-        "slug": "alarm-type",
-        "type": "text",
-        "title": {
-          "fa": "نوع",
-          "en": "Type"
-        },
-        "maxLength": 100,
-        "required": true
-      },
-      {
-        "slug": "priority",
-        "type": "text",
-        "title": {
-          "fa": "اولویت",
-          "en": "Priority"
-        },
-        "maxLength": 100,
-        "required": true
-      },
-      {
-        "slug": "set-point",
-        "type": "decimal",
-        "title": {
-          "fa": "نقطه تنظیم",
-          "en": "Set point"
-        },
-        "precision": 18,
-        "scale": 4
-      },
-      {
-        "slug": "unit",
-        "type": "text",
-        "title": {
-          "fa": "واحد",
-          "en": "Unit"
-        },
-        "maxLength": 50
-      },
-      {
-        "slug": "description",
-        "type": "text",
-        "title": {
-          "fa": "توضیحات",
-          "en": "Description"
-        },
-        "maxLength": 2000,
-        "multiline": true
-      },
-      {
-        "slug": "action",
-        "type": "text",
-        "title": {
-          "fa": "اقدام",
-          "en": "Action"
-        },
-        "maxLength": 2000,
-        "multiline": true
-      }
+      { "slug": "instrument", "type": "lookup", "title": { "fa": "ابزار", "en": "Instrument" }, "target": "assets.instrument", "required": true },
+      { "slug": "alarm-tag", "type": "text", "title": { "fa": "تگ آلارم", "en": "Alarm tag" }, "maxLength": 100, "required": true },
+      { "slug": "alarm-type", "type": "text", "title": { "fa": "نوع", "en": "Type" }, "maxLength": 100, "required": true },
+      { "slug": "priority", "type": "text", "title": { "fa": "اولویت", "en": "Priority" }, "maxLength": 100, "required": true },
+      { "slug": "set-point", "type": "decimal", "title": { "fa": "نقطه تنظیم", "en": "Set point" }, "precision": 18, "scale": 4 },
+      { "slug": "unit", "type": "text", "title": { "fa": "واحد", "en": "Unit" }, "maxLength": 50 },
+      { "slug": "description", "type": "text", "title": { "fa": "توضیحات", "en": "Description" }, "maxLength": 2000, "multiline": true },
+      { "slug": "action", "type": "text", "title": { "fa": "اقدام", "en": "Action" }, "maxLength": 2000, "multiline": true }
     ],
-    "access": {
-      "everyone": [
-        "read",
-        "create",
-        "edit"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition",
-        "read"
-      ]
-    },
+    "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
     "actions": {
       "instrument-add-alarm": {
         "version": 1,
-        "title": {
-          "en": "Add alarm",
-          "fa": "ثبت آلارم"
-        },
-        "description": {
-          "en": "Add alarm",
-          "fa": "ثبت آلارم"
-        },
+        "title": { "en": "Add alarm", "fa": "ثبت آلارم" },
+        "description": { "en": "Add alarm", "fa": "ثبت آلارم" },
         "payload": {
           "kind": "handler",
           "handler": "record.create",
@@ -164,10 +62,7 @@
               "action": "action"
             }
           },
-          "success": {
-            "en": "Alarm recorded.",
-            "fa": "آلارم ثبت شد."
-          },
+          "success": { "en": "Alarm recorded.", "fa": "آلارم ثبت شد." },
           "redirect": "/p/instrument-passport?id={instrumentId}"
         }
       }

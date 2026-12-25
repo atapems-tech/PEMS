@@ -16,362 +16,58 @@
       "module": "erm",
       "slug": "assessment",
       "titleField": "kind",
-      "legacy": {
-        "recordType": "erm-assessment"
-      },
-      "origin": {
-        "kind": "record-type",
-        "key": "erm-assessment",
-        "props": [
-          "titleField",
-          "fields",
-          "permissions"
-        ]
-      }
+      "legacy": { "recordType": "erm-assessment" },
+      "origin": { "kind": "record-type", "key": "erm-assessment", "props": ["titleField", "fields", "permissions"] }
     },
     "menu": { "in": "erm", "order": 7, "key": "erm-assessment-link" },
     "fields": [
-      {
-        "name": "entryId",
-        "type": "lookup",
-        "target": "erm-entry",
-        "title": {
-          "fa": "ریسک",
-          "en": "Risk"
-        },
-        "required": true,
-        "sortable": "asc"
-      },
-      {
-        "name": "assessedOn",
-        "type": "date",
-        "title": {
-          "fa": "تاریخ ارزیابی",
-          "en": "Assessed on"
-        },
-        "required": true
-      },
-      {
-        "name": "kind",
-        "type": "choice",
-        "list": "erm-assessment-kind",
-        "title": {
-          "fa": "نوع",
-          "en": "Kind"
-        },
-        "required": true
-      },
-      {
-        "name": "severity",
-        "type": "number",
-        "title": {
-          "fa": "شدت",
-          "en": "Severity"
-        },
-        "required": true,
-        "min": 1,
-        "max": 5
-      },
-      {
-        "name": "probability",
-        "type": "number",
-        "title": {
-          "fa": "احتمال",
-          "en": "Probability"
-        },
-        "required": true,
-        "min": 1,
-        "max": 5
-      },
+      { "name": "entryId", "type": "lookup", "target": "erm-entry", "title": { "fa": "ریسک", "en": "Risk" }, "required": true, "sortable": "asc" },
+      { "name": "assessedOn", "type": "date", "title": { "fa": "تاریخ ارزیابی", "en": "Assessed on" }, "required": true },
+      { "name": "kind", "type": "choice", "list": "erm-assessment-kind", "title": { "fa": "نوع", "en": "Kind" }, "required": true },
+      { "name": "severity", "type": "number", "title": { "fa": "شدت", "en": "Severity" }, "required": true, "min": 1, "max": 5 },
+      { "name": "probability", "type": "number", "title": { "fa": "احتمال", "en": "Probability" }, "required": true, "min": 1, "max": 5 },
       {
         "name": "rpn",
         "type": "number",
-        "title": {
-          "fa": "عدد اولویت (شدت در احتمال)",
-          "en": "RPN (severity x probability)"
-        },
+        "title": { "fa": "عدد اولویت (شدت در احتمال)", "en": "RPN (severity x probability)" },
         "compute": "values.severity * values.probability"
       },
       {
         "name": "level",
         "type": "choice",
         "list": "erm-level",
-        "title": {
-          "fa": "سطح",
-          "en": "Level"
-        },
+        "title": { "fa": "سطح", "en": "Level" },
         "compute": "values.rpn >= coalesce(settings.highFrom, 10) ? 'HIGH' : (values.rpn >= coalesce(settings.mediumFrom, 6) ? 'MEDIUM' : 'LOW')",
         "settings": "erm-criteria"
       },
-      {
-        "name": "assessor",
-        "type": "user",
-        "title": {
-          "fa": "ارزیاب",
-          "en": "Assessor"
-        }
-      }
+      { "name": "assessor", "type": "user", "title": { "fa": "ارزیاب", "en": "Assessor" } }
     ],
-    "access": {
-      "permissions": {
-        "read": "Erm.View",
-        "create": "Erm.Manage",
-        "edit": "Erm.Manage",
-        "delete": "Erm.Manage"
-      }
-    },
-    "pages": {
+    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Manage", "edit": "Erm.Manage", "delete": "Erm.Manage" } },
+    "list": {
       "erm-assessment": {
-        "version": 1,
-        "title": {
-          "fa": "ارزیابی‌ها",
-          "en": "Assessments"
-        },
-        "description": {
-          "fa": "امتیازهای ذاتی و باقیمانده‌ی تاریخ‌دار یک ردیف.",
-          "en": "Dated inherent and residual scores of a register row."
-        },
-        "payload": {
-          "layout": "list-page",
-          "route": "erm-assessment",
-          "template": "entity-list",
-          "args": {
-            "url": "/d/erm-assessment-grid",
-            "viewsKey": "erm-assessment",
-            "columns": [
-              {
-                "key": "entryCode",
-                "header": {
-                  "fa": "ریسک",
-                  "en": "Risk"
-                },
-                "width": 140
-              },
-              {
-                "key": "assessedOn",
-                "header": {
-                  "fa": "تاریخ ارزیابی",
-                  "en": "Assessed on"
-                },
-                "width": 140,
-                "type": "date"
-              },
-              {
-                "key": "kind",
-                "header": {
-                  "fa": "نوع",
-                  "en": "Kind"
-                },
-                "width": 140
-              },
-              {
-                "key": "severity",
-                "header": {
-                  "fa": "شدت",
-                  "en": "Severity"
-                },
-                "width": 140,
-                "type": "number"
-              },
-              {
-                "key": "probability",
-                "header": {
-                  "fa": "احتمال",
-                  "en": "Probability"
-                },
-                "width": 140,
-                "type": "number"
-              },
-              {
-                "key": "rpn",
-                "header": {
-                  "fa": "عدد اولویت (شدت در احتمال)",
-                  "en": "RPN (severity x probability)"
-                },
-                "width": 140,
-                "type": "number"
-              },
-              {
-                "key": "level",
-                "header": {
-                  "fa": "سطح",
-                  "en": "Level"
-                },
-                "width": 140
-              },
-              {
-                "key": "_actions",
-                "type": "actions",
-                "width": 260,
-                "sortable": false,
-                "filterable": false,
-                "actions": [
-                  {
-                    "key": "edit",
-                    "url": "/f/erm-assessment/{id}",
-                    "method": "get"
-                  },
-                  {
-                    "key": "toggle",
-                    "url": "/a/erm-assessment-toggle",
-                    "method": "post",
-                    "confirm": {
-                      "fa": "وضعیت تغییر کند؟",
-                      "en": "Change the status?"
-                    }
-                  }
-                ]
-              }
-            ],
-            "newUrl": "/f/erm-assessment",
-            "newLabel": {
-              "fa": "جدید: ارزیابی‌ها",
-              "en": "New: Assessments"
-            },
-            "variant": "minimal",
-            "fit": "viewport",
-            "density": "compact"
-          }
+        "title": { "fa": "ارزیابی‌ها", "en": "Assessments" },
+        "description": { "fa": "امتیازهای ذاتی و باقیمانده‌ی تاریخ‌دار یک ردیف.", "en": "Dated inherent and residual scores of a register row." },
+        "columns": ["entryCode", "assessedOn", "kind", "severity", "probability", "rpn", "level"],
+        "width": 140,
+        "buttons": ["edit", "toggle"],
+        "new": { "fa": "جدید: ارزیابی‌ها", "en": "New: Assessments" },
+        "rows": {
+          "title": { "fa": "فهرست ارزیابی‌ها", "en": "Assessments list" },
+          "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
+          "search": [],
+          "sort": ["entryId"],
+          "lookups": { "entryCode": "entryId.code" }
         }
       }
     },
-    "forms": {
+    "form": {
       "erm-assessment": {
-        "version": 1,
-        "title": {
-          "fa": "جدید: ارزیابی‌ها",
-          "en": "New: Assessments"
-        },
-        "description": {
-          "en": "New: Assessments / Edit: Assessments (one form, create and edit modes)",
-          "fa": "جدید: ارزیابی‌ها / ویرایش: ارزیابی‌ها (یک فرم، حالت ایجاد و ویرایش)"
-        },
-        "payload": {
-          "id": "erm-assessment",
-          "openIn": "dialog",
-          "columns": 2,
-          "warnOnLeave": true,
-          "fields": [
-            {
-              "name": "entryId",
-              "label": {
-                "fa": "ریسک",
-                "en": "Risk"
-              },
-              "kind": "select",
-              "required": true,
-              "optionsFrom": "erm-entry-options"
-            },
-            {
-              "name": "assessedOn",
-              "label": {
-                "fa": "تاریخ ارزیابی",
-                "en": "Assessed on"
-              },
-              "kind": "date",
-              "required": true
-            },
-            {
-              "name": "kind",
-              "label": {
-                "fa": "نوع",
-                "en": "Kind"
-              },
-              "kind": "select",
-              "required": true,
-              "optionsFrom": "erm-assessment-kind-options"
-            },
-            {
-              "name": "severity",
-              "label": {
-                "fa": "شدت",
-                "en": "Severity"
-              },
-              "kind": "number",
-              "required": true,
-              "min": 1,
-              "max": 5
-            },
-            {
-              "name": "probability",
-              "label": {
-                "fa": "احتمال",
-                "en": "Probability"
-              },
-              "kind": "number",
-              "required": true,
-              "min": 1,
-              "max": 5
-            },
-            {
-              "name": "assessor",
-              "label": {
-                "fa": "ارزیاب",
-                "en": "Assessor"
-              },
-              "kind": "select",
-              "optionsFrom": "erm-user-options"
-            }
-          ],
-          "modes": {
-            "create": {
-              "title": {
-                "fa": "جدید: ارزیابی‌ها",
-                "en": "New: Assessments"
-              },
-              "actionKey": "erm-assessment-create"
-            },
-            "edit": {
-              "title": {
-                "fa": "ویرایش: ارزیابی‌ها",
-                "en": "Edit: Assessments"
-              },
-              "actionKey": "erm-assessment-update"
-            }
-          }
-        }
-      }
-    },
-    "sources": {
-      "erm-assessment-grid": {
-        "version": 1,
-        "title": {
-          "fa": "فهرست ارزیابی‌ها",
-          "en": "Assessments list"
-        },
-        "description": {
-          "fa": "خواندن فهرست برای صفحه.",
-          "en": "List read for the page."
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "erm-assessment",
-            "fields": [
-              "entryId",
-              "assessedOn",
-              "kind",
-              "severity",
-              "probability",
-              "rpn",
-              "level",
-              "assessor",
-              "isActive"
-            ],
-            "search": [],
-            "sort": [
-              "entryId"
-            ],
-            "lookups": [
-              {
-                "name": "entryCode",
-                "field": "entryId",
-                "label": "code"
-              }
-            ]
-          }
-        }
+        "description": { "en": "New: Assessments / Edit: Assessments (one form, create and edit modes)", "fa": "جدید: ارزیابی‌ها / ویرایش: ارزیابی‌ها (یک فرم، حالت ایجاد و ویرایش)" },
+        "openIn": "dialog",
+        "warnOnLeave": true,
+        "create": { "title": { "fa": "جدید: ارزیابی‌ها", "en": "New: Assessments" } },
+        "edit": { "title": { "fa": "ویرایش: ارزیابی‌ها", "en": "Edit: Assessments" }, "actionKey": "erm-assessment-update" },
+        "fields": ["entryId", "assessedOn", "kind", "severity", "probability", { "name": "assessor", "optionsFrom": "erm-user-options" }]
       }
     }
   }

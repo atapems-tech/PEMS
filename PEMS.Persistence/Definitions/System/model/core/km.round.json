@@ -16,180 +16,113 @@
       "module": "km",
       "slug": "round",
       "titleField": "code",
-      "legacy": {
-        "recordType": "km-round"
-      },
-      "origin": {
-        "kind": "record-type",
-        "key": "km-round",
-        "props": [
-          "titleField",
-          "fields",
-          "permissions",
-          "listPage",
-          "unique"
-        ]
-      }
+      "legacy": { "recordType": "km-round" },
+      "origin": { "kind": "record-type", "key": "km-round", "props": ["titleField", "fields", "permissions", "listPage", "unique"] }
     },
+    "menu": { "in": "km", "order": 30, "title": { "en": "Identification rounds", "fa": "دورهای شناسایی" }, "icon": "bi-calendar-check", "page": "km-rounds" },
     "fields": [
       {
         "name": "code",
         "type": "text",
-        "title": {
-          "fa": "کد",
-          "en": "Code"
-        },
+        "title": { "fa": "کد", "en": "Code" },
         "maxLength": 30,
         "unique": true,
         "numbering": "KH-{jyyyy}-{seq:3}",
         "searchable": true,
         "sortable": "desc"
       },
-      {
-        "name": "unit",
-        "type": "text",
-        "title": {
-          "fa": "واحد",
-          "en": "Unit"
-        },
-        "maxLength": 120,
-        "required": true,
-        "searchable": true
-      },
-      {
-        "name": "unitFa",
-        "type": "text",
-        "title": {
-          "fa": "واحد (فارسی)",
-          "en": "Unit (Persian)"
-        },
-        "maxLength": 120,
-        "required": true
-      },
-      {
-        "name": "roundYear",
-        "type": "number",
-        "title": {
-          "fa": "سال (شمسی)",
-          "en": "Year (Jalali)"
-        },
-        "required": true,
-        "min": 1300,
-        "max": 1600
-      },
-      {
-        "name": "reviewer",
-        "type": "user",
-        "title": {
-          "fa": "بررسی‌کننده (نام کاربری)",
-          "en": "Reviewer (user name)"
-        },
-        "required": true
-      },
-      {
-        "name": "reviewDate",
-        "type": "date",
-        "title": {
-          "fa": "تاریخ بررسی",
-          "en": "Review date"
-        },
-        "required": true
-      },
-      {
-        "name": "notes",
-        "type": "text",
-        "title": {
-          "fa": "یادداشت",
-          "en": "Notes"
-        },
-        "multiline": true
-      },
-      {
-        "name": "status",
-        "type": "status",
-        "title": {
-          "fa": "وضعیت",
-          "en": "Status"
-        },
-        "workflow": "km-round-approval"
-      }
+      { "name": "unit", "type": "text", "title": { "fa": "واحد", "en": "Unit" }, "maxLength": 120, "required": true, "searchable": true },
+      { "name": "unitFa", "type": "text", "title": { "fa": "واحد (فارسی)", "en": "Unit (Persian)" }, "maxLength": 120, "required": true },
+      { "name": "roundYear", "type": "number", "title": { "fa": "سال (شمسی)", "en": "Year (Jalali)" }, "required": true, "min": 1300, "max": 1600 },
+      { "name": "reviewer", "type": "user", "title": { "fa": "بررسی‌کننده (نام کاربری)", "en": "Reviewer (user name)" }, "required": true },
+      { "name": "reviewDate", "type": "date", "title": { "fa": "تاریخ بررسی", "en": "Review date" }, "required": true },
+      { "name": "notes", "type": "text", "title": { "fa": "یادداشت", "en": "Notes" }, "multiline": true },
+      { "name": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" }, "workflow": "km-round-approval" }
     ],
-    "rules": {
-      "unique": [
-        {
-          "fields": [
-            "code"
-          ],
-          "message": {
-            "fa": "این کد قبلاً ثبت شده است.",
-            "en": "This code already exists."
-          },
-          "ignoreEmpty": true
+    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." }, "ignoreEmpty": true }] },
+    "access": { "permissions": { "read": "Knowledge.View", "create": "Knowledge.Create", "edit": "Knowledge.Edit", "delete": "Knowledge.Admin" } },
+    "list": {
+      "page": "/p/km-rounds",
+      "km-rounds": {
+        "title": { "fa": "دورهای شناسایی دانش حیاتی", "en": "Identification rounds" },
+        "description": { "fa": "دورهای شناسایی دانش حیاتی (مدیریت دانش).", "en": "Identification rounds (knowledge management)." },
+        "columns": [
+          { "key": "code", "header": null },
+          { "key": "unit", "header": null },
+          { "key": "roundYear", "width": 120 },
+          "reviewer",
+          { "key": "reviewDate", "width": 130 },
+          { "key": "status", "header": null },
+          { "key": "isActive", "width": 90 }
+        ],
+        "width": 150,
+        "buttons": [
+          { "key": "view", "label": { "fa": "باز کردن", "en": "Open" }, "url": "/p/km-round-view?id={id}" },
+          { "key": "edit", "url": "/f/km-round/{id}" },
+          { "key": "toggle", "url": "/a/km-round-toggle" }
+        ],
+        "args": { "newUrl": "/f/km-round", "newLabel": { "fa": "جدید", "en": "New" } },
+        "rows": {
+          "key": "km-round-grid",
+          "title": { "fa": "ردیف‌های دور شناسایی دانش", "en": "Identification round rows" },
+          "description": { "fa": "ردیف‌های جدول دور شناسایی دانش.", "en": "Grid rows of identification round." },
+          "fields": ["code", "unit", "roundYear", "reviewer", "reviewDate", "status", "isActive"],
+          "search": ["code", "unit"],
+          "sort": ["-code"]
         }
-      ]
-    },
-    "access": {
-      "permissions": {
-        "read": "Knowledge.View",
-        "create": "Knowledge.Create",
-        "edit": "Knowledge.Edit",
-        "delete": "Knowledge.Admin"
       }
     },
-    "list": {
-      "page": "/p/km-rounds"
-    },
-    "sources": {
-      "km-round-grid": {
-        "version": 1,
-        "title": {
-          "fa": "ردیف‌های دور شناسایی دانش",
-          "en": "Identification round rows"
+    "detail": {
+      "km-round-view": {
+        "title": { "fa": "دور شناسایی دانش", "en": "Knowledge identification round" },
+        "description": { "fa": "جزئیات یک دور شناسایی سالانه با مراحل تأیید و تاریخچه.", "en": "One yearly identification round with its approval stages and history." },
+        "parts": {
+          "content": [
+            {
+              "id": "record",
+              "component": "record-view",
+              "inputs": {
+                "id": "km-round-record",
+                "fields": ["code", "unit", { "key": "roundYear", "type": null }, "reviewer", { "key": "reviewDate", "type": null }, { "key": "notes", "wide": null }, "status"]
+              },
+              "bindings": { "record": { "source": "/d/km-round-grid", "idField": "id", "id": "{{params.id}}" } }
+            },
+            {
+              "id": "workflow",
+              "component": "def:entity-workflow",
+              "inputs": { "id": "km-round-workflow", "url": "/d/km-round-workflow?f.id={{params.id|url}}", "action": "/a/km-round-workflow-execute", "history": true }
+            },
+            {
+              "id": "actions",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "actions",
+                "blocks": [
+                  { "type": "link", "href": "/f/km-round/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
+                  { "type": "link", "href": "/p/km-rounds", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+                ]
+              }
+            }
+          ]
         },
-        "description": {
-          "fa": "ردیف‌های جدول دور شناسایی دانش.",
-          "en": "Grid rows of identification round."
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "km-round",
-            "fields": [
-              "code",
-              "unit",
-              "roundYear",
-              "reviewer",
-              "reviewDate",
-              "status",
-              "isActive"
-            ],
-            "search": [
-              "code",
-              "unit"
-            ],
-            "sort": [
-              "-code"
-            ]
-          }
-        }
-      },
-      "km-round-workflow": {
-        "version": 1,
-        "title": {
-          "fa": "گردش‌کار دور شناسایی",
-          "en": "Workflow of the identification round"
-        },
-        "description": {
-          "fa": "مراحل، اقدام‌های در انتظار و تاریخچه‌ی گردش‌کار یک دور شناسایی.",
-          "en": "Stages, waiting actions and history of the workflow of one identification round."
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-workflow",
-          "parameters": {
-            "recordType": "km-round",
+        "reads": {
+          "km-round-workflow": {
+            "title": { "fa": "گردش‌کار دور شناسایی", "en": "Workflow of the identification round" },
+            "description": {
+              "fa": "مراحل، اقدام‌های در انتظار و تاریخچه‌ی گردش‌کار یک دور شناسایی.",
+              "en": "Stages, waiting actions and history of the workflow of one identification round."
+            },
+            "provider": "record-workflow",
             "workflow": "km-round-approval"
+          }
+        },
+        "actions": {
+          "km-round-workflow-execute": {
+            "title": { "fa": "اقدام گردش‌کار دور شناسایی", "en": "Workflow action on the identification round" },
+            "description": { "fa": "یک اقدام (تأیید، برگشت، رد) را روی گردش‌کار رکورد اجرا می‌کند.", "en": "Runs one action (approve, return, reject) on the workflow of the record." },
+            "success": { "fa": "اقدام ثبت شد.", "en": "Action recorded." },
+            "handler": "workflow.execute",
+            "objectTypes": ["km-round"]
           }
         }
       }
@@ -197,24 +130,15 @@
     "actions": {
       "km-round-edit": {
         "version": 1,
-        "title": {
-          "fa": "ویرایش دور شناسایی دانش",
-          "en": "Edit identification round"
-        },
-        "description": {
-          "fa": "دور شناسایی دانش را ذخیره می‌کند.",
-          "en": "Saves a identification round."
-        },
+        "title": { "fa": "ویرایش دور شناسایی دانش", "en": "Edit identification round" },
+        "description": { "fa": "دور شناسایی دانش را ذخیره می‌کند.", "en": "Saves a identification round." },
         "payload": {
           "kind": "convention",
           "parameters": {
             "deny": [
               {
                 "when": "(row.status == 'completed' or row.status == 'rejected') and not ('SystemAdmin' in user.roles) and not ('Knowledge.ProcessOwner' in user.roles)",
-                "message": {
-                  "fa": "رکورد پایان‌یافته را فقط متولی فرآیند می‌تواند تغییر دهد.",
-                  "en": "A finished record can be changed only by the process owner."
-                }
+                "message": { "fa": "رکورد پایان‌یافته را فقط متولی فرآیند می‌تواند تغییر دهد.", "en": "A finished record can be changed only by the process owner." }
               }
             ]
           }

@@ -54,21 +54,11 @@
         "km.suggestion"
       ],
       "screens": [
-        "km.bank",
-        "km.bank-review",
-        "km.bank-view",
         "km.dashboard",
         "km.interview-view",
-        "km.interviews",
         "km.key-employee-view",
-        "km.lesson-review",
         "km.lesson-view",
-        "km.lessons",
-        "km.my-suggestions",
-        "km.round-view",
-        "km.rounds",
         "km.suggestion-view",
-        "km.suggestions",
         "km.transfer-plan-view"
       ]
     },

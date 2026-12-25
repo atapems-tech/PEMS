@@ -117,7 +117,7 @@ public sealed class PermissionSetTests
     }
 
     [Fact]
-    public async Task SCRUM_1397_new_default_rows_are_rights_at_once_and_one_that_is_switched_off_stays_off()
+    public async Task SCRUM_1397_new_default_rows_are_rights_at_once_and_no_stored_grant_changes()
     {
         await using var db = await WithAdminAsync("permission-set-default-rows");
         var set = Sample.Replace("\"grants\":", "\"matrix\": [ { \"role\": \"Admin\", \"module\": \"LoanDesk\", \"edit\": true } ], \"grants\":");
@@ -125,8 +125,12 @@ public sealed class PermissionSetTests
         await ApplyAsync(db, set);
         Assert.Equal(["LoanDesk.Edit", "LoanDesk.View"], (await db.RolePermissionGrants.Where(g => g.IsActive).Join(db.Permissions, g => g.PermissionId, p => p.PermissionId, (g, p) => p.Name).ToListAsync()).Where(n => n.StartsWith("LoanDesk.")).Order());
         await SwitchOffAsync(db, "LoanDesk.Edit");
-        await ApplyAsync(db, set);
-        Assert.False((await db.RolePermissionGrants.SingleAsync(g => g.PermissionId == db.Permissions.Single(p => p.Name == "LoanDesk.Edit").PermissionId)).IsActive);
+        // a new row of the matrix with an empty box for Delete, which the set grants
+        await ApplyAsync(db, set.Replace("\"matrix\": [", "\"matrix\": [ { \"role\": \"ToolLoans.StoreKeeper\", \"module\": \"ToolLoans\" },"));
+        Assert.Contains(db.RolePermissions, r => r.ModuleName == "ToolLoans");
+        bool Active(string name) => db.RolePermissionGrants.Single(g => g.PermissionId == db.Permissions.Single(p => p.Name == name).PermissionId).IsActive;
+        Assert.False(Active("LoanDesk.Edit"));
+        Assert.True(Active("ToolLoans.Delete"));
     }
 
     private static async Task<PEMSDbContext> WithAdminAsync(string name)

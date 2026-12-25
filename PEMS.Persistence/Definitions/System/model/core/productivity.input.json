@@ -18,220 +18,60 @@
       "titleField": "description",
       "legacy": {
         "recordType": "productivity-input",
-        "columns": {
-          "inputDate": "input-date",
-          "projectId": "project"
-        },
-        "choices": [
-          {
-            "column": "source",
-            "field": "source-choice",
-            "recordType": "productivity-option",
-            "value": "code"
-          }
-        ],
-        "views": [
-          {
-            "key": "productivity-inputs",
-            "columns": {
-              "sourceName": "source-choice",
-              "source": "source-choice",
-              "projectIdName": "project"
-            }
-          }
-        ]
+        "columns": { "inputDate": "input-date", "projectId": "project" },
+        "choices": [{ "column": "source", "field": "source-choice", "recordType": "productivity-option", "value": "code" }],
+        "views": [{ "key": "productivity-inputs", "columns": { "sourceName": "source-choice", "source": "source-choice", "projectIdName": "project" } }]
       },
-      "origin": {
-        "kind": "model",
-        "key": "productivity.input",
-        "props": [
-          "titleField",
-          "fields",
-          "rules",
-          "legacy"
-        ]
-      }
+      "origin": { "kind": "model", "key": "productivity.input", "props": ["titleField", "fields", "rules", "legacy"] }
     },
-    "menu": { "in": "productivity", "order": 8, "key": "productivity-inputs", "title": {"en": "Improvement inputs", "fa": "ورودی‌های بهبود"} },
+    "menu": { "in": "productivity", "order": 8, "key": "productivity-inputs", "title": { "en": "Improvement inputs", "fa": "ورودی‌های بهبود" } },
     "fields": [
-      {
-        "slug": "code",
-        "type": "text",
-        "title": {
-          "en": "Number",
-          "fa": "شماره"
-        },
-        "maxLength": 30,
-        "unique": true,
-        "numbering": "IN-{seq:3}"
-      },
-      {
-        "slug": "input-date",
-        "type": "date",
-        "title": {
-          "en": "Date",
-          "fa": "تاریخ"
-        },
-        "default": "$now"
-      },
+      { "slug": "code", "type": "text", "title": { "en": "Number", "fa": "شماره" }, "maxLength": 30, "unique": true, "numbering": "IN-{seq:3}" },
+      { "slug": "input-date", "type": "date", "title": { "en": "Date", "fa": "تاریخ" }, "default": "$now" },
       {
         "slug": "source-choice",
         "type": "choice",
-        "title": {
-          "en": "Source",
-          "fa": "منبع"
-        },
+        "title": { "en": "Source", "fa": "منبع" },
         "required": true,
         "choices": [
-          {
-            "slug": "suggestion",
-            "title": {
-              "en": "Staff suggestion",
-              "fa": "پیشنهاد کارکنان"
-            }
-          },
-          {
-            "slug": "audit",
-            "title": {
-              "en": "Internal audit",
-              "fa": "ممیزی داخلی"
-            }
-          },
-          {
-            "slug": "indicator",
-            "title": {
-              "en": "Indicator off target",
-              "fa": "شاخص خارج از هدف"
-            }
-          },
-          {
-            "slug": "risk",
-            "title": {
-              "en": "Risk",
-              "fa": "ریسک"
-            }
-          },
-          {
-            "slug": "self-assessment",
-            "title": {
-              "en": "Self-assessment opportunity",
-              "fa": "فرصت خودارزیابی"
-            }
-          },
-          {
-            "slug": "customer",
-            "title": {
-              "en": "Customer feedback",
-              "fa": "نظر مشتری"
-            }
-          },
-          {
-            "slug": "mgmt-review",
-            "title": {
-              "en": "Management review",
-              "fa": "بازنگری مدیریت"
-            }
-          }
+          { "slug": "suggestion", "title": { "en": "Staff suggestion", "fa": "پیشنهاد کارکنان" } },
+          { "slug": "audit", "title": { "en": "Internal audit", "fa": "ممیزی داخلی" } },
+          { "slug": "indicator", "title": { "en": "Indicator off target", "fa": "شاخص خارج از هدف" } },
+          { "slug": "risk", "title": { "en": "Risk", "fa": "ریسک" } },
+          { "slug": "self-assessment", "title": { "en": "Self-assessment opportunity", "fa": "فرصت خودارزیابی" } },
+          { "slug": "customer", "title": { "en": "Customer feedback", "fa": "نظر مشتری" } },
+          { "slug": "mgmt-review", "title": { "en": "Management review", "fa": "بازنگری مدیریت" } }
         ]
       },
-      {
-        "slug": "unit",
-        "type": "text",
-        "title": {
-          "en": "Unit",
-          "fa": "واحد"
-        },
-        "maxLength": 100
-      },
-      {
-        "slug": "description",
-        "type": "text",
-        "title": {
-          "en": "Description",
-          "fa": "شرح"
-        },
-        "multiline": true,
-        "required": true
-      },
+      { "slug": "unit", "type": "text", "title": { "en": "Unit", "fa": "واحد" }, "maxLength": 100 },
+      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true, "required": true },
       {
         "slug": "decision",
         "type": "choice",
-        "title": {
-          "en": "Screening decision",
-          "fa": "تصمیم غربال"
-        },
+        "title": { "en": "Screening decision", "fa": "تصمیم غربال" },
         "choices": [
-          {
-            "slug": "project",
-            "title": {
-              "en": "Make a project",
-              "fa": "تبدیل به پروژه"
-            }
-          },
-          {
-            "slug": "queued",
-            "title": {
-              "en": "Queued",
-              "fa": "در صف"
-            }
-          },
-          {
-            "slug": "referred",
-            "title": {
-              "en": "Referred to another owner",
-              "fa": "ارجاع به مالک دیگر"
-            }
-          },
-          {
-            "slug": "rejected",
-            "title": {
-              "en": "Rejected",
-              "fa": "ردشده"
-            }
-          }
+          { "slug": "project", "title": { "en": "Make a project", "fa": "تبدیل به پروژه" } },
+          { "slug": "queued", "title": { "en": "Queued", "fa": "در صف" } },
+          { "slug": "referred", "title": { "en": "Referred to another owner", "fa": "ارجاع به مالک دیگر" } },
+          { "slug": "rejected", "title": { "en": "Rejected", "fa": "ردشده" } }
         ]
       },
-      {
-        "slug": "reason",
-        "type": "text",
-        "title": {
-          "en": "Reason",
-          "fa": "دلیل"
-        },
-        "multiline": true
-      },
-      {
-        "slug": "project",
-        "type": "lookup",
-        "title": {
-          "en": "Project",
-          "fa": "پروژه"
-        },
-        "target": "productivity.project"
-      }
+      { "slug": "reason", "type": "text", "title": { "en": "Reason", "fa": "دلیل" }, "multiline": true },
+      { "slug": "project", "type": "lookup", "title": { "en": "Project", "fa": "پروژه" }, "target": "productivity.project" }
     ],
     "rules": {
       "validation": [
         {
           "when": "(values.decision == 'referred' or values.decision == 'rejected') and (values.reason == null or values.reason == '')",
-          "message": {
-            "en": "Give the reason of a referral or a rejection.",
-            "fa": "دلیل ارجاع یا رد را بنویسید."
-          }
+          "message": { "en": "Give the reason of a referral or a rejection.", "fa": "دلیل ارجاع یا رد را بنویسید." }
         }
       ]
     },
     "sources": {
       "productivity.input.by-decision": {
         "version": 1,
-        "title": {
-          "en": "Improvement inputs by decision",
-          "fa": "ورودی‌های بهبود به تفکیک تصمیم"
-        },
-        "description": {
-          "en": "Improvement inputs by decision (dashboard).",
-          "fa": "ورودی‌های بهبود به تفکیک تصمیم (داشبورد)."
-        },
+        "title": { "en": "Improvement inputs by decision", "fa": "ورودی‌های بهبود به تفکیک تصمیم" },
+        "description": { "en": "Improvement inputs by decision (dashboard).", "fa": "ورودی‌های بهبود به تفکیک تصمیم (داشبورد)." },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -239,80 +79,32 @@
           "parameters": {
             "recordType": "productivity.input",
             "groupBy": "decision",
-            "measures": [
-              {
-                "name": "inputs",
-                "fn": "count"
-              }
-            ],
-            "where": {
-              "is-active": true
-            },
-            "lookups": [
-              {
-                "name": "decisionName",
-                "field": "decision"
-              }
-            ]
+            "measures": [{ "name": "inputs", "fn": "count" }],
+            "where": { "is-active": true },
+            "lookups": [{ "name": "decisionName", "field": "decision" }]
           }
         }
       },
       "productivity.input.by-unit": {
         "version": 1,
-        "title": {
-          "en": "Improvement inputs by unit",
-          "fa": "ورودی‌های بهبود به تفکیک واحد"
-        },
-        "description": {
-          "en": "Improvement inputs by unit (dashboard).",
-          "fa": "ورودی‌های بهبود به تفکیک واحد (داشبورد)."
-        },
+        "title": { "en": "Improvement inputs by unit", "fa": "ورودی‌های بهبود به تفکیک واحد" },
+        "description": { "en": "Improvement inputs by unit (dashboard).", "fa": "ورودی‌های بهبود به تفکیک واحد (داشبورد)." },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
           "permission": "productivity.input.read",
-          "parameters": {
-            "recordType": "productivity.input",
-            "groupBy": "unit",
-            "measures": [
-              {
-                "name": "inputs",
-                "fn": "count"
-              }
-            ],
-            "where": {
-              "is-active": true
-            }
-          }
+          "parameters": { "recordType": "productivity.input", "groupBy": "unit", "measures": [{ "name": "inputs", "fn": "count" }], "where": { "is-active": true } }
         }
       },
       "productivity.input.total": {
         "version": 1,
-        "title": {
-          "en": "Improvement input count",
-          "fa": "تعداد ورودی‌های بهبود"
-        },
-        "description": {
-          "en": "Improvement input count (dashboard).",
-          "fa": "تعداد ورودی‌های بهبود (داشبورد)."
-        },
+        "title": { "en": "Improvement input count", "fa": "تعداد ورودی‌های بهبود" },
+        "description": { "en": "Improvement input count (dashboard).", "fa": "تعداد ورودی‌های بهبود (داشبورد)." },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
           "permission": "productivity.input.read",
-          "parameters": {
-            "recordType": "productivity.input",
-            "groupBy": "is-active",
-            "measures": [
-              {
-                "name": "value",
-                "fn": "count"
-              }
-            ],
-            "where": {
-              "is-active": true
-            }
-          }
+          "parameters": { "recordType": "productivity.input", "groupBy": "is-active", "measures": [{ "name": "value", "fn": "count" }], "where": { "is-active": true } }
         }
       }
     }

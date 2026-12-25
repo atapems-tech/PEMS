@@ -21,7 +21,7 @@ public sealed class TenderInvitationOutboxTests
     private static JsonArray Steps() => ShippedDefinitions.Payload("action", Action)["parameters"]!["steps"]!.AsArray();
     private static JsonObject Step(string name) => Steps().Single(s => s!["as"]?.GetValue<string>() == name)!.AsObject();
     /// <summary>The model file as it is shipped (its sections: storage, fields, access, actions, sources).</summary>
-    private static JsonNode Container() => JsonNode.Parse(ShippedDefinitions.ContainerText("model", Model))!["payload"]!;
+    private static JsonNode Container() => ShippedDefinitions.Members("model", Model);
     private static RecordType Outbox() => ModelRecords.Parse("core", "tender-invitation-dispatch", ShippedDefinitions.Payload("model", Model).ToJsonString());
 
     private sealed class Sender(bool enabled) : IEmailSender
