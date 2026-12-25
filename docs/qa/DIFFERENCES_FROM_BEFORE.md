@@ -423,3 +423,18 @@ Entries, places, order, titles fa and en, icons and targets are the same (316 be
 |---|---|---|---|---|
 | FA1 | Limitation | The files of a removed technical query or MOC opened for every signed-in user; its details page opened too | Its files are closed and not listed, and it takes no new file; its details page still opens. Nothing in the product removes a technical query or a MOC, so this concerns only rows set inactive in the database or by an import. If they must stay open, ask for an exception | Technical query, MOC, `/Files/Download`, `/Files/Preview` |
 | FA2 | Limitation (closes a gap) | With the module of technical queries or MOCs switched off, their files still opened for every signed-in user | The files of a record are closed while its module is switched off or its model is not published. The same holds for letters, whose old check did not look at the switch | `/Files/Download`, `/Files/Preview` |
+
+## One data engine (SCRUM-1398; train 16)
+
+| Id | Type | Before | Now | Next |
+|---|---|---|---|---|
+| OD1 | Improvement | A person who may edit a tender, purchase order, team or job plan but not list them saw empty names or lists in 11 places | They see them there too; they could already open the same records | Procurement package (tenders), contract head, IRN and relationship explorer (orders), maintenance groups and calendar (teams), maintenance plan (job plans) |
+| OD2 | Improvement | Names in some choice lists were English for a Persian reader | Where the record has a Persian name, a Persian reader sees it (11 lists). Tables stay as they were | Choice lists of maintenance master data |
+| OD3 | Limitation | Refusals of an inactive choice, or of a group moved under itself, had a text of their own on some forms | The general text of the product, in both languages | Maintenance master data, disciplines |
+| OD4 | Limitation | The department import named each duplicate in its own words | The general result of an import: how many rows came in, how many were left out | Departments, import |
+| OD5 | Improvement | The contract page showed the first tender that led to the contract | It shows the newest one (in practice there is one) | Contract details |
+| OD6 | Limitation | A definition a customer wrote with `entity.update`, `entity.read`, `entity.import` or `entity.createMany`, or with an input of the old lists (joins, computed, presets) | It is refused; it has to name the model and `record.*`. The shipped definitions are all moved | Definition editor |
+| OD7 | Improvement | The form "List data source" of the studio wrote a list of the old engine | It writes a list of a model | Studio |
+| OD8 | Limitation | Who may read or write 29 business tables (units, warehouses, skills and the like) stood in the program | It stands in the model, with the same rights as before. An administrator who may publish definitions can change it, as for every other table with a model. Tables of accounts, roles, rights, logs and storage stay fixed: nobody changes their access in the studio | Studio, access of a model |
+| OD9 | Limitation | The figure about role rights on the setup page could be asked by any signed-in user through its address | It is given only to people who may open the setup page (Setup.View) | Setup |
+| OD10 | Improvement | The audit log kept the old and new value of a changed sign-in token and of the encrypted password of a storage provider | It says that the value changed, by whom and when, without the value. Rows written before stay as they are | Administration, audit log |
