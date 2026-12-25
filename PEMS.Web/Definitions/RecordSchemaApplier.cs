@@ -189,7 +189,7 @@ public static class RecordSchemaApplier
         }
         else if (EntityJson.Str(parameters["field"]) is { } single) names.Add(single);
         if (EntityJson.Str(parameters["value"]) is { } value) names.AddRange(RecordLookups.Names(value));   // SCRUM-1250 (wave 2, P7): a template names its fields
-        if (EntityJson.Str(parameters["label"]) is { } label)
+        if (EntityJson.Str(parameters["label"]) is { } label && !RecordReadColumns.Added(parameters).Contains(label))   // not a column the source adds itself
         {
             names.AddRange(RecordOptionLabels.Own(label));
             foreach (var problem in RecordOptionLabels.Problems(where, label, type, types)) yield return problem;

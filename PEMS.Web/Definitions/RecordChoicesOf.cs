@@ -24,7 +24,7 @@ public static class RecordChoicesOf
 
     public static async Task<(RecordType? Type, bool May)> GateAsync(IServiceProvider services, IReadOnlyDictionary<string, string?> parameters, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
-        var own = parameters.Where(p => p.Key is not (Model or Field)).ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal);
+        var own = parameters.Where(p => p.Key != Model && p.Key != Field).ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal);
         if (parameters.GetValueOrDefault(Model) is { Length: > 0 } modelKey && parameters.GetValueOrDefault(Field) is { Length: > 0 } fieldName)
         {
             var registry = services.GetRequiredService<RecordTypeRegistry>();

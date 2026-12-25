@@ -184,12 +184,13 @@
             "search": ["name", "vendor-code", "country", "contact-name", "risk-level"],
             "sort": ["name"],
             "counts": [
-              { "name": "contracts", "recordType": "supply.contract", "parent": "vendor" },
-              { "name": "vdrItems", "recordType": "vdr.item", "parent": "vendor" },
+              { "name": "contracts", "recordType": "supply.contract", "parent": "vendor", "on": "id" },
+              { "name": "vdrItems", "recordType": "vdr.item", "parent": "vendor", "on": "id" },
               {
                 "name": "overdueVdrItems",
                 "recordType": "vdr.item",
                 "parent": "vendor",
+                "on": "id",
                 "where": {
                   "workflow-status": { "ne": "Closed" },
                   "planned-first-issue-date": { "lt": "$now" },
