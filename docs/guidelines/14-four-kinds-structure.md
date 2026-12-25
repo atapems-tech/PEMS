@@ -22,7 +22,7 @@ The other names the engines still know (page, form, data-source, action, route, 
 1. **Start from the model.** If one model can carry it, it goes into that model's sections. A screen is the last choice, and the pull request says why one model cannot carry it.
 2. **Improve lightly, reuse, and only then create (owner 2026-12-18).** For each need, first find the closest existing engine part, section, input or component. Improve it lightly (a generic, backwards-compatible input or setting, with its test) so that it fits, and reuse it. Create a new engine part or component only when nothing close exists, and say in the pull request which existing parts were considered. Never write module C#. Never fork a near fit.
 3. **No calls into module C#.** New definitions use no `operation.invoke`, `operation`, `operation-options`, `operation-file`, `function.call`, `computed` or `computed-options` pointing at a module. The module-code lock refuses them, and its message names the pattern to use.
-4. **No new old-style members.** New work adds no `pages`, `forms`, `sources` or `actions` member to a model or module. It fills `list`, `form`, `detail`, `views`, `pdf`, `rules` and `access`. A converted module may carry its old page, form, source and action payloads as members of its model, once they call no module C#; turning them into list, form and detail is the later definition optimization (owner 2026-12-18: definitions first, optimize after).
+4. **No new old-style members.** New work adds no `pages`, `forms`, `sources` or `actions` member to a model or module. It fills `list`, `form`, `detail`, `views`, `pdf`, `rules` and `access` (section 2a says how an entry is written). SCRUM-1328 turned every old page and form of a model into such an entry. A `sources` or `actions` member stays only when a page or form outside the model also uses it, or when code asks for it by name; `tools/unify/old-members.md` lists each one with its reason. A page or form that comes back as a member (an edit by its old key) is turned again by `python tools/unify/readable.py --convert <module>`.
 5. **Wire before you build.** An engine input counts only when a shipped definition uses it in the same train. An input with no user is not merged.
 6. **Done means deleted and used.** A module job is done when its C# folder, contracts, seeders, texts and menu code are gone and its pages work in a running main on a converted database.
 7. **Behaviour stays.** A conversion keeps today's access, steps and texts. A behaviour change is a backlog issue, not part of the conversion.
@@ -50,7 +50,7 @@ A new or converted definition is merged only when every line holds. Nothing that
 - Storage is explicit: an own table for a new model, `adopt` with a column map for an old table. No new EF entity, configuration or migration for a module.
 - Rules, numbering, search, reminders and attachments are model sections, not C#.
 - `access` is explicit. It gives exactly today's access, no wider and no narrower. `everyone` is used only where every signed-in user has that access today.
-- `list`, `form` and `detail` sections carry the pages. No `pages`, `forms`, `sources` or `actions` member is added. A converted module may carry its old page, form, source and action payloads as members of its model, once they call no module C#; turning them into list, form and detail is the later definition optimization (owner 2026-12-18: definitions first, optimize after).
+- `list`, `form` and `detail` sections carry the pages. No `pages`, `forms`, `sources` or `actions` member is added (rule 4 of section 0a).
 - It calls no module C#.
 
 **Flow**
@@ -98,8 +98,8 @@ The order is the module order of the plan. A module is not "partly fixed": all i
 
 - **Model first** (owner 2026-12-16, [chapter 10 section 0.2a](10-module-development-pattern.md)): the architecture is based on the model and its flow. Forms, lists, the
   detail page, actions, rules, access, print layout, import and texts are sections of the model. A screen is only for a page that joins several
-  models or none. The member sections `pages`, `forms`, `sources` and `actions` hold old payloads; they are a step on the way, not a target:
-  a finished module has none left. New work fills `list`, `form`, `detail`, `views`, `pdf`, `rules` and `access`, and adds no new old-style member.
+  models or none. The member sections `pages`, `forms`, `sources` and `actions` hold old payloads. A finished model has no
+  `pages` and no `forms`; a `sources` or `actions` member needs its reason (rule 4 of section 0a). New work fills `list`, `form`, `detail`, `views`, `pdf`, `rules` and `access`, and adds no new old-style member.
 
 - **Envelope:** each file keeps the envelope `kind`, `key`, `appKey`, `version`, `title`, `description`, `payload`, at
   `PEMS.Persistence/Definitions/System/{kind}/{appKey}/{key}.json` (the module guard's path rule). The key of a model, flow or screen is
@@ -131,10 +131,10 @@ The order is the module order of the plan. A module is not "partly fixed": all i
 | `rules` | `validation` (old `rules`), `unique` combinations, deny, compute |
 | `numbering` | pattern and tokens |
 | `access` | `rights`, `permissions` (old record-type `permissions`), `rowAccess`, `everyone` and `derivedOff` (SCRUM-1250, section 12), `phaseAccess` (guideline 15) |
-| `list` | columns, sort, filters, search, buttons, page size; `page` (old `listPage`) |
-| `form` | the derived form: steps or sections, each listing field slugs |
-| `detail` | the derived detail: sections and tabs; `page` (old model `detailPage`, SCRUM-1250: the page with `{id}` a record's links open) |
-| `views` | calendar, board, timeline, tree |
+| `list` | the list pages by address (section 2a); `page` (old `listPage`): the address of a list that stands elsewhere |
+| `form` | the forms by key, each with the action it saves with (section 2a) |
+| `detail` | the pages of one record by address (section 2a); `page` (old model `detailPage`, SCRUM-1250: the page with `{id}` a record's links open) |
+| `views` | the other pages of the model by address: dashboard, board, calendar, report (section 2a) |
 | `pdf` | template, paper, header/footer, sections of field slugs |
 | `reminders` | old `reminders` |
 | `search` | old `search` |
@@ -145,6 +145,29 @@ The order is the module order of the plan. A module is not "partly fixed": all i
 | `forms` | old form payloads owned by this model, by old key |
 | `sources` | old data-source payloads owned by this model, by old key |
 | `actions` | old action payloads owned by this model, by old key |
+
+## 2a. An entry of `list`, `detail`, `views` or `form` (SCRUM-1328)
+
+An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It says only what the fields of the model do not already say. `ModelSections.cs` gives the engines the page, form, sources and actions from it; every input is in the catalog (`model.page`, `model.form`, `model.rows`, `model.action`).
+
+```json
+"list": {
+  "shop-order": {
+    "title": { "fa": "سفارش‌ها", "en": "Orders" },
+    "columns": ["code", "unitName", { "key": "due", "width": 90 }, "isActive"], "width": 120, "buttons": ["open", "edit", "toggle"], "new": { "fa": "سفارش تازه", "en": "New order" },
+    "rows": { "search": ["code"], "sort": ["-due"], "lookups": { "unitName": "unitId.title" } }
+  }
+},
+"form": { "shop-order": { "create": { "title": { "fa": "سفارش تازه", "en": "New order" } }, "edit": { "title": { "fa": "ویرایش سفارش", "en": "Edit order" } }, "fields": ["code", "unitId", "due"] } },
+"detail": { "shop-order-details": { "title": { "fa": "جزئیات سفارش", "en": "Order details" }, "record": ["code", "unitName", "due", "isActive"] } }
+```
+
+- **A line is a name, or an object with what differs.** Title, type, size, required and choices come from the field. A property written as `null` takes a default away.
+- **`rows`** is the source of the page, `<key>-grid` unless it says another `key`. Without more words it reads every field of the model.
+- **`save`** (in the form, or in its `create` and `edit`) is the action the form saves with. The buttons `open`, `edit`, `toggle` and `delete` need only their name.
+- **`reads`** and **`actions`** hold the other sources and actions that only this entry uses, by key. One that another container uses too is a member of the model.
+- **Any other property** of an entry is a property of the page or form itself (`permission`, `openIn`, ...). `parts` are the regions of a page that is not a plain list or record.
+- **An edit by an old key** (the page designer, a customer's change) writes the entry out as members and takes it away, so a definition stands in one place. An upgrade keeps that member and brings the rest.
 
 ## 3. Flow, `flow/<appKey>/<module>.<slug>.json` (old workflow)
 

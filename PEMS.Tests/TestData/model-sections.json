@@ -1,0 +1,245 @@
+{
+  "about": "SCRUM-1328: a model with readable sections and every definition they give. ModelSectionsTests (C#) and tools/unify/test_convert.py (Python) read this one file, so both rules stay the same.",
+  "model": {
+    "kind": "model",
+    "key": "shop.order",
+    "appKey": "core",
+    "version": 3,
+    "title": { "en": "Order", "fa": "سفارش" },
+    "payload": {
+      "model": { "module": "shop", "slug": "order", "titleField": "code", "origin": { "kind": "record-type", "key": "shop-order", "props": ["titleField", "fields"] } },
+      "fields": [
+        { "name": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "required": true, "maxLength": 40 },
+        { "name": "unitId", "type": "lookup", "title": { "en": "Unit", "fa": "واحد" }, "target": "shop-unit" },
+        { "name": "due", "type": "date", "title": { "en": "Due", "fa": "موعد" } },
+        { "name": "amount", "type": "decimal", "title": { "en": "Amount", "fa": "مبلغ" }, "min": 0 },
+        { "name": "note", "type": "text", "title": { "en": "Note", "fa": "یادداشت" }, "multiline": true }
+      ],
+      "list": {
+        "page": "/p/shop-orders",
+        "shop-order": {
+          "title": { "en": "Orders", "fa": "سفارش‌ها" },
+          "columns": ["code", "unitName", { "key": "due", "type": null, "width": 90 }, "amount", "isActive"],
+          "width": 120,
+          "buttons": ["open", "edit", "toggle", { "key": "print", "url": "/a/shop-order-print" }],
+          "new": { "en": "New order", "fa": "سفارش تازه" },
+          "permission": "Shop.View",
+          "rows": { "sort": ["-due"], "lookups": { "unitName": "unitId.title" } },
+          "actions": {
+            "shop-order-export": { "title": { "en": "Export", "fa": "خروجی" }, "handler": "file.export", "columns": ["code", "unitName", { "field": "amount", "format": "n0" }] }
+          }
+        }
+      },
+      "detail": { "shop-order-details": { "title": { "en": "Order: details", "fa": "جزئیات سفارش" }, "record": ["code", "unitName", "note", "createdAt"] } },
+      "views": {
+        "shop-order-board": {
+          "title": { "en": "Board", "fa": "تابلو" },
+          "description": null,
+          "version": 2,
+          "parts": { "content": [{ "id": "n", "component": "kpi", "inputs": { "url": "/d/shop-order-count" } }] },
+          "reads": { "shop-order-count": { "provider": "record-aggregate", "parameters": { "kind": "x", "measures": ["count"] } } }
+        }
+      },
+      "form": {
+        "shop-order": {
+          "openIn": "dialog",
+          "create": { "title": { "en": "New order", "fa": "سفارش تازه" }, "save": { "handler": "record.save", "permission": "Shop.Edit", "map": ["code", "unitId"] } },
+          "edit": { "title": { "en": "Edit order", "fa": "ویرایش سفارش" } },
+          "fields": ["code", { "name": "unitId", "required": true }, "note", { "name": "extra", "kind": "number" }]
+        },
+        "shop-order-close": {
+          "title": { "en": "Close", "fa": "بستن" },
+          "name": { "en": "Close an order", "fa": "بستن یک سفارش" },
+          "save": { "success": { "en": "Closed", "fa": "بسته شد" }, "steps": [{ "kind": "set" }] },
+          "fields": ["due"]
+        }
+      },
+      "actions": { "shop-order-edit": { "version": 1, "title": { "en": "Save", "fa": "ذخیره" }, "payload": { "kind": "convention" } } }
+    }
+  },
+  "gives": {
+    "pages shop-order": {
+      "version": 1,
+      "title": { "en": "Orders", "fa": "سفارش‌ها" },
+      "payload": {
+        "layout": "list-page",
+        "route": "shop-order",
+        "permission": "Shop.View",
+        "template": "entity-list",
+        "args": {
+          "url": "/d/shop-order-grid",
+          "viewsKey": "shop-order",
+          "columns": [
+            { "key": "code", "header": { "en": "Code", "fa": "کد" }, "width": 120 },
+            { "key": "unitName", "header": { "en": "Unit", "fa": "واحد" }, "width": 120 },
+            { "key": "due", "header": { "en": "Due", "fa": "موعد" }, "width": 90 },
+            { "key": "amount", "header": { "en": "Amount", "fa": "مبلغ" }, "type": "number", "width": 120 },
+            { "key": "isActive", "type": "bool", "width": 120 },
+            {
+              "key": "_actions",
+              "type": "actions",
+              "width": 260,
+              "sortable": false,
+              "filterable": false,
+              "actions": [
+                { "url": "/p/shop-order-details?id={id}", "method": "get", "key": "open" },
+                { "url": "/f/shop-order/{id}", "method": "get", "key": "edit" },
+                { "url": "/a/shop-order-toggle", "method": "post", "confirm": { "fa": "وضعیت تغییر کند؟", "en": "Change the status?" }, "key": "toggle" },
+                { "method": "get", "key": "print", "url": "/a/shop-order-print" }
+              ]
+            }
+          ],
+          "variant": "minimal",
+          "fit": "viewport",
+          "density": "compact",
+          "newUrl": "/f/shop-order",
+          "newLabel": { "en": "New order", "fa": "سفارش تازه" }
+        }
+      },
+      "description": { "en": "Orders", "fa": "سفارش‌ها" },
+      "at": "/list/shop-order"
+    },
+    "sources shop-order-grid": {
+      "version": 1,
+      "title": { "en": "Orders", "fa": "سفارش‌ها" },
+      "payload": {
+        "kind": "grid",
+        "provider": "record",
+        "parameters": {
+          "recordType": "shop-order",
+          "fields": ["code", "unitId", "due", "amount", "note", "isActive"],
+          "sort": ["-due"],
+          "lookups": [{ "name": "unitName", "field": "unitId", "label": "title" }]
+        }
+      },
+      "description": { "en": "Orders", "fa": "سفارش‌ها" },
+      "at": "/list/shop-order"
+    },
+    "actions shop-order-export": {
+      "version": 1,
+      "title": { "en": "Export", "fa": "خروجی" },
+      "payload": {
+        "kind": "handler",
+        "handler": "file.export",
+        "parameters": {
+          "columns": [
+            { "field": "code", "header": { "en": "Code", "fa": "کد" } },
+            { "field": "unitName", "header": { "en": "Unit", "fa": "واحد" } },
+            { "field": "amount", "header": { "en": "Amount", "fa": "مبلغ" }, "format": "n0" }
+          ]
+        }
+      },
+      "description": { "en": "Export", "fa": "خروجی" },
+      "at": "/list/shop-order"
+    },
+    "pages shop-order-details": {
+      "version": 1,
+      "title": { "en": "Order: details", "fa": "جزئیات سفارش" },
+      "payload": {
+        "layout": "detail-page",
+        "route": "shop-order-details",
+        "regions": {
+          "content": [
+            {
+              "id": "record",
+              "component": "record-view",
+              "inputs": {
+                "id": "shop-order-record",
+                "fields": [
+                  { "key": "code", "label": { "en": "Code", "fa": "کد" } },
+                  { "key": "unitName", "label": { "en": "Unit", "fa": "واحد" } },
+                  { "key": "note", "label": { "en": "Note", "fa": "یادداشت" }, "wide": true },
+                  { "key": "createdAt", "label": { "fa": "تاریخ ثبت", "en": "Created on" }, "type": "datetime" }
+                ]
+              },
+              "bindings": { "record": { "source": "/d/shop-order-grid", "idField": "id", "id": "{{params.id}}" } }
+            },
+            {
+              "id": "actions",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "actions",
+                "blocks": [
+                  { "type": "link", "href": "/f/shop-order/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
+                  { "type": "link", "href": "/p/shop-order", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "description": { "en": "Order: details", "fa": "جزئیات سفارش" },
+      "at": "/detail/shop-order-details"
+    },
+    "pages shop-order-board": {
+      "version": 2,
+      "title": { "en": "Board", "fa": "تابلو" },
+      "payload": {
+        "layout": "dashboard-page",
+        "route": "shop-order-board",
+        "regions": { "content": [{ "id": "n", "component": "kpi", "inputs": { "url": "/d/shop-order-count" } }] }
+      },
+      "at": "/views/shop-order-board"
+    },
+    "sources shop-order-count": {
+      "version": 1,
+      "title": { "en": "Board", "fa": "تابلو" },
+      "payload": { "kind": "grid", "provider": "record-aggregate", "parameters": { "recordType": "shop-order", "kind": "x", "measures": ["count"] } },
+      "description": { "en": "Board", "fa": "تابلو" },
+      "at": "/views/shop-order-board"
+    },
+    "forms shop-order": {
+      "version": 1,
+      "title": { "en": "New order", "fa": "سفارش تازه" },
+      "payload": {
+        "id": "shop-order",
+        "columns": 2,
+        "openIn": "dialog",
+        "modes": {
+          "create": { "actionKey": "shop-order-create", "title": { "en": "New order", "fa": "سفارش تازه" } },
+          "edit": { "actionKey": "shop-order-edit", "title": { "en": "Edit order", "fa": "ویرایش سفارش" } }
+        },
+        "fields": [
+          { "name": "code", "label": { "en": "Code", "fa": "کد" }, "kind": "text", "required": true, "maxLength": 40 },
+          { "name": "unitId", "label": { "en": "Unit", "fa": "واحد" }, "kind": "select", "optionsFrom": "shop-unit-options", "required": true },
+          { "name": "note", "label": { "en": "Note", "fa": "یادداشت" }, "kind": "textarea", "span": 2 },
+          { "name": "extra", "kind": "number" }
+        ]
+      },
+      "description": { "en": "New order", "fa": "سفارش تازه" },
+      "at": "/form/shop-order"
+    },
+    "actions shop-order-create": {
+      "version": 1,
+      "title": { "en": "New order", "fa": "سفارش تازه" },
+      "payload": {
+        "permission": "Shop.Edit",
+        "kind": "handler",
+        "handler": "record.save",
+        "parameters": { "recordType": "shop-order", "map": { "code": "code", "unitId": "unitId" } }
+      },
+      "description": { "en": "New order", "fa": "سفارش تازه" },
+      "at": "/form/shop-order"
+    },
+    "forms shop-order-close": {
+      "version": 1,
+      "title": { "en": "Close an order", "fa": "بستن یک سفارش" },
+      "payload": {
+        "id": "shop-order-close",
+        "columns": 2,
+        "title": { "en": "Close", "fa": "بستن" },
+        "actionKey": "shop-order-close",
+        "fields": [{ "name": "due", "label": { "en": "Due", "fa": "موعد" }, "kind": "date" }]
+      },
+      "description": { "en": "Close an order", "fa": "بستن یک سفارش" },
+      "at": "/form/shop-order-close"
+    },
+    "actions shop-order-close": {
+      "version": 1,
+      "title": { "en": "Close an order", "fa": "بستن یک سفارش" },
+      "payload": { "success": { "en": "Closed", "fa": "بسته شد" }, "kind": "handler", "handler": "action.steps", "parameters": { "steps": [{ "kind": "set" }] } },
+      "description": { "en": "Close an order", "fa": "بستن یک سفارش" },
+      "at": "/form/shop-order-close"
+    }
+  }
+}

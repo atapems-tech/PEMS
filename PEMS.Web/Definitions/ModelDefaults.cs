@@ -69,9 +69,10 @@ public static class ModelDefaults
     /// The grid data source <c>m.x</c>: every field, <c>is-active</c> and <c>created-at</c>, the text fields searched, newest first (or the list screen's sort), and the label of each lookup, choice and
     /// status field. <paramref name="targetTitles"/> gives the title field of each lookup's target model (its id when it has none).
     /// </summary>
-    public static JsonObject Grid(ModelInfo model, ScreenArrangement? list = null, IReadOnlyDictionary<string, string?>? targetTitles = null)
+    public static JsonObject Grid(ModelInfo model, ScreenArrangement? list = null, IReadOnlyDictionary<string, string?>? targetTitles = null, ScreenArrangement? detail = null)
     {
-        var fields = model.Fields.Select(f => (JsonNode?)f.Slug).Append((JsonNode?)"is-active").Append((JsonNode?)"created-at").ToArray();
+        var shown = new[] { list, detail }.SelectMany(a => a?.Fields ?? []).Where(n => ModelInfo.SystemField(n) is not null);   // SCRUM-1274: a system column the list or the detail page shows
+        var fields = model.Fields.Select(f => f.Slug).Concat(["is-active", "created-at", .. shown]).Distinct(StringComparer.Ordinal).Select(n => (JsonNode?)n).ToArray();
         var lookups = new JsonArray();
         foreach (var f in model.Fields.Where(HasLabel))
         {
@@ -81,7 +82,7 @@ public static class ModelDefaults
             if (f.Type == "lookup") lookup["label"] = f.TargetLabel ?? (f.Target is not null && targetTitles?.GetValueOrDefault(f.Target) is { } title ? title : null) ?? "id";
             lookups.Add(lookup);
         }
-        var sort = list?.Sort is { } s && model.Field(s.TrimStart('-')) is not null ? s : "-created-at";
+        var sort = list?.Sort is { } s && (model.Field(s.TrimStart('-')) ?? ModelInfo.SystemField(s.TrimStart('-'))) is not null ? s : "-created-at";
         return Source(model, new JsonObject
         {
             ["recordType"] = model.Key,
@@ -160,7 +161,7 @@ public static class ModelDefaults
         var read = model.ReadPermission;
         var open = EntityJson.Str(detail?.Page?["permission"]) is { Length: > 0 } detailPermission ? detailPermission : read;
         var columns = new JsonArray();
-        foreach (var f in arrangement.Pick(model, f => !f.Multiline))
+        foreach (var f in arrangement.Pick(model, f => !f.Multiline, system: true))
         {
             var column = new JsonObject { ["key"] = HasLabel(f) ? LabelColumn(f.Slug) : f.Slug, ["header"] = (f.ShortLabel ?? f.Label).DeepClone(), ["type"] = ColumnType(f.Type) };   // SCRUM-1270: the short title
             if (HasLabel(f)) { column["sortable"] = false; column["filterable"] = false; }
@@ -224,7 +225,7 @@ public static class ModelDefaults
     {
         arrangement ??= ScreenArrangement.None;
         var fields = new JsonArray();
-        foreach (var f in arrangement.Pick(model))
+        foreach (var f in arrangement.Pick(model, system: true))
         {
             var field = new JsonObject { ["key"] = HasLabel(f) ? LabelColumn(f.Slug) : f.Slug, ["label"] = f.Label.DeepClone(), ["type"] = ColumnType(f.Type) };
             if (f.Multiline) field["wide"] = true;

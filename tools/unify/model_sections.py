@@ -1,0 +1,249 @@
+"""SCRUM-1328: the readable sections of a model, `list`, `form`, `detail` and `views` (docs/guidelines/14-four-kinds-structure.md, section 2a).
+
+An entry of a section is one page or form under its address, written without what the fields of the model already say. `expand` gives the documents the engines read
+(the same rule as ModelSections.cs; tools/unify/readable.py writes the entries). Standard library only.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+PAGES = {"list": "list-page", "detail": "detail-page", "views": "dashboard-page"}   # section -> the layout an entry has when it names none
+FORM = "form"
+SECTIONS = [*PAGES, FORM]
+DETAILS = "-details"
+EXPORT = "file.export"
+VIEW_TYPE = {"number": "number", "decimal": "number", "date": "date", "datetime": "datetime", "bool": "bool"}
+INPUT = {"text": "text", "number": "number", "decimal": "number", "date": "date", "datetime": "dateTime", "bool": "checkbox", "lookup": "select", "choice": "select",
+         "user": "select"}
+TEXTS = {"edit": {"fa": "ویرایش", "en": "Edit"}, "back": {"fa": "بازگشت به فهرست", "en": "Back to the list"}, "toggle": {"fa": "وضعیت تغییر کند؟", "en": "Change the status?"}}
+SYSTEM = {n: {"title": t, "type": k} for names, t, k in (
+    (("isActive", "is-active"), {"fa": "فعال", "en": "Active"}, "bool"), (("createdAt", "created-at"), {"fa": "تاریخ ثبت", "en": "Created on"}, "datetime"),
+    (("updatedAt", "updated-at"), {"fa": "تاریخ ویرایش", "en": "Updated on"}, "datetime")) for n in names}   # the columns every table has
+MODES = ("create", "edit")
+INPUTS = json.loads((Path(__file__).resolve().parents[2] / "PEMS.Application/Definitions/definition-catalog.json").read_text(encoding="utf-8-sig"))["inputs"]
+
+
+def inputs(key: str) -> set[str]:
+    """The names the definition catalog declares for a part, with those of the parts it includes (CatalogInputs.cs)."""
+    return set(INPUTS[key]["properties"]).union(*(inputs(k) for k in INPUTS[key].get("include", [])))
+
+
+SOURCE_OWN, ACTION_OWN, FORM_OWN = inputs("model.rows"), inputs("model.action"), inputs("model.form")   # what an entry says itself
+PAGE_OWN = inputs("model.page") - inputs("page") | {"args"}
+SOURCE, ACTION = inputs("source") - {"parameters"}, inputs("action") - {"handler", "parameters"}   # the properties of the document itself
+
+
+def norm(obj) -> str:
+    return json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def same(a, b) -> bool:
+    return norm(a) == norm(b)
+
+
+def over(default: dict, written: dict) -> dict:
+    """What is written wins over the default, property by property; null takes a default away."""
+    out = {**default, **written}
+    return {k: v for k, v in out.items() if v is not None}
+
+
+def details_of(key: str) -> str:
+    return key[:-len(DETAILS)] if key.endswith(DETAILS) and len(key) > len(DETAILS) else key
+
+
+class Model:
+    """What the sections read of a model: the name its rows are asked by, and its fields."""
+
+    def __init__(self, key: str, doc: dict):
+        head = doc["payload"].get("model") or {}
+        origin = head.get("origin") or {}
+        self.record = origin["key"] if origin.get("kind") == "record-type" else f"{head['module']}.{head['slug']}" if head.get("module") and head.get("slug") else key
+        self.slugs = origin.get("kind") != "record-type"
+        self.fields = {f.get("slug") or f.get("name"): f for f in doc["payload"].get("fields") or []}
+        self.lists = doc["payload"].get("list") or {}
+
+    def asked(self, provider: str | None) -> dict:
+        """What a source over the rows of the model asks when it says nothing else: the model, and for its rows every field."""
+        rows = {"recordType": self.record} if provider == "record" or (provider or "").startswith("record-") else {}
+        return rows | {"fields": [*self.fields, "is-active" if self.slugs else "isActive"]} if provider == "record" else rows
+
+    def names(self, key: str, rows: dict | None) -> dict:
+        """The names besides the fields that a page may show: those of its own rows, else of the rows of its list."""
+        listed = self.lists.get(details_of(key))
+        rows = rows or (listed.get("rows") if isinstance(listed, dict) else None)
+        return names_of(source(self, rows).get("parameters") or {}) if rows else {}
+
+    # ---- lines
+    def shown(self, name: str, names: dict) -> dict:
+        """How a page shows a name: the title of its field, the type of its value, and whether it is long. The text of a lookup is headed by the lookup field."""
+        field = self.fields.get(name) or self.fields.get(names.get(name))
+        if field is None:
+            return SYSTEM.get(names.get(name) or name, {})
+        return {"title": field.get("title"), "type": VIEW_TYPE.get(field["type"]), "long": field.get("multiline") or None}
+
+    def list_column(self, name: str, names: dict, width) -> dict:
+        c = self.shown(name, names)
+        return over({"key": name, "header": None if name in SYSTEM else c.get("title"), "type": c.get("type"), "width": width}, {})   # the grid heads a system column itself
+
+    def detail_field(self, name: str, names: dict) -> dict:
+        c = self.shown(name, names)
+        return over({"key": name, "label": c.get("title"), "type": c.get("type"), "wide": c.get("long")}, {})
+
+    def export_column(self, name: str, names: dict) -> dict:
+        return over({"field": name, "header": self.shown(name, names).get("title")}, {})
+
+    def form_field(self, name: str) -> dict:
+        f = self.fields.get(name)
+        if f is None:
+            return {"name": name, "kind": "text"}
+        long = f["type"] == "text" and f.get("multiline")
+        source = f.get("target") if f["type"] == "lookup" else f.get("list") if f["type"] == "choice" else None
+        if source and source.startswith("entity:"):
+            source = None
+        return over({"name": name, "label": f.get("title"), "kind": "textarea" if long else INPUT.get(f["type"], "text"), "span": 2 if long else None,
+                     "optionsFrom": source + (".options" if "." in source else "-options") if source else None, "required": True if f.get("required") else None,
+                     "maxLength": f.get("maxLength"), "min": f.get("min"), "max": f.get("max")}, {})
+
+    def button(self, name: str, key: str) -> dict:
+        return {"open": {"url": f"/p/{key}{DETAILS}?id={{id}}", "method": "get"}, "edit": {"url": f"/f/{key}/{{id}}", "method": "get"},
+                "toggle": {"url": f"/a/{key}-toggle", "method": "post", "confirm": TEXTS["toggle"]},
+                "delete": {"url": f"/a/{key}-delete", "method": "post", "tone": "danger"}}.get(name, {"method": "get"}) | {"key": name}
+
+
+def line(written, default_of, name: str) -> dict:
+    """A line is a name alone, or an object with what differs from the default of that name."""
+    return default_of(written) if isinstance(written, str) else over(default_of(written.get(name)), written)
+
+
+# ---------------------------------------------------------------------------------------------------------------- sources and actions
+def member(entry: dict, payload: dict, title, description=None) -> dict:
+    title = entry.get("title") or title
+    out = {"version": entry.get("version", 1), "title": title, "payload": payload}
+    text = entry["description"] if "description" in entry else description or title
+    if text is not None:
+        out["description"] = text
+    return out
+
+
+def names_of(parameters: dict) -> dict:
+    """The names a source gives besides the fields: the text of a lookup, a second name of a field."""
+    names = {x.get("name"): x.get("field") for x in parameters.get("lookups") or [] if isinstance(x, dict)}
+    if isinstance(parameters.get("as"), dict):
+        names.update({k: v for k, v in parameters["as"].items() if isinstance(v, str)})
+    return names
+
+
+def source(m: Model, entry: dict) -> dict:
+    parameters = dict(entry["parameters"]) if "parameters" in entry else {k: v for k, v in entry.items() if k not in SOURCE_OWN}
+    payload = over({"kind": "grid", "provider": "record"}, {k: v for k, v in entry.items() if k in SOURCE})
+    if isinstance(parameters.get("lookups"), dict):
+        parameters["lookups"] = [{"name": n, "field": v.split(".", 1)[0], "label": v.split(".", 1)[1]} for n, v in parameters["lookups"].items()]
+    parameters = over(m.asked(payload.get("provider")), parameters)
+    if parameters:
+        payload["parameters"] = parameters
+    return payload
+
+
+def action(m: Model, entry: dict, names: dict | None = None) -> dict:
+    parameters = dict(entry["parameters"]) if "parameters" in entry else {k: v for k, v in entry.items() if k not in ACTION_OWN}
+    payload = {k: v for k, v in entry.items() if k in ACTION}
+    handler = entry.get("handler") or ("action.steps" if "steps" in parameters else None)
+    payload.setdefault("kind", "handler" if handler else "convention")
+    if handler:
+        payload["handler"] = handler
+        if handler.startswith("record."):
+            parameters = over({"recordType": m.record}, parameters)
+    if handler == EXPORT and isinstance(parameters.get("columns"), list):
+        parameters["columns"] = [line(c, lambda n: m.export_column(n, names or {}), "field") for c in parameters["columns"]]
+    if isinstance(parameters.get("map"), list):
+        parameters["map"] = {n: n for n in parameters["map"]}
+    if parameters:
+        payload["parameters"] = parameters
+    return payload
+
+
+# ---------------------------------------------------------------------------------------------------------------------- pages and forms
+def attached(m: Model, key: str, entry: dict, title) -> list[tuple[str, str, dict]]:
+    """The sources and actions written in an entry: `rows` (the source of its rows), `reads` and `actions`, each by its key."""
+    out = []
+    if "rows" in entry:
+        out.append(("sources", entry["rows"].get("key", details_of(key) + "-grid"), member(entry["rows"], source(m, entry["rows"]), title)))
+    out += [("sources", k, member(e, source(m, e), title)) for k, e in (entry.get("reads") or {}).items()]
+    return out + [("actions", k, member(e, action(m, e, m.names(key, entry.get("rows"))), title)) for k, e in (entry.get("actions") or {}).items()]
+
+
+def page(m: Model, section: str, key: str, e: dict) -> dict:
+    own = details_of(key)
+    out = over({"layout": PAGES[section], "route": key}, {k: v for k, v in e.items() if k not in PAGE_OWN})
+    names = m.names(key, e.get("rows"))
+    if "columns" in e:
+        columns = [line(c, lambda n: m.list_column(n, names, e.get("width")), "key") for c in e["columns"]]
+        if "buttons" in e:
+            columns.append({"key": "_actions", "type": "actions", "width": e.get("buttonsWidth", 260), "sortable": False, "filterable": False,
+                            "actions": [line(b, lambda n: m.button(n, key), "key") for b in e["buttons"]]})
+        args = {"url": "/d/" + e.get("rows", {}).get("key", key + "-grid"), "viewsKey": key, "columns": columns, "variant": "minimal", "fit": "viewport", "density": "compact"}
+        if "new" in e:
+            args |= {"newUrl": "/f/" + key, "newLabel": e["new"]}
+        out |= {"template": "entity-list", "args": over(args, e.get("args") or {})}
+    elif "args" in e:
+        out["args"] = e["args"]
+    if "record" in e:
+        fields = [line(f, lambda n: m.detail_field(n, names), "key") for f in e["record"]]
+        out["regions"] = {"content": [
+            {"id": "record", "component": "record-view", "inputs": {"id": own + "-record", "fields": fields},
+             "bindings": {"record": {"source": f"/d/{own}-grid", "idField": "id", "id": "{{params.id}}"}}},
+            {"id": "actions", "component": "content-blocks", "inputs": {"id": "actions", "blocks": [
+                {"type": "link", "href": f"/f/{own}/{{{{params.id}}}}", "text": TEXTS["edit"]}, {"type": "link", "href": "/p/" + own, "text": TEXTS["back"]}]}}]}
+    elif "parts" in e:
+        out["regions"] = e["parts"]
+    return out
+
+
+def form(m: Model, key: str, e: dict) -> list[tuple[str, str, dict]]:
+    """The form and the actions its `save` lines hold: one form, or the two modes `create` and `edit`. `title` is the heading of the form, `name` the title of the definition when it differs."""
+    out = over({"id": key, "columns": 2}, {k: v for k, v in e.items() if k not in FORM_OWN})
+    saves = []
+
+    def save(written: dict, default_key: str) -> dict:
+        block = over({"actionKey": default_key}, {k: v for k, v in written.items() if k != "save"})
+        if "save" in written:
+            saves.append((block["actionKey"], written["save"]))
+        return block
+
+    if "create" in e or "edit" in e:
+        out["modes"] = {mode: save(e[mode], f"{key}-{mode}") if isinstance(e[mode], dict) else e[mode] for mode in MODES if mode in e}
+    else:
+        out |= save({k: e[k] for k in ("save", "actionKey") if k in e}, key)
+    out["fields"] = [line(f, m.form_field, "name") for f in e["fields"]]
+    title = e.get("name") or form_title(out)
+    return [("forms", key, member({**e, "title": title}, out, title)), *(("actions", k, member(a, action(m, a), title)) for k, a in saves), *attached(m, key, e, title)]
+
+
+def form_title(payload: dict):
+    modes = (payload.get("modes") or {}).values()
+    return payload.get("title") or next((b["title"] for b in modes if isinstance(b, dict) and b.get("title")), None)
+
+
+def expand(key: str, doc: dict) -> list[tuple[str, str, dict, str]]:
+    """Every old document the sections give: (member section, key, entry, pointer of the section entry)."""
+    m, out = Model(key, doc), []
+    for section in SECTIONS:
+        for k, e in (doc["payload"].get(section) or {}).items():
+            if not isinstance(e, dict):
+                continue   # list.page, detail.page: an address
+            given = form(m, k, e) if section == FORM else [("pages", k, member(e, page(m, section, k, e), None)), *attached(m, k, e, e["title"])]
+            out += [(s, name, d, f"/{section}/{k}") for s, name, d in given]
+    return out
+
+
+def pages_of(kind: str, payload: dict) -> list[str]:
+    """The addresses of the pages a container holds, as members or as entries."""
+    return [*(payload.get("pages") or {}), *(k for s in PAGES if kind == "model" for k, e in (payload.get(s) or {}).items() if isinstance(e, dict))]
+
+
+def own_page(kind: str, payload: dict) -> str | None:
+    """What a menu place without a target opens: the only page, beside the details page of a page it has (MenuSection.OwnTarget)."""
+    pages = pages_of(kind, payload)
+    own = [p for p in pages if not (p.endswith(DETAILS) and details_of(p) in pages)]
+    return own[0] if len(own) == 1 else None

@@ -107,6 +107,11 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
     public string Key => PEMS.Application.Definitions.Slug.Address(Module, Slug);
     public string Address => "/" + Module + "/" + Slug;
 
+    /// <summary>SCRUM-1274: a system column a list or a detail page may show (is-active, created-at, updated-at) as a field of the page; null for any other name.</summary>
+    public static ModelFieldInfo? SystemField(string name)
+        => PEMS.Application.Definitions.Slug.IsValid(name) && ModelFieldLines.SystemColumns.TryGetValue(name, out var c)
+            ? new(name, c.Type, ModelFieldLines.Text(c.Fa, c.En), null, false, null, false, 0, null, [], null, null, null) : null;
+
     /// <summary>SCRUM-1302 (G-CE): the verbs (create, edit) the model gives their own permission (<see cref="ModelRights"/>); empty = both are <c>m.x.write</c>.</summary>
     public IReadOnlyList<string> Rights { get; init; } = [];
 

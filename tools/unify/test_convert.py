@@ -13,6 +13,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import convert as cv   # noqa: E402
+import model_sections as ms   # noqa: E402
+import readable   # noqa: E402
 
 T = lambda en, fa: {"en": en, "fa": fa}   # noqa: E731
 
@@ -351,6 +353,34 @@ class ConvertTests(unittest.TestCase):
         limit = int(cv.MAX_BYTES * cv.MAX_SHARE)
         self.assertEqual(cv.oversize({"a.json": b"x" * limit}), [])
         self.assertEqual(len(cv.oversize({"a.json": b"x" * (limit + 1)})), 1)
+
+    def test_the_sections_of_a_model_give_the_example_and_the_members_come_back_as_the_same_sections(self):   # SCRUM-1328
+        example = json.loads((cv.ROOT / "PEMS.Tests/TestData/model-sections.json").read_text(encoding="utf-8"))
+        model = example["model"]
+        gives = {f"{s} {k}": {**d, "at": at} for s, k, d, at in ms.expand(model["key"], model)}
+        self.assertEqual(gives, example["gives"])
+        old = copy.deepcopy(model)
+        old["payload"] = {k: v for k, v in old["payload"].items() if k not in ms.SECTIONS}
+        for name, member in example["gives"].items():
+            section, key = name.split(" ")
+            old["payload"].setdefault(section, {})[key] = {k: v for k, v in member.items() if k != "at"}
+        new, stays = readable.convert_model(old, readable.users({"model/core/shop.order.json": old}))
+        self.assertEqual(sorted((k, a) for k, a in readable.given({"model/core/shop.order.json": new}).items() if k[0] != "container"),
+                         sorted((k, a) for k, a in readable.given({"model/core/shop.order.json": old}).items() if k[0] != "container"), "the same definitions")
+        self.assertEqual({s: sorted(new["payload"][s]) for s in ms.SECTIONS}, {s: sorted(k for k, e in model["payload"][s].items() if isinstance(e, dict)) for s in ms.SECTIONS})
+        self.assertEqual(new["payload"]["list"]["shop-order"]["columns"], model["payload"]["list"]["shop-order"]["columns"])
+
+    def test_a_screen_that_shows_one_model_moves_into_it_with_its_menu_place(self):   # SCRUM-1328
+        model = doc("model", "shop.line", {"model": {"module": "shop", "slug": "line"}, "fields": [{"slug": "name", "type": "text"}], "menu": {"in": "shop", "order": 1}})
+        page = {"version": 1, "title": T("Lines", "ردیف‌ها"), "payload": {"layout": "list-page", "route": "shop-lines", "args": {"url": "/d/shop-lines-grid"}}}
+        grid = {"version": 1, "title": T("Rows", "ردیف‌ها"), "payload": {"kind": "grid", "provider": "record", "parameters": {"recordType": "shop.line"}}}
+        screen = doc("screen", "shop.lines", {"screen": {"module": "shop", "slug": "lines", "origin": {"kind": "page", "key": "shop-lines"}}, "menu": {"in": "shop", "order": 2},
+                                              "pages": {"shop-lines": page}, "sources": {"shop-lines-grid": grid}})
+        docs = {"model/core/shop.line.json": model, "screen/core/shop.lines.json": screen}
+        self.assertEqual(readable.model_of(screen, readable.record_names(docs), readable.sources_of(docs)), "model/core/shop.line.json")
+        readable.move_screen(screen, model)
+        self.assertEqual(model["payload"]["menu"], {"links": [{"in": "shop", "order": 1, "model": "shop.line"}, {"in": "shop", "order": 2, "page": "shop-lines"}]})
+        self.assertEqual(model["payload"]["pages"], {"shop-lines": page})
 
     def test_output_is_stable(self):
         _, _, a = self.run_world()

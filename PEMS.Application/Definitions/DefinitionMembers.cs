@@ -25,7 +25,8 @@ public static class DefinitionMembers
     }
 
     /// <summary>
-    /// The units of a sectioned container: each member entry, and the head as one object of every section that is not a member section (absent when there is none). SCRUM-1250: a module's
+    /// The units of a sectioned container: each member entry, each page or form of a readable section (SCRUM-1328, <see cref="ModelSections"/>), and the head as one object of every
+    /// section that is not a member section (absent when there is none). SCRUM-1250: a module's
     /// <c>menu</c> section is a unit of its own (<c>Section</c> = menu, <c>Key</c> empty), so a customer who changed the module's settings still gets the product's menu, and the other way round.
     /// </summary>
     public static IReadOnlyDictionary<Unit, JsonNode> Units(string kind, JsonObject payload)
@@ -40,6 +41,11 @@ public static class DefinitionMembers
             {
                 foreach (var (oldKey, entry) in entries)
                     if (entry is not null) units[new Unit(name, oldKey)] = entry;
+            }
+            else if (ModelSections.Is(kind, name))   // SCRUM-1328: a page or form of a readable section, with the sources and actions written in it
+            {
+                foreach (var (key, entry) in ModelSections.Entries(value)) units[new Unit(name, key)] = entry;
+                if (ModelSections.Addresses(value) is { } addresses) head[name] = addresses;
             }
             else head[name] = value.DeepClone();
         }
@@ -92,11 +98,7 @@ public static class DefinitionMembers
             if (unit.IsHead)
             {
                 var was = kind == "module" && shippedBefore is not null && DefinitionSections.IsSectioned(kind, shippedBefore) ? shippedBefore : null;
-                foreach (var name in result.Concat(published).Select(p => p.Key).Where(n => !IsMemberSection(kind, n) && !IsWholeSection(kind, n)).Distinct().ToList())
-                {
-                    if (was is not null && JsonNode.DeepEquals(published[name], was[name])) continue;   // SCRUM-766: a module that is only switched off still gets the product's settings
-                    if (published[name] is { } own) result[name] = own.DeepClone(); else result.Remove(name);
-                }
+                TakeHead(kind, result, published, name => was is not null && JsonNode.DeepEquals(published[name], was[name]));   // SCRUM-766: a module that is only switched off still gets the product's settings
                 kept.Add(kind + " " + key);
                 continue;
             }
@@ -106,8 +108,9 @@ public static class DefinitionMembers
                 kept.Add(MenuSection.Kind + " " + MenuSection.KeyOf(kind, key, value));
                 continue;
             }
-            if (value is JsonObject entry && FormMerge(unit, entry, result) is { Ok: true, MergedJson: { } merged })
-                entry["payload"] = JsonNode.Parse(merged);   // SCRUM-515: the product's platform fields reach a customized form, as before the move
+            var held = DefinitionSections.Contained.GetValueOrDefault(unit.Section);
+            if (held is not null) ModelSections.Unfold(result, held, unit.Key);   // SCRUM-1328: the customer's member stands beside the product's other ones, not beside an entry that gives it too
+            if (held == "page" && value?["payload"]?["details"] is not null) TakeOut(result, held, unit.Key + PageDetails.Suffix);   // the customer's page holds its details page itself
             if (result[unit.Section] is not JsonObject target)
             {
                 if (value is null) continue;
@@ -116,16 +119,46 @@ public static class DefinitionMembers
             if (value is null) target.Remove(unit.Key);
             else target[unit.Key] = value;
             if (target.Count == 0) result.Remove(unit.Section);
-            kept.Add(DefinitionSections.Contained[unit.Section] + " " + unit.Key);
+            if (value is not null) TakePlatformFields(kind, unit, result, shippedNow);
+            kept.Add((held ?? ModelSections.KindOf(unit.Section)) + " " + unit.Key);
         }
         return new(result.ToJsonString(), kept);
     }
 
-    /// <summary>SCRUM-515: the customer's form member <paramref name="customer"/> with the platform fields of the same member of <paramref name="shippedNow"/>; null when the unit is not a form both hold.</summary>
-    private static OwnershipMerge? FormMerge(Unit unit, JsonNode? customer, JsonObject shippedNow)
-        => unit.Section == "forms" && customer is JsonObject entry && (shippedNow[unit.Section] as JsonObject)?[unit.Key] is JsonObject shipped
-            && entry["payload"] is JsonObject form && shipped["payload"] is JsonObject shippedForm
-            ? FormOwnership.Merge(form.ToJsonString(), shippedForm.ToJsonString()) : null;
+    /// <summary>Takes a definition out of its container, wherever it stands.</summary>
+    private static void TakeOut(JsonObject container, string kind, string key)
+    {
+        ModelSections.Unfold(container, kind, key);
+        var section = DefinitionSections.MemberSection(kind);
+        if (container[section] is JsonObject members && members.Remove(key) && members.Count == 0) container.Remove(section);
+    }
+
+    /// <summary>The head of <paramref name="from"/> (every section that is no member, entry or menu) in place of the one of <paramref name="target"/>, but for the sections <paramref name="keep"/> names.</summary>
+    private static void TakeHead(string kind, JsonObject target, JsonObject from, Func<string, bool> keep)
+    {
+        foreach (var name in target.Concat(from).Select(p => p.Key).Where(n => !IsMemberSection(kind, n) && !IsWholeSection(kind, n)).Distinct().ToList())
+        {
+            if (keep(name)) continue;
+            var own = from[name]?.DeepClone();
+            if (ModelSections.Is(kind, name))
+            {
+                own = new JsonObject(ModelSections.Entries(target[name]).Select(e => KeyValuePair.Create(e.Key, (JsonNode?)e.Value.DeepClone()))
+                    .Concat(ModelSections.Addresses(own)?.Select(a => KeyValuePair.Create(a.Key, a.Value?.DeepClone())) ?? []));
+                if (((JsonObject)own).Count == 0) own = null;
+            }
+            if (own is null) target.Remove(name); else target[name] = own;
+        }
+    }
+
+    /// <summary>SCRUM-515: the product's platform fields reach a form the customer changed, whether it stands as a member or as an entry of the section <c>form</c>.</summary>
+    private static void TakePlatformFields(string kind, Unit unit, JsonObject result, JsonObject shippedNow)
+    {
+        if (!IsForm(unit) || FormsOf(kind, result).GetValueOrDefault(unit.Key) is not { } mine || FormsOf(kind, shippedNow).GetValueOrDefault(unit.Key) is not { } shipped) return;
+        if (FormOwnership.Merge(mine.PayloadJson, shipped.PayloadJson) is { Ok: true, MergedJson: { } merged } && !SameJson(merged, mine.PayloadJson))
+            DefinitionSections.Replace(kind, result, mine, (JsonObject)JsonNode.Parse(merged)!);
+    }
+
+    private static bool IsForm(Unit unit) => unit.Section is "forms" or ModelSections.Form;
 
     /// <summary>
     /// SCRUM-1317: the conflicts (<see cref="FormOwnership.Merge"/>) that stop the product upgrade of a customized container: those of every form member the customer changed and the product
@@ -136,15 +169,13 @@ public static class DefinitionMembers
     {
         var found = new List<(string?, string, OwnershipConflict)>();
         if (!DefinitionSections.IsContainerKind(kind) || !DefinitionSections.IsSectioned(kind, published) || !DefinitionSections.IsSectioned(kind, shippedNow)) return found;
-        var before = shippedBefore is not null && DefinitionSections.IsSectioned(kind, shippedBefore) ? Units(kind, shippedBefore) : null;
-        var mine = Units(kind, published);
-        var now = Units(kind, shippedNow);
-        foreach (var unit in Customized(kind, shippedBefore, published, shippedNow))
+        var before = shippedBefore is not null && DefinitionSections.IsSectioned(kind, shippedBefore) ? FormsOf(kind, shippedBefore) : null;
+        var (mine, now) = (FormsOf(kind, published), FormsOf(kind, shippedNow));
+        foreach (var key in Customized(kind, shippedBefore, published, shippedNow).Where(IsForm).Select(u => u.Key).Distinct())
         {
-            if (before is not null && JsonNode.DeepEquals(before.GetValueOrDefault(unit), now.GetValueOrDefault(unit))) continue;
-            var customer = mine.GetValueOrDefault(unit);
-            var appKey = (customer as JsonObject)?["appKey"] is JsonValue v && v.TryGetValue<string>(out var own) ? own : null;
-            found.AddRange((FormMerge(unit, customer, shippedNow)?.Conflicts ?? []).Select(c => (appKey, unit.Key, c)));
+            if (mine.GetValueOrDefault(key) is not { } customer || now.GetValueOrDefault(key) is not { } shipped) continue;
+            if (before is not null && SameJson(before.GetValueOrDefault(key)?.PayloadJson, shipped.PayloadJson)) continue;
+            found.AddRange(FormOwnership.Merge(customer.PayloadJson, shipped.PayloadJson).Conflicts.Select(c => (customer.AppKey, key, c)));
         }
         return found;
     }
@@ -240,8 +271,7 @@ public static class DefinitionMembers
         if (DefinitionSections.Locate(containerKind, containerKey, source, kind, key) is not { } held) return null;
         if (held.Own)
         {
-            foreach (var old in current.Select(p => p.Key).Where(n => !IsMemberSection(containerKind, n) && !IsWholeSection(containerKind, n)).ToList()) current.Remove(old);
-            foreach (var (section, value) in source.Where(p => !IsMemberSection(containerKind, p.Key) && !IsWholeSection(containerKind, p.Key))) current[section] = value?.DeepClone();
+            TakeHead(containerKind, current, source, _ => false);
             return current.ToJsonString();
         }
         if (MenuSection.Holds(held))   // SCRUM-1250: a menu is the whole section
@@ -249,9 +279,13 @@ public static class DefinitionMembers
             current[MenuSection.Name] = source[MenuSection.Name]!.DeepClone();
             return current.ToJsonString();
         }
-        var name = held.Pointer.Split('/')[1];   // its section
-        if (current[name] is not JsonObject target) current[name] = target = new JsonObject();
-        target[key] = ((JsonObject)source[name]!)[key]!.DeepClone();
+        var parts = DefinitionSections.Parts(held.Pointer);   // its section and its entry there
+        if (!held.Made) ModelSections.Unfold(current, kind, key);
+        else if (current[parts[0]]?[parts[1]] is null)   // SCRUM-1328: a definition a readable entry gives comes back with the whole entry, in place of the members an edit wrote for it
+            foreach (var given in DefinitionSections.Expand(containerKind, containerKey, source).Definitions.Where(d => d.Pointer == held.Pointer))
+                TakeOut(current, given.Kind, given.Key);
+        if (current[parts[0]] is not JsonObject target) current[parts[0]] = target = new JsonObject();
+        target[parts[1]] = ((JsonObject)source[parts[0]]!)[parts[1]]!.DeepClone();
         return current.ToJsonString();
     }
 
@@ -290,7 +324,7 @@ public static class DefinitionMembers
         var errors = new List<DefinitionFieldError>();
         foreach (var (key, form) in mine)
             if ((shipped.GetValueOrDefault(key)?.PayloadJson ?? elsewhere?.GetValueOrDefault(key) ?? (shippedJson is null ? null : "{}")) is { } product)
-                errors.AddRange(FormOwnership.Protect(product, form.PayloadJson).Select(e => e with { Pointer = form.Pointer + e.Pointer }));
+                errors.AddRange(FormOwnership.Protect(product, form.PayloadJson).Select(e => e with { Pointer = form.At(e.Pointer) }));
         foreach (var (key, form) in shipped.Where(f => !mine.ContainsKey(f.Key)))
             errors.AddRange(FormOwnership.Protect(form.PayloadJson, "{}").Select(e => e with { Pointer = EntryOf(form) }));
         return errors;
@@ -298,13 +332,13 @@ public static class DefinitionMembers
 
     /// <summary>The place of a member's entry in its container (its pointer without <c>/payload</c>); the head's is its section.</summary>
     public static string EntryOf(SectionedDefinition held, string containerKind = "")
-        => held.Own ? "/" + containerKind : MenuSection.Holds(held) ? MenuSection.Place : held.Pointer[..held.Pointer.LastIndexOf('/')];
+        => held.Own ? "/" + containerKind : MenuSection.Holds(held) ? MenuSection.Place : held.Made ? held.Pointer : held.Pointer[..held.Pointer.LastIndexOf('/')];
 
     /// <summary>SCRUM-767: the forms a payload holds, by old key; none when it is not a sectioned container.</summary>
     public static Dictionary<string, SectionedDefinition> FormsIn(string kind, string payloadJson) => Sectioned(kind, payloadJson) is { } container ? FormsOf(kind, container) : new();
 
     private static Dictionary<string, SectionedDefinition> FormsOf(string kind, JsonObject container)
-        => DefinitionSections.Expand(kind, "", container).Definitions.Where(d => d.Kind == "form").ToDictionary(d => d.Key, StringComparer.Ordinal);
+        => DefinitionSections.Expand(kind, "", container).Definitions.Where(d => d.Kind == "form").DistinctBy(d => d.Key).ToDictionary(d => d.Key, StringComparer.Ordinal);
 
     private static JsonObject? Sectioned(string kind, string payloadJson)
     {

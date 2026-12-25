@@ -28,6 +28,8 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+import model_sections
+
 ROOT = Path(__file__).resolve().parents[2]
 DEFS = "PEMS.Persistence/Definitions/System"
 HERE = Path(__file__).resolve().parent
@@ -688,6 +690,8 @@ def unpack(container: dict) -> list[dict]:
                 doc["appKey"] = app
             doc.update(member)
             out.append(doc)
+    if kind == "model":   # SCRUM-1328: what the entries of list, detail, views and form give
+        out += [{"kind": MEMBER_KIND[section], "key": key, "appKey": app, **member} for section, key, member, _ in model_sections.expand(container["key"], container)]
     return out
 
 
@@ -800,10 +804,10 @@ def place_problems(path: str, doc: dict, pages: set[str], submenus: set[str], us
             out.append(f"{at}: no module has the submenu {place['in']}")
         if not isinstance(place.get("order"), int):
             out.append(f"{at}: order is a whole number")
-        own = list(doc["payload"].get("pages") or {})
+        own = model_sections.own_page(doc["kind"], doc["payload"])
         target = next((t for t in MENU_TARGETS if t in place), None)
-        opened = place[target] if target else own[0] if len(own) == 1 else doc["key"]
-        if (target == "page" or target is None and len(own) == 1) and opened not in pages:
+        opened = place[target] if target else own or doc["key"]
+        if (target == "page" or target is None and own) and opened not in pages:
             out.append(f"{at}: no container holds the page {opened}")
         key = place.get("key", opened)
         if key in used:
@@ -859,8 +863,8 @@ def check_containers(files: dict[str, str], menus: dict[str, dict] | None = None
             try:
                 for old in unpack(doc):
                     held[(old["kind"], old["key"])].append(path)
-            except (KeyError, TypeError, AttributeError) as ex:
-                problems.append(f"{path}: the head does not give back its old document by origin.props ({ex!r})")
+            except (KeyError, TypeError, AttributeError, IndexError) as ex:
+                problems.append(f"{path}: the head does not give back its old document by origin.props, or an entry of a section its page or form ({ex!r})")
     for (kind, key), paths in sorted(held.items()):
         if len(paths) > 1:
             problems.append(f"{kind} {key}: held by {len(paths)} containers {paths}")

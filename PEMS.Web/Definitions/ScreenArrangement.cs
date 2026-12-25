@@ -85,9 +85,9 @@ public sealed record ScreenArrangement(IReadOnlyList<string>? Fields, string? So
     }
 
     /// <summary>The fields of <paramref name="model"/> in the order of the arrangement (unknown names left out), else all of them.</summary>
-    public IReadOnlyList<ModelFieldInfo> Pick(ModelInfo model, Func<ModelFieldInfo, bool>? keep = null)
+    public IReadOnlyList<ModelFieldInfo> Pick(ModelInfo model, Func<ModelFieldInfo, bool>? keep = null, bool system = false)
     {
-        var chosen = Fields is null ? model.Fields : Fields.Select(model.Field).OfType<ModelFieldInfo>().ToList();
+        var chosen = Fields is null ? model.Fields : Fields.Select(n => model.Field(n) ?? (system ? ModelInfo.SystemField(n) : null)).OfType<ModelFieldInfo>().ToList();
         return keep is null ? chosen : chosen.Where(keep).ToList();
     }
 }

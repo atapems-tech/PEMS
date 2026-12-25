@@ -92,7 +92,7 @@ public sealed partial class DerivedModelStore(IDefinitionStore inner, Func<strin
     /// <summary>The payload of a data source of the model at one of its fixed keys; null when the model has none there.</summary>
     private async Task<JsonObject?> SourceAsync(ModelInfo model, string? last, string appKey, CancellationToken ct) => last switch
     {
-        null => ModelDefaults.Grid(model, (await ScreenOfAsync(model, "list", appKey, ct)).Arrangement, await TitlesAsync(model, appKey, ct)),
+        null => ModelDefaults.Grid(model, (await ScreenOfAsync(model, "list", appKey, ct)).Arrangement, await TitlesAsync(model, appKey, ct), (await ScreenOfAsync(model, "detail", appKey, ct)).Arrangement),
         ModelDefaults.OptionsSuffix => ModelDefaults.Options(model),
         ModelDefaults.OptionsGridSuffix => await FilteredByAsync(model, appKey, ct) is { Count: > 0 } filterFields ? ModelDefaults.OptionsGrid(model, filterFields) : null,   // SCRUM-1302 (E1-A8)
         ModelDefaults.TreeNodesSuffix => ModelDefaults.TreeParent(model) is { } parent ? ModelDefaults.TreeNodes(model, parent) : null,   // SCRUM-1302 (A13)
