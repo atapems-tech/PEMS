@@ -118,7 +118,7 @@ public sealed class DefinitionRatchetTests
         var known = ((JsonArray)root[EntityEngine]!).Select(u => (string)u!).ToList();
         var added = EntityEngineUses().Except(known).ToList();
         Assert.True(added.Count == 0, "Use the model of the table (record, record-options, record-aggregate, record.*), or adopt the table with storage.adopt.table: " + string.Join(Environment.NewLine, added));
-        Assert.True(known.Count <= 23, "The list of the tables without a model only gets shorter.");
+        Assert.True(known.Count <= 3, "The list of the tables without a model only gets shorter.");
     }
 
     // ---- the gate itself (no files needed)

@@ -557,9 +557,9 @@ public static class RecordWrites
         return (null, values);
     }
 
-    /// <summary>SCRUM-1302 (A7): the refusal of any write to a model that adopts a dbo table read only (<c>adopt.write</c> false); null for every other type.</summary>
+    /// <summary>SCRUM-1302 (A7): the refusal of any write to a model that adopts a dbo table read only (<c>adopt.write</c> false) or, SCRUM-1398, with a fixed access the caller did not pass; null for every other type.</summary>
     public static ActionOutcome? ReadOnly(RecordType type)
-        => type.Adopt is { Write: false } ? ActionOutcome.Refused(Msg("These records are read only here.", "این رکوردها در اینجا فقط‌خواندنی هستند.")) : null;
+        => type.Adopt is { Write: false } || type is { Fixed: true, Admitted: false } ? ActionOutcome.Refused(Msg("These records are read only here.", "این رکوردها در اینجا فقط‌خواندنی هستند.")) : null;
 
     /// <summary>SCRUM-1302 (A13): the bytes of a row version sent as hex text; null when it is not one.</summary>
     public static byte[]? Version(string? hex)

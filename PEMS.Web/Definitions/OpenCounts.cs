@@ -23,8 +23,11 @@ public static class OpenCounts
 
     /// <summary>The type an aggregate of open counts reads: every row, and no field hidden by a role (only the condition of the definition reads one).</summary>
     public static async Task<(RecordType? Type, bool May)> GateAsync(IServiceProvider scope, IReadOnlyDictionary<string, string?> parameters, IReadOnlyCollection<string> roles, CancellationToken ct)
-        => On(parameters) ? (await scope.GetRequiredService<RecordTypeRegistry>().GetAsync(parameters.GetValueOrDefault("recordType"), ct) is { } type ? RecordAccess.EveryRow(type) : null, true)
-            : await RecordFieldGrants.GateAsync(scope, parameters, roles, ct);   // SCRUM-1398
+    {
+        if (!On(parameters)) return await RecordFieldGrants.GateAsync(scope, parameters, roles, ct);   // SCRUM-1398
+        var type = await scope.GetRequiredService<RecordTypeRegistry>().GetAsync(parameters.GetValueOrDefault("recordType"), ct);
+        return (type is null ? null : RecordAccess.EveryRow(type), type is not { Fixed: true } || await RecordAccess.CanReadAsync(scope, type, roles, ct));
+    }
 
     /// <summary>The filters of the request the source takes: none for open counts, so nobody can ask them a question of their own.</summary>
     public static IReadOnlyList<GridFilter> Filters(GridDataRequest request) => On(request.Parameters) ? [] : request.Grid.Filters;

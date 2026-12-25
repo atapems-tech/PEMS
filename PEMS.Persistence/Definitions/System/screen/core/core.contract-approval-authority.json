@@ -384,12 +384,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "ApplicationRole",
-            "value": "Name",
-            "label": "Name"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "core.role", "value": "name", "label": "name", "activeOnly": false }
         }
       }
     },

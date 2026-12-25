@@ -2102,22 +2102,13 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "ApplicationRole",
-            "fields": [
-              "Name",
-              "DisplayName",
-              "Domain",
-              "Category"
-            ],
-            "search": [
-              "Name",
-              "DisplayName"
-            ],
-            "sort": [
-              "Name"
-            ]
+            "recordType": "core.role",
+            "fields": ["name", "display-name", "domain", "category"],
+            "as": { "displayName": "display-name", "id": "id" },
+            "search": ["name", "display-name"],
+            "sort": ["name"]
           }
         }
       },

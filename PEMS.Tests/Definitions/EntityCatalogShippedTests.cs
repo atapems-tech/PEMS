@@ -18,8 +18,6 @@ public sealed class EntityCatalogShippedTests
         ApplicationRole Id | - - - - | SystemAdmin SystemAdmin | 8 3 |
         ApplicationUser Id | - - - - | SystemAdmin - | 4 0 |
         Asset AssetId | - - - - | - - | 10 9 |
-        AuditLog AuditLogId | - - - - | SystemAdmin - | 9 0 |
-        AuthorizationAuditLog AuthorizationAuditLogId | - - - - | SystemAdmin - | 11 0 |
         Bid BidId | Tender.View - - - | - - | 11 0 | ProcurementPackage.View=2
         BidEvaluation BidEvaluationId | Tender.View - - - | - - | 7 0 |
         CalibrationHistory CalibrationHistoryId | - - - - | - - | 14 0 |
@@ -34,7 +32,6 @@ public sealed class EntityCatalogShippedTests
         ContractNTP ContractNTPId | Contracts.View - - - | - - | 6 0 |
         ControlLoop LoopId | - - - - | - - | 9 0 |
         CorrespondentParty CorrespondentPartyId | Correspondence.Create - - - | - - | 3 0 |
-        DefinitionGrant DefinitionGrantId | - - - - | SystemAdmin SystemAdmin | 8 5 |
         DefinitionGrantSummary GrantKey | - - - - | SystemAdmin - | 6 0 |
         Department DepartmentId | - - - - | SystemAdmin+EngineeringManager SystemAdmin+EngineeringManager | 6 5 | Correspondence.Create=3, Correspondence.View=3, EngineeringDocuments.View=3
         Discipline DisciplineId | DisciplineMaster.View DisciplineMaster.Create DisciplineMaster.Edit - | - - | 8 7 | Correspondence.Create=3, Correspondence.View=3, DisciplineWorkspace.View=3, EngineeringDocuments.View=3, MaintenanceMasterData.View=3, MaintenanceStrategy.View=3, MaterialItem.View=3, MaterialRequisition.Create=3, PreProcurement.View=4, ProcurementPackage.Create=3, ProcurementPackage.View=2, Relationship.View=2, SystemAdmin+EngineeringManager=3, Team.View=2, VDR.View=3, WorkOrder.View=3
@@ -57,7 +54,6 @@ public sealed class EntityCatalogShippedTests
         FunctionalLocation FunctionalLocationId | FunctionalLocation.View - - - | - - | 10 0 | Production.View=3
         FunctionalRequirement FunctionalRequirementId | RCMFMEA.View RCMFMEA.Edit - - | - - | 8 5 |
         IOPoint IOPointId | - - - - | - - | 13 0 |
-        IdentityUserRole RoleId | - - - - | SystemAdmin - | 2 0 |
         InspectionRecord InspectionRecordId | Inspection.View - - - | - - | 15 0 | CMFinding.Create=5
         Instrument InstrumentId | - - - - | - - | 37 0 |
         InventoryTransaction InventoryTransactionId | MaterialItem.View - - - | - - | 16 0 |
@@ -84,7 +80,6 @@ public sealed class EntityCatalogShippedTests
         MrsImportBatch MrsImportBatchId | MrsImport.View - - - | - - | 6 0 |
         MrsImportRow MrsImportRowId | MrsImport.View - - - | - - | 17 0 |
         PMTemplate PMTemplateId | MaintenanceMasterData.View MaintenanceMasterData.Create MaintenanceMasterData.Edit - | - - | 19 1 | Equipment.View=7, RCMFMEA.View=4
-        Permission PermissionId | - - - - | SystemAdmin - | 3 0 |
         ProcurementApproval ProcurementApprovalId | ProcurementPackage.View - - - | - - | 6 0 |
         ProcurementPackage ProcurementPackageId | ProcurementPackage.View - - - | - - | 9 0 |
         ProductionBatch ProductionBatchId | Production.View - - - | - - | 14 0 |
@@ -103,22 +98,16 @@ public sealed class EntityCatalogShippedTests
         PurchaseOrder PoId | PurchaseOrder.View - - - | - - | 11 6 | IRN.Create=5, Relationship.View=2
         QCDiscipline QCDisciplineId | - - - - | - - | 4 0 |
         Qualification QualificationId | MaintenanceMasterData.View MaintenanceMasterData.Create MaintenanceMasterData.Edit - | - - | 6 5 | SystemAdmin+EngineeringManager=3
-        RolePermission RolePermissionId | - - - - | SystemAdmin - | 3 0 |
-        RolePermissionGrant RolePermissionGrantId | - - - - | SystemAdmin - | 3 0 |
         RotatingEquipment RotatingEquipmentId | - - - - | - - | 3 0 |
-        SecurityEvent SecurityEventId | - - - - | SystemAdmin - | 10 0 |
         ShiftDefinition ShiftDefinitionId | Production.View - - - | - - | 4 0 |
         ShiftHandover ShiftHandoverId | ShiftHandover.View ShiftHandover.Create ShiftHandover.Prepare - | - - | 12 9 |
         ShiftHandoverItem ShiftHandoverItemId | ShiftHandover.View ShiftHandover.Prepare - - | - - | 7 5 |
         ShiftHandoverStatusHistory ShiftHandoverStatusHistoryId | ShiftHandover.View ShiftHandover.Create - - | - - | 7 5 |
         Skill SkillId | MaintenanceMasterData.View MaintenanceMasterData.Create MaintenanceMasterData.Edit - | - - | 6 5 | JobPlan.View=3, SystemAdmin+EngineeringManager=3, WorkOrder.View=3
-        SoDPolicy SoDPolicyId | - - - - | SystemAdmin SystemAdmin | 6 5 |
         SparePart SparePartId | - - - - | - - | 13 12 |
         StandardReference StandardReferenceId | MaintenanceMasterData.View MaintenanceMasterData.Create MaintenanceMasterData.Edit - | - - | 16 9 | Equipment.View=3
         StaticEquipment StaticEquipmentId | - - - - | - - | 3 0 |
         StorageLocation StorageLocationId | - InventoryMasterData.Create InventoryMasterData.Edit - | - - | 7 6 |
-        StorageProvider StorageProviderId | - - - - | SystemAdmin - | 18 0 |
-        StorageRoute StorageRouteId | - - - - | SystemAdmin - | 9 0 |
         Team TeamId | Team.View Team.Create Team.Edit - | - - | 10 0 | WorkOrder.View=3
         Tender TenderId | Tender.View - - - | - - | 12 0 | ProcurementPackage.View=8
         TenderInvitedVendor TenderInvitedVendorId | Tender.View - - - | - - | 6 0 |
@@ -132,7 +121,7 @@ public sealed class EntityCatalogShippedTests
         """;
 
     /// <summary>The names of all fields, readable, writable and per grant (see <see cref="Fields"/>), as the C# list had them. A wanted change of the access changes the lines above and this value together.</summary>
-    private const string FieldsBefore = "1be87de248b5e3461fb0d5dbe9ebba04aa0e488bce6375f0901dcdb72edf4a3b";
+    private const string FieldsBefore = "2ec723b0bf16200cf387a11824964fd788f630ce6209b5220f3fd7e28585ba09";
 
     private static IEnumerable<EntityRegistration> Entities(EntityCatalog catalog) => catalog.Names.Order(StringComparer.Ordinal).Select(n => catalog.Get(n)!);
 

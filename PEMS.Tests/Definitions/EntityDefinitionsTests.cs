@@ -126,12 +126,12 @@ public sealed class EntityDefinitionsTests
 
     // ---- create
 
-    private const string UomParameters = """{"entity":"MaterialUOM","map":{"code":"Code","name":"Name","conversionFactor":"ConversionFactor"},"required":["Code","Name"],"defaults":{"IsActive":true,"CreatedDate":"$now"},"unique":[{"fields":["Code"],"message":{"en":"Code taken.","fa":"کد تکراری است."}}]}""";
+    private const string UomParameters = """{"entity":"MaterialUOM","map":{"code":"Code","name":"Name","conversionFactor":"ConversionFactor"},"required":["Code","Name"],"unique":[{"fields":["Code"],"message":{"en":"Code taken.","fa":"کد تکراری است."}}]}""";
 
     private static ActionInvocation Invoke(params (string, string?)[] values) => new(values.ToDictionary(v => v.Item1, v => v.Item2), "en", ["Admin"], "x", JsonNode.Parse(UomParameters)!.AsObject());
 
     [Fact]
-    public async Task Create_trims_converts_applies_the_defaults_and_refuses_a_duplicate_without_regard_to_case()
+    public async Task Create_trims_converts_and_refuses_a_duplicate_without_regard_to_case()
     {
         var (scopes, db) = Setup();
         var create = new EntityCreateAction(scopes, Catalog);
@@ -141,7 +141,6 @@ public sealed class EntityDefinitionsTests
         {
             var row = await ctx.MaterialUOMs.SingleAsync();
             Assert.Equal(("lt", "Litre", 1.5m, true), (row.Code, row.Name, row.ConversionFactor, row.IsActive));
-            Assert.True((DateTime.Now - row.CreatedDate).TotalMinutes < 5);              // "$now"
         }
         var again = await create.ExecuteAsync(Invoke(("code", "LT"), ("name", "Other")), CancellationToken.None);
         Assert.False(again.Ok);
@@ -180,7 +179,6 @@ public sealed class EntityDefinitionsTests
         Assert.Contains("required", create.ValidateParameters(P("""{"entity":"MaterialUOM"}""")).Select(e => e.Code));
         Assert.Contains("not-writable", create.ValidateParameters(P("""{"entity":"MaterialUOM","map":{"id":"MaterialUOMId"}}""")).Select(e => e.Code));   // the key is not writable
         Assert.Contains("not-writable", create.ValidateParameters(P("""{"entity":"MaterialUOM","map":{"code":"Code"},"required":["TenantId"]}""")).Select(e => e.Code));
-        Assert.Contains("wrong-type", create.ValidateParameters(P("""{"entity":"MaterialUOM","map":{"code":"Code"},"defaults":{"IsActive":"maybe"}}""")).Select(e => e.Code));
         Assert.Contains("unknown-field", create.ValidateParameters(P("""{"entity":"MaterialUOM","map":{"code":"Code"},"unique":[{"fields":["Ghost"],"message":{"en":"a","fa":"ب"}}]}""")).Select(e => e.Code));
         Assert.Contains("missing-translation", create.ValidateParameters(P("""{"entity":"MaterialUOM","map":{"code":"Code"},"unique":[{"fields":["Code"],"message":{"en":"a"}}]}""")).Select(e => e.Code));
     }
@@ -248,18 +246,6 @@ public sealed class EntityDefinitionsTests
         Assert.Equal(["Kilogram", "Metre"], (await options.LoadAsync(Options("Name"), CancellationToken.None)).Select(o => o.Label.Resolve(new CultureInfo("en"))));
         Assert.Empty(await options.LoadAsync(Options("Code"), CancellationToken.None));
 
-        GridDataRequest Count(string more = "false") => new(GridRequest.FromQuery([]), "en", ["x"], "x",
-            new Dictionary<string, string?> { ["entity"] = "MaterialUOM", ["measures"] = """[{"name":"units","fn":"count"}]""", ["openCounts"] = more });
-        var aggregate = new EntityAggregateProvider(scopes, Granted);
-        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => aggregate.QueryAsync(Count(), CancellationToken.None));   // a count is over every row: the read of the table
-        Assert.False(await aggregate.MayAsync(Count(), CancellationToken.None));
-        Assert.Equal(3, ((Dictionary<string, object?>)(await aggregate.QueryAsync(Count("true"), CancellationToken.None)).Items.Single())["units"]);   // open counts: every signed-in user
-
-        int kg; using (var ctx = PemsDbContextFactory.CreateInMemory(db)) kg = ctx.MaterialUOMs.Single(u => u.Code == "KG").MaterialUOMId;
-        var loader = new EntityRecordLoader(scopes, Granted);
-        Assert.Equal("Kilogram", (await loader.LoadAsync(JsonNode.Parse("""{"entity":"MaterialUOM","map":{"name":"Name"}}""")!.AsObject(), kg.ToString(CultureInfo.InvariantCulture), ["x"], CancellationToken.None))!["name"]);
-        Assert.Null(await loader.LoadAsync(JsonNode.Parse("""{"entity":"MaterialUOM","map":{"code":"Code"}}""")!.AsObject(), kg.ToString(CultureInfo.InvariantCulture), ["x"], CancellationToken.None));
-
         var (none, noneDb) = Setup(_ => false);   // neither the read nor the grant
         SeedUnits(noneDb);
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => new EntityGridProvider(none, Granted).QueryAsync(Grid("MaterialUOM", """["Name"]""", "[]"), CancellationToken.None));
@@ -321,50 +307,14 @@ public sealed class EntityDefinitionsTests
         Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<MaterialUOM>("MaterialUOMId", e => e.Readable("Name").ReadFieldsForRoles(["Planner"], "Code")));
     }
 
-    // ---- SCRUM-1398: what a table without a model still has: lookups and counts of a list, the search of its choices, a delete and a switch
+    // ---- SCRUM-1398: the search of the choices and a delete
 
     private static readonly EntityCatalog Crews = new EntityCatalog()
-        .Add<Crew>("CrewId", e => e.Read("Crews.List").Delete("Crews.Delete").Edit("Crews.Edit").Readable("Code", "Name", "IsActive").Writable("IsActive"))
-        .Add<CrewMember>("CrewMemberId", e => e.Read("Crews.Members").Readable("CrewId", "IsActive"));
-
-    private static void SeedCrews(string db)
-    {
-        using var ctx = PemsDbContextFactory.CreateInMemory(db);
-        ctx.Crews.AddRange(new Crew { CrewId = 1, Code = "C1", Name = "Day", IsActive = true }, new Crew { CrewId = 2, Code = "C2", Name = "Night", IsActive = true });
-        ctx.CrewMembers.AddRange(new CrewMember { CrewMemberId = 1, CrewId = 1, EmployeeId = 7, IsActive = true }, new CrewMember { CrewMemberId = 2, CrewId = 1, EmployeeId = 8, IsActive = false });
-        ctx.SaveChanges();
-    }
-
-    private static GridDataRequest With(string entity, string fields, string columns, string json)
-    {
-        var request = Grid(entity, fields, "[]");
-        return request with { Parameters = new Dictionary<string, string?>(request.Parameters) { ["sort"] = $"[\"{Crews.Get(entity)!.KeyProperty}\"]", [columns] = json } };
-    }
+        .Add<Crew>("CrewId", e => e.Read("Crews.List").Delete("Crews.Delete").Edit("Crews.Edit").Readable("Code", "Name", "IsActive"));
 
     [Fact]
-    public async Task A_list_counts_related_rows_and_shows_the_name_a_key_points_to_when_the_reader_may_read_them()
-    {
-        const string counts = """[{"name":"all","entity":"CrewMember","foreignKey":"CrewId"},{"name":"active","entity":"CrewMember","foreignKey":"CrewId","where":{"IsActive":true}}]""";
-        const string lookups = """[{"name":"crew","entity":"Crew","foreignKey":"CrewId","label":"Name"}]""";
-        var (scopes, db) = Setup(); SeedCrews(db);
-        var rows = (await new EntityGridProvider(scopes, Crews).QueryAsync(With("Crew", """["Name"]""", "counts", counts), CancellationToken.None)).Items.Cast<Dictionary<string, object?>>().ToList();
-        Assert.Equal([(2, 1), (0, 0)], rows.Select(r => ((int)r["all"]!, (int)r["active"]!)));
-        var members = (await new EntityGridProvider(scopes, Crews).QueryAsync(With("CrewMember", """["CrewId"]""", "lookups", lookups), CancellationToken.None)).Items.Cast<Dictionary<string, object?>>();
-        Assert.All(members, m => Assert.Equal("Day", m["crew"]));
-
-        var (some, someDb) = Setup(p => p != "Crews.Members"); SeedCrews(someDb);   // no right to the related table: the column is empty, not a count that tells
-        Assert.All((await new EntityGridProvider(some, Crews).QueryAsync(With("Crew", """["Name"]""", "counts", counts), CancellationToken.None)).Items.Cast<Dictionary<string, object?>>(), r => Assert.Null(r["all"]));
-    }
-
-    [Theory]
-    [InlineData("""{"entity":"Crew","fields":["Name"],"sort":["Code"]}""", "/sort")]
-    [InlineData("""{"entity":"CrewMember","fields":["IsActive"],"lookups":[{"name":"crew","entity":"Crew","foreignKey":"CrewId","label":"Name"}]}""", "/lookups/0/foreignKey")]
-    [InlineData("""{"entity":"CrewMember","fields":["CrewId"],"lookups":[{"name":"crew","entity":"Crew","foreignKey":"CrewId","label":"Secret"}]}""", "/lookups/0/label")]
-    [InlineData("""{"entity":"Crew","fields":["Name"],"counts":[{"name":"n","entity":"Nobody","foreignKey":"CrewId"}]}""", "/counts/0/entity")]
-    [InlineData("""{"entity":"Crew","fields":["Name"],"counts":[{"name":"n","entity":"CrewMember","foreignKey":"CrewId","where":{"IsActive":"maybe"}}]}""", "/counts/0/where/IsActive")]
-    [InlineData("""{"entity":"Crew","fields":["Name"],"counts":[{"name":"n","entity":"CrewMember","foreignKey":"CrewId","where":{"IsActive":{"ne":true}}}]}""", "/counts/0/where/IsActive")]   // equal values only
-    public void A_wrong_part_of_a_list_is_refused_where_it_stands(string parameters, string pointer)
-        => Assert.Contains(pointer, new EntityGridProvider(null!, Crews).ValidateParameters(JsonNode.Parse(parameters)!.AsObject()).Select(e => e.Pointer));
+    public void A_default_order_by_a_field_the_list_does_not_show_is_refused()
+        => Assert.Equal(["/sort"], new EntityGridProvider(null!, Crews).ValidateParameters(JsonNode.Parse("""{"entity":"Crew","fields":["Name"],"sort":["Code"]}""")!.AsObject()).Select(e => e.Pointer));
 
     [Fact]
     public async Task A_searched_field_reads_a_page_of_the_choices_that_hold_every_word_or_the_chosen_ones()
@@ -379,19 +329,27 @@ public sealed class EntityDefinitionsTests
     }
 
     [Fact]
-    public async Task A_delete_and_a_switch_ask_their_own_right_and_a_deny_rule_over_the_row()
+    public async Task A_delete_asks_its_own_right_and_a_deny_rule_over_the_row()
     {
-        static ActionInvocation Act(string id, string more) => new(new Dictionary<string, string?> { ["id"] = id }, "en", ["Admin"], "x",
-            JsonNode.Parse($$"""{ "entity": "Crew", "deny": [ { "when": "row.Code == 'C1'", "message": { "en": "Kept.", "fa": "می‌ماند." } } ]{{more}} }""")!.AsObject());
-        var (scopes, db) = Setup(p => p != "Crews.Delete"); SeedCrews(db);
-        var toggle = new EntityToggleAction(scopes, Crews);
-        Assert.Empty(toggle.ValidateParameters(Act("1", """, "property": "IsActive" """).Parameters));
-        Assert.Contains("/property", toggle.ValidateParameters(Act("1", """, "property": "Name" """).Parameters).Select(e => e.Pointer));
-        Assert.Equal("Kept.", (await toggle.ExecuteAsync(Act("1", """, "property": "IsActive" """), CancellationToken.None)).FormError!.Resolve(new CultureInfo("en")));
-        Assert.True((await toggle.ExecuteAsync(Act("2", """, "property": "IsActive" """), CancellationToken.None)).Ok);
-        Assert.False((await new EntityDeleteAction(scopes, Crews).ExecuteAsync(Act("2", ""), CancellationToken.None)).Ok);   // the right to edit is not the right to delete
-        Assert.False(await new EntityDeleteAction(scopes, Crews).MayAsync(Act("2", ""), CancellationToken.None));
-        using var ctx = PemsDbContextFactory.CreateInMemory(db);
-        Assert.Equal([true, false], ctx.Crews.OrderBy(c => c.CrewId).Select(c => c.IsActive).ToArray());
+        static ActionInvocation Act(string id) => new(new Dictionary<string, string?> { ["id"] = id }, "en", ["Admin"], "x",
+            JsonNode.Parse("""{ "entity": "Crew", "deny": [ { "when": "row.Code == 'C1'", "message": { "en": "Kept.", "fa": "می‌ماند." } } ] }""")!.AsObject());
+        async Task<(EntityDeleteAction Delete, string Db)> Crew(Func<string?, bool> allow)
+        {
+            var (scopes, db) = Setup(allow);
+            await using var ctx = PemsDbContextFactory.CreateInMemory(db);
+            ctx.Crews.AddRange(new Crew { CrewId = 1, Code = "C1", Name = "Day" }, new Crew { CrewId = 2, Code = "C2", Name = "Night" });
+            await ctx.SaveChangesAsync();
+            return (new EntityDeleteAction(scopes, Crews), db);
+        }
+        var (refused, kept) = await Crew(p => p != "Crews.Delete");   // the right to edit is not the right to delete
+        Assert.False(await refused.MayAsync(Act("2"), CancellationToken.None));
+        Assert.False((await refused.ExecuteAsync(Act("2"), CancellationToken.None)).Ok);
+        using (var ctx = PemsDbContextFactory.CreateInMemory(kept)) Assert.Equal(2, ctx.Crews.Count());
+
+        var (delete, open) = await Crew(_ => true);
+        Assert.Empty(delete.ValidateParameters(Act("1").Parameters));
+        Assert.Equal("Kept.", (await delete.ExecuteAsync(Act("1"), CancellationToken.None)).FormError!.Resolve(new CultureInfo("en")));
+        Assert.True((await delete.ExecuteAsync(Act("2"), CancellationToken.None)).Ok);
+        using (var ctx = PemsDbContextFactory.CreateInMemory(open)) Assert.Equal(["C1"], ctx.Crews.Select(c => c.Code));
     }
 }

@@ -1,0 +1,57 @@
+{
+  "kind": "model",
+  "key": "core.authorization-audit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Authorization audit",
+    "fa": "ممیزی دسترسی"
+  },
+  "description": {
+    "en": "The access decisions kept for review, on the AuthorizationAuditLogs table; read only.",
+    "fa": "تصمیم‌های دسترسی که برای بازبینی نگه داشته می‌شود، روی جدول AuthorizationAuditLogs؛ فقط خواندنی."
+  },
+  "payload": {
+    "model": {
+      "module": "core",
+      "slug": "authorization-audit",
+      "titleField": "resource-name"
+    },
+    "storage": {
+      "adopt": {
+        "table": { "name": "AuthorizationAuditLogs", "key": "AuthorizationAuditLogId" },
+        "write": false,
+        "columns": {
+          "user": "UserId",
+          "resource-name": "ResourceName",
+          "action-name": "ActionName",
+          "resource-id": "ResourceId",
+          "scope-type": "ScopeType",
+          "scope-value": "ScopeValue",
+          "decision": "Decision",
+          "reason": "Reason",
+          "timestamp": "Timestamp",
+          "ip-address": "IpAddress"
+        },
+        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
+      }
+    },
+    "fields": [
+      { "slug": "user", "type": "lookup", "title": {"en": "User", "fa": "کاربر"}, "target": "core.user" },
+      { "slug": "resource-name", "type": "text", "title": {"en": "Resource", "fa": "منبع"}, "maxLength": 100, "required": true },
+      { "slug": "action-name", "type": "text", "title": {"en": "Action", "fa": "اقدام"}, "maxLength": 100, "required": true },
+      { "slug": "resource-id", "type": "text", "title": {"en": "Record", "fa": "رکورد"}, "maxLength": 100 },
+      { "slug": "scope-type", "type": "text", "title": {"en": "Scope", "fa": "دامنه"}, "maxLength": 50 },
+      { "slug": "scope-value", "type": "text", "title": {"en": "Scope value", "fa": "مقدار دامنه"}, "maxLength": 200 },
+      { "slug": "decision", "type": "text", "title": {"en": "Decision", "fa": "تصمیم"}, "maxLength": 30, "required": true },
+      { "slug": "reason", "type": "text", "title": {"en": "Reason", "fa": "دلیل"}, "maxLength": 500 },
+      { "slug": "timestamp", "type": "datetime", "title": {"en": "Time", "fa": "زمان"} },
+      { "slug": "ip-address", "type": "text", "title": {"en": "IP address", "fa": "نشانی IP"}, "maxLength": 64 }
+    ],
+    "access": {
+      "everyone": ["read"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "fixed": { "read": ["SystemAdmin"] }
+    }
+  }
+}

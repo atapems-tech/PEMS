@@ -445,34 +445,21 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "StorageRoute",
-            "fields": [
-              "Module",
-              "DocumentType",
-              "RelativeRootPath",
-              "IsEnabled",
-              "IsDefault",
-              "Priority",
-              "StorageProviderId"
-            ],
-            "search": [
-              "Module",
-              "DocumentType"
-            ],
-            "sort": [
-              "Module",
-              "Priority"
-            ],
-            "lookups": [
-              {
-                "name": "provider",
-                "entity": "StorageProvider",
-                "foreignKey": "StorageProviderId",
-                "label": "Name"
-              }
-            ]
+            "recordType": "core.storage-route",
+            "fields": ["module", "document-type", "relative-root-path", "is-enabled", "is-default", "priority", "storage-provider"],
+            "as": {
+              "documentType": "document-type",
+              "relativeRootPath": "relative-root-path",
+              "isEnabled": "is-enabled",
+              "isDefault": "is-default",
+              "storageProviderId": "storage-provider",
+              "storageRouteId": "id"
+            },
+            "search": ["module", "document-type"],
+            "sort": ["module", "priority"],
+            "lookups": [{ "name": "provider", "field": "storage-provider", "label": "name" }]
           }
         }
       },
@@ -488,12 +475,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "StorageProvider",
-            "value": "StorageProviderId",
-            "label": "Name"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "core.storage-provider", "label": "name", "activeOnly": false }
         }
       }
     },
@@ -591,15 +574,15 @@
               "modifiedBy": "context:userName"
             },
             "load": {
-              "entity": "StorageRoute",
+              "recordType": "core.storage-route",
               "map": {
-                "module": "Module",
-                "documentType": "DocumentType",
-                "storageProviderId": "StorageProviderId",
-                "relativeRootPath": "RelativeRootPath",
-                "isEnabled": "IsEnabled",
-                "isDefault": "IsDefault",
-                "priority": "Priority"
+                "module": "module",
+                "documentType": "document-type",
+                "storageProviderId": "storage-provider",
+                "relativeRootPath": "relative-root-path",
+                "isEnabled": "is-enabled",
+                "isDefault": "is-default",
+                "priority": "priority"
               }
             }
           },

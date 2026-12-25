@@ -69,6 +69,7 @@
             "rowAccess": { "description": { "en": "Which rows a reader sees.", "fa": "خواننده کدام ردیف‌ها را می‌بیند." } },
             "everyone": { "description": { "en": "Rights every signed-in user has.", "fa": "حق‌هایی که هر کاربر واردشده دارد." } },
             "derivedOff": { "description": { "en": "The derived screens and addresses this model does not give.", "fa": "صفحه‌ها و نشانی‌های مشتق‌شده‌ای که این مدل نمی‌دهد." } },
+            "fixed": { "$ref": "#/inputs/model.fixed", "description": { "en": "The access that comes with the product and that no stored change replaces.", "fa": "دسترسی‌ای که همراه محصول می‌آید و هیچ تغییرِ ذخیره‌شده‌ای جای آن را نمی‌گیرد." } },
             "grants": { "type": "array", "items": { "$ref": "#/inputs/model.grant" }, "description": { "en": "Who may read a few named fields without the read right, in lists, choices, totals, labels and counts that read nothing else.", "fa": "چه کسی بدون حق خواندن چند فیلد نام‌برده را در فهرست‌ها، گزینه‌ها، جمع‌ها، برچسب‌ها و شمارش‌هایی می‌خواند که چیز دیگری نمی‌خوانند." } },
             "gates": { "type": "object", "description": { "en": "Named row gates: a write right by permission, membership or a condition on the row.", "fa": "دروازه‌های ردیفیِ نام‌دار: حق نوشتن بر پایه مجوز، عضویت یا شرطی روی ردیف." }, "additionalProperties": { "$ref": "#/inputs/gate" } },
             "conditions": { "type": "object", "description": { "en": "Named conditions the gates refer to.", "fa": "شرط‌های نام‌داری که دروازه‌ها به آن‌ها اشاره می‌کنند." }, "additionalProperties": { "type": "object" } },
@@ -744,6 +745,7 @@
       "conditions": { "description": { "en": "Named conditions the gates refer to.", "fa": "شرط‌های نام‌داری که دروازه‌ها به آن‌ها اشاره می‌کنند." } },
       "everyone": { "description": { "en": "Rights every signed-in user has.", "fa": "حق‌هایی که هر کاربر واردشده دارد." } },
       "derivedOff": { "description": { "en": "The derived screens and addresses this model does not give.", "fa": "صفحه‌ها و نشانی‌های مشتق‌شده‌ای که این مدل نمی‌دهد." } },
+      "fixed": { "$ref": "#/inputs/model.fixed", "description": { "en": "The access that comes with the product and that no stored change replaces.", "fa": "دسترسی‌ای که همراه محصول می‌آید و هیچ تغییرِ ذخیره‌شده‌ای جای آن را نمی‌گیرد." } },
       "grants": { "type": "array", "items": { "$ref": "#/inputs/model.grant" }, "description": { "en": "Who may read a few named fields without the read right, in lists, choices, totals, labels and counts that read nothing else.", "fa": "چه کسی بدون حق خواندن چند فیلد نام‌برده را در فهرست‌ها، گزینه‌ها، جمع‌ها، برچسب‌ها و شمارش‌هایی می‌خواند که چیز دیگری نمی‌خوانند." } },
       "attachments": { "$ref": "#/inputs/model.attachments", "description": { "en": "The files of a record: link, folder, profile, maxFileMb.", "fa": "فایل‌های رکورد: link، folder، profile، maxFileMb." } },
       "link": { "description": { "en": "The link: the address opened, or the column that ties a file to its record.", "fa": "پیوند: نشانی‌ای که باز می‌شود، یا ستونی که فایل را به رکوردش می‌بندد." } },
@@ -1461,6 +1463,11 @@
       "where": { "description": { "en": "A condition on the rows: field to value or operator.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر." } },
       "order": { "description": { "en": "The order: a number, or the field rows are ordered by.", "fa": "ترتیب: یک عدد، یا فیلدی که ردیف‌ها با آن مرتب می‌شوند." } }
     } },
+    "model.fixed": { "type": "object", "description": { "en": "The fixed access of a shipped model (access.fixed).", "fa": "دسترسیِ ثابتِ یک مدلِ همراه محصول (access.fixed)." }, "properties": {
+      "read": { "type": "array", "description": { "en": "The roles that read the model; nothing else opens it.", "fa": "نقش‌هایی که مدل را می‌خوانند؛ چیز دیگری آن را باز نمی‌کند." } },
+      "write": { "type": "array", "description": { "en": "The roles that write the model; nobody when left out.", "fa": "نقش‌هایی که در مدل می‌نویسند؛ بدون آن هیچ‌کس." } },
+      "owns": { "type": "array", "description": { "en": "Further tables that no other model may adopt.", "fa": "جدول‌های دیگری که هیچ مدل دیگری نمی‌تواند بپذیرد." } }
+    } },
     "model.grant": { "type": "object", "description": { "en": "One entry of access.grants: who reads which fields.", "fa": "یک مورد از access.grants: چه کسی کدام فیلدها را می‌خواند." }, "properties": {
       "permission": { "description": { "en": "The permission (Module.Action) whose holders read the fields; or roles.", "fa": "مجوز (Module.Action) که دارندگانش فیلدها را می‌خوانند؛ یا roles." } },
       "roles": { "description": { "en": "The roles that read the fields; or permission.", "fa": "نقش‌هایی که فیلدها را می‌خوانند؛ یا permission." } },
@@ -2176,17 +2183,10 @@
       "map": { "type": "object", "description": { "en": "A mapping from one name to another: posted value, column or option to field.", "fa": "نگاشت یک نام به نام دیگر: مقدار ارسالی، ستون یا گزینه به فیلد." } },
       "required": { "type": "array", "description": { "en": "Whether a value is required, or the list of required names.", "fa": "اینکه مقدار الزامی است، یا فهرست نام‌های الزامی." } },
       "unique": { "type": "array", "description": { "en": "Fields, or a rule, whose values may not repeat.", "fa": "فیلدها یا قاعده‌ای که مقدارشان نباید تکرار شود." } },
-      "defaults": { "type": "object", "description": { "en": "Values a new row gets when none is posted: field to value.", "fa": "مقدارهایی که ردیف جدید بدون مقدار ارسالی می‌گیرد: فیلد به مقدار." } },
-      "deny": { "type": "array", "description": { "en": "Rules that refuse the action, each with its message.", "fa": "قاعده‌هایی که کنش را رد می‌کنند، هرکدام با پیام خود." } },
       "redirect": { "type": "string", "description": { "en": "The local address the user goes to afterwards.", "fa": "نشانی محلی که کاربر پس از آن به آنجا می‌رود." } }
     } },
     "action:entity.delete": { "type": "object", "description": { "en": "The parameters of the action handler entity.delete.", "fa": "پارامترهای هندلر کنش entity.delete." }, "properties": {
       "entity": { "type": "string", "description": { "en": "The registered platform entity this part reads or writes.", "fa": "موجودیت ثبت‌شده سکو که این بخش می‌خواند یا می‌نویسد." } },
-      "deny": { "type": "array", "description": { "en": "Rules that refuse the action, each with its message.", "fa": "قاعده‌هایی که کنش را رد می‌کنند، هرکدام با پیام خود." } }
-    } },
-    "action:entity.toggle": { "type": "object", "description": { "en": "The parameters of the action handler entity.toggle.", "fa": "پارامترهای هندلر کنش entity.toggle." }, "properties": {
-      "entity": { "type": "string", "description": { "en": "The registered platform entity this part reads or writes.", "fa": "موجودیت ثبت‌شده سکو که این بخش می‌خواند یا می‌نویسد." } },
-      "property": { "type": "string", "description": { "en": "The property of the entity that is changed.", "fa": "ویژگی موجودیت که تغییر می‌کند." } },
       "deny": { "type": "array", "description": { "en": "Rules that refuse the action, each with its message.", "fa": "قاعده‌هایی که کنش را رد می‌کنند، هرکدام با پیام خود." } }
     } },
     "action:grid.view.delete": { "type": "object", "description": { "en": "The parameters of the action handler grid.view.delete.", "fa": "پارامترهای هندلر کنش grid.view.delete." } },
@@ -2591,20 +2591,13 @@
       "entity": { "type": "string", "description": { "en": "The registered platform entity this part reads or writes.", "fa": "موجودیت ثبت‌شده سکو که این بخش می‌خواند یا می‌نویسد." } },
       "fields": { "type": "array", "description": { "en": "The fields: of the model, the list, the index or the search.", "fa": "فیلدها: فیلدهای مدل، فهرست، نمایه یا جست‌وجو." } },
       "sort": { "type": "array", "description": { "en": "The default order: field names, with - for descending.", "fa": "ترتیب پیش‌فرض: نام فیلدها، با - برای نزولی." } },
-      "search": { "type": "array", "description": { "en": "How records are searched: the fields, or the global search entry.", "fa": "شیوه جست‌وجوی رکوردها: فیلدها، یا مدخل جست‌وجوی سراسری." } },
-      "lookups": { "type": "array", "description": { "en": "Lookups that add columns or values from related rows.", "fa": "جست‌وجوهایی که ستون یا مقدار از ردیف‌های مرتبط می‌افزایند." } },
-      "counts": { "type": "array", "description": { "en": "Named counts of child rows the part may use.", "fa": "شمارش‌های نام‌دار از ردیف‌های فرزند که این بخش به‌کار می‌برد." } }
+      "search": { "type": "array", "description": { "en": "How records are searched: the fields, or the global search entry.", "fa": "شیوه جست‌وجوی رکوردها: فیلدها، یا مدخل جست‌وجوی سراسری." } }
     } },
     "aggregate.measureRows": { "type": "object", "description": { "en": "The inputs of aggregate.measureRows.", "fa": "ورودی‌های aggregate.measureRows." }, "properties": {
       "label": { "type": "string", "description": { "en": "The column that takes the label of the measure.", "fa": "ستونی که برچسب سنجه را می‌گیرد." } },
       "value": { "type": "string", "description": { "en": "The column that takes the value of the measure.", "fa": "ستونی که مقدار سنجه را می‌گیرد." } },
       "skipZero": { "type": "boolean", "description": { "en": "Measures of zero give no row.", "fa": "سنجه‌های صفر ردیفی نمی‌دهند." } },
       "largestFirst": { "type": "boolean", "description": { "en": "The largest value comes first.", "fa": "بزرگ‌ترین مقدار اول می‌آید." } }
-    } },
-    "source:entity-aggregate": { "type": "object", "description": { "en": "The parameters of the data provider entity-aggregate.", "fa": "پارامترهای فراهم‌کننده داده entity-aggregate." }, "properties": {
-      "openCounts": { "type": "boolean", "description": { "en": "Counts of a fixed condition that every signed-in user may see, whatever their rights on the rows.", "fa": "شمار یک شرط ثابت که هر کاربر واردشده می‌بیند، با هر دسترسی که به ردیف‌ها دارد." } },
-      "entity": { "type": "string", "description": { "en": "The registered platform entity this part reads or writes.", "fa": "موجودیت ثبت‌شده سکو که این بخش می‌خواند یا می‌نویسد." } },
-      "measures": { "type": "array", "description": { "en": "The aggregates computed.", "fa": "تجمیع‌هایی که حساب می‌شوند." } }
     } },
     "source:record-checks": { "type": "object", "description": { "en": "The parameters of the data provider record-checks.", "fa": "پارامترهای فراهم‌کننده داده record-checks." }, "properties": {
       "recordType": { "type": "string", "description": { "en": "The model or record type of the record that is judged.", "fa": "مدل یا نوع رکوردی که سنجیده می‌شود." } },
@@ -2885,7 +2878,7 @@
     "sourceCount": { "type": "object", "description": {"en": "One count of the rows of another source.", "fa": "یک شمارش از ردیف‌های منبعی دیگر."}, "properties": {
       "name": {"type": "string", "description": {"en": "The name of the new column.", "fa": "نام ستون جدید."}},
       "source": {"type": "string", "description": {"en": "The key of the grid data source whose rows are counted; one the reader may not read counts 0.", "fa": "کلید منبع داده جدولی که ردیف‌هایش شمرده می‌شوند؛ منبعی که خواننده اجازه‌اش را ندارد صفر شمرده می‌شود."}},
-      "column": {"type": "string", "description": {"en": "The column of the counted rows that holds the id of the row.", "fa": "ستونی از ردیف‌های شمرده‌شده که شناسه این ردیف را دارد."}},
+      "column": {"type": "string", "description": {"en": "The column of the counted rows that holds the id of the row, or the value of its field on.", "fa": "ستونی از ردیف‌های شمرده‌شده که شناسه این ردیف یا مقدار فیلد on آن را دارد."}},
       "on": {"type": "string", "description": {"en": "A field of the row that is matched instead of its id.", "fa": "فیلدی از ردیف که به‌جای شناسه آن مقایسه می‌شود."}},
       "where": {"type": "string", "description": {"en": "An expression over row: which rows of the source are counted.", "fa": "عبارتی روی row: کدام ردیف‌های منبع شمرده می‌شوند."}},
         "match": {"type": "object", "description": {"en": "Instead of column: request parameters of the source, each a field of the row; every row of the answer is counted.", "fa": "به‌جای column: پارامترهای درخواست منبع، هرکدام فیلدی از ردیف؛ همه ردیف‌های پاسخ شمرده می‌شوند."}}

@@ -1,8 +1,5 @@
-using System.Collections;
-using System.Globalization;
 using System.Linq.Expressions;
 using System.Reflection;
-using System.Text.Json.Nodes;
 using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
@@ -16,48 +13,12 @@ internal static class EntityExpressions
     /// <summary>Whether a property of this type can hold no value.</summary>
     public static bool CanBeEmpty(Type type) => !type.IsValueType || Nullable.GetUnderlyingType(type) is not null;
 
-    /// <summary>Both conditions; <paramref name="left"/> is null for the first one.</summary>
-    public static Expression And(Expression? left, Expression right) => left is null ? right : Expression.AndAlso(left, right);
-
     /// <summary><c>x.Property == value</c>.</summary>
     public static Expression Same(Expression x, PropertyInfo property, object? value)
         => Expression.Equal(Expression.Property(x, property), Expression.Constant(value, property.PropertyType));
 
-    /// <summary><c>x.Property == value</c> for each entry of a fixed where, all of them; null for no entry.</summary>
-    public static Expression? AllSame(Expression x, IEnumerable<KeyValuePair<string, JsonNode?>> entries)
-    {
-        Expression? all = null;
-        foreach (var (name, value) in entries)
-        {
-            var property = x.Type.GetProperty(name)!;
-            all = And(all, Same(x, property, EntityJson.Convert(property.PropertyType, value)));
-        }
-        return all;
-    }
-
-    /// <summary><c>values.Contains(x.Property)</c>; a property that is empty is in no list, and nothing is in an empty one.</summary>
-    public static Expression In(Expression x, PropertyInfo property, IEnumerable<object> values)
-    {
-        var type = Plain(property.PropertyType);
-        var list = (IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(type))!;
-        foreach (var value in values) list.Add(Convert.ChangeType(value, type, CultureInfo.InvariantCulture));
-        var member = Expression.Property(x, property);
-        if (property.PropertyType == type) return Contains(type, list, member);
-        return Expression.AndAlso(Expression.Property(member, "HasValue"), Contains(type, list, Expression.Property(member, "Value")));
-    }
-
-    private static Expression Contains(Type type, IList list, Expression member)
-        => Expression.Call(typeof(Enumerable), nameof(Enumerable.Contains), [type], Expression.Constant(list), member);
-
     /// <summary><c>x =&gt; condition</c>.</summary>
     public static Expression<Func<T, bool>> Where<T>(Expression condition, ParameterExpression x) => Expression.Lambda<Func<T, bool>>(condition, x);
-
-    /// <summary><c>x =&gt; (object)x.Property</c>.</summary>
-    public static Expression<Func<T, object?>> Value<T>(string property)
-    {
-        var x = Expression.Parameter(typeof(T), "x");
-        return Expression.Lambda<Func<T, object?>>(Expression.Convert(Expression.Property(x, property), typeof(object)), x);
-    }
 
     /// <summary>The rows by one property, descending with <c>-</c> before its name; <paramref name="then"/>: within the order they have.</summary>
     public static IQueryable<T> Ordered<T>(IQueryable<T> rows, string order, bool then = false)

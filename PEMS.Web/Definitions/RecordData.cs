@@ -53,7 +53,8 @@ public static class RecordAccess
     /// <summary>The rows of the type as the part sees them: bound to the reader, or every row for a holder of the named <paramref name="permission"/>; null when the reader does not hold it. No read right is asked without one.</summary>
     public static async Task<RecordType?> RowsForAsync(IServiceProvider scope, RecordType type, string? permission, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
-        if (string.IsNullOrEmpty(permission)) return await RecordRowAccess.BindAsync(scope, type, roles, ct);
+        if (type.Fixed && !await CanReadAsync(scope, type, roles, ct)) return null;   // SCRUM-1398: a named permission opens nothing of a model with fixed access
+        if (string.IsNullOrEmpty(permission) || type.Fixed) return await RecordRowAccess.BindAsync(scope, type, roles, ct);
         if (!await scope.GetRequiredService<IDefinitionAccess>().CanOpenAsync(KindOf(type), type.Key, permission, roles, ct)) return null;
         return EveryRow(await RecordRowAccess.BindAsync(scope, type, roles, ct));
     }

@@ -29,18 +29,6 @@ internal static class EntityChecks
         }
     }
 
-    /// <summary>Whether the node is a text that is not blank.</summary>
-    public static bool IsNamed(JsonNode? node) => !string.IsNullOrWhiteSpace(EntityJson.Str(node));
-
-    /// <summary>The errors of a <c>where</c> of equal values: each a readable property of the entity and a value of its type.</summary>
-    public static void CheckSame(JsonNode? where, string at, EntityRegistration entity, List<DefinitionFieldError> errors)
-    {
-        if (where is not (null or JsonObject)) errors.Add(Wrong(at, "where is an object: property to value."));
-        foreach (var (name, value) in where as JsonObject ?? [])
-            if (value is JsonObject or JsonArray || !entity.Readable.Contains(name) || EntityJson.Convert(entity.ClrType.GetProperty(name)!.PropertyType, value) is EntityJson.NotConvertible) errors.Add(NotReadable($"{at}/{name}", $"'{name}' is a readable property of {entity.Name} with a value of its type."));
-    }
-
-    /// <summary>The property of this name when a definition may set it: it exists and its type can be read from a text.</summary>
-    public static System.Reflection.PropertyInfo? Settable(EntityRegistration entity, string name)
-        => entity.ClrType.GetProperty(name) is { } property && !property.IsSecret() && EntityJson.Supported(property.PropertyType) ? property : null;
+    /// <summary>Whether a definition may set the property of this name: it exists, is no secret and its type can be read from a text.</summary>
+    public static bool Settable(EntityRegistration entity, string name) => entity.ClrType.GetProperty(name) is { } property && !property.IsSecret() && EntityJson.Supported(property.PropertyType);
 }

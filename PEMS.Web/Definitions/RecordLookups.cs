@@ -281,7 +281,7 @@ public static class RecordLookups
 
     /// <summary>The target of a lookup as the reader sees it: every row under the permission of the source (<c>labelAccess: "grid"</c>), else under the lookup's own <c>permission</c> or the model's read right; null when the reader may not read it.</summary>
     private static async Task<RecordType?> SeenAsync(IServiceProvider services, RecordType target, JsonObject lookup, bool underGrid, IReadOnlyCollection<string> roles, CancellationToken ct)
-        => underGrid ? await RecordRowAccess.BindAsync(services, RecordAccess.EveryRow(target), roles, ct) : await RecordFieldGrants.ReaderAsync(services, target, lookup, RecordFieldGrants.LookupNames(lookup, target), roles, ct);
+        => underGrid && !target.Fixed ? await RecordRowAccess.BindAsync(services, RecordAccess.EveryRow(target), roles, ct) : await RecordFieldGrants.ReaderAsync(services, target, lookup, RecordFieldGrants.LookupNames(lookup, target), roles, ct);
 
     private static bool IsPersian(string? culture) => culture is not null && culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase);
 

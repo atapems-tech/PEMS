@@ -79,14 +79,14 @@ public static class RecordFieldGrants
     private static async Task<bool> CoverAsync(IServiceProvider services, RecordType type, IEnumerable<string> names, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
         var access = services.GetRequiredService<IDefinitionAccess>();
-        var granted = new HashSet<string>(StringComparer.Ordinal) { "id" };
+        HashSet<string>? granted = null;   // none held: not even a count, which reads no field
         foreach (var grant in type.Grants)
             if (grant.Permission is { } permission ? await access.CanOpenAsync(permission, roles, ct) : grant.Roles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase)))
             {
                 if (grant.Fields.Count == 0) return true;
-                granted.UnionWith(grant.Fields);
+                (granted ??= new(StringComparer.Ordinal) { "id" }).UnionWith(grant.Fields);
             }
-        return names.All(granted.Contains);
+        return granted is not null && names.All(granted.Contains);
     }
 
     /// <summary>The fields of the model a source reads; null when it has an input a grant does not open.</summary>

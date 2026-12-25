@@ -310,17 +310,8 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
-          "parameters": {
-            "entity": "RolePermission",
-            "measures": [
-              {
-                "name": "number",
-                "fn": "count"
-              }
-            ],
-            "openCounts": true
-          }
+          "provider": "record-aggregate",
+          "parameters": { "recordType": "core.role-permission", "byGrant": true, "measures": [{ "name": "number", "fn": "count" }] }
         }
       },
       "setup-documents": {

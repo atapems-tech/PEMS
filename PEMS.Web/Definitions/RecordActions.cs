@@ -113,7 +113,7 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
         // SCRUM-1310: the row grant of the user, for the row checks of the run; SCRUM-1364: or, for a change of a row, the permission the step names (the write right and the gate still decide)
         if (await RecordAccess.RowsForAsync(services, type, FindsRow ? EntityJson.Str(p[RecordAccess.Permission]) : null, invocation.Roles, ct) is not { } seen)
             return (null, GateResult.Deny(ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."))));
-        type = seen;
+        type = seen with { Admitted = true };   // SCRUM-1398
         return (type, await GateMoreAsync(services, type, p, invocation, ct));
     }
 

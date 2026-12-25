@@ -1,0 +1,51 @@
+{
+  "kind": "model",
+  "key": "core.role",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Role",
+    "fa": "نقش"
+  },
+  "description": {
+    "en": "The roles of the system, on the AspNetRoles table; its access is fixed.",
+    "fa": "نقش‌های سامانه، روی جدول AspNetRoles؛ دسترسی آن ثابت است."
+  },
+  "payload": {
+    "model": {
+      "module": "core",
+      "slug": "role",
+      "titleField": "name"
+    },
+    "storage": {
+      "adopt": {
+        "table": { "name": "AspNetRoles", "key": "Id" },
+        "write": false,
+        "columns": {
+          "name": "Name",
+          "display-name": "DisplayName",
+          "description": "Description",
+          "domain": "Domain",
+          "category": "Category",
+          "is-system-role": "IsSystemRole",
+          "sort-order": "SortOrder"
+        },
+        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
+      }
+    },
+    "fields": [
+      { "slug": "name", "type": "text", "title": {"en": "Name", "fa": "نام"}, "maxLength": 256 },
+      { "slug": "display-name", "type": "text", "title": {"en": "Display name", "fa": "نام نمایشی"}, "multiline": true },
+      { "slug": "description", "type": "text", "title": {"en": "Description", "fa": "توضیحات"}, "multiline": true },
+      { "slug": "domain", "type": "text", "title": {"en": "Domain", "fa": "حوزه"}, "multiline": true },
+      { "slug": "category", "type": "text", "title": {"en": "Category", "fa": "دسته"}, "multiline": true },
+      { "slug": "is-system-role", "type": "bool", "title": {"en": "System role", "fa": "نقش سیستمی"} },
+      { "slug": "sort-order", "type": "number", "title": {"en": "Order", "fa": "ترتیب"} }
+    ],
+    "access": {
+      "everyone": ["read"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "fixed": { "read": ["SystemAdmin"], "owns": ["AspNetRoleClaims", "NavigationVisibilityOverrides"] }
+    }
+  }
+}

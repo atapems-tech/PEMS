@@ -34,6 +34,21 @@ public static class AdoptedSecrets
         return found.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
     }
 
+    /// <summary>Every table an adoption reads or writes: its own, its base, its side rows and its link lists. An entity is resolved by <paramref name="model"/>; without it only named tables are told.</summary>
+    public static IEnumerable<(string? Schema, string Table)> Tables(ModelAdoption adopt, EntityCatalog catalog, IModel? model)
+    {
+        var found = adopt.Store is { } store ? new List<(string?, string)> { (store.Schema, store.Name) }
+            : Of(catalog.Get(adopt.Entity)?.ClrType).Concat(Of(catalog.Get(adopt.Base)?.ClrType)).ToList();
+        if (adopt.Store?.Base is { } b) found.Add((b.Schema, b.Name));
+        foreach (var (table, entity) in adopt.Children.Values.Select(c => (c.Table, c.Child)).Concat(adopt.Links.Values.Select(l => (l.Table, l.Links))))
+            found.AddRange(table is null ? Named(entity) : [(null, table)]);
+        return found;
+
+        IEnumerable<(string?, string)> Of(Type? type) => type is null ? [] : Mapping(model?.FindEntityType(type));
+        IEnumerable<(string?, string)> Named(string entity) => Mapping(model?.GetEntityTypes().FirstOrDefault(t => t.ClrType.Name == entity && t.GetTableName() is not null));
+        static IEnumerable<(string?, string)> Mapping(IEntityType? type) => type?.GetTableName() is { } table ? [(type.GetSchema(), table)] : [];
+    }
+
     private static IEnumerable<string> Side(IModel model, string? table, string entity, string?[] names)
         => table is not null ? Plain(model, "dbo", table, names) : Mapped(model.GetEntityTypes().FirstOrDefault(t => t.ClrType.Name == entity && t.GetTableName() is not null), names);
 

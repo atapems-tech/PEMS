@@ -281,4 +281,4 @@ Write a generic engine or component request (chapter 10 section 4), keep going w
 
 There is one data engine: the record engine over the models. A table that is already in the database gets a model by `storage.adopt.table` ([guideline 15](../guidelines/15-engine-inputs-wave2.md), "one data engine"); its lists, choices, totals and writes are then `record`, `record-options`, `record-aggregate` and `record.*`.
 
-The words `entity`, `entity-options`, `entity-aggregate`, `entity.create`, `entity.delete` and `entity.toggle` stay only for the platform tables listed under `entityEngine` in `plan/sheets/definition-ratchet.json` (roles, grants, audit logs, storage). They get no new input, and `DefinitionRatchetTests` refuses a new use.
+The words `entity`, `entity.create` and `entity.delete` stay only for the three uses listed under `entityEngine` in `plan/sheets/definition-ratchet.json` (create and delete of a role, the summary of the definition grants); `entity-options` gives the choices of a lookup to an entity. They get no new input, and `DefinitionRatchetTests` refuses a new use.
