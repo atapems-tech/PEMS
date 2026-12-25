@@ -1,6 +1,5 @@
 using System.Data.Common;
 using System.Globalization;
-using System.Text.Json;
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Persistence.Context;
@@ -207,7 +206,7 @@ public sealed class RecordCreateAction(IServiceScopeFactory scopes) : RecordWrit
                     ?? await RecordEffects.AfterAsync(services, db, type, p, RecordLookups.Id(row.GetValueOrDefault("id")) ?? 0, null, row, invocation, ct), done => done is null, ct)
                 : Create()) is { } refused) return refused;
         var returned = Shown(row).ToDictionary(r => r.Key, r => (string?)EntityJson.Show(r.Value), StringComparer.Ordinal);
-        if (await RecordChanges.AgainstAsync(services, db, type, p, row, invocation, ct) is { } compared) returned[RecordChanges.Parameter] = compared;   // SCRUM-1350
+        if (await RecordChanges.AgainstAsync(db, type, p, row, invocation, ct) is { } compared) returned[RecordChanges.Parameter] = compared;   // SCRUM-1350
         var redirect = EntityJson.Str(p["redirect"]);
         if (redirect is not null)
             foreach (var (name, value) in returned) redirect = redirect.Replace("{" + name + "}", Uri.EscapeDataString(value ?? ""), StringComparison.Ordinal);

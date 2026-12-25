@@ -41,7 +41,7 @@ public sealed class FeedPlannerTests
         Assert.Equal(new[] { FeedRowAction.Refuse, FeedRowAction.Add, FeedRowAction.Refuse, FeedRowAction.Refuse }, plan.Rows.Select(r => r.Action));
         Assert.Contains("twice", plan.Rows[2].Error);
         Assert.Equal("The name is not allowed.", plan.Rows[3].Error);
-        Assert.True(plan.HasRefusals);
+        Assert.True(plan.Count(FeedRowAction.Refuse) > 0);
     }
 
     [Theory]

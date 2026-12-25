@@ -4,10 +4,10 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 
 | Tier | Files | Tests (Fact/Theory attributes) |
 |---|---|---|
-| free | 327 | 2434 |
-| source-scan | 104 | 856 |
-| in-memory | 127 | 988 |
-| host | 5 | 19 |
+| free | 327 | 2431 |
+| source-scan | 102 | 823 |
+| in-memory | 127 | 986 |
+| host | 3 | 9 |
 | sql | 34 | 145 |
 
 | Tier | File | Classes | Tests |
@@ -93,7 +93,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/ExecutiveDashboardShippedTests.cs | ExecutiveDashboardShippedTests | 10 |
 | free | Definitions/FailureModeCatalogShippedTests.cs | FailureModeCatalogShippedTests | 11 |
 | free | Definitions/FieldInputsWave2Tests.cs | FieldInputsWave2Tests | 10 |
-| free | Definitions/FieldMaskTests.cs | FieldMaskTests | 2 |
+| free | Definitions/FieldMaskTests.cs | FieldMaskTests | 1 |
 | free | Definitions/FiguresProviderTests.cs | FiguresProviderTests | 4 |
 | free | Definitions/FileAnalysisTests.cs | FileAnalysisTests | 21 |
 | free | Definitions/FileDefinitionStoreTests.cs | FileDefinitionStoreTests | 10 |
@@ -337,13 +337,11 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Web/HomeAttentionLinksTests.cs | HomeAttentionLinksTests | 1 |
 | free | Workflow/WorkflowActorResolutionRuntimeTests.cs | WorkflowActorResolutionRuntimeTests | 12 |
 | free | Workflow/WorkflowBindingRuntimeTests.cs | WorkflowBindingTests, WorkflowRuntimeHardeningTests, WorkflowConditionEvaluatorTests | 38 |
-| free | Workflow/WorkflowComponentsTests.cs | WorkflowComponentsTests | 4 |
+| free | Workflow/WorkflowComponentsTests.cs | WorkflowComponentsTests | 2 |
 | free | Workflow/WorkflowLifecycleAndValidationTests.cs | WorkflowLifecycleTests, WorkflowValidatorTests | 27 |
 | host | Api/OpenApiDocumentTests.cs | OpenApiDocumentTests | 3 |
 | host | Security/FileSecurityHttpTests.cs | FileSecurityHttpTests | 4 |
 | host | Ui/SharedPartialsGoldenTests.cs | SharedPartialsGoldenTests | 2 |
-| host | Web/BkChartPagesTests.cs | BkChartPagesTests | 5 |
-| host | Web/RelatedListComponentTests.cs | RelatedListComponentTests | 5 |
 | in-memory | Authorization/AIPipelineAuthorizationTests.cs | AIPipelineAuthorizationTests | 1 |
 | in-memory | Authorization/AccessControlParityTests.cs | AccessControlParityTests | 5 |
 | in-memory | Authorization/AccessControlScopeAndSoDTests.cs | AccessControlScopeAndSoDTests | 12 |
@@ -398,7 +396,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | in-memory | Definitions/ModelFlowInputsTests.cs | ModelFlowInputsTests | 13 |
 | in-memory | Definitions/ModelFlowNotifyTests.cs | ModelFlowNotifyTests | 4 |
 | in-memory | Definitions/ModelUniqueSqlTests.cs | ModelUniqueSqlTests | 5 |
-| in-memory | Definitions/ModelViewsTests.cs | ModelViewsTests | 26 |
+| in-memory | Definitions/ModelViewsTests.cs | ModelViewsTests | 24 |
 | in-memory | Definitions/OcrQueueShippedTests.cs | OcrQueueShippedTests | 4 |
 | in-memory | Definitions/OperationFileTests.cs | FileTestService, OperationFileTests | 4 |
 | in-memory | Definitions/OperationIdListTests.cs | IdListTestService, OperationIdListTests | 4 |
@@ -471,7 +469,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | in-memory | Web/MenuVisibilityTests.cs | MenuVisibilityTests | 7 |
 | in-memory | Workflow/PemsWorkflowContractTests.cs | PemsWorkflowContractTests | 12 |
 | in-memory | Workflow/WorkflowLegacyCompatibilityTests.cs | WorkflowLegacyCompatibilityTests | 3 |
-| source-scan | Common/JalaliDateTests.cs | JalaliDateTests | 5 |
+| source-scan | Common/JalaliDateTests.cs | JalaliDateTests | 3 |
 | source-scan | Definitions/AssetsInstrumentShippedTests.cs | AssetsInstrumentShippedTests | 14 |
 | source-scan | Definitions/AssetsLocationShippedTests.cs | AssetsLocationShippedTests | 13 |
 | source-scan | Definitions/AssetsModelsShippedTests.cs | AssetsModelsShippedTests | 12 |
@@ -544,15 +542,14 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | source-scan | Security/UploadGuardTests.cs | UploadGuardTests | 27 |
 | source-scan | Surface/SurfaceParityTests.cs | SurfaceFixture, SurfaceCollection, SurfaceParityTests | 12 |
 | source-scan | Validation/FieldValidatorTests.cs | FieldValidatorTests | 6 |
-| source-scan | Web/ChartComponentTests.cs | ChartComponentTests | 7 |
+| source-scan | Web/BkChartPagesTests.cs | BkChartPagesTests | 4 |
+| source-scan | Web/ChartComponentTests.cs | ChartComponentTests | 6 |
 | source-scan | Web/ContextDrawerScriptTests.cs | ContextDrawerScriptTests | 1 |
 | source-scan | Web/ExecutiveDashboardControllerTests.cs | ExecutiveDashboardControllerTests | 6 |
 | source-scan | Web/GlobalPageHeaderTests.cs | GlobalPageHeaderTests | 3 |
-| source-scan | Web/InfoGridComponentTests.cs | InfoGridComponentTests | 8 |
-| source-scan | Web/KpiTileComponentTests.cs | KpiTileComponentTests | 8 |
+| source-scan | Web/KpiTileComponentTests.cs | KpiTileComponentTests | 5 |
 | source-scan | Web/LanguagePurityTests.cs | LanguagePurityTests | 4 |
 | source-scan | Web/LeaveGuardTests.cs | LeaveGuardTests | 1 |
-| source-scan | Web/ListPageComponentTests.cs | ListPageComponentTests | 17 |
 | source-scan | Web/LocalizationKeyCoverageTests.cs | LocalizationKeyCoverageTests | 3 |
 | source-scan | Web/LoginPageLocalizationTests.cs | LoginPageLocalizationTests | 5 |
 | source-scan | Web/MainLayoutAssetsTests.cs | MainLayoutAssetsTests | 4 |
@@ -572,7 +569,6 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | source-scan | Web/ThemeSystemTests.cs | ThemeSystemTests | 10 |
 | source-scan | Web/TopbarPhoneWidthTests.cs | TopbarPhoneWidthTests | 3 |
 | source-scan | Web/TraceIdTests.cs | TraceIdTests | 6 |
-| source-scan | Web/TreeViewComponentTests.cs | TreeViewComponentTests | 6 |
 | source-scan | Web/UiStandardTests.cs | UiStandardTests | 11 |
 | source-scan | Web/VdrNumberingAndFilesTests.cs | VdrNumberingAndFilesTests | 3 |
 | sql | Cmms/DisciplineDedupeSqlTests.cs | DisciplineDedupeSqlTests | 1 |

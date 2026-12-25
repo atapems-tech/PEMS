@@ -9,7 +9,6 @@ using PEMS.Persistence.Context;
 using PEMS.Persistence.Definitions;
 using PEMS.UI.Abstractions;
 using PEMS.Web.Api.V1;
-using PEMS.Web.Definitions;
 
 namespace PEMS.Web.Services;
 

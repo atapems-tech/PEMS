@@ -3,7 +3,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.UI.Components;
 
-// SCRUM-522: the text elements of a page (heading, paragraph, link, bullet list, divider) as registered components. They write the element with the page's classes
+// SCRUM-522: the text elements of a page (heading, paragraph, link, bullet, divider) as registered components. They write the element with the page's classes
 // and attributes unchanged; the point is that no raw h1-h6, p, a, ul/ol/li or hr is left in a view (a ratchet counter per element watches it).
 
 /// <summary>Inputs of <see cref="PemsHeading"/>: <c>h1</c> to <c>h6</c>.</summary>
@@ -69,13 +69,6 @@ internal static class TextMarkup
     }
 }
 
-/// <summary>Inputs of <see cref="PemsBulletList"/>: <c>ul</c>, or <c>ol</c> when <see cref="Ordered"/>.</summary>
-public sealed record BulletListOptions : FrameOptions
-{
-    public bool Ordered { get; init; }
-    public string? Css { get; init; }
-}
-
 /// <summary>Inputs of <see cref="PemsBullet"/>: one <c>li</c>.</summary>
 public sealed record BulletOptions : FrameOptions
 {
@@ -103,20 +96,4 @@ public sealed record StageDiagramOptions
     /// <summary>wf (default), wo or vs.</summary>
     public string Variant { get; init; } = "wf";
     public IReadOnlyList<StageStep>? Steps { get; init; }
-}
-
-/// <summary>Inputs of <see cref="PemsSideLink"/>: one entry of a side panel (icon, label, optional count). <see cref="Look"/> cartable (default, the mailbox rail <c>ct-folder</c>) or pems (the <c>pems-sidenav</c> item).</summary>
-public sealed record SideLinkOptions : FrameOptions
-{
-    /// <summary>cartable (default) or pems.</summary>
-    public string Look { get; init; } = "cartable";
-    public bool Active { get; init; }
-    /// <summary>The icon classes (<c>bi-inbox</c>); empty writes no icon.</summary>
-    public string? Icon { get; init; }
-    /// <summary>The count shown after the label when greater than 0.</summary>
-    public int? Count { get; init; }
-    /// <summary>Extra classes on the count (<c>ct-count--alert</c>).</summary>
-    public string? Hot { get; init; }
-    /// <summary>The shared css setting: extra classes after the component's own.</summary>
-    public string? Css { get; init; }
 }

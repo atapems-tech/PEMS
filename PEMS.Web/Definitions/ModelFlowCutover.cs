@@ -31,9 +31,6 @@ public sealed record CutoverLegacy(string Workflow, string RecordType, IReadOnly
         return new(EntityJson.Str(legacy["workflow"]) ?? "", EntityJson.Str(legacy["recordType"]) ?? "", stages, EntityJson.Str(legacy["completed"]), EntityJson.Str(legacy["rejected"]),
             EntityJson.Str(legacy["returned"]), EntityJson.Str(legacy["cancelled"]));
     }
-
-    /// <summary>A flow root whose block is an EF entity flow's (E2 IC1).</summary>
-    public static bool IsEntityBlock(JsonNode? root) => root?["legacy"] is JsonObject legacy && legacy.ContainsKey("entity");
 }
 
 /// <summary>One history row as the model history keeps it (Map 2).</summary>

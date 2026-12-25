@@ -89,17 +89,6 @@ public class WorkflowBindingService : IWorkflowBindingService
         await _db.SaveChangesAsync(ct);
     }
 
-    public async Task ActivateAsync(int bindingId, WorkflowActor actor, CancellationToken ct = default)
-    {
-        var b = await _db.WorkflowBindings.FirstOrDefaultAsync(x => x.WorkflowBindingId == bindingId, ct) ?? throw new InvalidOperationException(T("Binding یافت نشد.", "Binding not found."));
-        if (b.IsActive) return;
-        await ValidateTargetAsync(b.WorkflowDefinitionId, b.PinnedVersionId, b.EffectiveFrom, b.EffectiveTo, ct);
-        b.IsActive = true; b.DeactivatedDate = null;
-        await EnsureNoOverlapAsync(b, ct);
-        WorkflowConfigAuditWriter.Add(_db, WorkflowConfigAuditActions.Activated, actor, b.WorkflowDefinitionId, b.PinnedVersionId, b.WorkflowBindingId, "Inactive", "Active");
-        await _db.SaveChangesAsync(ct);
-    }
-
     public async Task<WorkflowBindingResolution?> ResolveAsync(string module, string entityType, string context, DateTime? at = null, CancellationToken ct = default)
     {
         var now = at ?? DateTime.Now;

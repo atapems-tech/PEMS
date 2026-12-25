@@ -10,7 +10,6 @@ public sealed record FeedRowPlan(int Row, string Key, FeedRowAction Action, IRea
 public sealed record FeedPlan(string Entity, string Mode, IReadOnlyList<FeedRowPlan> Rows)
 {
     public int Count(FeedRowAction action) => Rows.Count(r => r.Action == action);
-    public bool HasRefusals => Rows.Any(r => r.Action == FeedRowAction.Refuse);
 }
 
 public static class FeedPlanner

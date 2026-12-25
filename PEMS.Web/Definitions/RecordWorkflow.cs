@@ -224,8 +224,6 @@ public sealed class RecordStatusEventSink(IServiceScopeFactory scopes) : IWorkfl
 /// </summary>
 public sealed class RecordWorkflowFacts(RecordTypeRegistry registry, PEMSDbContext db) : IWorkflowBusinessContextProvider
 {
-    public IReadOnlyCollection<string> SupportedFields => [];
-
     public bool Supports(string module, string businessObjectType) => RecordSql.TypeKey.IsMatch(businessObjectType ?? "");
 
     public async Task<IReadOnlyDictionary<string, string?>> GetFactsAsync(string module, string businessObjectType, int businessObjectId, CancellationToken ct = default)

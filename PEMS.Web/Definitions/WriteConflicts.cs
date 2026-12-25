@@ -1,7 +1,6 @@
 using System.Data.Common;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
-using PEMS.Application.Definitions;
 using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;

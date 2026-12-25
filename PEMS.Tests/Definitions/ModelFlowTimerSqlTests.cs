@@ -44,7 +44,6 @@ public sealed class ModelFlowTimerSqlTests
             db.Notifications.Add(new Notification { UserId = userId, Title = title, Message = message, LinkUrl = linkUrl, RelatedType = relatedType, RelatedId = relatedId, CreatedDate = DateTime.Now });
             await db.SaveChangesAsync();
         }
-        public Task<List<NotificationDto>> GetForUserAsync(int userId, bool unreadOnly = false) => throw new NotImplementedException();
         public Task<PagedResult<NotificationDto>> GetInboxAsync(int userId, string? filter, int page, int pageSize) => throw new NotImplementedException();
         public Task<int> GetUnreadCountAsync(int userId) => throw new NotImplementedException();
         public Task<bool> MarkAsReadAsync(int userId, int notificationId) => throw new NotImplementedException();

@@ -23,7 +23,7 @@ public sealed class DefinitionDesigner(IDefinitionService definitions, IDefiniti
             }
         });
 
-    public Task<(bool Success, string? Error)> AddItemAsync(string reference, string arrayPointer, string itemJson, string actor)
+    private Task<(bool Success, string? Error)> AddItemAsync(string reference, string arrayPointer, string itemJson, string actor)
         => EditAsync(reference, actor, "Designer: add to " + arrayPointer, root =>
         {
             var item = ParseJson(itemJson, out var error);
@@ -34,7 +34,7 @@ public sealed class DefinitionDesigner(IDefinitionService definitions, IDefiniti
             return null;
         });
 
-    public Task<(bool Success, string? Error)> RemoveItemAsync(string reference, string pointer, string actor)
+    private Task<(bool Success, string? Error)> RemoveItemAsync(string reference, string pointer, string actor)
         => EditAsync(reference, actor, "Designer: remove " + pointer, root =>
         {
             var (parent, last) = Locate(root, pointer, createMissing: false, out var error);
@@ -47,7 +47,7 @@ public sealed class DefinitionDesigner(IDefinitionService definitions, IDefiniti
             }
         });
 
-    public Task<(bool Success, string? Error)> MoveItemAsync(string reference, string arrayPointer, int from, int to, string actor)
+    private Task<(bool Success, string? Error)> MoveItemAsync(string reference, string arrayPointer, int from, int to, string actor)
         => EditAsync(reference, actor, $"Designer: move {from} to {to} in {arrayPointer}", root =>
         {
             var array = EnsureArray(root, arrayPointer, out var error, createMissing: false);

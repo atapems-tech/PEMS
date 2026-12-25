@@ -60,7 +60,7 @@ public sealed class RecordFilesSqlTests
             await db.Database.ExecuteSqlRawAsync($"INSERT INTO {RecordSql.Quoted("desk-ticket")} ([title], [evidence], [owner]) VALUES (N'Mine', {{0}}, N'hamid'), (N'Theirs', {{1}}, N'sara')", mine, theirs);
         }
 
-        var store = new Store(("record-type", "desk-ticket", TypeJson), ("data-source", "desk.ticket", GridJson), ("action", "desk.ticket.file", RecordFiles.DownloadAction("desk", "ticket", "evidence").ToJsonString()));
+        var store = new Store(("record-type", "desk-ticket", TypeJson), ("data-source", "desk.ticket", GridJson), ("action", "desk.ticket.file", RecordFilesTests.DownloadAction("desk", "ticket", "evidence").ToJsonString()));
         var access = new Allow();
         var services = new ServiceCollection();
         services.AddScoped<PEMSDbContext>(_ => sql.NewContext());

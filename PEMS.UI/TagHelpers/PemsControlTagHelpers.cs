@@ -6,26 +6,9 @@ using PEMS.UI.Components;
 
 namespace PEMS.UI.TagHelpers;
 
-/// <summary>Shared by the three control facades: the classes in front of the tag, and the bound attributes put back when the built-in helper did not run.</summary>
+/// <summary>For the control facade: the bound attributes put back when the built-in helper did not run.</summary>
 internal static class ControlTagHelper
 {
-    public static ControlOptions Options(ControlKind kind, string? size, string? css) => new()
-    {
-        Kind = kind,
-        Size = ComponentSize.Parse(size),
-        Css = css
-    };
-
-    /// <summary>
-    /// The control classes go first, where the pages wrote them. A class the built-in helper added (input-validation-error) stays after them.
-    /// </summary>
-    public static void PutClassFirst(TagHelperOutput output, string css)
-    {
-        var existing = output.Attributes.TryGetAttribute("class", out var attribute) ? attribute.Value?.ToString() : null;
-        output.Attributes.RemoveAll("class");
-        output.Attributes.Insert(0, new TagHelperAttribute("class", string.IsNullOrWhiteSpace(existing) ? css : css + " " + existing.Trim()));
-    }
-
     public static void Restore(TagHelperOutput output, params (string Name, string? Value)[] bound)
     {
         foreach (var (name, value) in bound)
@@ -64,45 +47,5 @@ public sealed class PemsInputTagHelper(IHtmlGenerator generator, IPemsComponentR
         if (Required) output.Attributes.SetAttribute("required", "required");
         var (css, attrs) = ListRender.Page(output);
         await ListRender.Replace<PemsInput>(renderer, output, new InputOptions { Kind = Kind, Size = ComponentSize.Parse(Size), Css = ListRender.Fold(Css, css), Attributes = attrs });
-    }
-}
-
-
-
-/// <summary>
-/// MVC facade for the form label: <c>&lt;pems-label css="small" for="qty"&gt;Quantity&lt;/pems-label&gt;</c> becomes <c>&lt;label class="form-label small" for="qty"&gt;</c>.
-/// With <c>asp-for</c> it derives from the built-in label helper, so the text comes from the model metadata when the tag has no content.
-/// </summary>
-[HtmlTargetElement("pems-label")]
-[PemsFacade(UiKeys.FormLabel)]
-public sealed class PemsLabelTagHelper(IHtmlGenerator generator, IPemsComponentRenderer renderer) : LabelTagHelper(generator)
-{
-    [HtmlAttributeName("css")] public string? Css { get; set; }
-    /// <summary>label (default), span or legend.</summary>
-    [HtmlAttributeName("as")] public string As { get; set; } = "label";
-
-    public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
-    {
-        if (For is not null) await base.ProcessAsync(context, output);
-        var (css, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsFormLabel>(renderer, output, new FormLabelOptions { As = As, Css = ListRender.Fold(Css, css), Attributes = attrs }, await ListRender.InnerAfterFramework(output));
-    }
-}
-
-/// <summary>
-/// MVC facade for the validation summary box: <c>&lt;pems-validation-summary asp-validation-summary="All" css="py-2 px-3 small"&gt;</c> writes the
-/// <c>alert alert-danger</c> classes in front of the ones the built-in helper adds (validation-summary-errors / -valid) and keeps every other attribute.
-/// </summary>
-[HtmlTargetElement("pems-validation-summary")]
-[PemsFacade(UiKeys.ValidationSummary)]
-public sealed class PemsValidationSummaryTagHelper(IHtmlGenerator generator, IPemsComponentRenderer renderer) : ValidationSummaryTagHelper(generator)
-{
-    [HtmlAttributeName("css")] public string? Css { get; set; }
-
-    public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
-    {
-        base.Process(context, output);
-        var (css, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsValidationSummary>(renderer, output, new ValidationSummaryOptions { Css = ListRender.Fold(Css, css), Attributes = attrs }, await ListRender.InnerAfterFramework(output));
     }
 }

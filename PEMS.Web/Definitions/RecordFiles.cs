@@ -77,23 +77,6 @@ public static class RecordFiles
         return parameters;
     }
 
-    /// <summary>
-    /// The download action <c>m.x.file</c> of the file field <paramref name="fieldSlug"/>: <c>file.download</c> with the model's folder as <c>prefix</c>, the owning row read through the model
-    /// grid (<c>authorizeBy</c>: the data source <c>m.x</c> filtered by the field), <c>inline: true</c> so the GET route may show it, and the model's read permission.
-    /// </summary>
-    public static JsonObject DownloadAction(string module, string model, string fieldSlug) => new()
-    {
-        ["kind"] = "handler",
-        ["handler"] = FileDownloadAction.HandlerKey,
-        ["permission"] = ModelRecords.Permission(module, model, "read"),
-        ["parameters"] = new JsonObject
-        {
-            ["prefix"] = Folder(module, model),
-            ["authorizeBy"] = new JsonObject { ["dataSource"] = Slug.Address(module, model), ["filter"] = fieldSlug },
-            ["inline"] = true,
-        },
-    };
-
     /// <summary>The <c>src</c> of a preview of a stored file: <c>/a/m.x.file?key=...&amp;id=...</c> (IB6 uses it for <c>def:entity-file-preview</c>).</summary>
     public static string PreviewSrc(string module, string model, string key, string? id = null)
         => Route + ActionKey(module, model) + "?key=" + Uri.EscapeDataString(key) + (string.IsNullOrEmpty(id) ? "" : "&id=" + Uri.EscapeDataString(id));

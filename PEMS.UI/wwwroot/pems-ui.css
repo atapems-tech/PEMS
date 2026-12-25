@@ -209,7 +209,7 @@
     .pems-mailbox { grid-template-columns: minmax(0, 1fr); }
     .pems-mailbox__rail { position: static; min-block-size: auto; }
 }
-/* SCRUM-337 InfoGrid: <pems-info-grid> / <pems-info-item>, the label / value block of a detail page */
+/* SCRUM-337: the label / value block of a detail page (record-view) */
 .pems-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px 24px; margin: 0; }
 .pems-info__item { min-inline-size: 0; }
 .pems-info__item--wide { grid-column: 1 / -1; }
@@ -219,27 +219,6 @@
 .pems-info__value--mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: var(--pems-text-muted); }
 .pems-info__value--warning { color: var(--pems-chart-warning-text, var(--pems-text)); }
 .pems-info__value--success { color: var(--pems-chart-positive-text, var(--pems-text)); }
-.pems-info--rows { grid-template-columns: fit-content(220px) 1fr; gap: 6px 12px; }
-.pems-info--rows .pems-info__item { display: contents; }
-.pems-info--rows .pems-info__label { margin: 0; font-size: inherit; font-weight: 600; letter-spacing: normal; text-transform: none; }
-.pems-info--rows .pems-info__value { font-weight: inherit; }
-@media (max-width: 575.98px) { .pems-info--rows { grid-template-columns: 1fr; gap: 2px; } .pems-info--rows .pems-info__label { margin-block-start: 6px; } }
-/* SCRUM-337 TreeView: <pems-tree> / <pems-tree-item> (pems-tree.js) */
-.pems-tree, .pems-tree__group { margin: 0; padding: 0; list-style: none; }
-.pems-tree__group { margin-inline-start: .875rem; border-inline-start: 1px dashed var(--pems-surface-border); }
-.pems-tree__group[hidden] { display: none; }
-.pems-tree__row { display: flex; align-items: center; gap: 2px; border-radius: .25rem; }
-.pems-tree__toggle { flex: none; inline-size: 1.25rem; block-size: 1.5rem; padding: 0; border: 0; background: transparent; color: inherit; opacity: .7; cursor: pointer; }
-.pems-tree__toggle .bi { display: inline-block; transition: transform .15s; }
-.pems-tree__toggle[aria-expanded="true"] .bi { transform: rotate(90deg); }
-[dir="rtl"] .pems-tree__toggle .bi { transform: scaleX(-1); }
-[dir="rtl"] .pems-tree__toggle[aria-expanded="true"] .bi { transform: scaleX(-1) rotate(90deg); }
-.pems-tree__spacer { flex: none; inline-size: 1.25rem; }
-.pems-tree__link, .pems-tree__text { flex: 1 1 auto; min-inline-size: 0; color: inherit; }
-.pems-tree__count { margin-inline-start: .5rem; color: var(--pems-text-muted); font-size: .85em; }
-.pems-tree__item:focus { outline: none; }
-.pems-tree__item:focus-visible > .pems-tree__row { outline: 2px solid var(--pems-focus); outline-offset: -2px; }
-@media (prefers-reduced-motion: reduce) { .pems-tree__toggle .bi { transition: none; } }
 
 /* SCRUM-508: fixed widths that views wrote as inline styles; one class per value in use, !important like an inline style and like the Bootstrap w-100 utility (named, so a view never writes style="width:..." again) */
 .pems-maxw-100pct{max-width:100%}
@@ -462,8 +441,6 @@
 .kpi-card[data-pems-variant="minimal"].kpi-link:hover::after { opacity: 1; color: var(--pems-primary); transform: translateX(2px); }
 [dir="rtl"] .kpi-card[data-pems-variant="minimal"].kpi-link:hover::after { transform: translateX(-2px); }
 .vs-page > .pems-btn, .vs-page > a.btn, .vs-page > button.btn, .vs-page > form:has(> .pems-btn), .vs-page > form:has(> .btn) { display: inline-flex; margin-inline-end: .45rem; margin-block-end: .65rem; vertical-align: middle; }
-.admin-kpi-label { color: var(--pems-text-muted); font-size: .82rem; }
-.admin-kpi-value { font-size: 1.65rem; font-weight: 700; margin-block-start: .35rem; }
 @media (max-width: 992px) { .admin-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 576px) { .admin-kpi-grid { grid-template-columns: 1fr; } }
 
@@ -535,7 +512,7 @@
 .pems-chat__status.is-error { color: var(--pems-danger, var(--pems-text)); }
 
 /* SCRUM-862: prevent standalone .kpi-card in non-grid regions from stretching to 100% container height. */
-.vs-page main > .kpi-card, .vs-page main > .pems-kpi-tile { height: auto !important; block-size: auto !important; margin-block-end: .75rem; }
+.vs-page main > .kpi-card { height: auto !important; block-size: auto !important; margin-block-end: .75rem; }
 /* SCRUM-864: suppress native browser select arrow when Bootstrap .form-select chevron is applied. */
 select.form-select { -webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important; }
 

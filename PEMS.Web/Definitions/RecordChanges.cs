@@ -58,7 +58,7 @@ public static class RecordChanges
     }
 
     /// <summary>The text of a create: the new row against the row the value <see cref="Against"/> names; null when the step asks none, or the user sees no such row.</summary>
-    public static async Task<string?> AgainstAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject parameters, IReadOnlyDictionary<string, object?> row, ActionInvocation invocation, CancellationToken ct)
+    public static async Task<string?> AgainstAsync(PEMSDbContext db, RecordType type, JsonObject parameters, IReadOnlyDictionary<string, object?> row, ActionInvocation invocation, CancellationToken ct)
     {
         if (parameters[Parameter] is not JsonObject changes || EntityJson.Str(changes[Against]) is not { } name || RecordLookups.Id(invocation.Values.GetValueOrDefault(name)) is not { } id) return null;
         if (!await RecordRowAccess.CanSeeAsync(db, type, id, invocation.Roles, invocation.UserName, ct) || await RecordFields.RowAsync(db, type, id, ct) is not { } other) return null;

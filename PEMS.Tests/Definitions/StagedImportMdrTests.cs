@@ -98,6 +98,5 @@ public sealed class StagedImportMdrTests
         Assert.Equal("x B y", StagedImportTemplates.Expand("x {b} y", Of));
         Assert.Null(StagedImportTemplates.Text("Reply No: {c}", Of));   // every token empty: the part says nothing
         Assert.Equal("Sheet: B", StagedImportTemplates.Text("Sheet: {b}", Of));
-        Assert.Equal(["a", "b"], StagedImportTemplates.Names("{a|b|'t'|now} {a}").Distinct());
     }
 }

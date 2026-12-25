@@ -33,8 +33,6 @@ public sealed class DefinitionSectionIndex
         _containers = containers;
     }
 
-    public static DefinitionSectionIndex Empty { get; } = new(new(), new());
-
     /// <summary>
     /// Every old definition the given rows hold; rows of other kinds and rows that are not sectioned are skipped. SCRUM-1250: <paramref name="ownRows"/> are published rows of their own that
     /// keep winning over what a container gives (a module menu an administrator changed while it was still a row of its own): the index leaves those out.

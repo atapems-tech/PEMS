@@ -370,3 +370,9 @@ Entries, places, order, titles fa and en, icons and targets are the same (316 be
 | CO2 | Improvement | At each start the department called "Operations" got the domain Operations again, also after an administrator had chosen another one | Only an empty domain is filled; a chosen one stays | - |
 | CO3 | Improvement | When the counter of a numbering scheme was behind, a new work order, work request or job plan got a number that another record already had | A number a record already has is skipped, as for the six procurement types before | - |
 | CO4 | Improvement | A module an administrator had only switched off kept its old settings at a product update | It stays off and gets the settings of the new version | - |
+
+## Dead lines (SCRUM-1396; train 11)
+
+| Id | Type | Before | Now | Next |
+|---|---|---|---|---|
+| DL1 | Improvement | The component catalog listed 53 components no page or definition could fill | Only components a definition can use are listed | - |

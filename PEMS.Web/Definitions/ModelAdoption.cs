@@ -320,8 +320,6 @@ public static class ModelAdoptions
     /// <summary>Records the resolved table of an adopted model (at start; a test sets one directly).</summary>
     public static void Set(string key, AdoptedTable table) => Tables[key] = table;
 
-    private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
-
     internal static string Literal(string text) => "N'" + text.Replace("'", "''", StringComparison.Ordinal) + "'";
 
     /// <summary>SCRUM-1250 (P2): what a system slug mapped to null reads as: every row is active, none has a creation time. A sub-select, so an ORDER BY may name it (SQL Server refuses a constant there).</summary>
@@ -385,10 +383,6 @@ public static class ModelAdoptions
             return required.Select(r => (r.Column, r.PropertyInfo!.GetValue(fresh) switch { DateTime d when d == default => DateTime.Now, Enum e => (object?)e.ToString(), var v => v })).ToList();
         };
     }
-
-    /// <summary>SCRUM-1250 (P1): the real table that owns a bracketed column of a table-per-type adoption; the model's own table for every other type.</summary>
-    public static string WriteTable(RecordType type, string column)
-        => TableOf(type.Key) is { Parts: { } parts } table ? (table.BaseColumns.Contains(column) ? parts.Base : parts.Child) : RecordSql.Quoted(type.Key);
 
     /// <summary>
     /// SCRUM-1302 (A8): the expression that reads a reference on two columns (<paramref name="columns"/>, bracketed) as <c>target/id</c>: with a type column, the target whose type value the

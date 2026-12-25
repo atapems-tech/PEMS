@@ -1,5 +1,5 @@
 {
-  "note": "SCRUM-1251: the slug made from a name (design 3.4d). Run by PEMS.UI.Tests SlugInputTests (SlugRule.Make), PEMS.Tests SlugTests (Slug.FromName, the server, SCRUM-1253) and tools/js-tests/pems-slug.test.js (PemsSlug.make), so the page and the server make the same slug.",
+  "note": "SCRUM-1251: the slug made from a name (design 3.4d). Run by PEMS.Tests SlugTests (Slug.FromName, the server, SCRUM-1253) and tools/js-tests/pems-slug.test.js (PemsSlug.make), so the page and the server make the same slug.",
   "cases": [
     {
       "name": "Work Orders",

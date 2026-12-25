@@ -4,7 +4,7 @@ PEMS.Domain/Entities/AIDocumentClassification.cs | clean | b2149077fb |  |
 PEMS.Domain/Entities/AIExtractedSpecification.cs | clean | 3f8c351e4d |  | 
 PEMS.Domain/Entities/AIExtractedTag.cs | clean | 888c6d89f1 |  | 
 PEMS.Domain/Entities/AIReliabilityInsight.cs | clean | 89d4bbc75d |  | 
-PEMS.Domain/Entities/ActorResolution/WorkflowActorResponsibility.cs | clean | 7ad70a160b |  | 
+PEMS.Domain/Entities/ActorResolution/WorkflowActorResponsibility.cs | clean | 9bf100ebdf |  | 
 PEMS.Domain/Entities/AdminRecoveryCode.cs | clean | 89b5c1bcfc |  | 
 PEMS.Domain/Entities/Alarm.cs | clean | 1b9e7cac9d |  | 
 PEMS.Domain/Entities/AppliedPackage.cs | clean | 92913a70c4 |  | 
@@ -56,7 +56,7 @@ PEMS.Domain/Entities/EmployeeCertification.cs | clean | 11fd1a085a |  |
 PEMS.Domain/Entities/EmployeeLaborRate.cs | clean | 6dcf62afe9 |  | 
 PEMS.Domain/Entities/EmployeeQualification.cs | clean | 77b6ee79e7 |  | 
 PEMS.Domain/Entities/EmployeeSkill.cs | clean | 341600f246 |  | 
-PEMS.Domain/Entities/EngineeringDocument.cs | clean | 910a7ab321 |  | 
+PEMS.Domain/Entities/EngineeringDocument.cs | clean | 5d4e82e9e5 |  | 
 PEMS.Domain/Entities/EngineeringRelationship.cs | clean | e8663281cc |  | 
 PEMS.Domain/Entities/Equipment.cs | clean | 13e1252c36 |  | 
 PEMS.Domain/Entities/EquipmentClass.cs | clean | 682604299a |  | 
@@ -114,7 +114,7 @@ PEMS.Domain/Entities/LetterUserState.cs | clean | 6fcc5ccda8 |  |
 PEMS.Domain/Entities/LetterVersion.cs | clean | f6dba44117 |  | 
 PEMS.Domain/Entities/LetterViewLog.cs | clean | 53c5f9452e |  | 
 PEMS.Domain/Entities/LicenseSealRecord.cs | clean | b267406abe |  | 
-PEMS.Domain/Entities/MDBDocument.cs | clean | 3b88f17345 |  | 
+PEMS.Domain/Entities/MDBDocument.cs | clean | 3a97c6c15a |  | 
 PEMS.Domain/Entities/MOC.cs | clean | af62dd7c32 |  | 
 PEMS.Domain/Entities/MaintenanceActivity.cs | clean | 5e321692aa |  | 
 PEMS.Domain/Entities/MaintenanceDocument.cs | clean | ffcf4434aa |  | 
@@ -129,7 +129,7 @@ PEMS.Domain/Entities/MaintenanceStrategyHistory.cs | clean | 2bd51f7c4f |  |
 PEMS.Domain/Entities/MaintenanceStrategyType.cs | clean | be3658e53d |  | 
 PEMS.Domain/Entities/MaintenanceTask.cs | clean | fa354d9a1e |  | 
 PEMS.Domain/Entities/MaintenanceType.cs | clean | 991d285c1c |  | 
-PEMS.Domain/Entities/ManufacturerDataBook.cs | clean | dbc4f55991 |  | 
+PEMS.Domain/Entities/ManufacturerDataBook.cs | clean | 27b90068e5 |  | 
 PEMS.Domain/Entities/MaterialCategory.cs | clean | cdd27510d3 |  | 
 PEMS.Domain/Entities/MaterialItem.cs | clean | 3b89971aaf |  | 
 PEMS.Domain/Entities/MaterialRequisition.cs | clean | 2e8d57943c |  | 
@@ -142,7 +142,7 @@ PEMS.Domain/Entities/MechanicalEquipment.cs | clean | a593adf7b2 |  |
 PEMS.Domain/Entities/MrsImportBatch.cs | clean | 0de064c345 |  | 
 PEMS.Domain/Entities/MrsImportRow.cs | clean | 7b6743d7ed |  | 
 PEMS.Domain/Entities/MrsImportRowMetadata.cs | clean | 2092465a93 |  | 
-PEMS.Domain/Entities/NavigationMenuItem.cs | clean | 22962f86bb |  | 
+PEMS.Domain/Entities/NavigationMenuItem.cs | clean | abbaae2004 |  | 
 PEMS.Domain/Entities/NavigationVisibilityOverride.cs | clean | 1bebde30a8 |  | 
 PEMS.Domain/Entities/NonConformanceReport.cs | clean | e946913ca7 |  | 
 PEMS.Domain/Entities/Notification.cs | clean | 6b999fcda5 |  | 
@@ -151,8 +151,8 @@ PEMS.Domain/Entities/NumberingSequence.cs | clean | 5d5bcb5825 |  |
 PEMS.Domain/Entities/PMTemplate.cs | clean | d4477fa0b0 |  | 
 PEMS.Domain/Entities/Panel.cs | clean | 6b67937909 |  | 
 PEMS.Domain/Entities/PartCatalogue/PartCatalogueReference.cs | clean | d359e981c7 |  | 
-PEMS.Domain/Entities/PartCatalogue/PartCatalogueRequest.cs | clean | cd57ab7096 |  | 
-PEMS.Domain/Entities/PartCatalogue/PartCatalogueSettings.cs | clean | cbb56c4b3e |  | 
+PEMS.Domain/Entities/PartCatalogue/PartCatalogueRequest.cs | clean | 79655acb37 |  | 
+PEMS.Domain/Entities/PartCatalogue/PartCatalogueSettings.cs | clean | 7f1931f61a |  | 
 PEMS.Domain/Entities/PartCatalogue/PartCatalogueWorkflow.cs | clean | 1d2b47a215 |  | 
 PEMS.Domain/Entities/PasswordHistoryEntry.cs | clean | f9479ad448 |  | 
 PEMS.Domain/Entities/Permission.cs | clean | 390eef067e |  | 

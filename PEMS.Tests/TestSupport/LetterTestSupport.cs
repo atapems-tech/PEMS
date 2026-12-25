@@ -3,7 +3,6 @@ using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
-using PEMS.Persistence.Services;
 using Microsoft.AspNetCore.Identity;
 
 namespace PEMS.Tests.TestSupport;
@@ -21,7 +20,6 @@ public sealed class LetterTestNotifications : INotificationService
         return Task.CompletedTask;
     }
 
-    public Task<List<NotificationDto>> GetForUserAsync(int userId, bool unreadOnly = false) => throw new NotImplementedException();
     public Task<PagedResult<NotificationDto>> GetInboxAsync(int userId, string? filter, int page, int pageSize) => throw new NotImplementedException();
     public Task<int> GetUnreadCountAsync(int userId) => throw new NotImplementedException();
     public Task<bool> MarkAsReadAsync(int userId, int notificationId) => throw new NotImplementedException();

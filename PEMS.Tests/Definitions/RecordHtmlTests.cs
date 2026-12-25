@@ -76,7 +76,6 @@ public class RecordHtmlTests
         var row = Row(("body", posted));
         RecordHtml.Clean(Sanitizer, HtmlFields, row);
         Assert.Equal(string.Empty, row["body"]);
-        Assert.True(RecordHtml.IsEmpty(Sanitizer, posted));
     }
 
     // 3.
@@ -86,7 +85,6 @@ public class RecordHtmlTests
         var row = Row(("body", "<p><img src=\"/uploads/editor/a.png\"></p>"));
         RecordHtml.Clean(Sanitizer, HtmlFields, row);
         Assert.Contains("<img", (string)row["body"]!);
-        Assert.False(RecordHtml.IsEmpty(Sanitizer, "<p><img src=\"/uploads/editor/a.png\"></p>"));
     }
 
     // 4. parity: a field without format html (plain text, a number, a field the row does not carry) is untouched

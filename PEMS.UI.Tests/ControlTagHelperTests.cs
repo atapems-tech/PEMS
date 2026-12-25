@@ -23,8 +23,6 @@ public sealed class ControlTagHelperTests
     [InlineData(ControlKind.Text, Size.Medium, null, "form-control")]
     [InlineData(ControlKind.Text, Size.Small, null, "form-control form-control-sm")]
     [InlineData(ControlKind.Text, Size.Large, "mb-2", "form-control form-control-lg mb-2")]
-    [InlineData(ControlKind.Select, Size.Medium, null, "form-select")]
-    [InlineData(ControlKind.Select, Size.Small, "w-auto", "form-select form-select-sm w-auto")]
     [InlineData(ControlKind.Check, Size.Small, "me-1", "form-check-input me-1")]
     public void Control_classes_are_the_ones_the_pages_wrote(ControlKind kind, Size size, string? css, string expected)
         => Assert.Equal(expected, ControlState.Css(new ControlOptions { Kind = kind, Size = size, Css = css }));
@@ -50,25 +48,6 @@ public sealed class ControlTagHelperTests
         => Assert.Equal("<input class=\"form-control input-validation-error\" />",
             Run(new PemsInputTagHelper(null!, UiTestRenderer.Instance), "pems-input", [new("class", "input-validation-error")]));
 
-    private static async Task<string> RunAsync(TagHelper helper, string tag, TagHelperAttributeList attributes, string inner = "")
-    {
-        var context = new TagHelperContext(tag, new TagHelperAttributeList(), new Dictionary<object, object>(), "c");
-        var output = new TagHelperOutput(tag, attributes, (_, _) => Task.FromResult<TagHelperContent>(new DefaultTagHelperContent().SetHtmlContent(inner)));
-        output.Content.SetHtmlContent(inner);
-        await helper.ProcessAsync(context, output);
-        using var writer = new StringWriter();
-        output.WriteTo(writer, HtmlEncoder.Default);
-        return writer.ToString();
-    }
-
-    [Theory]
-    [InlineData(null, "form-label")]
-    [InlineData("small", "form-label small")]
-    [InlineData("small fw-bold", "form-label small fw-bold")]
-    public async Task A_label_gets_the_form_label_class_first(string? css, string expected)
-        => Assert.Equal($"<label class=\"{expected}\" for=\"qty\">Quantity</label>",
-            await RunAsync(new PemsLabelTagHelper(null!, UiTestRenderer.Instance) { Css = css }, "pems-label", [new("for", "qty")], "Quantity"));
-
     [Theory]
     [InlineData(true, null, "dropdown-menu dropdown-menu-end")]
     [InlineData(false, "w-100", "dropdown-menu w-100")]
@@ -93,29 +72,7 @@ public sealed class ControlTagHelperTests
     [Fact]
     public void A_tab_strip_keeps_role_and_id()
         => Assert.Equal("<ul class=\"nav nav-tabs mb-3\" id=\"docTabs\" role=\"tablist\"><li>t</li></ul>",
-            Run(new PemsNavTagHelper(UiTestRenderer.Instance) { Css = "mb-3" }, "pems-nav", [new("id", "docTabs"), new("role", "tablist")], "<li>t</li>"));
-
-    [Fact]
-    public void A_breadcrumb_is_an_ol()
-        => Assert.Equal("<ol class=\"breadcrumb mb-0 small\"><li>a</li></ol>", Run(new PemsBreadcrumbTagHelper(UiTestRenderer.Instance) { Css = "mb-0 small" }, "pems-crumb-trail", [], "<li>a</li>"));
-
-    [Theory]
-    [InlineData(false, false, null, "table")]
-    [InlineData(true, false, null, "table table-enterprise")]
-    [InlineData(true, true, "mb-0", "table table-enterprise table-sm mb-0")]
-    [InlineData(false, true, "vs-dense mb-0", "table table-sm vs-dense mb-0")]
-    public void Table_classes(bool enterprise, bool small, string? css, string expected) => Assert.Equal(expected, FrameState.Table(enterprise, small, css));
-
-    [Fact]
-    public void A_table_keeps_its_attributes_and_rows()
-        => Assert.Equal("<table class=\"table table-enterprise table-sm mb-0\" id=\"permTable\"><tbody><tr><td>x</td></tr></tbody></table>",
-            Run(new PemsTableFrameTagHelper(UiTestRenderer.Instance) { Kind = "enterprise", Size = "sm", Css = "mb-0" }, "pems-table", [new("id", "permTable")], "<tbody><tr><td>x</td></tr></tbody>"));
-
-    [Theory]
-    [InlineData(true, false, null, "list-group-item list-group-item-action")]
-    [InlineData(true, true, "d-flex", "list-group-item list-group-item-action active d-flex")]
-    [InlineData(false, false, null, "list-group-item")]
-    public void List_group_item_classes(bool action, bool active, string? css, string expected) => Assert.Equal(expected, FrameState.ListGroupItem(action, active, css));
+            UiTestRenderer.Html<PemsNav>(new NavOptions { Css = "mb-3", Attributes = new Dictionary<string, object> { ["id"] = "docTabs", ["role"] = "tablist" } }, "<li>t</li>"));
 
     [Theory]
     [InlineData("success", null, "toast align-items-center text-bg-success border-0 show")]
@@ -126,13 +83,4 @@ public sealed class ControlTagHelperTests
     public void A_toast_keeps_its_attributes_and_body()
         => Assert.Equal("<div class=\"toast align-items-center text-bg-success border-0 show\" role=\"alert\" data-bs-delay=\"5000\"><div class=\"toast-body\">x</div></div>",
             Run(new PemsToastTagHelper(UiTestRenderer.Instance) { Tone = "success" }, "pems-toast", [new("role", "alert"), new("data-bs-delay", "5000")], "<div class=\"toast-body\">x</div>"));
-
-    [Fact]
-    public void A_list_group_item_is_a_link_by_default_and_keeps_its_attributes()
-        => Assert.Equal("<a class=\"list-group-item list-group-item-action active\" href=\"/x\">t</a>",
-            Run(new PemsListGroupItemTagHelper(null!, UiTestRenderer.Instance) { IsAction = true, Active = true }, "pems-list-group-item", [new("href", "/x")], "t"));
-
-    [Fact]
-    public void A_list_group_item_can_be_a_div()
-        => Assert.StartsWith("<div class=\"list-group-item\"", Run(new PemsListGroupItemTagHelper(null!, UiTestRenderer.Instance) { As = "div" }, "pems-list-group-item", [], "t"));
 }

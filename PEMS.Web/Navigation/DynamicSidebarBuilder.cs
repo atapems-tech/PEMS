@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Security.Claims;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
@@ -44,7 +43,7 @@ public class DynamicSidebarBuilder(INavigationMenuService menu, MenuVisibility v
     /// <summary>SCRUM-575: how long the visible items of a permission set are shared; a change of the menu clears them at once, a change of a role or an administrator override shows within this delay.</summary>
     public const int MenuCacheSeconds = 60;
 
-    public async Task<List<SidebarNode>> BuildAsync(ClaimsPrincipal user, IReadOnlyList<string> roles, SidebarRouteContext route,
+    public async Task<List<SidebarNode>> BuildAsync(IReadOnlyList<string> roles, SidebarRouteContext route,
         Func<NavigationMenuItemDto, string?> href, Func<string, string> localize)
     {
         var items = await menu.GetMenuAsync();

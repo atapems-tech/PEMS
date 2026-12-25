@@ -9,7 +9,6 @@ public class WorkflowInstanceDto
     public string Status { get; set; } = "";
     public int? CurrentStageId { get; set; }
     public string? CurrentStageName { get; set; }
-    public string? CurrentOwnerRole { get; set; }
     public DateTime StartDate { get; set; }
     public DateTime? CompletionDate { get; set; }
     public List<WorkflowInstanceStageDto> PendingStages { get; set; } = new();

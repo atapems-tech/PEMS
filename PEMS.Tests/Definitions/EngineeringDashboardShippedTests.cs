@@ -75,7 +75,7 @@ public sealed class EngineeringDashboardShippedTests
     public void A_chosen_discipline_narrows_only_who_is_not_held_to_one()
     {
         var where = Payload("eng-dash-documents")["parameters"]!["where"]!.AsObject();
-        Assert.True(RecordWhereWhen.Shape(where["$when"], where));
+        Assert.True(RecordWhereWhen.Shape(where["$when"]));
         string? Asked(string name) => name == "disciplineId" ? "7" : null;
 
         var all = RecordWhereWhen.Apply(where, Asked, new HashSet<string> { "EngineeringDocuments.ViewAllDisciplines" })!;
@@ -98,7 +98,7 @@ public sealed class EngineeringDashboardShippedTests
     public void A_right_stands_alone_or_beside_a_parameter(string when, bool valid)
     {
         var where = new JsonObject { ["$when"] = JsonNode.Parse(when) };
-        Assert.Equal(valid, RecordWhereWhen.Shape(where["$when"], where));
+        Assert.Equal(valid, RecordWhereWhen.Shape(where["$when"]));
     }
 
     [Fact]

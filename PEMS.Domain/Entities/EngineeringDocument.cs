@@ -1,6 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
-
-namespace PEMS.Domain.Entities;
+﻿namespace PEMS.Domain.Entities;
 
 /// <summary>
 /// نوع تخصصی "مدرک مهندسی" از Enterprise Document Core (Document). فقط فیلدهای خاص خودش را دارد؛

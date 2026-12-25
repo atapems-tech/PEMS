@@ -9,8 +9,6 @@ public static class PartNoGenerationMethods
 
     /// <summary>سیستم شماره‌ی قطعه را خودکار تولید می‌کند. فقط پرچم پیکربندی است؛ رفتار آن در فاز ۲ پیاده‌سازی می‌شود.</summary>
     public const string Api = "API";
-
-    public static readonly string[] All = { Manual, Api };
 }
 
 /// <summary>

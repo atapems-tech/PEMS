@@ -105,8 +105,6 @@ public interface IWorkflowDefinitionService
 
     /// <summary>Phase 4: رها کردن Draft/Validated (ردیف حذف نمی‌شود؛ وضعیت Discarded). اگر Instance یا Binding به آن ارجاع دارد رد می‌شود.</summary>
     Task<WorkflowVersion> DiscardDraftAsync(int versionId, WorkflowActor actor, CancellationToken ct = default, byte[]? expectedRowVersion = null);
-
-    Task<IReadOnlyList<WorkflowConfigAudit>> GetAuditAsync(int? definitionId = null, int? versionId = null, CancellationToken ct = default);
 }
 
 // ---------------------------------------------------------------------------
@@ -144,7 +142,6 @@ public interface IWorkflowBindingService
 
     Task<WorkflowBinding> ChangeAsync(int bindingId, int? pinnedVersionId, DateTime? effectiveFrom, DateTime? effectiveTo, WorkflowActor actor, CancellationToken ct = default);
     Task DeactivateAsync(int bindingId, WorkflowActor actor, CancellationToken ct = default);
-    Task ActivateAsync(int bindingId, WorkflowActor actor, CancellationToken ct = default);
 
     /// <summary>null = هیچ Binding صریحی نیست (مسیر Legacy). چند Binding = WorkflowBindingAmbiguousException.</summary>
     Task<WorkflowBindingResolution?> ResolveAsync(string module, string entityType, string context, DateTime? at = null, CancellationToken ct = default);
@@ -173,7 +170,6 @@ public interface IWorkflowActionRegistry
 
 public interface IWorkflowConditionEvaluator
 {
-    IReadOnlyCollection<string> SupportedFields { get; }
     /// <summary>خطاهای نحوی/فیلدهای نامعتبر. لیست خالی = معتبر.</summary>
     IReadOnlyList<string> Validate(string? expression);
     /// <summary>عبارت خالی = true. عبارت نامعتبر = InvalidOperationException (Fail-closed).</summary>
@@ -249,12 +245,10 @@ public class WorkflowActorResolutionException : InvalidOperationException
 }
 
 /// <summary>
-/// تأمین Fact های کسب‌وکاری یک موجودیت برای شرط‌های مرحله/گذار (مثلاً IsNewManufacturer). فیلدهای اعلام‌شده
-/// به گرامر ارزیاب شرط افزوده می‌شوند؛ مقدارها به‌صورت رشته ("true"/"false"/عدد/متن) برگردانده می‌شوند.
+/// تأمین Fact های کسب‌وکاری یک موجودیت برای شرط‌های مرحله/گذار (مثلاً IsNewManufacturer)؛ مقدارها به‌صورت رشته ("true"/"false"/عدد/متن) برگردانده می‌شوند.
 /// </summary>
 public interface IWorkflowBusinessContextProvider
 {
-    IReadOnlyCollection<string> SupportedFields { get; }
     bool Supports(string module, string businessObjectType);
     Task<IReadOnlyDictionary<string, string?>> GetFactsAsync(string module, string businessObjectType, int businessObjectId, CancellationToken ct = default);
 }

@@ -1,7 +1,7 @@
 // PEMS.UI slug field (SCRUM-1251, redesign W1-B, design §3.4d). Every definition and sub-object has a slug made from its English name; the field
 // component writes it as a read-only input:
 //   <input readonly data-pems-slug='{"from":"nameEn","check":{"url":"/...","scope":{"module":"module"},"taken":"..."}}'>
-// While the item is a draft the slug follows the field named in "from" as it is typed (make() below; the C# twin is PEMS.UI SlugRule.Make and
+// While the item is a draft the slug follows the field named in "from" as it is typed (make() below; the server twin is Slug.FromName and
 // tools/js-tests/slug-cases.json is run by both). With "check", once the name stops changing (400 ms) the page asks the local data source (SCRUM-1252:
 // /d/slug-available?f.kind=eq:field, the url) with the filters f.slug=eq:<slug>, f.self=eq:<the slug the form opened with> and f.<argument>=eq:<value> for each
 // "scope" entry (argument name to a field of the form). The first item of the answer is { available, suggestion, problem, message }: a slug that is not
