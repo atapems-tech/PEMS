@@ -505,29 +505,49 @@
           "title": { "en": "Raise a finding from a reading", "fa": "ثبت یافته از قرائت" },
           "success": { "en": "The finding was recorded.", "fa": "یافته ثبت شد." },
           "redirect": "/Reliability/ConditionMonitoring?equipmentId={equipmentId}",
-          "handler": "entity.create",
-          "entity": "Finding",
-          "map": {
-            "conditionReadingId": "ConditionReadingId",
-            "description": "Description",
-            "recommendedAction": "RecommendedAction",
-            "failureModeId": "FailureModeId",
-            "failureCauseId": "FailureCauseId"
-          },
-          "required": ["ConditionReadingId", "Description"],
-          "transform": {
-            "EquipmentId": [
-              {
-                "kind": "copyFrom",
-                "entity": "ConditionMonitoringPoint",
-                "key": { "entity": "ConditionReading", "key": "conditionReadingId", "property": "ConditionMonitoringPointId" },
-                "property": "EquipmentId"
+          "steps": [
+            {
+              "as": "reading",
+              "handler": "record.read",
+              "parameters": { "recordType": "reliability.condition-reading", "missing": { "en": "The related record was not found.", "fa": "رکورد مرتبط پیدا نشد." } },
+              "values": { "id": "field:conditionReadingId" }
+            },
+            {
+              "as": "point",
+              "handler": "record.read",
+              "parameters": { "recordType": "reliability.condition-point", "missing": { "en": "The related record was not found.", "fa": "رکورد مرتبط پیدا نشد." } },
+              "values": { "id": "step:reading.point" }
+            },
+            {
+              "as": "finding",
+              "handler": "record.create",
+              "parameters": {
+                "recordType": "reliability.finding",
+                "gate": "create",
+                "map": {
+                  "conditionReadingId": "condition-reading",
+                  "description": "description",
+                  "recommendedAction": "recommended-action",
+                  "failureModeId": "failure-mode",
+                  "failureCauseId": "failure-cause",
+                  "equipment": "equipment",
+                  "observedAt": "observed-at",
+                  "condition": "condition"
+                },
+                "required": ["condition-reading", "description"]
+              },
+              "values": {
+                "conditionReadingId": "field:conditionReadingId",
+                "description": "field:description",
+                "recommendedAction": "field:recommendedAction",
+                "failureModeId": "field:failureModeId",
+                "failureCauseId": "field:failureCauseId",
+                "equipment": "step:point.equipment",
+                "observedAt": "step:reading.reading-date",
+                "condition": "step:reading.evaluation-status"
               }
-            ],
-            "ObservedAt": [{ "kind": "copyFrom", "entity": "ConditionReading", "key": "conditionReadingId", "property": "ReadingDate" }],
-            "Condition": [{ "kind": "copyFrom", "entity": "ConditionReading", "key": "conditionReadingId", "property": "EvaluationStatus" }]
-          },
-          "defaults": { "Status": "Open", "IsActive": true, "CreatedDate": "$now" }
+            }
+          ]
         },
         "fields": [
           { "name": "conditionReadingId", "label": { "en": "Condition reading id", "fa": "شناسه‌ی قرائت" }, "kind": "number", "required": true },

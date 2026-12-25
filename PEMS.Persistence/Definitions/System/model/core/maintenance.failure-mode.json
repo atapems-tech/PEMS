@@ -173,10 +173,14 @@
             "title": { "en": "Deactivate the failure mode", "fa": "غیرفعال‌سازی حالت خرابی" },
             "success": { "en": "Failure mode deactivated.", "fa": "حالت خرابی غیرفعال شد." },
             "redirectBack": true,
-            "handler": "entity.update",
-            "entity": "FailureMode",
-            "map": { "active": "IsActive" },
-            "transform": { "IsActive": [{ "kind": "compute", "expression": "false" }] }
+            "steps": [
+              {
+                "as": "mode",
+                "handler": "record.update",
+                "parameters": { "recordType": "maintenance.failure-mode", "permission": "MaintenanceMasterData.Edit", "map": { "active": "is-active" } },
+                "values": { "id": "field:id", "active": "literal:false" }
+              }
+            ]
           }
         }
       }
