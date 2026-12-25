@@ -4,11 +4,11 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 
 | Tier | Files | Tests (Fact/Theory attributes) |
 |---|---|---|
-| free | 329 | 2435 |
-| source-scan | 102 | 823 |
-| in-memory | 125 | 973 |
+| free | 331 | 2446 |
+| source-scan | 101 | 814 |
+| in-memory | 126 | 986 |
 | host | 3 | 9 |
-| sql | 37 | 168 |
+| sql | 38 | 175 |
 
 | Tier | File | Classes | Tests |
 |---|---|---|---|
@@ -174,6 +174,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/ModelUniqueTests.cs | ModelUniqueTests | 7 |
 | free | Definitions/ModelWorkflowRuntimeTests.cs | ModelWorkflowRuntimeTests | 8 |
 | free | Definitions/ModuleSwitchTests.cs | ModuleSwitchTests | 12 |
+| free | Definitions/MovedMembersTests.cs | MovedMembersTests | 2 |
 | free | Definitions/MrsImportShippedTests.cs | MrsImportShippedTests | 11 |
 | free | Definitions/NavigationVisibilityDefinitionsTests.cs | NavigationVisibilityDefinitionsTests | 2 |
 | free | Definitions/OneDataEngineShippedTests.cs | OneDataEngineShippedTests | 4 |
@@ -186,6 +187,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/OrganizationTeamMemberShippedTests.cs | OrganizationTeamMemberShippedTests | 9 |
 | free | Definitions/OrganizationTeamShippedTests.cs | OrganizationTeamShippedTests | 12 |
 | free | Definitions/OwnershipPreflightReportTests.cs | OwnershipPreflightReportTests | 2 |
+| free | Definitions/PackageDraftsTests.cs | PackageDraftsTests | 7 |
 | free | Definitions/PageBlocksTests.cs | PageBlocksTests | 3 |
 | free | Definitions/PageDetailsTests.cs | PageDetailsTests | 3 |
 | free | Definitions/PageFilterChoicesTests.cs | PageFilterChoicesTests | 5 |
@@ -231,7 +233,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/RecordRanksSqlTests.cs | RecordRanksSqlTests | 2 |
 | free | Definitions/RecordRanksTests.cs | RecordRanksTests | 16 |
 | free | Definitions/RecordReadColumnsTests.cs | RecordReadColumnsTests | 7 |
-| free | Definitions/RecordReferenceDataTests.cs | RecordReferenceDataTests | 10 |
+| free | Definitions/RecordReferenceDataTests.cs | RecordReferenceDataTests | 11 |
 | free | Definitions/RecordReminderTests.cs | RecordReminderTests | 3 |
 | free | Definitions/RecordResolveTests.cs | RecordResolveTests | 6 |
 | free | Definitions/RecordRollupTests.cs | RecordRollupTests | 6 |
@@ -315,7 +317,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Deployment/DefinitionPackagesTests.cs | DefinitionPackagesTests | 4 |
 | free | Deployment/FeedPlannerTests.cs | FeedPlannerTests | 6 |
 | free | Deployment/MigrationPackageTests.cs | MigrationPackageTests | 9 |
-| free | Deployment/PackageBuilderTests.cs | PackageBuilderTests | 4 |
+| free | Deployment/PackageBuilderTests.cs | PackageBuilderTests | 5 |
 | free | Engineering/ReportingPeriodTests.cs | ReportingPeriodTests | 8 |
 | free | FileStorage/CredentialProtectorTests.cs | CredentialProtectorTests | 3 |
 | free | FileStorage/FileSystemStorageProviderClientTests.cs | FileSystemStorageProviderClientTests | 10 |
@@ -369,7 +371,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | in-memory | Definitions/AuditTemporaryKeySqlTests.cs | AuditTemporaryKeySqlTests | 1 |
 | in-memory | Definitions/AuthorizationReportDefinitionsTests.cs | AuthorizationReportDefinitionsTests | 2 |
 | in-memory | Definitions/BarcodeShippedTests.cs | BarcodeShippedTests | 17 |
-| in-memory | Definitions/DatabaseUpdateDefinitionsTests.cs | DatabaseUpdateDefinitionsTests | 3 |
+| in-memory | Definitions/DatabaseUpdateDefinitionsTests.cs | DatabaseUpdateDefinitionsTests | 4 |
 | in-memory | Definitions/DatabaseViewEntityTests.cs | DatabaseViewEntityTests | 3 |
 | in-memory | Definitions/DefaultAccessTests.cs | DefaultAccessTests | 3 |
 | in-memory | Definitions/DefinitionCutoverTests.cs | DefinitionCutoverTests | 14 |
@@ -389,6 +391,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | in-memory | Definitions/MaintenanceSeedShippedTests.cs | MaintenanceSeedShippedTests | 3 |
 | in-memory | Definitions/MenuDefinitionsTests.cs | MenuDefinitionsTests | 11 |
 | in-memory | Definitions/ModelAdoptionSqlTests.cs | ModelAdoptionSqlTests | 5 |
+| in-memory | Definitions/ModelAdoptionTableTests.cs | ModelAdoptionTableTests | 10 |
 | in-memory | Definitions/ModelAttachmentsTests.cs | ModelAttachmentsTests | 13 |
 | in-memory | Definitions/ModelEntityLookupSqlTests.cs | ModelEntityLookupSqlTests | 1 |
 | in-memory | Definitions/ModelFlowActorChainTests.cs | ModelFlowActorChainTests | 3 |
@@ -404,7 +407,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | in-memory | Definitions/OperationRolesAndValidationTests.cs | RolesTestService, OperationRolesAndValidationTests | 3 |
 | in-memory | Definitions/OperationTests.cs | OpTestData, OpTestService, OperationTests | 15 |
 | in-memory | Definitions/PermissionMatrixDefinitionsTests.cs | PermissionMatrixDefinitionsTests | 3 |
-| in-memory | Definitions/PermissionSetTests.cs | PermissionSetTests | 11 |
+| in-memory | Definitions/PermissionSetTests.cs | PermissionSetTests | 12 |
 | in-memory | Definitions/PersonReadStepTests.cs | PersonReadStepTests | 2 |
 | in-memory | Definitions/PoAuthorityRuleShippedTests.cs | PoAuthorityRuleShippedTests | 6 |
 | in-memory | Definitions/ProductionCreateDefinitionsTests.cs | ProductionCreateDefinitionsTests | 1 |
@@ -412,7 +415,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | in-memory | Definitions/RecordAuditSqlTests.cs | RecordAuditSqlTests | 1 |
 | in-memory | Definitions/RecordPhaseAccessTests.cs | RecordPhaseAccessTests | 24 |
 | in-memory | Definitions/RecordReadPickTests.cs | RecordReadPickTests | 5 |
-| in-memory | Definitions/ReferenceDataApplierTests.cs | ReferenceDataApplierTests | 21 |
+| in-memory | Definitions/ReferenceDataApplierTests.cs | ReferenceDataApplierTests | 22 |
 | in-memory | Definitions/ReferenceTableAddOnlyTests.cs | ReferenceTableAddOnlyTests | 4 |
 | in-memory | Definitions/RefusalTextsTests.cs | RefusalTextsTests | 7 |
 | in-memory | Definitions/RolesDefinitionsTests.cs | RolesDefinitionsTests | 4 |
@@ -493,7 +496,6 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | source-scan | Definitions/MaintenanceCalendarShippedTests.cs | MaintenanceCalendarShippedTests | 7 |
 | source-scan | Definitions/MaterialRequisitionDefinitionTests.cs | MaterialRequisitionDefinitionTests | 12 |
 | source-scan | Definitions/MocDefinitionTests.cs | MocDefinitionTests | 3 |
-| source-scan | Definitions/ModelAdoptionTableTests.cs | ModelAdoptionTableTests | 9 |
 | source-scan | Definitions/ModelBasisTests.cs | ModelBasisTests | 10 |
 | source-scan | Definitions/ModelSectionsTests.cs | ModelSectionsTests | 7 |
 | source-scan | Definitions/PartCatalogueAccessShippedTests.cs | PartCatalogueAccessShippedTests | 6 |
@@ -591,7 +593,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | sql | Definitions/ModelFlowSeparationTests.cs | ModelFlowSeparationTests | 19 |
 | sql | Definitions/ModelFlowTimerSqlTests.cs | ModelFlowTimerSqlTests | 1 |
 | sql | Definitions/ModelFlowVoteSqlTests.cs | ModelFlowVoteSqlTests | 1 |
-| sql | Definitions/ModelReferenceDataSqlTests.cs | ModelReferenceDataSqlTests | 2 |
+| sql | Definitions/ModelReferenceDataSqlTests.cs | ModelReferenceDataSqlTests | 3 |
 | sql | Definitions/ModelViewsSqlTests.cs | ModelViewsSqlTests | 4 |
 | sql | Definitions/OptionSearchTests.cs | OptionSearchTests | 6 |
 | sql | Definitions/PlatformModelsShippedTests.cs | PlatformModelsShippedTests | 6 |
@@ -602,6 +604,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | sql | Deployment/DatabaseInitializerTests.cs | DatabaseInitializerTests | 9 |
 | sql | Deployment/DatabaseUpdateServiceSqlTests.cs | DatabaseUpdateServiceSqlTests | 2 |
 | sql | Deployment/DatabaseUpgradePathSqlTests.cs | DatabaseUpgradePathSqlTests, FreshInstall | 2 |
+| sql | Deployment/DefinitionInstallTests.cs | DefinitionInstallTests | 6 |
 | sql | Deployment/OldUploadsMigrationTests.cs | OldUploadsMigrationTests | 2 |
 | sql | Deployment/StartLockSqlTests.cs | StartLockSqlTests | 1 |
 | sql | Deployment/StartReportTests.cs | StartReportTests | 10 |

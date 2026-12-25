@@ -1,4 +1,4 @@
 # path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
 PEMS.Persistence/Context/PEMSDbContext.Saving.cs | clean | a728e4dd2f |  | 
 PEMS.Persistence/Context/PEMSDbContext.cs | clean | b4380cd1ac |  | 
-PEMS.Persistence/Context/SecretColumns.cs | clean | 66c5d3409e |  | 
+PEMS.Persistence/Context/SecretColumns.cs | ok | 66c5d3409e |  | SCRUM-1398

@@ -3,6 +3,7 @@ PEMS.Persistence/Definitions/AdminDefinitionTables.cs | clean | 0ce7ebe100 |  |
 PEMS.Persistence/Definitions/ChangeSetTables.cs | clean | 00d370ac8f |  | 
 PEMS.Persistence/Definitions/EfDefinitionGrantStore.cs | clean | 8594788410 |  | 
 PEMS.Persistence/Definitions/FileDefinitionStore.cs | clean | eaa54f8eb1 |  | 
+PEMS.Persistence/Definitions/FixedModels.cs | ok | 1c75a76adc |  | SCRUM-1398
 PEMS.Persistence/Definitions/PermissionDefinitionAccess.cs | ok | f342d85a63 |  | SCRUM-1387
 PEMS.Persistence/Definitions/ReferenceDataApplier.cs | clean | c7a28ea9bd |  | 
 PEMS.Persistence/Definitions/ReferenceDataCatalog.cs | clean | 1f836e7258 |  | 

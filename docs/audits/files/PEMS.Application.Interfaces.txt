@@ -7,8 +7,8 @@ PEMS.Application/Interfaces/IBreakGlassService.cs | clean | f1b80236fd |  |
 PEMS.Application/Interfaces/IBuildEntitlementService.cs | clean | d668405033 |  | 
 PEMS.Application/Interfaces/ICredentialProtector.cs | clean | da51df7cfb |  | 
 PEMS.Application/Interfaces/ICurrentUserContext.cs | clean | 3946effbf2 |  | 
-PEMS.Application/Interfaces/IDatabaseUpdateService.cs | clean | 4930115a0f |  | 
-PEMS.Application/Interfaces/IDefinitionDesigner.cs | clean | 0a5451b1ee |  | 
+PEMS.Application/Interfaces/IDatabaseUpdateService.cs | clean | 162403a66a |  | 
+PEMS.Application/Interfaces/IDefinitionDesigner.cs | ok | 0a5451b1ee |  | SCRUM-1398
 PEMS.Application/Interfaces/IDefinitionWorkbench.cs | clean | 42827cad93 |  | 
 PEMS.Application/Interfaces/IDisciplineMasterService.cs | clean | 463d31fef2 |  | 
 PEMS.Application/Interfaces/IEmailSender.cs | clean | 0de3899958 |  | 
@@ -31,11 +31,11 @@ PEMS.Application/Interfaces/INotificationService.cs | clean | 00f3ab89f6 |  |
 PEMS.Application/Interfaces/INumberingPageService.cs | clean | bcadd8eb84 |  | 
 PEMS.Application/Interfaces/INumberingSchemeService.cs | clean | d2bad0e95c |  | 
 PEMS.Application/Interfaces/INumberingService.cs | ok | 93fb08fe73 |  | SCRUM-1133
-PEMS.Application/Interfaces/IPackageBuilder.cs | clean | 537227a3af |  | 
+PEMS.Application/Interfaces/IPackageBuilder.cs | clean | dd5337b5da |  | 
 PEMS.Application/Interfaces/IPermissionMatrixPageService.cs | clean | b50f923caf |  | 
 PEMS.Application/Interfaces/IPermissionService.cs | clean | 06f4442882 |  | 
 PEMS.Application/Interfaces/IRecordCreator.cs | ok | 25ecdf50c6 |  | SCRUM-1133
-PEMS.Application/Interfaces/IRecordRows.cs | clean | d7ad913962 |  | 
+PEMS.Application/Interfaces/IRecordRows.cs | ok | d7ad913962 |  | SCRUM-1398
 PEMS.Application/Interfaces/IRecoveryEventService.cs | clean | 2ce3ed7665 |  | 
 PEMS.Application/Interfaces/IRichTextSanitizerService.cs | clean | c7277c615a |  | 
 PEMS.Application/Interfaces/IRoleModuleActionService.cs | clean | 7bc96c19d3 |  | 
