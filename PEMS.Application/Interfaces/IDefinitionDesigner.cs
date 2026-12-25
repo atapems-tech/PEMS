@@ -41,12 +41,6 @@ public interface IDefinitionDesigner
     [PEMS.Application.Common.PemsOperation("Designer", "CreateAction", "Definitions.Create")]
     Task<(bool Success, string? Error)> CreateActionAsync(string key, string? appKey, string model, string action, string? argsJson, string successEn, string successFa, string? redirect, string actor);
 
-    // ---- SCRUM-812: the data-source designer edits the settings of a list
-
-    /// <summary>The settings of a list data source draft: the model it reads (module.model; the entity of a table without a model, provider entity), the fields shown, the fields the search reads, the default sort, the fixed row scope (a JSON object property to value) and the page size.</summary>
-    [PEMS.Application.Common.PemsOperation("Designer", "SetEntityGrid", "Definitions.Edit")]
-    Task<(bool Success, string? Error)> SetEntityGridAsync(string reference, string entity, string? fields, string? searchFields, string? sort, string? whereJson, string? pageSize, string actor);
-
     // ---- SCRUM-813: the menu designer moves an item under another parent
 
     /// <summary>Moves the item <paramref name="itemKey"/> of a menu draft under <paramref name="parent"/> (empty = the top level) at the order <paramref name="order"/>.</summary>

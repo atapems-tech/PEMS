@@ -281,7 +281,7 @@ the platform permission sets.
 | workflow | `rows` | `rows` (SCRUM-1250) |
 | workflow | (added, record workflows) | `legacy` = `{ "workflow", "recordType" (when one record type names it), "stages": { key: key } }` |
 | screen | every property | `screen.<same>` |
-| module | `enabled`, `order` | `module.<same>` |
+| module | `enabled`, `enabledFrom`, `order`, `license` | `module.<same>` |
 | page | the whole page | `pages.<old key>` of its model or of its own screen |
 | form, data-source, action | the whole document | `forms` / `sources` / `actions` `.<old key>` of its owner |
 | permission-set | the whole document | `permissions.<old key>` of its module |

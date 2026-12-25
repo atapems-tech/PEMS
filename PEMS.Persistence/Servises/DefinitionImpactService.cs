@@ -67,8 +67,10 @@ public sealed class DefinitionImpactService(PEMSDbContext db, IEnumerable<IDefin
     public async Task<DraftedDefinitions> DraftsOfAsync(IReadOnlyCollection<int> ids, CancellationToken ct = default)
     {
         var rows = new List<DraftedRow>();
-        foreach (var id in ids.Distinct())
-            if (await LoadAsync(id, ct) is { } def && OpenDraft(def) is { } draft) rows.Add(await DraftedAsync(def, draft, ct));
+        var asked = ids.Distinct().ToList();
+        var found = await db.Definitions.AsNoTracking().Include(d => d.Versions).Where(d => asked.Contains(d.DefinitionId)).ToListAsync(ct);
+        foreach (var def in found.OrderBy(d => asked.IndexOf(d.DefinitionId)))
+            if (OpenDraft(def) is { } draft) rows.Add(await DraftedAsync(def, draft, ct));
         return new DraftedDefinitions(rows);
     }
 

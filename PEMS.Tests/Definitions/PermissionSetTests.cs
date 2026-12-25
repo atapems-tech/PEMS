@@ -75,8 +75,9 @@ public sealed class PermissionSetTests
         Assert.Empty(Check("""{ "module": "ToolLoans", "roles": [ { "name": "ToolLoans.Keeper", "title": { "fa": "انباردار", "en": "Keeper" } } ], "grants": [ { "permission": "tool-loans.loan.read", "roles": ["ToolLoans.Keeper"] }, { "permission": "tool-loans.board.read", "roles": ["Admin"] } ] }"""));
         Assert.Contains(Check("""{ "module": "ToolLoans", "grants": [ { "permission": "survey.loan.read", "roles": ["Admin"] } ] }"""), e => e.Pointer == "/grants/0/permission" && e.Code == "not-declared");
         Assert.Contains(Check("""{ "module": "ToolLoans", "grants": [ { "permission": "tool-loans.Loan.read", "roles": ["Admin"] } ] }"""), e => e.Pointer == "/grants/0/permission" && e.Code == "not-declared");
-        Assert.Equal("tool-loans", PermissionSetKind.ModuleSlug("ToolLoans"));
-        Assert.Equal("survey", PermissionSetKind.ModuleSlug("Survey"));
+        Assert.Equal(["ToolLoans", "Survey", "Part2"], new[] { "tool-loans", "survey", "part-2" }.Select(Slug.PascalName));
+        Assert.True(PermissionSetKind.IsDerived("Part2", "part-2.item.read"));   // SCRUM-1412
+        Assert.False(PermissionSetKind.IsDerived("Toolloans", "tool-loans.loan.read"));
         Assert.True(PermissionSetKind.IsDerived("Survey", "survey.campaign.delete"));
         Assert.False(PermissionSetKind.IsDerived("Survey", "Survey.View"));
     }

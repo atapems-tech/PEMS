@@ -1812,7 +1812,7 @@ Every approval runs on the flow of its model. The old workflow runtime, its hand
 ## SCRUM-1269: a draft is seen before it is published
 
 - **`/preview/definition?ref=<app:kind:key>`** shows a draft of a model, screen, module, flow, page or form as it will look, or what is published when there is no draft. `&version=<n>` shows an older version, `&set=<id>` every draft of a change set together, `&show=<kind:key>` one of the screens listed on top. `DefinitionEditorLinks.Preview` writes the address.
-- **Sample rows only** (`DraftPreview.cs`, `SampleData.cs`): the pages are derived from the drafts over the published definitions, and every row and choice is made from the type of the field. No table is read, so a field without a column yet is shown like any other. The document runs no script and can send no form.
+- **Sample rows only** (`DraftPreview.cs`, `SampleData.cs`): the pages are derived from the drafts over the published definitions, and every row and choice is made from the type of the field. No table is read, so a field without a column yet is shown like any other. The document runs no script and can send no form. A list is a table with the `width` of its columns (`ColumnDescriptor.Width`).
 - **A flow is a picture** (`FlowPicture.cs`): one box per status, one arrow per step, drawn by `layered-diagram`.
 - A new component that reads its rows with a script shows nothing in a preview until `SampleComponentRenderer` draws it on the server.
 - Tests: `DraftPreviewTests.cs`, `DefinitionPreviewTests.cs`.
@@ -1821,6 +1821,7 @@ Every approval runs on the flow of its model. The old workflow runtime, its hand
 
 - **The rights of a module** (`/p/designer-module`, `KindDesigner.Rights.cs`): one row for every right of its models (see, add and change, delete, own `rights`), of the steps of its flows and of its pages, with the roles that get it. A right without a role is nobody's, so a new module is closed.
 - **Choose roles** writes the grant in the draft of the module, in the permission set that has it already, else in `<module>-rights`. It counts when the module is published. Taking a role out gives the right to nobody new; who has it already keeps it until it is taken back on the page of roles.
+- A module that is its settings alone gets sections with its first right and keeps every setting, its `license` too. The set is named by `Slug.PascalName`: `tool-loans` is `ToolLoans`, `part-2` is `Part2`.
 - Test: `KindDesignerRightsTests.cs`.
 
 ## SCRUM-65 and SCRUM-78: the look of a form and of a list, without JSON

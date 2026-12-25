@@ -105,7 +105,7 @@ public sealed class SampleComponentRenderer(IPemsComponentRenderer inner) : IPem
             Id = grid.Id, Title = Caption,
             Columns = shown.Select(c => new ColumnDescriptor
             {
-                Key = c.Key, Header = c.Header,
+                Key = c.Key, Header = c.Header, Width = c.Width,
                 Alignment = (c.Align ?? (c.Type == "number" ? "end" : "start")) switch { "end" => ColumnAlignment.End, "center" => ColumnAlignment.Center, _ => ColumnAlignment.Start },
                 Kind = c.Type switch { "date" => ValueKind.Date, "datetime" => ValueKind.DateTime, _ => ValueKind.Auto },
             }).ToList(),

@@ -85,7 +85,7 @@ HEAD_MAP = {
                  "transitions": ("transitions", None), "legacy": ("legacy", None), "timers": ("timers", None),
                  "facts": ("facts", None), "rows": ("rows", None), "contract": ("flow", "contract")},   # SCRUM-1250 (N4): flow timers
     "screen": None,   # every property of an old screen goes to the screen section unchanged
-    "module": {"enabled": ("module", "enabled"), "enabledFrom": ("module", "enabledFrom"), "order": ("module", "order"), "settings": ("settings", None)},   # SCRUM-1250 (wave 2f): the shell reads the settings groups
+    "module": {"enabled": ("module", "enabled"), "enabledFrom": ("module", "enabledFrom"), "order": ("module", "order"), "license": ("module", "license"), "settings": ("settings", None)},   # SCRUM-1250 (wave 2f): the shell reads the settings groups
 }
 NEW_KIND_OF = {"record-type": "model", "model": "model", "workflow": "flow", "screen": "screen", "module": "module", "page": "screen"}
 

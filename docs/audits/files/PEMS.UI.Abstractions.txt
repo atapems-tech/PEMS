@@ -1,6 +1,6 @@
 # path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
 PEMS.UI.Abstractions/BkChartSpec.cs | clean | 25c0b5c0c6 |  | 
-PEMS.UI.Abstractions/ColumnDescriptor.cs | clean | b052da0707 |  | 
+PEMS.UI.Abstractions/ColumnDescriptor.cs | clean | 34fa14e2c1 |  | 
 PEMS.UI.Abstractions/ComponentSettings.cs | clean | c1c5c7612f |  | 
 PEMS.UI.Abstractions/DefaultTexts.cs | clean | fa8c828044 |  | 
 PEMS.UI.Abstractions/FieldDescriptor.cs | clean | 1299a8cc57 |  | 

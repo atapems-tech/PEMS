@@ -62,6 +62,7 @@ public sealed class AdminDefinitionTablesTests
         Assert.Contains("[is-enabled] = ", sql, StringComparison.Ordinal);
         Assert.Contains(2, parameters);
         Assert.Contains(false, parameters);
+        Assert.Contains("[license] = ", sql, StringComparison.Ordinal);
     }
 
     [Fact]

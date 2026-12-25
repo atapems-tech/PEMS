@@ -127,33 +127,9 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
         return await workbench.CreateAsync("action", key.Trim(), appKey, $"{model} {action}", $"{model} {action}", payload.ToJsonString(), "Designer: action", actor);
     }
 
-    // ------------------------------------------------------------------ SCRUM-810, 811, 812, 813: typed editors
+    // ------------------------------------------------------------------ typed editors
 
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
-
-    public Task<(bool Success, string? Error)> SetEntityGridAsync(string reference, string entity, string? fields, string? searchFields, string? sort, string? whereJson, string? pageSize, string actor)
-        => EditAsync(reference, actor, "Designer: list", root =>
-        {
-            if (root is not JsonObject source || source["parameters"] is not JsonObject parameters) return "The data source has no parameters.";
-            if (string.IsNullOrWhiteSpace(entity)) return "Say which model the list reads (module.model).";
-            parameters[(string?)source["provider"] == "entity" ? "entity" : "recordType"] = entity.Trim();   // SCRUM-1398: a list reads a model; only a table without one is read as an entity
-            static JsonArray Names(string text) => new(text.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(n => (JsonNode?)JsonValue.Create(n)).ToArray());
-            if (Clean(fields) is { } f) parameters["fields"] = Names(f);
-            if (Clean(searchFields) is { } sf) parameters["search"] = Names(sf);
-            if (Clean(sort) is { } so) parameters["sort"] = Names(so);
-            if (Clean(whereJson) is { } wj)
-            {
-                var where = ParseJson(wj, out var error);
-                if (error != null || where is not JsonObject) return "The fixed row scope is a JSON object of property to value, for example { \"is-active\": true }.";
-                parameters["where"] = where;
-            }
-            if (Clean(pageSize) is { } ps)
-            {
-                if (!int.TryParse(ps, out var n) || n is < 1 or > 500) return "The page size is a number from 1 to 500.";
-                parameters["maxRows"] = n;
-            }
-            return null;
-        });
 
     public Task<(bool Success, string? Error)> MoveMenuItemAsync(string reference, string itemKey, string? parent, int order, string actor)
         => EditAsync(reference, actor, "Designer: move menu item " + itemKey, root =>

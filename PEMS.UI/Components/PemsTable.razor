@@ -8,7 +8,7 @@
         <tr>
             @foreach (var c in View.Columns)
             {
-                <th scope="col" class="pems-align-@c.Alignment.ToString().ToLowerInvariant()">@Locale.Text(c.Header)</th>
+                <th scope="col" class="pems-align-@c.Alignment.ToString().ToLowerInvariant()" style="@(c.Width is { } width ? $"inline-size:{width}px" : null)">@Locale.Text(c.Header)</th>
             }
         </tr>
     </thead>

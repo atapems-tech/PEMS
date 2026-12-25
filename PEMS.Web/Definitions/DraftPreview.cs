@@ -134,10 +134,9 @@ public sealed class DraftPreviews(DefinitionStore store, IDefinitionService defi
     public async Task<DraftPreview?> OfSetAsync(int set, CancellationToken ct = default)
     {
         if (!await ChangeSetTables.ReadyAsync(db, ct) || await ChangeSetTables.GetAsync(db, set, ct) is null) return null;
-        var ids = new List<int>();
-        foreach (var item in (await ChangeSetTables.ItemsAsync(db, set, ct)).Where(i => i.Status == ChangeSetItemStatus.Draft))
-            if (await ServedDefinitions.FindAsync(definitions, item.Reference, ct: ct) is { } served) ids.Add(served.Row.Id);
-        return Over(await impact.DraftsOfAsync(ids, ct));
+        var items = (await ChangeSetTables.ItemsAsync(db, set, ct)).Where(i => i.Status == ChangeSetItemStatus.Draft).ToList();
+        var rows = await ChangeSetTables.DefinitionsOfAsync(db, items, ct);
+        return Over(await impact.DraftsOfAsync(items.Select(i => (i.Kind, i.Key)).Where(rows.ContainsKey).Select(i => rows[i]).ToList(), ct));
     }
 
     private DraftPreview Over(DraftedDefinitions drafts)

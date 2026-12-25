@@ -34,4 +34,4 @@ PEMS.Application/Definitions/RegisteredDefinitions.cs | clean | 3bfd8960b2 |  |
 PEMS.Application/Definitions/ScreenFields.cs | clean | 429f597fe5 |  | 
 PEMS.Application/Definitions/ServedDefinitions.cs | fix | 54f64eb7c4 | module-names 1 | 
 PEMS.Application/Definitions/SlugAvailability.cs | clean | 5e7841c212 |  | 
-PEMS.Application/Definitions/Slugs.cs | clean | ec70d83b52 |  | 
+PEMS.Application/Definitions/Slugs.cs | clean | 9b0036c827 |  | 

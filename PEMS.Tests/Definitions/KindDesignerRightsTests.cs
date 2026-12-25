@@ -57,6 +57,31 @@ public sealed class KindDesignerRightsTests
     }
 
     [Fact]
+    public async Task A_module_that_is_its_settings_alone_keeps_every_one_of_them_when_it_gets_a_right()   // SCRUM-1412
+    {
+        var (designer, service) = await WorldAsync("""{ "enabled": false, "enabledFrom": "Features:HelpDesk:Enabled", "order": 7, "license": "desk" }""");
+        var (saved, error) = await designer.SaveRightAsync("help-desk", "help-desk.ticket.read", "Agent", User);
+        Assert.True(saved, error);
+        var draft = await DraftAsync(service);
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse("""{"slug":"help-desk","enabled":false,"enabledFrom":"Features:HelpDesk:Enabled","order":7,"license":"desk"}"""), draft["module"]), draft["module"]!.ToJsonString());
+        Assert.Equal("desk", Assert.Single(await designer.ModuleValuesAsync("help-desk")).License);
+    }
+
+    [Theory]
+    [InlineData("part-2", "Part2")]   // the name the slug maker gives a second module
+    [InlineData("x", "X")]
+    public async Task The_set_of_a_module_has_a_name_its_check_takes(string module, string name)   // SCRUM-1412
+    {
+        var (designer, service, _) = await KindDesignerTests.WorldAsync(("module", module, """{ "enabled": true }"""), ("model", module + ".item", Model));
+        Assert.True((await designer.SaveRightAsync(module, module + ".item.read", "Agent", User)).Success);
+        var item = (await service.ListAsync(new DefinitionListQuery("module", "core", null, null, [], 1, 20))).Items.Single(d => d.Key == module);
+        var draft = (JsonObject)JsonNode.Parse((await service.GetDraftAsync(item.Id)).Value!.PayloadJson)!;
+        var set = draft["permissions"]![module + "-rights"]!["payload"]!;
+        Assert.Equal(name, (string?)set["module"]);
+        Assert.Empty(new PermissionSetKind().Validate(set.ToJsonString(), new DefinitionLimits()));
+    }
+
+    [Fact]
     public async Task A_right_the_module_does_not_have_is_refused()
     {
         var (designer, _) = await WorldAsync("""{ "enabled": true }""");
