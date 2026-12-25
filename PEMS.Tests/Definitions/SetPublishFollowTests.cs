@@ -146,8 +146,8 @@ public sealed class SetPublishFollowTests
     [InlineData(1, "form", "permission-set", "record-type", "reference-data")]   // once for all of them
     [InlineData(1, "menu", "menu")]
     [InlineData(2, "menu", "reference-data")]
-    [InlineData(1, "form", "workflow", "workflow")]                        // SCRUM-1250: the old workflows are published, once
-    [InlineData(2, "permission-set", "workflow")]                          // after the roles they name
+    [InlineData(0, "form", "workflow")]                                    // SCRUM-1399: a workflow without a model brings nothing
+    [InlineData(1, "permission-set", "workflow")]
     public async Task The_module_data_runs_once_for_what_it_reads_and_a_failure_is_only_logged(int runs, params string[] kinds)
     {
         var scopes = new CountedScopes();
@@ -162,8 +162,8 @@ public sealed class SetPublishFollowTests
     [Theory]
     [InlineData(2, "model desk.task")]                                 // the sidebar, then the totals and permissions of the models
     [InlineData(2, "screen desk.view")]
-    [InlineData(2, "workflow desk.task")]                              // no sidebar, but the publish of the workflow
-    [InlineData(1, "workflow permit")]                                 // the old engine: it has no model
+    [InlineData(1, "workflow desk.task")]                              // no sidebar
+    [InlineData(0, "workflow permit")]                                 // it has no model
     [InlineData(2, "model desk.task", "permission-set desk")]          // the appliers do the models too: not twice
     public async Task SCRUM_1397_a_model_its_workflow_and_a_screen_run_what_they_bring_once(int runs, params string[] definitions)
     {

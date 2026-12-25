@@ -63,7 +63,7 @@ public sealed class KindDesignerRightsTests
         var (saved, error) = await designer.SaveRightAsync("help-desk", "help-desk.ticket.read", "Agent", User);
         Assert.True(saved, error);
         var draft = await DraftAsync(service);
-        Assert.Equal("""{"slug":"help-desk","enabled":false,"enabledFrom":"Features:HelpDesk:Enabled","order":7,"license":"desk"}""", draft["module"]!.ToJsonString());
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse("""{"slug":"help-desk","enabled":false,"enabledFrom":"Features:HelpDesk:Enabled","order":7,"license":"desk"}"""), draft["module"]), draft["module"]!.ToJsonString());
         Assert.Equal("desk", Assert.Single(await designer.ModuleValuesAsync("help-desk")).License);
     }
 

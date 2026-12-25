@@ -60,7 +60,7 @@ public sealed class PermissionSetKind : IDefinitionKind
             // SCRUM-1270: a set of a module on the four kinds may declare none and grant only the permissions its models derive
             if (Root["permissions"] is null or JsonArray { Count: 0 } && !new[] { "grants", "matrix", "actions", "roles" }.Any(s => Root[s] is JsonArray { Count: > 0 }) && Root["entities"] is not JsonObject { Count: > 0 })
                 Add("/permissions", "required", "Def_Err_Required", "A permission set declares at least one permission, grants the permissions its module's models derive, declares roles, or gives default rows (matrix, actions).");
-            foreach (var (p, at) in Each("permissions", "permission", "name, title, destructive", "permission-set.permission"))
+            foreach (var (p, at) in Each("permissions", "permission", "name, title, destructive", CatalogInputs.Of("permission-set.permission")))
             {
                 Named(p, at, Declared, n => Name.IsMatch(n) && IsOwn(n), "permission", $"A permission is named {Module}.Action.");
                 Label(p, at);
@@ -71,7 +71,7 @@ public sealed class PermissionSetKind : IDefinitionKind
         public void Roles()
         {
             var roles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var (role, at) in Each("roles", "role", "name, title, description", "permission-set.role"))
+            foreach (var (role, at) in Each("roles", "role", "name, title, description", CatalogInputs.Of("permission-set.role")))
             {
                 var system = PermissionSetApplier.Is(role["system"]);   // SCRUM-1151: a base role of the platform belongs to no module
                 Named(role, at, roles, n => RoleName.IsMatch(n) && (system || IsOwn(n)), "role", $"A role of the module is named {Module}.Role.");
@@ -84,7 +84,7 @@ public sealed class PermissionSetKind : IDefinitionKind
 
         public void Grants()
         {
-            foreach (var (grant, at) in Each("grants", "grant", "permission, roles", "permission-set.grant"))
+            foreach (var (grant, at) in Each("grants", "grant", "permission, roles", CatalogInputs.Of("permission-set.grant")))
             {
                 Errors.Expect(grant["keepActive"], IsYesNo, $"{at}/keepActive", "keepActive is true or false.");
                 if (!Gives(EntityJson.Str(grant["permission"])))
@@ -98,7 +98,7 @@ public sealed class PermissionSetKind : IDefinitionKind
         public void Replaces()
         {
             var olds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var (item, at) in Each("replaces", "replacement", "permission, by", "permission-set.replacement"))
+            foreach (var (item, at) in Each("replaces", "replacement", "permission, by", CatalogInputs.Of("permission-set.replacement")))
             {
                 var old = EntityJson.Str(item["permission"]);
                 if (old is null || !Name.IsMatch(old) || !IsOwn(old)) Add($"{at}/permission", "invalid-name", "Def_Err_Key", $"permission is an old permission of the module, named {Module}.Action.");
@@ -114,7 +114,7 @@ public sealed class PermissionSetKind : IDefinitionKind
         /// <summary>SCRUM-1150: separation of duties over the set's own permissions.</summary>
         public void SeparationOfDuties()
         {
-            foreach (var (pair, at) in Each("separationOfDuties", "separation of duties", "first, second, description", "permission-set.separation"))
+            foreach (var (pair, at) in Each("separationOfDuties", "separation of duties", "first, second, description", CatalogInputs.Of("permission-set.separation")))
             {
                 var (first, second) = (EntityJson.Str(pair["first"]), EntityJson.Str(pair["second"]));
                 foreach (var (side, named) in new[] { ("first", first), ("second", second) })
@@ -131,7 +131,7 @@ public sealed class PermissionSetKind : IDefinitionKind
         private void Add(string at, string code, string text, string message) => Errors.Add(new(at, code, text, message));
 
         /// <summary>The objects of the list <paramref name="part"/> with their places; a list, an item or a property that is none is an error.</summary>
-        private IEnumerable<(JsonObject Item, string At)> Each(string part, string item, string shape, string inputs)
+        private IEnumerable<(JsonObject Item, string At)> Each(string part, string item, string shape, CatalogInputs inputs)
         {
             Errors.Expect(Root[part], n => n is JsonArray, "/" + part, $"{part} is a list.");
             var list = Root[part] as JsonArray ?? [];
@@ -139,7 +139,7 @@ public sealed class PermissionSetKind : IDefinitionKind
             {
                 var at = $"/{part}/{i}";
                 if (list[i] is not JsonObject found) { Add(at, "wrong-type", "Def_Err_Type", $"A {item} is an object {{ {shape} }}."); continue; }
-                foreach (var x in found) if (!CatalogInputs.Of(inputs).Contains(x.Key)) Add($"{at}/{x.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{x.Key}' is not a property of a {item}.");
+                foreach (var x in found) if (!inputs.Contains(x.Key)) Add($"{at}/{x.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{x.Key}' is not a property of a {item}.");
                 yield return (found, at);
             }
         }

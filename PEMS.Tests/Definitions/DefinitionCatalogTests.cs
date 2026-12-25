@@ -15,7 +15,7 @@ public sealed class DefinitionCatalogTests
     private const string User = HeldMemberWorld.User;
 
     // declared, and read by the engines, but used by no shipped definition yet (they have a default)
-    private static readonly HashSet<string> Unused = new(StringComparer.Ordinal) { "model/import/*/review", "model/import/*/back" };
+    private static readonly HashSet<string> Unused = new(StringComparer.Ordinal) { "model/import/*/review", "model/import/*/back", "module/module/license" };
 
     private static IReadOnlyList<JsonObject> Shipped(string kind)
         => Directory.EnumerateFiles(Path.Combine(ShippedDefinitions.Folder, kind), "*.json", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal)
