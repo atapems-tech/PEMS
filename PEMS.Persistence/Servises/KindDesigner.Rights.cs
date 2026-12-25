@@ -23,7 +23,10 @@ public sealed partial class KindDesigner
         var given = Sets(root).SelectMany(GrantsOf).ToLookup(g => Str(g["permission"]) ?? "", g => Join(g["roles"]));
         var rows = new List<RightRow>();
         void Add(string key, string owner, string verb, string text)
-            => rows.Add(new RightRow(m, $"{key}.{verb}", owner, text, string.Join(", ", given[$"{key}.{verb}"].SelectMany(r => r.Split(", ")).Distinct(StringComparer.Ordinal))));
+        {
+            var right = $"{key}.{verb}";
+            if (rows.All(r => r.Permission != right)) rows.Add(new RightRow(m, right, owner, text, string.Join(", ", given[right].SelectMany(r => r.Split(", ")).Distinct(StringComparer.Ordinal))));
+        }
         string Text((string En, string Fa) label) => culture?.StartsWith("fa", StringComparison.OrdinalIgnoreCase) == true ? label.Fa : label.En;
         bool Asked(string key) => Clean(permission) is not { } only || only.StartsWith(key + ".", StringComparison.Ordinal);
 
@@ -52,7 +55,7 @@ public sealed partial class KindDesigner
 
     private static bool InModule(string kind, string key, string module) => Slug.TryParseKey(kind, key, out var m, out _, out _) && m == module;
 
-    private static IEnumerable<JsonObject> Sets(JsonObject root) => (root[PermissionSection] as JsonObject ?? []).Select(s => s.Value?["payload"]).OfType<JsonObject>();
+    private static IEnumerable<JsonObject> Sets(JsonObject root) => (root[PermissionSection] as JsonObject ?? new JsonObject()).Select(s => s.Value?["payload"]).OfType<JsonObject>();
 
     private static IEnumerable<JsonObject> GrantsOf(JsonObject set) => (set[Grants] as JsonArray ?? []).OfType<JsonObject>();
 
@@ -79,7 +82,7 @@ public sealed partial class KindDesigner
         }
         if (SetRoles(grant, "roles", roles) is { } bad) return bad;
         if (grant["roles"] is null) (grant.Parent as JsonArray)?.Remove(grant);
-        var sets = root[PermissionSection] as JsonObject ?? [];
+        var sets = root[PermissionSection] as JsonObject ?? new JsonObject();
         foreach (var empty in sets.Where(s => s.Value?["payload"] is JsonObject { Count: 2 } p && p[Grants] is JsonArray { Count: 0 }).Select(s => s.Key).ToList()) sets.Remove(empty);
         if (sets.Count == 0) root.Remove(PermissionSection);
         return null;
@@ -88,7 +91,7 @@ public sealed partial class KindDesigner
     private static JsonObject NewSet(string module, string name, JsonObject root)
     {
         var payload = new JsonObject { ["module"] = name, [Grants] = new JsonArray() };
-        if (root[PermissionSection] is not JsonObject sets) root[PermissionSection] = sets = [];
+        if (root[PermissionSection] is not JsonObject sets) root[PermissionSection] = sets = new JsonObject();
         sets[module + "-rights"] = new JsonObject
         {
             ["version"] = 1, ["title"] = new JsonObject { ["en"] = "Who may do what", ["fa"] = "چه کسی چه کاری می‌تواند بکند" }, ["payload"] = payload,
