@@ -1,8 +1,6 @@
 # path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
 PEMS.Web/Helpers/DocumentLinks.cs | clean | 0c587174aa |  | 
 PEMS.Web/Helpers/ExcelExportHelper.cs | clean | 3121331afd |  | 
-PEMS.Web/Helpers/ListPageTexts.cs | clean | 0bdb3c5221 |  | 
 PEMS.Web/Helpers/RichTextEditorTexts.cs | clean | cf18a04d55 |  | 
-PEMS.Web/Helpers/StoredValueText.cs | clean | c04e4ed066 |  | 
 PEMS.Web/Helpers/WorkflowStageLabels.cs | clean | 65426d6949 |  | 
 PEMS.Web/Helpers/WorkflowTaskLinks.cs | clean | 8390e922e3 |  | 

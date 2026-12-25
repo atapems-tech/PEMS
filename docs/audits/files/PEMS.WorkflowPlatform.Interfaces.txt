@@ -2,4 +2,4 @@
 PEMS.WorkflowPlatform/Interfaces/IWorkflowDbContext.cs | clean | 102d0f60d5 |  | 
 PEMS.WorkflowPlatform/Interfaces/IWorkflowRuntime.cs | clean | 99ffa90249 |  | 
 PEMS.WorkflowPlatform/Interfaces/WorkflowModuleContracts.cs | clean | b452666a48 |  | 
-PEMS.WorkflowPlatform/Interfaces/WorkflowPlatformContracts.cs | clean | 80f395b40e |  | 
+PEMS.WorkflowPlatform/Interfaces/WorkflowPlatformContracts.cs | clean | 09974be6d2 |  | 
