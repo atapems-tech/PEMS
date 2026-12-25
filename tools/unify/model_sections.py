@@ -196,8 +196,16 @@ def page(m: Model, section: str, key: str, e: dict) -> dict:
             {"id": "actions", "component": "content-blocks", "inputs": {"id": "actions", "blocks": [
                 {"type": "link", "href": f"/f/{own}/{{{{params.id}}}}", "text": TEXTS["edit"]}, {"type": "link", "href": "/p/" + own, "text": TEXTS["back"]}]}}]}
     elif "parts" in e:
-        out["regions"] = e["parts"]
+        out["regions"] = shown_parts(e["parts"], lambda fields: [line(f, lambda n: m.detail_field(n, names), "key") for f in fields])
     return out
+
+
+def shown_parts(regions, change):
+    """The regions of a page with the fields of every record-view changed."""
+    def part(p):
+        fields = (p.get("inputs") or {}).get("fields") if isinstance(p, dict) and p.get("component") == "record-view" else None
+        return {**p, "inputs": {**p["inputs"], "fields": change(fields)}} if isinstance(fields, list) else p
+    return {name: [part(p) for p in parts] if isinstance(parts, list) else parts for name, parts in regions.items()} if isinstance(regions, dict) else regions
 
 
 def form(m: Model, key: str, e: dict) -> list[tuple[str, str, dict]]:

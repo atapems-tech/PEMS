@@ -134,8 +134,17 @@ public static class ModelSections
             }
             else if (entry["args"] is { } args) page["args"] = args.DeepClone();
             if (entry["record"] is { } shown) page["regions"] = RecordRegions(Lines.Lines(shown, n => fields.DetailField(n, _names), "key"));
-            else if (entry["parts"] is { } parts) page["regions"] = parts.DeepClone();
+            else if (entry["parts"] is { } parts) page["regions"] = Shown(parts.DeepClone());
             return page;
+        }
+
+        // the regions of a page; the fields of a record-view are lines too
+        private JsonNode Shown(JsonNode regions)
+        {
+            foreach (var part in (regions as JsonObject ?? new JsonObject()).Select(r => r.Value).OfType<JsonArray>().SelectMany(r => r).OfType<JsonObject>())
+                if (Lines.Str(part["component"]) == "record-view" && part["inputs"] is JsonObject inputs && inputs["fields"] is JsonArray shown)
+                    inputs["fields"] = Lines.Lines(shown, n => fields.DetailField(n, _names), "key");
+            return regions;
         }
 
         private JsonObject ListArgs(JsonObject entry, JsonNode written)

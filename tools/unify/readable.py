@@ -28,6 +28,8 @@ def without(default: dict, full: dict) -> dict:
 
 
 def fold_line(full: dict, default_of, name: str):
+    if not isinstance(full, dict) or name not in full:
+        return full
     rest = without(default_of(full.get(name)), full)
     rest.pop(name, None)
     return full[name] if not rest else {name: full[name], **rest}
@@ -115,7 +117,7 @@ def fold_page(m: ms.Model, section: str, key: str, old: dict, rows: dict | None)
         if isinstance(record, list) and ms.same(ms.page(m, section, key, {"record": record}).get("regions"), regions):
             out["record"] = [fold_line(f, lambda n: m.detail_field(n, names), "key") for f in record]
         else:
-            out["parts"] = regions
+            out["parts"] = ms.shown_parts(regions, lambda fields: [fold_line(f, lambda n: m.detail_field(n, names), "key") for f in fields])
     return out | without({"layout": ms.PAGES[section], "route": key}, p)
 
 
@@ -161,7 +163,7 @@ def users(containers: dict[str, dict]) -> dict[tuple[str, str], set]:
     """Who names each member of the containers: ("pages", key) and so on for a member, the container's path for its other sections."""
     documents = []
     for path, doc in containers.items():
-        documents += [((s, k), e["payload"]) for s in MEMBERS for k, e in (doc["payload"].get(s) or {}).items()]
+        documents += [((s, k), e["payload"]) for s in MEMBERS for k, e in members(doc["payload"], s).items()]
         if doc["kind"] == "model":
             documents += [((s, k), d["payload"]) for s, k, d, _ in ms.expand(doc["key"], doc)]
         documents.append((path, {k: v for k, v in doc["payload"].items() if k not in MEMBERS and not (doc["kind"] == "model" and k in ms.SECTIONS)}))
@@ -188,11 +190,15 @@ def split_details(pages: dict) -> dict:
     return out
 
 
+def members(payload: dict, section: str) -> dict:
+    held = dict(payload.get(section) or {})
+    return split_details(held) if section == "pages" else held
+
+
 def convert_model(doc: dict, used: dict[tuple[str, str], set]) -> tuple[dict, dict[tuple[str, str], str]]:
     """The model with its old pages and forms as entries, each holding the sources and actions it uses. What stays an old member comes back with the reason."""
     payload = {k: v for k, v in doc["payload"].items() if k not in MEMBERS}
-    held = {s: dict(doc["payload"].get(s) or {}) for s in MEMBERS}
-    held["pages"] = split_details(held["pages"])
+    held = {s: members(doc["payload"], s) for s in MEMBERS}
     new = {**doc, "payload": payload}
     m, home = ms.Model(doc["key"], doc), {}
 
@@ -283,7 +289,8 @@ def _entry(m: ms.Model, section: str, key: str, old: dict, held: dict, mine: dic
         lines = {k: written((s, k)) for s, k in rest if s == kind}
         if lines:
             out[name] = lines
-    return out
+    last = ["create", "edit", "save", "fields", "columns", "width", "buttons", "buttonsWidth", "new", "record", "args", "parts", "rows", "reads", "actions"]
+    return {k: out[k] for k in sorted(out, key=lambda k: last.index(k) if k in last else -2 if k in ("name", "title", "description") else -1)}
 
 
 # -------------------------------------------------------------------------------------------------- the screens that show one model only

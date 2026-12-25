@@ -36,7 +36,10 @@
           "title": { "en": "Board", "fa": "تابلو" },
           "description": null,
           "version": 2,
-          "parts": { "content": [{ "id": "n", "component": "kpi", "inputs": { "url": "/d/shop-order-count" } }] },
+          "parts": {
+            "content": [{ "id": "n", "component": "kpi", "inputs": { "url": "/d/shop-order-count" } }],
+            "side": [{ "id": "r", "component": "record-view", "inputs": { "id": "x", "fields": ["due", { "key": "amount", "type": "money" }] } }]
+          },
           "reads": { "shop-order-count": { "provider": "record-aggregate", "parameters": { "kind": "x", "measures": ["count"] } } }
         }
       },
@@ -177,7 +180,22 @@
       "payload": {
         "layout": "dashboard-page",
         "route": "shop-order-board",
-        "regions": { "content": [{ "id": "n", "component": "kpi", "inputs": { "url": "/d/shop-order-count" } }] }
+        "regions": {
+          "content": [{ "id": "n", "component": "kpi", "inputs": { "url": "/d/shop-order-count" } }],
+          "side": [
+            {
+              "id": "r",
+              "component": "record-view",
+              "inputs": {
+                "id": "x",
+                "fields": [
+                  { "key": "due", "label": { "en": "Due", "fa": "موعد" }, "type": "date" },
+                  { "key": "amount", "label": { "en": "Amount", "fa": "مبلغ" }, "type": "money" }
+                ]
+              }
+            }
+          ]
+        }
       },
       "at": "/views/shop-order-board"
     },
