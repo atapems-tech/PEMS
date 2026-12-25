@@ -9,62 +9,93 @@
   },
   "payload": {
     "flow": {
-      "module": "IRN",
-      "context": "HoldResolution",
-      "name": "Goods receipt - Hold resolution",
-      "description": "Hold quantity of an approved goods receipt waits for the Warehouse Manager to accept or reject it (SCRUM-473).",
-      "contract": {
-        "objectType": "IrnHold",
-        "actions": [
-          "Complete",
-          "Cancel"
-        ]
-      },
+      "slug": "irn-hold-resolution",
+      "of": "warehouse.irn",
       "origin": {
         "kind": "workflow",
-        "key": "warehouse-irn-hold-resolution",
+        "key": "warehouse.irn-hold-resolution",
         "props": [
-          "module",
-          "context",
-          "name",
-          "description",
-          "stages",
-          "transitions",
-          "contract"
+          "slug",
+          "of",
+          "legacy",
+          "statuses",
+          "transitions"
         ]
       }
     },
     "statuses": [
       {
-        "key": "holdresolution",
-        "name": "HoldResolution",
-        "nameFa": "تعیین تکلیف کالای نگه‌داشته",
-        "order": 1,
-        "stageType": "Sequential",
-        "responsibleRole": "WH.Manager",
-        "approvalStrategy": "AllApprovalsRequired",
-        "isMandatory": true
+        "slug": "holdresolution",
+        "title": {
+          "fa": "تعیین تکلیف کالای نگه‌داشته",
+          "en": "HoldResolution"
+        },
+        "initial": true
+      },
+      {
+        "slug": "completed",
+        "title": {
+          "fa": "تکمیل‌شده",
+          "en": "Completed"
+        },
+        "final": true,
+        "aside": true
+      },
+      {
+        "slug": "cancelled",
+        "title": {
+          "fa": "لغوشده",
+          "en": "Cancelled"
+        },
+        "final": true,
+        "aside": true
       }
     ],
     "transitions": [
       {
-        "from": null,
-        "to": "holdresolution",
-        "action": "Start",
-        "priority": 0
-      },
-      {
-        "from": "holdresolution",
-        "to": null,
+        "slug": "complete",
+        "title": {
+          "fa": "تکمیل",
+          "en": "Complete"
+        },
+        "from": [
+          "holdresolution"
+        ],
+        "to": "completed",
         "action": "Complete",
-        "priority": 0
+        "roles": [
+          "WH.Manager"
+        ]
       },
       {
-        "from": "holdresolution",
-        "to": null,
+        "slug": "cancel",
+        "title": {
+          "fa": "لغو",
+          "en": "Cancel"
+        },
+        "from": [
+          "holdresolution"
+        ],
+        "to": "cancelled",
         "action": "Cancel",
-        "priority": 0
+        "roles": [
+          "WH.Manager"
+        ]
       }
-    ]
+    ],
+    "legacy": {
+      "workflow": "warehouse-irn-hold-resolution",
+      "module": "IRN",
+      "context": "HoldResolution",
+      "objectTypes": [
+        "IrnHold"
+      ],
+      "stages": {
+        "holdresolution": "holdresolution"
+      },
+      "completed": "completed",
+      "returned": "holdresolution",
+      "cancelled": "cancelled"
+    }
   }
 }

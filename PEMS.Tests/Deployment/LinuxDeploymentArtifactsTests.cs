@@ -163,7 +163,7 @@ public class LinuxDeploymentArtifactsTests
     [Fact]
     public void Dockerfile_RestoreLayer_ListsEveryProjectReferencedByTheWebProject()
     {
-        // regression: PEMS.WorkflowPlatform was referenced by PEMS.Web but missing from the restore layer (also used by the Azure UAT build)
+        // regression: a project was referenced by PEMS.Web but missing from the restore layer (also used by the Azure UAT build)
         var docker = Read("Dockerfile");
         var web = Read("PEMS.Web/PEMS.Web.csproj");
         foreach (Match m in Regex.Matches(web, @"ProjectReference Include=""\.\.\\(PEMS\.[A-Za-z]+)\\"))

@@ -5,7 +5,7 @@ PEMS.UI.Abstractions/ComponentSettings.cs | clean | c1c5c7612f |  |
 PEMS.UI.Abstractions/DefaultTexts.cs | clean | fa8c828044 |  | 
 PEMS.UI.Abstractions/FieldDescriptor.cs | clean | 1299a8cc57 |  | 
 PEMS.UI.Abstractions/FieldMask.cs | clean | ed3067efa8 |  | 
-PEMS.UI.Abstractions/FormDefinition.cs | clean | a1579d2282 |  | 
+PEMS.UI.Abstractions/FormDefinition.cs | clean | d4e61fbd7f |  | 
 PEMS.UI.Abstractions/IPemsLocale.cs | clean | 07d442c074 |  | 
 PEMS.UI.Abstractions/PemsJson.cs | clean | 5ce5190ed9 |  | 
 PEMS.UI.Abstractions/TranslatableText.cs | clean | 13175f223f |  | 

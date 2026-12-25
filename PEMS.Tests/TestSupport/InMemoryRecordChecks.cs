@@ -6,14 +6,13 @@ using PEMS.Application.Definitions;
 using PEMS.Persistence.Context;
 using PEMS.UI.Abstractions;
 using PEMS.Web.Definitions;
-using PEMS.WorkflowPlatform.Interfaces;
 
 namespace PEMS.Tests.TestSupport;
 
 /// <summary>
 /// SCRUM-1350: the parts of the record steps that read other rows, over the in-memory rows: a where with operators, <c>$or</c>, <c>$now</c>, <c>param:</c>, <c>exists</c> and <c>inTree</c>; the rule set a write names (the conditions
 /// and the order are the engine's own, <see cref="RecordRules.Asked"/> and <see cref="RecordRules.Broken"/>; only the counts are read here); the unique groups; the rows of a record source for
-/// record.create-rows; and workflow.start and workflow.execute on the runtime a test gives.
+/// record.create-rows; and workflow.start and workflow.transition over the book a test gives.
 /// </summary>
 public sealed partial class InMemoryRecordSteps
 {
@@ -139,31 +138,5 @@ public sealed partial class InMemoryRecordSteps
         }
         await db.SaveChangesAsync(ct);
         return ActionOutcome.Done(null, null, new Dictionary<string, string?> { ["count"] = records.Count.ToString(CultureInfo.InvariantCulture) });
-    }
-
-    /// <summary>workflow.start and workflow.execute on the runtime the test registered; the workflow is the head of the shipped flow. A refusal of the runtime is the refusal of the step.</summary>
-    private static async Task<ActionOutcome> OnRuntimeAsync(IWorkflowRuntime runtime, PEMSDbContext db, JsonObject p, ActionInvocation invocation, bool start)
-    {
-        var employee = await db.Users.Where(u => u.UserName == invocation.UserName).Select(u => u.EmployeeId).FirstOrDefaultAsync();
-        var record = int.Parse(invocation.Values["recordId"]!, CultureInfo.InvariantCulture);
-        var type = (string)p["objectType"]!;
-        try
-        {
-            if (start)
-            {
-                var head = p["workflow"] is { } named ? ShippedDefinitions.Payload("workflow", (string)named!) : p;
-                await runtime.StartInstanceAsync((string)head["module"]!, type, record, (string)head["context"]!, null, employee, WorkflowStartAction.ParticipantsOf(invocation.Values.GetValueOrDefault(WorkflowStartAction.Participants)));
-            }
-            else
-            {
-                var instance = await runtime.GetInstanceAsync(type, record) ?? throw new InvalidOperationException("The workflow is not running.");
-                var roles = invocation.Roles.ToList();
-                if ((string?)p[WorkflowExecuteAction.ActAs] is { } template && WorkflowExecuteAction.Participant(template, await FlowUser.OfAsync(db, invocation.UserName, invocation.Roles, default, employee)) is { } participant) roles.Add(participant);
-                await runtime.ExecuteActionAsync(instance.WorkflowInstanceId, invocation.Values["actionType"]!, employee, roles, invocation.Values.GetValueOrDefault("comment"), null, null,
-                    WorkflowStartAction.ParticipantsOf(invocation.Values.GetValueOrDefault(WorkflowStartAction.Participants)));
-            }
-            return ActionOutcome.Done();
-        }
-        catch (Exception e) when (e is InvalidOperationException or UnauthorizedAccessException) { return ActionOutcome.Refused(TranslatableText.Literal(e.Message)); }
     }
 }

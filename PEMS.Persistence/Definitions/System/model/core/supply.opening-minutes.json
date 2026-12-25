@@ -40,7 +40,7 @@
       { "name": "secretary", "type": "user", "title": { "fa": "دبیر", "en": "Secretary" } },
       { "name": "members", "type": "text", "title": { "fa": "اعضای حاضر", "en": "Members present" }, "multiline": true, "required": true },
       { "name": "notes", "type": "text", "title": { "fa": "توضیحات", "en": "Notes" }, "multiline": true },
-      { "name": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" }, "workflow": "supply-opening-signoff" }
+      { "name": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" }, "workflow": "supply.opening-minutes" }
     ],
     "access": { "permissions": { "read": "Supply.View", "create": "Supply.Tender", "edit": "Supply.Tender", "delete": "Supply.Approve" } },
     "list": {
@@ -108,11 +108,6 @@
                   "required": ["tenderReference", "openingDate", "members"],
                   "defaults": { "secretary": "$user" }
                 }
-              },
-              {
-                "handler": "workflow.start",
-                "values": { "recordId": "step:rec.id" },
-                "parameters": { "workflow": "supply-opening-signoff", "recordType": "supply-opening-minutes" }
               }
             ]
           }

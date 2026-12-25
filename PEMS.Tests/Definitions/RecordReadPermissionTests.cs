@@ -2,7 +2,6 @@ using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Definitions;
-using PEMS.WorkflowPlatform.Interfaces;
 using PEMS.Persistence.Context;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
@@ -249,24 +248,24 @@ public sealed class RecordReadPermissionTests
         public Task<IReadOnlyList<PublishedDefinition>> ListPublishedAsync(string kind, string appKey = "core", CancellationToken ct = default) => Task.FromResult<IReadOnlyList<PublishedDefinition>>([]);
     }
 
-    /// <summary>The shipped workflow.start step of the action, run for a user who holds <paramref name="permission"/>: a receipt with a held line, an issued requisition, a submitted order.</summary>
+    /// <summary>The shipped workflow.start step of the action, asked for a user who holds <paramref name="permission"/>: a receipt with a held line, an issued requisition, a submitted order.</summary>
     [Theory]
-    [InlineData("warehouse.irn", "irn-approve", "IRN.View", "IrnHold")]
-    [InlineData(Requisition, "mr-change-status", "MaterialRequisition.Edit", "ProcurementDemand")]
-    [InlineData(Order, "po-submit", "PurchaseOrder.Edit", "PurchaseOrder")]
-    [InlineData(Order, "po-route", "PurchaseOrder.Edit", "PurchaseOrder")]
-    public async Task The_shipped_start_step_starts_the_flow_for_a_user_with_the_right_of_the_action(string model, string action, string permission, string objectType)
+    [InlineData("warehouse.irn", "irn-approve", "IRN.View", ShippedFlows.IrnHoldResolution)]
+    [InlineData(Requisition, "mr-change-status", "MaterialRequisition.Edit", ShippedFlows.PreProcurement)]
+    [InlineData(Order, "po-submit", "PurchaseOrder.Edit", ShippedFlows.PurchaseOrderApproval)]
+    [InlineData(Order, "po-route", "PurchaseOrder.Edit", ShippedFlows.PurchaseOrderApproval)]
+    public async Task The_shipped_start_step_is_open_to_a_user_with_the_right_of_the_action(string model, string action, string permission, string flow)
     {
         var payload = Payload(model)["actions"]![action]!["payload"]!;
         Assert.Equal(permission, (string)payload["permission"]!);
         var step = payload["parameters"]!["steps"]!.AsArray().Single(s => (string)s!["handler"]! == "workflow.start")!;
         if (action == "irn-approve") Assert.Equal("number(steps.holds.open) > 0", (string)step["when"]!);   // only with a held line
 
-        var runtime = new FakeWorkflowRuntime();
-        await using var services = new ServiceCollection().AddSingleton<IDefinitionStore, Shipped>().AddSingleton<RecordTypeRegistry>().AddSingleton<IWorkflowRuntime>(runtime)
+        Assert.Equal(flow, (string)step["parameters"]!["flow"]!);
+
+        await using var services = new ServiceCollection().AddSingleton<IDefinitionStore, Shipped>().AddSingleton<RecordTypeRegistry>()
             .AddSingleton<IDefinitionAccess>(new Grants(("Reader", permission)))
-            .AddScoped(_ => new PEMSDbContext(new DbContextOptionsBuilder<PEMSDbContext>().UseSqlServer(new OneRowConnection()).Options))
-            .AddScoped<IWorkflowBindingService>(s => new PEMS.WorkflowPlatform.Services.WorkflowBindingService(s.GetRequiredService<PEMSDbContext>())).BuildServiceProvider();
+            .AddScoped(_ => new PEMSDbContext(new DbContextOptionsBuilder<PEMSDbContext>().UseSqlServer(new OneRowConnection()).Options)).BuildServiceProvider();
         using (var scope = services.CreateScope())   // the columns of the adopted model, as the start of the application resolves them
         {
             var record = (await services.GetRequiredService<RecordTypeRegistry>().GetAsync((string)step["parameters"]!["recordType"]!, default))!;
@@ -276,10 +275,7 @@ public sealed class RecordReadPermissionTests
         ActionInvocation By(string role) => new(new Dictionary<string, string?> { ["recordId"] = "7" }, "en", [role], null, (JsonObject)step["parameters"]!);
 
         Assert.False((await start.ExecuteAsync(By("Stranger"), default)).Ok);   // no right on the model: not found, or refused by the named permission
-        Assert.Null(await runtime.GetInstanceAsync(objectType, 7));
-        var outcome = await start.ExecuteAsync(By("Reader"), default);
-        Assert.True(outcome.Ok, outcome.FormError?.ToString());
-        Assert.Equal("Running", (await runtime.GetInstanceAsync(objectType, 7))!.Status);
+        Assert.True(await start.MayAsync(By("Reader"), default));
     }
 
     /// <summary>The release of an inspection asks both rights, as the page service did: the right to see the order (the action) and the right to approve a receipt (its first step).</summary>

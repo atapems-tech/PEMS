@@ -36,7 +36,7 @@
       { "name": "reasons", "type": "text", "title": { "fa": "دلایل", "en": "Reasons" }, "multiline": true, "required": true },
       { "name": "letterDate", "type": "date", "title": { "fa": "تاریخ ابلاغ برنده", "en": "Award letter date" } },
       { "name": "signedLetter", "type": "file", "title": { "fa": "نامه‌ی ابلاغ امضاشده", "en": "Signed award letter" } },
-      { "name": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" }, "workflow": "supply-award-approval" }
+      { "name": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" }, "workflow": "supply.award" }
     ],
     "access": { "permissions": { "read": "Supply.View", "create": "Supply.Tender", "edit": "Supply.Tender", "delete": "Supply.Approve" } },
     "list": {
@@ -107,11 +107,6 @@
                   "required": ["committeeDate", "decisionId", "reasons"]
                 },
                 "values": { "signedLetterKey": "step:signedLetter.key" }
-              },
-              {
-                "handler": "workflow.start",
-                "values": { "recordId": "step:rec.id" },
-                "parameters": { "workflow": "supply-award-approval", "recordType": "supply-award" }
               }
             ]
           }

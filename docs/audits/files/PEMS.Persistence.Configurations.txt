@@ -84,3 +84,4 @@ PEMS.Persistence/Configurations/WorkOrderChangeLogConfiguration.cs | clean | 068
 PEMS.Persistence/Configurations/WorkOrderDisciplineReviewConfigurations.cs | clean | 88cd836525 |  | 
 PEMS.Persistence/Configurations/WorkOrderStatusHistoryConfiguration.cs | clean | 9b2f87dfb8 |  | 
 PEMS.Persistence/Configurations/WorkRequestConfiguration.cs | clean | 141344e6a9 |  | 
+PEMS.Persistence/Configurations/WorkflowConfigurations.cs | clean | bdc2ee8e4f |  | 

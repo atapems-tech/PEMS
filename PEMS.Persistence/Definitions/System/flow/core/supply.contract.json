@@ -107,6 +107,10 @@
         ],
         "to": "under-review",
         "gate": "edit",
+        "beside": {
+          "flow": "supply.contract-finalization"
+        },
+        "inbox": false,
         "effects": [
           {
             "kind": "update-records",
@@ -135,6 +139,12 @@
         ],
         "to": "rejected",
         "gate": "edit",
+        "beside": {
+          "flow": "supply.contract-finalization",
+          "status": [
+            "rejected"
+          ]
+        },
         "inbox": false
       },
       {
@@ -148,6 +158,13 @@
         ],
         "to": "approved",
         "gate": "approve",
+        "beside": {
+          "flow": "supply.contract-finalization",
+          "status": [
+            "completed"
+          ]
+        },
+        "inbox": false,
         "guards": [
           {
             "when": "counts.pending > 0",
@@ -230,6 +247,10 @@
         ],
         "to": "draft",
         "gate": "approve",
+        "beside": {
+          "flow": "supply.contract-finalization"
+        },
+        "inbox": false,
         "effects": [
           {
             "kind": "update-records",
@@ -257,6 +278,7 @@
         ],
         "to": "signed",
         "gate": "approve",
+        "inbox": false,
         "effects": [
           {
             "kind": "set-field",
@@ -291,6 +313,7 @@
         ],
         "to": "effective",
         "gate": "approve",
+        "inbox": false,
         "effects": [
           {
             "kind": "set-field",
@@ -310,6 +333,7 @@
         ],
         "to": "completed",
         "gate": "approve",
+        "inbox": false,
         "guards": [
           {
             "when": "values['requires-inspection'] == true and counts.plans == 0",
@@ -374,6 +398,7 @@
         ],
         "to": "terminated",
         "gate": "approve",
+        "inbox": false,
         "effects": [
           {
             "kind": "set-field",

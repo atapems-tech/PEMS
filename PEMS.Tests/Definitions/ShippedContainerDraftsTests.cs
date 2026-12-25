@@ -56,7 +56,7 @@ public sealed class ShippedPackageWorld
         var kinds = ShippedKinds.Build(registry, new ComponentManifestCatalog(registry));
         var services = new ServiceCollection().AddSingleton(new RecordTypeRegistry(store)).BuildServiceProvider();
         var definitions = new DefinitionService(db, kinds, new DefinitionLimits(), store, null, null,
-            [new ScreenFieldsCheck(db), new EntityFlowCheck(), new ModelFlowCutoverCheck(store), new ModelFlowKeyedCheck(db, services)]);
+            [new ScreenFieldsCheck(db), new EntityFlowCheck(), new ModelFlowCutoverCheck(), new ModelFlowKeyedCheck(db, services)]);
         var derived = new DerivedDefinitions(store);
         var impact = new DefinitionImpactService(db, kinds, derived);
         var settings = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Definitions:ProtectedDefinitions"] = protectedDefinitions }).Build();
@@ -177,7 +177,7 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         var (id, revision) = await ShippedPackageWorld.OpenAsync(e, "flow", flow.Key, c => c["transitions"] = "nonsense");
         var answer = await e.Definitions.CheckDraftAsync(id);
         Assert.False(answer.Success);
-        Assert.Contains(answer.Errors!, x => x.Pointer.Contains("transitions", StringComparison.Ordinal) || x.Message.Contains("$.transitions", StringComparison.Ordinal));   // the old workflow reader names the place in its message
+        Assert.Contains(answer.Errors!, x => x.Pointer.Contains("transitions", StringComparison.Ordinal) || x.Message.Contains("$.transitions", StringComparison.Ordinal));   // the place stands in the pointer or in the message
         Assert.Equal(DefinitionFailure.Invalid, (await e.Definitions.PublishAsync(id, revision, ShippedPackageWorld.User)).Failure);   // a flow is published directly, and the publish says the same
         await ShippedPackageWorld.DiscardAsync(e, id);
     }
@@ -366,14 +366,11 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
     [Fact]
     public async Task A_new_form_and_the_page_that_opens_it_pass_in_one_draft_or_in_two_drafts_of_one_set()
     {
-        static JsonObject Extra() => (JsonObject)JsonNode.Parse("""
-            {"version":1,"title":{"en":"Extra","fa":"اضافه"},"payload":{"kind":"options","source":"departments"}}
+        static JsonObject Source() => (JsonObject)JsonNode.Parse("""
+            {"version":1,"title":{"en":"Extra","fa":"اضافه"},"payload":{"kind":"static","items":[{"value":"1","label":{"en":"One","fa":"یک"}}]}}
             """)!;
         static void Field(JsonObject c) => ((JsonArray)c["forms"]!["departments"]!["payload"]!["fields"]!)
             .Add(JsonNode.Parse("""{"name":"extra","label":{"en":"Extra","fa":"اضافه"},"kind":"select","optionsFrom":"departments-extra"}"""));
-        var template = world.Package.Select(p => JsonNode.Parse(p.PayloadJson)!["sources"] as JsonObject).OfType<JsonObject>().SelectMany(s => s).First(s => (string?)s.Value!["payload"]!["kind"] == "static" || s.Value!["payload"]!["options"] is not null).Value!;
-        JsonObject Source() { var x = Extra(); x["payload"] = template["payload"]!.DeepClone(); return x; }
-
         var (_, alone) = await CheckAsync("screen", "core.departments", Field);
         Assert.Contains(alone, b => b.Contains("departments-extra", StringComparison.Ordinal));
         var (_, together) = await CheckAsync("screen", "core.departments", c => { Field(c); ((JsonObject)c["sources"]!)["departments-extra"] = Source(); });

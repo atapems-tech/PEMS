@@ -9,74 +9,119 @@
   },
   "payload": {
     "flow": {
-      "module": "PurchaseOrder",
-      "context": "PurchaseOrderApproval",
-      "name": "Purchase order approval",
-      "description": "Approval of a submitted purchase order by the role of the matching PO authority rule (SCRUM-470).",
-      "contract": {
-        "objectType": "PurchaseOrder",
-        "actions": [
-          "Approve",
-          "Reject"
-        ],
-        "stages": [
-          {
-            "name": "Approval",
-            "type": "Parallel"
-          }
-        ],
-        "transitions": [
-          {
-            "from": null,
-            "action": "Start",
-            "to": "Approval"
-          }
-        ]
-      },
+      "slug": "purchase-order-approval",
+      "of": "core.purchase-order",
       "origin": {
         "kind": "workflow",
-        "key": "supply-purchase-order-approval",
+        "key": "supply.purchase-order-approval",
         "props": [
-          "module",
-          "context",
-          "name",
-          "description",
-          "stages",
-          "transitions",
-          "contract"
+          "slug",
+          "of",
+          "legacy",
+          "statuses",
+          "transitions"
         ]
       }
     },
     "statuses": [
       {
-        "key": "approval",
-        "name": "Approval",
-        "nameFa": "تأیید سفارش خرید",
-        "order": 1,
-        "stageType": "Parallel",
-        "approvalStrategy": "AllApprovalsRequired",
-        "isMandatory": true
+        "slug": "approval",
+        "title": {
+          "fa": "تأیید سفارش خرید",
+          "en": "Approval"
+        },
+        "initial": true,
+        "vote": {
+          "participants": {
+            "given": true
+          },
+          "strategy": "all",
+          "empty": "approve",
+          "approve": "approve",
+          "reject": "reject"
+        }
+      },
+      {
+        "slug": "completed",
+        "title": {
+          "fa": "تکمیل‌شده",
+          "en": "Completed"
+        },
+        "final": true,
+        "aside": true
+      },
+      {
+        "slug": "rejected",
+        "title": {
+          "fa": "ردشده",
+          "en": "Rejected"
+        },
+        "final": true,
+        "aside": true
+      },
+      {
+        "slug": "cancelled",
+        "title": {
+          "fa": "لغوشده",
+          "en": "Cancelled"
+        },
+        "final": true,
+        "aside": true
       }
     ],
     "transitions": [
       {
-        "from": null,
-        "to": "approval",
-        "action": "Start",
-        "priority": 0
+        "slug": "approve",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approve"
+        },
+        "from": [
+          "approval"
+        ],
+        "to": "completed",
+        "action": "Approve"
       },
       {
-        "from": "approval",
-        "to": null,
-        "action": "Approve",
-        "priority": 0
+        "slug": "reject",
+        "title": {
+          "fa": "رد",
+          "en": "Reject"
+        },
+        "from": [
+          "approval"
+        ],
+        "to": "rejected",
+        "action": "Reject"
       },
       {
-        "from": "approval",
-        "to": null,
-        "action": "Reject",
-        "priority": 0
+        "slug": "cancel",
+        "title": {
+          "fa": "لغو",
+          "en": "Cancel"
+        },
+        "from": [
+          "approval"
+        ],
+        "to": "cancelled",
+        "action": "Cancel",
+        "by": "step"
       }
-    ]
+    ],
+    "legacy": {
+      "workflow": "supply-purchase-order-approval",
+      "module": "PurchaseOrder",
+      "context": "PurchaseOrderApproval",
+      "objectTypes": [
+        "PurchaseOrder"
+      ],
+      "stages": {
+        "approval": "approval"
+      },
+      "completed": "completed",
+      "rejected": "rejected",
+      "returned": "approval",
+      "cancelled": "cancelled"
+    }
   }
 }

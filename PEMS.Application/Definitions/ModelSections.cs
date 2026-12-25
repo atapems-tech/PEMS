@@ -24,7 +24,8 @@ public static class ModelSections
     private static readonly string[] Modes = ["create", "edit"];
 
     // what an entry says itself (the inputs of the catalog); every other property is of the page or form it gives, or a parameter of the source or action
-    private static readonly CatalogInputs RowsOwn = CatalogInputs.Of("model.rows"), ActionOwn = CatalogInputs.Of("model.action"), FormOwn = CatalogInputs.Of("model.form");
+    private static readonly CatalogInputs RowsOwn = CatalogInputs.Of("model.rows"), ActionOwn = CatalogInputs.Of("model.action");
+    private static readonly HashSet<string> FormOwn = CatalogInputs.Of("model.form").Except(CatalogInputs.Of("form")).ToHashSet(StringComparer.Ordinal);
     private static readonly HashSet<string> PageOwn = CatalogInputs.Of("model.page").Except(CatalogInputs.Of("page")).Append("args").ToHashSet(StringComparer.Ordinal);
 
     /// <summary>True for a section of <paramref name="kind"/> whose entries are pages or forms.</summary>

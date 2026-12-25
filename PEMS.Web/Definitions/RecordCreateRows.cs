@@ -16,7 +16,7 @@ namespace PEMS.Web.Definitions;
 //       "lines": { "of": "text", "limit": 5 },                                             the lines of the step value text: row.text, row.index (from 1), or its cells (RowsOfLines)
 //       "where": "row.count >= 3",                                                         keeps the rows it holds for
 //       "values": { "order": "row.id", "note": "'Late: ' + row.title", "by": "values.actor" },   field to an expression over row and values
-//       "start": { "workflow": "shop-notice", "objectType": "Notice" },                    each new record starts this workflow: the parameters of workflow.start without recordType (SCRUM-1350)
+//       "start": { "flow": "shop.notice-approval", "permission": "Notice.Edit" },          each new record starts this flow beside it: the parameters of workflow.start without recordType
 //       "empty": { fa, en } } }                                                            no row refuses with it (left out: no row is a success, count 0)
 // It returns count. A field that is not named takes its default.
 public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : IActionHandler, IStepResultKeys, IAccessGate<ActionInvocation>

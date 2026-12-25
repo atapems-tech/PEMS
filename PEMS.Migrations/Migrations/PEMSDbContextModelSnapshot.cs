@@ -19597,7 +19597,7 @@ namespace PEMS.Persistence.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
-            modelBuilder.Entity("PEMS.WorkflowPlatform.Entities.WorkflowBinding", b =>
+            modelBuilder.Entity("PEMS.Domain.Entities.WorkflowBinding", b =>
                 {
                     b.Property<int>("WorkflowBindingId")
                         .ValueGeneratedOnAdd()
@@ -19655,7 +19655,7 @@ namespace PEMS.Persistence.Migrations
                     b.ToTable("WorkflowBindings", (string)null);
                 });
 
-            modelBuilder.Entity("PEMS.WorkflowPlatform.Entities.WorkflowConfigAudit", b =>
+            modelBuilder.Entity("PEMS.Domain.Entities.WorkflowConfigAudit", b =>
                 {
                     b.Property<int>("WorkflowConfigAuditId")
                         .ValueGeneratedOnAdd()
@@ -19707,7 +19707,7 @@ namespace PEMS.Persistence.Migrations
                     b.ToTable("WorkflowConfigAudits", (string)null);
                 });
 
-            modelBuilder.Entity("PEMS.WorkflowPlatform.Entities.WorkflowDefinition", b =>
+            modelBuilder.Entity("PEMS.Domain.Entities.WorkflowDefinition", b =>
                 {
                     b.Property<int>("WorkflowDefinitionId")
                         .ValueGeneratedOnAdd()
@@ -19754,7 +19754,7 @@ namespace PEMS.Persistence.Migrations
                     b.ToTable("WorkflowDefinitions", (string)null);
                 });
 
-            modelBuilder.Entity("PEMS.WorkflowPlatform.Entities.WorkflowHistory", b =>
+            modelBuilder.Entity("PEMS.Domain.Entities.WorkflowHistory", b =>
                 {
                     b.Property<int>("WorkflowHistoryId")
                         .ValueGeneratedOnAdd()
@@ -19813,7 +19813,7 @@ namespace PEMS.Persistence.Migrations
                     b.ToTable("WorkflowHistories", (string)null);
                 });
 
-            modelBuilder.Entity("PEMS.WorkflowPlatform.Entities.WorkflowInstance", b =>
+            modelBuilder.Entity("PEMS.Domain.Entities.WorkflowInstance", b =>
                 {
                     b.Property<int>("WorkflowInstanceId")
                         .ValueGeneratedOnAdd()
@@ -19887,7 +19887,7 @@ namespace PEMS.Persistence.Migrations
                     b.ToTable("WorkflowInstances", (string)null);
                 });
 
-            modelBuilder.Entity("PEMS.WorkflowPlatform.Entities.WorkflowInstanceStage", b =>
+            modelBuilder.Entity("PEMS.Domain.Entities.WorkflowInstanceStage", b =>
                 {
                     b.Property<int>("WorkflowInstanceStageId")
                         .ValueGeneratedOnAdd()
@@ -19952,7 +19952,7 @@ namespace PEMS.Persistence.Migrations
                     b.ToTable("WorkflowInstanceStages", (string)null);
                 });
 
-            modelBuilder.Entity("PEMS.WorkflowPlatform.Entities.WorkflowInstanceStageCandidate", b =>
+            modelBuilder.Entity("PEMS.Domain.Entities.WorkflowInstanceStageCandidate", b =>
                 {
                     b.Property<int>("WorkflowInstanceStageCandidateId")
                         .ValueGeneratedOnAdd()
@@ -19986,7 +19986,7 @@ namespace PEMS.Persistence.Migrations
                     b.ToTable("WorkflowInstanceStageCandidates", (string)null);
                 });
 
-            modelBuilder.Entity("PEMS.WorkflowPlatform.Entities.WorkflowStage", b =>
+            modelBuilder.Entity("PEMS.Domain.Entities.WorkflowStage", b =>
                 {
                     b.Property<int>("WorkflowStageId")
                         .ValueGeneratedOnAdd()
@@ -20078,7 +20078,7 @@ namespace PEMS.Persistence.Migrations
                     b.ToTable("WorkflowStages", (string)null);
                 });
 
-            modelBuilder.Entity("PEMS.WorkflowPlatform.Entities.WorkflowTransition", b =>
+            modelBuilder.Entity("PEMS.Domain.Entities.WorkflowTransition", b =>
                 {
                     b.Property<int>("WorkflowTransitionId")
                         .ValueGeneratedOnAdd()
@@ -20131,7 +20131,7 @@ namespace PEMS.Persistence.Migrations
                     b.ToTable("WorkflowTransitions", (string)null);
                 });
 
-            modelBuilder.Entity("PEMS.WorkflowPlatform.Entities.WorkflowVersion", b =>
+            modelBuilder.Entity("PEMS.Domain.Entities.WorkflowVersion", b =>
                 {
                     b.Property<int>("WorkflowVersionId")
                         .ValueGeneratedOnAdd()
@@ -25246,14 +25246,14 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("Responsibility");
                 });
 
-            modelBuilder.Entity("PEMS.WorkflowPlatform.Entities.WorkflowBinding", b =>
+            modelBuilder.Entity("PEMS.Domain.Entities.WorkflowBinding", b =>
                 {
-                    b.HasOne("PEMS.WorkflowPlatform.Entities.WorkflowVersion", "PinnedVersion")
+                    b.HasOne("PEMS.Domain.Entities.WorkflowVersion", "PinnedVersion")
                         .WithMany()
                         .HasForeignKey("PinnedVersionId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("PEMS.WorkflowPlatform.Entities.WorkflowDefinition", "Definition")
+                    b.HasOne("PEMS.Domain.Entities.WorkflowDefinition", "Definition")
                         .WithMany()
                         .HasForeignKey("WorkflowDefinitionId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -25264,9 +25264,9 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("PinnedVersion");
                 });
 
-            modelBuilder.Entity("PEMS.WorkflowPlatform.Entities.WorkflowHistory", b =>
+            modelBuilder.Entity("PEMS.Domain.Entities.WorkflowHistory", b =>
                 {
-                    b.HasOne("PEMS.WorkflowPlatform.Entities.WorkflowInstance", "Instance")
+                    b.HasOne("PEMS.Domain.Entities.WorkflowInstance", "Instance")
                         .WithMany("History")
                         .HasForeignKey("WorkflowInstanceId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -25275,14 +25275,14 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("Instance");
                 });
 
-            modelBuilder.Entity("PEMS.WorkflowPlatform.Entities.WorkflowInstance", b =>
+            modelBuilder.Entity("PEMS.Domain.Entities.WorkflowInstance", b =>
                 {
-                    b.HasOne("PEMS.WorkflowPlatform.Entities.WorkflowStage", "CurrentStage")
+                    b.HasOne("PEMS.Domain.Entities.WorkflowStage", "CurrentStage")
                         .WithMany()
                         .HasForeignKey("CurrentStageId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("PEMS.WorkflowPlatform.Entities.WorkflowVersion", "Version")
+                    b.HasOne("PEMS.Domain.Entities.WorkflowVersion", "Version")
                         .WithMany()
                         .HasForeignKey("WorkflowVersionId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -25293,15 +25293,15 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("Version");
                 });
 
-            modelBuilder.Entity("PEMS.WorkflowPlatform.Entities.WorkflowInstanceStage", b =>
+            modelBuilder.Entity("PEMS.Domain.Entities.WorkflowInstanceStage", b =>
                 {
-                    b.HasOne("PEMS.WorkflowPlatform.Entities.WorkflowInstance", "Instance")
+                    b.HasOne("PEMS.Domain.Entities.WorkflowInstance", "Instance")
                         .WithMany("InstanceStages")
                         .HasForeignKey("WorkflowInstanceId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("PEMS.WorkflowPlatform.Entities.WorkflowStage", "Stage")
+                    b.HasOne("PEMS.Domain.Entities.WorkflowStage", "Stage")
                         .WithMany()
                         .HasForeignKey("WorkflowStageId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -25312,9 +25312,9 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("Stage");
                 });
 
-            modelBuilder.Entity("PEMS.WorkflowPlatform.Entities.WorkflowInstanceStageCandidate", b =>
+            modelBuilder.Entity("PEMS.Domain.Entities.WorkflowInstanceStageCandidate", b =>
                 {
-                    b.HasOne("PEMS.WorkflowPlatform.Entities.WorkflowInstanceStage", "InstanceStage")
+                    b.HasOne("PEMS.Domain.Entities.WorkflowInstanceStage", "InstanceStage")
                         .WithMany("Candidates")
                         .HasForeignKey("WorkflowInstanceStageId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -25323,9 +25323,9 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("InstanceStage");
                 });
 
-            modelBuilder.Entity("PEMS.WorkflowPlatform.Entities.WorkflowStage", b =>
+            modelBuilder.Entity("PEMS.Domain.Entities.WorkflowStage", b =>
                 {
-                    b.HasOne("PEMS.WorkflowPlatform.Entities.WorkflowVersion", "Version")
+                    b.HasOne("PEMS.Domain.Entities.WorkflowVersion", "Version")
                         .WithMany("Stages")
                         .HasForeignKey("WorkflowVersionId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -25334,19 +25334,19 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("Version");
                 });
 
-            modelBuilder.Entity("PEMS.WorkflowPlatform.Entities.WorkflowTransition", b =>
+            modelBuilder.Entity("PEMS.Domain.Entities.WorkflowTransition", b =>
                 {
-                    b.HasOne("PEMS.WorkflowPlatform.Entities.WorkflowStage", "FromStage")
+                    b.HasOne("PEMS.Domain.Entities.WorkflowStage", "FromStage")
                         .WithMany("OutgoingTransitions")
                         .HasForeignKey("FromStageId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("PEMS.WorkflowPlatform.Entities.WorkflowStage", "ToStage")
+                    b.HasOne("PEMS.Domain.Entities.WorkflowStage", "ToStage")
                         .WithMany("IncomingTransitions")
                         .HasForeignKey("ToStageId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("PEMS.WorkflowPlatform.Entities.WorkflowVersion", "Version")
+                    b.HasOne("PEMS.Domain.Entities.WorkflowVersion", "Version")
                         .WithMany("Transitions")
                         .HasForeignKey("WorkflowVersionId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -25359,9 +25359,9 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("Version");
                 });
 
-            modelBuilder.Entity("PEMS.WorkflowPlatform.Entities.WorkflowVersion", b =>
+            modelBuilder.Entity("PEMS.Domain.Entities.WorkflowVersion", b =>
                 {
-                    b.HasOne("PEMS.WorkflowPlatform.Entities.WorkflowDefinition", "Definition")
+                    b.HasOne("PEMS.Domain.Entities.WorkflowDefinition", "Definition")
                         .WithMany("Versions")
                         .HasForeignKey("WorkflowDefinitionId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -25847,31 +25847,31 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("Positions");
                 });
 
-            modelBuilder.Entity("PEMS.WorkflowPlatform.Entities.WorkflowDefinition", b =>
+            modelBuilder.Entity("PEMS.Domain.Entities.WorkflowDefinition", b =>
                 {
                     b.Navigation("Versions");
                 });
 
-            modelBuilder.Entity("PEMS.WorkflowPlatform.Entities.WorkflowInstance", b =>
+            modelBuilder.Entity("PEMS.Domain.Entities.WorkflowInstance", b =>
                 {
                     b.Navigation("History");
 
                     b.Navigation("InstanceStages");
                 });
 
-            modelBuilder.Entity("PEMS.WorkflowPlatform.Entities.WorkflowInstanceStage", b =>
+            modelBuilder.Entity("PEMS.Domain.Entities.WorkflowInstanceStage", b =>
                 {
                     b.Navigation("Candidates");
                 });
 
-            modelBuilder.Entity("PEMS.WorkflowPlatform.Entities.WorkflowStage", b =>
+            modelBuilder.Entity("PEMS.Domain.Entities.WorkflowStage", b =>
                 {
                     b.Navigation("IncomingTransitions");
 
                     b.Navigation("OutgoingTransitions");
                 });
 
-            modelBuilder.Entity("PEMS.WorkflowPlatform.Entities.WorkflowVersion", b =>
+            modelBuilder.Entity("PEMS.Domain.Entities.WorkflowVersion", b =>
                 {
                     b.Navigation("Stages");
 

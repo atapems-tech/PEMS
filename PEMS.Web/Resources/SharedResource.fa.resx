@@ -612,45 +612,6 @@
   <data name="MyWork_Module_IRN" xml:space="preserve"><value>رسید کالا (IRN)</value></data>
   <data name="MyWork_Module_Contract" xml:space="preserve"><value>قراردادها</value></data>
   <data name="MyWork_Module_StoreRequisition" xml:space="preserve"><value>درخواست انبار</value></data>
-  <data name="MyWork_Stage_Approval" xml:space="preserve"><value>تأیید</value></data>
-  <data name="MyWork_Stage_Check" xml:space="preserve"><value>بررسی</value></data>
-  <data name="MyWork_Stage_IDC" xml:space="preserve"><value>بازبینی بین‌رشته‌ای (IDC)</value></data>
-  <data name="MyWork_Stage_Issue" xml:space="preserve"><value>صدور</value></data>
-  <data name="MyWork_Stage_QADispositionApproval" xml:space="preserve"><value>تأیید تعیین تکلیف QA</value></data>
-  <data name="MyWork_Stage_Closure" xml:space="preserve"><value>بستن</value></data>
-  <data name="MyWork_Stage_RiskAssessment" xml:space="preserve"><value>ارزیابی ریسک</value></data>
-  <data name="MyWork_Stage_SeniorApproval" xml:space="preserve"><value>تأیید ارشد</value></data>
-  <data name="MyWork_Stage_QAApproval" xml:space="preserve"><value>تأیید QA</value></data>
-  <data name="MyWork_Stage_CommodityGroupReview" xml:space="preserve"><value>بررسی گروه کالا</value></data>
-  <data name="MyWork_Stage_DirectManager" xml:space="preserve"><value>مدیر مستقیم</value></data>
-  <data name="MyWork_Stage_InventoryControl" xml:space="preserve"><value>کنترل موجودی</value></data>
-  <data name="MyWork_Stage_MaintenanceSupervisor" xml:space="preserve"><value>سرپرست تعمیرات</value></data>
-  <data name="MyWork_Stage_PartCataloguer" xml:space="preserve"><value>کاتالوگ‌گذار قطعه</value></data>
-  <data name="MyWork_Stage_SourcingUnit" xml:space="preserve"><value>واحد تأمین</value></data>
-  <data name="MyWork_Stage_SparePartsSpecialist" xml:space="preserve"><value>کارشناس قطعات یدکی</value></data>
-  <data name="MyWork_Stage_SuperiorManager" xml:space="preserve"><value>مدیر مافوق</value></data>
-  <data name="MyWork_Stage_HSEReview" xml:space="preserve"><value>بررسی HSE</value></data>
-  <data name="MyWork_Stage_MaintenanceApproval" xml:space="preserve"><value>تأیید تعمیرات</value></data>
-  <data name="MyWork_Stage_OperationsApproval" xml:space="preserve"><value>تأیید عملیات</value></data>
-  <data name="MyWork_Stage_PendingConfirmation" xml:space="preserve"><value>در انتظار تأیید</value></data>
-  <data name="MyWork_Stage_PendingResponse" xml:space="preserve"><value>در انتظار پاسخ</value></data>
-  <data name="MyWork_Stage_DisciplineReview" xml:space="preserve"><value>بررسی دیسیپلین</value></data>
-  <data name="MyWork_Stage_LeadReview" xml:space="preserve"><value>بررسی مسئول ارشد دیسیپلین</value></data>
-  <data name="MyWork_Stage_ReturnToVendor" xml:space="preserve"><value>بازگشت به فروشنده</value></data>
-  <data name="MyWork_Stage_Completion" xml:space="preserve"><value>تکمیل</value></data>
-  <data name="MyWork_Stage_Created" xml:space="preserve"><value>ایجاد‌شده</value></data>
-  <data name="MyWork_Stage_FinalApproval" xml:space="preserve"><value>تأیید نهایی</value></data>
-  <data name="MyWork_Stage_InExecution" xml:space="preserve"><value>در حال اجرا</value></data>
-  <data name="MyWork_Stage_MaintenancePlanning" xml:space="preserve"><value>برنامه‌ریزی تعمیرات</value></data>
-  <data name="MyWork_Stage_OnHold" xml:space="preserve"><value>متوقف</value></data>
-  <data name="MyWork_Stage_OperationsIssueRelease" xml:space="preserve"><value>صدور / آزادسازی عملیات</value></data>
-  <data name="MyWork_Stage_OriginatingDisciplineVerification" xml:space="preserve"><value>تأیید دیسیپلین مبدأ</value></data>
-  <data name="MyWork_Stage_PreparationAssignment" xml:space="preserve"><value>آماده‌سازی / تخصیص</value></data>
-  <data name="MyWork_Stage_ReleasedExecutionAuthorized" xml:space="preserve"><value>آزاد‌شده / مجوز اجرا</value></data>
-  <data name="MyWork_Stage_Approved" xml:space="preserve"><value>تأیید‌شده</value></data>
-  <data name="MyWork_Stage_Planned" xml:space="preserve"><value>برنامه‌ریزی‌شده</value></data>
-  <data name="MyWork_Stage_Submitted" xml:space="preserve"><value>ارسال‌شده</value></data>
-  <data name="MyWork_Stage_UnderReview" xml:space="preserve"><value>در حال بررسی</value></data>
   <data name="Accepted" xml:space="preserve">
     <value>پذیرفته‌شده</value>
   </data>
@@ -1212,12 +1173,10 @@
   <data name="Confirm_Cancel" xml:space="preserve"><value>انصراف</value></data>
   <data name="Confirm_DiscardChanges" xml:space="preserve"><value>بسته شود و تغییرات ذخیره‌نشده از بین برود؟</value></data>
   <data name="MyWork_Module_WarehouseIntake" xml:space="preserve"><value>ورودی انبار</value></data>
-  <data name="MyWork_Stage_WarehouseIntake" xml:space="preserve"><value>تأمین از انبار</value></data>
   <data name="Whi_Err_NotReleased" xml:space="preserve"><value>متریال فقط وقتی دستورکار در وضعیت «واگذارشده»، «در حال انجام» یا «متوقف» است درخواست می‌شود.</value></data>
   <data name="Whi_Err_AlreadyRequested" xml:space="preserve"><value>متریال این دستورکار از قبل در صف انبار است.</value></data>
   <data name="Whi_Err_NothingToRequest" xml:space="preserve"><value>ردیف انباریِ تأمین‌نشده‌ای باقی نمانده است.</value></data>
   <data name="MyWork_Module_PreProcurement" xml:space="preserve"><value>پیش‌تدارکات</value></data>
-  <data name="MyWork_Stage_BuyerReview" xml:space="preserve"><value>بررسی کارشناس خرید</value></data>
   <data name="MyWork_Module_PurchaseOrder" xml:space="preserve"><value>سفارش خرید</value></data>
   <data name="Upload_Err_Empty" xml:space="preserve"><value>فایل {0} خالی است یا نام ندارد.</value></data>
   <data name="Upload_Err_TypeNotAllowed" xml:space="preserve"><value>نوع فایل {0} در این‌جا مجاز نیست.</value></data>
@@ -1226,7 +1185,6 @@
   <data name="Upload_Err_Infected" xml:space="preserve"><value>فایل {0} را ضدبدافزار رد کرد.</value></data>
   <data name="Upload_Err_ScanFailed" xml:space="preserve"><value>ضدبدافزار نتوانست فایل {0} را بررسی کند؛ دوباره تلاش کنید یا به مدیر سیستم اطلاع دهید.</value></data>
   <data name="Upload_Err_NoPolicy" xml:space="preserve"><value>این صفحه فایل نمی‌پذیرد.</value></data>
-  <data name="MyWork_Stage_HoldResolution" xml:space="preserve"><value>تعیین تکلیف کالای نگه‌داشته</value></data>
   <data name="IRN" xml:space="preserve"><value>رسید کالا (IRN)</value></data>
   <data name="Palette_Title" xml:space="preserve"><value>پالت فرمان</value></data>
   <data name="Palette_Placeholder" xml:space="preserve"><value>جستجوی منو، رکورد و عملیات...</value></data>

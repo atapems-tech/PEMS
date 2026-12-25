@@ -108,7 +108,7 @@ public sealed record FlowUser(string? Name, IReadOnlyCollection<string> Roles)
     /// <summary>Reads <see cref="StepsSelect"/>: record to the slugs of the steps.</summary>
     public static async Task<IReadOnlyDictionary<int, IReadOnlyCollection<string>>> StepsAsync(PEMSDbContext db, RecordType type, int employee, int? id, CancellationToken ct)
     {
-        RecordSql.IsModelKey(type.Key, out var module, out var model);
+        RecordSql.IsModelKey(type.FlowKey, out var module, out var model);
         var rows = await RecordDb.RowsAsync(db, StepsSelect, [module, model, employee, id], ["record", "transition"], ct);
         return rows.GroupBy(r => Convert.ToInt32(r["record"], System.Globalization.CultureInfo.InvariantCulture))
             .ToDictionary(g => g.Key, g => (IReadOnlyCollection<string>)g.Select(r => r["transition"]).OfType<string>().ToList());

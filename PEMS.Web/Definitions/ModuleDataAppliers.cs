@@ -4,7 +4,7 @@ namespace PEMS.Web.Definitions;
 
 /// <summary>
 /// SCRUM-767: the module-as-data appliers (ADR-0017) in their one order: the record tables, the permission sets (permissions, roles,
-/// default grants), the reference data (the help articles are reference data of the help models) and the workflows. Each is idempotent and additive. They are a part of the
+/// default grants), the reference data (the help articles are reference data of the help models) and the responsibility rows of the flows. Each is idempotent and additive. They are a part of the
 /// install of a version (<see cref="InstallParts"/>); SCRUM-1272: a package's definitions are drafts until they are published, so <see cref="ModuleDataOnPublish"/> runs them after
 /// the publish (before, the migrator center ran them after it shipped definitions), and a grant, a table or a menu takes effect at once.
 /// </summary>
@@ -28,8 +28,8 @@ public static class ModuleDataAppliers
         problems.AddRange(await PermissionSetApplier.ApplyAsync(services, ct));
         // SCRUM-1001: value lists and sample rows of the modules into their record types (samples only where Definitions:Samples:Apply is true)
         problems.AddRange(await RecordReferenceDataApplier.ApplyAsync(services, ct));
-        // SCRUM-999: the workflow definitions of the modules (new: published; changed: upstream draft for review)
-        problems.AddRange(await PEMS.Persistence.Workflow.WorkflowDefinitionApplier.ApplyAsync(services, ct));
+        // SCRUM-1304: the responsibility rows of the owners the flows declare
+        await PEMS.Persistence.Workflow.ResponsibilityRows.ApplyAsync(services, ct);
         return problems;
     }
 
@@ -44,7 +44,7 @@ public static class ModuleDataAppliers
 /// <summary>
 /// SCRUM-1272: what the migrator center did after it shipped definitions (SCRUM-767) follows the publish now, because an imported definition stays a draft until it is published: publishing or
 /// rolling back a menu runs the sidebar sync, and a permission set, a record type or reference data (help articles too) runs the module-data appliers, so it takes effect without a restart.
-/// SCRUM-1250: a workflow of the old engine is published as its next version. SCRUM-1397: a model, its workflow or a screen gets its permissions and totals (<see cref="ModuleDataAppliers.OfModelsAsync"/>).
+/// SCRUM-1397: a model, its workflow or a screen gets its permissions and totals (<see cref="ModuleDataAppliers.OfModelsAsync"/>).
 /// SCRUM-767: also one that a container holds, when the publish changed it: once for everything a publish or a change set changed, after it is final. Never inside the transaction of a change set
 /// (the appliers open their own connection). Runs in its own scope; problems are logged and the publish stands.
 /// </summary>
@@ -85,13 +85,9 @@ public sealed class ModuleDataOnPublish(IServiceScopeFactory scopes, ILogger<Mod
             });
         else if (string.Join(", ", changed.Where(IsOfModel).Select(c => c.Kind + " " + c.Key)) is { Length: > 0 } models)   // the appliers above do this too
             await FollowAsync(models, services => ModuleDataAppliers.OfModelsAsync(services, ct));
-        // SCRUM-1250 (N8): a workflow of the old engine is published as its next version; after the data above, because its stages name roles and permissions
-        var workflows = changed.Where(c => c.Kind == "workflow").Select(c => c.Key).ToList();
-        if (workflows.Count > 0)
-            await FollowAsync("workflow " + string.Join(", ", workflows), services => PEMS.Persistence.Workflow.WorkflowDefinitionApplier.PublishAsync(services, workflows, actor, ct));
     }
 
-    /// <summary>A model, its workflow or a screen of a module, by its key <c>m.x</c> (a workflow of the old engine has another key).</summary>
+    /// <summary>A model, its workflow or a screen of a module, by its key <c>m.x</c>.</summary>
     private static bool IsOfModel(PEMS.Application.Definitions.ChangedDefinition changed)
         => changed.Kind is PEMS.Application.Definitions.SlugKinds.Model or PEMS.Application.Definitions.SlugKinds.Workflow or PEMS.Application.Definitions.SlugKinds.Screen && RecordSql.IsModelKey(changed.Key, out _, out _);
 

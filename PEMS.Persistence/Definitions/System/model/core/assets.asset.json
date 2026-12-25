@@ -16,6 +16,7 @@
     "storage": {
       "adopt": {
         "entity": "Asset",
+        "table": { "name": "Assets", "key": "AssetId" },
         "write": true,
         "columns": {
           "equipment": "EquipmentId",

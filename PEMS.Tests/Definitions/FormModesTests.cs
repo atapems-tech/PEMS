@@ -100,6 +100,30 @@ public sealed class FormModesTests
         Assert.Equal(PipelineStatus.NotFound, missing.Status);
     }
 
+    /// <summary>Keeps the keys the pipeline asked the grants of.</summary>
+    private sealed class AskedKeys : IDefinitionAccess
+    {
+        public IReadOnlyList<string> Keys = [];
+        public Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default) => Task.FromResult(true);
+        public Task<bool> CanOpenAsync(string kind, IReadOnlyList<string> keys, string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default) { Keys = keys; return Task.FromResult(true); }
+    }
+
+    [Fact]
+    public async Task A_mode_also_answers_to_the_grants_of_its_old_key()   // SCRUM-1226
+    {
+        var access = new AskedKeys();
+        var merged = new PublishedDefinition("form", "asset", "core", 1, Merged, "h");
+        var pipeline = new DefinitionPipeline(new Store(merged), access, []);
+        await pipeline.RunAsync(new PipelineRequest("form", "asset-edit", "core", "en", ["Admin"]));
+        Assert.Equal(new[] { "asset", "asset-edit" }, access.Keys);
+        await pipeline.RunAsync(new PipelineRequest("form", "asset", "core", "en", ["Admin"]));
+        Assert.Equal(new[] { "asset", "asset-create" }, access.Keys);
+
+        var other = new PublishedDefinition("form", "asset-create", "core", 1, "{}", "h");   // a form of its own under the old key keeps its own grants
+        await new DefinitionPipeline(new Store(merged, other), access, []).RunAsync(new PipelineRequest("form", "asset", "core", "en", ["Admin"]));
+        Assert.Equal(new[] { "asset" }, access.Keys);
+    }
+
     [Fact]
     public async Task A_mode_set_to_false_is_not_offered_and_its_address_is_not_found()   // SCRUM-1270
     {

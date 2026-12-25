@@ -76,7 +76,6 @@ public class ProcurementApprovalBreakGlassTests
     [InlineData("Tender", "Approve", true)]
     [InlineData("PurchaseOrder", "Approve", true)]
     [InlineData("Contracts", "Approve", true)]
-    [InlineData("WorkflowManagement", "Edit", true)]            // Break-Glass موجود حفظ شده
     [InlineData("ExecutionGate", "EmergencyOverride", true)]    // Break-Glass موجود حفظ شده
     [InlineData("ProcurementPackage", "Edit", false)]
     [InlineData("PurchaseOrder", "Create", false)]

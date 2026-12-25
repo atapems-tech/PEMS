@@ -144,7 +144,7 @@ public static class RecordRowAccess
 
     /// <summary>SCRUM-1069: the condition "the user's employee is a selected candidate of the row's open flow task" (no user, no employee or no task: false).</summary>
     public static string CandidateCondition(RecordType type, string? userName, Func<object?, string> param)
-        => userName is null || !RecordSql.IsModelKey(type.Key, out var module, out var model) ? "1 = 0"
+        => userName is null || !RecordSql.IsModelKey(type.FlowKey, out var module, out var model) ? "1 = 0"
             : $"EXISTS (SELECT 1 FROM [admin].[workflow-task] c_t INNER JOIN [admin].[workflow-candidate] c_c ON c_c.[task] = c_t.[id] INNER JOIN [AspNetUsers] c_u ON c_u.[EmployeeId] = c_c.[employee] WHERE c_t.[module] = {param(module)} AND c_t.[model] = {param(model)} AND c_t.[record] = {RecordSql.Sys(type, "id")} AND c_t.[closed-at] IS NULL AND c_c.[selected] = 1 AND c_u.[UserName] = {param(userName)})";
 
     /// <summary>SCRUM-1250 (wave 2, P19): the condition "the user's employee is active" (no user or no employee: false).</summary>

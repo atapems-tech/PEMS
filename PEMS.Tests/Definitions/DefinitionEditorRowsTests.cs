@@ -35,7 +35,8 @@ public sealed class DefinitionEditorRowsTests
         Assert.Equal(DefinitionValueTypes.List, rows["fields"]["type"]);
         Assert.Equal("/fields/0/name: twice", rows["fields"]["problem"]);                        // a problem under the row is shown with its pointer
         Assert.Equal("/p/definition-editor?ref=core%3Aform%3Ax&pointer=%2Ffields", rows["fields"]["openUrl"]);
-        Assert.StartsWith("/f/designer-set-value?", (string)rows["fields"]["editUrl"]!);
+        Assert.Equal("", rows["fields"]["editUrl"]);                                              // a list of parts is opened, its JSON is behind its own button
+        Assert.StartsWith("/f/designer-set-value?", (string)rows["fields"]["jsonUrl"]!);
         Assert.Equal("core:form:x|/|fields", rows["fields"]["rowId"]);                            // the designer columns stay
         Assert.Equal("""[{"name":"a"}]""", rows["fields"]["json"]);
     }

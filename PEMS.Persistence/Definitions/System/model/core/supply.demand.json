@@ -225,8 +225,8 @@
               },
               {
                 "as": "review",
-                "handler": "workflow.execute",
-                "parameters": { "objectTypes": ["ProcurementDemand"], "objectType": "ProcurementDemand", "idle": "skip" },
+                "handler": "workflow.transition",
+                "parameters": { "recordType": "supply.demand", "flow": "supply.pre-procurement", "idle": "skip" },
                 "values": { "recordId": "field:id", "actionType": "literal:Complete", "comment": "literal:Accepted" }
               }
             ]
@@ -305,8 +305,8 @@
               },
               {
                 "as": "review",
-                "handler": "workflow.execute",
-                "parameters": { "objectTypes": ["ProcurementDemand"], "objectType": "ProcurementDemand", "idle": "skip" },
+                "handler": "workflow.transition",
+                "parameters": { "recordType": "supply.demand", "flow": "supply.pre-procurement", "idle": "skip" },
                 "values": { "recordId": "field:id", "actionType": "literal:Cancel", "comment": "step:c.reason" }
               }
             ]
@@ -435,8 +435,8 @@
               },
               {
                 "as": "review",
-                "handler": "workflow.execute",
-                "parameters": { "objectTypes": ["ProcurementDemand"], "objectType": "ProcurementDemand", "idle": "skip" },
+                "handler": "workflow.transition",
+                "parameters": { "recordType": "supply.demand", "flow": "supply.pre-procurement", "idle": "skip" },
                 "values": { "recordId": "field:id", "actionType": "literal:Complete", "comment": "literal:Converted" }
               }
             ]
@@ -558,8 +558,8 @@
               },
               {
                 "as": "review",
-                "handler": "workflow.execute",
-                "parameters": { "objectTypes": ["ProcurementDemand"], "objectType": "ProcurementDemand", "idle": "skip" },
+                "handler": "workflow.transition",
+                "parameters": { "recordType": "supply.demand", "flow": "supply.pre-procurement", "idle": "skip" },
                 "values": { "recordId": "field:id", "actionType": "literal:Complete", "comment": "literal:Converted" }
               }
             ]

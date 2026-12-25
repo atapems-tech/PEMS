@@ -646,8 +646,8 @@
             },
             {
               "as": "answer",
-              "handler": "workflow.execute",
-              "parameters": { "objectTypes": ["Permit"], "objectType": "Permit" },
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "permits.permit", "flow": "permits.permit-approval" },
               "values": { "recordId": "field:id", "actionType": "field:decision", "comment": "step:decision.comment" }
             },
             {
@@ -736,8 +736,8 @@
             },
             {
               "as": "answer",
-              "handler": "workflow.execute",
-              "parameters": { "objectTypes": ["Permit"], "objectType": "Permit" },
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "permits.permit", "flow": "permits.permit-approval" },
               "values": { "recordId": "field:id", "actionType": "literal:Reject", "comment": "step:note.comment" }
             },
             {
@@ -986,7 +986,7 @@
           "kind": "grid",
           "provider": "workflow-rows",
           "permission": "Permit.View",
-          "parameters": { "recordType": "permits.permit", "objectType": "Permit", "rows": "tasks" }
+          "parameters": { "recordType": "permits.permit", "flow": "permits.permit-approval", "rows": "tasks" }
         }
       },
       "permit-waiting": {
@@ -1118,7 +1118,7 @@
           "kind": "grid",
           "provider": "workflow-rows",
           "permission": "Permit.View",
-          "parameters": { "recordType": "permits.permit", "objectType": "Permit", "rows": "instance" }
+          "parameters": { "recordType": "permits.permit", "flow": "permits.permit-approval", "rows": "instance" }
         }
       },
       "permit-approval-history": {
@@ -1129,7 +1129,7 @@
           "kind": "grid",
           "provider": "workflow-rows",
           "permission": "Permit.View",
-          "parameters": { "recordType": "permits.permit", "objectType": "Permit", "rows": "history" }
+          "parameters": { "recordType": "permits.permit", "flow": "permits.permit-approval", "rows": "history" }
         }
       },
       "permit-gate-checks": {
@@ -1941,7 +1941,7 @@
               {
                 "as": "chain",
                 "handler": "workflow.start",
-                "parameters": { "workflow": "permits-permit-approval", "recordType": "permits.permit", "objectType": "Permit", "permission": "Permit.Submit" },
+                "parameters": { "recordType": "permits.permit", "flow": "permits.permit-approval", "permission": "Permit.Submit" },
                 "values": { "recordId": "field:id" }
               }
             ]

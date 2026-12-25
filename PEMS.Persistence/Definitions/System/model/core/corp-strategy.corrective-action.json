@@ -47,7 +47,7 @@
       { "name": "remedyFa", "type": "text", "title": { "fa": "اقدام (فارسی)", "en": "Action (Persian)" }, "multiline": true, "maxLength": 2000 },
       { "name": "caOwner", "type": "user", "title": { "fa": "مسئول", "en": "Owner" } },
       { "name": "dueDate", "type": "date", "title": { "fa": "موعد", "en": "Due date" } },
-      { "name": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" }, "workflow": "corp-strategy-corrective-action" }
+      { "name": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" }, "workflow": "corp-strategy.corrective-action" }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }] },
     "access": {
@@ -154,8 +154,8 @@
           "corp-strategy-corrective-action-workflow": {
             "title": { "fa": "گردش کار اقدام اصلاحی", "en": "Corrective action workflow" },
             "description": { "fa": "مراحل، اقدام‌ها و تاریخچه‌ی گردش کار یک رکورد", "en": "A record's workflow stages, actions and history" },
-            "provider": "record-workflow",
-            "workflow": "corp-strategy-corrective-action"
+            "provider": "model-workflow",
+            "recordType": "corp-strategy-corrective-action"
           }
         },
         "actions": {
@@ -163,8 +163,8 @@
             "title": { "fa": "اقدام گردش کار: اقدام اصلاحی", "en": "Workflow action: Corrective action" },
             "description": { "fa": "تأیید یا رد در گردش کار رکورد", "en": "Approve or reject in the record's workflow" },
             "success": { "fa": "اقدام ثبت شد.", "en": "Action recorded." },
-            "handler": "workflow.execute",
-            "objectTypes": ["corp-strategy-corrective-action"]
+            "handler": "workflow.transition",
+            "recordType": "corp-strategy-corrective-action"
           }
         }
       }

@@ -42,7 +42,7 @@
       { "name": "splitSuspected", "type": "bool", "title": { "fa": "احتمال خرد کردن معامله", "en": "Possible split purchase" }, "default": false },
       { "name": "splitNote", "type": "text", "title": { "fa": "توضیح بررسی خرد کردن", "en": "Split check note" }, "multiline": true },
       { "name": "buyer", "type": "user", "title": { "fa": "کارشناس خرید", "en": "Buyer" } },
-      { "name": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" }, "workflow": "supply-route-approval" }
+      { "name": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" }, "workflow": "supply.purchase-route" }
     ],
     "access": { "permissions": { "read": "Supply.View", "create": "Supply.Route", "edit": "Supply.Route", "delete": "Supply.Approve" } },
     "list": {
@@ -108,11 +108,6 @@
                   "required": ["requestReference", "subject", "purchaseModelId", "estimatedValue"],
                   "defaults": { "buyer": "$user" }
                 }
-              },
-              {
-                "handler": "workflow.start",
-                "values": { "recordId": "step:rec.id" },
-                "parameters": { "workflow": "supply-route-approval", "recordType": "supply-purchase-route" }
               }
             ]
           }

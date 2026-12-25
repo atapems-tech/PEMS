@@ -38,6 +38,16 @@ public class FieldInputsTests
     }
 
     [Fact]
+    public async Task A_text_field_with_options_suggests_them_and_one_without_has_no_list()
+    {
+        var html = await Render(Field(FieldKind.Text) with { Options = [new() { Value = "code", Label = TranslatableText.Literal("Code of it") }] });
+        Assert.Contains("<datalist", html);
+        Assert.Contains("value=\"code\"", html);
+        Assert.Matches("list=\"[^\"]+-list\"", html);
+        Assert.DoesNotContain("list", await Render(Field(FieldKind.Text)));
+    }
+
+    [Fact]
     public async Task A_password_keeps_new_password_unless_the_view_says_otherwise()
     {
         Assert.Contains("autocomplete=\"new-password\"", await Render(Field(FieldKind.Password)));

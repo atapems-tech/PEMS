@@ -137,11 +137,10 @@
                   }
                 }
               },
-              "instances": {
-                "entity": "WorkflowInstance",
-                "fields": { "id": "WorkflowInstanceId", "status": "Status", "started": "StartDate" },
-                "where": { "BusinessObjectType": "WorkOrderMaterialIntake", "BusinessObjectId": "param:id" },
-                "sort": ["-started"],
+              "intake": {
+                "model": "admin.workflow-task",
+                "fields": { "id": "id", "status": "status" },
+                "where": { "module": "warehouse", "model": "warehouse-intake", "record": "param:id", "status": { "notIn": ["completed", "cancelled"] }, "closed-at": { "null": true } },
                 "limit": 1
               },
               "lines": {
@@ -162,7 +161,7 @@
                   "requisitions": "coalesce(got.full, '')",
                   "requisitionNumbers": "coalesce(got.short, '')",
                   "progress": "row.stock ? text(row.sourcedQuantity) + ' / ' + text(row.quantity) : '-'",
-                  "intakeOpen": "sets.instances.first.status == 'Running'"
+                  "intakeOpen": "sets.intake.size > 0"
                 }
               },
               "open": { "from": "lines", "when": "row.unsourced > 0" },

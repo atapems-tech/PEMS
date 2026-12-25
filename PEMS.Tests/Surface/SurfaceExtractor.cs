@@ -481,7 +481,7 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
 
     private async Task<IReadOnlyList<(string Key, ModelFlow Flow)>> ModelFlowsAsync(Func<string?, bool> mine, CancellationToken ct)
         => (await ListAsync(SlugKinds.Workflow, ct))
-            .Where(d => mine(d.Key) && WorkflowDefinitionApplier.IsModelWorkflow(d.PayloadJson))
+            .Where(d => mine(d.Key))
             .Select(d => (d.Key, Flow: ModelFlow.Parse(d.Key, d.PayloadJson))).Where(f => f.Flow is not null).Select(f => (f.Key, f.Flow!)).ToList();
 
     private async Task<JsonObject> WorkflowsAsync(Func<string?, bool> mine, CancellationToken ct)
@@ -489,39 +489,20 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
         var result = new SortedDictionary<string, JsonNode?>(StringComparer.Ordinal);
         foreach (var d in (await ListAsync(SlugKinds.Workflow, ct)).Where(d => mine(d.Key)))
         {
-            if (WorkflowDefinitionApplier.IsModelWorkflow(d.PayloadJson))
-            {
-                if (ModelFlow.Parse(d.Key, d.PayloadJson) is not { } flow) { result[d.Key] = new JsonObject { ["kind"] = "model", ["parses"] = false }; continue; }
-                RecordSql.IsModelKey(flow.ModelKey, out var m, out var x);
-                result[d.Key] = new JsonObject
-                {
-                    ["kind"] = "model", ["model"] = flow.ModelKey,
-                    ["statuses"] = Obj(flow.Statuses.Select(s => (s.Slug, (JsonNode?)new JsonObject
-                    {
-                        ["title"] = Pair(s.En, s.Fa), ["initial"] = s.Initial ? true : null, ["final"] = s.Final ? true : null, ["retired"] = s.Retired ? true : null,
-                    }))),
-                    ["transitions"] = Obj(flow.Transitions.Select(t => (t.Slug, (JsonNode?)new JsonObject
-                    {
-                        ["title"] = Pair(t.En, t.Fa), ["from"] = Sorted(t.From), ["to"] = t.To, ["roles"] = Sorted(t.Roles), ["permission"] = ModelRecords.Permission(m, x, t.Slug),
-                        ["condition"] = t.Condition, ["effects"] = new JsonArray(t.Effects.Select(e => (JsonNode?)(e.Kind + ":" + (e.Field ?? e.Model ?? string.Join('|', e.Roles)))).ToArray()),
-                        ["retired"] = t.Retired ? true : null,
-                    }))),
-                };
-                continue;
-            }
-            var (shipped, problems) = ShippedWorkflow.Parse(d.PayloadJson);
-            if (shipped is null) { result[d.Key] = new JsonObject { ["kind"] = "platform", ["problems"] = new JsonArray(problems.Select(p => (JsonNode?)p).ToArray()) }; continue; }
+            if (ModelFlow.Parse(d.Key, d.PayloadJson) is not { } flow) { result[d.Key] = new JsonObject { ["kind"] = "model", ["parses"] = false }; continue; }
+            RecordSql.IsModelKey(flow.ModelKey, out var m, out var x);
             result[d.Key] = new JsonObject
             {
-                ["kind"] = "platform", ["module"] = shipped.Module, ["context"] = shipped.Context, ["name"] = shipped.Name,
-                ["statuses"] = Obj(shipped.Stages.Select(s => (s.Key, (JsonNode?)new JsonObject
+                ["kind"] = "model", ["model"] = flow.ModelKey,
+                ["statuses"] = Obj(flow.Statuses.Select(s => (s.Slug, (JsonNode?)new JsonObject
                 {
-                    ["title"] = Pair(s.Name, s.NameFa), ["order"] = s.Order, ["type"] = s.StageType, ["role"] = s.ResponsibleRole, ["responsible"] = s.Responsible?.Key ?? s.ResponsibilityKey,
-                    ["approval"] = s.ApprovalStrategy, ["escalationRole"] = s.EscalationRole, ["timeoutHours"] = s.TimeoutHours, ["status"] = s.BusinessStatus, ["entry"] = s.EntryCondition,
+                    ["title"] = Pair(s.En, s.Fa), ["initial"] = s.Initial ? true : null, ["final"] = s.Final ? true : null, ["retired"] = s.Retired ? true : null,
                 }))),
-                ["transitions"] = Obj(shipped.Transitions.Select(t => ((t.From ?? "(start)") + " > " + (t.To ?? "(end)") + " : " + t.Action, (JsonNode?)new JsonObject
+                ["transitions"] = Obj(flow.Transitions.Select(t => (t.Slug, (JsonNode?)new JsonObject
                 {
-                    ["title"] = Pair(t.Label, t.LabelFa), ["permission"] = t.Permission, ["condition"] = t.Condition, ["forbidInitiator"] = t.ForbidInitiator ? true : null,
+                    ["title"] = Pair(t.En, t.Fa), ["from"] = Sorted(t.From), ["to"] = t.To, ["roles"] = Sorted(t.Roles), ["permission"] = t.Permission ?? ModelRecords.Permission(m, x, t.Slug),
+                    ["condition"] = t.Condition, ["effects"] = new JsonArray(t.Effects.Select(e => (JsonNode?)(e.Kind + ":" + (e.Field ?? e.Model ?? string.Join('|', e.Roles)))).ToArray()),
+                    ["retired"] = t.Retired ? true : null,
                 }))),
             };
         }
@@ -585,10 +566,7 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
         AddAll(world.Db.RolePermissions.Select(r => r.RoleName).ToList());
         AddAll(world.Db.RoleModuleActions.Select(r => r.RoleName).ToList());
         foreach (var d in await world.Store.ListPublishedAsync(SlugKinds.Workflow, SurfaceWorld.AppKey, ct))
-        {
-            if (WorkflowDefinitionApplier.IsModelWorkflow(d.PayloadJson)) { foreach (var t in ModelFlow.Parse(d.Key, d.PayloadJson)?.Transitions ?? []) AddAll(t.Roles); continue; }
-            if (ShippedWorkflow.Parse(d.PayloadJson).Workflow is { } shipped) foreach (var s in shipped.Stages) { AddAll(s.ResponsibleRole?.Split(',')); AddAll(s.EscalationRole?.Split(',')); }   // a stage names its roles as one comma-separated text
-        }
+            foreach (var t in ModelFlow.Parse(d.Key, d.PayloadJson)?.Transitions ?? []) AddAll(t.Roles);
         foreach (var h in world.Handlers.Values) AddAll(h.AllowedRoles);
         foreach (var p in world.GridProviders) AddAll(p.AllowedRoles);
         foreach (var p in world.OptionsProviders) AddAll(p.AllowedRoles);

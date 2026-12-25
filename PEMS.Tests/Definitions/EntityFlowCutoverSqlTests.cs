@@ -7,12 +7,11 @@ using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
-using PEMS.WorkflowPlatform.Entities;
 
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1300 (E2-IC1b of SCRUM-1250), heavy: the cut-over of an EF entity flow on a throwaway SQL Server database (the model table, the old WorkflowPlatform tables, a *StatusHistory table, the
+/// SCRUM-1300 (E2-IC1b of SCRUM-1250), heavy: the cut-over of an EF entity flow on a throwaway SQL Server database (the model table, the old workflow tables, a *StatusHistory table, the
 /// admin history, task, candidate and ledger tables). The model table stands in for the adopted dbo table (A7 resolves an adopted model to it through RecordSql). Written now, run with the heavy
 /// tier after R17. Synthetic data only.
 /// </summary>

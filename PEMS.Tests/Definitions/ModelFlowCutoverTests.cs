@@ -1,32 +1,28 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
+using PEMS.Domain.Entities;
+using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
-using PEMS.Persistence.Workflow;
 using PEMS.Tests.TestSupport;
-using PEMS.Tests.Workflow;
 using PEMS.Web.Definitions;
-using PEMS.WorkflowPlatform.Entities;
 
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
 /// SCRUM-1303 (redesign C2): the cut-over of a record workflow to its model flow. The maps are pure (<see cref="ModelFlowCutover.StoredMap"/>, <see cref="ModelFlowCutover.StatusOf"/>,
-/// <see cref="ModelFlowCutover.HistoryRow"/>); the run reads and closes the WorkflowPlatform tables on EF InMemory and writes the model side through a recording <see cref="ICutoverTarget"/>
+/// <see cref="ModelFlowCutover.HistoryRow"/>); the run reads and closes the old workflow tables on EF InMemory and writes the model side through a recording <see cref="ICutoverTarget"/>
 /// (the SQL target runs in ModelFlowCutoverSqlTests). Synthetic slugs only (desk.request, old workflow desk-request-approval).
 /// </summary>
-public sealed class ModelFlowCutoverTests : WorkflowPlatformTestBase
+public sealed class ModelFlowCutoverTests : IDisposable
 {
-    private const string OldJson = """
-        { "module": "Desk", "context": "Request", "name": "Desk request approval",
-          "stages": [ { "key": "review", "name": "Review", "order": 1, "responsibleRole": "RoleA", "businessStatus": "in-review" },
-                      { "key": "head-approval", "name": "Head approval", "order": 2, "responsible": { "kind": "requester-manager", "level": 1 } } ],
-          "transitions": [ { "to": "review", "action": "Start" }, { "from": "review", "to": "head-approval", "action": "Approve" }, { "from": "head-approval", "action": "Approve" },
-                           { "from": "review", "action": "Reject" }, { "from": "review", "action": "Return" } ] }
-        """;
+    private static readonly DateTime Now = new(2026, 9, 20, 9, 0, 0);
+    private readonly PEMSDbContext Ctx = PemsDbContextFactory.CreateInMemory("cut-over-" + Guid.NewGuid());
+
+    public void Dispose() => Ctx.Dispose();
 
     private const string Legacy = """
-        "legacy": { "workflow": "desk-request-approval", "recordType": "desk-request", "stages": { "review": "review", "head-approval": "head-approval" },
+        "legacy": { "module": "Desk", "context": "Request", "recordType": "desk-request", "stages": { "review": "review", "head-approval": "head-approval" },
                     "completed": "approved", "rejected": "rejected", "returned": "draft", "cancelled": "cancelled" }
         """;
 
@@ -70,7 +66,6 @@ public sealed class ModelFlowCutoverTests : WorkflowPlatformTestBase
             { "slug": "stage", "type": "status", "title": { "fa": "مرحله", "en": "Stage" } } ] }
         """;
 
-    private static readonly ShippedWorkflow Old = ShippedWorkflow.Parse(OldJson).Workflow!;
     private static readonly ModelFlow Flow = ModelFlow.Parse("desk.request", FlowJson)!;
     private static readonly CutoverLegacy Map = CutoverLegacy.Of(JsonNode.Parse(FlowJson))!;
     private static readonly RecordType Type = ModelRecords.Parse("desk", "request", ModelPayload);
@@ -83,9 +78,8 @@ public sealed class ModelFlowCutoverTests : WorkflowPlatformTestBase
         var def = new WorkflowDefinition { Name = "Desk request approval", Category = "Request", Module = "Desk" };
         Ctx.WorkflowDefinitions.Add(def);
         Ctx.SaveChanges();
-        // the stages are added while both versions are Draft; a Published or Retired version is immutable (WorkflowVersionImmutabilityGuard)
-        _v1 = new WorkflowVersion { WorkflowDefinitionId = def.WorkflowDefinitionId, VersionNumber = 1, Status = "Draft" };
-        _v2 = new WorkflowVersion { WorkflowDefinitionId = def.WorkflowDefinitionId, VersionNumber = 2, Status = "Draft" };
+        _v1 = new WorkflowVersion { WorkflowDefinitionId = def.WorkflowDefinitionId, VersionNumber = 1, Status = "Retired" };
+        _v2 = new WorkflowVersion { WorkflowDefinitionId = def.WorkflowDefinitionId, VersionNumber = 2, Status = "Published" };
         Ctx.WorkflowVersions.AddRange(_v1, _v2);
         Ctx.SaveChanges();
         _review = new WorkflowStage { WorkflowVersionId = _v2.WorkflowVersionId, Name = "Review", StageOrder = 1, ResponsibleRole = "RoleA", BusinessStatus = "in-review" };
@@ -95,8 +89,6 @@ public sealed class ModelFlowCutoverTests : WorkflowPlatformTestBase
         _added = new WorkflowStage { WorkflowVersionId = _v2.WorkflowVersionId, Name = "Legal check", StageOrder = 3 };   // SCRUM-1386: added on the administration page
         Ctx.WorkflowStages.AddRange(_review, _head, _oldReview, _oldHead, _added);
         Ctx.SaveChanges();
-        _v1.Status = "Retired";
-        _v2.Status = "Published";
         Ctx.Users.AddRange(
             new ApplicationUser { Id = 501, UserName = "desk.requester", NormalizedUserName = "DESK.REQUESTER", EmployeeId = 7, FullName = "Desk Requester" },
             new ApplicationUser { Id = 502, UserName = "desk.reviewer", NormalizedUserName = "DESK.REVIEWER", EmployeeId = 21, FullName = "Desk Reviewer" });
@@ -119,6 +111,13 @@ public sealed class ModelFlowCutoverTests : WorkflowPlatformTestBase
         public Task SetStatusAsync(int id, string status, CancellationToken ct) { Statuses.Add((id, status)); return Task.CompletedTask; }
         public Task AddHistoryAsync(int id, CutoverHistoryRow row, CancellationToken ct) { History.Add((id, row)); return Task.CompletedTask; }
         public Task<int> OpenTaskAsync(int id, string status, DateTime enteredAtUtc, string? state, string? details, CancellationToken ct) { Tasks.Add((id, status, enteredAtUtc, state)); return Task.FromResult(Tasks.Count); }
+        public List<(int Task, CarriedVote Vote)> Votes { get; } = [];
+        public Task AddVoteAsync(int task, int id, string status, CarriedVote vote, CancellationToken ct) { Votes.Add((task, vote)); return Task.CompletedTask; }
+        public Dictionary<int, Dictionary<string, object?>[]> Reviews { get; } = [];
+        public Task<IReadOnlyList<Dictionary<string, object?>>> ReviewsAsync(string recordType, string match, int id, CancellationToken ct)
+            => Task.FromResult<IReadOnlyList<Dictionary<string, object?>>>(Reviews.GetValueOrDefault(id) ?? []);
+        public HashSet<int> WithTask { get; } = [];
+        public Task<bool> HasTaskAsync(int id, CancellationToken ct) => Task.FromResult(WithTask.Contains(id));
         public Task AddCandidateAsync(int task, FlowCandidate candidate, CancellationToken ct) { Candidates.Add((task, candidate)); return Task.CompletedTask; }
         public Task<ActionOutcome?> StartAsync(Dictionary<string, object?> row, string userName, CancellationToken ct) { Starts.Add((Convert.ToInt32(row["id"], CultureInfo.InvariantCulture), userName)); return Task.FromResult(StartRefusal); }
         public List<(int Id, string Status, int? Initiator)> Entered { get; } = [];
@@ -149,22 +148,23 @@ public sealed class ModelFlowCutoverTests : WorkflowPlatformTestBase
         return h;
     }
 
-    private IReadOnlyDictionary<int, string> StageKeys
-        => new[] { _review, _head, _oldReview, _oldHead }.ToDictionary(s => s.WorkflowStageId, s => ModelFlowCutover.KeyOf(Old, s)!);
+    private IReadOnlyDictionary<int, string> Statuses => ModelFlowCutover.Statuses(Flow, Map, [_review, _head, _oldReview, _oldHead]);
+
+    private static IReadOnlyDictionary<string, string> Stored(params WorkflowStage[] rows) => ModelFlowCutover.StoredMap(ModelFlowCutover.Statuses(Flow, Map, rows), rows, Map);
 
     private Task<CutoverReport> RunAsync(Target target, string flowJson = FlowJson)
-        => ModelFlowCutover.RunAsync(Ctx, Type, ModelFlow.Parse("desk.request", flowJson)!, Map, Old, target, default);
+        => new ModelFlowCutoverRun(Ctx, Type, ModelFlow.Parse("desk.request", flowJson)!, Map, target).RunAsync(default);
 
     // ---- Map 1
 
     [Fact]
     public void A_value_stored_as_the_business_status_maps_to_its_slug()
-        => Assert.Equal("review", ModelFlowCutover.StoredMap(Old, [_review, _head], Map)["in-review"]);
+        => Assert.Equal("review", Stored(_review, _head)["in-review"]);
 
     [Fact]
     public void A_value_stored_as_the_stage_name_maps_to_the_same_slug()
     {
-        var map = ModelFlowCutover.StoredMap(Old, [_review, _head], Map);
+        var map = Stored(_review, _head);
         Assert.Equal("head-approval", map["Head approval"]);   // the 25 old workflows without a business status, and a seeder-made install
         Assert.Equal("review", map["Review"]);
         Assert.Equal("head-approval", map["head-approval"]);
@@ -174,10 +174,10 @@ public sealed class ModelFlowCutoverTests : WorkflowPlatformTestBase
     public void A_name_longer_than_100_is_matched_on_its_cut_value()
     {
         var name = new string('n', 120);
-        var old = ShippedWorkflow.Parse(OldJson.Replace("\"Head approval\"", "\"" + name + "\"", StringComparison.Ordinal)).Workflow!;
+        var flow = ModelFlow.Parse("desk.request", FlowJson.Replace("\"Head approval\"", "\"" + name + "\"", StringComparison.Ordinal))!;
         var row = new WorkflowStage { WorkflowStageId = 900, Name = name };
 
-        var map = ModelFlowCutover.StoredMap(old, [row], Map);
+        var map = ModelFlowCutover.StoredMap(ModelFlowCutover.Statuses(flow, Map, [row]), [row], Map);
 
         Assert.Equal("head-approval", map[name[..100]]);
         Assert.False(map.ContainsKey(name));
@@ -185,12 +185,12 @@ public sealed class ModelFlowCutoverTests : WorkflowPlatformTestBase
 
     [Fact]
     public void Stages_of_an_old_version_map_too()
-        => Assert.Equal("head-approval", ModelFlowCutover.StoredMap(Old, [_review, _head, _oldReview, _oldHead], Map)["Head of unit approval"]);
+        => Assert.Equal("head-approval", Stored(_review, _head, _oldReview, _oldHead)["Head of unit approval"]);
 
     [Fact]
     public void Completed_and_rejected_map_to_the_flows_end_statuses()
     {
-        var map = ModelFlowCutover.StoredMap(Old, [], Map);
+        var map = Stored();
         Assert.Equal(("approved", "rejected"), (map["completed"], map["rejected"]));
     }
 
@@ -199,10 +199,10 @@ public sealed class ModelFlowCutoverTests : WorkflowPlatformTestBase
     [Fact]
     public void A_returned_or_cancelled_instance_maps_by_its_state_not_its_stored_value()
     {
-        var map = ModelFlowCutover.StoredMap(Old, [_review, _head], Map);
-        Assert.Equal("draft", ModelFlowCutover.StatusOf(new WorkflowInstance { Status = "Returned" }, StageKeys, "in-review", map, Map, Flow));
-        Assert.Equal("cancelled", ModelFlowCutover.StatusOf(new WorkflowInstance { Status = "Cancelled" }, StageKeys, "in-review", map, Map, Flow));
-        Assert.Equal("head-approval", ModelFlowCutover.StatusOf(new WorkflowInstance { Status = "Running", CurrentStageId = _head.WorkflowStageId }, StageKeys, "in-review", map, Map, Flow));
+        var map = Stored(_review, _head);
+        Assert.Equal("draft", ModelFlowCutover.StatusOf(new WorkflowInstance { Status = "Returned" }, Statuses, "in-review", map, Map, Flow));
+        Assert.Equal("cancelled", ModelFlowCutover.StatusOf(new WorkflowInstance { Status = "Cancelled" }, Statuses, "in-review", map, Map, Flow));
+        Assert.Equal("head-approval", ModelFlowCutover.StatusOf(new WorkflowInstance { Status = "Running", CurrentStageId = _head.WorkflowStageId }, Statuses, "in-review", map, Map, Flow));
     }
 
     [Fact]
@@ -258,7 +258,7 @@ public sealed class ModelFlowCutoverTests : WorkflowPlatformTestBase
     public void History_stage_ids_map_to_from_and_to_slugs()
     {
         var instance = Instance(1, "Running", _head);
-        var row = ModelFlowCutover.HistoryRow(History(instance, _review, _head, "Approve", 21), instance, StageKeys, Map, Flow, new Dictionary<int, string> { [21] = "desk.reviewer" });
+        var row = ModelFlowCutover.HistoryRow(History(instance, _review, _head, "Approve", 21), instance, Statuses, Map, Flow, new Dictionary<int, string> { [21] = "desk.reviewer" });
 
         Assert.Equal(("review", "head-approval", "approve-review"), (row.From, row.To, row.Transition));
         Assert.Equal((true, "Approve"), (row.Legacy, row.Action));   // ruling 2: not a start row
@@ -272,14 +272,14 @@ public sealed class ModelFlowCutoverTests : WorkflowPlatformTestBase
         var own = Flow.Transitions.Single(t => t.Slug == "approve-review");
         var both = Flow with { Transitions = [.. Flow.Transitions.Where(t => t != own), own with { Lifecycle = ModelFlowActors.FlowLifecycle }, own with { Slug = "old-approve", Lifecycle = ModelFlowActors.LegacyLifecycle }] };
 
-        Assert.Equal("approve-review", ModelFlowCutover.HistoryRow(History(instance, _review, _head, "Approve", 21), instance, StageKeys, Map, both, new Dictionary<int, string>()).Transition);
+        Assert.Equal("approve-review", ModelFlowCutover.HistoryRow(History(instance, _review, _head, "Approve", 21), instance, Statuses, Map, both, new Dictionary<int, string>()).Transition);
     }
 
     [Fact]
     public void A_history_row_that_ends_the_instance_maps_its_to_status_by_its_action()
     {
         var instance = Instance(1, "Completed", null);
-        CutoverHistoryRow Of(string action) => ModelFlowCutover.HistoryRow(History(instance, _review, null, action, 21), instance, StageKeys, Map, Flow, new Dictionary<int, string>());
+        CutoverHistoryRow Of(string action) => ModelFlowCutover.HistoryRow(History(instance, _review, null, action, 21), instance, Statuses, Map, Flow, new Dictionary<int, string>());
 
         Assert.Equal(("rejected", "reject"), (Of("Reject").To, Of("Reject").Transition));
         var returned = Of("Return");
@@ -287,7 +287,7 @@ public sealed class ModelFlowCutoverTests : WorkflowPlatformTestBase
         Assert.Equal(("draft", true, "Return"), (returned.To, returned.Legacy, returned.Action));
         Assert.Equal("cancelled", Of("Cancel").To);
         Assert.Equal("approved", Of("Approve").To);
-        Assert.Equal("auto-skip: no manager", ModelFlowCutover.HistoryRow(History(instance, _review, null, "AutoSkip", null, comment: "no manager"), instance, StageKeys, Map, Flow, new Dictionary<int, string>()).Comment);
+        Assert.Equal("auto-skip: no manager", ModelFlowCutover.HistoryRow(History(instance, _review, null, "AutoSkip", null, comment: "no manager"), instance, Statuses, Map, Flow, new Dictionary<int, string>()).Comment);
     }
 
     [Fact]
@@ -312,7 +312,7 @@ public sealed class ModelFlowCutoverTests : WorkflowPlatformTestBase
         var instance = Instance(1, "Running", _review);
         var local = new DateTime(2026, 6, 1, 10, 30, 0, DateTimeKind.Local);
 
-        var row = ModelFlowCutover.HistoryRow(History(instance, null, _review, "Start", 7, local), instance, StageKeys, Map, Flow, new Dictionary<int, string>());
+        var row = ModelFlowCutover.HistoryRow(History(instance, null, _review, "Start", 7, local), instance, Statuses, Map, Flow, new Dictionary<int, string>());
 
         Assert.Equal(local.ToUniversalTime(), row.CreatedAtUtc);
         Assert.Equal(DateTimeKind.Utc, row.CreatedAtUtc.Kind);
@@ -322,8 +322,8 @@ public sealed class ModelFlowCutoverTests : WorkflowPlatformTestBase
     public void The_initiator_employee_is_kept_on_the_start_row()
     {
         var instance = Instance(1, "Running", _review, initiator: 7);
-        var start = ModelFlowCutover.HistoryRow(History(instance, null, _review, "Start", 30), instance, StageKeys, Map, Flow, new Dictionary<int, string>());
-        var skip = ModelFlowCutover.HistoryRow(History(instance, _review, _head, "AutoSkip", null), instance, StageKeys, Map, Flow, new Dictionary<int, string>());
+        var start = ModelFlowCutover.HistoryRow(History(instance, null, _review, "Start", 30), instance, Statuses, Map, Flow, new Dictionary<int, string>());
+        var skip = ModelFlowCutover.HistoryRow(History(instance, _review, _head, "AutoSkip", null), instance, Statuses, Map, Flow, new Dictionary<int, string>());
 
         Assert.Null(start.Transition);
         Assert.Equal(7, start.Employee);
@@ -361,16 +361,13 @@ public sealed class ModelFlowCutoverTests : WorkflowPlatformTestBase
     }
 
     [Fact]
-    public async Task A_running_instance_and_its_pending_stages_are_closed_and_MyWork_drops_them()
+    public async Task A_running_instance_and_its_pending_stages_are_closed()
     {
         var instance = Instance(1, "Running", _review);
         Ctx.WorkflowInstanceStages.Add(new WorkflowInstanceStage { WorkflowInstanceId = instance.WorkflowInstanceId, WorkflowStageId = _review.WorkflowStageId, Status = "Pending", AssignedToRole = "RoleA", AssignedDate = Now });
         Ctx.SaveChanges();
-        Assert.Single(await Runtime.GetPendingTasksAsync(5, ["RoleA"]));
-
         var report = await RunAsync(new Target(Record(1, "in-review")));
 
-        Assert.Empty(await Runtime.GetPendingTasksAsync(5, ["RoleA"]));
         Assert.Equal("Migrated", Ctx.WorkflowInstances.Single(i => i.WorkflowInstanceId == instance.WorkflowInstanceId).Status);
         Assert.All(Ctx.WorkflowInstanceStages.Where(s => s.WorkflowInstanceId == instance.WorkflowInstanceId), s => Assert.Equal("Migrated", s.Status));
         Assert.Single(Ctx.WorkflowHistories, h => h.WorkflowInstanceId == instance.WorkflowInstanceId && h.ActionType == "Migrate");
@@ -428,19 +425,157 @@ public sealed class ModelFlowCutoverTests : WorkflowPlatformTestBase
         Assert.Equal(new[] { (1, "review") }, target.Statuses);   // by its stored value, as it has no instance of its own
     }
 
+    // ---- SCRUM-1399: a flow beside the record
+
+    [Fact]
+    public async Task A_flow_beside_the_record_carries_its_votes_and_the_end_of_its_run_and_writes_no_status()
+    {
+        const string json = """
+            { "slug": "request-check", "of": "desk.request",
+              "legacy": { "module": "Desk", "context": "Request", "objectTypes": ["DeskCheck"], "stages": { "in-review": "check" }, "completed": "done", "rejected": "refused" },
+              "statuses": [ { "slug": "check", "initial": true, "vote": { "participants": { "given": true }, "strategy": "all", "approve": "yes", "reject": "no" } }, { "slug": "done", "final": true }, { "slug": "refused", "final": true } ],
+              "transitions": [ { "slug": "yes", "from": ["check"], "to": "done", "action": "Approve" }, { "slug": "no", "from": ["check"], "to": "refused", "action": "Reject" } ] }
+            """;
+        var running = Instance(1, "Running", _review, "DeskCheck");
+        var ended = Instance(2, "Completed", null, "DeskCheck");
+        ended.CompletionDate = Now.AddHours(4);
+        History(running, null, _review, "Start", 7);
+        WorkflowInstanceStage Line(string role, string status, string? decision) => new()
+        {
+            WorkflowInstanceId = running.WorkflowInstanceId, WorkflowStageId = _review.WorkflowStageId, AssignedToRole = role, Status = status, Decision = decision, AssignedDate = Now, ActionDate = decision is null ? null : Now,
+        };
+        Ctx.WorkflowInstanceStages.AddRange(Line("Unit:3", "Completed", "Approve"), Line("Unit:4", "Pending", null));
+        Ctx.SaveChanges();
+        var target = new Target(Record(1, "in-review"), Record(2, "in-review"), Record(3, "in-review"));
+
+        var report = await new ModelFlowCutoverRun(Ctx, Type with { Beside = "desk.request-check" }, ModelFlow.Parse("desk.request-check", json)!, CutoverLegacy.Of(JsonNode.Parse(json))!, target).RunAsync(default);
+
+        Assert.True(report.Complete);
+        Assert.Empty(target.Statuses);
+        Assert.Equal(new[] { (1, "check"), (2, "done") }, target.Tasks.Select(t => (t.Id, t.Status)));   // the third never ran
+        Assert.Equal(new[] { ("role:Unit:3", "Approve"), ("role:Unit:4", "Pending") }, target.Votes.Select(v => (v.Vote.Participant, v.Vote.Decision)));
+        Assert.Equal("Migrated", Ctx.WorkflowInstances.Single(i => i.WorkflowInstanceId == running.WorkflowInstanceId).Status);
+        Assert.Equal("Completed", Ctx.WorkflowInstances.Single(i => i.WorkflowInstanceId == ended.WorkflowInstanceId).Status);
+    }
+
+    /// <summary>SCRUM-1399: the disposition approval of a goods receipt ran beside the receipt, which carries the same decision in its own status.</summary>
+    [Fact]
+    public async Task An_approval_the_record_carries_itself_moves_its_history_only_and_goes_on_in_the_record()
+    {
+        var root = JsonNode.Parse(ShippedFlows.Head("warehouse.irn").PayloadJson)!.AsObject();
+        var (flow, legacy) = (ModelFlow.Parse("warehouse.irn", root.ToJsonString())!, CutoverLegacy.Of(root)!);
+        Assert.Empty(ModelFlowCutover.Problems(root, flow));
+        var definition = new WorkflowDefinition { Name = "IRN disposition", Category = "DispositionApproval", Module = "IRN" };
+        var version = new WorkflowVersion { Definition = definition, VersionNumber = 1, Status = "Published" };
+        Ctx.WorkflowVersions.Add(version);
+        Ctx.SaveChanges();
+        var qa = new WorkflowStage { WorkflowVersionId = version.WorkflowVersionId, Name = "QADispositionApproval", StageOrder = 1, ResponsibleRole = "SystemAdmin,QAManager" };
+        Ctx.WorkflowStages.Add(qa);
+        Ctx.SaveChanges();
+        WorkflowInstance Run(int record, string status)
+        {
+            var run = Instance(record, status, status == "Running" ? qa : null, "IrnReceiptDisposition");
+            run.WorkflowVersionId = version.WorkflowVersionId;
+            History(run, null, qa, "Start", 7);
+            return run;
+        }
+        var open = Run(1, "Running");
+        Ctx.WorkflowInstanceStages.Add(new WorkflowInstanceStage { WorkflowInstanceId = open.WorkflowInstanceId, WorkflowStageId = qa.WorkflowStageId, AssignedToRole = "QAManager", Status = "Pending", AssignedDate = Now });
+        var ended = Run(2, "Completed");
+        History(ended, qa, null, "Approve", 21, Now.AddHours(1));
+        var listed = Run(3, "Running");
+        Dictionary<string, object?> Receipt(int id, string state) => new() { ["id"] = id, ["state"] = state };
+        var target = new Target(Receipt(1, "pending-approval"), Receipt(2, "closed"), Receipt(3, "pending-approval"), Receipt(4, "draft")) { WithTask = { 3 } };
+
+        var report = await new ModelFlowCutoverRun(Ctx, ModelRecords.Parse("warehouse", "irn", ShippedDefinitions.Payload("model", "warehouse.irn").ToJsonString()), flow, legacy, target).RunAsync(default);
+
+        Assert.True(report.Complete);
+        Assert.Equal(3, report.Records);   // the fourth never ran
+        Assert.Empty(target.Statuses);
+        Assert.Empty(target.Votes);
+        Assert.Empty(target.Candidates);
+        Assert.Equal((1, "pending-approval"), Assert.Single(target.Tasks.Select(t => (t.Id, t.Status))));   // the receipt's own step, which My Work lists it by; the third has it
+        Assert.Equal(new[] { "Start", "Migrate" }, target.History.Where(h => h.Id == 1).Select(h => h.Row.Action));
+        Assert.Equal(new[] { null, "approve" }, target.History.Where(h => h.Id == 2).Select(h => h.Row.Transition));
+        Assert.Equal("Goes on in the record", PEMS.Web.Models.WorkflowComponents.Taken("Migrate", false).Title);
+        Assert.All(new[] { open, listed }, r => Assert.Equal("Migrated", Ctx.WorkflowInstances.Single(i => i.WorkflowInstanceId == r.WorkflowInstanceId).Status));
+        Assert.Equal("Completed", Ctx.WorkflowInstances.Single(i => i.WorkflowInstanceId == ended.WorkflowInstanceId).Status);
+        Assert.All(flow.Leaving("pending-approval"), t => Assert.Equal("SystemAdmin|QAManager", string.Join("|", t.Roles)));   // the same people decide
+    }
+
+    private static readonly string[] Disciplines = ["Engineering", "TechnicalInspection", "Legal", "Finance", "Procurement", "HSE"];
+
+    private static Dictionary<string, object?>[] ReviewsWith(params string[] approved)
+        => Disciplines.Select(d => new Dictionary<string, object?> { ["discipline"] = d, ["decision"] = approved.Contains(d) ? "Approved" : "Pending", ["review-date"] = approved.Contains(d) ? Now : null }).ToArray();
+
+    /// <summary>
+    /// SCRUM-1399: a contract sent for review while nothing started its approval gets one with the reviews that are there, and an old run that went on without its contract follows the contract.
+    /// </summary>
+    [Fact]
+    public async Task The_approval_of_a_contract_stands_where_the_contract_and_its_reviews_say()
+    {
+        const string key = "supply.contract-finalization";
+        var root = JsonNode.Parse(ShippedFlows.Head(key).PayloadJson)!.AsObject();
+        var (flow, legacy) = (ModelFlow.Parse(key, root.ToJsonString())!, CutoverLegacy.Of(root)!);
+        Assert.Empty(ModelFlowCutover.Problems(root, flow));
+        var version = new WorkflowVersion { Definition = new WorkflowDefinition { Name = "Contract", Category = "Finalization", Module = "Contract" }, VersionNumber = 1, Status = "Published" };
+        Ctx.WorkflowVersions.Add(version);
+        Ctx.SaveChanges();
+        var review = new WorkflowStage { WorkflowVersionId = version.WorkflowVersionId, Name = "discipline-review", StageOrder = 1 };
+        var final = new WorkflowStage { WorkflowVersionId = version.WorkflowVersionId, Name = "final-approval", StageOrder = 2 };
+        Ctx.WorkflowStages.AddRange(review, final);
+        Ctx.SaveChanges();
+        WorkflowInstance Run(int record, WorkflowStage at)
+        {
+            var run = Instance(record, "Running", at, "Contract");
+            run.WorkflowVersionId = version.WorkflowVersionId;
+            History(run, null, review, "Start", 7);
+            return run;
+        }
+        var behind = Run(3, review);   // two reviews were recorded on the contract only
+        var left = Run(4, final);      // approved without the run
+        var again = Run(5, final);     // sent back and sent again: the reviews are open
+        var agreed = Run(6, final);    // the run and the contract say the same
+        Ctx.WorkflowInstanceStages.Add(new WorkflowInstanceStage { WorkflowInstanceId = agreed.WorkflowInstanceId, WorkflowStageId = final.WorkflowStageId, AssignedToRole = "ContractManager", Status = "Pending", AssignedDate = Now });
+        Ctx.SaveChanges();
+        Dictionary<string, object?> Contract(int id, string state) => new() { ["id"] = id, ["state"] = state };
+        var target = new Target(Contract(1, "under-review"), Contract(2, "under-review"), Contract(3, "under-review"), Contract(4, "approved"), Contract(5, "under-review"), Contract(6, "under-review"), Contract(7, "draft"))
+        {
+            Reviews = { [1] = ReviewsWith("Legal"), [2] = ReviewsWith(Disciplines), [3] = ReviewsWith("Legal", "HSE"), [5] = ReviewsWith(), [6] = ReviewsWith(Disciplines) },
+        };
+        var type = ModelRecords.Parse("supply", "contract", ShippedDefinitions.Payload("model", "supply.contract").ToJsonString()) with { Beside = key };
+
+        var report = await new ModelFlowCutoverRun(Ctx, type, flow, legacy, target).RunAsync(default);
+
+        Assert.True(report.Complete);
+        Assert.Empty(target.Statuses);   // the contract keeps its own status
+        Assert.Equal(new[] { (1, "discipline-review"), (2, "final-approval"), (3, "discipline-review"), (4, "cancelled"), (5, "discipline-review"), (6, "final-approval") }, target.Tasks.Select(t => (t.Id, t.Status)));
+        string[] Voted(int contract) => target.Votes.Where(v => target.Tasks[v.Task - 1].Id == contract && v.Vote.Decision == "Approve").Select(v => v.Vote.Participant).ToArray();
+        Assert.Equal(new[] { "role:Legal" }, Voted(1));
+        Assert.Equal(new[] { "role:Legal", "role:HSE" }, Voted(3));
+        Assert.Empty(Voted(5));
+        Assert.Equal(18, target.Votes.Count);   // six people each for the first, the third and the fifth
+        Assert.Equal(new[] { "Start", "Approve" }, target.History.Where(h => h.Id == 2).Select(h => h.Row.Action));
+        Assert.Equal(new[] { "Start", "Cancel" }, target.History.Where(h => h.Id == 4).Select(h => h.Row.Action));
+        Assert.Equal(2, report.Started);
+        Assert.All(new[] { behind, left, again, agreed }, r => Assert.Equal("Migrated", Ctx.WorkflowInstances.Single(i => i.WorkflowInstanceId == r.WorkflowInstanceId).Status));
+    }
+
     // ---- the keyed check
 
     [Fact]
-    public void legacy_must_map_every_old_stage_and_the_four_ends()
+    public void legacy_maps_its_stages_and_ends_to_statuses_of_the_flow_and_names_its_object_types()
     {
         var root = JsonNode.Parse(FlowJson)!.AsObject();
-        Assert.Empty(ModelFlowCutover.Problems(root, Flow, Old));
+        Assert.Empty(ModelFlowCutover.Problems(root, Flow));
 
-        root["legacy"]!.AsObject()["stages"]!.AsObject().Remove("head-approval");
-        root["legacy"]!.AsObject().Remove("cancelled");
+        root["legacy"]!["stages"]!["head-approval"] = "gone";
+        root["legacy"]!.AsObject().Remove("cancelled");   // an end the old workflow could not reach is left out
+        root["legacy"]!.AsObject().Remove("completed");
         root["legacy"]!["returned"] = "nowhere";
+        root["legacy"]!.AsObject().Remove("recordType");
 
-        Assert.Equal(new[] { "/legacy/stages/head-approval", "/legacy/returned", "/legacy/cancelled" }, ModelFlowCutover.Problems(root, Flow, Old).Select(e => e.Pointer));
+        Assert.Equal(new[] { "/legacy/recordType", "/legacy/stages/head-approval", "/legacy/completed", "/legacy/returned" }, ModelFlowCutover.Problems(root, Flow).Select(e => e.Pointer));
     }
 
     [Fact]
@@ -450,7 +585,7 @@ public sealed class ModelFlowCutoverTests : WorkflowPlatformTestBase
         var root = JsonNode.Parse(json)!.AsObject();
 
         Assert.Null(CutoverLegacy.Of(root));   // the start step skips it
-        Assert.Empty(ModelFlowCutover.Problems(root, Flow, Old));
-        Assert.Empty(await new ModelFlowCutoverCheck(new StubDefinitionStore()).CheckAsync("core", "desk.request", json));
+        Assert.Empty(ModelFlowCutover.Problems(root, Flow));
+        Assert.Empty(await new ModelFlowCutoverCheck().CheckAsync("core", "desk.request", json));
     }
 }

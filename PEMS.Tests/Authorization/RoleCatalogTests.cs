@@ -78,9 +78,9 @@ public class RoleCatalogTests
         => Assert.DoesNotContain(NewRoleRows(), r => r["create"] is not null && r["approve"] is not null);
 
     [Fact]
-    public void NewRoles_ContainNoAdministrativeOrWorkflowManagementModules()
+    public void NewRoles_ContainNoAdministrativeModules()
     {
-        var forbidden = new[] { "WorkflowManagement", "Users", "Roles", "PermissionMatrix", "Setup", "WorkOrder", "Permit" };
+        var forbidden = new[] { "Definitions", "Users", "Roles", "PermissionMatrix", "Setup", "WorkOrder", "Permit" };
         Assert.Equal(15, NewRoleRows().Count());
         Assert.All(NewRoleRows(), r => Assert.Equal("new-role", (string?)r["only"]));
         Assert.DoesNotContain(NewRoleRows(), r => forbidden.Contains((string?)r["module"]));
@@ -308,26 +308,26 @@ public class RoleCatalogTests
         {
             Assert.False(await perm.HasPermissionAsync(role, "WorkOrder", "FinalApprove"));
             Assert.False(await perm.HasPermissionAsync(role, "WorkOrder", "Approve"));
-            Assert.False(await perm.HasPermissionAsync(role, "WorkflowManagement", "Publish"));
+            Assert.False(await perm.HasPermissionAsync(role, "Definitions", "Publish"));
             Assert.False(await perm.HasPermissionAsync(role, "Setup", "View"));
             Assert.False(await perm.HasPermissionAsync(role, "Contracts", "Approve"));
         }
     }
 
     [Fact]
-    public async Task NoNonAdminRole_HoldsWorkflowManagementGrants_ManagerCannotBecomeSystemAdmin()
+    public async Task NoNonAdminRole_MayPublishDefinitions_ManagerCannotBecomeSystemAdmin()
     {
-        var (ctx, perm, _) = await StartupLikeAsync(nameof(NoNonAdminRole_HoldsWorkflowManagementGrants_ManagerCannotBecomeSystemAdmin));
+        var (ctx, perm, _) = await StartupLikeAsync(nameof(NoNonAdminRole_MayPublishDefinitions_ManagerCannotBecomeSystemAdmin));
 
         var wfHolders = await (from g in ctx.RolePermissionGrants
                                join p in ctx.Permissions on g.PermissionId equals p.PermissionId
                                join r in ctx.Roles on g.RoleId equals r.Id
-                               where g.IsActive && p.ResourceName == "WorkflowManagement"
+                               where g.IsActive && p.ResourceName == "Definitions" && p.ActionName == "Publish"
                                select r.Name).Distinct().ToListAsync();
         Assert.DoesNotContain(wfHolders, n => n != SystemRoles.SystemAdmin);
 
         // مدیران دامنه هرگز نقش SystemAdmin نیستند و بایپس ندارند
         foreach (var manager in new[] { "MNT.Manager", SystemRoles.EngineeringManager, SystemRoles.ContractManager, BaseRoles.WarehouseManager })
-            Assert.False(await perm.HasPermissionAsync(new[] { manager }, "WorkflowManagement", "Publish"));
+            Assert.False(await perm.HasPermissionAsync(new[] { manager }, "Definitions", "Publish"));
     }
 }

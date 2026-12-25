@@ -4,13 +4,12 @@ using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
-using PEMS.WorkflowPlatform.Interfaces;
 
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
 /// SCRUM-1350 (ERP round 1, e07): the engine inputs of a flow with two lifecycles, over a made-up model: a status set aside, the statuses of the record's own lifecycle, whom a stage waits for,
-/// a required comment, the phase of a record that a flow drives; and <c>delete</c> of record.update-where, <c>actAs</c> and Comment of workflow.execute. Pure, or an in-memory database.
+/// a required comment, the phase of a record that a flow drives; and <c>delete</c> of record.update-where, <c>actAs</c> and the comment of workflow.transition. Pure, or an in-memory database.
 /// </summary>
 public sealed class FlowLifecycleInputsTests
 {
@@ -184,25 +183,29 @@ public sealed class FlowLifecycleInputsTests
         Assert.Contains(Check(""", "delete": "yes" """), e => e.Pointer == "/delete");
     }
 
-    // ---- workflow.execute: actAs and Comment
+    // ---- workflow.transition: actAs and Comment
 
     [Fact]
     public void Act_as_stands_for_a_fact_of_the_signed_in_user_or_for_nobody()
     {
         var user = new FlowUser("ana", ["Clerk"]) { Employee = 70, Discipline = 4 };
-        Assert.Equal("Unit:4", WorkflowExecuteAction.Participant("Unit:{discipline}", user));
-        Assert.Equal("Person:70", WorkflowExecuteAction.Participant("Person:{employee}", user));
-        Assert.Null(WorkflowExecuteAction.Participant("Unit:{discipline}", user with { Discipline = null }));
-        Assert.Null(WorkflowExecuteAction.Participant("Person:{employee}", user with { Employee = null }));
+        Assert.Equal("Unit:4", WorkflowTransitionAction.Participant("Unit:{discipline}", user));
+        Assert.Equal("Person:70", WorkflowTransitionAction.Participant("Person:{employee}", user));
+        Assert.Null(WorkflowTransitionAction.Participant("Unit:{discipline}", user with { Discipline = null }));
+        Assert.Null(WorkflowTransitionAction.Participant("Person:{employee}", user with { Employee = null }));
     }
 
     [Fact]
     public void A_comment_is_taken_where_approve_is_offered_and_nothing_else_is()
     {
-        var approve = new WorkflowAvailableAction { ActionType = "Approve", IsAllowed = true };
-        var reject = new WorkflowAvailableAction { ActionType = "Reject", IsAllowed = true };
-        Assert.Same(approve, WorkflowExecuteAction.Offered([reject, approve], "Comment"));
-        Assert.Null(WorkflowExecuteAction.Offered([reject], "Comment"));
-        Assert.Null(WorkflowExecuteAction.Offered([approve], "Reject"));
+        var flow = ModelFlow.Parse("shop.order-approval", """
+            { "slug": "order-approval", "of": "shop.order",
+              "statuses": [ { "slug": "check", "initial": true }, { "slug": "sign" }, { "slug": "done", "final": true } ],
+              "transitions": [ { "slug": "ok", "from": ["check"], "to": "sign", "action": "Approve" }, { "slug": "no", "from": ["check", "sign"], "to": "done", "action": "Reject" } ] }
+            """)!;
+        Assert.Equal(("ok", ModelFlow.CommentAct), (flow.Named("check", "Comment")!.Slug, flow.Named("check", "Comment")!.Action));
+        Assert.Equal("ok", flow.Named("check", "Approve")!.Slug);
+        Assert.Null(flow.Named("sign", "Comment"));
+        Assert.Null(flow.Named("sign", "Approve"));
     }
 }

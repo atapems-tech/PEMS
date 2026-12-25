@@ -1,0 +1,138 @@
+{
+  "kind": "flow",
+  "key": "supply.blocked-supplier",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مسدودسازی تأمین‌کننده",
+    "en": "Supplier blocking"
+  },
+  "payload": {
+    "flow": {
+      "slug": "approval",
+      "model": "blocked-supplier",
+      "origin": {
+        "kind": "workflow",
+        "key": "supply.blocked-supplier",
+        "props": [
+          "slug",
+          "model",
+          "legacy",
+          "statuses",
+          "transitions"
+        ]
+      }
+    },
+    "statuses": [
+      {
+        "slug": "proposed",
+        "title": {
+          "fa": "مسدودسازی پیشنهادشده",
+          "en": "Blocking proposed"
+        },
+        "initial": true
+      },
+      {
+        "slug": "active",
+        "title": {
+          "fa": "مسدود (تأیید = رفع)",
+          "en": "Blocked (approve = lift)"
+        }
+      },
+      {
+        "slug": "completed",
+        "title": {
+          "fa": "تکمیل‌شده",
+          "en": "Completed"
+        },
+        "final": true,
+        "aside": true
+      },
+      {
+        "slug": "rejected",
+        "title": {
+          "fa": "ردشده",
+          "en": "Rejected"
+        },
+        "final": true,
+        "aside": true
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "approve-proposed",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approve"
+        },
+        "from": [
+          "proposed"
+        ],
+        "to": "active",
+        "action": "Approve",
+        "roles": [
+          "Supply.ProcessOwner"
+        ]
+      },
+      {
+        "slug": "reject-proposed",
+        "title": {
+          "fa": "رد",
+          "en": "Reject"
+        },
+        "from": [
+          "proposed"
+        ],
+        "to": "rejected",
+        "action": "Reject",
+        "roles": [
+          "Supply.ProcessOwner"
+        ]
+      },
+      {
+        "slug": "approve-active",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approve"
+        },
+        "from": [
+          "active"
+        ],
+        "to": "completed",
+        "action": "Approve",
+        "roles": [
+          "Supply.ProcessOwner"
+        ]
+      },
+      {
+        "slug": "reject-active",
+        "title": {
+          "fa": "رد",
+          "en": "Reject"
+        },
+        "from": [
+          "active"
+        ],
+        "to": "rejected",
+        "action": "Reject",
+        "roles": [
+          "Supply.ProcessOwner"
+        ]
+      }
+    ],
+    "legacy": {
+      "workflow": "supply-blocking",
+      "module": "Supply",
+      "context": "SupplierBlocking",
+      "recordType": "supply-blocked-supplier",
+      "stages": {
+        "proposed": "proposed",
+        "active": "active"
+      },
+      "completed": "completed",
+      "rejected": "rejected",
+      "returned": "proposed",
+      "cancelled": "rejected"
+    }
+  }
+}

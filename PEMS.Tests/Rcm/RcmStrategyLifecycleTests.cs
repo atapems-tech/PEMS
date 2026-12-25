@@ -333,14 +333,14 @@ public class RcmStrategyLifecycleTests
         var author = RcmTestFactory.Actor(1);
         var id = (await env.CreateAsync(RcmTestFactory.ValidInput(classId, modeId), author)).Id!.Value;
 
-        env.Runtime.ThrowOnStart = true;
-        Assert.True(Has(await env.SubmitAsync(id, author), "Workflow engine unavailable."));
+        var book = InMemoryFlowBook.For(env.Ctx);
+        book.Start(ShippedFlows.MaintenanceStrategy, id, "strategyreview", 1);   // a review that still runs
+        Assert.True(Has(await env.SubmitAsync(id, author), "already running"));
         Assert.Equal("Draft", env.Ctx.MaintenanceStrategies.AsNoTracking().Single().Status);
 
-        env.Runtime.ThrowOnStart = false;
-        await env.SubmitAsync(id, author);
-        env.Runtime.ThrowOnExecute = true;
-        Assert.True(Has(await env.ReviewAsync(id, true, null, RcmTestFactory.Actor(2)), "Actor role not permitted"));
+        book.Take(ShippedFlows.MaintenanceStrategy, id, "reject", "strategyreview", "rejected", 2, "Not yet.");
+        Assert.Null(await env.SubmitAsync(id, author));
+        Assert.NotNull(await env.ReviewAsync(id, true, null, RcmTestFactory.Actor(2, "viewer", "Viewer")));   // a role the step does not name
         Assert.Equal("InReview", env.Ctx.MaintenanceStrategies.AsNoTracking().Single().Status);
     }
 

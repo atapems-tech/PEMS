@@ -10,13 +10,12 @@ using PEMS.Persistence.Identity;
 using PEMS.Persistence.Workflow;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
-using PEMS.WorkflowPlatform.Interfaces;
 
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
 /// SCRUM-1304 (E1-B2 of SCRUM-1250), heavy: responsible statuses through the SQL path of a model flow (the record table, the history, the task and candidate tables, the move in one transaction)
-/// on a throwaway SQL Server database. The resolver is a fake behind the old hook (ActorResolutionWorkflowHook), so the hook's own mapping runs. Written now, run with the heavy tier after R17.
+/// on a throwaway SQL Server database. The resolver is a fake, so the engine's own mapping runs. Written now, run with the heavy tier after R17.
 /// Synthetic slugs only.
 /// </summary>
 public sealed class ModelFlowActorsSqlTests
@@ -86,7 +85,7 @@ public sealed class ModelFlowActorsSqlTests
             .AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition("workflow", "desk.request", "core", 1, Workflow, "w1")))
             .AddSingleton<IDefinitionAccess>(new OpenDefinitionAccess())
             .AddSingleton(sp => new RecordTypeRegistry(sp.GetRequiredService<IDefinitionStore>()))   // SCRUM-1304 (B4): a move refreshes the rollups
-            .AddSingleton<IWorkflowActorResolutionHook>(new ActorResolutionWorkflowHook(resolver))
+            .AddSingleton<IEnterpriseActorResolver>(resolver)
             .BuildServiceProvider();
         return new World(ModelRecords.Parse("desk", "request", ModelPayload), ModelFlow.Parse("desk.request", Workflow)!, requester.EmployeeId, manager.EmployeeId, other.EmployeeId, resolver, services);
     }

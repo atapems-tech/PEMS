@@ -90,7 +90,7 @@ public static class DefinitionSections
                 ("follows", "storage", "follows"),   // SCRUM-1130: a row for every row of a platform table (storage.follows, RecordFollows)
                 ("link", "link", null), ("palette", "palette", null)),   // SCRUM-1250 (wave 3, E6): the page of a record by document type and the palette actions (ModelLinks)
             ["workflow"] = Rows(("module", "flow", "module"), ("context", "flow", "context"), ("name", "flow", "name"), ("description", "flow", "description"), ("slug", "flow", "slug"),
-                ("model", "flow", "model"), ("start", "flow", "start"), ("stages", "statuses", null), ("statuses", "statuses", null), ("transitions", "transitions", null), ("legacy", "legacy", null), ("timers", "timers", null), ("rows", "rows", null),
+                ("model", "flow", "model"), ("of", "flow", "of"), ("start", "flow", "start"), ("stages", "statuses", null), ("statuses", "statuses", null), ("transitions", "transitions", null), ("legacy", "legacy", null), ("timers", "timers", null), ("rows", "rows", null),
                 ("facts", "facts", null),   // SCRUM-1069: the values the flow reads besides the record's own fields
                 ("contract", "flow", "contract")),   // SCRUM-766: what the module's definitions rely on in the workflow (PemsWorkflowContracts)
             ["screen"] = null,
@@ -107,7 +107,7 @@ public static class DefinitionSections
     public static IReadOnlyList<string> Parts(string pointer) => pointer.Length == 0 ? [] : pointer.Split('/').Skip(1).Select(Unescape).ToList();
 
     // the head's old kind when it has no origin (a container written after the conversion): the container kind's own
-    private static readonly IReadOnlyDictionary<string, string> DefaultOrigin = new Dictionary<string, string>(StringComparer.Ordinal)
+    public static readonly IReadOnlyDictionary<string, string> DefaultOrigin = new Dictionary<string, string>(StringComparer.Ordinal)
     {
         [Model] = "model", [Flow] = "workflow", [Screen] = "screen", [Module] = "module",
     };

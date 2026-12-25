@@ -56,6 +56,9 @@ public static class ModelFlowRouting
     /// <summary>Whether the transition is taken by who passes its gate, not by the candidates of the status it leaves.</summary>
     public static bool ByGate(JsonObject transition) => EntityJson.Str(transition["by"]) == "gate";
 
+    /// <summary>SCRUM-1399: whether the transition is taken only by a step of an action that names it (<see cref="WorkflowCancelAction"/>), never offered to a user.</summary>
+    public static bool ByStep(JsonObject transition) => EntityJson.Str(transition["by"]) == "step";
+
     /// <summary>The checks of the inputs of this file in a flow (called by the flow's own check; the enter effects are checked there, as any effect).</summary>
     public static void Check(JsonObject root, List<DefinitionFieldError> errors)
     {
@@ -78,7 +81,7 @@ public static class ModelFlowRouting
         {
             var at = $"/transitions/{i}";
             if (transitions[i]["comment"] is { } comment && EntityJson.Str(comment) != CommentRequired) errors.Add(new(at + "/comment", "wrong-type", "Def_Err_Type", "comment is \"required\"."));
-            if (transitions[i]["by"] is not null && (!ByGate(transitions[i]) || transitions[i]["gate"] is null)) errors.Add(new(at + "/by", "wrong-type", "Def_Err_Type", "by is \"gate\", on a transition that names its gate."));
+            if (transitions[i]["by"] is not null && !ByStep(transitions[i]) && (!ByGate(transitions[i]) || transitions[i]["gate"] is null)) errors.Add(new(at + "/by", "wrong-type", "Def_Err_Type", "by is \"gate\", on a transition that names its gate, or \"step\"."));
             if (transitions[i]["route"] is not { } route) continue;
             if (route is not JsonObject r) { errors.Add(new(at + "/route", "wrong-type", "Def_Err_Type", "route is { otherwise, states, reason, explain }.")); continue; }
             KindChecks.UnknownProperties(r, at + "/route", RouteProperties, errors);

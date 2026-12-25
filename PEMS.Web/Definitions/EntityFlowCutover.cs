@@ -323,13 +323,13 @@ public static class EntityFlowCutover
 
     /// <summary>
     /// A <c>WorkflowHistory</c> row of an old instance as a model history row, through C2's Map 2 (<see cref="ModelFlowCutover.HistoryRow"/>, one rule for both cut-overs): the stages map through
-    /// <c>legacy.stages</c> (<paramref name="stageKeys"/>: stage id to its <see cref="StageKey"/>); only a Start row is a start row (the initiator as its employee), every other row keeps its old
+    /// <c>legacy.stages</c> (<paramref name="statuses"/>: stage id to its status); only a Start row is a start row (the initiator as its employee), every other row keeps its old
     /// action and is legacy. An EF block has no ends, so a row with no next stage has no <c>to</c>.
     /// </summary>
-    public static EntityHistoryInsert InstanceHistory(ModelFlow flow, EntityFlowLegacy legacy, PEMS.WorkflowPlatform.Entities.WorkflowHistory h, PEMS.WorkflowPlatform.Entities.WorkflowInstance owner,
-        IReadOnlyDictionary<int, string> stageKeys, IReadOnlyDictionary<int, string> userNames)
+    public static EntityHistoryInsert InstanceHistory(ModelFlow flow, EntityFlowLegacy legacy, PEMS.Domain.Entities.WorkflowHistory h, PEMS.Domain.Entities.WorkflowInstance owner,
+        IReadOnlyDictionary<int, string> statuses, IReadOnlyDictionary<int, string> userNames)
     {
-        var row = ModelFlowCutover.HistoryRow(h, owner, stageKeys, new CutoverLegacy(legacy.Workflow ?? "", legacy.BusinessObjectType ?? legacy.Entity, legacy.Stages, null, null, null, null), flow, userNames);
+        var row = ModelFlowCutover.HistoryRow(h, owner, statuses, new CutoverLegacy([], legacy.Stages, null, null, null, null), flow, userNames);
         return new(owner.BusinessObjectId, row.Transition, row.From, row.To, row.Comment, row.Role, row.CreatedBy, row.Employee, row.Legacy, Cap(row.Action, 60), row.CreatedAtUtc);
     }
 
@@ -516,13 +516,13 @@ public static class EntityFlowCutoverRun
     }
 
     /// <summary>The open lines of the stage a running instance stands on, with their people.</summary>
-    private static Task<List<PEMS.WorkflowPlatform.Entities.WorkflowInstanceStage>> OpenLinesAsync(PEMSDbContext db, PEMS.WorkflowPlatform.Entities.WorkflowInstance instance, CancellationToken ct)
+    private static Task<List<PEMS.Domain.Entities.WorkflowInstanceStage>> OpenLinesAsync(PEMSDbContext db, PEMS.Domain.Entities.WorkflowInstance instance, CancellationToken ct)
         => db.WorkflowInstanceStages.AsNoTracking().Include(s => s.Candidates)
             .Where(s => s.WorkflowInstanceId == instance.WorkflowInstanceId && s.WorkflowStageId == instance.CurrentStageId && s.Status == "Pending").ToListAsync(ct);
 
     /// <summary>The open lines become the open task of <paramref name="status"/>, with their people and votes; none for a final status or without a line.</summary>
-    private static async Task CarryAsync(PEMSDbContext db, ModelFlow flow, string module, string model, int id, string status, PEMS.WorkflowPlatform.Entities.WorkflowInstance instance,
-        List<PEMS.WorkflowPlatform.Entities.WorkflowInstanceStage> lines, CancellationToken ct)
+    private static async Task CarryAsync(PEMSDbContext db, ModelFlow flow, string module, string model, int id, string status, PEMS.Domain.Entities.WorkflowInstance instance,
+        List<PEMS.Domain.Entities.WorkflowInstanceStage> lines, CancellationToken ct)
     {
         if (flow.Status(status) is not { Final: false } || EntityFlowCutover.Carry(lines.Select(l => new PendingStage(l.AssignedDate, l.ResolutionState, l.ResolutionDetails,
                 l.Candidates.OrderBy(c => c.WorkflowInstanceStageCandidateId).Select(c => new FlowCandidate(c.EmployeeId, c.IsSelected, c.Reason)).ToList())).ToList()) is not { } carried) return;
@@ -547,7 +547,7 @@ public static class EntityFlowCutoverRun
         // the old instances of this business-object type only (an entity with no platform flow has none); the newest one of a record supplies its open task
         var instances = legacy.HasInstanceStep
             ? await db.WorkflowInstances.Where(i => i.BusinessObjectType == legacy.BusinessObjectType).Include(i => i.CurrentStage).ToListAsync(ct)
-            : new List<PEMS.WorkflowPlatform.Entities.WorkflowInstance>();
+            : new List<PEMS.Domain.Entities.WorkflowInstance>();
         var newest = instances.GroupBy(i => i.BusinessObjectId).ToDictionary(g => g.Key, g => g.OrderByDescending(i => i.WorkflowInstanceId).First());
         var ids = instances.Select(i => i.WorkflowInstanceId).ToList();
         var versions = instances.Select(i => i.WorkflowVersionId).Distinct().ToList();
@@ -555,6 +555,7 @@ public static class EntityFlowCutoverRun
         var stages = await db.WorkflowStages.AsNoTracking().Where(s => versions.Contains(s.WorkflowVersionId)).ToListAsync(ct);
         var stageKeys = stages.ToDictionary(s => s.WorkflowStageId, s => EntityFlowCutover.StageKey(legacy, s.BusinessStatus, s.Name));
         var known = stageKeys.Where(s => legacy.Stages.ContainsKey(s.Value)).ToDictionary();
+        var statuses = known.ToDictionary(s => s.Key, s => legacy.Stages[s.Value]);
         var history = new Dictionary<int, List<EntityHistoryInsert>>();
         void Add(EntityHistoryInsert row) { if (!history.TryGetValue(row.Record, out var list)) history[row.Record] = list = []; list.Add(row); }
 
@@ -607,7 +608,7 @@ public static class EntityFlowCutoverRun
 
         // Map 2: the old instance history of this type
         var byId = instances.ToDictionary(i => i.WorkflowInstanceId);
-        foreach (var h in steps) Add(EntityFlowCutover.InstanceHistory(flow, legacy, h, byId[h.WorkflowInstanceId], stageKeys, userNames));
+        foreach (var h in steps) Add(EntityFlowCutover.InstanceHistory(flow, legacy, h, byId[h.WorkflowInstanceId], statuses, userNames));
 
         // the *StatusHistory tables, through the EF model
         foreach (var map in legacy.Histories)
@@ -636,7 +637,7 @@ public static class EntityFlowCutoverRun
             instance.Status = "Migrated";
             foreach (var pending in await db.WorkflowInstanceStages.Where(s => s.WorkflowInstanceId == instance.WorkflowInstanceId && s.Status == "Pending").ToListAsync(ct))
                 pending.Status = "Migrated";
-            db.WorkflowHistories.Add(new PEMS.WorkflowPlatform.Entities.WorkflowHistory
+            db.WorkflowHistories.Add(new PEMS.Domain.Entities.WorkflowHistory
             {
                 WorkflowInstanceId = instance.WorkflowInstanceId, FromStageId = instance.CurrentStageId, ToStageId = null, ActionType = "Migrate", Decision = "Migrate",
                 Comment = "cut over to the model flow " + flow.ModelKey, ActionDate = DateTime.Now,   // the same row as C2's

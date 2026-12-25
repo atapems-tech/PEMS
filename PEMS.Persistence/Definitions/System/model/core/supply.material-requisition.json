@@ -636,10 +636,8 @@
                 "when": "values.status == 'issue' && !isEmpty(steps.demand.id)",
                 "handler": "workflow.start",
                 "parameters": {
-                  "workflow": "supply-pre-procurement",
                   "recordType": "supply.demand",
-                  "objectType": "ProcurementDemand",
-                  "project": "project",
+                  "flow": "supply.pre-procurement",
                   "permission": "MaterialRequisition.Edit"
                 },
                 "values": { "recordId": "step:demand.id" }

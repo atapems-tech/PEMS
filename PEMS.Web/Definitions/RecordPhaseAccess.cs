@@ -15,7 +15,6 @@ namespace PEMS.Web.Definitions;
 // in each phase, for the holders of a permission. One decision answers the page (which controls it shows) and every write (whether it is allowed), so the two cannot differ.
 //   "access": { "phaseAccess": {
 //     "status":   "status",                                           the field of the model that holds the status
-//     "stage":    { "instanceKey": "Example|ExampleLife|{id}" },      the workflow instance of the record: its current stage names the phase (optional)
 //     "phases":   [ { "key": "Draft", "title": { "fa": "..", "en": ".." }, "status": "New", "default": true }, { "key": "Active", "title": {}, "stage": "In work", "status": "Open" },
 //                   { "key": "Ready", "title": {}, "stageStartsWith": "Ready" }, { "key": "Done", "title": {}, "status": "Done", "final": true } ],
 //     "parts":    { "Lines": { "title": {}, "permission": "Example.Edit", "default": "read", "access": { "Draft": "edit", "Active": "correct" } } },
@@ -36,7 +35,6 @@ internal static class PhaseInputs
 {
     // the model: access.phaseAccess and the objects in it
     public static readonly CatalogInputs PhaseAccess = CatalogInputs.Of("model.phaseAccess");
-    public static readonly CatalogInputs Stage = CatalogInputs.Of("model.phaseAccess.stage");
     public static readonly CatalogInputs Phases = CatalogInputs.Of("model.phaseAccess.phase");
     public static readonly CatalogInputs Parts = CatalogInputs.Of("model.phaseAccess.part");
     public static readonly CatalogInputs Correct = CatalogInputs.Of("model.phaseAccess.correct");
@@ -101,7 +99,7 @@ public sealed record PhasePage(RecordPhase Phase, string? Status, string? Stage,
 }
 
 /// <summary>The <c>phaseAccess</c> of a model: parsed, checked and decided here (pure; the reads and the log are in <see cref="RecordPhaseAccessService"/>).</summary>
-public sealed partial record RecordPhaseAccess(string Status, string? InstanceKey, IReadOnlyList<RecordPhase> Phases, IReadOnlyDictionary<string, PhasePart> Parts, string? CorrectPermission,
+public sealed partial record RecordPhaseAccess(string Status, IReadOnlyList<RecordPhase> Phases, IReadOnlyDictionary<string, PhasePart> Parts, string? CorrectPermission,
     IReadOnlyDictionary<string, PhaseFlag> Flags, IReadOnlyDictionary<string, PhaseMessage> Messages, PhaseLog? Log, PhaseDenial? Denial)
 {
     public const string Property = "phaseAccess";
@@ -167,7 +165,7 @@ public sealed partial record RecordPhaseAccess(string Status, string? InstanceKe
                 .ToDictionary(m => m.Key, m => KindChecks.Str(m.Value)!, StringComparer.Ordinal)) : null;
         var denial = o["denial"] is JsonObject d && KindChecks.Str(d["resource"]) is { } resource && KindChecks.Str(d["action"]) is { } action && KindChecks.Str(d["reason"]) is { } reason
             ? new PhaseDenial(resource, action, reason) : null;
-        return new RecordPhaseAccess(status, KindChecks.Str((o["stage"] as JsonObject)?["instanceKey"]), phases, parts, KindChecks.Str((o["correct"] as JsonObject)?["permission"]), flags, messages, log, denial);
+        return new RecordPhaseAccess(status, phases, parts, KindChecks.Str((o["correct"] as JsonObject)?["permission"]), flags, messages, log, denial);
     }
 
     /// <summary>The phase of a record with this status and this workflow stage (null when it has no running one).</summary>
@@ -231,17 +229,6 @@ public sealed partial record RecordPhaseAccess(string Status, string? InstanceKe
         if (KindChecks.Str(o["status"]) is not { } status || RecordFields.Of(type, status) is not { } statusField || statusField.Type is not ("text" or "choice" or "status"))
             errors.Add(new(at + "/status", "unknown-field", "Def_Err_UnknownField", "status is the text, choice or status field of the model that holds the status of a record."));
 
-        string? instanceKey = null;
-        if (o["stage"] is JsonObject stage)
-        {
-            KindChecks.UnknownProperties(stage, at + "/stage", PhaseInputs.Stage, errors);
-            instanceKey = KindChecks.Str(stage["instanceKey"]);
-            if (instanceKey is null || !instanceKey.Contains("{id}", StringComparison.Ordinal))
-                errors.Add(new(at + "/stage/instanceKey", "required", "Def_Err_Required", "instanceKey is the key of the workflow instance of a record, with {id} where its id goes."));
-            Tokens(instanceKey, at + "/stage/instanceKey", "id");
-        }
-        else if (o["stage"] is not null) errors.Add(new(at + "/stage", "wrong-type", "Def_Err_Type", "stage is { instanceKey }."));
-
         var keys = new HashSet<string>(StringComparer.Ordinal);
         if (o["phases"] is not JsonArray { Count: > 0 } phases) errors.Add(new(at + "/phases", "required", "Def_Err_Required", "phases is the list of the phases of a record."));
         else
@@ -264,7 +251,6 @@ public sealed partial record RecordPhaseAccess(string Status, string? InstanceKe
                     rules++;
                     if (KindChecks.Str(p[name]) is not { Length: > 0 } text) errors.Add(new($"{here}/{name}", "wrong-type", "Def_Err_Type", $"{name} is a text."));
                     else if (!taken.Add(name + "|" + text)) errors.Add(new($"{here}/{name}", "duplicate", "Def_Err_Type", $"Another phase already answers to {name} '{text}'."));
-                    if (name != "status" && o["stage"] is null) errors.Add(new($"{here}/{name}", "required", "Def_Err_Required", "A phase named by a stage needs stage.instanceKey."));
                 }
                 if (True(p["final"]) && p["status"] is null) errors.Add(new(here + "/status", "required", "Def_Err_Required", "A final phase is known by its status."));
                 if (rules == 0 && !True(p["default"])) errors.Add(new(here, "unreachable", "Def_Err_Required", "No record gets into this phase: name its status or its stage, or make it the default."));
@@ -424,17 +410,10 @@ public sealed class RecordPhaseAccessService(PEMSDbContext db, IAccessControlSer
             if (await RecordFields.RowAsync(db, type, id, CancellationToken.None) is not { } row) return null;
             stored = status = row.GetValueOrDefault(phaseAccess.Status) as string;
         }
-        if (phaseAccess.InstanceKey is not { } template)
-        {
-            // SCRUM-1350: the status of a model with a flow: several of its statuses may share one stored value, and the open step of the record says which of them it is in; the step is the stage
-            if (positions is null || ModelFlow.StatusField(type)?.Name != phaseAccess.Status || await positions.ReadAsync(type, id, CancellationToken.None) is not { } position) return new State(stored, status, null);
-            if (position.Status is { } slug && (type.Adopt?.Values.GetValueOrDefault(phaseAccess.Status)?.Values.GetValueOrDefault(slug) ?? slug) == stored) status = slug;
-            return new State(stored, status, position.Started ? position.Stage : null, position.Running);
-        }
-        var key = template.Replace("{id}", id.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
-        var stage = await db.WorkflowInstances.AsNoTracking().Where(i => i.EntityKey == key).OrderByDescending(i => i.StartDate).ThenByDescending(i => i.WorkflowInstanceId)
-            .Select(i => new { Name = i.CurrentStage != null ? i.CurrentStage.Name : null, i.Status }).FirstOrDefaultAsync();
-        return new State(stored, status, stage?.Name, stage?.Status == "Running");
+        // SCRUM-1350: the status of a model with a flow: several of its statuses may share one stored value, and the open step of the record says which of them it is in; the step is the stage
+        if (positions is null || ModelFlow.StatusField(type)?.Name != phaseAccess.Status || await positions.ReadAsync(type, id, CancellationToken.None) is not { } position) return new State(stored, status, null);
+        if (position.Status is { } slug && (type.Adopt?.Values.GetValueOrDefault(phaseAccess.Status)?.Values.GetValueOrDefault(slug) ?? slug) == stored) status = slug;
+        return new State(stored, status, position.Started ? position.Stage : null, position.Running);
     }
 
     private static Task<StoredStatus?> StatusAsync<T>(PEMSDbContext db, string key, string property, int id) where T : class

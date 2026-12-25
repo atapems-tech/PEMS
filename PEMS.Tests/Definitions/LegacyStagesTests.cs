@@ -1,5 +1,5 @@
 using PEMS.Web.Definitions;
-using PEMS.WorkflowPlatform.Entities;
+using PEMS.Domain.Entities;
 
 namespace PEMS.Tests.Definitions;
 

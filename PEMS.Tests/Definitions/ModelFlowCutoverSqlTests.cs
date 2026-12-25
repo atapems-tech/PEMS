@@ -9,26 +9,19 @@ using PEMS.Persistence.Identity;
 using PEMS.Persistence.Workflow;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
-using PEMS.WorkflowPlatform.Entities;
 
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1303 (redesign C2), heavy: the cut-over through <see cref="SqlCutoverTarget"/> on a throwaway SQL Server database (the WorkflowPlatform tables of the migrations, the model table, the
+/// SCRUM-1303 (redesign C2), heavy: the cut-over through <see cref="SqlCutoverTarget"/> on a throwaway SQL Server database (the old workflow tables of the migrations, the model table, the
 /// [admin] history, task, candidate and ledger tables). A maturity-like record workflow with one completed and one never-started record. Written now, run with the heavy tier after R17.
 /// Synthetic slugs only.
 /// </summary>
 public sealed class ModelFlowCutoverSqlTests
 {
-    private const string OldJson = """
-        { "module": "Desk", "context": "Assessment", "name": "Desk assessment approval",
-          "stages": [ { "key": "owner-approval", "name": "Process owner approval", "order": 1, "responsibleRole": "Desk.Owner" } ],
-          "transitions": [ { "to": "owner-approval", "action": "Start" }, { "from": "owner-approval", "action": "Approve" }, { "from": "owner-approval", "action": "Reject" } ] }
-        """;
-
     private const string FlowJson = """
         { "slug": "assessment", "model": "assessment",
-          "legacy": { "workflow": "desk-assessment-approval", "recordType": "desk-assessment", "stages": { "owner-approval": "owner-approval" },
+          "legacy": { "module": "Desk", "context": "Assessment", "recordType": "desk-assessment", "stages": { "owner-approval": "owner-approval" },
                       "completed": "approved", "rejected": "rejected", "returned": "draft", "cancelled": "draft" },
           "statuses": [
             { "slug": "draft", "title": { "en": "Draft", "fa": "پیش‌نویس" }, "initial": true },
@@ -50,7 +43,6 @@ public sealed class ModelFlowCutoverSqlTests
     private static readonly RecordType Type = ModelRecords.Parse("desk", "assessment", ModelPayload);
     private static readonly ModelFlow Flow = ModelFlow.Parse("desk.assessment", FlowJson)!;
     private static readonly CutoverLegacy Legacy = CutoverLegacy.Of(JsonNode.Parse(FlowJson))!;
-    private static readonly ShippedWorkflow Old = ShippedWorkflow.Parse(OldJson).Workflow!;
 
     private sealed record World(IServiceProvider Services, int Completed, int NeverStarted, int Owner);
 
@@ -108,7 +100,7 @@ public sealed class ModelFlowCutoverSqlTests
     private static async Task<CutoverReport> CutOverAsync(PEMSDbContext db, World w)
     {
         await using var tx = await db.Database.BeginTransactionAsync();
-        var report = await ModelFlowCutover.RunAsync(db, Type, Flow, Legacy, Old, new SqlCutoverTarget(w.Services, db, Type, Flow, Legacy), default);
+        var report = await new ModelFlowCutoverRun(db, Type, Flow, Legacy, new SqlCutoverTarget(w.Services, db, Type, Flow)).RunAsync(default);
         await tx.CommitAsync();
         return report;
     }

@@ -11,7 +11,6 @@ using PEMS.Persistence.Identity;
 using PEMS.Persistence.Workflow;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
-using PEMS.WorkflowPlatform.Interfaces;
 
 namespace PEMS.Tests.MyWork;
 
@@ -110,7 +109,7 @@ public sealed class ModelInboxSqlTests
                 new PublishedDefinition("workflow", "desk.note", "core", 1, NoteFlow, "w2")))
             .AddSingleton<RecordTypeRegistry>()
             .AddSingleton<IDefinitionAccess>(new OpenDefinitionAccess())
-            .AddSingleton<IWorkflowActorResolutionHook>(new ActorResolutionWorkflowHook(new FakeResolver(people[1].Employee)))
+            .AddSingleton<IEnterpriseActorResolver>(new FakeResolver(people[1].Employee))
             .BuildServiceProvider();
         return new World(services, people[0], people[1], people[2]);
     }

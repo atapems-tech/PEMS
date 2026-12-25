@@ -138,7 +138,10 @@
       "completed": "completed",
       "rejected": "rejected",
       "returned": "check",
-      "cancelled": "cancelled"
+      "cancelled": "cancelled",
+      "context": "SavingApproval",
+      "module": "Productivity",
+      "permissions": ["Productivity.Finance"]
     }
   }
 }

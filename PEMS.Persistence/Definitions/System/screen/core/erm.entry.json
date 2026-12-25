@@ -1026,16 +1026,6 @@
                     }
                   ]
                 }
-              },
-              {
-                "handler": "workflow.start",
-                "values": {
-                  "recordId": "step:row.id"
-                },
-                "parameters": {
-                  "workflow": "erm-identification",
-                  "recordType": "erm-entry"
-                }
               }
             ]
           },

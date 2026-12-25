@@ -1,0 +1,106 @@
+{
+  "kind": "flow",
+  "key": "erm.event",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بررسی رخداد ریسکی",
+    "en": "Risk event review"
+  },
+  "description": {
+    "fa": "کارشناس ریسک رخداد گزارش‌شده را بررسی و در صورت نیاز ریسک را بازارزیابی می‌کند.",
+    "en": "The risk expert reviews a reported event and reassesses its risk when needed."
+  },
+  "payload": {
+    "flow": {
+      "slug": "approval",
+      "model": "event",
+      "origin": {
+        "kind": "workflow",
+        "key": "erm.event",
+        "props": [
+          "slug",
+          "model",
+          "legacy",
+          "statuses",
+          "transitions"
+        ]
+      }
+    },
+    "statuses": [
+      {
+        "slug": "reported",
+        "title": {
+          "fa": "گزارش‌شده",
+          "en": "Reported"
+        },
+        "initial": true
+      },
+      {
+        "slug": "completed",
+        "title": {
+          "fa": "تکمیل‌شده",
+          "en": "Completed"
+        },
+        "final": true,
+        "aside": true
+      },
+      {
+        "slug": "rejected",
+        "title": {
+          "fa": "ردشده",
+          "en": "Rejected"
+        },
+        "final": true,
+        "aside": true
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "approve",
+        "title": {
+          "fa": "بررسی شد",
+          "en": "Reviewed"
+        },
+        "from": [
+          "reported"
+        ],
+        "to": "completed",
+        "action": "Approve",
+        "roles": [
+          "Erm.RiskExpert"
+        ],
+        "permission": "Erm.Manage"
+      },
+      {
+        "slug": "reject",
+        "title": {
+          "fa": "رخداد ریسکی نیست",
+          "en": "Not a risk event"
+        },
+        "from": [
+          "reported"
+        ],
+        "to": "rejected",
+        "action": "Reject",
+        "roles": [
+          "Erm.RiskExpert"
+        ],
+        "permission": "Erm.Manage"
+      }
+    ],
+    "legacy": {
+      "workflow": "erm-event-review",
+      "module": "Erm",
+      "context": "EventReview",
+      "recordType": "erm-event",
+      "stages": {
+        "reported": "reported"
+      },
+      "completed": "completed",
+      "rejected": "rejected",
+      "returned": "reported",
+      "cancelled": "rejected"
+    }
+  }
+}

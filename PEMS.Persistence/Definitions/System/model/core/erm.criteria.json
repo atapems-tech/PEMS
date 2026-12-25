@@ -41,7 +41,7 @@
       { "name": "mediumFrom", "type": "number", "title": { "fa": "متوسط از عدد اولویت", "en": "Medium from RPN" }, "min": 1, "max": 25, "default": 6 },
       { "name": "highFrom", "type": "number", "title": { "fa": "بالا از عدد اولویت", "en": "High from RPN" }, "min": 1, "max": 25, "default": 10 },
       { "name": "approvedOn", "type": "date", "title": { "fa": "تاریخ تصویب", "en": "Approved on" } },
-      { "name": "status", "type": "status", "workflow": "erm-approval", "title": { "fa": "وضعیت", "en": "Status" } }
+      { "name": "status", "type": "status", "workflow": "erm.criteria", "title": { "fa": "وضعیت", "en": "Status" } }
     ],
     "access": { "permissions": { "read": "Erm.View", "create": "Erm.Configure", "edit": "Erm.Configure", "delete": "Erm.Configure" } },
     "list": {
@@ -88,8 +88,7 @@
                   "required": ["title", "titleFa"],
                   "unique": []
                 }
-              },
-              { "handler": "workflow.start", "values": { "recordId": "step:row.id" }, "parameters": { "workflow": "erm-approval", "recordType": "erm-criteria" } }
+              }
             ]
           }
         },

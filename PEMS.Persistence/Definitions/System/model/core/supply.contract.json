@@ -314,10 +314,21 @@
               "values": { "resourceId": "field:contractId" }
             },
             {
+              "handler": "workflow.cancel",
+              "parameters": { "recordType": "supply.contract", "flow": "supply.contract-finalization", "transition": "cancel" },
+              "values": { "recordId": "field:contractId" }
+            },
+            {
               "as": "move",
               "handler": "workflow.transition",
               "parameters": { "recordType": "supply.contract" },
               "values": { "id": "field:contractId", "transition": "literal:submit" }
+            },
+            {
+              "as": "approval",
+              "handler": "workflow.start",
+              "parameters": { "recordType": "supply.contract", "flow": "supply.contract-finalization" },
+              "values": { "recordId": "field:contractId", "participants": "literal:EngineeringManager,QAManager,Legal,Finance,ContractManager,HSE" }
             }
           ]
         },
@@ -367,11 +378,29 @@
               "values": { "id": "step:review.id", "decision": "field:decision", "comment": "field:comment", "reviewDate": "literal:$now", "reviewerId": "context:employeeId" }
             },
             {
+              "as": "vote",
+              "handler": "values.compute",
+              "parameters": {
+                "values": {
+                  "role": "values.discipline == 'Engineering' ? 'EngineeringManager' : (values.discipline == 'TechnicalInspection' ? 'QAManager' : (values.discipline == 'Procurement' ? 'ContractManager' : values.discipline))",
+                  "act": "values.decision == 'Approved' ? 'Approve' : 'Reject'",
+                  "comment": "trim(coalesce(values.comment, '')) == '' ? values.discipline : values.comment"
+                }
+              },
+              "values": { "discipline": "field:disciplineRole", "decision": "field:decision", "comment": "field:comment" }
+            },
+            {
+              "as": "approval",
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "supply.contract", "flow": "supply.contract-finalization" },
+              "values": { "recordId": "field:contractId", "transition": "step:vote.act", "voteAs": "step:vote.role", "comment": "step:vote.comment" }
+            },
+            {
               "as": "reject",
               "handler": "workflow.transition",
               "parameters": { "recordType": "supply.contract" },
               "values": { "id": "field:contractId", "transition": "literal:discipline-reject" },
-              "when": "values.decision == 'Rejected'"
+              "when": "steps.approval.status == 'rejected'"
             }
           ]
         },
@@ -429,6 +458,11 @@
               "values": { "resourceId": "field:contractId" }
             },
             {
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "supply.contract", "flow": "supply.contract-finalization", "idle": "skip", "unavailable": "skip" },
+              "values": { "recordId": "field:contractId", "transition": "literal:approve-final-approval", "comment": "field:comment" }
+            },
+            {
               "as": "move",
               "handler": "workflow.transition",
               "parameters": { "recordType": "supply.contract" },
@@ -450,6 +484,16 @@
           "success": { "en": "The contract was rejected and returned to Draft.", "fa": "قرارداد رد شد و به پیش‌نویس برگشت." },
           "redirect": "/Contract/Details/{contractId}",
           "steps": [
+            {
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "supply.contract", "flow": "supply.contract-finalization", "idle": "skip" },
+              "values": { "recordId": "field:contractId", "transition": "literal:reject-final-approval,reject-discipline-review", "comment": "field:comment" }
+            },
+            {
+              "handler": "workflow.cancel",
+              "parameters": { "recordType": "supply.contract", "flow": "supply.contract-finalization", "transition": "cancel" },
+              "values": { "recordId": "field:contractId" }
+            },
             {
               "as": "move",
               "handler": "workflow.transition",

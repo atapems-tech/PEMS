@@ -37,7 +37,7 @@
       { "name": "reviewer", "type": "user", "title": { "fa": "بررسی‌کننده (نام کاربری)", "en": "Reviewer (user name)" }, "required": true },
       { "name": "reviewDate", "type": "date", "title": { "fa": "تاریخ بررسی", "en": "Review date" }, "required": true },
       { "name": "notes", "type": "text", "title": { "fa": "یادداشت", "en": "Notes" }, "multiline": true },
-      { "name": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" }, "workflow": "km-round-approval" }
+      { "name": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" }, "workflow": "km.round" }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." }, "ignoreEmpty": true }] },
     "access": { "permissions": { "read": "Knowledge.View", "create": "Knowledge.Create", "edit": "Knowledge.Edit", "delete": "Knowledge.Admin" } },
@@ -112,8 +112,8 @@
               "fa": "مراحل، اقدام‌های در انتظار و تاریخچه‌ی گردش‌کار یک دور شناسایی.",
               "en": "Stages, waiting actions and history of the workflow of one identification round."
             },
-            "provider": "record-workflow",
-            "workflow": "km-round-approval"
+            "provider": "model-workflow",
+            "recordType": "km-round"
           }
         },
         "actions": {
@@ -121,8 +121,8 @@
             "title": { "fa": "اقدام گردش‌کار دور شناسایی", "en": "Workflow action on the identification round" },
             "description": { "fa": "یک اقدام (تأیید، برگشت، رد) را روی گردش‌کار رکورد اجرا می‌کند.", "en": "Runs one action (approve, return, reject) on the workflow of the record." },
             "success": { "fa": "اقدام ثبت شد.", "en": "Action recorded." },
-            "handler": "workflow.execute",
-            "objectTypes": ["km-round"]
+            "handler": "workflow.transition",
+            "recordType": "km-round"
           }
         }
       }

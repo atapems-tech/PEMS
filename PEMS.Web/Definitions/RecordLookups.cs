@@ -138,27 +138,6 @@ public static class RecordLookups
         return text.Length == 0 ? null : labels.TryGetValue(text, out var label) && label is not null ? label : text;
     }
 
-    /// <summary>SCRUM-1203: the stage names of a workflow definition by status value (the stage <c>key</c> and its <c>businessStatus</c>), in the reader's language; the end values
-    /// <c>completed</c> and <c>rejected</c> have engine texts. Pure, so it is tested without a database.</summary>
-    public static Dictionary<string, object?> StageLabels(string? workflowPayloadJson, bool persian)
-    {
-        string End(params (string Language, string? Text)[] texts) => TranslatableText.Of(texts).Resolve(CultureInfo.GetCultureInfo(persian ? "fa" : "en"));
-        var labels = new Dictionary<string, object?>(StringComparer.Ordinal)
-        {
-            ["completed"] = End(("en", "Completed"), ("fa", "تکمیل‌شده")),
-            ["rejected"] = End(("en", "Rejected"), ("fa", "ردشده")),
-        };
-        if (workflowPayloadJson is null || JsonNode.Parse(workflowPayloadJson) is not JsonObject payload || payload["stages"] is not JsonArray stages) return labels;
-        foreach (var s in stages.OfType<JsonObject>())
-        {
-            var name = persian && EntityJson.Str(s["nameFa"]) is { Length: > 0 } fa ? fa : EntityJson.Str(s["name"]);
-            if (string.IsNullOrWhiteSpace(name)) continue;
-            foreach (var k in new[] { EntityJson.Str(s["key"]), EntityJson.Str(s["businessStatus"]) })
-                if (!string.IsNullOrWhiteSpace(k)) labels[k] = name;
-        }
-        return labels;
-    }
-
     /// <summary>
     /// SCRUM-1258 (design §3.4d): the titles of the statuses of a model's workflow (key <c>m.x</c>, one per model) by status slug, in the reader's language: <c>{ "statuses": [ { "slug", "title": { fa, en } } ] }</c>.
     /// Pure, so it is tested without a database.
@@ -219,11 +198,9 @@ public static class RecordLookups
                 // SCRUM-1203: a choice shows the title of its option row, a status the name of its workflow stage, in the reader's language
                 var texts = source.Type == "choice" && source.Choices is { } own
                     ? own.GroupBy(c => c.Slug, StringComparer.Ordinal).ToDictionary(g => g.Key, g => (object?)g.First().Title(culture), StringComparer.Ordinal)   // SCRUM-1258: a model's choice field holds its own choices
-                    : source.Type == "status" && type.IsModel
-                    ? StatusLabels((await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync("workflow", type.Key, "core", ct))?.PayloadJson, culture)   // SCRUM-1258: the statuses of the model's workflow m.x
                     : source.Type == "choice"
                     ? await ChoiceLabelsAsync(services, db, source, label, rows.Select(r => r.GetValueOrDefault(source.Name)).Where(v => v is not null).Select(v => EntityJson.Show(v)).Where(v => v.Length > 0).Distinct(StringComparer.Ordinal).Take(MaxIds).ToList(), roles, culture, ct)
-                    : StageLabels(source.Workflow is null ? null : (await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync("workflow", source.Workflow, "core", ct))?.PayloadJson, IsPersian(culture));
+                    : StatusLabels((await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync(SlugKinds.Workflow, type.FlowKey, "core", ct))?.PayloadJson, culture);   // SCRUM-1258: the statuses of the flow of the record
                 foreach (var row in rows) row[column] = Labelled(row.GetValueOrDefault(source.Name), texts);
                 continue;
             }

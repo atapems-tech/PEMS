@@ -1,0 +1,107 @@
+using System.Text.Json.Nodes;
+using PEMS.Application.Definitions;
+using PEMS.UI.Abstractions;
+using PEMS.UI.Manifest;
+
+namespace PEMS.Web.Definitions;
+
+/// <summary>
+/// SCRUM-1268: the fields of the form that edits one part of a definition (address values <c>ref</c>, <c>pointer</c>, <c>add</c>): the inputs of the part (<see cref="DefinitionParts"/>) from the
+/// definition catalog and the published definitions, so a new engine input shows here with no edit. A line of the catalog that names what its value comes from (<c>of</c>) takes its options from
+/// the data source the form gives for that name.
+/// </summary>
+public sealed class DefinitionPartFields(IServiceScopeFactory scopes, ComponentManifestCatalog? catalog = null) : IFormFieldsSource
+{
+    public string Key => "definition-part";
+
+    public async Task<IReadOnlyList<FieldDescriptor>> FieldsAsync(FormFieldsFrom from, PipelineRequest request, CancellationToken ct)
+    {
+        var pointer = request.Parameters?.GetValueOrDefault("pointer") is { Length: > 0 } given ? given : "/";
+        using var scope = scopes.CreateScope();
+        var schema = await PartSchema.ReadAsync(scope.ServiceProvider, catalog, request.Parameters?.GetValueOrDefault("ref") ?? "", pointer, request.Culture, ct);
+        if (schema is null) return [];
+        var (shape, inputs) = Shape(schema, request.Parameters?.GetValueOrDefault("add") == "yes");
+        var fields = new List<FieldDescriptor> { new() { Name = DefinitionParts.ShapeField, Label = TranslatableText.Literal("shape"), Hidden = true, Default = shape } };
+        if (shape == DefinitionParts.Entry) fields.Add(new() { Name = DefinitionParts.NameField, Label = EntryName, HelpText = EntryHelp, Required = true, MaxLength = 200, Dir = "ltr" });
+        fields.AddRange(inputs.SelectMany(i => Fields(i, from)));
+        return fields;
+    }
+
+    /// <summary>What the form writes at the pointer, and its inputs: the object there, the list of plain texts there, or a new item or entry (of the type of the ones beside it).</summary>
+    public static (string Shape, IReadOnlyList<PartInput> Inputs) Shape(PartSchema schema, bool add)
+    {
+        if (schema.Type == DefinitionValueTypes.List)
+        {
+            if (!add && schema.Short is null && (schema.Node is null ? schema.Properties.Count == 0 : DefinitionParts.IsPlain(schema.Node))) return (DefinitionParts.Values, [Own(DefinitionParts.Lines, schema)]);
+            return (DefinitionParts.Item, schema.Properties.Count > 0 ? DefinitionParts.Inputs(null, schema.Properties) : [Own(DefinitionValueTypes.Text, schema)]);
+        }
+        if (add && schema.Keyed)
+            return (DefinitionParts.Entry, schema.EntryType == DefinitionValueTypes.Object ? DefinitionParts.Inputs(null, schema.Entries)
+                : [Own(schema.EntryType == DefinitionValueTypes.List ? DefinitionParts.Lines : schema.EntryType, schema)]);
+        var part = schema.Node as JsonObject ?? (schema.Short is { } name && schema.Node is JsonValue plain ? new JsonObject { [name] = plain.DeepClone() } : null);
+        return (DefinitionParts.Whole, DefinitionParts.Inputs(part, schema.Properties));
+    }
+
+    // the value itself, under no property name
+    private static PartInput Own(string type, PartSchema schema)
+        => new("", type, new SchemaProperty("", type, false, 0, 0, [], null, "value"), type == DefinitionParts.Lines ? schema.Node as JsonArray : null);
+
+    private static IEnumerable<FieldDescriptor> Fields(PartInput input, FormFieldsFrom from)
+    {
+        var source = input.Property.Of is { } of ? from.Names?.GetValueOrDefault(of) : null;
+        var help = Help(input);
+        foreach (var ((name, text), i) in DefinitionParts.Shown(input.Type, input.Name, input.Value).Select((s, i) => (s, i)))
+        {
+            var label = input.Name.Length == 0 ? OwnValue : input.Type == DefinitionValueTypes.Texts ? TranslatableText.Of(("en", $"{input.Name} ({(i == 0 ? "English" : "Persian")})"), ("fa", $"{input.Name} ({(i == 0 ? "انگلیسی" : "فارسی")})"))
+                : TranslatableText.Literal(input.Name);
+            var field = new FieldDescriptor { Name = name, Label = label, HelpText = i == 0 ? help : null, Required = false, Default = text, Kind = KindOf(input, text), Dir = DirOf(input.Type, i) };
+            yield return input.Type switch
+            {
+                DefinitionValueTypes.YesNo => field with { Options = YesNo },
+                DefinitionValueTypes.Number => field with { Step = "any" },
+                DefinitionParts.Lines => field with { Rows = 4, Span = 2 },
+                DefinitionValueTypes.Text when input.Property.Choices.Count > 0 => field with { Options = Choices(input.Property.Choices, text) },
+                DefinitionValueTypes.Text when source is not null => field with { OptionsFrom = source, OptionsArgs = from.NameArgs },
+                _ => field.Kind == FieldKind.TextArea ? field with { Rows = 3, Span = 2 } : field,
+            };
+        }
+    }
+
+    // a text longer than this gets a text area
+    private const int LongText = 80;
+
+    private static FieldKind KindOf(PartInput input, string text) => input.Type switch
+    {
+        DefinitionValueTypes.YesNo => FieldKind.Select,
+        DefinitionValueTypes.Number => FieldKind.Number,
+        DefinitionParts.Lines => FieldKind.TextArea,
+        DefinitionValueTypes.Text when input.Property.Choices.Count > 0 => FieldKind.Select,
+        _ => text.Length > LongText || text.Contains('\n') ? FieldKind.TextArea : FieldKind.Text,
+    };
+
+    // a text in two languages follows its language, any other its first letter (names and expressions are left to right)
+    private static string? DirOf(string type, int language) => type == DefinitionValueTypes.Texts ? (language == 0 ? "ltr" : "rtl") : type is DefinitionValueTypes.Text or DefinitionParts.Lines ? "auto" : null;
+
+    private static TranslatableText? Help(PartInput input)
+    {
+        var parts = new List<string>();
+        if (input.Property.Description is { Length: > 0 } described) parts.Add(described);
+        if (input.Type == DefinitionParts.Lines) return TranslatableText.Of(("en", string.Join(" ", parts.Append("One in each line."))), ("fa", string.Join(" ", parts.Append("هر کدام در یک خط."))));
+        if (parts.Count == 0 && input.Property.Examples.Count > 0) return TranslatableText.Of(("en", "For example: " + string.Join(" | ", input.Property.Examples)), ("fa", "نمونه: " + string.Join(" | ", input.Property.Examples)));
+        return parts.Count == 0 ? null : TranslatableText.Literal(parts[0]);
+    }
+
+    // a value the list does not know stays a choice, so an old value is never lost
+    private static List<FieldOption> Choices(IReadOnlyList<string> choices, string value)
+        => choices.Concat(value.Length > 0 && !choices.Contains(value) ? new[] { value } : []).Select(c => new FieldOption { Value = c, Label = TranslatableText.Literal(c) }).ToList();
+
+    private static readonly IReadOnlyList<FieldOption> YesNo =
+    [
+        new() { Value = "true", Label = TranslatableText.Of(("en", "Yes"), ("fa", "بله")) },
+        new() { Value = "false", Label = TranslatableText.Of(("en", "No"), ("fa", "خیر")) },
+    ];
+
+    private static readonly TranslatableText EntryName = TranslatableText.Of(("en", "Name of the new part"), ("fa", "نام بخش تازه"));
+    private static readonly TranslatableText EntryHelp = TranslatableText.Of(("en", "The name it is known by here, for example a field, an address or a key."), ("fa", "نامی که اینجا با آن شناخته می‌شود، مانند یک فیلد، نشانی یا کلید."));
+    private static readonly TranslatableText OwnValue = TranslatableText.Of(("en", "Value"), ("fa", "مقدار"));
+}

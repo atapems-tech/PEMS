@@ -6,7 +6,6 @@ using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
 using PEMS.Persistence.Services;
-using PEMS.Persistence.Workflow;
 
 using PEMS.Application.AI.OCR;
 using PEMS.Application.AI.Parser;
@@ -15,8 +14,6 @@ using PEMS.AI.Interfaces;
 using PEMS.AI.Services;
 
 using PEMS.Web.Security;
-using PEMS.WorkflowPlatform.Interfaces;
-using PEMS.WorkflowPlatform.Services;
 
 using Hangfire;
 using PEMS.Web.Licensing;
@@ -140,7 +137,6 @@ builder.Services.AddScoped<PEMS.Web.Definitions.FormOptionsHydrator>();   // SCR
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionHydrator>(sp => sp.GetRequiredService<PEMS.Web.Definitions.FormOptionsHydrator>());   // SCRUM-437: options of a form field from its data source
 builder.Services.AddScoped<PEMS.Web.Definitions.ActionExecutor>();
 // SCRUM-437/578 pilot: the registered providers and handlers a definition may name
-builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.WorkflowExecuteAction>();
 // SCRUM-593 to 595: ordered steps in one transaction, result binding and the security-key step-up as settings of an action definition
 builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.StepsAction>();
 // SCRUM-596 and 615: a file that comes in (file.upload) and a file that goes out (file.export) are settings of an action definition
@@ -183,10 +179,6 @@ builder.Services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.D
 if (builder.Configuration["Definitions:RetainRetiredVersions"] is { Length: > 0 } retainSetting && !string.Equals(retainSetting, "forever", StringComparison.OrdinalIgnoreCase))
     throw new InvalidOperationException($"Definitions:RetainRetiredVersions must be 'forever' (got '{retainSetting}'): retired definition versions are never deleted.");
 builder.Services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.DefinitionTranslationsGridProvider>();
-builder.Services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.DefinitionPayloadGridProvider>();
-builder.Services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.DefinitionSchemaGridProvider>();   // SCRUM-1199
-builder.Services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.DefinitionProblemsGridProvider>();   // SCRUM-1200
-builder.Services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.DefinitionUpstreamGridProvider>();   // SCRUM-1201
 builder.Services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.SlugAvailableProvider>();   // SCRUM-1252: GET /d/slug-available, the slug check of every naming form
 builder.Services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider>(sp => new PEMS.Web.Definitions.OperationCatalogGridProvider(sp.GetRequiredService<PEMS.Web.Definitions.OperationCatalog>()));   // SCRUM-606   // SCRUM-439, 604, 606, 607, 608   // SCRUM-419, 609
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionImpact, PEMS.Persistence.Services.DefinitionImpactService>();   // SCRUM-450, 457, 459
@@ -212,7 +204,6 @@ PEMS.Web.Definitions.EngineRegistrations.AddModelEngines(builder.Services);   //
 builder.Services.AddSingleton(PEMS.Web.Definitions.OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly));
 builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.OperationInvokeAction>();
 builder.Services.AddScoped<PEMS.Application.Interfaces.IBuildEntitlementService, PEMS.Web.Services.BuildEntitlementService>();   // SCRUM-633
-builder.Services.AddScoped<PEMS.Application.Interfaces.IWorkflowManagementPageService, PEMS.Web.Services.WorkflowManagementPageService>();   // SCRUM-651
 builder.Services.AddScoped<PEMS.Application.Interfaces.INumberingPageService, PEMS.Web.Services.NumberingPageService>();   // SCRUM-638
 builder.Services.AddScoped<PEMS.Application.Interfaces.INavigationMenuPageService, PEMS.Web.Services.NavigationMenuPageService>();   // SCRUM-636
 builder.Services.AddScoped<PEMS.Application.Interfaces.ILicencePageService, PEMS.Web.Services.LicencePageService>();   // SCRUM-635
@@ -406,44 +397,8 @@ builder.Services.AddScoped<
 
 // =========================
 // Application Services
-// =========================
-
-
-
-
-
-// ==============================================================================
-// Workflow Platform (فاز A) - موتور عمومی گردش‌کار، طبق سند Baseline مستقل از هر ماژول.
-// IWorkflowDbContext به همان PEMSDbContext در حال استفاده در این Request نگاشت می‌شود
-// (نه یک DbContext/اتصال جدا) تا Instance/History همیشه در همان تراکنش رکورد کسب‌وکاری
-// مربوطه ذخیره شوند.
-// ==============================================================================
-builder.Services.AddScoped<IWorkflowDbContext>(sp => sp.GetRequiredService<PEMSDbContext>());
-builder.Services.AddScoped<IWorkflowRuntime, WorkflowRuntimeService>();
-builder.Services.AddScoped<IWorkflowInstanceControl>(sp => (IWorkflowInstanceControl)sp.GetRequiredService<IWorkflowRuntime>());
-// Enterprise Actor Resolution (مشترک بین گردش‌کارها) + اتصال به موتور گردش‌کار
+// Enterprise Actor Resolution: who takes a step of a flow whose status names its owner
 builder.Services.AddScoped<PEMS.Application.ActorResolution.IEnterpriseActorResolver, PEMS.Persistence.Services.EnterpriseActorResolver>();
-builder.Services.AddScoped<IWorkflowActorResolutionHook, PEMS.Persistence.Workflow.ActorResolutionWorkflowHook>();
-builder.Services.AddScoped<IWorkflowBusinessContextProvider, PEMS.Web.Definitions.RecordWorkflowFacts>();   // SCRUM-1019
-
-// Phase 1 Hardening: نسخه‌بندی/Binding/اعتبارسنجی/رجیستری/مدل خواندنی. IWorkflowRuntime بدون تغییر امضا؛
-// پارامترهای اختیاری سازنده‌ی WorkflowRuntimeService از همین ثبت‌ها پر می‌شوند.
-// legacy module action names live in PemsWorkflowContracts (one list for the app, the seeders and the tests)
-builder.Services.AddSingleton<IWorkflowActionRegistry>(_ => PEMS.Persistence.Workflow.PemsWorkflowContracts.CreateActionRegistry());
-builder.Services.AddSingleton<IWorkflowConditionEvaluator>(_ => new WorkflowConditionEvaluator());
-// SCRUM-999 (ADR-0017): the sink keeps the status field of a module record in step with its workflow; other business objects are left to their modules (as with the no-op sink before)
-builder.Services.AddSingleton<IWorkflowEventSink, PEMS.Web.Definitions.RecordStatusEventSink>();
-builder.Services.AddScoped<IWorkflowReferenceCatalog, PemsWorkflowReferenceCatalog>();
-builder.Services.AddScoped<IWorkflowAuthorizationHook, AccessControlWorkflowAuthorizationHook>();
-// SCRUM-103: what each module's code needs from its definition; the validator rejects a version that breaks it
-builder.Services.AddSingleton<IWorkflowModuleContractRegistry>(_ => PEMS.Persistence.Workflow.PemsWorkflowContracts.CreateRegistry());
-builder.Services.AddScoped<IWorkflowVersionValidator, WorkflowVersionValidator>();
-builder.Services.AddScoped<IWorkflowBindingService, WorkflowBindingService>();
-builder.Services.AddScoped<IWorkflowDefinitionService, WorkflowDefinitionService>();
-builder.Services.AddScoped<PEMS.Application.Interfaces.IWorkflowAdministrationService, PEMS.Persistence.Services.WorkflowAdministrationService>();
-builder.Services.AddScoped<IWorkflowReadModelService, WorkflowReadModelService>();
-
-
 
 // طبق «PEMS Dynamic Maintenance Organization»
 

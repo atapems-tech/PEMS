@@ -1,19 +1,20 @@
 # path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
-PEMS.Persistence/Servises/AccessControlService.cs | clean | ce651f63d9 |  | 
+PEMS.Persistence/Servises/AccessControlService.cs | clean | 320bd5f2c4 |  | 
 PEMS.Persistence/Servises/AdminAccountService.cs | clean | 800d675028 |  | 
 PEMS.Persistence/Servises/AdminMfaReset.cs | clean | a3d3e53c08 |  | 
 PEMS.Persistence/Servises/AdminRecoveryCodeService.cs | clean | c64166cf7e |  | 
 PEMS.Persistence/Servises/BreakGlassService.cs | clean | 3d0bae2d1b |  | 
 PEMS.Persistence/Servises/CodeListMatcher.cs | clean | 844b2a9390 |  | 
 PEMS.Persistence/Servises/DatabaseUpdateService.cs | clean | 0e647470c4 |  | 
-PEMS.Persistence/Servises/DefinitionDesigner.cs | clean | fec8de92d3 |  | 
+PEMS.Persistence/Servises/DefinitionDesigner.Parts.cs | clean | 1bf4fc6f39 |  | 
+PEMS.Persistence/Servises/DefinitionDesigner.cs | clean | 4e5db75f90 |  | 
 PEMS.Persistence/Servises/DefinitionImpactService.cs | clean | 50315a5dd1 |  | 
 PEMS.Persistence/Servises/DefinitionPublishGuard.cs | clean | 0282cfb0b1 |  | 
-PEMS.Persistence/Servises/DefinitionService.Archive.cs | clean | 22aa925844 |  | 
+PEMS.Persistence/Servises/DefinitionService.Archive.cs | clean | 2ddf928467 |  | 
 PEMS.Persistence/Servises/DefinitionService.Held.cs | clean | 9fc2b019b3 |  | 
 PEMS.Persistence/Servises/DefinitionService.Import.cs | clean | dea6fa3faa |  | 
-PEMS.Persistence/Servises/DefinitionService.Moved.cs | clean | 0c91c611aa |  | 
-PEMS.Persistence/Servises/DefinitionService.Shipping.cs | clean | fd020da7f8 |  | 
+PEMS.Persistence/Servises/DefinitionService.Moved.cs | clean | 649704fce5 |  | 
+PEMS.Persistence/Servises/DefinitionService.Shipping.cs | clean | a261675f1f |  | 
 PEMS.Persistence/Servises/DefinitionService.Versions.cs | clean | 21c11d6ab4 |  | 
 PEMS.Persistence/Servises/DefinitionService.cs | clean | d21b6c2e70 |  | 
 PEMS.Persistence/Servises/DefinitionStore.cs | clean | b3e820a8c5 |  | 
@@ -23,7 +24,11 @@ PEMS.Persistence/Servises/EnterpriseActorResolver.cs | fix | b191da24ef | module
 PEMS.Persistence/Servises/EnterpriseFileStorageService.cs | clean | ffa5059e7c |  | 
 PEMS.Persistence/Servises/FtpUploadService.cs | clean | e40b5617ef |  | 
 PEMS.Persistence/Servises/HashingStream.cs | clean | 6327ac5cdf |  | 
-PEMS.Persistence/Servises/KindDesigner.cs | clean | fde03944d9 |  | 
+PEMS.Persistence/Servises/KindDesigner.Models.cs | clean | d3e80b8382 |  | 
+PEMS.Persistence/Servises/KindDesigner.Modules.cs | clean | c13e37c2a4 |  | 
+PEMS.Persistence/Servises/KindDesigner.Rights.cs | clean | 0d8c4ce426 |  | 
+PEMS.Persistence/Servises/KindDesigner.Workflows.cs | clean | 0291907cd9 |  | 
+PEMS.Persistence/Servises/KindDesigner.cs | clean | 9a864f01f0 |  | 
 PEMS.Persistence/Servises/NavigationMenuService.cs | clean | 8fae26dbe7 |  | 
 PEMS.Persistence/Servises/NavigationVisibilityOverrideService.cs | clean | a5fa46b842 |  | 
 PEMS.Persistence/Servises/NotificationService.cs | clean | 3deb7904c5 |  | 
@@ -45,4 +50,3 @@ PEMS.Persistence/Servises/StorageRouteService.cs | clean | 1c1affda48 |  |
 PEMS.Persistence/Servises/UserAuthorizationSummaryService.cs | clean | 4e1ad72255 |  | 
 PEMS.Persistence/Servises/UserRoleAssignmentSynchronizer.cs | clean | fccee462df |  | 
 PEMS.Persistence/Servises/WebAuthnService.cs | clean | 87d354c74b |  | 
-PEMS.Persistence/Servises/WorkflowAdministrationService.cs | clean | 8e7cc7dc5a |  | 

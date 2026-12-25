@@ -9,102 +9,114 @@
   },
   "payload": {
     "flow": {
-      "module": "TechnicalQuery",
-      "context": "Response",
-      "name": "پاسخ‌دهی TQ/TSR/RFI",
-      "description": "ارجاع به دیسیپلین مسئول → پاسخ → تایید ثبت‌کننده یا بازگشت",
-      "contract": {
-        "objectType": "TechnicalQuery",
-        "actions": [
-          "Respond",
-          "Confirm",
-          "Reopen"
-        ],
-        "stages": [
-          {
-            "name": "PendingResponse"
-          },
-          {
-            "name": "PendingConfirmation"
-          }
-        ],
-        "transitions": [
-          {
-            "from": null,
-            "action": "Start",
-            "to": "PendingResponse"
-          },
-          {
-            "from": "PendingResponse",
-            "action": "Respond",
-            "to": "PendingConfirmation"
-          }
-        ],
-        "ownActions": [
-          "Confirm",
-          "Reopen",
-          "Respond"
-        ]
-      },
+      "slug": "technical-query-response",
+      "of": "documents.technical-query",
       "origin": {
         "kind": "workflow",
-        "key": "documents-technical-query-response",
+        "key": "documents.technical-query-response",
         "props": [
-          "module",
-          "context",
-          "name",
-          "description",
-          "stages",
-          "transitions",
-          "contract"
+          "slug",
+          "of",
+          "legacy",
+          "statuses",
+          "transitions"
         ]
       }
     },
     "statuses": [
       {
-        "key": "pending-response",
-        "name": "PendingResponse",
-        "nameFa": "در انتظار پاسخ",
-        "order": 1,
-        "stageType": "Sequential",
-        "approvalStrategy": "AllApprovalsRequired",
-        "isMandatory": true
+        "slug": "pending-response",
+        "title": {
+          "fa": "در انتظار پاسخ",
+          "en": "PendingResponse"
+        },
+        "initial": true,
+        "vote": {
+          "participants": {
+            "given": true
+          },
+          "strategy": "last",
+          "empty": "approve",
+          "approve": "respond"
+        }
       },
       {
-        "key": "pending-confirmation",
-        "name": "PendingConfirmation",
-        "nameFa": "در انتظار تأیید ثبت‌کننده",
-        "order": 2,
-        "stageType": "Sequential",
-        "approvalStrategy": "AllApprovalsRequired",
-        "isMandatory": true
+        "slug": "pending-confirmation",
+        "title": {
+          "fa": "در انتظار تأیید ثبت‌کننده",
+          "en": "PendingConfirmation"
+        },
+        "vote": {
+          "participants": {
+            "given": true
+          },
+          "strategy": "last",
+          "empty": "approve",
+          "approve": "confirm",
+          "reject": "reopen"
+        }
+      },
+      {
+        "slug": "completed",
+        "title": {
+          "fa": "تکمیل‌شده",
+          "en": "Completed"
+        },
+        "final": true,
+        "aside": true
       }
     ],
     "transitions": [
       {
-        "from": null,
-        "to": "pending-response",
-        "action": "Start",
-        "priority": 0
-      },
-      {
-        "from": "pending-response",
+        "slug": "respond",
+        "title": {
+          "fa": "پاسخ",
+          "en": "Respond"
+        },
+        "from": [
+          "pending-response"
+        ],
         "to": "pending-confirmation",
-        "action": "Respond",
-        "priority": 0
+        "action": "Respond"
       },
       {
-        "from": "pending-confirmation",
-        "to": null,
-        "action": "Confirm",
-        "priority": 0
+        "slug": "confirm",
+        "title": {
+          "fa": "تأیید",
+          "en": "Confirm"
+        },
+        "from": [
+          "pending-confirmation"
+        ],
+        "to": "completed",
+        "action": "Confirm"
       },
       {
-        "from": "pending-confirmation",
+        "slug": "reopen",
+        "title": {
+          "fa": "بازگشایی",
+          "en": "Reopen"
+        },
+        "from": [
+          "pending-confirmation"
+        ],
         "to": "pending-response",
-        "action": "Reopen",
-        "priority": 0
+        "action": "Reopen"
       }
-    ]
+    ],
+    "legacy": {
+      "workflow": "documents-technical-query-response",
+      "module": "TechnicalQuery",
+      "context": "Response",
+      "objectTypes": [
+        "TechnicalQuery"
+      ],
+      "stages": {
+        "pending-response": "pending-response",
+        "pending-confirmation": "pending-confirmation"
+      },
+      "completed": "completed",
+      "returned": "pending-response"
+    }
   }
 }

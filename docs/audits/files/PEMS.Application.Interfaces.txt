@@ -6,7 +6,7 @@ PEMS.Application/Interfaces/IAuthorizationReportService.cs | clean | 76b745980d 
 PEMS.Application/Interfaces/IBreakGlassService.cs | clean | f1b80236fd |  | 
 PEMS.Application/Interfaces/IBuildEntitlementService.cs | clean | d668405033 |  | 
 PEMS.Application/Interfaces/ICredentialProtector.cs | clean | da51df7cfb |  | 
-PEMS.Application/Interfaces/ICurrentUserContext.cs | clean | 3946effbf2 |  | 
+PEMS.Application/Interfaces/ICurrentUserContext.cs | clean | f67b1e2ec5 |  | 
 PEMS.Application/Interfaces/IDatabaseUpdateService.cs | clean | 162403a66a |  | 
 PEMS.Application/Interfaces/IDefinitionDesigner.cs | ok | 0a5451b1ee |  | SCRUM-1398
 PEMS.Application/Interfaces/IDefinitionWorkbench.cs | clean | 42827cad93 |  | 
@@ -16,12 +16,12 @@ PEMS.Application/Interfaces/IEnterpriseFileStorageService.cs | clean | 448039bfc
 PEMS.Application/Interfaces/IFileStorageService.cs | clean | 460e1aa5ae |  | 
 PEMS.Application/Interfaces/IFtpUploadService.cs | clean | 9dffeaa06d |  | 
 PEMS.Application/Interfaces/IGlobalSearchService.cs | clean | f6b6746d7d |  | 
-PEMS.Application/Interfaces/IKindDesigner.cs | clean | 766675c7a0 |  | 
+PEMS.Application/Interfaces/IKindDesigner.cs | clean | 0721f7e86f |  | 
 PEMS.Application/Interfaces/IKnowledgeBaseService.cs | ok | 04ac79f085 |  | SCRUM-1342
 PEMS.Application/Interfaces/ILicencePageService.cs | clean | 5ad46ebbd5 |  | 
 PEMS.Application/Interfaces/IMigratorCenter.cs | clean | fc9e93da29 |  | 
 PEMS.Application/Interfaces/IMyWorkService.cs | clean | 95e100c11a |  | 
-PEMS.Application/Interfaces/IMyWorkSource.cs | clean | baa27721a9 |  | 
+PEMS.Application/Interfaces/IMyWorkSource.cs | clean | 07b6d0e716 |  | 
 PEMS.Application/Interfaces/INavigationMenuPageService.cs | clean | 042046ac16 |  | 
 PEMS.Application/Interfaces/INavigationMenuService.cs | clean | d28f81c46d |  | 
 PEMS.Application/Interfaces/INavigationVisibilityOverrideService.cs | clean | e6eca44000 |  | 
@@ -49,6 +49,4 @@ PEMS.Application/Interfaces/IUserAdminPageService.cs | clean | d933bd8372 |  |
 PEMS.Application/Interfaces/IUserAuthorizationSummaryService.cs | clean | 56bb097a2d |  | 
 PEMS.Application/Interfaces/IUserRoleAssignmentSynchronizer.cs | clean | e0ea251917 |  | 
 PEMS.Application/Interfaces/IWebAuthnService.cs | clean | a7b5d740fd |  | 
-PEMS.Application/Interfaces/IWorkflowAdministrationService.cs | clean | 0576b996e8 |  | 
-PEMS.Application/Interfaces/IWorkflowManagementPageService.cs | clean | e62d001d08 |  | 
 PEMS.Application/Interfaces/ReportRows.cs | clean | 2e3fced72a |  | 

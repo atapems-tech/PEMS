@@ -126,7 +126,7 @@ public sealed class ModelWorkflowRuntimeTests
         var action = JsonNode.Parse((await flowing.GetPublishedAsync("action", "desk.ticket.transition"))!.PayloadJson)!;
         Assert.Equal("workflow.transition", (string?)action["handler"]);
         Assert.Empty(new WorkflowTransitionAction(null!).ValidateParameters(action["parameters"]!.AsObject()));
-        Assert.NotEmpty(new WorkflowTransitionAction(null!).ValidateParameters(JsonNode.Parse("""{ "recordType": "ticket" }""")!.AsObject()));
+        Assert.NotEmpty(new WorkflowTransitionAction(null!).ValidateParameters([]));
         var args = JsonNode.Parse((await flowing.GetPublishedAsync("page", "desk.ticket._detail"))!.PayloadJson)!["args"]!;
         Assert.Equal(("/d/desk.ticket.workflow?f.id={{params.id|url}}", "/a/desk.ticket.transition"), ((string?)args["workflowUrl"], (string?)args["workflowAction"]));
 
@@ -151,12 +151,14 @@ public sealed class ModelWorkflowRuntimeTests
     }
 
     [Fact]
-    public void The_platform_applier_leaves_model_workflows_to_the_model_runtime()
+    public void A_workflow_of_the_old_shape_is_no_definition_any_more_and_does_not_run()
     {
-        Assert.True(WorkflowDefinitionApplier.IsModelWorkflow(Workflow));
-        Assert.False(WorkflowDefinitionApplier.IsModelWorkflow("""{ "module": "Desk", "context": "Review", "stages": [] }"""));
-        Assert.False(WorkflowDefinitionApplier.IsModelWorkflow("not json"));
-        Assert.Empty(new WorkflowDefinitionKind().Validate(Workflow, new DefinitionLimits()));   // the runtime reads what the kind accepts
+        const string old = """{ "module": "Desk", "context": "Review", "stages": [] }""";
+        var kind = new WorkflowDefinitionKind();
+        Assert.Empty(kind.Validate(Workflow, new DefinitionLimits()));   // the engine reads what the kind accepts
+        Assert.Contains(kind.Validate(old, new DefinitionLimits()), e => e.Pointer == "/statuses" && e.Code == "required");
+        Assert.True(kind.Runs("desk.ticket", Workflow));
+        Assert.False(kind.Runs("desk-review", old));
     }
 
     private sealed class Store(params PublishedDefinition[] definitions) : IDefinitionStore

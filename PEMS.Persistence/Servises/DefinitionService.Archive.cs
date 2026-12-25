@@ -151,6 +151,7 @@ public sealed partial class DefinitionService
     private bool MaySupersede(Definition def, IReadOnlySet<string> converted)
     {
         if (def.PublishedVersion is not { } published) return false;
+        if (!_kinds[def.Kind].Runs(def.Key, published.PayloadJson)) return true;   // SCRUM-1399
         // a customized row still wins over a convention; SCRUM-1270 (recovery): not over a converted module, whose old record table the model took over (a published record type would make
         // it again, empty) and whose old addresses redirect to the module's screens (a published page would keep answering there, on retired data sources)
         if (ConvertedKinds.Contains(def.Kind) && converted.Any(prefix => def.Key.StartsWith(prefix, StringComparison.Ordinal))) return true;

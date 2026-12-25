@@ -1,135 +1,48 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
-using PEMS.Persistence.Services;
-using PEMS.Tests.Workflow;
 using PEMS.Web.Controllers;
 using PEMS.Web.Definitions;
 using PEMS.Web.Helpers;
-using PEMS.WorkflowPlatform.Entities;
-using PEMS.WorkflowPlatform.Interfaces;
-using PEMS.WorkflowPlatform.Services;
 
 namespace PEMS.Tests.MyWork;
 
 /// <summary>
-/// «کارهای من»: کارتابل مشترک گردش‌کار (GetPendingTasksAsync) + سرویس MyWorkService + لینک رکورد + کنترلر.
-/// تمرکز: پیش‌فیلتر SQL نتیجه را عوض نکند (به‌خصوص تطبیق زیررشته‌ای نقش)، سررسید SLA درست محاسبه شود، شمارنده‌ها کل کارتابل را نشان دهند،
-/// هویت فقط از Principal سمت سرور بیاید و اعلان‌ها هیچ‌وقت مرحله‌ای را انجام ندهند.
+/// «کارهای من»: سرویس MyWorkService + لینک رکورد + کنترلر. چه کاری برای چه کسی باز است در ModelInboxTests آزموده می‌شود؛ اینجا ترتیب، فیلتر، شمارنده‌ها و صفحه‌بندی،
+/// و اینکه هویت فقط از Principal سمت سرور بیاید.
 /// </summary>
-public class MyWorkInboxTests : WorkflowPlatformTestBase
+public class MyWorkInboxTests
 {
-    public MyWorkInboxTests() { Catalog.Roles.Add("Approver"); Catalog.Roles.Add("Auditor"); }
-
-    private async Task<(int Instance, WorkflowStage Stage)> StartSingleStageAsync(string module, string roles, int? timeoutHours, int businessId, int initiator = 1)
-    {
-        var def = await Defs.CreateDefinitionAsync("Inbox " + module, "Std", module, null, Actor);
-        var v = await Defs.CreateDraftVersionAsync(def.WorkflowDefinitionId, Actor);
-        var s = await Defs.AddStageAsync(v.WorkflowVersionId,
-            new WorkflowStageInput { Name = "Review " + module, StageOrder = 1, ResponsibleRole = roles, TimeoutHours = timeoutHours }, Actor);
-        await Defs.AddTransitionAsync(v.WorkflowVersionId, Tr(null, s.WorkflowStageId, "Start"), Actor);
-        await Defs.AddTransitionAsync(v.WorkflowVersionId, Tr(s.WorkflowStageId, null, "Approve"), Actor);
-        await Defs.AddTransitionAsync(v.WorkflowVersionId, Tr(s.WorkflowStageId, null, "Reject"), Actor);
-        var r = await Defs.ValidateVersionAsync(v.WorkflowVersionId, Actor);
-        Assert.True(r.IsValid, string.Join("; ", r.Errors.Select(e => e.Code)));
-        await Defs.PublishVersionAsync(v.WorkflowVersionId, Actor);
-        var id = await Runtime.StartInstanceAsync(module, "Doc", businessId, "Std", null, initiator);
-        return (id, s);
-    }
-
-    private async Task SetAssignedDateAsync(int instanceId, DateTime when)
-    {
-        foreach (var st in Ctx.WorkflowInstanceStages.Where(x => x.WorkflowInstanceId == instanceId)) st.AssignedDate = when;
-        await Ctx.SaveChangesAsync();
-    }
-
-    // ---------------------------------------------------------------- pending tasks (prefilter must not change semantics)
-
-    [Fact]
-    public async Task RoleStage_IsVisibleOnlyToExactRoleMatch_NotToSubstringOrOtherRoles()
-    {
-        await StartSingleStageAsync("ModA", "Approver,Auditor", null, 11);
-
-        Assert.Single(await Runtime.GetPendingTasksAsync(5, new[] { "Approver" }));
-        Assert.Single(await Runtime.GetPendingTasksAsync(5, new[] { "Auditor" }));
-        Assert.Single(await Runtime.GetPendingTasksAsync(5, new[] { "Other", "Auditor" }));
-
-        // «Appro» و «Aud» زیررشته‌ی نقش‌اند: پیش‌فیلتر SQL آن‌ها را رد نمی‌کند، تطبیق دقیق باید رد کند
-        Assert.Empty(await Runtime.GetPendingTasksAsync(5, new[] { "Appro" }));
-        Assert.Empty(await Runtime.GetPendingTasksAsync(5, new[] { "Aud" }));
-        Assert.Empty(await Runtime.GetPendingTasksAsync(5, new[] { "Approver,Auditor" }));   // یک نقش واحدِ شامل ویرگول، با هیچ‌کدام از دو نقش یکی نیست
-        Assert.Empty(await Runtime.GetPendingTasksAsync(5, new[] { "Manager" }));
-        Assert.Empty(await Runtime.GetPendingTasksAsync(5, Array.Empty<string>()));
-        Assert.Empty(await Runtime.GetPendingTasksAsync(5, new[] { "", "  " }));
-    }
-
-    [Fact]
-    public async Task OnlyRunningInstances_AndPendingStages_AreListed()
-    {
-        var (id, _) = await StartSingleStageAsync("ModB", "Approver", null, 21);
-        Assert.Single(await Runtime.GetPendingTasksAsync(5, new[] { "Approver" }));
-
-        await Runtime.ExecuteActionAsync(id, "Approve", 9, new[] { "Approver" }, null, null, null);
-
-        Assert.Empty(await Runtime.GetPendingTasksAsync(5, new[] { "Approver" }));
-    }
-
-    [Fact]
-    public async Task DueDate_IsAssignedPlusTimeout_AndOverdueFlagFollowsClock()
-    {
-        var (idLate, _) = await StartSingleStageAsync("SlaLate", "Approver", 4, 31);
-        var (idOk, _) = await StartSingleStageAsync("SlaOk", "Approver", 48, 32);
-        var (idNone, _) = await StartSingleStageAsync("SlaNone", "Approver", null, 33);
-
-        var late = DateTime.Now.AddHours(-10);
-        await SetAssignedDateAsync(idLate, late);
-
-        var tasks = (await Runtime.GetPendingTasksAsync(5, new[] { "Approver" })).ToDictionary(t => t.Module);
-
-        Assert.Equal(late.AddHours(4), tasks["SlaLate"].DueDate);
-        Assert.True(tasks["SlaLate"].IsOverdue);
-        Assert.False(tasks["SlaOk"].IsOverdue);
-        Assert.NotNull(tasks["SlaOk"].DueDate);
-        Assert.Null(tasks["SlaNone"].DueDate);
-        Assert.False(tasks["SlaNone"].IsOverdue);
-    }
+    private static readonly string[] Approver = ["Approver"];
+    private static readonly DateTime Now = DateTime.Now;
 
     // ---------------------------------------------------------------- MyWorkService
 
     [Fact]
     public async Task Service_SortsOverdueFirst_FiltersByModule_AndSummaryCountsWholeInbox()
     {
-        var (idLate, _) = await StartSingleStageAsync("SlaLate", "Approver", 4, 41);
-        await StartSingleStageAsync("SlaOk", "Approver", 48, 42);
-        await StartSingleStageAsync("SlaNone", "Approver", null, 43);
-        await SetAssignedDateAsync(idLate, DateTime.Now.AddHours(-10));
-        var svc = new MyWorkService(Runtime);
+        var svc = new MyWorkService([new ModelSource(ModelItem(1, "SlaNone", Now), ModelItem(2, "SlaOk", Now, Now.AddHours(48)), ModelItem(3, "SlaLate", Now.AddHours(-10), Now.AddHours(-6), overdue: true))]);
 
-        var all = await svc.GetApprovalsAsync(5, new[] { "Approver" }, null, false, false, 1, 50);
-        Assert.Equal("SlaLate", all.Page.Items[0].Module);                      // عقب‌افتاده اول
-        Assert.Equal(3, all.Summary.Total);
-        Assert.Equal(1, all.Summary.Overdue);
+        var all = await svc.GetApprovalsAsync(5, Approver, null, false, false, 1, 50);
+        Assert.Equal(["SlaLate", "SlaOk", "SlaNone"], all.Page.Items.Select(i => i.Module));   // عقب‌افتاده اول، بعد مهلت‌دار
+        Assert.Equal((3, 1), (all.Summary.Total, all.Summary.Overdue));
 
-        var one = await svc.GetApprovalsAsync(5, new[] { "Approver" }, "slaok", false, false, 1, 50);   // فیلتر بی‌تفاوت به حروف
+        var one = await svc.GetApprovalsAsync(5, Approver, "slaok", false, false, 1, 50);   // فیلتر بی‌تفاوت به حروف
         Assert.Single(one.Page.Items);
-        Assert.Equal(3, one.Summary.Total);                                       // شمارنده‌ها به فیلتر وابسته نیستند
-        Assert.Equal(3, one.Summary.ByModule.Count);
+        Assert.Equal((3, 3), (one.Summary.Total, one.Summary.ByModule.Count));   // شمارنده‌ها به فیلتر وابسته نیستند
 
-        var overdue = await svc.GetApprovalsAsync(5, new[] { "Approver" }, null, true, false, 1, 50);
-        Assert.Single(overdue.Page.Items);
-        Assert.True(overdue.Page.Items[0].IsOverdue);
+        var overdue = await svc.GetApprovalsAsync(5, Approver, null, true, false, 1, 50);
+        Assert.True(Assert.Single(overdue.Page.Items).IsOverdue);
     }
 
     [Fact]
     public async Task Service_IsPaged_AndPageSizeIsNormalized()
     {
-        for (var i = 0; i < 23; i++) await StartSingleStageAsync("Bulk" + i, "Approver", null, 100 + i);
-        var svc = new MyWorkService(Runtime);
+        var svc = new MyWorkService([new ModelSource(Enumerable.Range(1, 23).Select(i => ModelItem(i, "Bulk" + i, Now)).ToArray())]);
 
-        var p1 = await svc.GetApprovalsAsync(5, new[] { "Approver" }, null, false, false, 1, 20);
-        var p2 = await svc.GetApprovalsAsync(5, new[] { "Approver" }, null, false, false, 2, 20);
-        var weird = await svc.GetApprovalsAsync(5, new[] { "Approver" }, null, false, false, -4, 7);   // اندازه‌ی غیرمجاز → پیش‌فرض، صفحه‌ی نامعتبر → ۱
+        var p1 = await svc.GetApprovalsAsync(5, Approver, null, false, false, 1, 20);
+        var p2 = await svc.GetApprovalsAsync(5, Approver, null, false, false, 2, 20);
+        var weird = await svc.GetApprovalsAsync(5, Approver, null, false, false, -4, 7);   // اندازه‌ی غیرمجاز → پیش‌فرض، صفحه‌ی نامعتبر → ۱
 
         Assert.Equal(20, p1.Page.Items.Count);
         Assert.Equal(3, p2.Page.Items.Count);
@@ -140,136 +53,28 @@ public class MyWorkInboxTests : WorkflowPlatformTestBase
     }
 
     [Fact]
-    public async Task Service_OtherUsersWithoutTheRole_SeeNothing()
+    public async Task PersonalAssignment_IsSortedBeforeRoleQueue_AndFilterable()
     {
-        await StartSingleStageAsync("ModC", "Approver", null, 51);
-        var svc = new MyWorkService(Runtime);
+        var svc = new MyWorkService([new ModelSource(ModelItem(1, "QueueMod", Now.AddDays(-30)), ModelItem(2, "SeatMod", Now, personal: true))]);
 
-        var outsider = await svc.GetApprovalsAsync(77, new[] { "Viewer" }, null, false, false, 1, 50);
+        var all = await svc.GetApprovalsAsync(10, Approver, null, false, false, 1, 50);
+        Assert.Equal((2, 1), (all.Summary.Total, all.Summary.Personal));
+        Assert.Equal(["SeatMod", "QueueMod"], all.Page.Items.Select(i => i.Module));   // شخصی اول، با اینکه جدیدتر است
 
-        Assert.Empty(outsider.Page.Items);
-        Assert.Equal(0, outsider.Summary.Total);
-    }
-
-
-    // ---------------------------------------------------------------- personal assignment vs role queue
-
-    private sealed class SeatHook : IWorkflowActorResolutionHook
-    {
-        public Task<WorkflowActorResolutionOutcome> ResolveAsync(WorkflowActorResolutionContext c, CancellationToken ct = default) =>
-            Task.FromResult(new WorkflowActorResolutionOutcome(WorkflowActorResolutionKind.Resolved, "RESOLVED", new[] { new WorkflowActorCandidate(10, "seat") }));
-    }
-
-    [Fact]
-    public async Task PersonalAssignment_IsFlagged_SortedBeforeRoleQueue_AndFilterable()
-    {
-        // یک مرحله‌ی صف نقش (قدیمی‌تر) + یک مرحله‌ی مبتنی بر مسئولیت که کارمند ۱۰ را انتخاب می‌کند (جدیدتر)
-        var rt = new WorkflowRuntimeService(Ctx, Bindings, Conditions, Hook, Sink, Registry, new SeatHook(), Array.Empty<IWorkflowBusinessContextProvider>());
-        var (idQueue, _) = await StartSingleStageAsync("QueueMod", "Approver", null, 61);
-        await SetAssignedDateAsync(idQueue, DateTime.Now.AddDays(-30));
-
-        var def = await Defs.CreateDefinitionAsync("Seat", "Std", "SeatMod", null, Actor);
-        var v = await Defs.CreateDraftVersionAsync(def.WorkflowDefinitionId, Actor);
-        var st = await Defs.AddStageAsync(v.WorkflowVersionId, new WorkflowStageInput { Name = "SeatStage", StageOrder = 1, ResponsibilityKey = "R_Seat" }, Actor);
-        await Defs.AddTransitionAsync(v.WorkflowVersionId, Tr(null, st.WorkflowStageId, "Start"), Actor);
-        await Defs.AddTransitionAsync(v.WorkflowVersionId, Tr(st.WorkflowStageId, null, "Approve"), Actor);
-        await Defs.AddTransitionAsync(v.WorkflowVersionId, Tr(st.WorkflowStageId, null, "Reject"), Actor);
-        Assert.True((await Defs.ValidateVersionAsync(v.WorkflowVersionId, Actor)).IsValid);
-        await Defs.PublishVersionAsync(v.WorkflowVersionId, Actor);
-        await rt.StartInstanceAsync("SeatMod", "Doc", 62, "Std", null, 1);
-
-        var svc = new MyWorkService(rt);
-        var roles = new[] { "Approver" };
-
-        var all = await svc.GetApprovalsAsync(10, roles, null, false, false, 1, 50);
-        Assert.Equal(2, all.Summary.Total);
-        Assert.Equal(1, all.Summary.Personal);
-        Assert.Equal("SeatMod", all.Page.Items[0].Module);          // شخصی اول، با اینکه جدیدتر است
-        Assert.True(all.Page.Items[0].IsPersonal);
-        Assert.False(all.Page.Items[1].IsPersonal);
-
-        var mine = await svc.GetApprovalsAsync(10, roles, null, false, true, 1, 50);
+        var mine = await svc.GetApprovalsAsync(10, Approver, null, false, true, 1, 50);
         Assert.Single(mine.Page.Items);
         Assert.True(mine.PersonalOnly);
-        Assert.Equal(2, mine.Summary.Total);                        // شمارنده‌ها همچنان کل کارتابل
-
-        // کارمند دیگر (غیر از کاندیدای انتخاب‌شده) با همان نقش: فقط صف نقش را می‌بیند، کار شخصیِ دیگری را نه
-        var other = await svc.GetApprovalsAsync(11, roles, null, false, false, 1, 50);
-        Assert.Single(other.Page.Items);
-        Assert.Equal("QueueMod", other.Page.Items[0].Module);
-        Assert.Equal(0, other.Summary.Personal);
+        Assert.Equal(2, mine.Summary.Total);   // شمارنده‌ها همچنان کل کارتابل
     }
 
-
-    // ---------------------------------------------------------------- SLA awareness (IsOverdue is only meaningful when a time limit is configured)
-
-    [Fact]
-    public async Task Summary_WithSla_IsZero_WhenNoStageHasATimeLimit_SoOverdueCannotBeImplied()
-    {
-        await StartSingleStageAsync("NoSlaA", "Approver", null, 71);
-        await StartSingleStageAsync("NoSlaB", "Approver", null, 72);
-
-        var s = await new MyWorkService(Runtime).GetSummaryAsync(5, new[] { "Approver" });
-
-        Assert.Equal(2, s.Total);
-        Assert.Equal(0, s.WithSla);
-        Assert.Equal(0, s.Overdue);
-    }
-
+    /// <summary>IsOverdue is only meaningful when a time limit is configured, so the summary says how many tasks have one.</summary>
     [Fact]
     public async Task Summary_WithSla_CountsOnlyStagesThatHaveATimeLimit()
     {
-        await StartSingleStageAsync("SlaX", "Approver", 24, 73);
-        await StartSingleStageAsync("NoSlaY", "Approver", null, 74);
-
-        var s = await new MyWorkService(Runtime).GetSummaryAsync(5, new[] { "Approver" });
-
-        Assert.Equal(2, s.Total);
-        Assert.Equal(1, s.WithSla);
-    }
-
-    // ---------------------------------------------------------------- Persian stage labels
-
-    // فهرست نام مرحله‌های واقعی تعریف‌های گردش‌کار (استخراج‌شده از داده‌ی کلون و Seederها؛ ۱۱ ماژول). اگر مرحله‌ی جدیدی اضافه شد باید همین‌جا و در resx اضافه شود.
-    private static readonly string[] KnownStageNames =
-    {
-        "Approval", "Check", "IDC", "Issue", "QADispositionApproval", "Closure", "RiskAssessment", "SeniorApproval", "QAApproval",
-        "CommodityGroupReview", "DirectManager", "InventoryControl", "MaintenanceSupervisor", "PartCataloguer", "SourcingUnit",
-        "SparePartsSpecialist", "SuperiorManager", "HSEReview", "MaintenanceApproval", "OperationsApproval", "PendingConfirmation",
-        "PendingResponse", "DisciplineReview", "LeadReview", "ReturnToVendor", "Completion", "Created", "Final Approval", "FinalApproval",
-        "In Execution", "Maintenance Planning", "On Hold", "Operations Issue / Release", "Originating-Discipline Verification",
-        "Preparation / Assignment", "Released / Execution Authorized", "Approved", "Planned", "Submitted", "Under Review"
-    };
-
-    private static string RepoRoot()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "PEMS.Web", "PEMS.Web.csproj"))) dir = dir.Parent;
-        Assert.NotNull(dir);
-        return dir!.FullName;
-    }
-
-    private static HashSet<string> ResxKeys(string file) =>
-        System.Xml.Linq.XDocument.Load(Path.Combine(RepoRoot(), "PEMS.Web", "Resources", file))
-            .Descendants("data").Select(e => (string)e.Attribute("name")!).ToHashSet();
-
-    [Theory]
-    [InlineData("DirectManager", "MyWork_Stage_DirectManager")]
-    [InlineData("Operations Issue / Release", "MyWork_Stage_OperationsIssueRelease")]
-    [InlineData("Originating-Discipline Verification", "MyWork_Stage_OriginatingDisciplineVerification")]
-    [InlineData("Released / Execution Authorized", "MyWork_Stage_ReleasedExecutionAuthorized")]
-    [InlineData("", "MyWork_Stage_")]
-    [InlineData(null, "MyWork_Stage_")]
-    public void StageLabel_ResourceKey_KeepsOnlyLettersAndDigits(string? name, string expected)
-        => Assert.Equal(expected, WorkflowStageLabels.ResourceKey(name));
-
-    [Fact]
-    public void EveryKnownStageName_HasAPersianLabel_InTheFaResx()
-    {
-        var fa = ResxKeys("SharedResource.fa.resx");
-        var missing = KnownStageNames.Select(WorkflowStageLabels.ResourceKey).Where(k => !fa.Contains(k)).Distinct().ToList();
-
-        Assert.True(missing.Count == 0, "Missing Persian stage labels: " + string.Join(", ", missing));
+        var none = await new MyWorkService([new ModelSource(ModelItem(1, "NoSlaA", Now), ModelItem(2, "NoSlaB", Now))]).GetSummaryAsync(5, Approver);
+        Assert.Equal((2, 0, 0), (none.Total, none.WithSla, none.Overdue));
+        var one = await new MyWorkService([new ModelSource(ModelItem(1, "SlaX", Now, Now.AddHours(24)), ModelItem(2, "NoSlaY", Now))]).GetSummaryAsync(5, Approver);
+        Assert.Equal((2, 1), (one.Total, one.WithSla));
     }
 
     // ---------------------------------------------------------------- sidebar
@@ -304,17 +109,16 @@ public class MyWorkInboxTests : WorkflowPlatformTestBase
     [Fact]
     public async Task Items_of_every_source_are_merged_then_filtered_sorted_and_paged_as_before()
     {
-        await StartSingleStageAsync("SlaOk", "Approver", 48, 52);
         var source = new ModelSource(Enumerable.Range(1, 22).Select(i => ModelItem(i, "desk", DateTime.Now.AddHours(-i)))
             .Append(ModelItem(99, "desk", DateTime.Now.AddHours(-10), DateTime.Now.AddHours(-6), overdue: true)).ToArray());
-        var svc = new MyWorkService(Runtime, [source]);
+        var svc = new MyWorkService([new ModelSource(ModelItem(50, "SlaOk", DateTime.Now, DateTime.Now.AddHours(48))), source]);
 
-        var p1 = await svc.GetApprovalsAsync(5, new[] { "Approver" }, null, false, false, 1, 20);
-        var p2 = await svc.GetApprovalsAsync(5, new[] { "Approver" }, null, false, false, 2, 20);
+        var p1 = await svc.GetApprovalsAsync(5, Approver, null, false, false, 1, 20);
+        var p2 = await svc.GetApprovalsAsync(5, Approver, null, false, false, 2, 20);
 
         Assert.Equal(24, p1.Page.TotalCount);
         Assert.Equal(-99, p1.Page.Items[0].WorkflowInstanceStageId);   // overdue first, whichever source it comes from
-        Assert.Equal("SlaOk", p1.Page.Items[1].Module);                // then by due date: the platform task with an SLA before the model items without one
+        Assert.Equal("SlaOk", p1.Page.Items[1].Module);                // then by due date: the task with an SLA before the items without one
         Assert.Equal(20, p1.Page.Items.Count);
         Assert.Equal(4, p2.Page.Items.Count);
         Assert.Empty(p1.Page.Items.Select(x => x.WorkflowInstanceStageId).Intersect(p2.Page.Items.Select(x => x.WorkflowInstanceStageId)));
@@ -323,13 +127,12 @@ public class MyWorkInboxTests : WorkflowPlatformTestBase
     [Fact]
     public async Task The_overdue_and_module_filters_apply_to_model_items()
     {
-        await StartSingleStageAsync("SlaNone", "Approver", null, 61);
-        var svc = new MyWorkService(Runtime, [new ModelSource(ModelItem(1, "desk", DateTime.Now.AddHours(-10), DateTime.Now.AddHours(-6), overdue: true), ModelItem(2, "shop", DateTime.Now))]);
+        var svc = new MyWorkService([new ModelSource(ModelItem(3, "SlaNone", Now)), new ModelSource(ModelItem(1, "desk", DateTime.Now.AddHours(-10), DateTime.Now.AddHours(-6), overdue: true), ModelItem(2, "shop", DateTime.Now))]);
 
-        var overdue = await svc.GetApprovalsAsync(5, new[] { "Approver" }, null, true, false, 1, 50);
+        var overdue = await svc.GetApprovalsAsync(5, Approver, null, true, false, 1, 50);
         Assert.Equal(-1, Assert.Single(overdue.Page.Items).WorkflowInstanceStageId);
 
-        var shop = await svc.GetApprovalsAsync(5, new[] { "Approver" }, "SHOP", false, false, 1, 50);
+        var shop = await svc.GetApprovalsAsync(5, Approver, "SHOP", false, false, 1, 50);
         Assert.Equal(-2, Assert.Single(shop.Page.Items).WorkflowInstanceStageId);
         Assert.Equal(3, shop.Summary.Total);
     }
@@ -337,10 +140,9 @@ public class MyWorkInboxTests : WorkflowPlatformTestBase
     [Fact]
     public async Task The_summary_counts_model_items()
     {
-        await StartSingleStageAsync("SlaOk", "Approver", 48, 71);
-        var svc = new MyWorkService(Runtime, [new ModelSource(ModelItem(1, "desk", DateTime.Now.AddHours(-10), DateTime.Now.AddHours(-6), overdue: true), ModelItem(2, "desk", DateTime.Now, personal: true))]);
+        var svc = new MyWorkService([new ModelSource(ModelItem(3, "SlaOk", Now, Now.AddHours(48))), new ModelSource(ModelItem(1, "desk", DateTime.Now.AddHours(-10), DateTime.Now.AddHours(-6), overdue: true), ModelItem(2, "desk", DateTime.Now, personal: true))]);
 
-        var summary = await svc.GetSummaryAsync(5, new[] { "Approver" });
+        var summary = await svc.GetSummaryAsync(5, Approver);
 
         Assert.Equal((3, 1, 1, 2), (summary.Total, summary.Overdue, summary.Personal, summary.WithSla));
         Assert.Equal(2, summary.ByModule["desk"]);
@@ -350,35 +152,30 @@ public class MyWorkInboxTests : WorkflowPlatformTestBase
     // ---------------------------------------------------------------- record links
 
     [Theory]
-    [InlineData("Permit", "Permit", 7, "/Permit/Details/7")]
-    [InlineData("TechnicalQuery", "TechnicalQuery", 9, "/p/technical-query-details?id=9")]
-    [InlineData("VendorDocument", "VDRItem", 10, "/VDR/Details/10")]
-    [InlineData("EngineeringDocument", "Document", 11, "/EngineeringDocuments/Details/11")]
-    [InlineData("PartCatalogue", "PartCatalogueRequest", 12, "/p/pc-request-details?id=12")]
-    [InlineData("NCR", "NonConformanceReport", 13, "/QC/NcrDetails/13")]
-    [InlineData("Contract", "Contract", 14, "/p/contract-details?id=14")]
-    [InlineData("IRN", "IrnReceiptDisposition", 15, "/Warehouse/IrnReceipt/Details/15")]
-    [InlineData("WorkOrder", "WorkOrderLifecycle", 16, "/WorkOrder/Details/16")]
-    [InlineData("WorkOrder", "WorkOrder", 17, "/WorkOrder/Details/17")]
-    [InlineData("WorkOrder", "WorkOrderMultiDisciplineReview", 18, "/WorkOrder/Details/18")]
-    [InlineData("WorkRequest", "WorkRequest", 19, "/WorkRequest/Details/19")]
-    public void Links_MapKnownBusinessObjectTypes(string module, string type, int id, string expected)
-        => Assert.Equal(expected, WorkflowTaskLinks.TryGetPath(type, id, ShippedTargets()));
+    [InlineData("permits.permit", "permits.permit-approval", 7, "/Permit/Details/7")]
+    [InlineData("documents.technical-query", "documents.technical-query-response", 9, "/p/technical-query-details?id=9")]
+    [InlineData("supply.contract", "supply.contract-finalization", 14, "/p/contract-details?id=14")]
+    [InlineData("warehouse.irn", "warehouse.irn-hold-resolution", 15, "/Warehouse/IrnReceipt/Details/15")]
+    [InlineData("work.work-order", "work.work-order-review", 18, "/WorkOrder/Details/18")]
+    [InlineData("work.work-order", null, 16, "/work/work-order/16")]   // the flow of the model itself: its record
+    public void Links_open_the_page_of_the_flow_beside_a_record_or_the_record(string type, string? flow, int id, string expected)
+        => Assert.Equal(expected, WorkflowTaskLinks.TryGetPath(type, id, ShippedTargets(), flow));
 
     /// <summary>SCRUM-1250 (wave 2g): the link targets the shipped module core declares (settings.linkTargets), as the module settings read them.</summary>
     private static Dictionary<string, string> ShippedTargets()
         => ((System.Text.Json.Nodes.JsonObject)PEMS.Tests.TestSupport.ShippedDefinitions.Payload("module", "core")["settings"]!["linkTargets"]!).ToDictionary(x => x.Key, x => x.Value!.GetValue<string>());
 
     [Theory]
-    [InlineData("X", "Unknown", 5)]
-    [InlineData("X", "", 5)]
-    [InlineData("X", null, 5)]
-    [InlineData("X", "Permit", 0)]
-    [InlineData("X", "Permit", -3)]
-    [InlineData("X", "../../Admin/Users", 5)]
-    [InlineData("X", "Permit/../Admin", 5)]
-    public void Links_UnknownOrUnsafeInput_YieldsNoLink(string module, string? type, int id)
-        => Assert.Null(WorkflowTaskLinks.TryGetPath(type, id, ShippedTargets()));
+    [InlineData("Unknown", null, 5)]
+    [InlineData("", null, 5)]
+    [InlineData(null, null, 5)]
+    [InlineData("permits.permit", "permits.unknown", 5)]
+    [InlineData("permits.permit", "permits.permit-approval", 0)]
+    [InlineData("permits.permit", "permits.permit-approval", -3)]
+    [InlineData("../../Admin/Users", null, 5)]
+    [InlineData("permits.permit/../Admin", null, 5)]
+    public void Links_UnknownOrUnsafeInput_YieldsNoLink(string? type, string? flow, int id)
+        => Assert.Null(WorkflowTaskLinks.TryGetPath(type, id, ShippedTargets(), flow));
 
     // ---------------------------------------------------------------- controller: identity comes from the server principal
 

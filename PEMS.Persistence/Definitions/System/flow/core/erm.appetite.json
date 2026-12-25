@@ -1,0 +1,120 @@
+{
+  "kind": "flow",
+  "key": "erm.appetite",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تصویب کمیته",
+    "en": "Committee approval"
+  },
+  "description": {
+    "fa": "معیارها، اشتها و گزارش‌های فصلی برای تصویب به کمیته می‌روند؛ تهیه‌کننده نمی‌تواند مورد خود را تصویب کند.",
+    "en": "Criteria, appetite and quarterly reports go to the committee for approval; the author cannot approve their own item."
+  },
+  "payload": {
+    "flow": {
+      "slug": "approval",
+      "model": "appetite",
+      "origin": {
+        "kind": "workflow",
+        "key": "erm.appetite",
+        "props": [
+          "slug",
+          "model",
+          "legacy",
+          "statuses",
+          "transitions"
+        ]
+      }
+    },
+    "statuses": [
+      {
+        "slug": "draft",
+        "title": {
+          "fa": "پیش‌نویس",
+          "en": "Draft"
+        },
+        "initial": true
+      },
+      {
+        "slug": "review",
+        "title": {
+          "fa": "بررسی کمیته",
+          "en": "Committee review"
+        }
+      },
+      {
+        "slug": "completed",
+        "title": {
+          "fa": "تکمیل‌شده",
+          "en": "Completed"
+        },
+        "final": true,
+        "aside": true
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "approve-draft",
+        "title": {
+          "fa": "ارسال به کمیته",
+          "en": "Send to the committee"
+        },
+        "from": [
+          "draft"
+        ],
+        "to": "review",
+        "action": "Approve",
+        "roles": [
+          "Erm.RiskManager"
+        ],
+        "permission": "Erm.Manage"
+      },
+      {
+        "slug": "approve-review",
+        "title": {
+          "fa": "تصویب",
+          "en": "Approve"
+        },
+        "from": [
+          "review"
+        ],
+        "to": "completed",
+        "action": "Approve",
+        "roles": [
+          "Erm.Committee"
+        ],
+        "permission": "Erm.Approve",
+        "forbidInitiator": true
+      },
+      {
+        "slug": "reject",
+        "title": {
+          "fa": "بازگشت برای اصلاح",
+          "en": "Return for changes"
+        },
+        "from": [
+          "review"
+        ],
+        "to": "draft",
+        "action": "Reject",
+        "roles": [
+          "Erm.Committee"
+        ],
+        "permission": "Erm.Approve"
+      }
+    ],
+    "legacy": {
+      "workflow": "erm-approval",
+      "module": "Erm",
+      "context": "Approval",
+      "recordType": "erm-appetite",
+      "stages": {
+        "draft": "draft",
+        "review": "review"
+      },
+      "completed": "completed",
+      "returned": "draft"
+    }
+  }
+}

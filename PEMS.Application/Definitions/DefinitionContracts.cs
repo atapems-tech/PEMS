@@ -26,6 +26,9 @@ public interface IDefinitionKind
     /// The default: never.
     /// </summary>
     bool SupersededByConvention(string key, string payloadJson) => false;
+
+    /// <summary>SCRUM-1399: false for a stored document of a shape no engine runs any more: the product's version replaces it, also one a customer changed, and one no longer shipped is retired.</summary>
+    bool Runs(string key, string payloadJson) => true;
 }
 
 public sealed record DefinitionRef(string ToKind, string ToKey, string Role);
@@ -221,6 +224,12 @@ public interface IDefinitionShipper
     /// of the customer there, and takes it out of the row it stood in; a row that holds nothing else is archived. Nothing is deleted. A second run finds nothing.
     /// </summary>
     Task<MovedMembersResult> CarryMovedAsync(IReadOnlyList<ShippedDefinition> package, string actor, CancellationToken ct = default) => Task.FromResult(new MovedMembersResult([], []));
+
+    /// <summary>
+    /// SCRUM-1399: puts one definition an installation changed outside the definition tables (<paramref name="from"/> says where, for the messages) into the container that holds it, by the rule and
+    /// with the checks of <see cref="CarryMovedAsync"/>.
+    /// </summary>
+    Task<MovedMembersResult> CarryAsync(StoredContainer from, MovedMember member, string actor, CancellationToken ct = default) => Task.FromResult(new MovedMembersResult([], []));
 
     /// <summary>
     /// SCRUM-1315: after the four kinds shipped as containers, archives every published old row a stored container now holds (Retired, no longer served; the row, its history and its grants

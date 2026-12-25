@@ -25,6 +25,5 @@ public sealed class RowCatchUp(IServiceScopeFactory scopes, ILogger<RowCatchUp> 
     {
         foreach (var problem in await RecordFollows.ApplyAsync(services, ct)) logger.LogWarning("Rows that follow a table: {Problem}", problem);
         await RuleTableRun.StartAsync(services, logger, ct);
-        await PEMS.Persistence.Seed.WorkflowBindingBackfillSeeder.SeedAsync(services);
     }
 }

@@ -63,7 +63,7 @@
       { "name": "weaknesses", "type": "text", "multiline": true, "title": { "fa": "نقاط ضعف", "en": "Weaknesses" } },
       { "name": "recommendations", "type": "text", "multiline": true, "title": { "fa": "توصیه‌ها", "en": "Recommendations" } },
       { "name": "reportFile", "type": "file", "title": { "fa": "گزارش", "en": "Report" } },
-      { "name": "status", "type": "status", "workflow": "erm-audit", "title": { "fa": "وضعیت", "en": "Status" } }
+      { "name": "status", "type": "status", "workflow": "erm.audit", "title": { "fa": "وضعیت", "en": "Status" } }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
     "access": { "permissions": { "read": "Erm.View", "create": "Erm.Audit", "edit": "Erm.Audit", "delete": "Erm.Manage" } },

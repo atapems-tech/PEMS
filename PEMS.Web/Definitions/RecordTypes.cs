@@ -245,6 +245,19 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
     /// <summary>SCRUM-1258: a model of the redesign (see <see cref="Module"/>).</summary>
     public bool IsModel => Module is not null;
 
+    /// <summary>SCRUM-1399: the flow beside the record this copy is read for (<see cref="FlowPlace"/>), as <c>shop.order-approval</c>; null for the flow of the record's own status.</summary>
+    public string? Beside { get; init; }
+
+    /// <summary>SCRUM-1399: the address the tasks, votes and history of the record's flow are kept under: the flow beside it, the model's own key, or the flow the status field names.</summary>
+    /// <remarks>See <see cref="StepsByRole"/> for who may take its steps.</remarks>
+    public string FlowKey => Beside ?? (IsModel ? Key : ModelFlow.StatusField(this)?.Workflow ?? Key);
+
+    /// <summary>
+    /// SCRUM-1399: whether the roles of a step alone decide who takes it, with the right it names: true for a record type and for a flow beside a record. A model has a right for each of its own steps,
+    /// and its row access hides a record from who may not take one.
+    /// </summary>
+    public bool StepsByRole => !IsModel || Beside is not null;
+
     public RecordField? Field(string? name) => name is null ? null : Fields.FirstOrDefault(f => string.Equals(f.Name, name, StringComparison.Ordinal));
 
     /// <summary>SCRUM-1263: the fields a user with <paramref name="roles"/> may not read (empty when no field names read roles).</summary>

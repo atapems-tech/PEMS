@@ -86,13 +86,13 @@ public sealed class MaterialRequisitionDefinitionTests
         Assert.Equal("record.id", (string)effect["values"]!["source-requisition"]!);
         Assert.All(effect["values"]!.AsObject(), v => Assert.NotNull(Type(Demand).Field(v.Key)));
 
-        // ... and the two steps after the move start the review of that demand under the name the queue's instances have
+        // ... and the two steps after the move start the review of that demand beside its record
         Assert.Equal(("record.read", "values.status == 'issue'"), ((string)steps[1]["handler"]!, (string)steps[1]["when"]!));
         Assert.Equal(("workflow.start", "step:demand.id"), ((string)steps[2]["handler"]!, (string)steps[2]["values"]!["recordId"]!));
         var start = (JsonObject)steps[2]["parameters"]!;
         Assert.Empty(new WorkflowStartAction(null!).ValidateParameters(start));
-        Assert.Equal("ProcurementDemand", WorkflowStartAction.ObjectTypeOf(start, Demand));
-        Assert.Equal("supply-pre-procurement", (string)JsonNode.Parse(System.IO.File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "flow", "core", "supply.pre-procurement.json")))!["payload"]!["flow"]!["origin"]!["key"]!);   // a sectioned file: read as it is
+        Assert.Equal((Demand, ShippedFlows.PreProcurement), ((string)start["recordType"]!, (string)start["flow"]!));
+        Assert.Equal(Demand, (string)File("flow", ShippedFlows.PreProcurement)["flow"]!["of"]!);
         var when = (string)steps[2]["when"]!;
         Assert.True(StepsAction.Runs(when, new Dictionary<string, string?> { ["status"] = "issue" }, new Dictionary<string, string?> { ["demand.id"] = "5" }));
         Assert.False(StepsAction.Runs(when, new Dictionary<string, string?> { ["status"] = "issue" }, new Dictionary<string, string?>()));
@@ -100,21 +100,19 @@ public sealed class MaterialRequisitionDefinitionTests
     }
 
     [Fact]
-    public void A_workflow_start_may_name_the_object_type_of_the_runtime_and_the_project_field()
+    public void A_workflow_start_names_a_record_type_and_a_flow_beside_it()
     {
         var action = new WorkflowStartAction(null!);
-        JsonObject Parameters(params (string Key, JsonNode? Value)[] more)
+        string[] Pointers(params (string Key, JsonNode? Value)[] given)
         {
-            var p = new JsonObject { ["workflow"] = "some-workflow", ["recordType"] = Demand };
-            foreach (var (key, value) in more) p[key] = value;
-            return p;
+            var parameters = new JsonObject();
+            foreach (var (key, value) in given) parameters[key] = value;
+            return [.. action.ValidateParameters(parameters).Select(e => e.Pointer)];
         }
-        Assert.Empty(action.ValidateParameters(Parameters()));
-        Assert.Empty(action.ValidateParameters(Parameters(("objectType", "ProcurementDemand"), ("project", "project"))));
-        Assert.Equal(["/objectType"], action.ValidateParameters(Parameters(("objectType", "1 bad name"))).Select(e => e.Pointer).ToArray());
-        Assert.Equal(["/project"], action.ValidateParameters(Parameters(("project", 5))).Select(e => e.Pointer).ToArray());
-        Assert.Equal(Demand, WorkflowStartAction.ObjectTypeOf(Parameters(), Demand));   // the record type key when none is named
-        Assert.Equal("Old.Name-2", WorkflowStartAction.ObjectTypeOf(Parameters(("objectType", "Old.Name-2")), Demand));
+        Assert.Empty(Pointers(("recordType", Demand), ("flow", ShippedFlows.PreProcurement)));
+        Assert.Equal(["/flow"], Pointers(("recordType", Demand)));
+        Assert.Equal(["/flow"], Pointers(("recordType", Demand), ("flow", "pre procurement")));
+        Assert.Equal(["/objectType"], Pointers(("recordType", Demand), ("flow", ShippedFlows.PreProcurement), ("objectType", "ProcurementDemand")));
     }
 
     [Fact]

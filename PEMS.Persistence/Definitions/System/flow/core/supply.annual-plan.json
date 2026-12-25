@@ -1,0 +1,138 @@
+{
+  "kind": "flow",
+  "key": "supply.annual-plan",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تصویب برنامه‌ی سالانه",
+    "en": "Annual plan approval"
+  },
+  "payload": {
+    "flow": {
+      "slug": "approval",
+      "model": "annual-plan",
+      "origin": {
+        "kind": "workflow",
+        "key": "supply.annual-plan",
+        "props": [
+          "slug",
+          "model",
+          "legacy",
+          "statuses",
+          "transitions"
+        ]
+      }
+    },
+    "statuses": [
+      {
+        "slug": "draft",
+        "title": {
+          "fa": "بررسی پیش‌نویس",
+          "en": "Draft review"
+        },
+        "initial": true
+      },
+      {
+        "slug": "approval",
+        "title": {
+          "fa": "تصویب",
+          "en": "Approval"
+        }
+      },
+      {
+        "slug": "completed",
+        "title": {
+          "fa": "تکمیل‌شده",
+          "en": "Completed"
+        },
+        "final": true,
+        "aside": true
+      },
+      {
+        "slug": "rejected",
+        "title": {
+          "fa": "ردشده",
+          "en": "Rejected"
+        },
+        "final": true,
+        "aside": true
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "approve-draft",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approve"
+        },
+        "from": [
+          "draft"
+        ],
+        "to": "approval",
+        "action": "Approve",
+        "roles": [
+          "Supply.Manager"
+        ]
+      },
+      {
+        "slug": "reject-draft",
+        "title": {
+          "fa": "رد",
+          "en": "Reject"
+        },
+        "from": [
+          "draft"
+        ],
+        "to": "rejected",
+        "action": "Reject",
+        "roles": [
+          "Supply.Manager"
+        ]
+      },
+      {
+        "slug": "approve-approval",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approve"
+        },
+        "from": [
+          "approval"
+        ],
+        "to": "completed",
+        "action": "Approve",
+        "roles": [
+          "Supply.ProcessOwner"
+        ]
+      },
+      {
+        "slug": "reject-approval",
+        "title": {
+          "fa": "رد",
+          "en": "Reject"
+        },
+        "from": [
+          "approval"
+        ],
+        "to": "rejected",
+        "action": "Reject",
+        "roles": [
+          "Supply.ProcessOwner"
+        ]
+      }
+    ],
+    "legacy": {
+      "workflow": "supply-plan-approval",
+      "module": "Supply",
+      "context": "AnnualPlan",
+      "recordType": "supply-annual-plan",
+      "stages": {
+        "draft": "draft",
+        "approval": "approval"
+      },
+      "completed": "completed",
+      "rejected": "rejected",
+      "returned": "draft",
+      "cancelled": "rejected"
+    }
+  }
+}

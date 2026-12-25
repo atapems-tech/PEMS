@@ -129,6 +129,9 @@ public interface IDefinitionAccess
 
     /// <summary>SCRUM-591: the same question for a known definition, so the grants kept in the database for its key and roles can add to or take from the permission's answer. The default ignores the grants.</summary>
     Task<bool> CanOpenAsync(string kind, string key, string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default) => CanOpenAsync(permission, roles, ct);
+
+    /// <summary>SCRUM-1226: the same question for a definition that also answers for older keys (the first key is its own): the grants stored for any of them count, a deny first.</summary>
+    Task<bool> CanOpenAsync(string kind, IReadOnlyList<string> keys, string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default) => CanOpenAsync(kind, keys[0], permission, roles, ct);
 }
 
 /// <summary>
@@ -172,6 +175,10 @@ public sealed class DefinitionPipeline(IDefinitionStore store, IDefinitionAccess
     /// </summary>
     public async Task<bool> MayOpenAsync(PipelineRequest request, CancellationToken ct = default) => (await OpenAsync(request, null, ct)).Status == PipelineStatus.Ok;
 
+    /// <summary>SCRUM-1226: the keys whose grants a definition answers to: its own, and in a mode the old key of that mode (<c>{key}-create</c>, <c>{key}-edit</c>) while no other definition has it.</summary>
+    private async Task<IReadOnlyList<string>> GrantedKeysAsync(PublishedDefinition published, string? mode, CancellationToken ct)
+        => mode is not null && $"{published.Key}-{mode}" is var old && await store.GetPublishedAsync(published.Kind, old, published.AppKey, ct) is null ? [published.Key, old] : [published.Key];
+
     private sealed record Opened(PipelineStatus Status, PublishedDefinition? Published = null, JsonNode? Payload = null, string? Mode = null);
 
     /// <summary>Resolve and authorize, with the time of both when <paramref name="timings"/> is given.</summary>
@@ -198,7 +205,7 @@ public sealed class DefinitionPipeline(IDefinitionStore store, IDefinitionAccess
         }
         clock.Restart();
         var permission = payload is JsonObject o && o["permission"] is JsonValue pv && pv.TryGetValue<string>(out var p) ? p : null;
-        var allowed = await access.CanOpenAsync(request.Kind, published.Key, permission, request.Roles, ct);   // SCRUM-1225: the grants of the definition found (the merged form for an old key)
+        var allowed = await access.CanOpenAsync(request.Kind, await GrantedKeysAsync(published, mode, ct), permission, request.Roles, ct);   // SCRUM-1225: the grants of the definition found (the merged form for an old key)
         if (allowed) allowed = await GatesAllowAsync(request.Kind, published.Key, payload, request.Roles, ct);   // SCRUM-1312
         if (timings is not null) timings["authorize"] = clock.Elapsed;
         return new(allowed ? PipelineStatus.Ok : PipelineStatus.Forbidden, published, payload, mode);

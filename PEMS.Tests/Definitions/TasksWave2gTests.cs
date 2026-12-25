@@ -68,11 +68,11 @@ public sealed class TasksWave2gTests
     public void A_task_opens_its_record_by_the_shipped_targets_a_model_key_or_nothing()
     {
         var targets = ShippedDefinitions.Payload("module", "core")["settings"]!["linkTargets"]!.AsObject().ToDictionary(p => p.Key, p => p.Value!.GetValue<string>());
-        Assert.Equal(16, targets.Count);
-        Assert.Equal("/Permit/Details/7", WorkflowTaskLinks.TryGetPath("Permit", 7, targets));
-        Assert.Null(WorkflowTaskLinks.TryGetPath("Unknown", 7, targets));
-        Assert.Null(WorkflowTaskLinks.TryGetPath("Permit", 0, targets));
-        Assert.Null(WorkflowTaskLinks.TryGetPath("Permit", 7, null));
+        Assert.Equal(8, targets.Count);   // SCRUM-1399: the flows beside a record; a flow of a model opens the page of its model
+        Assert.Equal("/Permit/Details/7", WorkflowTaskLinks.TryGetPath("permits.permit", 7, targets, "permits.permit-approval"));
+        Assert.Null(WorkflowTaskLinks.TryGetPath("permits.permit", 7, targets, "permits.unknown"));
+        Assert.Null(WorkflowTaskLinks.TryGetPath("permits.permit", 0, targets, "permits.permit-approval"));
+        Assert.Null(WorkflowTaskLinks.TryGetPath("permits.permit", 7, null, "permits.permit-approval"));
         foreach (var address in targets.Values) Assert.Equal(1, address.Split("{id}").Length - 1);
     }
 }

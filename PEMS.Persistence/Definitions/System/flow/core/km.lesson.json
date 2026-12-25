@@ -1,0 +1,205 @@
+{
+  "kind": "flow",
+  "key": "km.lesson",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ارزیابی درس‌آموخته",
+    "en": "Lesson learned review"
+  },
+  "description": {
+    "fa": "بررسی کامل‌بودن ظرف ۵ روز کاری، ارزیابی بی‌نام خبرگان، انتشار و اقدام‌های پیگیری.",
+    "en": "Completeness check within 5 working days, anonymous expert review, publication and follow-up actions."
+  },
+  "payload": {
+    "flow": {
+      "slug": "approval",
+      "model": "lesson",
+      "origin": {
+        "kind": "workflow",
+        "key": "km.lesson",
+        "props": [
+          "slug",
+          "model",
+          "legacy",
+          "statuses",
+          "transitions"
+        ]
+      }
+    },
+    "statuses": [
+      {
+        "slug": "completeness-check",
+        "title": {
+          "fa": "بررسی کامل‌بودن",
+          "en": "Completeness check"
+        },
+        "initial": true,
+        "slaHours": 120,
+        "escalationRole": "Knowledge.ProcessOwner"
+      },
+      {
+        "slug": "expert-review",
+        "title": {
+          "fa": "ارزیابی خبرگان",
+          "en": "Expert review"
+        }
+      },
+      {
+        "slug": "publication",
+        "title": {
+          "fa": "انتشار",
+          "en": "Publication"
+        }
+      },
+      {
+        "slug": "in-action",
+        "title": {
+          "fa": "در دست اقدام",
+          "en": "In action"
+        }
+      },
+      {
+        "slug": "completed",
+        "title": {
+          "fa": "تکمیل‌شده",
+          "en": "Completed"
+        },
+        "final": true,
+        "aside": true
+      },
+      {
+        "slug": "rejected",
+        "title": {
+          "fa": "ردشده",
+          "en": "Rejected"
+        },
+        "final": true,
+        "aside": true
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "approve-completeness-check",
+        "title": {
+          "fa": "کامل است، ارسال برای خبرگان",
+          "en": "Complete, send to experts"
+        },
+        "from": [
+          "completeness-check"
+        ],
+        "to": "expert-review",
+        "action": "Approve",
+        "roles": [
+          "Knowledge.Specialist"
+        ]
+      },
+      {
+        "slug": "reject-completeness-check",
+        "title": {
+          "fa": "رد",
+          "en": "Reject"
+        },
+        "from": [
+          "completeness-check"
+        ],
+        "to": "rejected",
+        "action": "Reject",
+        "roles": [
+          "Knowledge.Specialist"
+        ]
+      },
+      {
+        "slug": "approve-expert-review",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approve"
+        },
+        "from": [
+          "expert-review"
+        ],
+        "to": "publication",
+        "action": "Approve",
+        "roles": [
+          "Knowledge.ExpertReviewer"
+        ]
+      },
+      {
+        "slug": "return",
+        "title": {
+          "fa": "بازگشت برای تکمیل",
+          "en": "Return for completion"
+        },
+        "from": [
+          "expert-review"
+        ],
+        "to": "completeness-check",
+        "action": "Return",
+        "roles": [
+          "Knowledge.ExpertReviewer"
+        ]
+      },
+      {
+        "slug": "reject-expert-review",
+        "title": {
+          "fa": "رد",
+          "en": "Reject"
+        },
+        "from": [
+          "expert-review"
+        ],
+        "to": "rejected",
+        "action": "Reject",
+        "roles": [
+          "Knowledge.ExpertReviewer"
+        ]
+      },
+      {
+        "slug": "approve-publication",
+        "title": {
+          "fa": "منتشر شد",
+          "en": "Published"
+        },
+        "from": [
+          "publication"
+        ],
+        "to": "in-action",
+        "action": "Approve",
+        "roles": [
+          "Knowledge.Specialist"
+        ]
+      },
+      {
+        "slug": "approve-in-action",
+        "title": {
+          "fa": "بستن",
+          "en": "Close"
+        },
+        "from": [
+          "in-action"
+        ],
+        "to": "completed",
+        "action": "Approve",
+        "roles": [
+          "Knowledge.Specialist"
+        ]
+      }
+    ],
+    "legacy": {
+      "workflow": "km-lesson-review",
+      "module": "Knowledge",
+      "context": "LessonReview",
+      "recordType": "km-lesson",
+      "stages": {
+        "completeness-check": "completeness-check",
+        "expert-review": "expert-review",
+        "publication": "publication",
+        "in-action": "in-action"
+      },
+      "completed": "completed",
+      "rejected": "rejected",
+      "returned": "completeness-check",
+      "cancelled": "rejected"
+    }
+  }
+}

@@ -97,7 +97,7 @@ public sealed class ChangeSetsGridProvider(IServiceScopeFactory scopes) : IGridD
 
 /// <summary>
 /// <c>change-set-items</c>: the definitions of one set (filter <c>id</c>) in publishing order: <c>itemId</c>, <c>kind</c>, <c>key</c>, <c>version</c>, <c>status</c>, <c>statusText</c>,
-/// <c>reference</c>, <c>summary</c>, <c>createdBy</c>, <c>createdAt</c>, <c>editUrl</c>, <c>historyUrl</c>.
+/// <c>reference</c>, <c>summary</c>, <c>createdBy</c>, <c>createdAt</c>, <c>editUrl</c>, <c>historyUrl</c>, <c>previewUrl</c>.
 /// </summary>
 public sealed class ChangeSetItemsGridProvider(IServiceScopeFactory scopes) : IGridDataProvider
 {
@@ -116,6 +116,7 @@ public sealed class ChangeSetItemsGridProvider(IServiceScopeFactory scopes) : IG
             ["itemId"] = i.Id, ["kind"] = i.Kind, ["key"] = i.Key, ["version"] = i.Version, ["status"] = i.Status, ["statusText"] = ChangeSetRows.Status(i.Status, request.Culture),
             ["reference"] = i.Reference, ["summary"] = i.Summary ?? "", ["createdBy"] = i.CreatedBy ?? "", ["createdAt"] = ChangeSetRows.Time(i.CreatedAt),
             ["editUrl"] = $"/p/definition-editor?ref={Uri.EscapeDataString(i.Reference)}&pointer=%2F", ["historyUrl"] = $"/p/definition-history?ref={Uri.EscapeDataString(i.Reference)}",
+            ["previewUrl"] = i.Status == ChangeSetItemStatus.Draft ? DefinitionEditorLinks.Preview(i.Reference, id) : $"{DefinitionEditorLinks.Preview(i.Reference)}&version={i.Version}",
         }).ToList();
         return (ChangeSetRows.Page(rows, request), rows.Count);
     }

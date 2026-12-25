@@ -23,7 +23,7 @@ PEMS.Domain/Entities/Certification.cs | clean | 92a5648c78 |  |
 PEMS.Domain/Entities/ChatMessage.cs | clean | 2e26c346d8 |  | 
 PEMS.Domain/Entities/ConditionMonitoring.cs | clean | cd49cef49a |  | 
 PEMS.Domain/Entities/ConditionPriorityMapping.cs | clean | 9a00ac9060 |  | 
-PEMS.Domain/Entities/Contract.cs | clean | fd43667648 |  | 
+PEMS.Domain/Entities/Contract.cs | clean | d11f5aa6a6 |  | 
 PEMS.Domain/Entities/ContractApprovalAuthorityRule.cs | clean | 800d207f1b |  | 
 PEMS.Domain/Entities/ContractDisciplineReview.cs | clean | 3f7f897860 |  | 
 PEMS.Domain/Entities/ContractDocument.cs | clean | 1d35271cab |  | 
@@ -85,7 +85,7 @@ PEMS.Domain/Entities/InspectionRecord.cs | clean | 342e06373a |  |
 PEMS.Domain/Entities/InspectionTestPlan.cs | clean | a13d7c0575 |  | 
 PEMS.Domain/Entities/Instrument.cs | clean | 5cd73c8655 |  | 
 PEMS.Domain/Entities/InventoryTransaction.cs | clean | 074d5b25a0 |  | 
-PEMS.Domain/Entities/IrnDispositionRecord.cs | clean | 30de42e2cd |  | 
+PEMS.Domain/Entities/IrnDispositionRecord.cs | clean | ae8d4a0939 |  | 
 PEMS.Domain/Entities/IrnReceipt.cs | clean | 93f6324121 |  | 
 PEMS.Domain/Entities/IrnReceiptLine.cs | clean | 35ce5d74a6 |  | 
 PEMS.Domain/Entities/IrnReceiptStatusHistory.cs | clean | 49187adbdf |  | 
@@ -151,7 +151,7 @@ PEMS.Domain/Entities/NumberingSequence.cs | clean | 5d5bcb5825 |  |
 PEMS.Domain/Entities/PMTemplate.cs | clean | d4477fa0b0 |  | 
 PEMS.Domain/Entities/Panel.cs | clean | 6b67937909 |  | 
 PEMS.Domain/Entities/PartCatalogue/PartCatalogueReference.cs | clean | d359e981c7 |  | 
-PEMS.Domain/Entities/PartCatalogue/PartCatalogueRequest.cs | clean | 79655acb37 |  | 
+PEMS.Domain/Entities/PartCatalogue/PartCatalogueRequest.cs | clean | 99d15c4c08 |  | 
 PEMS.Domain/Entities/PartCatalogue/PartCatalogueSettings.cs | clean | 7f1931f61a |  | 
 PEMS.Domain/Entities/PartCatalogue/PartCatalogueWorkflow.cs | clean | 1d2b47a215 |  | 
 PEMS.Domain/Entities/PasswordHistoryEntry.cs | ok | 10c5b28baf |  | SCRUM-1398
@@ -171,7 +171,7 @@ PEMS.Domain/Entities/ProcurementCommunication.cs | clean | c3052d74ba |  |
 PEMS.Domain/Entities/ProcurementCommunicationResponse.cs | clean | a9595cd716 |  | 
 PEMS.Domain/Entities/ProcurementDemand.cs | clean | 0dcafc8f14 |  | 
 PEMS.Domain/Entities/ProcurementPackage.cs | clean | 36d6bfaebc |  | 
-PEMS.Domain/Entities/ProductionBatch.cs | clean | fd4be2c496 |  | 
+PEMS.Domain/Entities/ProductionBatch.cs | clean | 7e4374d03c |  | 
 PEMS.Domain/Entities/ProductionDowntimeEvent.cs | clean | c6d6143dc6 |  | 
 PEMS.Domain/Entities/ProductionEvent.cs | clean | 9ca7755bf5 |  | 
 PEMS.Domain/Entities/ProductionInput.cs | clean | 0afaf0e3a5 |  | 
@@ -249,3 +249,13 @@ PEMS.Domain/Entities/WorkOrderStatusHistory.cs | clean | 3655ec2344 |  |
 PEMS.Domain/Entities/WorkOrderTask.cs | clean | d7b8b198f5 |  | 
 PEMS.Domain/Entities/WorkRequest.cs | clean | 97d355d526 |  | 
 PEMS.Domain/Entities/WorkRequestStatusHistory.cs | clean | abcc66c58b |  | 
+PEMS.Domain/Entities/Workflow/WorkflowBinding.cs | clean | 286935f2b1 |  | 
+PEMS.Domain/Entities/Workflow/WorkflowConfigAudit.cs | clean | e95c49eff7 |  | 
+PEMS.Domain/Entities/Workflow/WorkflowDefinition.cs | clean | 6bf0766697 |  | 
+PEMS.Domain/Entities/Workflow/WorkflowHistory.cs | clean | ceb4879118 |  | 
+PEMS.Domain/Entities/Workflow/WorkflowInstance.cs | clean | 72c1fa1e04 |  | 
+PEMS.Domain/Entities/Workflow/WorkflowInstanceStage.cs | clean | f9c1801073 |  | 
+PEMS.Domain/Entities/Workflow/WorkflowInstanceStageCandidate.cs | clean | cc2d5810f2 |  | 
+PEMS.Domain/Entities/Workflow/WorkflowStage.cs | clean | 5463b93bdb |  | 
+PEMS.Domain/Entities/Workflow/WorkflowTransition.cs | clean | e3538b56ce |  | 
+PEMS.Domain/Entities/Workflow/WorkflowVersion.cs | clean | 7b7a635049 |  | 

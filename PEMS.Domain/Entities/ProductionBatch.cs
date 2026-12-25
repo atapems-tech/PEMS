@@ -11,9 +11,8 @@ namespace PEMS.Domain.Entities;
 /// QualityStatus طبق بند «Quality Gate» سند معماری: Produced -> AwaitingQC -> Released یا
 /// Blocked/Rejected. این‌جا فقط Placeholder سطح دامنه است (بدون موتور Workflow چندنقشی) -
 /// دقیقاً هم‌تراز با روندِ اصلی خودِ WorkOrder.Status که هم مستقیم توسط WorkOrderLifecycleService
-/// مدیریت می‌شود، نه IWorkflowRuntime (که فقط برای زیرفرایند بازبینی چند-دیسیپلینه‌ی WorkOrder
-/// استفاده شده). اگر در فازهای بعد یک زنجیره‌ی تایید چندنقشی واقعی لازم شد، IWorkflowRuntime
-/// همان نقطه‌ی توسعه است - بدون نیاز به تغییر شکل این Entity.
+/// مدیریت می‌شود. اگر در فازهای بعد یک زنجیره‌ی تایید چندنقشی واقعی لازم شد، یک
+/// گردش‌کار (flow) همان نقطه‌ی توسعه است - بدون نیاز به تغییر شکل این Entity.
 ///
 /// شناسه‌ی بارکد/QR این بچ به‌صورت مستقیم روی این Entity نگه داشته نمی‌شود - طبق الگوی موجود
 /// Equipment/MaterialItem (که آن‌ها هم فیلد BarcodeIdentityId ندارند)، از طریق

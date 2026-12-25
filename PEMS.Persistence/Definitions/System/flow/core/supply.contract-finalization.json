@@ -9,96 +9,183 @@
   },
   "payload": {
     "flow": {
-      "module": "Contract",
-      "context": "Finalization",
-      "name": "نهایی‌سازی قرارداد (Multi-Discipline Review → Final Approval)",
-      "description": "بازبینی مستقل هر رشته‌ی الزامی، سپس تصمیم نهایی - پیش از امضا/اثربخشی قرارداد",
-      "contract": {
-        "objectType": "Contract",
-        "actions": [
-          "Approve",
-          "Reject"
-        ],
-        "stages": [
-          {
-            "name": "DisciplineReview",
-            "type": "Parallel"
-          }
-        ],
-        "transitions": [
-          {
-            "from": null,
-            "action": "Start",
-            "to": "DisciplineReview"
-          }
-        ]
-      },
+      "slug": "contract-finalization",
+      "of": "supply.contract",
       "origin": {
         "kind": "workflow",
-        "key": "supply-contract-finalization",
+        "key": "supply.contract-finalization",
         "props": [
-          "module",
-          "context",
-          "name",
-          "description",
-          "stages",
-          "transitions",
-          "contract"
+          "slug",
+          "of",
+          "legacy",
+          "statuses",
+          "transitions"
         ]
       }
     },
     "statuses": [
       {
-        "key": "discipline-review",
-        "name": "DisciplineReview",
-        "nameFa": "بازبینی دیسیپلین‌ها",
-        "order": 1,
-        "stageType": "Parallel",
-        "approvalStrategy": "AllApprovalsRequired",
-        "isMandatory": true
+        "slug": "discipline-review",
+        "title": {
+          "fa": "بازبینی دیسیپلین‌ها",
+          "en": "DisciplineReview"
+        },
+        "initial": true,
+        "vote": {
+          "participants": {
+            "given": true
+          },
+          "perRole": true,
+          "strategy": "all",
+          "empty": "approve",
+          "approve": "approve-discipline-review",
+          "reject": "reject-discipline-review"
+        }
       },
       {
-        "key": "final-approval",
-        "name": "FinalApproval",
-        "nameFa": "تأیید نهایی",
-        "order": 2,
-        "stageType": "Sequential",
-        "responsibleRole": "ContractManager,EngineeringManager",
-        "approvalStrategy": "AllApprovalsRequired",
-        "isMandatory": true
+        "slug": "final-approval",
+        "title": {
+          "fa": "تأیید نهایی",
+          "en": "FinalApproval"
+        }
+      },
+      {
+        "slug": "completed",
+        "title": {
+          "fa": "تکمیل‌شده",
+          "en": "Completed"
+        },
+        "final": true,
+        "aside": true
+      },
+      {
+        "slug": "rejected",
+        "title": {
+          "fa": "ردشده",
+          "en": "Rejected"
+        },
+        "final": true,
+        "aside": true
+      },
+      {
+        "slug": "cancelled",
+        "title": {
+          "fa": "لغوشده",
+          "en": "Cancelled"
+        },
+        "final": true,
+        "aside": true
       }
     ],
     "transitions": [
       {
-        "from": null,
-        "to": "discipline-review",
-        "action": "Start",
-        "priority": 0
-      },
-      {
-        "from": "discipline-review",
+        "slug": "approve-discipline-review",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approve"
+        },
+        "from": [
+          "discipline-review"
+        ],
         "to": "final-approval",
+        "action": "Approve"
+      },
+      {
+        "slug": "reject-discipline-review",
+        "title": {
+          "fa": "رد",
+          "en": "Reject"
+        },
+        "from": [
+          "discipline-review"
+        ],
+        "to": "rejected",
+        "action": "Reject"
+      },
+      {
+        "slug": "approve-final-approval",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approve"
+        },
+        "from": [
+          "final-approval"
+        ],
+        "to": "completed",
         "action": "Approve",
-        "priority": 0
+        "roles": [
+          "ContractManager",
+          "EngineeringManager"
+        ]
       },
       {
-        "from": "discipline-review",
-        "to": null,
+        "slug": "reject-final-approval",
+        "title": {
+          "fa": "رد",
+          "en": "Reject"
+        },
+        "from": [
+          "final-approval"
+        ],
+        "to": "rejected",
         "action": "Reject",
-        "priority": 0
+        "roles": [
+          "ContractManager",
+          "EngineeringManager"
+        ]
       },
       {
-        "from": "final-approval",
-        "to": null,
-        "action": "Approve",
-        "priority": 0
-      },
-      {
-        "from": "final-approval",
-        "to": null,
-        "action": "Reject",
-        "priority": 0
+        "slug": "cancel",
+        "title": {
+          "fa": "لغو",
+          "en": "Cancel"
+        },
+        "from": [
+          "discipline-review",
+          "final-approval"
+        ],
+        "to": "cancelled",
+        "action": "Cancel",
+        "by": "step"
       }
-    ]
+    ],
+    "legacy": {
+      "workflow": "supply-contract-finalization",
+      "module": "Contract",
+      "context": "Finalization",
+      "objectTypes": [
+        "Contract"
+      ],
+      "stages": {
+        "discipline-review": "discipline-review",
+        "final-approval": "final-approval"
+      },
+      "completed": "completed",
+      "rejected": "rejected",
+      "returned": "discipline-review",
+      "cancelled": "cancelled",
+      "follows": {
+        "where": {
+          "state": "under-review"
+        },
+        "votes": {
+          "recordType": "supply.contract-review",
+          "match": "contract",
+          "voter": "discipline",
+          "voters": {
+            "Engineering": "EngineeringManager",
+            "TechnicalInspection": "QAManager",
+            "Legal": "Legal",
+            "Finance": "Finance",
+            "Procurement": "ContractManager",
+            "HSE": "HSE"
+          },
+          "decision": "decision",
+          "approve": "Approved",
+          "reject": "Rejected",
+          "at": "review-date"
+        }
+      }
+    }
   }
 }

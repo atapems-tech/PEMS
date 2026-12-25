@@ -237,11 +237,10 @@
                       }
                     }
                   },
-                  "instances": {
-                    "entity": "WorkflowInstance",
-                    "fields": { "id": "WorkflowInstanceId", "status": "Status", "started": "StartDate" },
-                    "where": { "BusinessObjectType": "WorkOrderMaterialIntake", "BusinessObjectId": "param:workOrderId" },
-                    "sort": ["-started"],
+                  "intake": {
+                    "model": "admin.workflow-task",
+                    "fields": { "id": "id", "status": "status" },
+                    "where": { "module": "warehouse", "model": "warehouse-intake", "record": "param:workOrderId", "status": { "notIn": ["completed", "cancelled"] }, "closed-at": { "null": true } },
                     "limit": 1
                   },
                   "lines": {
@@ -262,7 +261,7 @@
                       "requisitions": "coalesce(got.full, '')",
                       "requisitionNumbers": "coalesce(got.short, '')",
                       "progress": "row.stock ? text(row.sourcedQuantity) + ' / ' + text(row.quantity) : '-'",
-                      "intakeOpen": "sets.instances.first.status == 'Running'"
+                      "intakeOpen": "sets.intake.size > 0"
                     }
                   },
                   "site": { "entity": "Warehouse", "fields": { "id": "WarehouseId", "code": "Code" }, "where": { "WarehouseId": "param:warehouseId", "IsActive": true } },
@@ -317,9 +316,9 @@
             },
             {
               "as": "finish",
-              "handler": "workflow.execute",
+              "handler": "workflow.transition",
               "when": "steps.raise.finished == 'true'",
-              "parameters": { "objectTypes": ["WorkOrderMaterialIntake"], "objectType": "WorkOrderMaterialIntake", "idle": "skip" },
+              "parameters": { "recordType": "work.work-order", "flow": "warehouse.warehouse-intake", "idle": "skip" },
               "values": { "recordId": "field:workOrderId", "actionType": "literal:Complete", "comment": "step:raise.comment" }
             }
           ]
@@ -412,11 +411,10 @@
                       }
                     }
                   },
-                  "instances": {
-                    "entity": "WorkflowInstance",
-                    "fields": { "id": "WorkflowInstanceId", "status": "Status", "started": "StartDate" },
-                    "where": { "BusinessObjectType": "WorkOrderMaterialIntake", "BusinessObjectId": "param:workOrderId" },
-                    "sort": ["-started"],
+                  "intake": {
+                    "model": "admin.workflow-task",
+                    "fields": { "id": "id", "status": "status" },
+                    "where": { "module": "warehouse", "model": "warehouse-intake", "record": "param:workOrderId", "status": { "notIn": ["completed", "cancelled"] }, "closed-at": { "null": true } },
                     "limit": 1
                   },
                   "lines": {
@@ -437,7 +435,7 @@
                       "requisitions": "coalesce(got.full, '')",
                       "requisitionNumbers": "coalesce(got.short, '')",
                       "progress": "row.stock ? text(row.sourcedQuantity) + ' / ' + text(row.quantity) : '-'",
-                      "intakeOpen": "sets.instances.first.status == 'Running'"
+                      "intakeOpen": "sets.intake.size > 0"
                     }
                   },
                   "site": { "entity": "Warehouse", "fields": { "id": "WarehouseId", "code": "Code" }, "where": { "WarehouseId": "param:warehouseId", "IsActive": true } },
@@ -504,9 +502,9 @@
             },
             {
               "as": "finish",
-              "handler": "workflow.execute",
+              "handler": "workflow.transition",
               "when": "steps.raise.finished == 'true'",
-              "parameters": { "objectTypes": ["WorkOrderMaterialIntake"], "objectType": "WorkOrderMaterialIntake", "idle": "skip" },
+              "parameters": { "recordType": "work.work-order", "flow": "warehouse.warehouse-intake", "idle": "skip" },
               "values": { "recordId": "field:workOrderId", "actionType": "literal:Complete", "comment": "step:raise.comment" }
             }
           ]
@@ -738,11 +736,17 @@
                   }
                 }
               },
-              "instances": {
-                "entity": "WorkflowInstance",
-                "fields": { "id": "WorkflowInstanceId", "status": "Status", "started": "StartDate" },
-                "where": { "BusinessObjectType": "WorkOrderMaterialIntake", "BusinessObjectId": "param:id" },
-                "sort": ["-started"],
+              "intake": {
+                "model": "admin.workflow-task",
+                "fields": { "id": "id", "status": "status" },
+                "where": { "module": "warehouse", "model": "warehouse-intake", "record": "param:id", "status": { "notIn": ["completed", "cancelled"] }, "closed-at": { "null": true } },
+                "limit": 1
+              },
+              "runs": {
+                "model": "admin.workflow-history",
+                "fields": { "id": "id", "started": "created-at" },
+                "where": { "module": "warehouse", "model": "warehouse-intake", "record": "param:id", "from-status": { "null": true }, "legacy": { "ne": true } },
+                "sort": ["-id"],
                 "limit": 1
               },
               "lines": {
@@ -763,7 +767,7 @@
                   "requisitions": "coalesce(got.full, '')",
                   "requisitionNumbers": "coalesce(got.short, '')",
                   "progress": "row.stock ? text(row.sourcedQuantity) + ' / ' + text(row.quantity) : '-'",
-                  "intakeOpen": "sets.instances.first.status == 'Running'"
+                  "intakeOpen": "sets.intake.size > 0"
                 }
               },
               "open": { "from": "lines", "when": "row.unsourced > 0" },
@@ -773,8 +777,8 @@
                   "workOrderId": "row.id",
                   "workOrderNumber": "row.number",
                   "workOrderStatus": "row.status",
-                  "state": "sets.instances.first.status == 'Running' ? 'Open' : sets.open.size == 0 ? 'Sourced' : 'NotRequested'",
-                  "requestedDate": "sets.instances.first.started",
+                  "state": "sets.intake.size > 0 ? 'Open' : sets.open.size == 0 ? 'Sourced' : 'NotRequested'",
+                  "requestedDate": "localTime(sets.runs.first.started)",
                   "openLines": "sets.open.size",
                   "isOpen": "row.state == 'Open'",
                   "isSourced": "row.state == 'Sourced'",
@@ -853,11 +857,10 @@
                   }
                 }
               },
-              "instances": {
-                "entity": "WorkflowInstance",
-                "fields": { "id": "WorkflowInstanceId", "status": "Status", "started": "StartDate" },
-                "where": { "BusinessObjectType": "WorkOrderMaterialIntake", "BusinessObjectId": "param:id" },
-                "sort": ["-started"],
+              "intake": {
+                "model": "admin.workflow-task",
+                "fields": { "id": "id", "status": "status" },
+                "where": { "module": "warehouse", "model": "warehouse-intake", "record": "param:id", "status": { "notIn": ["completed", "cancelled"] }, "closed-at": { "null": true } },
                 "limit": 1
               },
               "lines": {
@@ -878,7 +881,7 @@
                   "requisitions": "coalesce(got.full, '')",
                   "requisitionNumbers": "coalesce(got.short, '')",
                   "progress": "row.stock ? text(row.sourcedQuantity) + ' / ' + text(row.quantity) : '-'",
-                  "intakeOpen": "sets.instances.first.status == 'Running'"
+                  "intakeOpen": "sets.intake.size > 0"
                 }
               }
             },

@@ -35,7 +35,7 @@
       { "name": "highRisks", "type": "text", "multiline": true, "title": { "fa": "ریسک‌های بالا", "en": "High risks" }, "searchable": true },
       { "name": "openActions", "type": "text", "multiline": true, "title": { "fa": "اقدام‌های باز", "en": "Open actions" }, "searchable": true },
       { "name": "notes", "type": "text", "multiline": true, "title": { "fa": "رخدادها و نکات", "en": "Events and notes" } },
-      { "name": "status", "type": "status", "workflow": "erm-approval", "title": { "fa": "وضعیت", "en": "Status" } }
+      { "name": "status", "type": "status", "workflow": "erm.quarterly", "title": { "fa": "وضعیت", "en": "Status" } }
     ],
     "access": { "permissions": { "read": "Erm.View", "create": "Erm.Identify", "edit": "Erm.Identify", "delete": "Erm.Manage" } },
     "list": {
@@ -80,8 +80,7 @@
                   "required": ["quarter", "unitId"],
                   "unique": []
                 }
-              },
-              { "handler": "workflow.start", "values": { "recordId": "step:row.id" }, "parameters": { "workflow": "erm-approval", "recordType": "erm-quarterly" } }
+              }
             ]
           }
         },

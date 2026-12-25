@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using PEMS.Domain.Entities;
 using PEMS.Tests.TestSupport;
-using PEMS.WorkflowPlatform.Entities;
 
 namespace PEMS.Tests.Cmms;
 
@@ -283,8 +282,8 @@ public class WorkOrderActionsShippedTests : WorkOrderGovernanceTestBase
     private Task<(bool Success, string? Error)> AnswerAsync(int id, WorkOrderActor who, string decision, string? findings = null)
         => ShippedAsync(who, "work-order-respond-discipline-review", ("workOrderId", id.ToString()), ("decision", decision), ("findings", findings), ("failureModeCode", "ELP"), ("failureCauseCode", null));
 
-    private Task<List<WorkflowInstance>> ReviewsAsync(int id)
-        => Ctx.WorkflowInstances.AsNoTracking().Where(i => i.BusinessObjectType == "WorkOrderMultiDisciplineReview" && i.BusinessObjectId == id).OrderBy(i => i.WorkflowInstanceId).ToListAsync();
+    /// <summary>The statuses the discipline review of an order entered, the oldest first.</summary>
+    private IReadOnlyList<string> Reviews(int id) => InMemoryFlowBook.For(Ctx).Of(ShippedFlows.WorkOrderReview, id).Select(e => e.To).ToList();
 
     [Fact]
     public async Task The_completion_waits_until_every_asked_discipline_has_answered()
@@ -316,7 +315,7 @@ public class WorkOrderActionsShippedTests : WorkOrderGovernanceTestBase
         Assert.True(second, secondError);
         var finding = await Ctx.WorkOrderDisciplineFindings.AsNoTracking().SingleAsync(f => f.DisciplineId == Elec);
         Assert.Equal((id, "Comment", "check the cable", "ELP", ElecExecutor.EmployeeId), (finding.WorkOrderId, finding.Decision, finding.Findings, finding.FailureModeCode, finding.RespondedById));
-        Assert.Equal("Completed", Assert.Single(await ReviewsAsync(id)).Status);
+        Assert.Equal(["discipline-review", "completed"], Reviews(id));
         Assert.Contains("no active", (await AnswerAsync(id, ElecExecutor, "Approve")).Error);
 
         await Do(id, "record-completion", Executor, null, Data());
@@ -330,12 +329,12 @@ public class WorkOrderActionsShippedTests : WorkOrderGovernanceTestBase
         Assert.True((await AskAsync(id, DisciplineHead, Elec)).Success);
         var (answered, error) = await AnswerAsync(id, ElecExecutor, "Reject", "not safe");
         Assert.True(answered, error);
-        Assert.Equal("Rejected", Assert.Single(await ReviewsAsync(id)).Status);
+        Assert.Equal(["discipline-review", "rejected"], Reviews(id));
 
         Assert.True((await AskAsync(id, DisciplineHead, Civil)).Success);        // an answered review, a refusal too, lets the next one begin
         Assert.Empty(Ctx.WorkOrderDisciplineFindings);
         Assert.Equal(Civil, (await Ctx.WorkOrderDisciplineReferrals.AsNoTracking().SingleAsync()).DisciplineId);
-        Assert.Equal(new[] { "Rejected", "Running" }, (await ReviewsAsync(id)).Select(r => r.Status));
+        Assert.Equal(["discipline-review", "rejected", "discipline-review"], Reviews(id));
     }
 
     [Fact]
@@ -344,9 +343,7 @@ public class WorkOrderActionsShippedTests : WorkOrderGovernanceTestBase
         var id = await InExecutionAsync("Preventive");
         Assert.True((await AskAsync(id, DisciplineHead, Elec)).Success);
         await Do(id, "cancel-work", Manager, "not needed");
-        var review = Assert.Single(await ReviewsAsync(id));
-        Assert.Equal("Cancelled", review.Status);
-        Assert.Contains(await Ctx.WorkflowHistories.AsNoTracking().Where(h => h.WorkflowInstanceId == review.WorkflowInstanceId).ToListAsync(), h => h.ActionType == "Cancel");
+        Assert.Equal(["discipline-review", "cancelled"], Reviews(id));
     }
 
     // ==============================================================================================================

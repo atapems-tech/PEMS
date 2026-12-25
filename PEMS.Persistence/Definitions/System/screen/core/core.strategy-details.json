@@ -2738,12 +2738,10 @@
               },
               {
                 "as": "w",
-                "handler": "workflow.execute",
+                "handler": "workflow.transition",
                 "parameters": {
-                  "objectTypes": [
-                    "MaintenanceStrategy"
-                  ],
-                  "objectType": "MaintenanceStrategy"
+                  "recordType": "maintenance.strategy",
+                  "flow": "maintenance.strategy-approval"
                 },
                 "values": {
                   "recordId": "field:id",
@@ -2875,12 +2873,10 @@
               },
               {
                 "as": "w",
-                "handler": "workflow.execute",
+                "handler": "workflow.transition",
                 "parameters": {
-                  "objectTypes": [
-                    "MaintenanceStrategy"
-                  ],
-                  "objectType": "MaintenanceStrategy"
+                  "recordType": "maintenance.strategy",
+                  "flow": "maintenance.strategy-approval"
                 },
                 "values": {
                   "recordId": "field:id",
@@ -3010,10 +3006,9 @@
                 "as": "w",
                 "handler": "workflow.start",
                 "parameters": {
-                  "workflow": "maintenance-strategy-approval",
                   "recordType": "maintenance.strategy",
-                  "permission": "MaintenanceStrategy.Edit",
-                  "objectType": "MaintenanceStrategy"
+                  "flow": "maintenance.strategy-approval",
+                  "permission": "MaintenanceStrategy.Edit"
                 },
                 "values": {
                   "recordId": "field:id"

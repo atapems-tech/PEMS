@@ -30,6 +30,14 @@ public sealed partial class DefinitionService
         return new(carried, left);
     }
 
+    public async Task<MovedMembersResult> CarryAsync(StoredContainer from, MovedMember member, string actor, CancellationToken ct = default)
+    {
+        var (carried, left) = (new List<string>(), new List<string>());
+        await CarryIntoAsync((member.Now.ContainerKind, member.Now.ContainerAppKey, member.Now.ContainerKey), [(from, member)], actor, carried, left, ct);
+        _db.ChangeTracker.Clear();
+        return new(carried, left);
+    }
+
     /// <summary>Publishes a container of the package with the members the customer changed where they stood before; each one that does not fit is left out and told.</summary>
     private async Task CarryIntoAsync((string Kind, string AppKey, string Key) target, List<(StoredContainer Row, MovedMember Member)> moved, string actor, List<string> carried, List<string> left, CancellationToken ct)
     {

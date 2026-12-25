@@ -467,11 +467,9 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "workflow.execute",
+          "handler": "workflow.transition",
           "parameters": {
-            "objectTypes": [
-              "corp-strategy-unit-strategy"
-            ]
+            "recordType": "corp-strategy-unit-strategy"
           },
           "success": {
             "fa": "اقدام ثبت شد.",
