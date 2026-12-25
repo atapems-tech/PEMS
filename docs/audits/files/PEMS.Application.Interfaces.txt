@@ -5,56 +5,49 @@ PEMS.Application/Interfaces/IAdminRecoveryCodeService.cs | clean | 992271fefa | 
 PEMS.Application/Interfaces/IAuthorizationReportService.cs | clean | 76b745980d |  | 
 PEMS.Application/Interfaces/IBreakGlassService.cs | clean | f1b80236fd |  | 
 PEMS.Application/Interfaces/IBuildEntitlementService.cs | clean | d668405033 |  | 
-PEMS.Application/Interfaces/ICacheService.cs | clean | ecea5d5c53 |  | 
-PEMS.Application/Interfaces/ICodePermission.cs | clean | 6fe5626d81 |  | 
 PEMS.Application/Interfaces/ICredentialProtector.cs | clean | da51df7cfb |  | 
 PEMS.Application/Interfaces/ICurrentUserContext.cs | clean | 3946effbf2 |  | 
 PEMS.Application/Interfaces/IDatabaseUpdateService.cs | clean | 4930115a0f |  | 
-PEMS.Application/Interfaces/IDefinedCounts.cs | clean | 37efcfd17e |  | 
 PEMS.Application/Interfaces/IDefinitionDesigner.cs | clean | 6268f000de |  | 
 PEMS.Application/Interfaces/IDefinitionWorkbench.cs | clean | 42827cad93 |  | 
-PEMS.Application/Interfaces/IDisciplineMasterService.cs | clean | c188e23446 |  | 
+PEMS.Application/Interfaces/IDisciplineMasterService.cs | clean | 463d31fef2 |  | 
 PEMS.Application/Interfaces/IEmailSender.cs | clean | 0de3899958 |  | 
 PEMS.Application/Interfaces/IEnterpriseFileStorageService.cs | clean | 448039bfcf |  | 
 PEMS.Application/Interfaces/IFileStorageService.cs | clean | 460e1aa5ae |  | 
 PEMS.Application/Interfaces/IFtpUploadService.cs | clean | 9dffeaa06d |  | 
 PEMS.Application/Interfaces/IGlobalSearchService.cs | clean | f6b6746d7d |  | 
-PEMS.Application/Interfaces/IKindDesigner.cs | clean | 841b4aee02 |  | 
+PEMS.Application/Interfaces/IKindDesigner.cs | clean | 766675c7a0 |  | 
 PEMS.Application/Interfaces/IKnowledgeBaseService.cs | ok | 04ac79f085 |  | SCRUM-1342
 PEMS.Application/Interfaces/ILicencePageService.cs | clean | 5ad46ebbd5 |  | 
 PEMS.Application/Interfaces/IMigratorCenter.cs | clean | fc9e93da29 |  | 
 PEMS.Application/Interfaces/IMyWorkService.cs | clean | 95e100c11a |  | 
 PEMS.Application/Interfaces/IMyWorkSource.cs | clean | baa27721a9 |  | 
-PEMS.Application/Interfaces/INamedFunction.cs | clean | ca158376f3 |  | 
-PEMS.Application/Interfaces/INamedQuery.cs | clean | dad8b6d18f |  | 
 PEMS.Application/Interfaces/INavigationMenuPageService.cs | clean | 042046ac16 |  | 
 PEMS.Application/Interfaces/INavigationMenuService.cs | clean | d28f81c46d |  | 
-PEMS.Application/Interfaces/INavigationVisibilityOverrideService.cs | clean | 48cede3f25 |  | 
+PEMS.Application/Interfaces/INavigationVisibilityOverrideService.cs | clean | e6eca44000 |  | 
 PEMS.Application/Interfaces/INavigationVisibilityPageService.cs | clean | 842e62d699 |  | 
 PEMS.Application/Interfaces/INotificationBroadcaster.cs | clean | 5c9611e9a0 |  | 
 PEMS.Application/Interfaces/INotificationService.cs | clean | f59583b387 |  | 
 PEMS.Application/Interfaces/INumberingPageService.cs | clean | bcadd8eb84 |  | 
-PEMS.Application/Interfaces/INumberingSchemeService.cs | fix | e6e64c8401 | module-names 1 | 
+PEMS.Application/Interfaces/INumberingSchemeService.cs | clean | d2bad0e95c |  | 
 PEMS.Application/Interfaces/INumberingService.cs | ok | 93fb08fe73 |  | SCRUM-1133
 PEMS.Application/Interfaces/IPackageBuilder.cs | clean | 537227a3af |  | 
-PEMS.Application/Interfaces/IPermissionMatrixEditor.cs | clean | 94ae64bae9 |  | 
 PEMS.Application/Interfaces/IPermissionMatrixPageService.cs | clean | b50f923caf |  | 
 PEMS.Application/Interfaces/IPermissionService.cs | clean | 06f4442882 |  | 
 PEMS.Application/Interfaces/IRecordCreator.cs | ok | 25ecdf50c6 |  | SCRUM-1133
 PEMS.Application/Interfaces/IRecordRows.cs | clean | c362513f3a |  | 
-PEMS.Application/Interfaces/IRecoveryEventService.cs | clean | 48206ed77c |  | 
+PEMS.Application/Interfaces/IRecoveryEventService.cs | clean | 2ce3ed7665 |  | 
 PEMS.Application/Interfaces/IRichTextSanitizerService.cs | clean | c7277c615a |  | 
 PEMS.Application/Interfaces/IRoleModuleActionService.cs | clean | 7bc96c19d3 |  | 
-PEMS.Application/Interfaces/IRolePermissionAdminService.cs | clean | fc23012fb0 |  | 
-PEMS.Application/Interfaces/ISavedFilterService.cs | clean | cd0bdf23a4 |  | 
+PEMS.Application/Interfaces/ISavedFilterService.cs | clean | 92387116c2 |  | 
 PEMS.Application/Interfaces/ISearchableEntityProvider.cs | clean | 663c8c51f4 |  | 
 PEMS.Application/Interfaces/IStorageProviderClient.cs | clean | 932e817bae |  | 
-PEMS.Application/Interfaces/IStorageProviderService.cs | clean | c7da37b889 |  | 
+PEMS.Application/Interfaces/IStorageProviderService.cs | clean | 0ba4acd4a1 |  | 
 PEMS.Application/Interfaces/IStorageRouteResolver.cs | clean | 295b097b8b |  | 
 PEMS.Application/Interfaces/ITypedSearch.cs | ok | d8ed8d0fa4 |  | SCRUM-1087
 PEMS.Application/Interfaces/IUserAdminPageService.cs | clean | d933bd8372 |  | 
 PEMS.Application/Interfaces/IUserAuthorizationSummaryService.cs | clean | 56bb097a2d |  | 
-PEMS.Application/Interfaces/IUserRoleAssignmentSynchronizer.cs | clean | 8e0403bc1e |  | 
+PEMS.Application/Interfaces/IUserRoleAssignmentSynchronizer.cs | clean | e0ea251917 |  | 
 PEMS.Application/Interfaces/IWebAuthnService.cs | clean | a7b5d740fd |  | 
 PEMS.Application/Interfaces/IWorkflowAdministrationService.cs | clean | be4b12f67f |  | 
 PEMS.Application/Interfaces/IWorkflowManagementPageService.cs | clean | e62d001d08 |  | 

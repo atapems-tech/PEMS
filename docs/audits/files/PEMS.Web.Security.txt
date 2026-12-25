@@ -11,7 +11,6 @@ PEMS.Web/Security/IdentitySeeder.cs | clean | 0bfcb61aba |  |
 PEMS.Web/Security/LocalizedIdentityErrorDescriber.cs | clean | 8faec222ac |  | 
 PEMS.Web/Security/PasswordChangeGateFilter.cs | clean | 6b6d8154a4 |  | 
 PEMS.Web/Security/PasswordHistory.cs | clean | 3f2b0c3a6b |  | 
-PEMS.Web/Security/ProtectedActionGuard.cs | clean | f1fd3acc37 |  | 
 PEMS.Web/Security/RecoveryRateLimiting.cs | clean | ed17356d00 |  | 
 PEMS.Web/Security/RequirePermissionAttribute.cs | clean | d0bad1782f |  | 
 PEMS.Web/Security/Uploads/SafeFileHeaders.cs | clean | af7908ea41 |  | 
