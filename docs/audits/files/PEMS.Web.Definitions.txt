@@ -8,7 +8,8 @@ PEMS.Web/Definitions/ActionQueueStep.cs | clean | dea6e58262 |  |
 PEMS.Web/Definitions/ActionRunStep.cs | clean | acb1467b71 |  | 
 PEMS.Web/Definitions/ActorSources.cs | clean | abe8469e0b |  | 
 PEMS.Web/Definitions/AdminModule.cs | clean | ba295f0ae7 |  | 
-PEMS.Web/Definitions/AdoptedSecrets.cs | ok | 4654e3f42e |  | SCRUM-1398
+PEMS.Web/Definitions/AdoptedSecrets.cs | ok | f76052af4e |  | SCRUM-1398
+PEMS.Web/Definitions/AdoptedTables.cs | ok | 869a9334ad |  | SCRUM-1398
 PEMS.Web/Definitions/AggregateGroups.cs | ok | b4311a0242 |  | SCRUM-1398
 PEMS.Web/Definitions/AggregateMeasureRows.cs | ok | 82adf5277f |  | SCRUM-1398
 PEMS.Web/Definitions/AiActions.cs | clean | 590f5e7904 |  | 
@@ -89,10 +90,10 @@ PEMS.Web/Definitions/LayoutDefinitionKind.cs | clean | 4140b67d27 |  |
 PEMS.Web/Definitions/LegacyStages.cs | clean | 8f66ab1724 |  | 
 PEMS.Web/Definitions/MessageValues.cs | clean | de62747740 |  | 
 PEMS.Web/Definitions/ModelAddresses.cs | clean | 3aca3e4f78 |  | 
-PEMS.Web/Definitions/ModelAdoption.cs | ok | 19461aa9ed |  | SCRUM-1398
+PEMS.Web/Definitions/ModelAdoption.cs | ok | dbc18e1edd |  | SCRUM-1398
 PEMS.Web/Definitions/ModelAttachments.cs | clean | b58cb86ad2 |  | 
 PEMS.Web/Definitions/ModelDefaults.cs | ok | b2c42d4acc |  | SCRUM-1398
-PEMS.Web/Definitions/ModelDefinitionKind.cs | ok | c841208263 |  | SCRUM-1398
+PEMS.Web/Definitions/ModelDefinitionKind.cs | ok | 63a4dca461 |  | SCRUM-1398
 PEMS.Web/Definitions/ModelFlow.cs | clean | 42f9256ab4 |  | 
 PEMS.Web/Definitions/ModelFlowActors.cs | clean | c5611a0c1d |  | 
 PEMS.Web/Definitions/ModelFlowAuthority.cs | clean | 3a7c71b9b0 |  | 
@@ -140,7 +141,7 @@ PEMS.Web/Definitions/PageRenderer.cs | clean | 26d3a9177c |  |
 PEMS.Web/Definitions/PdfLayoutRenderer.cs | fix | 46744619ab | module-names 2 | 
 PEMS.Web/Definitions/PendingTasksService.cs | clean | 1f65ca64ba |  | 
 PEMS.Web/Definitions/PermissionDefaults.cs | clean | f1189ae0ad |  | 
-PEMS.Web/Definitions/PermissionSetApplier.cs | clean | 768aa74507 |  | 
+PEMS.Web/Definitions/PermissionSetApplier.cs | clean | 6ac376f035 |  | 
 PEMS.Web/Definitions/PermissionSetRoles.cs | clean | de52105c4b |  | 
 PEMS.Web/Definitions/PermissionSets.cs | clean | 964d156a6e |  | 
 PEMS.Web/Definitions/PersonReadStep.cs | clean | a4430ef595 |  | 
@@ -148,7 +149,7 @@ PEMS.Web/Definitions/RecordActions.cs | ok | 64ae4e039d |  | SCRUM-1398
 PEMS.Web/Definitions/RecordAggregate.cs | ok | a8007c92bc |  | SCRUM-1398
 PEMS.Web/Definitions/RecordAggregateSql.cs | clean | 4d76319500 |  | 
 PEMS.Web/Definitions/RecordAllocations.cs | clean | 51af773cb4 |  | 
-PEMS.Web/Definitions/RecordAudit.cs | clean | cdaf305ea8 |  | 
+PEMS.Web/Definitions/RecordAudit.cs | ok | 09cfca848b |  | SCRUM-1398
 PEMS.Web/Definitions/RecordBulk.cs | clean | 9bf3198bb5 |  | 
 PEMS.Web/Definitions/RecordBulkSource.cs | clean | 057e1d7480 |  | 
 PEMS.Web/Definitions/RecordCascade.cs | clean | cd95a9fe16 |  | 
@@ -231,7 +232,7 @@ PEMS.Web/Definitions/RecordRowsFrom.cs | clean | 04ab77c5d8 |  |
 PEMS.Web/Definitions/RecordRowsIn.cs | clean | eb1369698f |  | 
 PEMS.Web/Definitions/RecordRuleTable.cs | clean | eb0fe94484 |  | 
 PEMS.Web/Definitions/RecordRules.cs | clean | ad22feb633 |  | 
-PEMS.Web/Definitions/RecordSchemaApplier.cs | ok | 565dc2d196 |  | SCRUM-1398
+PEMS.Web/Definitions/RecordSchemaApplier.cs | ok | 2906904639 |  | SCRUM-1398
 PEMS.Web/Definitions/RecordSearch.cs | clean | 32e65f34b3 |  | 
 PEMS.Web/Definitions/RecordSearchProvider.cs | ok | 3d9110bf73 |  | SCRUM-1398
 PEMS.Web/Definitions/RecordSearchTyped.cs | ok | fb0556c8ad |  | SCRUM-1398

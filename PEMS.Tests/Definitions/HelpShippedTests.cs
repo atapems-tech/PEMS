@@ -47,10 +47,10 @@ public sealed class HelpShippedTests
     [Fact]
     public void The_help_module_holds_its_administration_menu_entry_and_its_old_addresses()
     {
-        var item = ShippedDefinitions.Payload("menu", "help-menu")["items"]!.AsArray().Single(i => i!["key"]!.GetValue<string>() == "admin.help")!;
-        Assert.Equal("admin.sub.access", item["parent"]!.GetValue<string>());
+        var item = ShippedDefinitions.ContainerPayload("model", "help.article")["menu"]!;   // the link shows to who may read the rows of its page
+        Assert.Equal(("admin.help", "admin.sub.access"), ((string)item["key"]!, (string)item["in"]!));
         Assert.Equal("help-admin", item["page"]!.GetValue<string>());
-        Assert.Equal("Module:Administration", item["rule"]!.GetValue<string>());
+        Assert.Equal("help.article.write", ShippedDefinitions.Payload("data-source", "help-articles-rows")["permission"]!.GetValue<string>());
 
         var routes = ShippedDefinitions.Payload("route", "help-old-addresses")["routes"]!.AsArray().Select(r => r!["pattern"]!.GetValue<string>()).ToList();
         Assert.Equal(new[] { "Admin/Help/{*rest}", "Admin/Help/History/{*rest}", "Admin/Help/StandardMatrix/{*rest}", "Help/Article", "Help/Article/{code}", "Help/Category/{id}" }, routes);

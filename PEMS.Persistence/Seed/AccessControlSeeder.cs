@@ -25,13 +25,14 @@ public static class AccessControlSeeder
         "Revoke", "Isolate", "Deisolate", "Suspend", "Resume"
     };
 
-    public static async Task SeedFromLegacyAsync(IServiceProvider services)
+    /// <summary>The matrix rows, named actions and user roles as grants and role assignments. <paramref name="addOnly"/>: a grant that is stored keeps, active or not (SCRUM-1397, after a publish).</summary>
+    public static async Task SeedFromLegacyAsync(IServiceProvider services, bool addOnly = false)
     {
         var db = services.GetRequiredService<PEMSDbContext>();
         var permissionCache = new Dictionary<string, Permission>(StringComparer.Ordinal);
 
-        await SeedFromRolePermissionsAsync(db, permissionCache);
-        await SeedFromRoleModuleActionsAsync(db, permissionCache);
+        await SeedFromRolePermissionsAsync(db, permissionCache, addOnly);
+        await SeedFromRoleModuleActionsAsync(db, permissionCache, addOnly);
         await SeedRoleAssignmentsFromUserRolesAsync(db);
     }
 
@@ -56,30 +57,30 @@ public static class AccessControlSeeder
             await SyncRowAsync(db, cache, row);
     }
 
-    private static async Task SeedFromRolePermissionsAsync(PEMSDbContext db, Dictionary<string, Permission> cache)
+    private static async Task SeedFromRolePermissionsAsync(PEMSDbContext db, Dictionary<string, Permission> cache, bool addOnly)
     {
         var rows = await db.RolePermissions.ToListAsync();
 
         foreach (var row in rows)
-            await SyncRowAsync(db, cache, row);
+            await SyncRowAsync(db, cache, row, addOnly);
     }
 
-    private static async Task SyncRowAsync(PEMSDbContext db, Dictionary<string, Permission> cache, RolePermission row)
+    private static async Task SyncRowAsync(PEMSDbContext db, Dictionary<string, Permission> cache, RolePermission row, bool addOnly = false)
     {
         foreach (var (action, granted) in new[]
         {
             ("View", row.CanView), ("Create", row.CanCreate), ("Edit", row.CanEdit), ("Delete", row.CanDelete), ("Approve", row.CanApprove), ("ManualNumber", row.CanManualNumber),
             ("Freeze", row.CanFreeze), ("Unfreeze", row.CanUnfreeze), ("Hold", row.CanHold), ("ReleaseHold", row.CanReleaseHold),
         })
-            await SyncGrantAsync(db, cache, row.RoleName, row.ModuleName, action, granted);
+            await SyncGrantAsync(db, cache, row.RoleName, row.ModuleName, action, granted, addOnly);
     }
 
-    private static async Task SeedFromRoleModuleActionsAsync(PEMSDbContext db, Dictionary<string, Permission> cache)
+    private static async Task SeedFromRoleModuleActionsAsync(PEMSDbContext db, Dictionary<string, Permission> cache, bool addOnly)
     {
         var rows = await db.RoleModuleActions.ToListAsync();
 
         foreach (var row in rows)
-            await SyncGrantAsync(db, cache, row.RoleName, row.Module, row.Action, true);
+            await SyncGrantAsync(db, cache, row.RoleName, row.Module, row.Action, true, addOnly);
     }
 
     /// <summary>
@@ -91,7 +92,7 @@ public static class AccessControlSeeder
     /// (منبع واقعی تصمیم AccessControlService) نمی‌رسید - Grant قدیمی برای همیشه فعال می‌ماند.
     /// </summary>
     private static async Task SyncGrantAsync(
-        PEMSDbContext db, Dictionary<string, Permission> cache, string roleName, string resourceName, string actionName, bool granted)
+        PEMSDbContext db, Dictionary<string, Permission> cache, string roleName, string resourceName, string actionName, bool granted, bool addOnly)
     {
         var permission = await GetOrCreatePermissionAsync(db, cache, resourceName, actionName);
 
@@ -100,6 +101,7 @@ public static class AccessControlSeeder
 
         var existing = await db.RolePermissionGrants
             .FirstOrDefaultAsync(g => g.RoleId == roleId.Value && g.PermissionId == permission.PermissionId);
+        if (addOnly && existing != null) return;
 
         if (granted)
         {

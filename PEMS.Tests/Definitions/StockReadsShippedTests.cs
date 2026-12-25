@@ -14,8 +14,6 @@ public sealed class StockReadsShippedTests
     private static JsonObject J(string json) => JsonNode.Parse(json)!.AsObject();
 
     private static string[] Names(JsonNode? list) => list is JsonArray a ? a.Select(x => x is JsonObject o ? (string?)o["name"] ?? "" : (string?)x ?? "").ToArray() : [];
-    /// <summary>The text of a shipped screen file as it is written (a screen is a container: its pages, forms, sources and actions in one file).</summary>
-    private static string ScreenFile(string key) => File.ReadAllText(Directory.GetFiles(ShippedDefinitions.Folder, key + ".json", SearchOption.AllDirectories).Single());
 
     private static JsonObject Parameters(string source) => (JsonObject)ShippedDefinitions.Payload("data-source", source)["parameters"]!;
 

@@ -376,3 +376,10 @@ Entries, places, order, titles fa and en, icons and targets are the same (316 be
 | Id | Type | Before | Now | Next |
 |---|---|---|---|---|
 | DL1 | Improvement | The component catalog listed 53 components no page or definition could fill | Only components a definition can use are listed | - |
+
+## Readable models (SCRUM-1328, 1240, 1274; train 13)
+
+| Id | Type | Before | Now | Next |
+|---|---|---|---|---|
+| RD1 | Improvement | A page or form an administrator had changed was lost for the user when the product moved it into another container (83 screens moved into their model) | The change moves along and stays the administrator's (`CarryMovedAsync`). What does not fit is named in the log with the reason, and stays in the history | Change a page of Tags or Tenders on the old version, update, open the page |
+| RD2 | Limitation | Eight actions could be called by address, though no page of the product had a button for them: letter-toggle-star, letter-save-draft, and the toggles of km exit item, interview answer, key knowledge, lesson score, suggestion score and transfer step | They are deleted. A page a customer made in the database that calls one gets no answer from it. For letters use letter-row-star and letter-compose-save; the km toggles have no replacement | Only on a database with own pages: a button or link to /a/ and one of these names |
