@@ -180,7 +180,7 @@ public sealed class SecretColumnsTests
             .AddScoped(_ => Context(connection)).BuildServiceProvider();
         var scopes = services.GetRequiredService<IServiceScopeFactory>();
         using var scope = services.CreateScope();
-        Dictionary<string, string?> With(params (string Key, string Value)[] more) => more.Append(("recordType", key)).ToDictionary(p => p.Key, p => (string?)p.Value, StringComparer.Ordinal);
+        Dictionary<string, string?> With(params (string Key, string Value)[] more) => more.Append((Key: "recordType", Value: key)).ToDictionary(p => p.Key, p => (string?)p.Value, StringComparer.Ordinal);
         GridDataRequest Rows(Dictionary<string, string?> parameters, int size = 20, string? search = null) => new(new GridRequest(1, size, [], [], search), "en", ["Reader"], "sara", parameters);
         try
         {

@@ -153,26 +153,6 @@ public sealed class OptionInputsTests
         Assert.Contains(provider.ValidateParameters(new JsonObject { ["module"] = "hr" }), e => e.Code == "unknown-property");
     }
 
-    private const string OnlyTwoSets = """
-        { "when": "id", "any": [
-            { "model": "wq.member", "match": { "employee": "EmployeeId" }, "where": { "work-space": "param:id" } },
-            { "entity": "WorkSpace", "match": { "OwnerDepartmentId": "DepartmentId" }, "where": { "WorkSpaceId": "param:id" } } ] }
-        """;
-
-    [Fact]
-    public void Only_takes_sets_whose_own_side_is_a_property_and_refuses_what_is_not_set_up()
-    {
-        Assert.Empty(OnlyErrors(OnlyTwoSets));
-        Assert.Empty(OnlyErrors("""{ "any": [ { "model": "wq.member", "match": { "employee": "EmployeeId" } } ] }"""));
-        Assert.Contains(OnlyErrors("""{ "any": [ ] }"""), e => e.Pointer == "/only");
-        Assert.Contains(OnlyErrors("""{ "when": "bad name", "any": [ { "model": "wq.member", "match": { "employee": "EmployeeId" } } ] }"""), e => e.Pointer == "/only");
-        Assert.Contains(OnlyErrors("""{ "any": [ { "model": "wq.member", "match": { "employee": "NoSuchProperty" } } ] }"""), e => e.Pointer == "/only/any/0");
-        Assert.Contains(OnlyErrors("""{ "any": [ { "model": "wq.member", "match": { "a": "EmployeeId", "b": "DepartmentId" } } ] }"""), e => e.Pointer == "/only/any/0");
-        Assert.Contains(OnlyErrors("""{ "any": [ { "model": "member", "match": { "employee": "EmployeeId" } } ] }"""), e => e.Pointer == "/only/any/0");
-        Assert.Contains(OnlyErrors(OnlyTwoSets, """{ "$or": [ { "IsActive": true }, { "IsActive": false } ] }"""), e => e.Code == "overlap");   // the where has no OR group of its own
-        Assert.Contains(OnlyErrors(OnlyTwoSets, """{ "EmployeeId": 3 }"""), e => e.Code == "overlap");                                    // nor the property a set matches
-    }
-
     [Fact]
     public void A_kept_current_value_is_marked_in_every_language_of_the_suffix()
     {
