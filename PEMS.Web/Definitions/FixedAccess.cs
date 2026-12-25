@@ -50,8 +50,7 @@ public sealed class FixedModelCheck(EntityCatalog catalog, FixedModels package) 
         if (root is null) return null;
         if (package.PayloadOf(key) is { } shipped)
             return JsonNode.DeepEquals(root, JsonNode.Parse(shipped)) ? null : new("", "fixed-access", "Def_Err_Type",
-                "The access of this model is fixed: its table, fields and access come with the product and cannot be changed here.",
-                "دسترسیِ این مدل ثابت است: جدول، فیلدها و دسترسیِ آن همراه محصول می‌آید و اینجا تغییر نمی‌کند.");
+                "The access of this model is fixed: it comes with the product and cannot be changed here.", "دسترسیِ این مدل ثابت است: همراه محصول می‌آید و اینجا تغییر نمی‌کند.");
         if (root[FixedModels.Property] is not null)
             return new("/" + FixedModels.Property, "not-allowed", "Def_Err_Type", "Only a model that comes with the product has a fixed access.", "فقط مدلی که همراه محصول می‌آید دسترسیِ ثابت دارد.");
         if (ModelAdoption.Parse(root["adopt"]) is not { } adopt || FixedAccess.Foreign(key, adopt, catalog, RecordWhere.Model, package) is not { Count: > 0 } foreign) return null;

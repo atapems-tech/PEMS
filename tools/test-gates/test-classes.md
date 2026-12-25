@@ -4,11 +4,11 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 
 | Tier | Files | Tests (Fact/Theory attributes) |
 |---|---|---|
-| free | 327 | 2431 |
+| free | 329 | 2435 |
 | source-scan | 102 | 823 |
-| in-memory | 127 | 986 |
+| in-memory | 125 | 973 |
 | host | 3 | 9 |
-| sql | 35 | 153 |
+| sql | 37 | 168 |
 
 | Tier | File | Classes | Tests |
 |---|---|---|---|
@@ -30,6 +30,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Common/DataGridPageSizeTests.cs | DataGridPageSizeTests | 5 |
 | free | Definitions/ActionConventionsTests.cs | ActionConventionsTests | 5 |
 | free | Definitions/ActionJsonValuesTests.cs | ActionJsonValuesTests | 4 |
+| free | Definitions/AdminAuditDefinitionsTests.cs | AdminAuditDefinitionsTests | 2 |
 | free | Definitions/AdminDefinitionTablesTests.cs | AdminDefinitionTablesTests | 7 |
 | free | Definitions/AdminModuleTests.cs | AdminModuleTests | 7 |
 | free | Definitions/AggregateGroupsTests.cs | AggregateGroupsTests | 7 |
@@ -63,6 +64,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/DefinitionEditorOperationsTests.cs | DefinitionEditorOperationsTests | 9 |
 | free | Definitions/DefinitionEditorPageTests.cs | DefinitionEditorPageTests | 4 |
 | free | Definitions/DefinitionEditorRowsTests.cs | DefinitionEditorRowsTests | 4 |
+| free | Definitions/DefinitionGrantPagesTests.cs | DefinitionGrantPagesTests | 1 |
 | free | Definitions/DefinitionGuardTests.cs | DefinitionGuardTests | 3 |
 | free | Definitions/DefinitionHistoryTests.cs | DefinitionHistoryTests | 5 |
 | free | Definitions/DefinitionKindHarnessTests.cs | DefinitionKindHarnessTests | 3 |
@@ -221,7 +223,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/RecordLookupLabelTests.cs | RecordLookupLabelTests, W2Person | 8 |
 | free | Definitions/RecordLookupTreeTests.cs | RecordLookupTreeTests | 6 |
 | free | Definitions/RecordLookupsTests.cs | RecordLookupsTests | 10 |
-| free | Definitions/RecordNearestTests.cs | RecordNearestTests | 4 |
+| free | Definitions/RecordNearestTests.cs | RecordNearestTests | 5 |
 | free | Definitions/RecordOrderAndListTextTests.cs | RecordOrderAndListTextTests | 9 |
 | free | Definitions/RecordPairsProviderTests.cs | RecordPairsProviderTests | 6 |
 | free | Definitions/RecordPilotInputsTests.cs | RecordPilotInputsTests | 7 |
@@ -363,7 +365,6 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | in-memory | Cmms/EquipmentClassificationAndFailureTaxonomyTests.cs | EquipmentClassificationAndFailureTaxonomyTests | 10 |
 | in-memory | Cmms/WorkflowAdministrationTests.cs | WorkflowAdministrationTests | 14 |
 | in-memory | Definitions/ActorStampingTests.cs | ActorStampingTests | 2 |
-| in-memory | Definitions/AdminAuditDefinitionsTests.cs | AdminAuditDefinitionsTests | 7 |
 | in-memory | Definitions/AiReviewShippedTests.cs | AiReviewShippedTests | 9 |
 | in-memory | Definitions/AuditTemporaryKeySqlTests.cs | AuditTemporaryKeySqlTests | 1 |
 | in-memory | Definitions/AuthorizationReportDefinitionsTests.cs | AuthorizationReportDefinitionsTests | 2 |
@@ -372,9 +373,8 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | in-memory | Definitions/DatabaseViewEntityTests.cs | DatabaseViewEntityTests | 3 |
 | in-memory | Definitions/DefaultAccessTests.cs | DefaultAccessTests | 3 |
 | in-memory | Definitions/DefinitionCutoverTests.cs | DefinitionCutoverTests | 14 |
-| in-memory | Definitions/DefinitionGrantPagesTests.cs | DefinitionGrantPagesTests | 3 |
 | in-memory | Definitions/DefinitionGrantsTests.cs | DefinitionGrantsTests | 3 |
-| in-memory | Definitions/EntityDefinitionsTests.cs | EntityDefinitionsTests | 20 |
+| in-memory | Definitions/EntityDefinitionsTests.cs | EntityDefinitionsTests | 19 |
 | in-memory | Definitions/FileActionsTests.cs | FileActionsTests | 30 |
 | in-memory | Definitions/FlowLifecycleInputsTests.cs | FlowLifecycleInputsTests | 12 |
 | in-memory | Definitions/FlowStepRulesTests.cs | FlowStepRulesTests | 7 |
@@ -415,7 +415,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | in-memory | Definitions/ReferenceDataApplierTests.cs | ReferenceDataApplierTests | 21 |
 | in-memory | Definitions/ReferenceTableAddOnlyTests.cs | ReferenceTableAddOnlyTests | 4 |
 | in-memory | Definitions/RefusalTextsTests.cs | RefusalTextsTests | 7 |
-| in-memory | Definitions/RolesDefinitionsTests.cs | RolesDefinitionsTests | 6 |
+| in-memory | Definitions/RolesDefinitionsTests.cs | RolesDefinitionsTests | 4 |
 | in-memory | Definitions/SeededFlowParityTests.cs | SeededFlowParityTests | 7 |
 | in-memory | Definitions/ShippedContainerDraftsTests.cs | ShippedPackageWorld, ShippedContainerDraftsTests | 14 |
 | in-memory | Definitions/ShippedWorkflowsTests.cs | ShippedWorkflowsTests | 13 |
@@ -580,6 +580,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | sql | Definitions/CriticalityRaceSqlTests.cs | CriticalityRaceSqlTests | 3 |
 | sql | Definitions/EntityFlowCutoverSqlTests.cs | EntityFlowCutoverSqlTests | 5 |
 | sql | Definitions/EntityFlowCutoverTests.cs | EntityFlowCutoverTests | 19 |
+| sql | Definitions/FixedAccessTests.cs | FixedAccessTests | 9 |
 | sql | Definitions/ModelAdoptionWave2Tests.cs | ModelAdoptionWave2Tests, W2Paper, W2VendorPaper | 19 |
 | sql | Definitions/ModelAttachmentsSqlTests.cs | ModelAttachmentsSqlTests | 1 |
 | sql | Definitions/ModelFlowActorChainSqlTests.cs | ModelFlowActorChainSqlTests | 1 |
@@ -593,6 +594,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | sql | Definitions/ModelReferenceDataSqlTests.cs | ModelReferenceDataSqlTests | 2 |
 | sql | Definitions/ModelViewsSqlTests.cs | ModelViewsSqlTests | 4 |
 | sql | Definitions/OptionSearchTests.cs | OptionSearchTests | 6 |
+| sql | Definitions/PlatformModelsShippedTests.cs | PlatformModelsShippedTests | 6 |
 | sql | Definitions/RecordFilesSqlTests.cs | RecordFilesSqlTests | 1 |
 | sql | Definitions/RecordReadPermissionTests.cs | RecordReadPermissionTests | 12 |
 | sql | Definitions/RecordReminderSqlTests.cs | RecordReminderSqlTests | 1 |
