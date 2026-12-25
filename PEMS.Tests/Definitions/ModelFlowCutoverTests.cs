@@ -586,6 +586,6 @@ public sealed class ModelFlowCutoverTests : IDisposable
 
         Assert.Null(CutoverLegacy.Of(root));   // the start step skips it
         Assert.Empty(ModelFlowCutover.Problems(root, Flow));
-        Assert.Empty(await new ModelFlowCutoverCheck(new StubDefinitionStore()).CheckAsync("core", "desk.request", json));
+        Assert.Empty(await new ModelFlowCutoverCheck().CheckAsync("core", "desk.request", json));
     }
 }

@@ -56,7 +56,7 @@ public sealed class ShippedPackageWorld
         var kinds = ShippedKinds.Build(registry, new ComponentManifestCatalog(registry));
         var services = new ServiceCollection().AddSingleton(new RecordTypeRegistry(store)).BuildServiceProvider();
         var definitions = new DefinitionService(db, kinds, new DefinitionLimits(), store, null, null,
-            [new ScreenFieldsCheck(db), new EntityFlowCheck(), new ModelFlowCutoverCheck(store), new ModelFlowKeyedCheck(db, services)]);
+            [new ScreenFieldsCheck(db), new EntityFlowCheck(), new ModelFlowCutoverCheck(), new ModelFlowKeyedCheck(db, services)]);
         var derived = new DerivedDefinitions(store);
         var impact = new DefinitionImpactService(db, kinds, derived);
         var settings = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Definitions:ProtectedDefinitions"] = protectedDefinitions }).Build();

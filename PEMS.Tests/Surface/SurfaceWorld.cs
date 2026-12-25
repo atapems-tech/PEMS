@@ -147,7 +147,7 @@ internal sealed class SurfaceWorld : IDisposable
         var problems = new List<string>();
         await Step("ModelPermissions", async () => problems.AddRange(await ModelPermissions.ApplyAsync(s)));
         await Step("PermissionSetApplier", async () => problems.AddRange(await PermissionSetApplier.ApplyAsync(s)));
-        await Step("ResponsibilityRows", () => PEMS.Persistence.Workflow.ResponsibilityRows.ApplyAsync(s));
+        await Step("ResponsibilityRows", () => PEMS.Persistence.Workflow.ResponsibilityRows.ApplyAsync(s, default));
         await Step("AccessControlSeeder", () => PEMS.Persistence.Seed.AccessControlSeeder.SeedFromLegacyAsync(s));
         await Step("SidebarMenuSync", () => PEMS.Web.Navigation.SidebarMenuSync.ApplyAsync(s));
         world.Problems = problems.Distinct().ToList();
