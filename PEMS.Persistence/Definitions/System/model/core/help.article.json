@@ -1062,7 +1062,7 @@
               "id": "head",
               "component": "record-view",
               "inputs": {
-                "id": "help-article-head",
+                "id": "help-article-row",
                 "fields": [
                   { "key": "title", "label": { "en": "Title", "fa": "عنوان" } },
                   "category",
