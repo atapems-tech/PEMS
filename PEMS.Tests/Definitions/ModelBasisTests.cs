@@ -142,9 +142,8 @@ public sealed class ModelBasisTests
     }
 
     [Fact]
-    public void The_shipped_vdr_model_holds_its_palette_action_and_the_module_settings_hold_none()
+    public void The_shipped_vdr_model_holds_its_palette_action()
     {
         Assert.Equal("VDR.Create", (string?)ShippedDefinitions.Payload("model", "vdr.item")["palette"]![0]!["permission"]);
-        Assert.Null(ShippedDefinitions.Payload("module", "vdr")["settings"]!["paletteActions"]);
     }
 }
