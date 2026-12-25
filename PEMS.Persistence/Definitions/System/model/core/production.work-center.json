@@ -1,0 +1,48 @@
+{
+  "kind": "model",
+  "key": "production.work-center",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Work center",
+    "fa": "مرکز کاری"
+  },
+  "description": {
+    "en": "The places where production runs, on the ProductionWorkCenters table.",
+    "fa": "جاهایی که تولید در آن‌ها انجام می‌شود، روی جدول ProductionWorkCenters."
+  },
+  "payload": {
+    "model": {
+      "module": "production",
+      "slug": "work-center",
+      "titleField": "name"
+    },
+    "storage": {
+      "adopt": {
+        "table": { "name": "ProductionWorkCenters", "key": "ProductionWorkCenterId" },
+        "write": true,
+        "columns": { "code": "Code", "name": "Name", "functional-location": "FunctionalLocationId", "equipment": "EquipmentId", "description": "Description" },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+      }
+    },
+    "fields": [
+      { "slug": "code", "type": "text", "title": {"en": "Work center code (e.g. LINE-01)", "fa": "کد مرکز کار (مثلاً LINE-01)"}, "maxLength": 30, "required": true },
+      { "slug": "name", "type": "text", "title": {"en": "Work center name", "fa": "نام مرکز کار (خط تولید / واحد)"}, "maxLength": 150, "required": true },
+      {
+        "slug": "functional-location",
+        "type": "lookup",
+        "title": { "en": "Functional location (plant / unit)", "fa": "موقعیت عملیاتی (واحد / سالن)" },
+        "target": "assets.functional-location",
+        "required": true
+      },
+      { "slug": "equipment", "type": "lookup", "title": {"en": "Primary equipment (optional)", "fa": "تجهیز اصلی (اختیاری)"}, "target": "assets.equipment" },
+      { "slug": "description", "type": "text", "title": {"en": "Description & capacity notes", "fa": "توضیحات و مشخصات ظرفیت"}, "multiline": true }
+    ],
+    "access": {
+      "everyone": ["read", "create"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "rowAccess": { "default": "none", "rules": [{"permission": "Production.View"}] },
+      "gates": { "create": {"permission": "Production.Create"} }
+    }
+  }
+}

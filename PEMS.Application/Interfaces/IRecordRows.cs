@@ -19,9 +19,6 @@ public interface IRecordRows
     /// <summary>How many rows of <paramref name="recordType"/> <paramref name="where"/> keeps.</summary>
     Task<int> CountAsync(string recordType, JsonObject? where = null, CancellationToken ct = default);
 
-    /// <summary>How many rows <paramref name="where"/> keeps for each of <paramref name="values"/> of the lookup (or whole-number) field <paramref name="field"/>; a value without rows is 0.</summary>
-    Task<Dictionary<int, int>> CountByAsync(string recordType, string field, IReadOnlyCollection<int> values, JsonObject? where = null, CancellationToken ct = default);
-
     /// <summary>Changes the row <paramref name="id"/> of <paramref name="recordType"/> with the write steps of the model; null when it was written, else the refusal text.</summary>
     Task<string?> UpdateAsync(string recordType, int id, IReadOnlyDictionary<string, object?> changes, string? userName = null, CancellationToken ct = default);
 }

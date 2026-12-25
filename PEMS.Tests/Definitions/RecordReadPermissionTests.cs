@@ -1,6 +1,3 @@
-using System.Data;
-using System.Data.Common;
-using System.Diagnostics.CodeAnalysis;
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -175,12 +172,23 @@ public sealed class RecordReadPermissionTests
             }
             if (Payload(type)["access"]!["rowAccess"]!["rules"]!.AsArray().Any(r => (bool?)r!["everyone"] == true)) return;   // its own rules decide row by row for every reader (a letter)
             read++;
+            if (part["permission"] is null && Type(type).Grants.Any(g => g.Permission == permission)) { await Granted(part, type, permission, where); return; }
             Assert.True((string?)part["permission"] is { } reads && (reads == permission || named.Contains(reads)), $"{where} reads {type} without the permission {permission}.");
             permission = (string)part["permission"]!;
             var services = new ServiceCollection().AddSingleton<IDefinitionAccess>(new Grants(("Reader", permission))).AddSingleton<IDefinitionStore, Shipped>().AddSingleton<RecordTypeRegistry>().BuildServiceProvider();
             var bound = await RecordAccess.RowsForAsync(services, Type(type), null, ["Reader"], default);
             Assert.True(Rows(bound!, "Reader") == "1 = 0", $"A holder of {permission} reads {type} directly.");   // the list, the record, the options: no row
             Assert.Null(Rows((await RecordAccess.ReaderAsync(services, Type(type), permission, ["Reader"], default))!, "Reader"));   // the part: its rows
+        }
+        // SCRUM-1398: the model itself grants the permission the fields of the source (access.grants): the holder reads the source and not the rows, and nobody reads it without the permission
+        async Task Granted(JsonObject source, string type, string permission, string where)
+        {
+            static IServiceProvider Holds(params (string Role, string Permission)[] held)
+                => new ServiceCollection().AddSingleton<IDefinitionAccess>(new Grants(held)).AddSingleton<IDefinitionStore, Shipped>().AddSingleton<RecordTypeRegistry>().BuildServiceProvider();
+            var asked = source.ToDictionary(p => p.Key, p => p.Value is JsonValue v && v.TryGetValue<string>(out var text) ? text : p.Value?.ToJsonString(), StringComparer.Ordinal);
+            Assert.True((await RecordFieldGrants.GateAsync(Holds(("Reader", permission)), asked, ["Reader"], default)).May, $"{where} reads more of {type} than the model grants to {permission}.");
+            Assert.False((await RecordFieldGrants.GateAsync(Holds(), asked, ["Reader"], default)).May, $"{where} reads {type} without {permission}.");
+            Assert.True(Rows((await RecordAccess.RowsForAsync(Holds(("Reader", permission)), Type(type), null, ["Reader"], default))!, "Reader") == "1 = 0", $"A holder of {permission} reads {type} directly.");
         }
         async Task Lookups(JsonNode? lookups, string? of, string? permission, string where)
         {
@@ -216,6 +224,20 @@ public sealed class RecordReadPermissionTests
         Assert.True(read > 0);
     }
 
+    /// <summary>SCRUM-1398: the maintenance roles of a team are offered as "role (discipline)"; the discipline shows to who its model grants the name, and is left out for another reader.</summary>
+    [Theory]
+    [InlineData("Team.View", true)]
+    [InlineData("Crew.View", false)]
+    public async Task A_choice_shows_the_label_of_a_looked_up_row_to_who_may_read_it(string permission, bool shown)
+    {
+        var source = ShippedDefinitions.Payload("data-source", "team-maintenance-roles")["parameters"]!;
+        var holder = new ServiceCollection().AddSingleton<IDefinitionAccess>(new Grants(("Reader", permission))).AddSingleton<IDefinitionStore, Shipped>().AddSingleton<RecordTypeRegistry>().BuildServiceProvider();
+        var labels = await RecordOptionLabels.SqlAsync(holder, Type((string)source["recordType"]!), (string)source["label"]!, new HashSet<string>(), ["Reader"], "en", default);
+        Assert.Equal(["name", "discipline.name"], labels.Keys);
+        Assert.NotEqual(RecordOptionLabels.Unseen, labels["name"]);
+        Assert.Equal(shown, labels["discipline.name"] != RecordOptionLabels.Unseen);
+    }
+
     // ---------------------------------------------------------------- workflow.start, run
 
     private sealed class Shipped : IDefinitionStore
@@ -223,47 +245,6 @@ public sealed class RecordReadPermissionTests
         public Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
             => Task.FromResult(ShippedDefinitions.Exists(kind, key) ? new PublishedDefinition(kind, key, "core", 1, ShippedDefinitions.Payload(kind, key).ToJsonString(), key) : null);
         public Task<IReadOnlyList<PublishedDefinition>> ListPublishedAsync(string kind, string appKey = "core", CancellationToken ct = default) => Task.FromResult<IReadOnlyList<PublishedDefinition>>([]);
-    }
-
-    /// <summary>A connection that answers without a server: a query returns one row of empty columns, a row access question is true unless its condition lets nobody through.</summary>
-    private sealed class OneRowConnection : DbConnection
-    {
-        private ConnectionState _state = ConnectionState.Closed;
-        [AllowNull] public override string ConnectionString { get; set; } = "";
-        public override string Database => "";
-        public override string DataSource => "";
-        public override string ServerVersion => "16.0";
-        public override ConnectionState State => _state;
-        public override void ChangeDatabase(string databaseName) { }
-        public override void Open() => _state = ConnectionState.Open;
-        public override void Close() => _state = ConnectionState.Closed;
-        protected override DbTransaction BeginDbTransaction(IsolationLevel isolationLevel) => throw new NotSupportedException();
-        protected override DbCommand CreateDbCommand() => new Command { Connection = this };
-
-        private sealed class Command : DbCommand
-        {
-            private readonly Microsoft.Data.SqlClient.SqlCommand _parameters = new();   // only its parameter list is used
-            [AllowNull] public override string CommandText { get; set; } = "";
-            public override int CommandTimeout { get; set; }
-            public override CommandType CommandType { get; set; } = CommandType.Text;
-            public override bool DesignTimeVisible { get; set; }
-            public override UpdateRowSource UpdatedRowSource { get; set; }
-            protected override DbConnection? DbConnection { get; set; }
-            protected override DbParameterCollection DbParameterCollection => _parameters.Parameters;
-            protected override DbTransaction? DbTransaction { get; set; }
-            public override void Cancel() { }
-            public override void Prepare() { }
-            public override int ExecuteNonQuery() => throw new NotSupportedException(CommandText);
-            public override object? ExecuteScalar() => CommandText.Contains("1 = 0", StringComparison.Ordinal) ? 0 : 1;
-            protected override DbParameter CreateDbParameter() => new Microsoft.Data.SqlClient.SqlParameter();
-            protected override DbDataReader ExecuteDbDataReader(CommandBehavior behavior)
-            {
-                var table = new DataTable();
-                foreach (var _ in CommandText[..CommandText.IndexOf(" FROM ", StringComparison.Ordinal)].Split(", ")) table.Columns.Add();
-                table.Rows.Add(table.NewRow());
-                return table.CreateDataReader();
-            }
-        }
     }
 
     /// <summary>The shipped workflow.start step of the action, run for a user who holds <paramref name="permission"/>: a receipt with a held line, an issued requisition, a submitted order.</summary>

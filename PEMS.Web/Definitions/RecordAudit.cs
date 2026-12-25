@@ -38,7 +38,7 @@ public static class RecordAudit
         var columns = new List<RecordAuditColumn>();
         void Add(string column, string name, object? given, bool masked)
         {
-            if (!Among(PEMSDbContext.NeverAuditedProperties, name)) columns.Add(new RecordAuditColumn(column, name, given, masked || Among(PEMSDbContext.MaskedAuditProperties, name)));
+            if (!Among(PEMSDbContext.NeverAuditedProperties, name)) columns.Add(new RecordAuditColumn(column, name, given, masked || AdoptedSecrets.Has(type.Adopt, RecordWhere.Model, name)));
         }
         foreach (var (field, value) in changes)
         {

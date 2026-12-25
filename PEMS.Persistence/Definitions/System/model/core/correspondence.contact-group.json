@@ -300,8 +300,8 @@
         "description": { "en": "Correspondents (letter compose)", "fa": "طرف‌های مکاتبه (نگارش نامه)" },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": { "entity": "CorrespondentParty", "value": "CorrespondentPartyId", "label": "Name", "active": "IsActive", "orderBy": "Name" }
+          "provider": "record-options",
+          "parameters": { "recordType": "correspondence.party", "label": "name", "permission": "Correspondence.Create" }
         }
       }
     }

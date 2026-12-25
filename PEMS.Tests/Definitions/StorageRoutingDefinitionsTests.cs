@@ -12,10 +12,9 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
-/// <summary>SCRUM-649: the storage routing page. The service (StorageRouteService) writes and validates through operations (administrators only); the entity layer lists the rows and loads the edit form; the provider is exposed by name only.</summary>
+/// <summary>SCRUM-649: the storage routing page. The service (StorageRouteService) writes and validates through operations (administrators only); the rows and the edit form are read through the models (PlatformModelsShippedTests).</summary>
 public sealed class StorageRoutingDefinitionsTests
 {
-    private static readonly EntityCatalog Entities = EntityCatalog.Default();
     private static readonly OperationCatalog Operations = OperationCatalog.Scan(typeof(PemsOperationAttribute).Assembly);
     private static readonly string[] Admin = ["SystemAdmin"];
 
@@ -51,9 +50,6 @@ public sealed class StorageRoutingDefinitionsTests
         int id;
         using (var db = PemsDbContextFactory.CreateInMemory(name)) { var r = await db.Set<StorageRoute>().SingleAsync(); id = r.StorageRouteId; Assert.Equal(("VDR", 3), (r.Module, r.StorageProviderId)); }
 
-        var loaded = await new EntityRecordLoader(scopes, Entities).LoadAsync(Params("storage-routing-edit"), id.ToString(), Admin, CancellationToken.None);
-        Assert.Equal(("VDR", "3"), (loaded!["module"], loaded["storageProviderId"]));
-
         var saved = await ops.ExecuteAsync(Run("storage-routing-edit", Admin, ("id", id.ToString()), ("module", "VDR"), ("storageProviderId", "3"), ("relativeRootPath", "vdr/files"), ("isEnabled", "true"), ("priority", "5")), CancellationToken.None);
         Assert.True(saved.Ok, saved.FormError?.ToString());
         using (var db = PemsDbContextFactory.CreateInMemory(name)) Assert.Equal(("vdr/files", 5), ((await db.Set<StorageRoute>().SingleAsync()).RelativeRootPath, (await db.Set<StorageRoute>().SingleAsync()).Priority));
@@ -63,14 +59,11 @@ public sealed class StorageRoutingDefinitionsTests
     }
 
     [Fact]
-    public async Task Only_an_administrator_can_write_and_the_provider_options_never_carry_credentials()
+    public async Task Only_an_administrator_can_write()
     {
         var (scopes, _) = Setup();
         var refused = await new OperationInvokeAction(scopes, Operations).ExecuteAsync(Run("storage-routing-create", ["Planner"], ("module", "VDR"), ("storageProviderId", "3"), ("isEnabled", "true")), CancellationToken.None);
         Assert.False(refused.Ok);
-        Assert.DoesNotContain(Entities.Get("StorageProvider")!.Readable, p => p.Contains("Password", StringComparison.OrdinalIgnoreCase) || p.Contains("Secret", StringComparison.OrdinalIgnoreCase));       // SCRUM-648: the edit form needs host and user name, never the password
-        Assert.Empty(Entities.Get("StorageProvider")!.Writable);
-        Assert.Empty(Entities.Get("StorageRoute")!.Writable);
     }
 
     [Theory]

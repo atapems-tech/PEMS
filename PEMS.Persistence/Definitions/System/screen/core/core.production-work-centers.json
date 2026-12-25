@@ -173,39 +173,23 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "ProductionWorkCenter",
-            "fields": [
-              "Code",
-              "Name",
-              "FunctionalLocationId",
-              "EquipmentId",
-              "Description",
-              "IsActive",
-              "CreatedDate"
-            ],
-            "search": [
-              "Code",
-              "Name",
-              "Description"
-            ],
-            "sort": [
-              "Code"
-            ],
+            "recordType": "production.work-center",
+            "fields": ["code", "name", "functional-location", "equipment", "description", "is-active", "created-at"],
+            "as": {
+              "equipment": "equipmentText",
+              "functionalLocationId": "functional-location",
+              "equipmentId": "equipment",
+              "isActive": "is-active",
+              "createdDate": "created-at",
+              "productionWorkCenterId": "id"
+            },
+            "search": ["code", "name", "description"],
+            "sort": ["code"],
             "lookups": [
-              {
-                "name": "functionalLocation",
-                "entity": "FunctionalLocation",
-                "foreignKey": "FunctionalLocationId",
-                "label": "{Code} - {Name}"
-              },
-              {
-                "name": "equipment",
-                "entity": "Equipment",
-                "foreignKey": "EquipmentId",
-                "label": "{TagNumber} - {Name}"
-              }
+              { "name": "functionalLocation", "field": "functional-location", "label": "{code} - {name}", "byGrant": true },
+              { "name": "equipmentText", "field": "equipment", "label": "{tag-number} - {name}", "byGrant": true }
             ]
           }
         }

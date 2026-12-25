@@ -19,8 +19,6 @@ public interface IRolesTestService
     [PemsOperation("RolesTest", "Open")]
     Task<bool> OpenAsync(int id);
 
-    [PemsOperation("RolesTest", "Check")]
-    Task<(bool Success, string? Error)> CheckAsync(string name);
 
     [PemsOperation("RolesTest", "Tell")]
     Task<OperationAnswer> TellAsync(int id);
@@ -32,14 +30,12 @@ public sealed class RolesTestService : IRolesTestService
     public Task<bool> AdminAsync(int id) { Last = "admin " + id; return Task.FromResult(true); }
     public Task<bool> OpenAsync(int id) { Last = "open " + id; return Task.FromResult(true); }
     public Task<OperationAnswer> TellAsync(int id) => Task.FromResult(id switch { 1 => new OperationAnswer(true, "Done: form a.", "انجام شد: فرم a."), 2 => new OperationAnswer(false, "Not now.", "اکنون نه."), 3 => (false, "One text."), _ => (true, null) });
-    public Task<(bool Success, string? Error)> CheckAsync(string name) => Task.FromResult(name == "Bad" ? (false, "The service refuses this name.") : (true, (string?)null));
 }
 
-/// <summary>SCRUM-773 (an operation names the roles that may run it) and SCRUM-774 (an entity create or update runs a validation operation before it writes).</summary>
+/// <summary>SCRUM-773 (an operation names the roles that may run it).</summary>
 public sealed class OperationRolesAndValidationTests
 {
     private static readonly OperationCatalog Operations = OperationCatalog.Scan(typeof(OperationRolesAndValidationTests).Assembly);
-    private static readonly EntityCatalog Entities = EntityCatalog.Default();
 
     private sealed class Access : IDefinitionAccess
     {
@@ -53,9 +49,6 @@ public sealed class OperationRolesAndValidationTests
             .AddScoped<IRolesTestService, RolesTestService>().AddSingleton(Operations).BuildServiceProvider();
         return (sp.GetRequiredService<IServiceScopeFactory>(), db);
     }
-
-    private static JsonObject Shipped(string kind, string key)
-        => (JsonObject)PEMS.Tests.TestSupport.ShippedDefinitions.Load(kind, key)!["payload"]!;
 
     private static string En(PEMS.UI.Abstractions.TranslatableText t) => t.Resolve(new CultureInfo("en"));
 
@@ -96,52 +89,5 @@ public sealed class OperationRolesAndValidationTests
         Assert.Equal(ok, outcome.Ok);
         var text = ok ? outcome.Message : outcome.FormError;
         Assert.Equal((en, fa), (text?.Resolve(new CultureInfo("en")), text?.Resolve(new CultureInfo("fa"))));
-    }
-
-    private static JsonObject WithValidation(string action)
-    {
-        var parameters = (JsonObject)Shipped("action", action)["parameters"]!.DeepClone();
-        parameters["validate"] = JsonNode.Parse("""{"model":"RolesTest","action":"Check","args":{"name":"field:name"}}""");
-        return parameters;
-    }
-
-    [Fact]
-    public async Task A_create_that_the_validation_operation_refuses_writes_nothing_and_shows_the_service_message()
-    {
-        var (scopes, name) = Setup();
-        var create = new EntityCreateAction(scopes, Entities);
-        var bad = await create.ExecuteAsync(Run("x", ["SystemAdmin"], WithValidation("departments-create"), ("code", "ENG"), ("name", "Bad")), CancellationToken.None);
-        Assert.False(bad.Ok);
-        Assert.Equal("The service refuses this name.", En(bad.FormError!));
-        using (var db = PemsDbContextFactory.CreateInMemory(name)) Assert.Empty(db.Departments);
-
-        var fine = await create.ExecuteAsync(Run("x", ["SystemAdmin"], WithValidation("departments-create"), ("code", "ENG"), ("name", "Fine")), CancellationToken.None);
-        Assert.True(fine.Ok, fine.FormError?.ToString());
-        using (var db = PemsDbContextFactory.CreateInMemory(name)) Assert.Equal("Fine", (await db.Departments.SingleAsync()).Name);
-    }
-
-    [Fact]
-    public async Task An_update_that_the_validation_operation_refuses_leaves_the_stored_row_as_it_was()
-    {
-        var (scopes, name) = Setup();
-        using (var db = PemsDbContextFactory.CreateInMemory(name)) { db.Departments.Add(new Department { DepartmentId = 4, Code = "OLD", Name = "Original" }); db.SaveChanges(); }
-        var update = new EntityUpdateAction(scopes, Entities);
-        var bad = await update.ExecuteAsync(Run("x", ["SystemAdmin"], WithValidation("departments-edit"), ("id", "4"), ("code", "OLD"), ("name", "Bad")), CancellationToken.None);
-        Assert.False(bad.Ok);
-        using (var db = PemsDbContextFactory.CreateInMemory(name)) Assert.Equal("Original", (await db.Departments.SingleAsync()).Name);
-
-        Assert.True((await update.ExecuteAsync(Run("x", ["SystemAdmin"], WithValidation("departments-edit"), ("id", "4"), ("code", "OLD"), ("name", "Renamed")), CancellationToken.None)).Ok);
-        using (var db = PemsDbContextFactory.CreateInMemory(name)) Assert.Equal("Renamed", (await db.Departments.SingleAsync()).Name);
-    }
-
-    [Fact]
-    public void A_validate_setting_that_is_not_an_operation_object_is_refused_at_load_and_an_unknown_operation_is_refused_at_run_time()
-    {
-        var (scopes, _) = Setup();
-        var parameters = (JsonObject)Shipped("action", "departments-create")["parameters"]!.DeepClone();
-        parameters["validate"] = "RolesTest.Check";
-        Assert.Contains(new EntityCreateAction(scopes, Entities).ValidateParameters(parameters), e => e.Pointer == "/validate");
-        parameters["validate"] = JsonNode.Parse("""{"model":"RolesTest","action":"Check"}""");
-        Assert.DoesNotContain(new EntityCreateAction(scopes, Entities).ValidateParameters(parameters), e => e.Pointer == "/validate");
     }
 }

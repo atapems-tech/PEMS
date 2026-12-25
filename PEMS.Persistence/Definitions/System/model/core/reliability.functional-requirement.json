@@ -1,0 +1,42 @@
+{
+  "kind": "model",
+  "key": "reliability.functional-requirement",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Functional requirement",
+    "fa": "الزام عملکردی"
+  },
+  "description": {
+    "en": "What an equipment class must do, the start of an RCM study, on the FunctionalRequirements table.",
+    "fa": "کاری که یک کلاس تجهیز باید انجام دهد، آغاز مطالعه‌ی RCM، روی جدول FunctionalRequirements."
+  },
+  "payload": {
+    "model": {
+      "module": "reliability",
+      "slug": "functional-requirement",
+      "titleField": "title"
+    },
+    "storage": {
+      "adopt": {
+        "table": { "name": "FunctionalRequirements", "key": "FunctionalRequirementId" },
+        "write": true,
+        "columns": { "equipment-class": "EquipmentClassId", "code": "Code", "title": "Title", "description": "Description", "required-function": "RequiredFunction" },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+      }
+    },
+    "fields": [
+      { "slug": "equipment-class", "type": "lookup", "title": {"en": "Equipment class", "fa": "کلاس تجهیز"}, "target": "assets.equipment-class", "required": true },
+      { "slug": "code", "type": "text", "title": {"en": "Code", "fa": "کد"}, "maxLength": 50, "required": true },
+      { "slug": "title", "type": "text", "title": {"en": "Title", "fa": "عنوان"}, "maxLength": 200, "required": true },
+      { "slug": "description", "type": "text", "title": {"en": "Description", "fa": "توضیحات"}, "multiline": true },
+      { "slug": "required-function", "type": "text", "title": {"en": "Required function", "fa": "کارکرد الزامی"}, "multiline": true }
+    ],
+    "access": {
+      "everyone": ["read", "create"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "rowAccess": { "default": "none", "rules": [{"permission": "RCMFMEA.View"}] },
+      "gates": { "create": {"permission": "RCMFMEA.Edit"} }
+    }
+  }
+}

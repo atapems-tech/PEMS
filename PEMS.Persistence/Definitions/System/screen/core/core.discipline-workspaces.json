@@ -206,32 +206,14 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
+          "provider": "record-aggregate",
           "parameters": {
-            "entity": "EngineeringDocument",
-            "where": {
-              "IsActive": true
-            },
-            "maxRows": 200000,
-            "groupBy": "DisciplineId",
-            "measures": [
-              {
-                "name": "documents",
-                "fn": "count"
-              },
-              {
-                "name": "pending",
-                "fn": "count",
-                "where": {
-                  "Status": {
-                    "in": [
-                      "Submitted",
-                      "Checked"
-                    ]
-                  }
-                }
-              }
-            ]
+            "recordType": "documents.item",
+            "groupBy": "discipline",
+            "as": { "disciplineId": "discipline" },
+            "where": { "is-active": true },
+            "measures": [{ "name": "documents", "fn": "count" }, { "name": "pending", "fn": "count", "where": { "status": { "in": ["Submitted", "Checked"] } } }],
+            "maxRows": 200000
           },
           "permission": "DisciplineWorkspace.View"
         }
@@ -248,20 +230,15 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
+          "provider": "record-aggregate",
           "parameters": {
-            "entity": "Equipment",
-            "where": {
-              "IsActive": true
-            },
-            "maxRows": 200000,
-            "groupBy": "DisciplineId",
-            "measures": [
-              {
-                "name": "equipment",
-                "fn": "count"
-              }
-            ]
+            "recordType": "assets.equipment",
+            "byGrant": true,
+            "groupBy": "discipline",
+            "as": { "disciplineId": "discipline" },
+            "where": { "is-active": true },
+            "measures": [{ "name": "equipment", "fn": "count" }],
+            "maxRows": 200000
           },
           "permission": "DisciplineWorkspace.View"
         }
@@ -278,32 +255,14 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
+          "provider": "record-aggregate",
           "parameters": {
-            "entity": "DisciplineTask",
-            "where": {
-              "IsActive": true,
-              "Status": {
-                "ne": "Completed"
-              }
-            },
-            "maxRows": 200000,
-            "groupBy": "DisciplineId",
-            "measures": [
-              {
-                "name": "open",
-                "fn": "count"
-              },
-              {
-                "name": "overdue",
-                "fn": "count",
-                "where": {
-                  "DueDate": {
-                    "lt": "$now"
-                  }
-                }
-              }
-            ]
+            "recordType": "workspace.discipline-task",
+            "groupBy": "discipline",
+            "as": { "disciplineId": "discipline" },
+            "where": { "is-active": true, "status": { "ne": "Completed" } },
+            "measures": [{ "name": "open", "fn": "count" }, { "name": "overdue", "fn": "count", "where": { "due-date": { "lt": "$now" } } }],
+            "maxRows": 200000
           },
           "permission": "DisciplineWorkspace.View"
         }

@@ -11,7 +11,7 @@ public static class RecordWhereLists
 {
     private static readonly char[] Separators = [',', ';', ' ', '\t', '\r', '\n'];
 
-    public static bool IsShape(JsonNode? operand) => EntityJson.Str(operand) is { } text && text.StartsWith(EntityFilters.ParamPrefix, StringComparison.Ordinal) && text.TrimEnd('?').Length > EntityFilters.ParamPrefix.Length;
+    public static bool IsShape(JsonNode? operand) => EntityJson.Str(operand) is { } text && text.StartsWith(WhereWords.ParamPrefix, StringComparison.Ordinal) && text.TrimEnd('?').Length > WhereWords.ParamPrefix.Length;
 
     /// <summary>The parts of a list text, each once, in their order. Pure.</summary>
     public static List<string> Parts(string? text) => (text ?? "").Split(Separators, StringSplitOptions.RemoveEmptyEntries).Distinct(StringComparer.Ordinal).ToList();
@@ -40,7 +40,7 @@ public static class RecordWhereLists
             foreach (var (op, operand) in (JsonObject)value!)
             {
                 if (op is not ("in" or "notIn") || !IsShape(operand)) { entry[op] = operand?.DeepClone(); continue; }
-                var asked = EntityJson.Str(operand)![EntityFilters.ParamPrefix.Length..];
+                var asked = EntityJson.Str(operand)![WhereWords.ParamPrefix.Length..];
                 var parts = Parts(parameter?.Invoke(asked.TrimEnd('?')));
                 if (parts.Count > 0) entry[op] = new JsonArray(parts.Select(p => (JsonNode?)JsonValue.Create(p)).ToArray());
                 else if (!asked.EndsWith('?')) return null;

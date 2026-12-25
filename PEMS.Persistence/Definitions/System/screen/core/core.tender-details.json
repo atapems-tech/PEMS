@@ -1353,16 +1353,15 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
+          "provider": "record-options",
           "permission": "Tender.View",
           "parameters": {
-            "entity": "TenderInvitedVendor",
-            "value": "VendorId",
-            "label": "{Vendor.Name}",
-            "where": {
-              "TenderId": "param:tenderId",
-              "IsActive": true
-            }
+            "recordType": "core.tender-invited-vendor",
+            "value": "vendor",
+            "label": "{vendor.Name}",
+            "activeOnly": false,
+            "where": { "tender": "param:tenderId", "is-active": true },
+            "permission": "Tender.View"
           }
         }
       },
@@ -1378,14 +1377,9 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
+          "provider": "record-options",
           "permission": "Tender.Edit",
-          "parameters": {
-            "entity": "Vendor",
-            "value": "VendorId",
-            "label": "Name",
-            "active": "IsActive"
-          }
+          "parameters": { "recordType": "core.vendor", "label": "name" }
         }
       },
       "tender-vendors": {
@@ -1400,27 +1394,21 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "permission": "Tender.View",
           "parameters": {
-            "entity": "TenderInvitedVendor",
-            "fields": [
-              "TenderId",
-              "VendorId",
-              "QualificationConfirmed"
-            ],
-            "search": [],
-            "where": {
-              "IsActive": true
+            "recordType": "core.tender-invited-vendor",
+            "fields": ["tender", "vendor", "qualification-confirmed"],
+            "as": {
+              "vendor": "vendorText",
+              "tenderId": "tender",
+              "vendorId": "vendor",
+              "qualificationConfirmed": "qualification-confirmed",
+              "tenderInvitedVendorId": "id"
             },
-            "lookups": [
-              {
-                "name": "vendor",
-                "entity": "Vendor",
-                "foreignKey": "VendorId",
-                "label": "Name"
-              }
-            ]
+            "where": { "is-active": true },
+            "lookups": [{ "name": "vendorText", "field": "vendor", "label": "Name" }],
+            "permission": "Tender.View"
           }
         }
       }

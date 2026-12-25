@@ -410,13 +410,11 @@
           },
           "transmittal-projects-opts": {
             "title": { "en": "Projects", "fa": "پروژه‌ها" },
-            "permission": "Transmittal.Create",
             "kind": "provider",
-            "provider": "entity-options",
-            "entity": "Project",
-            "value": "ProjectId",
-            "label": "ProjectName",
-            "active": "IsActive"
+            "provider": "record-options",
+            "recordType": "core.project",
+            "permission": "Transmittal.Create",
+            "label": "project-name"
           },
           "transmittal-chosen-snapshot": {
             "title": { "en": "The chosen documents with their revision and its official file", "fa": "مدارک انتخاب‌شده با ویرایش و پرونده‌ی رسمی آن" },

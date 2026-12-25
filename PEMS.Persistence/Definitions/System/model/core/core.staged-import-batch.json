@@ -568,13 +568,11 @@
           "equipment-import-project-options": {
             "title": { "en": "projects", "fa": "پروژه‌ها" },
             "description": { "en": "The active projects, for the upload form.", "fa": "پروژه‌های فعال برای فرم بارگذاری." },
-            "permission": "EquipmentImport.View",
             "kind": "provider",
-            "provider": "entity-options",
-            "entity": "Project",
-            "value": "ProjectId",
-            "label": "ProjectName",
-            "active": "IsActive"
+            "provider": "record-options",
+            "recordType": "core.project",
+            "permission": "EquipmentImport.View",
+            "label": "project-name"
           }
         }
       },
@@ -598,13 +596,11 @@
         "reads": {
           "equipment-scan-discipline-options": {
             "title": { "en": "Disciplines (tag scan)", "fa": "دیسیپلین‌ها (اسکن تگ)" },
-            "permission": "EquipmentImport.Create",
             "kind": "provider",
-            "provider": "entity-options",
-            "entity": "Discipline",
-            "value": "DisciplineId",
-            "label": "Name",
-            "active": "IsActive"
+            "provider": "record-options",
+            "recordType": "organization.discipline",
+            "permission": "EquipmentImport.Create",
+            "label": "name"
           }
         }
       },
@@ -733,13 +729,11 @@
         "reads": {
           "mdr-import-project-options-opts": {
             "title": { "en": "Projects", "fa": "پروژه‌ها" },
-            "permission": "MDRImport.View",
             "kind": "provider",
-            "provider": "entity-options",
-            "entity": "Project",
-            "value": "ProjectId",
-            "label": "ProjectName",
-            "active": "IsActive"
+            "provider": "record-options",
+            "recordType": "core.project",
+            "permission": "MDRImport.View",
+            "label": "project-name"
           }
         }
       },
@@ -875,13 +869,11 @@
         "reads": {
           "vdr-import-project-options-opts": {
             "title": { "en": "Projects", "fa": "پروژه‌ها" },
-            "permission": "VDR.View",
             "kind": "provider",
-            "provider": "entity-options",
-            "entity": "Project",
-            "value": "ProjectId",
-            "label": "ProjectName",
-            "active": "IsActive"
+            "provider": "record-options",
+            "recordType": "core.project",
+            "permission": "VDR.View",
+            "label": "project-name"
           }
         }
       },

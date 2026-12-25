@@ -1,0 +1,41 @@
+{
+  "kind": "model",
+  "key": "maintenance.role",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Maintenance role",
+    "fa": "نقش نگهداری"
+  },
+  "description": {
+    "en": "The roles of the people in a crew, on the MaintenanceRoles table; read only.",
+    "fa": "نقش نفرات در یک گروه کاری، روی جدول MaintenanceRoles؛ فقط خواندنی."
+  },
+  "payload": {
+    "model": {
+      "module": "maintenance",
+      "slug": "role",
+      "titleField": "name"
+    },
+    "storage": {
+      "adopt": {
+        "table": { "name": "MaintenanceRoles", "key": "MaintenanceRoleId" },
+        "write": false,
+        "columns": { "name": "Name", "discipline": "DisciplineId", "level": "Level", "is-crew-lead-role": "IsCrewLeadRole" },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+      }
+    },
+    "fields": [
+      { "slug": "name", "type": "text", "title": {"en": "Name", "fa": "نام"}, "maxLength": 150, "required": true },
+      { "slug": "discipline", "type": "lookup", "title": {"en": "Discipline", "fa": "دیسیپلین"}, "target": "organization.discipline", "required": true },
+      { "slug": "level", "type": "text", "title": {"en": "Level", "fa": "سطح"}, "maxLength": 20, "required": true },
+      { "slug": "is-crew-lead-role", "type": "bool", "title": {"en": "Leads a crew", "fa": "سرپرست گروه کاری"} }
+    ],
+    "access": {
+      "everyone": ["read"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "rowAccess": { "default": "none", "rules": [{"permission": "Crew.View"}] },
+      "grants": [{ "permission": "Team.View", "fields": ["name", "discipline", "is-active"] }]
+    }
+  }
+}

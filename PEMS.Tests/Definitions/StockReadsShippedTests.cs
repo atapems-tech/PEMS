@@ -14,8 +14,6 @@ public sealed class StockReadsShippedTests
     private static JsonObject J(string json) => JsonNode.Parse(json)!.AsObject();
 
     private static string[] Names(JsonNode? list) => list is JsonArray a ? a.Select(x => x is JsonObject o ? (string?)o["name"] ?? "" : (string?)x ?? "").ToArray() : [];
-    /// <summary>The text of a shipped screen file as it is written (a screen is a container: its pages, forms, sources and actions in one file).</summary>
-    private static string ScreenFile(string key) => File.ReadAllText(Directory.GetFiles(ShippedDefinitions.Folder, key + ".json", SearchOption.AllDirectories).Single());
 
     private static JsonObject Parameters(string source) => (JsonObject)ShippedDefinitions.Payload("data-source", source)["parameters"]!;
 
@@ -152,14 +150,14 @@ public sealed class StockReadsShippedTests
     }
 
     [Theory]
-    [InlineData("irn-purchase-orders", "PurchaseOrder")]
-    [InlineData("irn-stock-materials", "MaterialItem")]   // SCRUM-1384: searched on the server, without a number
-    public void The_choices_of_a_receipt_are_entity_options_read_with_the_create_permission(string source, string entity)
+    [InlineData("irn-purchase-orders", "core.purchase-order")]
+    [InlineData("irn-stock-materials", "warehouse.material-item")]   // SCRUM-1384: searched on the server, without a number
+    public void The_choices_of_a_receipt_are_records_read_with_the_create_permission(string source, string model)
     {
         var payload = ShippedDefinitions.Payload("data-source", source);
-        Assert.Equal("entity-options", (string?)payload["provider"]);
+        Assert.Equal("record-options", (string?)payload["provider"]);
         Assert.Equal("IRN.Create", (string?)payload["permission"]);
-        Assert.Equal(entity, (string?)payload["parameters"]!["entity"]);
+        Assert.Equal(model, (string?)payload["parameters"]!["recordType"]);
         Assert.Null(payload["parameters"]!["limit"]);
     }
 

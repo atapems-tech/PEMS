@@ -595,60 +595,29 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
+          "provider": "record-options",
           "permission": "Task.View",
           "parameters": {
-            "entity": "Employee",
-            "value": "EmployeeId",
-            "label": "{FirstName} {LastName}",
-            "active": "IsActive",
-            "orderBy": [
-              "FirstName",
-              "LastName"
-            ],
+            "recordType": "organization.employee",
+            "label": "{first-name} {last-name}",
             "model": "tasks.item",
             "field": "assigned-to",
-            "first": [
-              {
-                "value": "",
-                "label": {
-                  "fa": "بدون مسئول",
-                  "en": "Unassigned"
-                }
-              }
-            ],
-            "only": {
-              "when": "key",
-              "any": [
+            "order": ["first-name", "last-name"],
+            "where": {
+              "$when": [
                 {
-                  "model": "tasks.member",
-                  "match": {
-                    "employee": "EmployeeId"
-                  },
+                  "param": "key",
+                  "given": true,
                   "where": {
-                    "work-space": {
-                      "from": {
-                        "model": "tasks.work-space",
-                        "pick": "id",
-                        "where": {
-                          "key": "param:key"
-                        }
-                      }
-                    },
-                    "is-active": true
-                  }
-                },
-                {
-                  "model": "tasks.work-space",
-                  "match": {
-                    "owner-department": "DepartmentId"
-                  },
-                  "where": {
-                    "key": "param:key"
+                    "$or": [
+                      { "id": { "inRows": { "model": "tasks.member", "take": "employee", "where": { "work-space.key": "param:key", "is-active": true } } } },
+                      { "department": { "inRows": { "model": "tasks.work-space", "take": "owner-department", "where": { "key": "param:key" } } } }
+                    ]
                   }
                 }
               ]
-            }
+            },
+            "first": [{ "value": "", "label": { "fa": "بدون مسئول", "en": "Unassigned" } }]
           }
         }
       },
@@ -664,52 +633,29 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
+          "provider": "record-options",
           "permission": "Task.Create",
           "parameters": {
-            "entity": "Employee",
-            "value": "EmployeeId",
-            "label": "{FirstName} {LastName}",
-            "active": "IsActive",
-            "orderBy": [
-              "FirstName",
-              "LastName"
-            ],
+            "recordType": "organization.employee",
+            "label": "{first-name} {last-name}",
             "model": "tasks.item",
             "field": "assigned-to",
-            "first": [
-              {
-                "value": "",
-                "label": {
-                  "fa": "بدون مسئول",
-                  "en": "Unassigned"
-                }
-              }
-            ],
-            "only": {
-              "when": "id",
-              "any": [
+            "order": ["first-name", "last-name"],
+            "where": {
+              "$when": [
                 {
-                  "model": "tasks.member",
-                  "match": {
-                    "employee": "EmployeeId"
-                  },
+                  "param": "id",
+                  "given": true,
                   "where": {
-                    "work-space": "param:id",
-                    "is-active": true
-                  }
-                },
-                {
-                  "model": "tasks.work-space",
-                  "match": {
-                    "owner-department": "DepartmentId"
-                  },
-                  "where": {
-                    "id": "param:id"
+                    "$or": [
+                      { "id": { "inRows": { "model": "tasks.member", "take": "employee", "where": { "work-space": "param:id", "is-active": true } } } },
+                      { "department": { "inRows": { "model": "tasks.work-space", "take": "owner-department", "where": { "id": "param:id" } } } }
+                    ]
                   }
                 }
               ]
-            }
+            },
+            "first": [{ "value": "", "label": { "fa": "بدون مسئول", "en": "Unassigned" } }]
           }
         }
       },

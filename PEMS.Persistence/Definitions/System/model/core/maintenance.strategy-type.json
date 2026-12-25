@@ -28,7 +28,8 @@
           "name": "Name",
           "name-fa": "NameFa",
           "display-order": "DisplayOrder",
-          "system-default": "IsSystemDefault"
+          "system-default": "IsSystemDefault",
+          "description": "Description"
         },
         "system": {
           "is-active": "IsActive",
@@ -41,53 +42,18 @@
       }
     },
     "fields": [
-      {
-        "slug": "code",
-        "type": "text",
-        "title": {
-          "en": "Code",
-          "fa": "کد"
-        },
-        "maxLength": 50
-      },
-      {
-        "slug": "name",
-        "type": "text",
-        "title": {
-          "en": "Name",
-          "fa": "نام"
-        },
-        "maxLength": 200
-      },
-      {
-        "slug": "name-fa",
-        "type": "text",
-        "title": {
-          "en": "Persian name",
-          "fa": "نام فارسی"
-        },
-        "maxLength": 200
-      },
-      {
-        "slug": "display-order",
-        "type": "number",
-        "title": {
-          "en": "Order",
-          "fa": "ترتیب"
-        }
-      },
-      {
-        "slug": "system-default",
-        "type": "bool",
-        "title": {
-          "en": "Shipped row",
-          "fa": "ردیف پیش‌فرض سامانه"
-        }
-      }
+      { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "maxLength": 30, "required": true },
+      { "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "maxLength": 150, "required": true },
+      { "slug": "name-fa", "type": "text", "title": { "en": "Persian name", "fa": "نام فارسی" }, "maxLength": 150 },
+      { "slug": "display-order", "type": "number", "title": { "en": "Order", "fa": "ترتیب" }, "default": 0 },
+      { "slug": "system-default", "type": "bool", "title": { "en": "Shipped row", "fa": "ردیف پیش‌فرض سامانه" }, "default": false },
+      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true }
     ],
     "access": {
       "everyone": [
-        "read"
+        "read",
+        "create",
+        "edit"
       ],
       "derivedOff": [
         "create",
@@ -104,7 +70,9 @@
             "permission": "MaintenanceStrategy.View"
           }
         ]
-      }
+      },
+      "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } },
+      "grants": [{ "permission": "MaintenanceMasterData.View" }, { "permission": "RCMFMEA.View", "fields": ["name", "is-active"] }]
     }
   }
 }

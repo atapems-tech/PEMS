@@ -7,10 +7,7 @@
     "fa": "تحویل شیفت",
     "en": "Shift handover"
   },
-  "description": {
-    "fa": "بخش خواندنی تحویل شیفت: وضعیت و تاریخ‌های آن.",
-    "en": "The read side of a shift handover: its status and dates."
-  },
+  "description": { "en": "A shift handover: who hands over to whom, its status and dates.", "fa": "یک تحویل شیفت: چه کسی به چه کسی تحویل می‌دهد، وضعیت و تاریخ‌های آن." },
   "payload": {
     "model": {
       "module": "work",
@@ -24,12 +21,17 @@
           "name": "ShiftHandovers",
           "key": "ShiftHandoverId"
         },
-        "write": false,
+        "write": true,
         "columns": {
           "shift-label": "ShiftLabel",
           "handover-date": "HandoverDate",
           "status": "Status",
-          "prepared-date": "PreparedDate"
+          "prepared-date": "PreparedDate",
+          "acknowledged-date": "AcknowledgedDate",
+          "completed-date": "CompletedDate",
+          "incoming-employee": "IncomingEmployeeId",
+          "notes": "Notes",
+          "outgoing-employee": "OutgoingEmployeeId"
         },
         "system": {
           "is-active": "IsActive",
@@ -41,42 +43,35 @@
       }
     },
     "fields": [
+      { "slug": "shift-label", "type": "text", "title": { "fa": "شیفت", "en": "Shift" }, "multiline": true },
+      { "slug": "handover-date", "type": "datetime", "title": { "fa": "تاریخ تحویل", "en": "Handover date" }, "required": true },
+      { "slug": "status", "type": "text", "title": { "fa": "وضعیت", "en": "Status" }, "multiline": true, "default": "Draft" },
+      { "slug": "prepared-date", "type": "datetime", "title": { "fa": "تاریخ آماده‌سازی", "en": "Prepared on" } },
+      { "slug": "acknowledged-date", "type": "datetime", "title": { "en": "Acknowledged at", "fa": "زمان تأیید" } },
+      { "slug": "completed-date", "type": "datetime", "title": { "en": "Completed at", "fa": "زمان تکمیل" } },
       {
-        "slug": "shift-label",
-        "type": "text",
-        "title": {
-          "fa": "شیفت",
-          "en": "Shift"
-        }
+        "slug": "incoming-employee",
+        "type": "lookup",
+        "title": { "en": "Incoming", "fa": "تحویل‌گیرنده" },
+        "target": "organization.employee",
+        "required": true,
+        "requireActive": true
       },
+      { "slug": "notes", "type": "text", "title": { "en": "Notes", "fa": "یادداشت" }, "multiline": true },
       {
-        "slug": "handover-date",
-        "type": "datetime",
-        "title": {
-          "fa": "تاریخ تحویل",
-          "en": "Handover date"
-        }
-      },
-      {
-        "slug": "status",
-        "type": "text",
-        "title": {
-          "fa": "وضعیت",
-          "en": "Status"
-        }
-      },
-      {
-        "slug": "prepared-date",
-        "type": "datetime",
-        "title": {
-          "fa": "تاریخ آماده‌سازی",
-          "en": "Prepared on"
-        }
+        "slug": "outgoing-employee",
+        "type": "lookup",
+        "title": { "en": "Outgoing", "fa": "تحویل‌دهنده" },
+        "target": "organization.employee",
+        "required": true,
+        "requireActive": true
       }
     ],
     "access": {
       "everyone": [
-        "read"
+        "read",
+        "create",
+        "edit"
       ],
       "derivedOff": [
         "create",
@@ -93,7 +88,8 @@
             "permission": "ShiftHandover.View"
           }
         ]
-      }
+      },
+      "gates": { "create": { "permission": "ShiftHandover.Create" }, "edit": { "permission": "ShiftHandover.Prepare" } }
     }
   }
 }

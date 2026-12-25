@@ -76,6 +76,7 @@ HEAD_MAP = {
               "singleton": ("model", "singleton"), "reminders": ("reminders", None), "search": ("search", None),   # SCRUM-1250 (N4)
               "index": ("index", None),   # SCRUM-1250 (wave 2f): the knowledge-base entry of a record
               "everyone": ("access", "everyone"), "derivedOff": ("access", "derivedOff"),
+              "grants": ("access", "grants"), "fixed": ("access", "fixed"),   # SCRUM-1398: who reads a few fields, and the roles that come with the product
               "gates": ("access", "gates"), "conditions": ("access", "conditions"), "phaseAccess": ("access", "phaseAccess"),   # SCRUM-1250 (wave 2, P19)   # SCRUM-1250 (E11, E6, E6c)
               "detailPage": ("detail", "page"),   # SCRUM-1250 (T3): the page the model names as its detail page
               "attachments": ("storage", "attachments"), "follows": ("storage", "follows"), "link": ("link", None), "palette": ("palette", None)},   # SCRUM-1250 (E7): the files of a record (ModelAttachments)

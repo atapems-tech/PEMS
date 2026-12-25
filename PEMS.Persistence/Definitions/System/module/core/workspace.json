@@ -526,15 +526,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "Discipline",
-            "value": "DisciplineId",
-            "label": "Name",
-            "active": "IsActive",
-            "model": "documents.item",
-            "field": "discipline"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "organization.discipline", "label": "name", "model": "documents.item", "field": "discipline" }
         }
       },
       "report-projects": {
@@ -549,13 +542,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "Project",
-            "value": "ProjectId",
-            "label": "ProjectName",
-            "active": "IsActive"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "core.project", "label": "project-name" }
         }
       }
     },

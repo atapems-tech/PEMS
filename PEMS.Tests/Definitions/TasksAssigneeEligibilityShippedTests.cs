@@ -57,17 +57,12 @@ public sealed class TasksAssigneeEligibilityShippedTests
         foreach (var (key, kind) in new[] { ("tm-assignee-options-opts", "id"), ("tm-assignee-key-options-opts", "key"), ("tm-item-assignee-options-opts", "id") })
         {
             var parameters = (JsonObject)ShippedDefinitions.Payload("data-source", key)["parameters"]!;
-            var errors = new List<DefinitionFieldError>();
-            OptionInputs.CheckOnly(parameters, errors, n => n is "EmployeeId" or "DepartmentId");
-            Assert.Empty(errors);
-            var only = (JsonObject)parameters["only"]!;
-            Assert.Equal(kind, only["when"]!.GetValue<string>());
-            Assert.Equal(2, ((JsonArray)only["any"]!).Count);   // the members, and the owner department
+            Assert.Empty(new RecordOptionsProvider(null!).ValidateParameters(parameters));
+            var eligible = Assert.Single(parameters["where"]!["$when"]!.AsArray())!;   // without a workspace: everybody
+            Assert.Equal((kind, true), ((string?)eligible["param"], (bool)eligible["given"]!));
+            Assert.Equal(["id", "department"], eligible["where"]!["$or"]!.AsArray().Select(b => b!.AsObject().Single().Key));   // the members, and the owner department
         }
         var current = (JsonObject)ShippedDefinitions.Payload("data-source", "tm-item-assignee-options-opts")["parameters"]!["keepCurrent"]!;
-        var keep = new List<DefinitionFieldError>();
-        OptionInputs.CheckKeepCurrent((JsonObject)ShippedDefinitions.Payload("data-source", "tm-item-assignee-options-opts")["parameters"]!, keep);
-        Assert.Empty(keep);
         Assert.NotNull(current["suffix"]);
     }
 }

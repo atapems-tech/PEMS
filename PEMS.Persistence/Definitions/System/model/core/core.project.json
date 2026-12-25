@@ -8,109 +8,229 @@
     "fa": "پروژه"
   },
   "description": {
-    "en": "A project on the Projects table, read only.",
-    "fa": "پروژه روی جدول Projects، فقط خواندنی."
+    "en": "A project, on the Projects table.",
+    "fa": "یک پروژه، روی جدول Projects."
   },
   "payload": {
-    "model": {
-      "module": "core",
-      "slug": "project",
-      "titleField": "project-code"
-    },
+    "model": { "module": "core", "slug": "project", "titleField": "project-code" },
+    "menu": { "in": "sec.eng", "order": 20, "key": "eng.projects", "icon": "bi-kanban", "permission": "EngineeringDocuments.View" },
     "storage": {
       "adopt": {
         "entity": "Project",
-        "table": {
-          "name": "Projects",
-          "key": "ProjectId"
-        },
+        "table": { "name": "Projects", "key": "ProjectId" },
         "columns": {
           "project-code": "ProjectCode",
           "project-name": "ProjectName",
           "client-name": "ClientName",
-          "status": "Status"
+          "status": "Status",
+          "end-date": "EndDate",
+          "job-number": "JobNumber",
+          "location": "Location",
+          "plant-code": "PlantCode",
+          "start-date": "StartDate",
+          "unit-code": "UnitCode"
         },
-        "system": {
-          "is-active": "IsActive",
-          "created-at": "CreatedDate",
-          "created-by": null,
-          "updated-at": null,
-          "updated-by": null
-        },
-        "write": false
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+        "write": true
       }
     },
     "fields": [
-      {
-        "slug": "project-code",
-        "type": "text",
-        "title": {
-          "en": "Code",
-          "fa": "کد"
-        }
-      },
-      {
-        "slug": "project-name",
-        "type": "text",
-        "title": {
-          "en": "Name",
-          "fa": "نام"
-        }
-      },
-      {
-        "slug": "client-name",
-        "type": "text",
-        "title": {
-          "en": "Client",
-          "fa": "کارفرما"
-        }
-      },
-      {
-        "slug": "status",
-        "type": "text",
-        "title": {
-          "en": "Status",
-          "fa": "وضعیت"
+      { "slug": "project-code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "multiline": true, "required": true },
+      { "slug": "project-name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "multiline": true, "required": true },
+      { "slug": "client-name", "type": "text", "title": { "en": "Client", "fa": "کارفرما" }, "multiline": true },
+      { "slug": "status", "type": "text", "title": { "en": "Status", "fa": "وضعیت" }, "multiline": true, "default": "Planning" },
+      { "slug": "end-date", "type": "datetime", "title": { "en": "End date", "fa": "تاریخ پایان" } },
+      { "slug": "job-number", "type": "text", "title": { "en": "Job number (e.g. 3863)", "fa": "شماره‌ی کار" }, "multiline": true },
+      { "slug": "location", "type": "text", "title": { "en": "Location", "fa": "محل" }, "multiline": true },
+      { "slug": "plant-code", "type": "text", "title": { "en": "Plant code (e.g. J)", "fa": "کد واحد" }, "multiline": true },
+      { "slug": "start-date", "type": "datetime", "title": { "en": "Start date", "fa": "تاریخ شروع" } },
+      { "slug": "unit-code", "type": "text", "title": { "en": "Unit code (e.g. 85)", "fa": "کد یونیت" }, "multiline": true }
+    ],
+    "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"] },
+    "list": {
+      "projects": {
+        "title": { "en": "Projects", "fa": "پروژه‌ها" },
+        "description": { "en": "Projects list (page definition)", "fa": "فهرست پروژه‌ها (تعریف صفحه)" },
+        "columns": [
+          { "key": "projectCode", "header": { "en": "Project code", "fa": "کد پروژه" }, "width": 140 },
+          { "key": "projectName", "header": { "en": "Project name", "fa": "نام پروژه" }, "width": 260 },
+          { "key": "clientName", "width": 200 },
+          { "key": "location", "width": 180 },
+          { "key": "startDate", "type": "date" },
+          { "key": "endDate", "type": "date" },
+          { "key": "status", "width": 120, "header": null },
+          { "key": "isActive", "width": 100 },
+          { "key": "documentsCount", "header": { "en": "Documents", "fa": "اسناد" }, "width": 110, "type": "number" }
+        ],
+        "width": 130,
+        "buttons": ["edit", "toggle"],
+        "buttonsWidth": 280,
+        "new": { "en": "New project", "fa": "پروژه جدید" },
+        "args": { "idField": "projectId" },
+        "rows": {
+          "title": { "en": "Projects rows", "fa": "ردیف‌های پروژه‌ها" },
+          "description": { "en": "The rows of the projects grid", "fa": "ردیف‌های جدول پروژه‌ها" },
+          "fields": ["project-code", "project-name", "client-name", "location", "start-date", "end-date", "status", "is-active"],
+          "as": {
+            "projectCode": "project-code",
+            "projectName": "project-name",
+            "clientName": "client-name",
+            "startDate": "start-date",
+            "endDate": "end-date",
+            "isActive": "is-active",
+            "projectId": "id"
+          },
+          "search": ["project-code", "project-name", "client-name", "location"],
+          "counts": [{ "name": "documentsCount", "recordType": "documents.item", "parent": "project" }]
+        },
+        "actions": {
+          "projects-toggle": {
+            "title": { "en": "Activate or deactivate", "fa": "فعال یا غیرفعال کردن" },
+            "success": { "en": "Status updated.", "fa": "وضعیت به‌روز شد." },
+            "redirect": "/p/projects",
+            "handler": "record.toggle"
+          }
         }
       }
-    ],
-    "access": {
-      "everyone": [
-        "read"
-      ],
-      "derivedOff": [
-        "read",
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ]
+    },
+    "form": {
+      "projects": {
+        "name": { "en": "Create project", "fa": "ایجاد پروژه" },
+        "description": { "en": "Create project / Edit project (one form, create and edit modes)", "fa": "ایجاد پروژه / ویرایش پروژه (یک فرم، حالت ایجاد و ویرایش)" },
+        "warnOnLeave": true,
+        "create": {
+          "title": { "en": "New project", "fa": "پروژه جدید" },
+          "submitLabel": { "en": "Create", "fa": "ایجاد" },
+          "fields": { "plantCode": null, "unitCode": null, "jobNumber": null },
+          "pageTitle": { "en": "Create project", "fa": "ایجاد پروژه" },
+          "save": {
+            "success": { "en": "Project created.", "fa": "پروژه ایجاد شد." },
+            "redirect": "/p/projects",
+            "handler": "record.create",
+            "map": {
+              "projectCode": "project-code",
+              "projectName": "project-name",
+              "clientName": "client-name",
+              "location": "location",
+              "startDate": "start-date",
+              "endDate": "end-date",
+              "status": "status"
+            },
+            "required": ["project-code", "project-name", "status"],
+            "unique": [{ "fields": ["project-code"], "message": { "en": "A project with this code already exists.", "fa": "پروژه‌ای با این کد از قبل وجود دارد." } }]
+          }
+        },
+        "edit": {
+          "title": { "en": "Edit project", "fa": "ویرایش پروژه" },
+          "save": {
+            "title": { "en": "Edit project", "fa": "ویرایش پروژه" },
+            "success": { "en": "Project saved.", "fa": "پروژه ذخیره شد." },
+            "redirect": "/p/projects",
+            "handler": "record.update",
+            "map": {
+              "projectCode": "project-code",
+              "projectName": "project-name",
+              "clientName": "client-name",
+              "location": "location",
+              "startDate": "start-date",
+              "endDate": "end-date",
+              "status": "status",
+              "plantCode": "plant-code",
+              "unitCode": "unit-code",
+              "jobNumber": "job-number"
+            },
+            "required": ["project-code", "project-name", "status"],
+            "unique": [{ "fields": ["project-code"], "message": { "en": "A project with this code already exists.", "fa": "پروژه‌ای با این کد از قبل وجود دارد." } }]
+          }
+        },
+        "fields": [
+          {
+            "name": "projectCode",
+            "label": { "en": "Project code", "fa": "کد پروژه" },
+            "maxLength": 50,
+            "required": true,
+            "messages": { "required": { "en": "Project code is required.", "fa": "کد پروژه الزامی است." } }
+          },
+          {
+            "name": "projectName",
+            "label": { "en": "Project name", "fa": "نام پروژه" },
+            "maxLength": 200,
+            "required": true,
+            "messages": { "required": { "en": "Project name is required.", "fa": "نام پروژه الزامی است." } }
+          },
+          { "name": "clientName", "label": { "en": "Client", "fa": "کارفرما" }, "maxLength": 200 },
+          { "name": "location", "kind": "text", "maxLength": 200, "span": null },
+          { "name": "startDate", "label": { "en": "Start date", "fa": "تاریخ شروع" }, "kind": "date" },
+          { "name": "endDate", "label": { "en": "End date", "fa": "تاریخ پایان" }, "kind": "date" },
+          {
+            "name": "status",
+            "kind": "select",
+            "options": [
+              { "value": "Planning", "label": { "en": "Planning", "fa": "برنامه‌ریزی" } },
+              { "value": "Active", "label": { "en": "Active", "fa": "فعال" } },
+              { "value": "Completed", "label": { "en": "Completed", "fa": "تکمیل‌شده" } },
+              { "value": "Cancelled", "label": { "en": "Cancelled", "fa": "لغوشده" } }
+            ],
+            "required": true,
+            "messages": { "required": { "en": "Status is required.", "fa": "وضعیت الزامی است." } },
+            "span": null
+          },
+          {
+            "name": "plantCode",
+            "label": { "en": "Plant Code", "fa": "کد پلنت" },
+            "maxLength": 10,
+            "helpText": { "en": "e.g. J - VDR document numbering", "fa": "مثلاً J - شماره‌گذاری مدارک VDR" }
+          },
+          {
+            "name": "unitCode",
+            "label": { "en": "Unit Code", "fa": "کد واحد" },
+            "maxLength": 10,
+            "helpText": { "en": "e.g. 85 - transmittal/VDR numbering", "fa": "مثلاً 85 - شماره‌گذاری ترانسمیتال/VDR" }
+          },
+          {
+            "name": "jobNumber",
+            "label": { "en": "Job Number", "fa": "شماره کار" },
+            "maxLength": 20,
+            "helpText": { "en": "e.g. 3863 - Vendor-format VDR numbering", "fa": "مثلاً 3863 - شماره‌گذاری VDR با قالب فروشنده" }
+          }
+        ]
+      }
+    },
+    "detail": {
+      "projects-details": {
+        "title": { "en": "Projects details", "fa": "جزئیات پروژه‌ها" },
+        "description": { "en": "Details of one record (page definition)", "fa": "جزئیات یک رکورد (تعریف صفحه)" },
+        "template": "entity-details",
+        "route": null,
+        "args": {
+          "id": "projects-record",
+          "url": "/d/projects-grid",
+          "idField": "projectId",
+          "fields": [
+            { "key": "projectCode", "label": { "en": "Project code", "fa": "کد پروژه" } },
+            { "key": "projectName", "label": { "en": "Project name", "fa": "نام پروژه" } },
+            { "key": "clientName", "label": { "en": "Client", "fa": "کارفرما" } },
+            { "key": "location", "label": { "en": "Location", "fa": "محل" } },
+            { "key": "startDate", "label": { "en": "Start date", "fa": "تاریخ شروع" }, "type": "date" },
+            { "key": "endDate", "label": { "en": "End date", "fa": "تاریخ پایان" }, "type": "date" },
+            { "key": "status", "label": { "en": "Status", "fa": "وضعیت" } },
+            { "key": "isActive", "label": { "en": "Active", "fa": "فعال" }, "type": "bool" }
+          ],
+          "backUrl": "/p/projects",
+          "backLabel": { "en": "Back to the list", "fa": "بازگشت به فهرست" },
+          "editUrl": "/f/projects",
+          "editLabel": { "en": "Edit", "fa": "ویرایش" }
+        }
+      }
     },
     "search": {
       "type": "Project",
-      "title": {
-        "en": "Projects",
-        "fa": "پروژه‌ها"
-      },
+      "title": { "en": "Projects", "fa": "پروژه‌ها" },
       "icon": "bi-kanban",
-      "fields": [
-        "project-code",
-        "project-name",
-        "client-name"
-      ],
-      "weights": [
-        1,
-        0.9,
-        0.5
-      ],
+      "fields": ["project-code", "project-name", "client-name"],
+      "weights": [1, 0.9, 0.5],
       "label": "project-code",
-      "subLabel": [
-        "project-name",
-        "client-name",
-        "status"
-      ],
+      "subLabel": ["project-name", "client-name", "status"],
       "url": "/p/projects-details?id={id}",
       "near": true
     }

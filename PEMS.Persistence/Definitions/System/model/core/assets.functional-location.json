@@ -48,7 +48,11 @@
         }
       ]
     },
-    "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
+    "access": {
+      "everyone": ["read", "create", "edit"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "grants": [{ "permission": "FunctionalLocation.View" }, { "permission": "Production.View", "fields": ["code", "name"] }]
+    },
     "import": {
       "fl-import": {
         "label": { "en": "Functional locations", "fa": "محل‌های عملکردی" },

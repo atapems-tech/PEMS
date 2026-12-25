@@ -1,0 +1,37 @@
+{
+  "kind": "model",
+  "key": "quality.discipline",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "QC discipline",
+    "fa": "دیسیپلین کنترل کیفیت"
+  },
+  "description": {
+    "en": "The disciplines of quality control, on the QCDisciplines table; read only.",
+    "fa": "دیسیپلین‌های کنترل کیفیت، روی جدول QCDisciplines؛ فقط خواندنی."
+  },
+  "payload": {
+    "model": {
+      "module": "quality",
+      "slug": "discipline",
+      "titleField": "name"
+    },
+    "storage": {
+      "adopt": {
+        "table": { "name": "QCDisciplines", "key": "QCDisciplineId" },
+        "write": false,
+        "columns": { "code": "Code", "name": "Name" },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+      }
+    },
+    "fields": [
+      { "slug": "code", "type": "text", "title": {"en": "Code", "fa": "کد"}, "maxLength": 30, "required": true },
+      { "slug": "name", "type": "text", "title": {"en": "Name", "fa": "نام"}, "maxLength": 150, "required": true }
+    ],
+    "access": {
+      "everyone": ["read"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"]
+    }
+  }
+}

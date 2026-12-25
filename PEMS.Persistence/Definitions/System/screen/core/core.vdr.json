@@ -3097,13 +3097,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "Discipline",
-            "value": "DisciplineId",
-            "label": "Name",
-            "active": "IsActive"
-          },
+          "provider": "record-options",
+          "parameters": { "recordType": "organization.discipline", "label": "name" },
           "permission": "VDR.View"
         }
       },
@@ -3153,16 +3148,8 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
-          "parameters": {
-            "entity": "Project",
-            "fields": [
-              "ProjectName"
-            ],
-            "sort": [
-              "ProjectName"
-            ]
-          },
+          "provider": "record",
+          "parameters": { "recordType": "core.project", "fields": ["project-name"], "as": { "projectName": "project-name", "projectId": "id" }, "sort": ["project-name"] },
           "permission": "VDR.View"
         }
       },
@@ -3178,16 +3165,8 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
-          "parameters": {
-            "entity": "Vendor",
-            "fields": [
-              "Name"
-            ],
-            "sort": [
-              "Name"
-            ]
-          },
+          "provider": "record",
+          "parameters": { "recordType": "core.vendor", "fields": ["name"], "as": { "vendorId": "id" }, "sort": ["name"] },
           "permission": "VDR.View"
         }
       }

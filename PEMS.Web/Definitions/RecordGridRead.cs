@@ -106,6 +106,7 @@ internal sealed class RecordGridRead
         if (nodeParent is null && Field(tree?["parent"]) is { } parent) (rows, total) = await TreeAsync(parent, LabelOf(tree!), from, order, total);
         else rows = await RowsAsync("", from, order, $" OFFSET @p{_parameters.Count} ROWS FETCH NEXT @p{_parameters.Count + 1} ROWS ONLY", (_request.Grid.Page - 1) * _request.Grid.PageSize, _request.Grid.PageSize);
 
+        await OverlapsAsync(rows, total);
         await FillAsync(rows);
         if (nodeParent is not null) await NodesAsync(rows, nodeParent, LabelOf(nodes!));
         if (Json("rowsFrom") is { } rowsFrom) rows = RecordRowsFrom.Apply(rows, rowsFrom as JsonObject);   // SCRUM-1250 (G7)
@@ -263,6 +264,16 @@ internal sealed class RecordGridRead
             row["treeLabel"] = new string('\u00A0', depth * 4) + Convert.ToString(row.GetValueOrDefault(label), CultureInfo.InvariantCulture);
         }
         return (walked.Select(w => w.Row).Skip((_request.Grid.Page - 1) * _request.Grid.PageSize).Take(_request.Grid.PageSize).ToList(), Math.Min(total, walked.Count));
+    }
+
+    /// <summary>SCRUM-1398: the overlap columns, before the computed ones (they may read them). The rows outside the page are read by the same source without its overlaps.</summary>
+    private async Task OverlapsAsync(List<Dictionary<string, object?>> rows, int total)
+    {
+        if (Text(GridOverlaps.Key) is not { } overlaps) return;
+        var plain = _request.Parameters.Where(p => p.Key != GridOverlaps.Key).ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal);
+        var others = await GridOverlaps.OthersAsync(overlaps, rows, total, _request.Grid, "id", async asked =>
+            (await new RecordGridRead(_services, _type, _request with { Grid = asked, Parameters = plain }, _ct).RunAsync()).Items.Cast<Dictionary<string, object?>>().ToList());
+        GridOverlaps.Mark(overlaps, rows, others);
     }
 
     /// <summary>The columns the definition adds to the rows of the page. A hidden field was read empty, so nothing of it reaches a label, a template or an expression.</summary>

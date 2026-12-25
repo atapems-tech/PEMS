@@ -646,37 +646,22 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "StorageProvider",
-            "fields": [
-              "Name",
-              "Code",
-              "ProviderType",
-              "RootPath",
-              "IsEnabled",
-              "IsDefault",
-              "LastHealthStatus",
-              "LastHealthCheckAt"
-            ],
-            "search": [
-              "Name",
-              "Code",
-              "RootPath"
-            ],
-            "sort": [
-              "Name"
-            ],
-            "counts": [
-              {
-                "name": "activeRouteCount",
-                "entity": "StorageRoute",
-                "foreignKey": "StorageProviderId",
-                "where": {
-                  "IsActive": true
-                }
-              }
-            ]
+            "recordType": "core.storage-provider",
+            "fields": ["name", "code", "provider-type", "root-path", "is-enabled", "is-default", "last-health-status", "last-health-check-at"],
+            "as": {
+              "providerType": "provider-type",
+              "rootPath": "root-path",
+              "isEnabled": "is-enabled",
+              "isDefault": "is-default",
+              "lastHealthStatus": "last-health-status",
+              "lastHealthCheckAt": "last-health-check-at",
+              "storageProviderId": "id"
+            },
+            "search": ["name", "code", "root-path"],
+            "sort": ["name"],
+            "counts": [{ "name": "activeRouteCount", "recordType": "core.storage-route", "parent": "storage-provider", "where": { "is-active": true } }]
           }
         }
       }
@@ -820,22 +805,22 @@
               "modifiedBy": "context:userName"
             },
             "load": {
-              "entity": "StorageProvider",
+              "recordType": "core.storage-provider",
               "map": {
-                "name": "Name",
-                "code": "Code",
-                "providerType": "ProviderType",
-                "host": "Host",
-                "port": "Port",
-                "username": "Username",
-                "rootPath": "RootPath",
-                "baseUrl": "BaseUrl",
-                "useSsl": "UseSsl",
-                "usePassiveMode": "UsePassiveMode",
-                "allowRead": "AllowRead",
-                "allowWrite": "AllowWrite",
-                "allowDelete": "AllowDelete",
-                "isEnabled": "IsEnabled"
+                "name": "name",
+                "code": "code",
+                "providerType": "provider-type",
+                "host": "host",
+                "port": "port",
+                "username": "username",
+                "rootPath": "root-path",
+                "baseUrl": "base-url",
+                "useSsl": "use-ssl",
+                "usePassiveMode": "use-passive-mode",
+                "allowRead": "allow-read",
+                "allowWrite": "allow-write",
+                "allowDelete": "allow-delete",
+                "isEnabled": "is-enabled"
               }
             }
           },

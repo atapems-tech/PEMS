@@ -86,16 +86,14 @@
             "required": true,
             "optionsSource": {
               "kind": "provider",
-              "provider": "entity-options",
+              "provider": "record-options",
               "permission": "tasks.work-space.write",
               "parameters": {
-                "entity": "Employee",
-                "value": "EmployeeId",
-                "label": "{FirstName} {LastName}",
-                "active": "IsActive",
+                "recordType": "organization.employee",
+                "label": "{first-name} {last-name}",
                 "model": "tasks.member",
                 "field": "employee",
-                "exclude": { "model": "tasks.member", "match": { "employee": "EmployeeId" }, "where": { "work-space": "param:id" } }
+                "exclude": { "model": "tasks.member", "match": { "employee": "id" }, "where": { "work-space": "param:id" } }
               }
             },
             "optionsArgs": { "id": "workSpaceId" }

@@ -25,7 +25,7 @@ public static class RecordSchemaApplier
         var types = await registry.AllAsync(ct);
         var models = await registry.ModelsAsync(ct);   // SCRUM-1260: the models [m].[x] (their tables are the model schema applier's) join the rules and rollups checks
         var catalog = services.GetService<EntityCatalog>();
-        problems.AddRange(Resolve(db, models, catalog));
+        problems.AddRange(await ResolveAsync(db, models, catalog, ct));
         if (types.Count == 0 && models.Count == 0) return problems;
         var all = types.Concat(models).ToList();
         foreach (var adopted in models.Where(m => m.Adopt is not null)) await ViewAsync(db, adopted, problems, ct);
@@ -67,16 +67,26 @@ public static class RecordSchemaApplier
     public static async Task<string?> StartAsync(IServiceProvider services, ILogger log, CancellationToken ct = default)
     {
         var models = (await new RecordTypeRegistry(services.GetRequiredService<IDefinitionStore>()).ModelsAsync(ct)).Where(m => m.Adopt is not null).ToList();
-        var problems = Resolve(services.GetRequiredService<PEMSDbContext>(), models, services.GetService<EntityCatalog>());
+        var problems = await ResolveAsync(services.GetRequiredService<PEMSDbContext>(), models, services.GetService<EntityCatalog>(), ct);
         foreach (var problem in problems) log.LogError("Record type problem: {Problem}", problem);
         return $"{models.Count} adopted model(s), {problems.Count} problem(s)";
     }
 
     /// <summary>The entities an exists of a where may name (SCRUM-1250, P8), and the dbo table and columns of every adopted model, from the EF metadata of its catalog entity (SCRUM-1302, A7).</summary>
-    private static List<string> Resolve(PEMSDbContext db, IEnumerable<RecordType> models, EntityCatalog? catalog)
+    private static async Task<List<string>> ResolveAsync(PEMSDbContext db, IReadOnlyList<RecordType> models, EntityCatalog? catalog, CancellationToken ct)
     {
         RecordWhere.UseModel(db.Model);
-        return catalog is null ? [] : models.SelectMany(m => ModelAdoptions.Register(m, catalog, db.Model)).ToList();
+        if (catalog is null) return [];
+        var noTable = await AdoptedTables.NoTableAsync(db, models, catalog, ct);   // SCRUM-1398
+        var problems = new List<string>();
+        foreach (var model in models)
+        {
+            IReadOnlyList<string> found = noTable.Contains(model.Key) ? [$"model {model.Key}: adopt: no table of this database: {string.Join(", ", noTable[model.Key])}."]
+                : ModelAdoptions.Register(model, catalog, db.Model);
+            if (found.Count > 0) ModelAdoptions.Forget(model.Key);
+            problems.AddRange(found);
+        }
+        return problems;
     }
 
     /// <summary>SCRUM-1250 (P1): the view a table-per-type adoption reads, made again by every install (CREATE OR ALTER), so a changed column map is followed.</summary>
@@ -173,7 +183,17 @@ public static class RecordSchemaApplier
         names.AddRange(EntityJson.Names(parameters["search"]).Select(n => RecordGridProvider.LabelSort(n)?.Lookup ?? n));   // SCRUM-1250 (G5): lookup.property names the lookup
         names.AddRange(EntityJson.Names(parameters["required"]));
         if (parameters["rowsFrom"] is JsonObject rowsFrom) names.AddRange(EntityJson.Names(rowsFrom["columns"]));   // SCRUM-1250 (G7)
-        foreach (var k in new[] { "value", "label", "field" }) if (EntityJson.Str(parameters[k]) is { } n) names.AddRange(k is "value" or "label" ? RecordLookups.Names(n) : [n]);   // SCRUM-1250 (wave 2, P7): a template names its fields
+        if (EntityJson.Str(parameters[RecordChoicesOf.Model]) is { } asked)   // SCRUM-1398: the field is one of that model
+        {
+            if (types.TryGetValue(asked, out var chooser) && chooser.Field(EntityJson.Str(parameters[RecordChoicesOf.Field])) is not { Type: "lookup" }) yield return $"{where}: '{EntityJson.Str(parameters[RecordChoicesOf.Field])}' is not a lookup of {asked}.";
+        }
+        else if (EntityJson.Str(parameters["field"]) is { } single) names.Add(single);
+        if (EntityJson.Str(parameters["value"]) is { } value) names.AddRange(RecordLookups.Names(value));   // SCRUM-1250 (wave 2, P7): a template names its fields
+        if (EntityJson.Str(parameters["label"]) is { } label)
+        {
+            names.AddRange(RecordOptionLabels.Own(label));
+            foreach (var problem in RecordOptionLabels.Problems(where, label, type, types)) yield return problem;
+        }
         names.AddRange(OptionInputs.Order(parameters["order"]).Select(o => o.Field));
         if (parameters["exclude"] is JsonObject excluded) names.AddRange(RecordWhere.FieldNames(new JsonObject { [RecordWhere.NotExists] = excluded.DeepClone() }));
         names.AddRange(RecordAggregateProvider.GroupNames(parameters["groupBy"]));   // SCRUM-1009: one or two group fields
@@ -182,7 +202,7 @@ public static class RecordSchemaApplier
         if (parameters["map"] is JsonObject map) names.AddRange(map.Select(m => EntityJson.Str(m.Value) ?? ""));
         if (parameters["defaults"] is JsonObject defaults) names.AddRange(defaults.Select(x => x.Key));
         names.AddRange(RecordWhere.FieldNames(parameters["where"] as JsonObject));   // SCRUM-1250 (P8): the own fields a where reads ($or, exists, a path)
-        if (parameters["unique"] is JsonArray unique) foreach (var u in unique.OfType<JsonObject>()) names.AddRange(EntityJson.Names(u["fields"]));
+        if (parameters["unique"] is JsonArray unique) foreach (var u in unique.OfType<JsonObject>()) names.AddRange(EntityJson.Names(u["fields"]).Concat(EntityJson.Names(u["against"])));
         if (parameters["measures"] is JsonArray measures) foreach (var m in measures.OfType<JsonObject>()) if (EntityJson.Str(m["field"]) is { } f) names.Add(f);
         foreach (var n in names.Distinct(StringComparer.Ordinal))
             if (RecordFields.Of(type, n) is null) yield return $"{where}: '{n}' is not a field of the record type {type.Key}.";

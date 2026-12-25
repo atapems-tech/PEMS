@@ -287,19 +287,11 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
+          "provider": "record-options",
           "roles": [
             "SystemAdmin"
           ],
-          "parameters": {
-            "entity": "Department",
-            "value": "DepartmentId",
-            "label": "Name",
-            "active": "IsActive",
-            "orderBy": [
-              "Name"
-            ]
-          }
+          "parameters": { "recordType": "organization.department", "label": "name" }
         }
       },
       "organization-employees": {
@@ -314,20 +306,11 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
+          "provider": "record-options",
           "roles": [
             "SystemAdmin"
           ],
-          "parameters": {
-            "entity": "Employee",
-            "value": "EmployeeId",
-            "label": "{FirstName} {LastName} · {PersonnelCode}",
-            "active": "IsActive",
-            "orderBy": [
-              "LastName",
-              "FirstName"
-            ]
-          }
+          "parameters": { "recordType": "organization.employee", "label": "{first-name} {last-name} · {personnel-code}", "order": ["last-name", "first-name"] }
         }
       },
       "skills-discipline-id-options": {
@@ -342,13 +325,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "Discipline",
-            "value": "DisciplineId",
-            "label": "Name",
-            "active": "IsActive"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "organization.discipline", "label": "name" }
         }
       },
       "team-chart-disciplines": {
@@ -382,17 +360,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "Employee",
-            "value": "EmployeeId",
-            "label": "{FirstName} {LastName}",
-            "active": "IsActive",
-            "orderBy": [
-              "FirstName",
-              "LastName"
-            ]
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "organization.employee", "label": "{first-name} {last-name}", "order": ["first-name", "last-name"] }
         }
       },
       "team-groups": {
@@ -407,16 +376,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "MaintenanceGroup",
-            "value": "MaintenanceGroupId",
-            "label": "{Name} ({Discipline.Name})",
-            "active": "IsActive",
-            "orderBy": [
-              "Name"
-            ]
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "organization.maintenance-group", "label": "{name} ({discipline.Name})", "order": "name" }
         }
       },
       "team-organization-tree": {

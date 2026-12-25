@@ -480,18 +480,18 @@
       "designer-entity-grid": {
         "version": 1,
         "title": {
-          "en": "Entity list data source",
-          "fa": "منبع داده فهرست موجودیت"
+          "en": "List data source",
+          "fa": "منبع داده فهرست"
         },
         "description": {
-          "en": "Typed settings of an entity list data source; preview the rows at /d/{key}?pageSize=5 after publish",
-          "fa": "Typed settings of an entity list data source; preview the rows at /d/{key}?pageSize=5 after publish"
+          "en": "Typed settings of a list data source; preview the rows at /d/{key}?pageSize=5 after publish",
+          "fa": "Typed settings of a list data source; preview the rows at /d/{key}?pageSize=5 after publish"
         },
         "payload": {
           "id": "designer-entity-grid",
           "title": {
-            "en": "Entity list data source",
-            "fa": "منبع داده فهرست موجودیت"
+            "en": "List data source",
+            "fa": "منبع داده فهرست"
           },
           "submitLabel": {
             "en": "Apply to the draft",
@@ -525,21 +525,21 @@
             {
               "name": "entity",
               "label": {
-                "en": "Entity",
-                "fa": "موجودیت"
+                "en": "Model",
+                "fa": "مدل"
               },
               "kind": "text",
               "required": true,
               "messages": {
                 "required": {
-                  "en": "Entity is required.",
-                  "fa": "موجودیت الزامی است."
+                  "en": "Model is required.",
+                  "fa": "مدل الزامی است."
                 }
               },
               "maxLength": 100,
               "placeholder": {
-                "en": "Department",
-                "fa": "Department"
+                "en": "organization.department",
+                "fa": "organization.department"
               }
             },
             {
@@ -551,8 +551,8 @@
               "kind": "text",
               "maxLength": 500,
               "placeholder": {
-                "en": "Code, Name, IsActive",
-                "fa": "Code, Name, IsActive"
+                "en": "code, name, is-active",
+                "fa": "code, name, is-active"
               }
             },
             {
@@ -573,8 +573,8 @@
               "kind": "text",
               "maxLength": 200,
               "placeholder": {
-                "en": "-CreatedDate",
-                "fa": "-CreatedDate"
+                "en": "-created-date",
+                "fa": "-created-date"
               }
             },
             {
@@ -586,8 +586,8 @@
               "kind": "textArea",
               "maxLength": 1000,
               "placeholder": {
-                "en": "{ \"IsActive\": true }",
-                "fa": "{ \"IsActive\": true }"
+                "en": "{ \"is-active\": true }",
+                "fa": "{ \"is-active\": true }"
               },
               "span": 2
             },
@@ -2113,22 +2113,13 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "ApplicationRole",
-            "fields": [
-              "Name",
-              "DisplayName",
-              "Domain",
-              "Category"
-            ],
-            "search": [
-              "Name",
-              "DisplayName"
-            ],
-            "sort": [
-              "Name"
-            ]
+            "recordType": "core.role",
+            "fields": ["name", "display-name", "domain", "category"],
+            "as": { "displayName": "display-name", "id": "id" },
+            "search": ["name", "display-name"],
+            "sort": ["name"]
           }
         }
       },
@@ -2489,12 +2480,12 @@
       "designer-entity-grid": {
         "version": 1,
         "title": {
-          "en": "Entity list data source",
-          "fa": "منبع داده فهرست موجودیت"
+          "en": "List data source",
+          "fa": "منبع داده فهرست"
         },
         "description": {
-          "en": "Entity list data source",
-          "fa": "منبع داده فهرست موجودیت"
+          "en": "List data source",
+          "fa": "منبع داده فهرست"
         },
         "payload": {
           "kind": "handler",

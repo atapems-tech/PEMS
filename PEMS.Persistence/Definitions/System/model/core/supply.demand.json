@@ -371,15 +371,15 @@
               {
                 "as": "part",
                 "when": "!isEmpty(steps.d['material-item'])",
-                "handler": "entity.read",
-                "parameters": { "entity": "MaterialItem", "optional": true, "permission": "PreProcurement.Edit" },
+                "handler": "record.read",
+                "parameters": { "optional": true, "permission": "PreProcurement.Edit", "recordType": "warehouse.material-item", "match": { "id": "id" } },
                 "values": { "id": "step:d.material-item" }
               },
               {
                 "as": "unit",
                 "when": "!isEmpty(steps.d['uom-id'])",
-                "handler": "entity.read",
-                "parameters": { "entity": "MaterialUOM", "optional": true, "permission": "PreProcurement.Edit" },
+                "handler": "record.read",
+                "parameters": { "optional": true, "permission": "PreProcurement.Edit", "recordType": "warehouse.unit", "match": { "id": "id" } },
                 "values": { "id": "step:d.uom-id" }
               },
               {
@@ -402,10 +402,10 @@
                 "values": {
                   "requisition": "field:existingMrId",
                   "description": "step:d.description",
-                  "partNumber": "step:part.MaterialCode",
+                  "partNumber": "step:part.material-code",
                   "materialItem": "step:d.material-item",
                   "quantity": "step:d.quantity",
-                  "unit": "step:unit.Name",
+                  "unit": "step:unit.name",
                   "demand": "field:id",
                   "remarks": "step:c.remarks"
                 }
@@ -495,15 +495,15 @@
               {
                 "as": "part",
                 "when": "!isEmpty(steps.d['material-item'])",
-                "handler": "entity.read",
-                "parameters": { "entity": "MaterialItem", "optional": true, "permission": "PreProcurement.Edit" },
+                "handler": "record.read",
+                "parameters": { "optional": true, "permission": "PreProcurement.Edit", "recordType": "warehouse.material-item", "match": { "id": "id" } },
                 "values": { "id": "step:d.material-item" }
               },
               {
                 "as": "unit",
                 "when": "!isEmpty(steps.d['uom-id'])",
-                "handler": "entity.read",
-                "parameters": { "entity": "MaterialUOM", "optional": true, "permission": "PreProcurement.Edit" },
+                "handler": "record.read",
+                "parameters": { "optional": true, "permission": "PreProcurement.Edit", "recordType": "warehouse.unit", "match": { "id": "id" } },
                 "values": { "id": "step:d.uom-id" }
               },
               {
@@ -525,10 +525,10 @@
                 "values": {
                   "requisition": "step:mr.id",
                   "description": "step:d.description",
-                  "partNumber": "step:part.MaterialCode",
+                  "partNumber": "step:part.material-code",
                   "materialItem": "step:d.material-item",
                   "quantity": "step:d.quantity",
-                  "unit": "step:unit.Name",
+                  "unit": "step:unit.name",
                   "demand": "field:id",
                   "remarks": "step:c.remarks"
                 }

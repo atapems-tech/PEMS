@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Identity;
+using PEMS.Domain.Common;
 
 namespace PEMS.Persistence.Identity;
 
@@ -10,6 +11,13 @@ namespace PEMS.Persistence.Identity;
 public class ApplicationUser : IdentityUser<int>
 {
     public string FullName { get; set; } = string.Empty;
+
+    // SCRUM-1398: two properties of Identity, here again only for their mark
+    [Secret]
+    public override string? PasswordHash { get; set; }
+
+    [Secret]
+    public override string? SecurityStamp { get; set; }
 
     // لینک اختیاری به رکورد Employee (اطلاعات سازمانی کارمند)
     public int? EmployeeId { get; set; }

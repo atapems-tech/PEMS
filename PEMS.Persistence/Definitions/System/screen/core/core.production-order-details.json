@@ -453,14 +453,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "Equipment",
-            "value": "EquipmentId",
-            "label": "{TagNumber} {Name}",
-            "active": "IsActive",
-            "orderBy": "TagNumber"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "assets.equipment", "byGrant": true, "label": "{tag-number} {name}", "order": "tag-number" }
         }
       },
       "production-shifts": {
@@ -475,14 +469,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "ShiftDefinition",
-            "value": "ShiftDefinitionId",
-            "label": "{Code} {Name}",
-            "active": "IsActive",
-            "orderBy": "Code"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "production.shift", "label": "{code} {name}", "order": "code" }
         }
       }
     }

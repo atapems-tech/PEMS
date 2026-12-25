@@ -113,7 +113,8 @@
       "everyone": ["read", "create", "edit"],
       "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"],
       "rowAccess": { "default": "none", "rules": [{ "permission": "EngineeringDocuments.View" }] },
-      "gates": { "create": { "permission": "EngineeringDocuments.Create" } }
+      "gates": { "create": { "permission": "EngineeringDocuments.Create" } },
+      "grants": [{ "permission": "EngineeringDocuments.Edit", "fields": ["document", "revision-no", "status", "is-active"] }]
     },
     "search": {
       "type": "DocumentRevision",

@@ -284,20 +284,14 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
+          "provider": "record-aggregate",
           "parameters": {
-            "entity": "Equipment",
-            "groupBy": "IsActive",
-            "measures": [
-              {
-                "name": "count",
-                "fn": "count"
-              }
-            ],
-            "where": {
-              "IsActive": true,
-              "Status": "Active"
-            }
+            "recordType": "assets.equipment",
+            "byGrant": true,
+            "groupBy": "is-active",
+            "as": { "isActive": "is-active" },
+            "where": { "is-active": true, "status": "Active" },
+            "measures": [{ "name": "count", "fn": "count" }]
           }
         }
       },
@@ -313,20 +307,14 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
+          "provider": "record-aggregate",
           "parameters": {
-            "entity": "Equipment",
-            "groupBy": "IsActive",
-            "measures": [
-              {
-                "name": "count",
-                "fn": "count"
-              }
-            ],
-            "where": {
-              "IsActive": true,
-              "Status": "Inactive"
-            }
+            "recordType": "assets.equipment",
+            "byGrant": true,
+            "groupBy": "is-active",
+            "as": { "isActive": "is-active" },
+            "where": { "is-active": true, "status": "Inactive" },
+            "measures": [{ "name": "count", "fn": "count" }]
           }
         }
       },
@@ -342,19 +330,14 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
+          "provider": "record-aggregate",
           "parameters": {
-            "entity": "Equipment",
-            "groupBy": "IsActive",
-            "measures": [
-              {
-                "name": "count",
-                "fn": "count"
-              }
-            ],
-            "where": {
-              "IsActive": true
-            }
+            "recordType": "assets.equipment",
+            "byGrant": true,
+            "groupBy": "is-active",
+            "as": { "isActive": "is-active" },
+            "where": { "is-active": true },
+            "measures": [{ "name": "count", "fn": "count" }]
           }
         }
       }

@@ -231,13 +231,13 @@
             },
             {
               "as": "q",
-              "handler": "entity.read",
+              "handler": "record.read",
               "parameters": {
-                "entity": "Equipment",
-                "match": { "EquipmentId": "id" },
-                "where": { "IsActive": true },
+                "match": { "id": "id" },
+                "where": { "is-active": true },
                 "missing": { "en": "The equipment was not found or is not active.", "fa": "تجهیز یافت نشد یا فعال نیست." },
-                "permission": "RCMFMEA.Approve"
+                "permission": "RCMFMEA.Approve",
+                "recordType": "assets.equipment"
               },
               "values": { "id": "field:equipmentId" }
             },
@@ -277,7 +277,7 @@
               "as": "k",
               "handler": "values.compute",
               "values": {
-                "own": "step:q.EquipmentClassId",
+                "own": "step:q.equipment-class",
                 "of": "step:a.equipment-class",
                 "code": "step:st.code",
                 "decision": "step:d.decision-type",
@@ -434,15 +434,15 @@
             },
             {
               "as": "t",
-              "handler": "entity.read",
+              "handler": "record.read",
               "when": "not isEmpty(steps.d['pm-template'])",
-              "parameters": { "entity": "PMTemplate", "match": { "PMTemplateId": "id" }, "optional": true, "permission": "RCMFMEA.Approve" },
+              "parameters": { "match": { "id": "id" }, "optional": true, "permission": "RCMFMEA.Approve", "recordType": "maintenance.pm-template" },
               "values": { "id": "step:d.pm-template" }
             },
             {
               "as": "gid",
               "handler": "values.compute",
-              "values": { "old": "step:g.id", "new": "step:ng.id", "name": "step:t.Name", "id": "field:rcmDecisionId" },
+              "values": { "old": "step:g.id", "new": "step:ng.id", "name": "step:t.name", "id": "field:rcmDecisionId" },
               "parameters": { "values": { "id": "if(isEmpty(values.old), values.new, values.old)", "title": "text(values.name) + ' (from RCM Decision #' + text(values.id) + ')'" } }
             },
             {
@@ -483,11 +483,11 @@
               },
               "values": {
                 "id": "step:p.id",
-                "jobPlan": "step:t.JobPlanId",
-                "trigger": "step:t.TriggerType",
-                "interval": "step:t.IntervalDays",
-                "meterType": "step:t.MeterType",
-                "meterInterval": "step:t.MeterInterval",
+                "jobPlan": "step:t.job-plan",
+                "trigger": "step:t.trigger-type",
+                "interval": "step:t.interval-days",
+                "meterType": "step:t.meter-type",
+                "meterInterval": "step:t.meter-interval",
                 "assignment": "step:pa.id"
               }
             },
@@ -512,11 +512,11 @@
               },
               "values": {
                 "id": "literal:",
-                "jobPlan": "step:t.JobPlanId",
-                "trigger": "step:t.TriggerType",
-                "interval": "step:t.IntervalDays",
-                "meterType": "step:t.MeterType",
-                "meterInterval": "step:t.MeterInterval",
+                "jobPlan": "step:t.job-plan",
+                "trigger": "step:t.trigger-type",
+                "interval": "step:t.interval-days",
+                "meterType": "step:t.meter-type",
+                "meterInterval": "step:t.meter-interval",
                 "title": "step:gid.title",
                 "equipment": "field:equipmentId",
                 "strategy": "step:sid.id",

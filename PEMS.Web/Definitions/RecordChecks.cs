@@ -222,6 +222,7 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : IGridDat
             return count ? (object)rows.Count : rows.FirstOrDefault();
         }
         if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(fact["recordType"]), ct) is not { } found) throw new GridQueryException("A fact of the checks names an unknown record type.");
+        if (found.Fixed && !await RecordAccess.CanReadAsync(services, found, request.Roles, ct)) return count ? 0 : null;   // SCRUM-1398
         var (type, db, parameters) = (RecordAccess.EveryRow(found), services.GetRequiredService<PEMSDbContext>(), new List<object?>());
         var filter = new RecordFilter(type, parameters);
         filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, fact["where"] as JsonObject, Value, ct), request.UserName);

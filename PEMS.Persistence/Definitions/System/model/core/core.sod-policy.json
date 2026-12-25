@@ -1,0 +1,40 @@
+{
+  "kind": "model",
+  "key": "core.sod-policy",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Separation of duties rule",
+    "fa": "سیاست تفکیک وظایف"
+  },
+  "description": {
+    "en": "Two permissions one person may not hold together, on the SoDPolicies table.",
+    "fa": "دو مجوزی که یک نفر نباید با هم داشته باشد، روی جدول SoDPolicies."
+  },
+  "payload": {
+    "model": {
+      "module": "core",
+      "slug": "sod-policy",
+      "titleField": "description"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "SoDPolicy",
+        "table": { "name": "SoDPolicies", "key": "SoDPolicyId" },
+        "write": true,
+        "columns": { "permission-a": "PermissionAId", "permission-b": "PermissionBId", "description": "Description" },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
+      }
+    },
+    "fields": [
+      { "slug": "permission-a", "type": "lookup", "title": {"en": "Permission A", "fa": "مجوز اول"}, "target": "core.permission", "required": true },
+      { "slug": "permission-b", "type": "lookup", "title": {"en": "Permission B", "fa": "مجوز دوم"}, "target": "core.permission", "required": true },
+      { "slug": "description", "type": "text", "title": {"en": "Description", "fa": "توضیحات"}, "maxLength": 500 }
+    ],
+    "access": {
+      "everyone": ["read", "create", "edit"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "fixed": { "read": ["SystemAdmin"], "write": ["SystemAdmin"] }
+    }
+  }
+}

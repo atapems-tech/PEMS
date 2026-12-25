@@ -5643,14 +5643,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "EquipmentClass",
-            "value": "EquipmentClassId",
-            "label": "{Name} ({Code})",
-            "active": "IsActive",
-            "orderBy": "Name"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "assets.equipment-class", "label": "{name} ({code})", "order": "name" }
         }
       },
       "strategy-form-causes": {
@@ -5928,30 +5922,22 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "SparePart",
+            "recordType": "warehouse.spare-part",
             "map": {
-              "partNumber": "PartNumber",
-              "partName": "PartName",
-              "manufacturer": "Manufacturer",
-              "model": "Model",
-              "unit": "Unit",
-              "storageLocation": "StorageLocation",
-              "quantityOnHand": "QuantityOnHand",
-              "minStockLevel": "MinStockLevel",
-              "reorderPoint": "ReorderPoint",
-              "description": "Description"
+              "partNumber": "part-number",
+              "partName": "part-name",
+              "manufacturer": "manufacturer",
+              "model": "model",
+              "unit": "unit",
+              "storageLocation": "storage-location",
+              "quantityOnHand": "quantity-on-hand",
+              "minStockLevel": "min-stock-level",
+              "reorderPoint": "reorder-point",
+              "description": "description"
             },
-            "required": [
-              "PartNumber",
-              "PartName"
-            ],
-            "defaults": {
-              "IsActive": true,
-              "CreatedDate": "$now"
-            },
-            "unique": []
+            "required": ["part-number", "part-name"]
           },
           "success": {
             "en": "Spare part created.",
@@ -5972,12 +5958,8 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.delete",
-          "parameters": {
-            "entity": "SparePart",
-            "deny": [],
-            "deactivate": "IsActive"
-          },
+          "handler": "record.delete",
+          "parameters": { "recordType": "warehouse.spare-part", "deactivate": true },
           "success": {
             "en": "Spare part deactivated.",
             "fa": "قطعه‌ی یدکی غیرفعال شد."
@@ -5997,26 +5979,22 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.update",
+          "handler": "record.update",
           "parameters": {
-            "entity": "SparePart",
+            "recordType": "warehouse.spare-part",
             "map": {
-              "partNumber": "PartNumber",
-              "partName": "PartName",
-              "manufacturer": "Manufacturer",
-              "model": "Model",
-              "unit": "Unit",
-              "storageLocation": "StorageLocation",
-              "quantityOnHand": "QuantityOnHand",
-              "minStockLevel": "MinStockLevel",
-              "reorderPoint": "ReorderPoint",
-              "description": "Description"
+              "partNumber": "part-number",
+              "partName": "part-name",
+              "manufacturer": "manufacturer",
+              "model": "model",
+              "unit": "unit",
+              "storageLocation": "storage-location",
+              "quantityOnHand": "quantity-on-hand",
+              "minStockLevel": "min-stock-level",
+              "reorderPoint": "reorder-point",
+              "description": "description"
             },
-            "required": [
-              "PartNumber",
-              "PartName"
-            ],
-            "unique": []
+            "required": ["part-number", "part-name"]
           },
           "success": {
             "en": "Spare part saved.",

@@ -103,8 +103,8 @@
               },
               {
                 "as": "po",
-                "handler": "entity.read",
-                "parameters": { "entity": "PurchaseOrder", "match": { "PoId": "orderId" }, "missing": { "en": "Not found.", "fa": "پیدا نشد." }, "permission": "IRN.Approve" },
+                "handler": "record.read",
+                "parameters": { "match": { "id": "orderId" }, "missing": { "en": "Not found.", "fa": "پیدا نشد." }, "permission": "IRN.Approve", "recordType": "core.purchase-order" },
                 "values": { "orderId": "step:line.order" }
               },
               {
@@ -123,7 +123,7 @@
                   ],
                   "values": { "by": "user.name" }
                 },
-                "values": { "status": "step:po.Status", "released": "step:line.inspection-released-at" }
+                "values": { "status": "step:po.state.stored", "released": "step:line.inspection-released-at" }
               },
               {
                 "as": "plan",

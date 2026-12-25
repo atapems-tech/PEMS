@@ -1,0 +1,35 @@
+{
+  "kind": "model",
+  "key": "core.user-role",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Role of a user",
+    "fa": "نقش کاربر"
+  },
+  "description": {
+    "en": "Which user has which role, on the AspNetUserRoles table; read only to count the users of a role (the table has no number of its own).",
+    "fa": "هر کاربر چه نقشی دارد، روی جدول AspNetUserRoles؛ فقط برای شمردن کاربران هر نقش خوانده می‌شود (جدول شماره‌ی مستقل ندارد)."
+  },
+  "payload": {
+    "model": {
+      "module": "core",
+      "slug": "user-role",
+      "titleField": "role"
+    },
+    "storage": {
+      "adopt": {
+        "table": { "name": "AspNetUserRoles", "key": "UserId" },
+        "write": false,
+        "columns": { "role": "RoleId" },
+        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
+      }
+    },
+    "fields": [{"slug": "role", "type": "lookup", "title": {"en": "Role", "fa": "نقش"}, "target": "core.role", "required": true}],
+    "access": {
+      "everyone": ["read"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "fixed": { "read": ["SystemAdmin"] }
+    }
+  }
+}

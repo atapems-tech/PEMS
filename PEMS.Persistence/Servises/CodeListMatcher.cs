@@ -67,7 +67,7 @@ public sealed class CodeListMatcher(PEMSDbContext db, IDefinitionStore definitio
 
     private async Task<IReadOnlyList<Row>?> ReadAsync<T>(string key, string code, string name, string? aliases, string? active, CancellationToken ct) where T : class
     {
-        PropertyInfo? Of(string? property) => property is null ? null : typeof(T).GetProperty(property);
+        PropertyInfo? Of(string? property) => property is not null && typeof(T).GetProperty(property) is { } found && !found.IsSecret() ? found : null;
         if (Of(key) is not { } keyInfo || Of(code) is not { } codeInfo || Of(name) is not { } nameInfo) return null;
         var aliasInfo = Of(aliases);
         var activeInfo = Of(active);

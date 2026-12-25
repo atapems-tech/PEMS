@@ -2169,11 +2169,12 @@
               },
               {
                 "as": "tag",
-                "handler": "entity.read",
+                "handler": "record.read",
                 "parameters": {
-                  "entity": "Equipment",
                   "permission": "MaintenanceStrategy.Approve",
-                  "optional": true
+                  "optional": true,
+                  "recordType": "assets.equipment",
+                  "match": { "id": "id" }
                 },
                 "values": {
                   "id": "step:a.equipment"
@@ -2215,7 +2216,7 @@
                   "version": "step:s.version-number",
                   "strategyKey": "step:a.strategy",
                   "assignment": "field:assignmentId",
-                  "summary": "step:tag.TagNumber",
+                  "summary": "step:tag.tag-number",
                   "note": "field:comment"
                 }
               }
@@ -2337,11 +2338,12 @@
               },
               {
                 "as": "tag",
-                "handler": "entity.read",
+                "handler": "record.read",
                 "parameters": {
-                  "entity": "Equipment",
                   "permission": "MaintenanceStrategy.Approve",
-                  "optional": true
+                  "optional": true,
+                  "recordType": "assets.equipment",
+                  "match": { "id": "id" }
                 },
                 "values": {
                   "id": "step:a.equipment"
@@ -2383,7 +2385,7 @@
                   "version": "step:s.version-number",
                   "strategyKey": "step:a.strategy",
                   "assignment": "field:assignmentId",
-                  "summary": "step:tag.TagNumber",
+                  "summary": "step:tag.tag-number",
                   "note": "field:comment"
                 }
               }
@@ -2432,11 +2434,12 @@
               },
               {
                 "as": "tag",
-                "handler": "entity.read",
+                "handler": "record.read",
                 "parameters": {
-                  "entity": "Equipment",
                   "permission": "MaintenanceStrategy.Edit",
-                  "optional": true
+                  "optional": true,
+                  "recordType": "assets.equipment",
+                  "match": { "id": "id" }
                 },
                 "values": {
                   "id": "step:a.equipment"
@@ -2497,7 +2500,7 @@
                   "overrideIntervalDays": "field:overrideIntervalDays",
                   "overrideTaskNote": "field:overrideTaskNote",
                   "overrideJustification": "field:overrideJustification",
-                  "tag": "step:tag.TagNumber"
+                  "tag": "step:tag.tag-number"
                 }
               },
               {
@@ -3112,11 +3115,12 @@
               },
               {
                 "as": "tag",
-                "handler": "entity.read",
+                "handler": "record.read",
                 "parameters": {
-                  "entity": "Equipment",
                   "permission": "MaintenanceStrategy.Approve",
-                  "optional": true
+                  "optional": true,
+                  "recordType": "assets.equipment",
+                  "match": { "id": "id" }
                 },
                 "values": {
                   "id": "step:a.equipment"
@@ -3158,7 +3162,7 @@
                   "version": "step:s.version-number",
                   "strategyKey": "step:a.strategy",
                   "assignment": "field:assignmentId",
-                  "summary": "step:tag.TagNumber",
+                  "summary": "step:tag.tag-number",
                   "note": "field:comment"
                 }
               }

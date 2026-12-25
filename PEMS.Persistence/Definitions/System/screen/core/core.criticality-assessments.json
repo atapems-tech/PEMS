@@ -244,24 +244,15 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "EquipmentClass",
-            "fields": [
-              "Name"
-            ],
-            "sort": [
-              "Name"
-            ],
-            "where": {
-              "IsActive": true
-            },
-            "labels": [
-              {
-                "name": "label",
-                "template": "{Name}"
-              }
-            ]
+            "recordType": "assets.equipment-class",
+            "fields": ["name"],
+            "as": { "equipmentClassId": "id" },
+            "sort": ["name"],
+            "where": { "is-active": true },
+            "labels": [{ "name": "label", "template": "{name}" }],
+            "asStored": true
           }
         }
       }

@@ -1,0 +1,39 @@
+{
+  "kind": "model",
+  "key": "core.role-permission",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Module right of a role",
+    "fa": "حق نقش در ماژول"
+  },
+  "description": {
+    "en": "The module rights of a role, on the RolePermissions table; read only.",
+    "fa": "حق‌های هر نقش در ماژول‌ها، روی جدول RolePermissions؛ فقط خواندنی."
+  },
+  "payload": {
+    "model": {
+      "module": "core",
+      "slug": "role-permission",
+      "titleField": "role-name"
+    },
+    "storage": {
+      "adopt": {
+        "table": { "name": "RolePermissions", "key": "RolePermissionId" },
+        "write": false,
+        "columns": { "role-name": "RoleName", "module-name": "ModuleName" },
+        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
+      }
+    },
+    "fields": [
+      { "slug": "role-name", "type": "text", "title": {"en": "Role", "fa": "نقش"}, "multiline": true, "required": true },
+      { "slug": "module-name", "type": "text", "title": {"en": "Module", "fa": "ماژول"}, "multiline": true, "required": true }
+    ],
+    "access": {
+      "everyone": ["read"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "grants": [{ "permission": "Setup.View", "fields": ["id"] }],
+      "fixed": { "read": ["SystemAdmin"], "owns": ["RoleModuleActions"] }
+    }
+  }
+}

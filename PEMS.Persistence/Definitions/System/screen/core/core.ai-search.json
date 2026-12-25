@@ -208,20 +208,13 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "permission": "EngineeringDocuments.View",
           "parameters": {
-            "entity": "Discipline",
-            "fields": [
-              "Name"
-            ],
-            "search": [],
-            "computed": [
-              {
-                "name": "value",
-                "expression": "Name"
-              }
-            ]
+            "recordType": "organization.discipline",
+            "fields": ["name"],
+            "as": { "disciplineId": "id" },
+            "computed": [{ "name": "value", "expression": "row.name" }]
           }
         }
       },

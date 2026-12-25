@@ -32,7 +32,11 @@
           },
           "channel": "Channel",
           "address": "Address",
-          "description": "Description"
+          "description": "Description",
+          "plc-name": "PLCName",
+          "rack": "Rack",
+          "signal-type": "SignalType",
+          "slot": "Slot"
         },
         "system": {
           "is-active": "IsActive",
@@ -95,7 +99,11 @@
           "en": "Description",
           "fa": "شرح"
         }
-      }
+      },
+      { "slug": "plc-name", "type": "text", "title": { "en": "PLC", "fa": "PLC" }, "multiline": true },
+      { "slug": "rack", "type": "text", "title": { "en": "Rack", "fa": "رک" }, "multiline": true },
+      { "slug": "signal-type", "type": "text", "title": { "en": "Signal type", "fa": "نوع سیگنال" }, "multiline": true },
+      { "slug": "slot", "type": "text", "title": { "en": "Slot", "fa": "اسلات" }, "multiline": true }
     ],
     "access": {
       "everyone": [

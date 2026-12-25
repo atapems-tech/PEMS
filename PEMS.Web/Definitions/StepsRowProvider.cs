@@ -7,12 +7,12 @@ namespace PEMS.Web.Definitions;
 // SCRUM-1250 (ERP round 1): steps-row, a data source of ONE row that read steps work out (the values a form starts with, the head of a page), in the words of action.steps:
 //   { "kind": "grid", "provider": "steps-row", "permission": "Module.Action",
 //     "parameters": {
-//       "steps": [ { "as": "a", "handler": "entity.read", "parameters": { "entity": "Example" } },
-//                  { "as": "p", "handler": "entity.read", "parameters": { "entity": "Parent", "match": { "ParentId": "parentId" }, "optional": true }, "values": { "parentId": "step:a.ParentId" } },
-//                  { "as": "v", "handler": "values.compute", "parameters": { "values": { "title": "values.code + ' - ' + values.parent" } }, "values": { "code": "step:a.Code", "parent": "step:p.Name" } } ],
-//       "row": { "id": "field:id", "code": "step:a.Code", "title": "step:v.title", "mode": "literal:Fixed" } } }
+//       "steps": [ { "as": "a", "handler": "record.read", "parameters": { "recordType": "module.example" } },
+//                  { "as": "p", "handler": "record.read", "parameters": { "recordType": "module.parent" }, "values": { "id": "step:a.parent" } },
+//                  { "as": "v", "handler": "values.compute", "parameters": { "values": { "title": "values.code + ' - ' + values.parent" } }, "values": { "code": "step:a.code", "parent": "step:p.name" } } ],
+//       "row": { "id": "field:id", "code": "step:a.code", "title": "step:v.title", "mode": "literal:Fixed" } } }
 // The values of the request (the grid filters: /d/key?f.id=5, or the args of a form's load) are what the steps see as posted values. Only steps that read are allowed (ReadHandlers): the
-// source never writes, so it runs without a transaction. Each step keeps its own gate (the entity's or the model's read right, or the permission the step names), asked before the run; a
+// source never writes, so it runs without a transaction. Each step keeps its own gate (the model's read right, or the permission the step names), asked before the run; a
 // step that refuses (no such row, a refuse rule of values.compute) gives no row, so a form answers "not found". The row has the named columns: a value of the request (field:), of a step
 // (step:as.key) or a fixed text (literal:).
 
@@ -22,7 +22,7 @@ public sealed class StepsRowProvider(IServiceProvider services) : IGridDataProvi
     public const int MaxColumns = 40;
     private static readonly CatalogInputs Properties = CatalogInputs.Of("source:steps-row");
     /// <summary>The step handlers that only read: the only ones a data source may run.</summary>
-    public static readonly IReadOnlySet<string> ReadHandlers = new HashSet<string>(StringComparer.Ordinal) { RecordReadAction.HandlerKey, EntityReadAction.HandlerKey, ValuesComputeStep.HandlerKey, RowsReadStep.HandlerKey, AiTextStep.HandlerKey };
+    public static readonly IReadOnlySet<string> ReadHandlers = new HashSet<string>(StringComparer.Ordinal) { RecordReadAction.HandlerKey, ValuesComputeStep.HandlerKey, RowsReadStep.HandlerKey, AiTextStep.HandlerKey };
     private static readonly AsyncLocal<int> Depth = new();   // rows.read may read another source, one that reads itself ends here
     private static readonly Regex ColumnName = new("^[a-z][A-Za-z0-9]{0,60}$", RegexOptions.Compiled);
 

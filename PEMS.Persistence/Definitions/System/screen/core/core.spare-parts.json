@@ -296,36 +296,21 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "SparePart",
-            "fields": [
-              "PartNumber",
-              "PartName",
-              "Manufacturer",
-              "Model",
-              "Unit",
-              "QuantityOnHand",
-              "MinStockLevel",
-              "ReorderPoint",
-              "StorageLocation"
-            ],
-            "search": [
-              "PartNumber",
-              "PartName",
-              "Manufacturer",
-              "StorageLocation"
-            ],
-            "where": {
-              "IsActive": true
+            "recordType": "warehouse.spare-part",
+            "fields": ["part-number", "part-name", "manufacturer", "model", "unit", "quantity-on-hand", "min-stock-level", "reorder-point", "storage-location"],
+            "as": {
+              "partNumber": "part-number",
+              "partName": "part-name",
+              "quantityOnHand": "quantity-on-hand",
+              "minStockLevel": "min-stock-level",
+              "reorderPoint": "reorder-point",
+              "storageLocation": "storage-location",
+              "sparePartId": "id"
             },
-            "presets": {
-              "lowStock": {
-                "left": "QuantityOnHand",
-                "op": "lte",
-                "right": "ReorderPoint"
-              }
-            }
+            "search": ["part-number", "part-name", "manufacturer", "storage-location"],
+            "where": { "is-active": true }
           }
         }
       }

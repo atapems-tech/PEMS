@@ -72,7 +72,7 @@ public sealed class ProcurementPackageShippedTests
             Assert.NotEqual("computed", provider);
             Assert.Empty(providers[provider].ValidateParameters(payload["parameters"]!.AsObject()));
         }
-        Assert.Equal("entity-options", ShippedDefinitions.Payload("data-source", "procurement-package-unlinked-mrs")["provider"]!.GetValue<string>());
+        Assert.Equal("record-options", ShippedDefinitions.Payload("data-source", "procurement-package-unlinked-mrs")["provider"]!.GetValue<string>());
         Assert.Equal("record-steps", ShippedDefinitions.Payload("data-source", "procurement-package-stages")["provider"]!.GetValue<string>());
     }
 

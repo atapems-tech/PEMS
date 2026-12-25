@@ -1,0 +1,40 @@
+{
+  "kind": "model",
+  "key": "maintenance.condition-priority",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Condition priority",
+    "fa": "اولویت وضعیت"
+  },
+  "description": {
+    "en": "The priority a work request gets from the condition of a finding, on the ConditionPriorityMappings table.",
+    "fa": "اولویتی که درخواست کار از وضعیت یافته می‌گیرد، روی جدول ConditionPriorityMappings."
+  },
+  "payload": {
+    "model": {
+      "module": "maintenance",
+      "slug": "condition-priority",
+      "titleField": "condition"
+    },
+    "storage": {
+      "adopt": {
+        "table": { "name": "ConditionPriorityMappings", "key": "ConditionPriorityMappingId" },
+        "write": true,
+        "columns": { "condition": "Condition", "priority": "Priority", "is-system-default": "IsSystemDefault" },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+      }
+    },
+    "fields": [
+      { "slug": "condition", "type": "text", "title": {"en": "Condition", "fa": "وضعیت تجهیز"}, "maxLength": 50, "required": true },
+      { "slug": "priority", "type": "text", "title": {"en": "Priority", "fa": "اولویت"}, "maxLength": 20, "default": "Medium" },
+      { "slug": "is-system-default", "type": "bool", "title": {"en": "Shipped", "fa": "همراه سامانه"}, "default": false }
+    ],
+    "access": {
+      "everyone": ["read", "create", "edit"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "rowAccess": { "default": "none", "rules": [{"permission": "MaintenanceMasterData.View"}] },
+      "gates": { "create": {"permission": "MaintenanceMasterData.Create"}, "edit": {"permission": "MaintenanceMasterData.Edit"} }
+    }
+  }
+}

@@ -3139,13 +3139,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "Discipline",
-            "value": "DisciplineId",
-            "label": "Name",
-            "active": "IsActive"
-          },
+          "provider": "record-options",
+          "parameters": { "recordType": "organization.discipline", "label": "name" },
           "permission": "EngineeringDocuments.View"
         }
       },
@@ -3323,13 +3318,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "Department",
-            "value": "DepartmentId",
-            "label": "Name",
-            "active": "IsActive"
-          },
+          "provider": "record-options",
+          "parameters": { "recordType": "organization.department", "label": "name" },
           "permission": "EngineeringDocuments.View"
         }
       },

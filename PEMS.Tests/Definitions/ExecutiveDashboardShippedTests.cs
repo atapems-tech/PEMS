@@ -113,7 +113,7 @@ public sealed class ExecutiveDashboardShippedTests
     public void A_month_without_rows_between_the_first_and_the_last_counts_nothing_and_the_total_runs_on()
     {
         var rows = new[] { new DateTime(2026, 1, 5), new DateTime(2026, 1, 20), new DateTime(2026, 4, 1) }.Select(d => new object?[] { d });
-        var months = EntityAggregateProvider.Months(rows, "issued-date", [new AggregateMeasure("number", "count", null)], null, Now, empty: true);
+        var months = AggregateGroups.Months(rows, "issued-date", [new AggregateMeasure("number", "count", null)], null, Now, empty: true);
 
         var series = RowsPipelineStages.Run(Parameters("executive-issuance")["stages"]!.AsArray(), months, new Dictionary<int, List<Dictionary<string, object?>>>(), new Dictionary<string, object?>(), Now);
 

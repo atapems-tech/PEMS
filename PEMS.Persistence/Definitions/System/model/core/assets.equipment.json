@@ -96,7 +96,27 @@
         "labelWith": "model"
       }
     ],
-    "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
+    "access": {
+      "everyone": ["read", "create", "edit"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "grants": [
+        { "permission": "Equipment.View" },
+        {
+          "permission": "Relationship.View",
+          "fields": ["tag-number", "name", "area", "is-active", "project", "discipline", "related-mr", "mr-number-raw", "po-number-raw"]
+        },
+        { "permission": "WorkOrder.View", "fields": ["tag-number", "description"] },
+        { "permission": "Production.View", "fields": ["tag-number", "name", "is-active"] },
+        { "permission": "DisciplineWorkspace.View", "fields": ["discipline", "project", "tag-number", "name", "is-active"] },
+        { "permission": "MaintenancePlan.View", "fields": ["tag-number", "name"] },
+        { "permission": "CriticalityAssessment.View", "fields": ["tag-number", "is-active", "equipment-class"] },
+        { "permission": "EquipmentCriticality.View", "fields": ["tag-number", "is-active"] },
+        { "permission": "CMFinding.View", "fields": ["tag-number"] },
+        { "permission": "RCMFMEA.View", "fields": ["tag-number", "name", "is-active", "equipment-class"] },
+        { "permission": "Inspection.View", "fields": ["tag-number"] },
+        { "permission": "MaintenanceMasterData.View", "fields": ["equipment-class", "is-active"] }
+      ]
+    },
     "list": {
       "cmms-readiness-equipment": {
         "title": { "en": "Equipment readiness", "fa": "آمادگی تجهیزات" },

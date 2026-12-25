@@ -232,15 +232,15 @@ public sealed class ContractOnDefinitionsShippedTests
             Assert.DoesNotContain("\"provider\":\"operation\"", Container("screen", screen).ToJsonString());
         var details = Container("screen", "core.contract-details");
         var head = details["sources"]!["contract-head"]!["payload"]!["parameters"]!;
-        Assert.Equal("Contract", head["entity"]!.GetValue<string>());
+        Assert.Equal("supply.contract", head["recordType"]!.GetValue<string>());
         // the flags the page shows its commands by, the purchase order count and the tender the contract came from
-        Assert.Equal(new[] { "canSubmit", "canDecide", "canSign", "canMarkEffective", "canComplete", "canTerminate", "canExecute" }, head["computed"]!.AsArray().Select(c => c!["name"]!.GetValue<string>()).ToArray());
-        Assert.Equal("PurchaseOrder", head["counts"]![0]!["entity"]!.GetValue<string>());
-        Assert.All(head["joins"]!.AsArray(), j => Assert.Equal("ContractId", j!["foreignKey"]!.GetValue<string>()));
+        Assert.Equal(new[] { "canSubmit", "canDecide", "canSign", "canMarkEffective", "canComplete", "canTerminate", "canExecute" }, head["computed"]!.AsArray().Select(c => c!["name"]!.GetValue<string>()).Skip(1).ToArray());
+        Assert.Equal("core.purchase-order", head["counts"]![0]!["recordType"]!.GetValue<string>());
+        Assert.All(head["counts"]!.AsArray().Skip(1), t => Assert.Equal(("core.tender", "contract"), (t!["recordType"]!.GetValue<string>(), t["parent"]!.GetValue<string>())));
         // a contract document: the contract is read, the document row is written, the editor event is kept
         var add = details["actions"]!["contract-add-document"]!["payload"]!["parameters"]!["steps"]!.AsArray();
-        Assert.Equal(new[] { "record.read", "entity.create", "access.record" }, add.Select(s => s!["handler"]!.GetValue<string>()).ToArray());
-        Assert.Equal("Contract", add[1]!["parameters"]!["defaults"]!["DocumentKind"]!.GetValue<string>());
+        Assert.Equal(new[] { "record.read", "record.create", "access.record" }, add.Select(s => s!["handler"]!.GetValue<string>()).ToArray());
+        Assert.Equal("Contract", add[1]!["parameters"]!["defaults"]!["document-kind"]!.GetValue<string>());
         // the reviews and the revisions are lists of their models
         Assert.Equal("supply.contract-review", Container("model", "supply.contract-review")["sources"]!["contract-reviews"]!["payload"]!["parameters"]!["recordType"]!.GetValue<string>());
         Assert.Equal("-revision-no", Container("model", "supply.contract-revision")["sources"]!["contract-revisions"]!["payload"]!["parameters"]!["sort"]![0]!.GetValue<string>());
