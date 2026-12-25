@@ -5,7 +5,7 @@ PEMS.Domain/Entities/AIExtractedSpecification.cs | clean | 3f8c351e4d |  |
 PEMS.Domain/Entities/AIExtractedTag.cs | clean | 888c6d89f1 |  | 
 PEMS.Domain/Entities/AIReliabilityInsight.cs | clean | 89d4bbc75d |  | 
 PEMS.Domain/Entities/ActorResolution/WorkflowActorResponsibility.cs | clean | 9bf100ebdf |  | 
-PEMS.Domain/Entities/AdminRecoveryCode.cs | clean | 89b5c1bcfc |  | 
+PEMS.Domain/Entities/AdminRecoveryCode.cs | ok | 27f8d39025 |  | SCRUM-1398
 PEMS.Domain/Entities/Alarm.cs | clean | 1b9e7cac9d |  | 
 PEMS.Domain/Entities/AppliedPackage.cs | clean | d8c2b574cc |  | 
 PEMS.Domain/Entities/Asset.cs | clean | 72f5076a90 |  | 
@@ -154,7 +154,7 @@ PEMS.Domain/Entities/PartCatalogue/PartCatalogueReference.cs | clean | d359e981c
 PEMS.Domain/Entities/PartCatalogue/PartCatalogueRequest.cs | clean | 79655acb37 |  | 
 PEMS.Domain/Entities/PartCatalogue/PartCatalogueSettings.cs | clean | 7f1931f61a |  | 
 PEMS.Domain/Entities/PartCatalogue/PartCatalogueWorkflow.cs | clean | 1d2b47a215 |  | 
-PEMS.Domain/Entities/PasswordHistoryEntry.cs | clean | f9479ad448 |  | 
+PEMS.Domain/Entities/PasswordHistoryEntry.cs | ok | 10c5b28baf |  | SCRUM-1398
 PEMS.Domain/Entities/Permission.cs | clean | 390eef067e |  | 
 PEMS.Domain/Entities/Permit.cs | clean | 974e452925 |  | 
 PEMS.Domain/Entities/PermitApprovalAuditRecord.cs | clean | 62bbffa148 |  | 
@@ -214,7 +214,7 @@ PEMS.Domain/Entities/SparePart.cs | clean | a973de75af |  |
 PEMS.Domain/Entities/StandardReference.cs | clean | baf2712ee5 |  | 
 PEMS.Domain/Entities/StaticEquipment.cs | clean | 9a33f42442 |  | 
 PEMS.Domain/Entities/StorageLocation.cs | clean | 57cce43a5d |  | 
-PEMS.Domain/Entities/StorageProvider.cs | clean | ce7b307746 |  | 
+PEMS.Domain/Entities/StorageProvider.cs | ok | 4b1b25ecbb |  | SCRUM-1398
 PEMS.Domain/Entities/StorageRoute.cs | clean | 2b51d7c6fb |  | 
 PEMS.Domain/Entities/StoreRequisition.cs | clean | 27387f5ba7 |  | 
 PEMS.Domain/Entities/StoreRequisitionLine.cs | clean | 85fb6ee924 |  | 
@@ -231,14 +231,14 @@ PEMS.Domain/Entities/TenderInvitedVendor.cs | clean | f3b3d25951 |  |
 PEMS.Domain/Entities/Transmittal.cs | clean | e51437ec0a |  | 
 PEMS.Domain/Entities/TransmittalItem.cs | clean | ee99108647 |  | 
 PEMS.Domain/Entities/TransmittalRecipient.cs | clean | a1db5b6daf |  | 
-PEMS.Domain/Entities/User.cs | clean | acb3684230 |  | 
+PEMS.Domain/Entities/User.cs | ok | 0a78c60853 |  | SCRUM-1398
 PEMS.Domain/Entities/UserDashboardWidget.cs | clean | 64fdaf4112 |  | 
 PEMS.Domain/Entities/Valve.cs | clean | ff4377c708 |  | 
 PEMS.Domain/Entities/Vendor.cs | clean | 46c891df07 |  | 
 PEMS.Domain/Entities/VendorDocumentTypologyCode.cs | clean | c9a75d8dee |  | 
 PEMS.Domain/Entities/VendorQualificationHistory.cs | clean | 9b5e3fe378 |  | 
 PEMS.Domain/Entities/Warehouse.cs | clean | 956c14f9de |  | 
-PEMS.Domain/Entities/WebAuthnCredential.cs | clean | 67d803e884 |  | 
+PEMS.Domain/Entities/WebAuthnCredential.cs | ok | 0fd8a3b50d |  | SCRUM-1398
 PEMS.Domain/Entities/WorkOrder.cs | clean | 14dae26c95 |  | 
 PEMS.Domain/Entities/WorkOrderChangeLog.cs | clean | a52791b994 |  | 
 PEMS.Domain/Entities/WorkOrderDisciplineFinding.cs | clean | f271561f69 |  | 

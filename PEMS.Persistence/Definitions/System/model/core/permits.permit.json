@@ -148,13 +148,13 @@
             },
             {
               "as": "requester",
-              "handler": "entity.read",
+              "handler": "record.read",
               "parameters": {
-                "entity": "Employee",
-                "match": { "EmployeeId": "employee" },
-                "where": { "IsActive": true },
+                "match": { "id": "employee" },
+                "where": { "is-active": true },
                 "missing": { "fa": "کارمند درخواست‌دهنده نامعتبره.", "en": "The requesting employee is not valid." },
-                "permission": "Permit.Create"
+                "permission": "Permit.Create",
+                "recordType": "organization.employee"
               },
               "values": { "employee": "context:employeeId" }
             },

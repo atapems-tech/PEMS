@@ -895,7 +895,7 @@
               {
                 "name": "instruments",
                 "recordType": "assets.instrument",
-                "parent": "equipment",
+                "parent": "equipment", "on": "id",
                 "permission": "TableExtraction.View",
                 "everyRow": true
               }

@@ -314,41 +314,16 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "ApplicationRole",
-            "fields": [
-              "Name",
-              "DisplayName",
-              "Description",
-              "Category",
-              "Domain",
-              "IsSystemRole",
-              "SortOrder"
-            ],
-            "search": [
-              "Name",
-              "DisplayName",
-              "Description"
-            ],
-            "sort": [
-              "SortOrder",
-              "Name"
-            ],
+            "recordType": "core.role",
+            "fields": ["name", "display-name", "description", "category", "domain", "is-system-role", "sort-order"],
+            "as": { "displayName": "display-name", "isSystemRole": "is-system-role", "sortOrder": "sort-order", "id": "id" },
+            "search": ["name", "display-name", "description"],
+            "sort": ["sort-order", "name"],
             "counts": [
-              {
-                "name": "users",
-                "entity": "IdentityUserRole",
-                "foreignKey": "RoleId"
-              },
-              {
-                "name": "permissions",
-                "entity": "RolePermissionGrant",
-                "foreignKey": "RoleId",
-                "where": {
-                  "IsActive": true
-                }
-              }
+              { "name": "users", "recordType": "core.user-role", "parent": "role" },
+              { "name": "permissions", "recordType": "core.role-permission-grant", "parent": "role", "where": { "is-active": true } }
             ]
           }
         }
@@ -378,7 +353,6 @@
             "required": [
               "Name"
             ],
-            "defaults": {},
             "unique": [
               {
                 "fields": [

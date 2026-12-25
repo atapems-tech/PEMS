@@ -2877,20 +2877,13 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
+          "provider": "record-aggregate",
           "parameters": {
-            "entity": "Finding",
-            "where": {
-              "IsActive": true,
-              "Status": "Open"
-            },
-            "measures": [
-              {
-                "name": "openFindingCount",
-                "fn": "count"
-              }
-            ],
-            "groupBy": "EquipmentId"
+            "recordType": "reliability.finding",
+            "groupBy": "equipment",
+            "as": { "equipmentId": "equipment" },
+            "where": { "is-active": true, "status": "Open" },
+            "measures": [{ "name": "openFindingCount", "fn": "count" }]
           }
         }
       },
@@ -2929,13 +2922,13 @@
               {
                 "name": "readingCount",
                 "recordType": "reliability.condition-reading",
-                "parent": "point",
+                "parent": "point", "on": "id",
                 "everyRow": true
               },
               {
                 "name": "lastReadingDate",
                 "recordType": "reliability.condition-reading",
-                "parent": "point",
+                "parent": "point", "on": "id",
                 "measure": "latest",
                 "field": "reading-date",
                 "order": "reading-date",
@@ -2944,7 +2937,7 @@
               {
                 "name": "lastValue",
                 "recordType": "reliability.condition-reading",
-                "parent": "point",
+                "parent": "point", "on": "id",
                 "measure": "latest",
                 "field": "value",
                 "order": "reading-date",
@@ -2953,7 +2946,7 @@
               {
                 "name": "lastIsAlarm",
                 "recordType": "reliability.condition-reading",
-                "parent": "point",
+                "parent": "point", "on": "id",
                 "measure": "latest",
                 "field": "is-alarm",
                 "order": "reading-date",
@@ -2962,7 +2955,7 @@
               {
                 "name": "lastStatus",
                 "recordType": "reliability.condition-reading",
-                "parent": "point",
+                "parent": "point", "on": "id",
                 "measure": "latest",
                 "field": "evaluation-status",
                 "order": "reading-date",
@@ -2971,7 +2964,7 @@
               {
                 "name": "lastReadingId",
                 "recordType": "reliability.condition-reading",
-                "parent": "point",
+                "parent": "point", "on": "id",
                 "measure": "latest",
                 "field": "id",
                 "order": "reading-date",

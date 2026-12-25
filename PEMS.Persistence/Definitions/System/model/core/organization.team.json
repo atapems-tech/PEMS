@@ -61,7 +61,8 @@
         "all-disciplines": { "roles": ["SystemAdmin", "EngineeringManager"] },
         "own-discipline": { "where": { "maintenance-group.discipline": "$userDisciplines" } },
         "scope": { "anyOf": ["all-disciplines", "own-discipline"], "message": { "en": "You may not do this.", "fa": "اجازه‌ی انجام این کار را ندارید." } }
-      }
+      },
+      "grants": [{ "permission": "WorkOrder.View", "fields": ["name", "is-active"] }]
     },
     "sources": {
       "team-list-base": {

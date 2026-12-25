@@ -955,19 +955,12 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "ProcurementApproval",
-            "fields": [
-              "ProcurementPackageId",
-              "ApproverName",
-              "Decision",
-              "Comment",
-              "ApprovalDate"
-            ],
-            "sort": [
-              "-ApprovalDate"
-            ]
+            "recordType": "core.procurement-approval",
+            "fields": ["package", "approver-name", "decision", "comment", "approval-date"],
+            "as": { "procurementPackageId": "package", "approverName": "approver-name", "approvalDate": "approval-date", "procurementApprovalId": "id" },
+            "sort": ["-approval-date"]
           },
           "permission": "ProcurementPackage.View"
         }
@@ -984,13 +977,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "Vendor",
-            "value": "VendorId",
-            "label": "Name",
-            "active": "IsActive"
-          },
+          "provider": "record-options",
+          "parameters": { "recordType": "core.vendor", "label": "name" },
           "permission": "ProcurementPackage.Edit"
         }
       }

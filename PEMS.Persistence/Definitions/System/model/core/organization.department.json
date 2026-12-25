@@ -1,0 +1,45 @@
+{
+  "kind": "model",
+  "key": "organization.department",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Department",
+    "fa": "واحد سازمانی"
+  },
+  "description": {
+    "en": "The departments of the organization, on the Departments table.",
+    "fa": "واحدهای سازمان، روی جدول Departments."
+  },
+  "payload": {
+    "model": {
+      "module": "organization",
+      "slug": "department",
+      "titleField": "name"
+    },
+    "storage": {
+      "adopt": {
+        "table": { "name": "Departments", "key": "DepartmentId" },
+        "write": true,
+        "columns": { "code": {"column": "Code", "empty": ""}, "name": "Name", "description": "Description" },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
+      }
+    },
+    "fields": [
+      { "slug": "code", "type": "text", "title": {"en": "Code", "fa": "کد"}, "maxLength": 30 },
+      { "slug": "name", "type": "text", "title": {"en": "Name", "fa": "نام"}, "maxLength": 150, "required": true },
+      { "slug": "description", "type": "text", "title": {"en": "Description", "fa": "توضیحات"}, "multiline": true }
+    ],
+    "access": {
+      "everyone": ["read", "create", "edit"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "rowAccess": { "default": "none", "rules": [{"roles": ["SystemAdmin", "EngineeringManager"]}] },
+      "gates": { "create": {"roles": ["SystemAdmin", "EngineeringManager"]}, "edit": {"roles": ["SystemAdmin", "EngineeringManager"]} },
+      "grants": [
+        { "permission": "EngineeringDocuments.View", "fields": ["name", "is-active"] },
+        { "permission": "Correspondence.Create", "fields": ["name", "is-active"] },
+        { "permission": "Correspondence.View", "fields": ["name", "is-active"] }
+      ]
+    }
+  }
+}

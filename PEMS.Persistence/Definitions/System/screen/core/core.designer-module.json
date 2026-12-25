@@ -1210,11 +1210,11 @@
                 "en": "Roles",
                 "fa": "نقش‌ها"
               },
-              "kind": "multiSelect",
-              "optionsFrom": "designer-role-options",
+              "kind": "tags",
+              "maxLength": 4000,
               "helpText": {
-                "en": "They get the right when the module is published. Without a role the module gives it to nobody; a role that has it already keeps it until it is taken back on the page of roles.",
-                "fa": "با انتشار ماژول این حق را می‌گیرند. بدون نقش، ماژول آن را به کسی نمی‌دهد؛ نقشی که از پیش آن را دارد نگهش می‌دارد تا در صفحه‌ی نقش‌ها پس گرفته شود."
+                "en": "Type the role names. They get the right when the module is published. Without a role the module gives it to nobody; a role that has it already keeps it until it is taken back on the page of roles.",
+                "fa": "نام نقش‌ها را بنویسید. با انتشار ماژول این حق را می‌گیرند. بدون نقش، ماژول آن را به کسی نمی‌دهد؛ نقشی که از پیش آن را دارد نگهش می‌دارد تا در صفحه‌ی نقش‌ها پس گرفته شود."
               }
             }
           ]

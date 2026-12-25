@@ -710,19 +710,8 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
-          "parameters": {
-            "entity": "Discipline",
-            "fields": [
-              "Name"
-            ],
-            "where": {
-              "IsActive": true
-            },
-            "sort": [
-              "Name"
-            ]
-          }
+          "provider": "record",
+          "parameters": { "recordType": "organization.discipline", "fields": ["name"], "as": { "disciplineId": "id" }, "sort": ["name"], "where": { "is-active": true } }
         }
       },
       "dw-projects": {
@@ -737,18 +726,13 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "Project",
-            "fields": [
-              "ProjectName"
-            ],
-            "where": {
-              "IsActive": true
-            },
-            "sort": [
-              "ProjectName"
-            ]
+            "recordType": "core.project",
+            "fields": ["project-name"],
+            "as": { "projectName": "project-name", "projectId": "id" },
+            "sort": ["project-name"],
+            "where": { "is-active": true }
           }
         }
       },
@@ -764,15 +748,12 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "Project",
-            "fields": [
-              "ProjectName"
-            ],
-            "where": {
-              "IsActive": true
-            }
+            "recordType": "core.project",
+            "fields": ["project-name"],
+            "as": { "projectName": "project-name", "projectId": "id" },
+            "where": { "is-active": true }
           }
         }
       }

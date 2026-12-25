@@ -132,11 +132,11 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     public Task<(bool Success, string? Error)> SetEntityGridAsync(string reference, string entity, string? fields, string? searchFields, string? sort, string? whereJson, string? pageSize, string actor)
-        => EditAsync(reference, actor, "Designer: entity grid", root =>
+        => EditAsync(reference, actor, "Designer: list", root =>
         {
             if (root is not JsonObject source || source["parameters"] is not JsonObject parameters) return "The data source has no parameters.";
-            if (string.IsNullOrWhiteSpace(entity)) return "Say which entity the list reads.";
-            parameters["entity"] = entity.Trim();
+            if (string.IsNullOrWhiteSpace(entity)) return "Say which model the list reads (module.model).";
+            parameters[(string?)source["provider"] == "entity" ? "entity" : "recordType"] = entity.Trim();   // SCRUM-1398: a list reads a model; only a table without one is read as an entity
             static JsonArray Names(string text) => new(text.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(n => (JsonNode?)JsonValue.Create(n)).ToArray());
             if (Clean(fields) is { } f) parameters["fields"] = Names(f);
             if (Clean(searchFields) is { } sf) parameters["search"] = Names(sf);
@@ -144,7 +144,7 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
             if (Clean(whereJson) is { } wj)
             {
                 var where = ParseJson(wj, out var error);
-                if (error != null || where is not JsonObject) return "The fixed row scope is a JSON object of property to value, for example { \"IsActive\": true }.";
+                if (error != null || where is not JsonObject) return "The fixed row scope is a JSON object of property to value, for example { \"is-active\": true }.";
                 parameters["where"] = where;
             }
             if (Clean(pageSize) is { } ps)

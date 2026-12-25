@@ -29,6 +29,7 @@ public static partial class EngineRegistrations
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordUpdateAction>();
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordSaveAction>();   // SCRUM-1258: the save of a derived model form (update with an id, else create)
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordCreateFromAction>();   // SCRUM-1004
+        services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordCreateManyAction>();   // SCRUM-1398
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordDeleteAction>();
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordToggleAction>();
         // SCRUM-1250 (wave 2): engine parts of batch A
@@ -79,7 +80,6 @@ public static partial class EngineRegistrations
         services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.RecordSetsProvider>();   // SCRUM-1066: a row set as a data source
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordBulkAction>();   // P20: one chosen action for each selected row
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.ValuesComputeStep>();   // SCRUM-1250 (ERP round 1): a step that works out named values for the steps after it
-        services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.EntityReadAction>();   // SCRUM-1250 (ERP round 1): a step that loads one row of a registered entity for the steps after it
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.MailCheckStep>();   // SCRUM-1350: a step that refuses while the mail sender is off
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordMailStep>();   // SCRUM-1350: a step that queues the sending of the rows of an outbox model
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordNoteStep>();   // SCRUM-1350: a step that writes one readable audit row on a record

@@ -326,9 +326,9 @@
         "description": { "en": "Whether the target exists: Warehouse", "fa": "وجود رکورد هدف: Warehouse" },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "permission": "Barcode.Create",
-          "parameters": { "entity": "Warehouse", "fields": ["Code"], "where": { "WarehouseId": "param:id" } }
+          "parameters": { "recordType": "warehouse.warehouse", "fields": ["code"], "as": { "warehouseId": "id" }, "where": { "id": "param:id" } }
         }
       },
       "barcode-target-location": {
@@ -337,9 +337,9 @@
         "description": { "en": "Whether the target exists: StorageLocation", "fa": "وجود رکورد هدف: StorageLocation" },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "permission": "Barcode.Create",
-          "parameters": { "entity": "StorageLocation", "fields": ["Code"], "where": { "StorageLocationId": "param:id" } }
+          "parameters": { "recordType": "warehouse.storage-location", "fields": ["code"], "as": { "storageLocationId": "id" }, "where": { "id": "param:id" } }
         }
       },
       "barcode-target": {

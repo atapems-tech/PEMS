@@ -276,7 +276,6 @@
               "fields": "designer-field-options",
               "models": "designer-model-options",
               "statuses": "designer-status-options",
-              "roles": "designer-role-options",
               "permissions": "navigation-menu-permissions"
             },
             "nameArgs": {
@@ -292,29 +291,6 @@
               "href": "/f/designer-set-value?ref={ref}&pointer={pointer}&back={back}"
             }
           ]
-        }
-      }
-    },
-    "sources": {
-      "designer-role-options": {
-        "version": 1,
-        "title": {
-          "en": "Role options",
-          "fa": "گزینه‌های نقش"
-        },
-        "description": {
-          "en": "The roles by name",
-          "fa": "نقش‌ها با نام"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "entity-options",
-          "permission": "Definitions.View",
-          "parameters": {
-            "entity": "ApplicationRole",
-            "value": "Name",
-            "label": "Name"
-          }
         }
       }
     },

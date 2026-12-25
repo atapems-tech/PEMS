@@ -56,7 +56,7 @@ public class EngineRegistrationsTests
     private static readonly (string Call, string After, string? Before)[] Anchors =
     [
         ("PEMS.Web.Definitions.EngineRegistrations.AddModelEngines(builder.Services);",
-            "builder.Services.AddSingleton<PEMS.Web.Definitions.EntityRecordLoader>();",
+            "builder.Services.AddSingleton<PEMS.Web.Definitions.FormLoader>();",
             "builder.Services.AddSingleton(PEMS.Web.Definitions.OperationCatalog.Scan("),
         ("PEMS.Web.Definitions.EngineRegistrations.AddModelEngineSearch(builder.Services);",
             "builder.Services.AddScoped<PEMS.Application.Interfaces.ICurrentUserContext, PEMS.Web.Security.CurrentUserContext>();",

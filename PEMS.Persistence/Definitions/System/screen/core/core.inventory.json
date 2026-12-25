@@ -396,38 +396,23 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "MaterialStock",
-            "fields": [
-              "WarehouseId",
-              "OnHandQuantity",
-              "ReservedQuantity",
-              "ReorderPoint"
-            ],
-            "sort": [
-              "available"
-            ],
-            "limit": 10,
-            "where": {
-              "IsActive": true,
-              "$expr": "OnHandQuantity - ReservedQuantity <= ReorderPoint"
+            "recordType": "warehouse.stock",
+            "fields": ["warehouse", "on-hand-quantity", "reserved-quantity", "reorder-point"],
+            "as": {
+              "warehouse": "warehouseText",
+              "warehouseId": "warehouse",
+              "onHandQuantity": "on-hand-quantity",
+              "reservedQuantity": "reserved-quantity",
+              "reorderPoint": "reorder-point",
+              "materialStockId": "id"
             },
-            "computed": [
-              {
-                "name": "available",
-                "expression": "OnHandQuantity - ReservedQuantity",
-                "sortable": true
-              }
-            ],
-            "lookups": [
-              {
-                "name": "warehouse",
-                "entity": "Warehouse",
-                "foreignKey": "WarehouseId",
-                "label": "Code"
-              }
-            ]
+            "orderBy": [{ "expression": "row['on-hand-quantity'] - row['reserved-quantity']" }],
+            "where": { "is-active": true, "$expr": "row['on-hand-quantity'] - row['reserved-quantity'] <= row['reorder-point']" },
+            "lookups": [{ "name": "warehouseText", "field": "warehouse", "label": "Code" }],
+            "computed": [{ "name": "available", "expression": "row['on-hand-quantity'] - row['reserved-quantity']" }],
+            "limit": 10
           }
         }
       },
@@ -443,42 +428,29 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "InventoryTransaction",
-            "fields": [
-              "TransactionDate",
-              "MaterialItemId",
-              "TransactionType",
-              "WarehouseId",
-              "Quantity",
-              "ReferenceType",
-              "ReferenceId"
-            ],
-            "sort": [
-              "-TransactionDate"
-            ],
-            "limit": 50,
-            "computed": [
-              {
-                "name": "reference",
-                "expression": "coalesce(ReferenceType, '-') + if(ReferenceId == null, '', ' ' + text(ReferenceId))"
-              }
-            ],
+            "recordType": "warehouse.movement",
+            "fields": ["transaction-date", "material-item", "transaction-type", "warehouse", "quantity", "reference-type", "reference-id"],
+            "as": {
+              "warehouse": "warehouseText",
+              "transactionDate": "transaction-date",
+              "materialItemId": "material-item",
+              "transactionType": "transaction-type",
+              "warehouseId": "warehouse",
+              "referenceType": "reference-type",
+              "referenceId": "reference-id",
+              "inventoryTransactionId": "id"
+            },
+            "sort": ["-transaction-date"],
             "lookups": [
-              {
-                "name": "material",
-                "entity": "MaterialItem",
-                "foreignKey": "MaterialItemId",
-                "label": "{MaterialCode} - {Description}"
-              },
-              {
-                "name": "warehouse",
-                "entity": "Warehouse",
-                "foreignKey": "WarehouseId",
-                "label": "Code"
-              }
-            ]
+              { "name": "material", "field": "material-item", "label": "{MaterialCode} - {Description}" },
+              { "name": "warehouseText", "field": "warehouse", "label": "Code" }
+            ],
+            "computed": [
+              { "name": "reference", "expression": "coalesce(row['reference-type'], '-') + if(row['reference-id'] == null, '', ' ' + text(row['reference-id']))" }
+            ],
+            "limit": 50
           }
         }
       },
@@ -630,20 +602,9 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
+          "provider": "record-aggregate",
           "permission": "MaterialItem.View",
-          "parameters": {
-            "entity": "Warehouse",
-            "where": {
-              "IsActive": true
-            },
-            "measures": [
-              {
-                "name": "warehouses",
-                "fn": "count"
-              }
-            ]
-          }
+          "parameters": { "recordType": "warehouse.warehouse", "where": { "is-active": true }, "measures": [{ "name": "warehouses", "fn": "count" }] }
         }
       }
     }

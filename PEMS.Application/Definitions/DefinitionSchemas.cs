@@ -19,7 +19,7 @@ public interface IDefinitionKindSchema
 /// </summary>
 public sealed record SchemaProperty(string Name, string Type, bool Required, int Present, int Seen, IReadOnlyList<string> Examples, string? Description, string Source)
 {
-    /// <summary>SCRUM-1268: what the value is a name of (the <c>of</c> of a catalog line: fields, models, roles, permissions, statuses): the editor offers those names.</summary>
+    /// <summary>SCRUM-1268: what the value is a name of (the <c>of</c> of a catalog line: fields, models, permissions, statuses): the editor offers those names.</summary>
     public string? Of { get; init; }
 
     /// <summary>The values a declared line allows (its <c>enum</c>).</summary>

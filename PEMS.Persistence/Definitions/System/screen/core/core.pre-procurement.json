@@ -671,17 +671,9 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
+          "provider": "record-options",
           "permission": "PreProcurement.View",
-          "parameters": {
-            "entity": "Discipline",
-            "value": "DisciplineId",
-            "label": "{Code} - {Name}",
-            "active": "IsActive",
-            "orderBy": [
-              "Code"
-            ]
-          }
+          "parameters": { "recordType": "organization.discipline", "label": "{code} - {name}", "order": "code", "byGrant": true }
         }
       },
       "pre-procurement-draft-requisitions": {
@@ -696,19 +688,14 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
+          "provider": "record-options",
           "permission": "PreProcurement.View",
           "parameters": {
-            "entity": "MaterialRequisition",
-            "value": "MRId",
-            "label": "{MRNumber} - {Description}",
-            "where": {
-              "Status": "Draft",
-              "IsActive": true
-            },
-            "orderBy": [
-              "-MRId"
-            ]
+            "recordType": "supply.material-requisition",
+            "label": "{mr-number} - {description}",
+            "activeOnly": false,
+            "order": "-id",
+            "where": { "state": "draft", "is-active": true }
           }
         }
       },
@@ -724,17 +711,9 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
+          "provider": "record-options",
           "permission": "PreProcurement.View",
-          "parameters": {
-            "entity": "Project",
-            "value": "ProjectId",
-            "label": "{ProjectCode} - {ProjectName}",
-            "active": "IsActive",
-            "orderBy": [
-              "ProjectCode"
-            ]
-          }
+          "parameters": { "recordType": "core.project", "label": "{project-code} - {project-name}", "order": "project-code" }
         }
       }
     }

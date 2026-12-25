@@ -550,69 +550,50 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "ProductionOrder",
-            "fields": [
-              "ProductionOrderId",
-              "OrderNumber",
-              "MaterialItemId",
-              "PlannedQuantity",
-              "UomId",
-              "Status",
-              "ProductionWorkCenterId",
-              "PlannedStartDate",
-              "PlannedFinishDate",
-              "IsActive"
-            ],
-            "where": {
-              "IsActive": true,
-              "Status": {
-                "in": [
-                  "Planned",
-                  "Released",
-                  "InProgress",
-                  "OnHold"
-                ]
-              }
+            "recordType": "production.order",
+            "fields": ["order-number", "material", "planned-quantity", "uom", "status", "work-center", "planned-start", "planned-finish", "is-active"],
+            "as": {
+              "uom": "uomText",
+              "orderNumber": "order-number",
+              "materialItemId": "material",
+              "plannedQuantity": "planned-quantity",
+              "uomId": "uom",
+              "productionWorkCenterId": "work-center",
+              "plannedStartDate": "planned-start",
+              "plannedFinishDate": "planned-finish",
+              "isActive": "is-active",
+              "productionOrderId": "id",
+              "status": "statusText"
             },
-            "sort": [
-              "-ProductionOrderId"
+            "sort": ["-id"],
+            "where": { "is-active": true, "status": { "in": ["planned", "released", "in-progress", "on-hold"] } },
+            "lookups": [
+              { "name": "materialCode", "field": "material", "label": "MaterialCode" },
+              { "name": "materialDescription", "field": "material", "label": "Description" },
+              { "name": "uomText", "field": "uom", "label": "Code" },
+              { "name": "workCenter", "field": "work-center", "label": "Code" }
+            ],
+            "counts": [{ "name": "runCount", "recordType": "production.run", "parent": "order", "permission": "Production.View" }],
+            "computed": [
+              {
+                "name": "statusText",
+                "expression": "row.status",
+                "texts": {
+                  "draft": { "en": "Draft", "fa": "Draft" },
+                  "planned": { "en": "Planned", "fa": "Planned" },
+                  "released": { "en": "Released", "fa": "Released" },
+                  "in-progress": { "en": "InProgress", "fa": "InProgress" },
+                  "on-hold": { "en": "OnHold", "fa": "OnHold" },
+                  "completed": { "en": "Completed", "fa": "Completed" },
+                  "closed": { "en": "Closed", "fa": "Closed" },
+                  "cancelled": { "en": "Cancelled", "fa": "Cancelled" }
+                }
+              }
             ],
             "limit": 20,
-            "lookups": [
-              {
-                "name": "materialCode",
-                "entity": "MaterialItem",
-                "foreignKey": "MaterialItemId",
-                "label": "MaterialCode"
-              },
-              {
-                "name": "materialDescription",
-                "entity": "MaterialItem",
-                "foreignKey": "MaterialItemId",
-                "label": "Description"
-              },
-              {
-                "name": "uom",
-                "entity": "MaterialUOM",
-                "foreignKey": "UomId",
-                "label": "Code"
-              },
-              {
-                "name": "workCenter",
-                "entity": "ProductionWorkCenter",
-                "foreignKey": "ProductionWorkCenterId",
-                "label": "Code"
-              }
-            ],
-            "counts": [
-              {
-                "name": "runCount",
-                "entity": "ProductionRun",
-                "foreignKey": "ProductionOrderId"
-              }
-            ]
+            "permission": "Production.View"
           }
         }
       },
@@ -628,50 +609,43 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "ProductionBatch",
-            "fields": [
-              "ProductionBatchId",
-              "BatchNumber",
-              "ProductionOrderId",
-              "ProductionRunId",
-              "MaterialItemId",
-              "Quantity",
-              "UomId",
-              "ProducedDate",
-              "QualityStatus"
+            "recordType": "production.batch",
+            "fields": ["batch-number", "order", "run", "material", "quantity", "uom", "produced-date", "quality-status"],
+            "as": {
+              "material": "materialText",
+              "uom": "uomText",
+              "batchNumber": "batch-number",
+              "productionOrderId": "order",
+              "productionRunId": "run",
+              "materialItemId": "material",
+              "uomId": "uom",
+              "producedDate": "produced-date",
+              "productionBatchId": "id"
+            },
+            "sort": ["-id"],
+            "lookups": [
+              { "name": "orderNumber", "field": "order", "label": "order-number", "permission": "Production.View" },
+              { "name": "runNumber", "field": "run", "label": "run-number", "permission": "Production.View" },
+              { "name": "materialText", "field": "material", "label": "{MaterialCode} {Description}" },
+              { "name": "uomText", "field": "uom", "label": "Code" }
             ],
-            "sort": [
-              "-ProductionBatchId"
+            "computed": [
+              {
+                "name": "qualityStatus",
+                "expression": "row['quality-status']",
+                "texts": {
+                  "produced": { "en": "Produced", "fa": "Produced" },
+                  "awaiting-qc": { "en": "AwaitingQC", "fa": "AwaitingQC" },
+                  "released": { "en": "Released", "fa": "Released" },
+                  "blocked": { "en": "Blocked", "fa": "Blocked" },
+                  "rejected": { "en": "Rejected", "fa": "Rejected" }
+                }
+              }
             ],
             "limit": 10,
-            "lookups": [
-              {
-                "name": "orderNumber",
-                "entity": "ProductionOrder",
-                "foreignKey": "ProductionOrderId",
-                "label": "OrderNumber"
-              },
-              {
-                "name": "runNumber",
-                "entity": "ProductionRun",
-                "foreignKey": "ProductionRunId",
-                "label": "RunNumber"
-              },
-              {
-                "name": "material",
-                "entity": "MaterialItem",
-                "foreignKey": "MaterialItemId",
-                "label": "{MaterialCode} {Description}"
-              },
-              {
-                "name": "uom",
-                "entity": "MaterialUOM",
-                "foreignKey": "UomId",
-                "label": "Code"
-              }
-            ]
+            "permission": "Production.View"
           }
         }
       },
@@ -687,36 +661,23 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "ProductionLoss",
-            "fields": [
-              "ProductionLossId",
-              "Quantity",
-              "UomId",
-              "LossCategory",
-              "EmployeeId",
-              "TransactionDate",
-              "Notes"
-            ],
-            "sort": [
-              "-ProductionLossId"
-            ],
+            "recordType": "production.loss",
+            "fields": ["quantity", "uom", "category", "employee", "transaction-date", "notes"],
+            "as": {
+              "uom": "uomText",
+              "employee": "employeeText",
+              "uomId": "uom",
+              "lossCategory": "category",
+              "employeeId": "employee",
+              "transactionDate": "transaction-date",
+              "productionLossId": "id"
+            },
+            "sort": ["-id"],
+            "lookups": [{ "name": "uomText", "field": "uom", "label": "Code" }, { "name": "employeeText", "field": "employee", "label": "{FirstName} {LastName}" }],
             "limit": 10,
-            "lookups": [
-              {
-                "name": "uom",
-                "entity": "MaterialUOM",
-                "foreignKey": "UomId",
-                "label": "Code"
-              },
-              {
-                "name": "employee",
-                "entity": "Employee",
-                "foreignKey": "EmployeeId",
-                "label": "{FirstName} {LastName}"
-              }
-            ]
+            "permission": "Production.View"
           }
         }
       },

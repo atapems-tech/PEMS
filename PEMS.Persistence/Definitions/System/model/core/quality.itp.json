@@ -202,29 +202,25 @@
         "reads": {
           "qc-package-options": {
             "title": { "fa": "بسته‌های خرید", "en": "Procurement packages" },
-            "permission": "Inspection.View",
             "kind": "provider",
-            "provider": "entity-options",
-            "entity": "ProcurementPackage",
-            "value": "ProcurementPackageId",
-            "label": "PackageNumber",
-            "active": "IsActive",
+            "provider": "record-options",
+            "recordType": "core.procurement-package",
+            "permission": "Inspection.View",
+            "label": "package-number",
             "model": "quality.itp",
             "field": "package",
-            "orderBy": ["-CreatedDate"]
+            "order": "-created-at"
           },
           "qc-contract-options": {
             "title": { "fa": "قراردادها", "en": "Contracts" },
-            "permission": "Inspection.View",
             "kind": "provider",
-            "provider": "entity-options",
-            "entity": "Contract",
-            "value": "ContractId",
-            "label": "ContractNo",
-            "active": "IsActive",
+            "provider": "record-options",
+            "recordType": "supply.contract",
+            "permission": "Inspection.View",
+            "label": "contract-no",
             "model": "quality.itp",
             "field": "contract",
-            "orderBy": ["-CreatedDate"]
+            "order": "-created-at"
           }
         }
       },
@@ -294,9 +290,9 @@
         "description": { "fa": "پروژه‌ها", "en": "Projects" },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
+          "provider": "record-options",
           "permission": "Inspection.View",
-          "parameters": { "entity": "Project", "value": "ProjectId", "label": "ProjectName", "active": "IsActive", "model": "quality.itp", "field": "project" }
+          "parameters": { "recordType": "core.project", "label": "project-name", "model": "quality.itp", "field": "project" }
         }
       },
       "qc-discipline-options": {
@@ -305,9 +301,9 @@
         "description": { "fa": "دیسیپلین‌های QC", "en": "QC disciplines" },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
+          "provider": "record-options",
           "permission": "Inspection.View",
-          "parameters": { "entity": "QCDiscipline", "value": "QCDisciplineId", "label": "Name", "active": "IsActive", "model": "quality.itp", "field": "discipline" }
+          "parameters": { "recordType": "quality.discipline", "label": "name", "model": "quality.itp", "field": "discipline" }
         }
       },
       "qc-equipment-options": {
@@ -316,17 +312,9 @@
         "description": { "fa": "تجهیزها", "en": "Equipment" },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
+          "provider": "record-options",
           "permission": "Inspection.View",
-          "parameters": {
-            "entity": "Equipment",
-            "value": "EquipmentId",
-            "label": "{TagNumber} - {Name}",
-            "active": "IsActive",
-            "model": "quality.itp",
-            "field": "equipment",
-            "orderBy": ["TagNumber"]
-          }
+          "parameters": { "recordType": "assets.equipment", "label": "{tag-number} - {name}", "model": "quality.itp", "field": "equipment", "order": "tag-number" }
         }
       }
     }

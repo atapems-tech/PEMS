@@ -1,0 +1,41 @@
+{
+  "kind": "model",
+  "key": "maintenance.certification",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Certification",
+    "fa": "گواهینامه"
+  },
+  "description": {
+    "en": "The certificates a job may ask of a person, on the Certifications table.",
+    "fa": "گواهینامه‌هایی که یک کار می‌تواند از نفر بخواهد، روی جدول Certifications."
+  },
+  "payload": {
+    "model": {
+      "module": "maintenance",
+      "slug": "certification",
+      "titleField": "name"
+    },
+    "storage": {
+      "adopt": {
+        "table": { "name": "Certifications", "key": "CertificationId" },
+        "write": true,
+        "columns": { "name": "Name", "discipline": "DisciplineId", "description": "Description" },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+      }
+    },
+    "fields": [
+      { "slug": "name", "type": "text", "title": {"en": "Name", "fa": "نام"}, "maxLength": 150, "required": true },
+      { "slug": "discipline", "type": "lookup", "title": {"en": "Discipline", "fa": "دیسیپلین"}, "target": "organization.discipline" },
+      { "slug": "description", "type": "text", "title": {"en": "Description", "fa": "شرح"}, "multiline": true }
+    ],
+    "access": {
+      "everyone": ["read", "create", "edit"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "rowAccess": { "default": "none", "rules": [{"permission": "MaintenanceMasterData.View"}] },
+      "gates": { "create": {"permission": "MaintenanceMasterData.Create"}, "edit": {"permission": "MaintenanceMasterData.Edit"} },
+      "grants": [{ "roles": ["SystemAdmin", "EngineeringManager"], "fields": ["name", "is-active"] }]
+    }
+  }
+}

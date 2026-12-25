@@ -327,7 +327,7 @@ public static class RecordReadColumns
             Dictionary<int, object?>? values = null;
             // the child's own read right, row grant and field rights: a reader without them sees no total of it
             // SCRUM-1364: or the permission the count names
-            if (await RecordAccess.ReaderAsync(services, child, EntityJson.Str(c[RecordAccess.Permission]), roles, ct) is { } seen && (EntityJson.Str(c["field"]) is not { } field || child.Field(field)?.CanRead(roles) != false)
+            if (await RecordFieldGrants.ReaderAsync(services, child, c, RecordFieldGrants.CountNames(c), roles, ct) is { } seen && (EntityJson.Str(c["field"]) is not { } field || child.Field(field)?.CanRead(roles) != false)
                 && RecordListTexts.Fields(EntityJson.Str(c["text"])).All(n => child.Field(n)?.CanRead(roles) != false))
             {
                 child = seen;

@@ -319,19 +319,14 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
+          "provider": "record-aggregate",
           "parameters": {
-            "entity": "Equipment",
-            "groupBy": "EquipmentClassId",
-            "where": {
-              "IsActive": true
-            },
-            "measures": [
-              {
-                "name": "count",
-                "fn": "count"
-              }
-            ]
+            "recordType": "assets.equipment",
+            "byGrant": true,
+            "groupBy": "equipment-class",
+            "as": { "equipmentClassId": "equipment-class" },
+            "where": { "is-active": true },
+            "measures": [{ "name": "count", "fn": "count" }]
           }
         }
       },
@@ -347,19 +342,13 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
+          "provider": "record-aggregate",
           "parameters": {
-            "entity": "FunctionalRequirement",
-            "groupBy": "EquipmentClassId",
-            "where": {
-              "IsActive": true
-            },
-            "measures": [
-              {
-                "name": "count",
-                "fn": "count"
-              }
-            ]
+            "recordType": "reliability.functional-requirement",
+            "groupBy": "equipment-class",
+            "as": { "equipmentClassId": "equipment-class" },
+            "where": { "is-active": true },
+            "measures": [{ "name": "count", "fn": "count" }]
           }
         }
       },

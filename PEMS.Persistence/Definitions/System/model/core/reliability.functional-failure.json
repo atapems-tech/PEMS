@@ -1,0 +1,47 @@
+{
+  "kind": "model",
+  "key": "reliability.functional-failure",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Functional failure",
+    "fa": "خرابی عملکردی"
+  },
+  "description": {
+    "en": "The ways an equipment class fails its functional requirement, on the FunctionalFailures table.",
+    "fa": "راه‌هایی که یک کلاس تجهیز الزام عملکردی خود را برآورده نمی‌کند، روی جدول FunctionalFailures."
+  },
+  "payload": {
+    "model": {
+      "module": "reliability",
+      "slug": "functional-failure",
+      "titleField": "title"
+    },
+    "storage": {
+      "adopt": {
+        "table": { "name": "FunctionalFailures", "key": "FunctionalFailureId" },
+        "write": true,
+        "columns": { "functional-requirement": "FunctionalRequirementId", "code": "Code", "title": "Title", "failure-definition": "FailureDefinition" },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+      }
+    },
+    "fields": [
+      {
+        "slug": "functional-requirement",
+        "type": "lookup",
+        "title": { "en": "Functional requirement", "fa": "کارکرد الزامی" },
+        "target": "reliability.functional-requirement",
+        "required": true
+      },
+      { "slug": "code", "type": "text", "title": {"en": "Code", "fa": "کد"}, "maxLength": 50, "required": true },
+      { "slug": "title", "type": "text", "title": {"en": "Title", "fa": "عنوان"}, "maxLength": 200, "required": true },
+      { "slug": "failure-definition", "type": "text", "title": {"en": "Failure definition", "fa": "تعریف خرابی"}, "multiline": true }
+    ],
+    "access": {
+      "everyone": ["read", "create"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "rowAccess": { "default": "none", "rules": [{"permission": "RCMFMEA.View"}] },
+      "gates": { "create": {"permission": "RCMFMEA.Edit"} }
+    }
+  }
+}

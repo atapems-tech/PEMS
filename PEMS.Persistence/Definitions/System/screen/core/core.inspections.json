@@ -215,63 +215,54 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "InspectionRecord",
+            "recordType": "assets.inspection",
+            "byGrant": true,
             "fields": [
-              "EquipmentId",
-              "InspectionType",
-              "InspectionDate",
-              "Inspector",
-              "MeasurementValue",
-              "MeasurementUnit",
-              "LowerLimit",
-              "UpperLimit",
-              "NextInspectionDate",
-              "Recommendation",
-              "Description"
+              "equipment",
+              "inspection-type",
+              "inspection-date",
+              "inspector",
+              "measurement-value",
+              "measurement-unit",
+              "lower-limit",
+              "upper-limit",
+              "next-inspection-date",
+              "recommendation",
+              "description"
             ],
-            "where": {
-              "IsActive": true
+            "as": {
+              "equipmentId": "equipment",
+              "inspectionType": "inspection-type",
+              "inspectionDate": "inspection-date",
+              "measurementValue": "measurement-value",
+              "measurementUnit": "measurement-unit",
+              "lowerLimit": "lower-limit",
+              "upperLimit": "upper-limit",
+              "nextInspectionDate": "next-inspection-date",
+              "inspectionRecordId": "id"
             },
-            "lookups": [
-              {
-                "name": "tagNumber",
-                "entity": "Equipment",
-                "foreignKey": "EquipmentId",
-                "label": "TagNumber"
-              }
+            "orderBy": [
+              { "expression": "row['measurement-value'] < row['lower-limit'] or row['measurement-value'] > row['upper-limit']", "desc": true },
+              { "expression": "row['next-inspection-date'] < today()", "desc": true },
+              { "expression": "row['next-inspection-date'] <= addDays(today(), 30)", "desc": true }
             ],
+            "sort": ["-inspection-date"],
+            "where": { "is-active": true },
+            "lookups": [{ "name": "tagNumber", "field": "equipment", "label": "TagNumber" }],
             "computed": [
-              {
-                "name": "isAlert",
-                "expression": "MeasurementValue < LowerLimit or MeasurementValue > UpperLimit",
-                "sortable": true
-              },
-              {
-                "name": "isOverdue",
-                "expression": "NextInspectionDate < today()",
-                "sortable": true
-              },
-              {
-                "name": "isDueSoon",
-                "expression": "NextInspectionDate <= addDays(today(), 30)",
-                "sortable": true
-              },
+              { "name": "isAlert", "expression": "row['measurement-value'] < row['lower-limit'] or row['measurement-value'] > row['upper-limit']" },
+              { "name": "isOverdue", "expression": "row['next-inspection-date'] < today()" },
+              { "name": "isDueSoon", "expression": "row['next-inspection-date'] <= addDays(today(), 30)" },
               {
                 "name": "conditionStatus",
-                "expression": "if(isEmpty(MeasurementValue), \"Unknown\", if(isEmpty(LowerLimit) and isEmpty(UpperLimit), \"Unknown\", if(MeasurementValue < LowerLimit or MeasurementValue > UpperLimit, \"Alert\", \"Normal\")))"
+                "expression": "if(isEmpty(row['measurement-value']), \"Unknown\", if(isEmpty(row['lower-limit']) and isEmpty(row['upper-limit']), \"Unknown\", if(row['measurement-value'] < row['lower-limit'] or row['measurement-value'] > row['upper-limit'], \"Alert\", \"Normal\")))"
               },
               {
                 "name": "dueStatus",
-                "expression": "if(isEmpty(NextInspectionDate), \"Unknown\", if(diffDays(today(), NextInspectionDate) > 0, \"Overdue\", if(diffDays(addDays(today(), 31), NextInspectionDate) > 0, \"DueSoon\", \"OK\")))"
+                "expression": "if(isEmpty(row['next-inspection-date']), \"Unknown\", if(diffDays(today(), row['next-inspection-date']) > 0, \"Overdue\", if(diffDays(addDays(today(), 31), row['next-inspection-date']) > 0, \"DueSoon\", \"OK\")))"
               }
-            ],
-            "sort": [
-              "-isAlert",
-              "-isOverdue",
-              "-isDueSoon",
-              "-InspectionDate"
             ]
           }
         }

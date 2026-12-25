@@ -171,110 +171,41 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "WorkOrder",
-            "fields": [
-              "WorkOrderNumber",
-              "EquipmentId",
-              "WorkOrderType",
-              "Priority",
-              "Status",
-              "DueDate",
-              "CreatedDate",
-              "AssignedEmployeeId",
-              "AssignedTeamId"
-            ],
-            "search": [
-              "WorkOrderNumber",
-              "WorkOrderType",
-              "Priority",
-              "Status"
-            ],
+            "recordType": "work.work-order",
+            "fields": ["work-order-number", "equipment", "work-order-type", "priority", "status", "due-date", "created-at", "assigned-employee", "assigned-team"],
+            "as": {
+              "workOrderNumber": "work-order-number",
+              "equipmentId": "equipment",
+              "workOrderType": "work-order-type",
+              "dueDate": "due-date",
+              "createdDate": "created-at",
+              "assignedEmployeeId": "assigned-employee",
+              "assignedTeamId": "assigned-team",
+              "workOrderId": "id"
+            },
+            "search": ["work-order-number", "work-order-type", "priority", "status"],
+            "orderBy": [{ "expression": "row['due-date'] == null" }, { "expression": "row['due-date']" }, { "expression": "row.priority == 'Critical'", "desc": true }],
+            "sort": ["created-at"],
             "where": {
-              "IsActive": true,
-              "Status": "param:status?",
-              "Priority": "param:priority?"
+              "is-active": true,
+              "status": "param:status?",
+              "priority": "param:priority?",
+              "$when": [{ "param": "status", "given": false, "where": { "status": { "in": ["Open", "Assigned", "InProgress", "OnHold"] } } }]
             },
-            "whereUnless": {
-              "status": {
-                "Status": {
-                  "in": [
-                    "Open",
-                    "Assigned",
-                    "InProgress",
-                    "OnHold"
-                  ]
-                }
-              }
-            },
-            "computed": [
-              {
-                "name": "noDueDate",
-                "expression": "DueDate == null",
-                "sortable": true
-              },
-              {
-                "name": "criticalFirst",
-                "expression": "Priority == 'Critical'",
-                "sortable": true
-              },
-              {
-                "name": "isOverdue",
-                "expression": "overdueCount > 0"
-              },
-              {
-                "name": "ageDays",
-                "expression": "diffDays(today(), CreatedDate)"
-              }
-            ],
-            "sort": [
-              "noDueDate",
-              "DueDate",
-              "-criticalFirst",
-              "CreatedDate"
-            ],
             "lookups": [
-              {
-                "name": "equipmentTagNumber",
-                "entity": "Equipment",
-                "foreignKey": "EquipmentId",
-                "label": "TagNumber",
-                "labelAccess": "grid"
-              },
-              {
-                "name": "equipmentDescription",
-                "entity": "Equipment",
-                "foreignKey": "EquipmentId",
-                "label": "Description",
-                "labelAccess": "grid"
-              },
-              {
-                "name": "assignedEmployeeName",
-                "entity": "Employee",
-                "foreignKey": "AssignedEmployeeId",
-                "label": "{FirstName} {LastName}",
-                "labelAccess": "grid"
-              },
-              {
-                "name": "assignedTeamName",
-                "entity": "Team",
-                "foreignKey": "AssignedTeamId",
-                "label": "Name",
-                "labelAccess": "grid"
-              }
+              { "name": "equipmentTagNumber", "field": "equipment", "label": "TagNumber", "labelAccess": "grid" },
+              { "name": "equipmentDescription", "field": "equipment", "label": "Description", "labelAccess": "grid" },
+              { "name": "assignedEmployeeName", "field": "assigned-employee", "label": "{FirstName} {LastName}", "labelAccess": "grid" },
+              { "name": "assignedTeamName", "field": "assigned-team", "label": "Name", "labelAccess": "grid" }
             ],
-            "counts": [
-              {
-                "name": "overdueCount",
-                "entity": "WorkOrder",
-                "foreignKey": "WorkOrderId",
-                "where": {
-                  "DueDate": {
-                    "lt": "$now"
-                  }
-                }
-              }
+            "counts": [{ "name": "overdueCount", "recordType": "work.work-order", "parent": "id", "on": "id", "where": { "due-date": { "lt": "$now" } } }],
+            "computed": [
+              { "name": "noDueDate", "expression": "row['due-date'] == null" },
+              { "name": "criticalFirst", "expression": "row.priority == 'Critical'" },
+              { "name": "isOverdue", "expression": "row.overdueCount > 0" },
+              { "name": "ageDays", "expression": "diffDays(today(), row['created-at'])" }
             ]
           }
         }

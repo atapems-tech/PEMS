@@ -894,13 +894,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "Discipline",
-            "value": "DisciplineId",
-            "label": "Name",
-            "active": "IsActive"
-          },
+          "provider": "record-options",
+          "parameters": { "recordType": "organization.discipline", "label": "name" },
           "permission": "Correspondence.Create"
         }
       },
@@ -916,14 +911,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "Employee",
-            "value": "EmployeeId",
-            "label": "{FirstName} {LastName}",
-            "active": "IsActive",
-            "orderBy": "LastName"
-          },
+          "provider": "record-options",
+          "parameters": { "recordType": "organization.employee", "label": "{first-name} {last-name}", "order": "last-name" },
           "permission": "Correspondence.Create"
         }
       },
@@ -939,13 +928,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "Project",
-            "value": "ProjectId",
-            "label": "ProjectName",
-            "active": "IsActive"
-          },
+          "provider": "record-options",
+          "parameters": { "recordType": "core.project", "label": "project-name" },
           "permission": "Correspondence.Create"
         }
       },
@@ -983,21 +967,13 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "EngineeringDocument",
-            "fields": [
-              "DocumentNo",
-              "Title",
-              "ModifiedDate"
-            ],
-            "where": {
-              "IsActive": true,
-              "Status": "Approved"
-            },
-            "sort": [
-              "-ModifiedDate"
-            ],
+            "recordType": "documents.item",
+            "fields": ["document-no", "title", "updated-at"],
+            "as": { "documentNo": "document-no", "modifiedDate": "updated-at", "documentId": "id" },
+            "sort": ["-updated-at"],
+            "where": { "is-active": true, "status": "Approved" },
             "limit": 10
           }
         }
@@ -1014,21 +990,9 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
+          "provider": "record-aggregate",
           "permission": "DCC.View",
-          "parameters": {
-            "entity": "EngineeringDocument",
-            "where": {
-              "IsActive": true,
-              "Status": "Approved"
-            },
-            "measures": [
-              {
-                "name": "pendingIssue",
-                "fn": "count"
-              }
-            ]
-          }
+          "parameters": { "recordType": "documents.item", "where": { "is-active": true, "status": "Approved" }, "measures": [{ "name": "pendingIssue", "fn": "count" }] }
         }
       }
     },

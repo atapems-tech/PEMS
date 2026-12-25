@@ -13,6 +13,7 @@
   },
   "payload": {
     "model": { "module": "core", "slug": "vendor", "titleField": "name" },
+    "menu": { "in": "sec.procurement", "order": 10, "key": "proc.vendors", "icon": "bi-building" },
     "storage": {
       "adopt": {
         "entity": "Vendor",
@@ -40,12 +41,12 @@
       }
     },
     "fields": [
-      { "slug": "name", "type": "text", "title": { "fa": "نام", "en": "Name" }, "required": true },
-      { "slug": "vendor-code", "type": "text", "title": { "fa": "کد فروشنده", "en": "Vendor code" } },
-      { "slug": "country", "type": "text", "title": { "fa": "کشور", "en": "Country" } },
-      { "slug": "contact-name", "type": "text", "title": { "fa": "نام رابط", "en": "Contact name" } },
-      { "slug": "contact-email", "type": "text", "title": { "fa": "ایمیل رابط", "en": "Contact email" } },
-      { "slug": "contact-phone", "type": "text", "title": { "fa": "تلفن رابط", "en": "Contact phone" } },
+      { "slug": "name", "type": "text", "title": { "fa": "نام", "en": "Name" }, "required": true, "multiline": true },
+      { "slug": "vendor-code", "type": "text", "title": { "fa": "کد فروشنده", "en": "Vendor code" }, "multiline": true },
+      { "slug": "country", "type": "text", "title": { "fa": "کشور", "en": "Country" }, "multiline": true },
+      { "slug": "contact-name", "type": "text", "title": { "fa": "نام رابط", "en": "Contact name" }, "multiline": true },
+      { "slug": "contact-email", "type": "text", "title": { "fa": "ایمیل رابط", "en": "Contact email" }, "multiline": true },
+      { "slug": "contact-phone", "type": "text", "title": { "fa": "تلفن رابط", "en": "Contact phone" }, "multiline": true },
       { "slug": "risk-level", "type": "text", "title": { "fa": "سطح ریسک", "en": "Risk level" }, "maxLength": 50, "default": "Unknown" },
       { "slug": "risk-score", "type": "number", "title": { "fa": "امتیاز ریسک", "en": "Risk score" } },
       { "slug": "risk-assessed-date", "type": "datetime", "title": { "fa": "تاریخ ارزیابی ریسک", "en": "Risk assessed" } },
@@ -54,7 +55,8 @@
         "slug": "qualification-category",
         "type": "text",
         "title": { "fa": "دسته‌ی صلاحیت", "en": "Qualification category" },
-        "normalize": ["trim", "emptyNull", { "cut": 100 }]
+        "normalize": ["trim", "emptyNull", { "cut": 100 }],
+        "multiline": true
       },
       { "slug": "qualification-effective-date", "type": "date", "title": { "fa": "شروع اعتبار", "en": "Effective from" } },
       { "slug": "qualification-expiry-date", "type": "date", "title": { "fa": "انقضا", "en": "Expires" } },
@@ -62,7 +64,8 @@
         "slug": "qualification-evidence-reference",
         "type": "text",
         "title": { "fa": "مرجع مدرک", "en": "Evidence reference" },
-        "normalize": ["trim", "emptyNull", { "cut": 500 }]
+        "normalize": ["trim", "emptyNull", { "cut": 500 }],
+        "multiline": true
       },
       {
         "slug": "qualification-reviewed-by",
@@ -88,6 +91,123 @@
         "qualify": {
           "permission": "Vendors.Edit",
           "message": { "fa": "شما مجاز به تغییر وضعیت صلاحیت این فروشنده نیستید.", "en": "You may not change the qualification of this vendor." }
+        },
+        "create": { "permission": "Vendors.Create" },
+        "edit": { "permission": "Vendors.Edit" }
+      },
+      "grants": [
+        { "permission": "PurchaseOrder.Create", "fields": ["name", "is-active"] },
+        { "permission": "IRN.Create", "fields": ["name", "is-active"] },
+        { "permission": "ProcurementPackage.Edit", "fields": ["name", "is-active"] },
+        { "permission": "Tender.Edit", "fields": ["name", "is-active"] },
+        { "permission": "Tender.View", "fields": ["name"] },
+        { "permission": "MDB.View", "fields": ["name", "is-active"] },
+        { "permission": "VDR.View", "fields": ["name"] },
+        { "permission": "MaterialItem.View", "fields": ["name"] },
+        { "roles": ["SystemAdmin", "EngineeringManager"], "fields": ["name", "is-active"] }
+      ]
+    },
+    "list": {
+      "vendors": {
+        "title": { "en": "Vendors", "fa": "فروشندگان" },
+        "description": { "en": "Vendors with risk, contracts and VDR load (page definition)", "fa": "فروشندگان با ریسک، قراردادها و بار VDR (تعریف صفحه)" },
+        "permission": "Vendors.View",
+        "parts": {
+          "content": [
+            {
+              "id": "vendors",
+              "component": "def:entity-list",
+              "inputs": {
+                "id": "vendors",
+                "url": "/d/vendors-grid",
+                "idField": "vendorId",
+                "columns": [
+                  { "key": "name", "width": 240 },
+                  { "key": "vendorCode", "header": { "en": "Code", "fa": "کد" }, "width": 110 },
+                  { "key": "country", "header": { "en": "Country", "fa": "کشور" }, "width": 120 },
+                  { "key": "contactName", "header": { "en": "Contact", "fa": "رابط" }, "width": 160 },
+                  {
+                    "key": "riskLevel",
+                    "header": { "en": "Risk level", "fa": "سطح ریسک" },
+                    "width": 100,
+                    "type": "badge",
+                    "tones": { "Low": "success", "Medium": "warning", "High": "danger" }
+                  },
+                  { "key": "riskScore", "header": { "en": "Risk score", "fa": "امتیاز ریسک" }, "width": 110, "type": "number" },
+                  { "key": "contracts", "header": { "en": "Contracts", "fa": "قراردادها" }, "width": 110, "type": "number" },
+                  { "key": "vdrItems", "header": { "en": "VDR items", "fa": "اقلام VDR" }, "width": 110, "type": "number" },
+                  { "key": "overdueVdrItems", "header": { "en": "Overdue VDR", "fa": "VDR معوق" }, "width": 110, "type": "number" },
+                  { "key": "isActive", "width": 90, "type": "bool" },
+                  {
+                    "key": "_actions",
+                    "type": "actions",
+                    "width": 330,
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [
+                      { "key": "details", "url": "/p/vendor-details?id={id}", "method": "get" },
+                      { "key": "edit", "url": "/f/vendor/{id}", "method": "get" },
+                      {
+                        "key": "toggle",
+                        "url": "/a/vendor-toggle",
+                        "method": "post",
+                        "confirm": { "en": "Change the status of this vendor?", "fa": "وضعیت این فروشنده تغییر کند؟" }
+                      }
+                    ]
+                  }
+                ],
+                "pageSize": 25,
+                "height": 560,
+                "viewsKey": "vendors",
+                "newUrl": "/f/vendor",
+                "newLabel": { "en": "New vendor", "fa": "فروشنده‌ی جدید" },
+                "variant": "minimal",
+                "fit": "viewport",
+                "density": "compact"
+              }
+            }
+          ]
+        },
+        "reads": {
+          "vendors-grid": {
+            "version": 2,
+            "permission": "Vendors.View",
+            "fields": ["name", "vendor-code", "country", "contact-name", "risk-level", "risk-score", "is-active"],
+            "as": {
+              "vendorCode": "vendor-code",
+              "contactName": "contact-name",
+              "riskLevel": "risk-level",
+              "riskScore": "risk-score",
+              "isActive": "is-active",
+              "vendorId": "id"
+            },
+            "search": ["name", "vendor-code", "country", "contact-name", "risk-level"],
+            "sort": ["name"],
+            "counts": [
+              { "name": "contracts", "recordType": "supply.contract", "parent": "vendor", "on": "id" },
+              { "name": "vdrItems", "recordType": "vdr.item", "parent": "vendor", "on": "id" },
+              {
+                "name": "overdueVdrItems",
+                "recordType": "vdr.item",
+                "parent": "vendor",
+                "on": "id",
+                "where": {
+                  "workflow-status": { "ne": "Closed" },
+                  "planned-first-issue-date": { "lt": "$now" },
+                  "notExists": { "model": "vdr.submission", "match": { "vdr-item": "id" } }
+                }
+              }
+            ]
+          }
+        },
+        "actions": {
+          "vendor-toggle": {
+            "title": { "en": "Activate or deactivate a vendor", "fa": "فعال یا غیرفعال کردن فروشنده" },
+            "success": { "en": "The vendor status was updated.", "fa": "وضعیت فروشنده به‌روز شد." },
+            "redirect": "/p/vendors",
+            "handler": "record.toggle",
+            "parameters": { "permission": "Vendors.Edit" }
+          }
         }
       }
     },

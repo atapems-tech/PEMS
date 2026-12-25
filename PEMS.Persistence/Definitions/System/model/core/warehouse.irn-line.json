@@ -303,8 +303,13 @@
               },
               {
                 "as": "po",
-                "handler": "entity.read",
-                "parameters": { "entity": "PurchaseOrder", "match": { "PoId": "orderId" }, "missing": { "en": "Not found.", "fa": "پیدا نشد." }, "permission": "IRN.Create" },
+                "handler": "record.read",
+                "parameters": {
+                  "match": { "id": "orderId" },
+                  "missing": { "en": "Not found.", "fa": "پیدا نشد." },
+                  "permission": "IRN.Create",
+                  "recordType": "core.purchase-order"
+                },
                 "values": { "orderId": "step:irn.purchase-order" }
               },
               {
@@ -323,7 +328,7 @@
                   ],
                   "values": { "ok": "'yes'" }
                 },
-                "values": { "status": "step:po.Status", "orderVendor": "step:po.VendorId", "vendor": "step:irn.vendor" }
+                "values": { "status": "step:po.state.stored", "orderVendor": "step:po.vendor-id", "vendor": "step:irn.vendor" }
               },
               {
                 "as": "line",
@@ -351,12 +356,12 @@
               },
               {
                 "as": "material",
-                "handler": "entity.read",
+                "handler": "record.read",
                 "parameters": {
-                  "entity": "MaterialItem",
-                  "match": { "MaterialItemId": "materialId" },
+                  "match": { "id": "materialId" },
                   "missing": { "en": "A non-catalogued PO line cannot be received into stock.", "fa": "ردیف PO بدون کد کالا را نمی‌توان به انبار وارد کرد." },
-                  "permission": "IRN.Create"
+                  "permission": "IRN.Create",
+                  "recordType": "warehouse.material-item"
                 },
                 "values": { "materialId": "step:line.material-item" }
               },
@@ -367,7 +372,7 @@
                   "recordType": "warehouse.irn-line",
                   "map": { "irnKey": "irn", "lineKey": "order-line", "materialId": "material-item", "quantity": "received-quantity", "uomId": "uom" }
                 },
-                "values": { "irnKey": "field:id", "lineKey": "step:line.id", "materialId": "step:line.material-item", "quantity": "field:quantity", "uomId": "step:material.UomId" }
+                "values": { "irnKey": "field:id", "lineKey": "step:line.id", "materialId": "step:line.material-item", "quantity": "field:quantity", "uomId": "step:material.uom" }
               }
             ]
           },

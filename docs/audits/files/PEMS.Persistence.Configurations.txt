@@ -9,7 +9,7 @@ PEMS.Persistence/Configurations/CalibrationHistoryConfiguration.cs | clean | a8d
 PEMS.Persistence/Configurations/CartableConfigurations.cs | clean | 16a90f307c |  | 
 PEMS.Persistence/Configurations/ConditionMonitoringConfiguration.cs | clean | 3b2e7e5ed8 |  | 
 PEMS.Persistence/Configurations/ConditionPriorityMappingConfiguration.cs | clean | e417b41b8b |  | 
-PEMS.Persistence/Configurations/ContextModel.cs | clean | 63f6d6c67e |  | 
+PEMS.Persistence/Configurations/ContextModel.cs | ok | c33081c2a5 |  | SCRUM-1398
 PEMS.Persistence/Configurations/ContractConfiguration.cs | clean | b78ebd45e0 |  | 
 PEMS.Persistence/Configurations/CorrespondentConfigurations.cs | clean | 4f09baa47b |  | 
 PEMS.Persistence/Configurations/CrewConfigurations.cs | clean | bcab52aa11 |  | 

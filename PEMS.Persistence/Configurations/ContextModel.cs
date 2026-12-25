@@ -1,5 +1,7 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using PEMS.Domain.Entities;
+using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
 
 namespace PEMS.Persistence.Configurations;
@@ -16,6 +18,10 @@ internal static class ContextModel
         model.Entity<User>().ToTable("Users");
 
         model.Entity<RolePermission>().HasIndex(x => new { x.RoleName, x.ModuleName }).IsUnique();
+
+        // SCRUM-1398: the authenticator key and the recovery codes of Identity, and the key of a sign-in elsewhere
+        model.Entity<IdentityUserToken<int>>().Property(x => x.Value).IsSecret();
+        model.Entity<IdentityUserLogin<int>>().Property(x => x.ProviderKey).IsSecret();
 
         Documents(model);
         Barcodes(model);

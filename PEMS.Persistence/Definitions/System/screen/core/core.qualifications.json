@@ -246,27 +246,13 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "Qualification",
-            "fields": [
-              "Name",
-              "Description",
-              "IsActive",
-              "DisciplineId"
-            ],
-            "search": [
-              "Name",
-              "Description"
-            ],
-            "lookups": [
-              {
-                "name": "discipline",
-                "entity": "Discipline",
-                "foreignKey": "DisciplineId",
-                "label": "Name"
-              }
-            ]
+            "recordType": "maintenance.qualification",
+            "fields": ["name", "description", "is-active", "discipline"],
+            "as": { "discipline": "disciplineText", "isActive": "is-active", "disciplineId": "discipline", "qualificationId": "id" },
+            "search": ["name", "description"],
+            "lookups": [{ "name": "disciplineText", "field": "discipline", "label": "name" }]
           }
         }
       }
@@ -284,32 +270,13 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "Qualification",
-            "map": {
-              "name": "Name",
-              "disciplineId": "DisciplineId",
-              "description": "Description"
-            },
-            "required": [
-              "Name"
-            ],
-            "defaults": {
-              "IsActive": true,
-              "CreatedDate": "$now"
-            },
-            "unique": [
-              {
-                "fields": [
-                  "Name"
-                ],
-                "message": {
-                  "en": "A qualification with this name already exists.",
-                  "fa": "صلاحیتی با همین نام از قبل وجود دارد."
-                }
-              }
-            ]
+            "recordType": "maintenance.qualification",
+            "gate": "create",
+            "map": { "name": "name", "disciplineId": "discipline", "description": "description" },
+            "required": ["name"],
+            "unique": [{ "fields": ["name"], "message": { "en": "A qualification with this name already exists.", "fa": "صلاحیتی با همین نام از قبل وجود دارد." } }]
           },
           "success": {
             "en": "Qualification created.",
@@ -330,28 +297,13 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.update",
+          "handler": "record.update",
           "parameters": {
-            "entity": "Qualification",
-            "map": {
-              "name": "Name",
-              "disciplineId": "DisciplineId",
-              "description": "Description"
-            },
-            "required": [
-              "Name"
-            ],
-            "unique": [
-              {
-                "fields": [
-                  "Name"
-                ],
-                "message": {
-                  "en": "A qualification with this name already exists.",
-                  "fa": "صلاحیتی با همین نام از قبل وجود دارد."
-                }
-              }
-            ]
+            "recordType": "maintenance.qualification",
+            "permission": "MaintenanceMasterData.Edit",
+            "map": { "name": "name", "disciplineId": "discipline", "description": "description" },
+            "required": ["name"],
+            "unique": [{ "fields": ["name"], "message": { "en": "A qualification with this name already exists.", "fa": "صلاحیتی با همین نام از قبل وجود دارد." } }]
           },
           "success": {
             "en": "Qualification saved.",
@@ -372,11 +324,8 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.toggle",
-          "parameters": {
-            "entity": "Qualification",
-            "property": "IsActive"
-          },
+          "handler": "record.toggle",
+          "parameters": { "recordType": "maintenance.qualification", "permission": "MaintenanceMasterData.Edit" },
           "success": {
             "en": "Status updated.",
             "fa": "وضعیت به‌روز شد."

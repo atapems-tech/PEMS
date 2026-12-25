@@ -622,21 +622,14 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "permission": "MaintenanceStrategy.View",
           "parameters": {
-            "entity": "Equipment",
+            "recordType": "assets.equipment",
             "permission": "MaintenanceStrategy.View",
-            "fields": [
-              "TagNumber",
-              "Name",
-              "EquipmentClassId",
-              "FunctionalLocationId",
-              "Area"
-            ],
-            "where": {
-              "IsActive": true
-            }
+            "fields": ["tag-number", "name", "equipment-class", "functional-location", "area"],
+            "as": { "tagNumber": "tag-number", "equipmentClassId": "equipment-class", "functionalLocationId": "functional-location", "equipmentId": "id" },
+            "where": { "is-active": true }
           }
         }
       },
@@ -652,15 +645,13 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "permission": "MaintenanceStrategy.View",
           "parameters": {
-            "entity": "FunctionalLocation",
+            "recordType": "assets.functional-location",
             "permission": "MaintenanceStrategy.View",
-            "fields": [
-              "Area",
-              "Unit"
-            ]
+            "fields": ["area", "unit"],
+            "as": { "functionalLocationId": "id" }
           }
         }
       },

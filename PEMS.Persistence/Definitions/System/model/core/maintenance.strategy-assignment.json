@@ -373,13 +373,21 @@
         "description": { "en": "Active equipment", "fa": "تجهیزات فعال" },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "permission": "MaintenanceStrategy.Approve",
           "parameters": {
-            "entity": "Equipment",
+            "recordType": "assets.equipment",
             "permission": "MaintenanceStrategy.Approve",
-            "fields": ["TagNumber", "Name", "EquipmentType", "EquipmentClassId", "DisciplineId", "FunctionalLocationId"],
-            "where": { "IsActive": true }
+            "fields": ["tag-number", "name", "equipment-type", "equipment-class", "discipline", "functional-location"],
+            "as": {
+              "tagNumber": "tag-number",
+              "equipmentType": "equipment-type",
+              "equipmentClassId": "equipment-class",
+              "disciplineId": "discipline",
+              "functionalLocationId": "functional-location",
+              "equipmentId": "id"
+            },
+            "where": { "is-active": true }
           }
         }
       },
@@ -389,9 +397,14 @@
         "description": { "en": "Plants, areas and units", "fa": "مجتمع‌ها، ناحیه‌ها و واحدها" },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "permission": "MaintenanceStrategy.Approve",
-          "parameters": { "entity": "FunctionalLocation", "permission": "MaintenanceStrategy.Approve", "fields": ["Plant", "Area", "Unit"] }
+          "parameters": {
+            "recordType": "assets.functional-location",
+            "permission": "MaintenanceStrategy.Approve",
+            "fields": ["plant", "area", "unit"],
+            "as": { "functionalLocationId": "id" }
+          }
         }
       },
       "strategy-disciplines": {
@@ -400,9 +413,14 @@
         "description": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "permission": "MaintenanceStrategy.Approve",
-          "parameters": { "entity": "Discipline", "permission": "MaintenanceStrategy.Approve", "fields": ["Name", "IsActive"] }
+          "parameters": {
+            "recordType": "organization.discipline",
+            "permission": "MaintenanceStrategy.Approve",
+            "fields": ["name", "is-active"],
+            "as": { "isActive": "is-active", "disciplineId": "id" }
+          }
         }
       },
       "strategy-tag-fit": {

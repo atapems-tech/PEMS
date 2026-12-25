@@ -501,13 +501,18 @@
           },
           "discipline-names": {
             "title": { "en": "Names of the disciplines", "fa": "نام دیسیپلین‌ها" },
-            "provider": "entity",
-            "parameters": { "entity": "Discipline", "permission": "Reliability.View", "fields": ["Name"] }
+            "provider": "record",
+            "parameters": { "recordType": "organization.discipline", "permission": "Reliability.View", "fields": ["name"], "as": { "disciplineId": "id" } }
           },
           "equipment-tags": {
             "title": { "en": "Tags of the equipment", "fa": "تگ تجهیزها" },
-            "provider": "entity",
-            "parameters": { "entity": "Equipment", "permission": "Reliability.View", "fields": ["TagNumber"] }
+            "provider": "record",
+            "parameters": {
+              "recordType": "assets.equipment",
+              "permission": "Reliability.View",
+              "fields": ["tag-number"],
+              "as": { "tagNumber": "tag-number", "equipmentId": "id" }
+            }
           },
           "condition-equipment-readings": {
             "title": { "en": "Readings per equipment", "fa": "قرائت‌های هر تجهیز" },
@@ -518,18 +523,19 @@
           },
           "equipment-work-totals": {
             "title": { "en": "Work orders per equipment by type", "fa": "دستورکارهای هر تجهیز به تفکیک نوع" },
-            "provider": "entity-aggregate",
+            "provider": "record-aggregate",
             "parameters": {
-              "entity": "WorkOrder",
+              "recordType": "work.work-order",
               "permission": "Reliability.View",
-              "where": { "IsActive": true },
+              "groupBy": "equipment",
+              "as": { "equipmentId": "equipment" },
+              "where": { "is-active": true },
               "measures": [
-                { "name": "preventiveWorkOrderCount", "fn": "count", "where": { "WorkOrderType": "Preventive" } },
-                { "name": "correctiveWorkOrderCount", "fn": "count", "where": { "WorkOrderType": "Corrective" } },
-                { "name": "emergencyWorkOrderCount", "fn": "count", "where": { "WorkOrderType": "Emergency" } },
-                { "name": "openBacklogWorkOrderCount", "fn": "count", "where": { "Status": { "in": ["Open", "Assigned", "InProgress", "OnHold"] } } }
-              ],
-              "groupBy": "EquipmentId"
+                { "name": "preventiveWorkOrderCount", "fn": "count", "where": { "work-order-type": "Preventive" } },
+                { "name": "correctiveWorkOrderCount", "fn": "count", "where": { "work-order-type": "Corrective" } },
+                { "name": "emergencyWorkOrderCount", "fn": "count", "where": { "work-order-type": "Emergency" } },
+                { "name": "openBacklogWorkOrderCount", "fn": "count", "where": { "status": { "in": ["Open", "Assigned", "InProgress", "OnHold"] } } }
+              ]
             }
           },
           "equipment-plan-figures": {
@@ -1546,12 +1552,22 @@
         "description": { "en": "Equipment with its class", "fa": "تجهیزها با کلاس" },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "Equipment",
+            "recordType": "assets.equipment",
             "permission": "Reliability.View",
-            "fields": ["TagNumber", "Name", "EquipmentType", "EquipmentClassId", "ParentEquipmentId", "DisciplineId", "ClassificationConfidence", "ClassificationSource"],
-            "where": { "IsActive": true }
+            "fields": ["tag-number", "name", "equipment-type", "equipment-class", "parent-equipment", "discipline", "classification-confidence", "classification-source"],
+            "as": {
+              "tagNumber": "tag-number",
+              "equipmentType": "equipment-type",
+              "equipmentClassId": "equipment-class",
+              "parentEquipmentId": "parent-equipment",
+              "disciplineId": "discipline",
+              "classificationConfidence": "classification-confidence",
+              "classificationSource": "classification-source",
+              "equipmentId": "id"
+            },
+            "where": { "is-active": true }
           }
         }
       },
@@ -1561,12 +1577,22 @@
         "description": { "en": "One equipment", "fa": "یک تجهیز" },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "Equipment",
+            "recordType": "assets.equipment",
             "permission": "Reliability.View",
-            "fields": ["TagNumber", "Name", "EquipmentType", "EquipmentClassId", "ParentEquipmentId", "DisciplineId", "ClassificationConfidence", "ClassificationSource"],
-            "where": { "EquipmentId": "param:id" }
+            "fields": ["tag-number", "name", "equipment-type", "equipment-class", "parent-equipment", "discipline", "classification-confidence", "classification-source"],
+            "as": {
+              "tagNumber": "tag-number",
+              "equipmentType": "equipment-type",
+              "equipmentClassId": "equipment-class",
+              "parentEquipmentId": "parent-equipment",
+              "disciplineId": "discipline",
+              "classificationConfidence": "classification-confidence",
+              "classificationSource": "classification-source",
+              "equipmentId": "id"
+            },
+            "where": { "id": "param:id" }
           }
         }
       },
@@ -2006,8 +2032,13 @@
         "description": { "en": "Number of active equipment", "fa": "شمار تجهیزهای فعال" },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
-          "parameters": { "entity": "Equipment", "permission": "Reliability.View", "where": { "IsActive": true }, "measures": [{ "name": "totalActiveEquipment", "fn": "count" }] }
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "assets.equipment",
+            "permission": "Reliability.View",
+            "where": { "is-active": true },
+            "measures": [{ "name": "totalActiveEquipment", "fn": "count" }]
+          }
         }
       },
       "work-order-quality": {
@@ -2016,15 +2047,15 @@
         "description": { "en": "Completeness of the work orders", "fa": "کامل بودن دستورکارها" },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
+          "provider": "record-aggregate",
           "parameters": {
-            "entity": "WorkOrder",
+            "recordType": "work.work-order",
             "permission": "Reliability.View",
-            "where": { "IsActive": true },
+            "where": { "is-active": true },
             "measures": [
               { "name": "totalWorkOrders", "fn": "count" },
-              { "name": "completedOrClosedWorkOrders", "fn": "count", "where": { "Status": { "in": ["Completed", "Closed"] } } },
-              { "name": "workOrdersMissingCompletionDate", "fn": "count", "where": { "Status": { "in": ["Completed", "Closed"] }, "CompletionDate": { "null": true } } }
+              { "name": "completedOrClosedWorkOrders", "fn": "count", "where": { "status": { "in": ["Completed", "Closed"] } } },
+              { "name": "workOrdersMissingCompletionDate", "fn": "count", "where": { "status": { "in": ["Completed", "Closed"] }, "completion-date": { "null": true } } }
             ]
           }
         }
@@ -2170,13 +2201,14 @@
         "description": { "en": "Work orders a maintenance plan made", "fa": "دستورکارهای ساخته‌ی برنامه‌ی نگهداری" },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "WorkOrder",
+            "recordType": "work.work-order",
             "permission": "Reliability.View",
-            "fields": ["EquipmentId", "Status", "DueDate", "CompletionDate"],
-            "where": { "MaintenancePlanId": { "null": false } },
-            "lookups": [{ "name": "equipmentClassId", "entity": "Equipment", "foreignKey": "EquipmentId", "label": "EquipmentClassId", "labelAccess": "grid" }]
+            "fields": ["equipment", "status", "due-date", "completion-date"],
+            "as": { "equipmentId": "equipment", "dueDate": "due-date", "completionDate": "completion-date", "workOrderId": "id" },
+            "where": { "maintenance-plan": { "null": false } },
+            "lookups": [{ "name": "equipmentClassId", "field": "equipment", "label": "EquipmentClassId", "labelAccess": "grid" }]
           }
         }
       },
@@ -2247,8 +2279,13 @@
         "description": { "en": "Work orders with their type and downtime", "fa": "دستورکارها با نوع و توقف" },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
-          "parameters": { "entity": "WorkOrder", "permission": "Reliability.View", "fields": ["WorkOrderType", "CreatedDate", "DowntimeHours"] }
+          "provider": "record",
+          "parameters": {
+            "recordType": "work.work-order",
+            "permission": "Reliability.View",
+            "fields": ["work-order-type", "created-at", "downtime-hours"],
+            "as": { "workOrderType": "work-order-type", "createdDate": "created-at", "downtimeHours": "downtime-hours", "workOrderId": "id" }
+          }
         }
       },
       "work-labour-rows": {
@@ -2257,12 +2294,13 @@
         "description": { "en": "Labour of the work orders", "fa": "نفرساعت دستورکارها" },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "WorkOrderLabor",
+            "recordType": "work.work-order-labor",
             "permission": "Reliability.View",
-            "fields": ["WorkOrderId", "RegularHours", "OvertimeHours", "LaborCost"],
-            "where": { "IsActive": true }
+            "fields": ["work-order", "regular-hours", "overtime-hours", "labor-cost"],
+            "as": { "workOrderId": "work-order", "regularHours": "regular-hours", "overtimeHours": "overtime-hours", "laborCost": "labor-cost", "workOrderLaborId": "id" },
+            "where": { "is-active": true }
           }
         }
       },
@@ -2577,12 +2615,13 @@
         "description": { "en": "Work orders of each type", "fa": "دستور کارهای هر نوع" },
         "payload": {
           "kind": "grid",
-          "provider": "entity-aggregate",
+          "provider": "record-aggregate",
           "parameters": {
-            "entity": "WorkOrder",
+            "recordType": "work.work-order",
             "permission": "Reliability.View",
-            "where": { "IsActive": true },
-            "groupBy": "WorkOrderType",
+            "groupBy": "work-order-type",
+            "as": { "workOrderType": "work-order-type" },
+            "where": { "is-active": true },
             "measures": [{ "name": "count", "fn": "count" }]
           }
         }

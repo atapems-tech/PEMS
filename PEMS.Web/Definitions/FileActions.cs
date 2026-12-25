@@ -179,7 +179,7 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
         if (ownerType is null || (Nullable.GetUnderlyingType(ownerType) ?? ownerType) != typeof(int)) errors.Add(new("/row/owner", "unknown-field", "Def_Err_UnknownField", $"owner is a whole-number property of {entity.Name} holding the user's id."));
         if (row["user"] is { } user && EntityJson.Str(user) is not ("employee" or "user")) errors.Add(new("/row/user", "wrong-type", "Def_Err_Type", "user is employee or user."));
         var property = EntityJson.Str(row["property"]);
-        if (property is null || property == entity.KeyProperty || property == owner || entity.ClrType.GetProperty(property)?.PropertyType != typeof(string) || entity.ClrType.GetProperty(property)!.SetMethod is null)
+        if (property is null || property == entity.KeyProperty || property == owner || entity.ClrType.GetProperty(property) is not { SetMethod: not null } target || target.PropertyType != typeof(string) || target.IsSecret())
             errors.Add(new("/row/property", "unknown-field", "Def_Err_UnknownField", $"property is a text property of {entity.Name}, not its key or owner."));
         return errors;
     }
@@ -200,7 +200,7 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
         if (row is not null)
         {
         var user = await EntityUser.OfAsync(db, invocation.UserName, ct);
-        var id = user.Of(EntityJson.Str(row["user"]) == "user" ? EntityUserKey.UserId : EntityUserKey.EmployeeId);
+        var id = EntityJson.Str(row["user"]) == "user" ? user.UserId : user.EmployeeId;
         target = id is null ? null : await (Task<object?>)typeof(ImageSaveAction).GetMethod(nameof(OwnRowAsync), BindingFlags.NonPublic | BindingFlags.Static)!
             .MakeGenericMethod(entity!.ClrType).Invoke(null, [db, EntityJson.Str(row["owner"])!, id.Value, ct])!;
         if (target is null)

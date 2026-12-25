@@ -493,31 +493,28 @@ public sealed class RecordPhaseAccessTests
     // ---- the columns of a grid
 
     private const string Grid = """
-        { "entity": "Project", "fields": ["ProjectName", "Status"], "sort": ["ProjectName"],
-          "phase": { "recordType": "desk.ticket", "record": "ProjectId", "columns": { "canEdit": "controls:Lines", "level": "access:Hours", "reopen": "flag:canReopen", "at": "phase", "atTitle": "phaseTitle", "over": "final", "corrects": "canCorrect" } },
-          "computed": [ { "name": "canClose", "expression": "canEdit && Status == 'New'" } ] }
+        { "recordType": "desk.ticket", "record": "id", "columns": { "canEdit": "controls:Lines", "level": "access:Hours", "reopen": "flag:canReopen", "at": "phase", "atTitle": "phaseTitle", "over": "final", "corrects": "canCorrect" } }
         """;
 
     [Fact]
-    public async Task A_grid_shows_the_phase_access_of_the_record_of_each_row_and_a_computed_column_reads_it()
+    public async Task A_grid_shows_the_phase_access_of_the_record_of_each_row()
     {
         using var db = Db((1, "New"), (2, "Open"), (3, "Done"));
-        var parameters = JsonNode.Parse(Grid)!.AsObject();
-        var grid = new EntityGridProvider(Scopes(db, new Rights("Desk.Edit", "Desk.Reopen")), Catalog);
-        Assert.Empty(grid.ValidateParameters(parameters));
+        var setting = JsonNode.Parse(Grid);
+        using var scope = Scopes(db, new Rights("Desk.Edit", "Desk.Reopen")).CreateScope();
         async Task<List<string>> Rows(string culture)
         {
-            var request = new GridDataRequest(GridRequest.FromQuery([]), culture, ["Clerk"], "ana", parameters.ToDictionary(x => x.Key, x => (string?)(x.Value is JsonValue v && v.TryGetValue<string>(out var s) ? s : x.Value!.ToJsonString())));
-            return (await grid.QueryAsync(request, CancellationToken.None)).Items.Cast<Dictionary<string, object?>>()
-                .Select(r => string.Join(" ", r["canEdit"], r["level"], r["reopen"], r["at"], r["atTitle"], r["over"], r["corrects"], r["canClose"])).ToList();
+            var rows = new[] { 1, 2, 3 }.Select(id => new Dictionary<string, object?> { ["id"] = id }).ToList();
+            await PhaseColumns.FillAsync(scope.ServiceProvider, setting, "id", rows, ["Clerk"], culture);
+            return rows.Select(r => string.Join(" ", r["canEdit"], r["level"], r["reopen"], r["at"], r["atTitle"], r["over"], r["corrects"])).ToList();
         }
-        Assert.Equal(["True hidden False Draft Draft False False True", "False edit False Working In work False False False", "False read True Done Done True False False"], await Rows("en"));
-        Assert.Equal("True hidden False Draft پیش‌نویس False False True", (await Rows("fa"))[0]);
+        Assert.Equal(["True hidden False Draft Draft False False", "False edit False Working In work False False", "False read True Done Done True False"], await Rows("en"));
+        Assert.Equal("True hidden False Draft پیش‌نویس False False", (await Rows("fa"))[0]);
     }
 
     [Theory]
     [InlineData("recordType", "\"ticket\"", "/phase/recordType", "required")]
-    [InlineData("record", "\"ClientName\"", "/phase/record", "not-exposed")]
+    [InlineData("record", "\"client\"", "/phase/record", "not-exposed")]
     [InlineData("columns", "{}", "/phase/columns", "required")]
     [InlineData("columns", "{ \"status\": \"phase\" }", "/phase/columns/status", "duplicate")]
     [InlineData("columns", "{ \"can edit\": \"phase\" }", "/phase/columns/can edit", "invalid-name")]
@@ -525,9 +522,12 @@ public sealed class RecordPhaseAccessTests
     [InlineData("colour", "1", "/phase/colour", "unknown-property")]
     public void The_phase_setting_of_a_grid_is_checked_at_load(string name, string value, string pointer, string code)
     {
-        var parameters = JsonNode.Parse(Grid)!.AsObject();
-        parameters.Remove("computed");
-        parameters["phase"]![name] = JsonNode.Parse(value);
-        Assert.Contains(new EntityGridProvider(null!, Catalog).ValidateParameters(parameters), e => e.Pointer == pointer && e.Code == code);
+        var setting = JsonNode.Parse(Grid)!.AsObject();
+        var errors = new List<DefinitionFieldError>();
+        PhaseColumns.Validate(setting, ["title", "status"], errors);
+        Assert.Empty(errors);
+        setting[name] = JsonNode.Parse(value);
+        PhaseColumns.Validate(setting, ["title", "status"], errors);
+        Assert.Contains(errors, e => e.Pointer == pointer && e.Code == code);
     }
 }

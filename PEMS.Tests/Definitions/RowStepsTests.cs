@@ -96,24 +96,19 @@ public sealed class RowStepsTests
         Assert.NotEmpty(new AiTextStep(null!).ValidateParameters(Obj("""{ "part": "grounded-answer", "prompt": "{facts}", "temperature": 3 }""")));
     }
 
-    [Theory]
-    [InlineData("5", "Normal")]
-    [InlineData("10", "Warning")]    // on the border of both: the first of the order
-    [InlineData("50", null)]
-    [InlineData(null, null)]
-    public void A_band_picks_the_row_whose_range_holds_the_value(string? value, string? status)
+    [Fact]
+    public void A_reading_takes_the_limit_whose_range_holds_its_value_the_worst_status_first()
     {
         var step = ((JsonArray)ShippedDefinitions.Payload("action", "reliability-cm-reading-record")["parameters"]!["steps"]!).OfType<JsonObject>().Single(s => (string?)s["as"] == "l");
-        var entity = EntityCatalog.Default().Get("EvaluationLimit")!;
-        List<object> limits =
-        [
-            new PEMS.Domain.Entities.EvaluationLimit { EvaluationLimitId = 1, Status = "Normal", LowValue = 0, HighValue = 10, LowInclusive = true, HighInclusive = true },
-            new PEMS.Domain.Entities.EvaluationLimit { EvaluationLimitId = 2, Status = "Warning", LowValue = 10, HighValue = 20, LowInclusive = true, HighInclusive = false }
-        ];
-
-        var picked = EntityReadAction.InBand(entity, (JsonObject)step["parameters"]!["band"]!, limits, new Dictionary<string, string?> { ["value"] = value });
-
-        Assert.Equal(status, (picked as PEMS.Domain.Entities.EvaluationLimit)?.Status);
+        var limit = (JsonObject)step["parameters"]!;
+        Assert.Equal(("record.read", "maintenance.evaluation-limit"), ((string?)step["handler"], (string?)limit["recordType"]));
+        Assert.True((bool)limit["optional"]!);   // no limit holds the value: the reading is not evaluated
+        Assert.True(RecordWhere.IsWhere(limit["where"], requireEntry: true));
+        // each side is open, or strictly inside, or on the border when the border counts
+        string Side(string side, string strict, string border) => $$$"""{ "$or": [ { "{{{side}}}-value": null }, { "{{{side}}}-value": { "{{{strict}}}": "param:value" } }, { "{{{side}}}-inclusive": true, "{{{side}}}-value": { "{{{border}}}": "param:value" } } ] }""";
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse($"[{Side("low", "lt", "lte")}, {Side("high", "gt", "gte")}]"), limit["where"]!["$all"]));
+        var order = (string)limit["orderExpr"]!;
+        Assert.True(new[] { "Critical", "Alarm", "Warning", "Normal" }.Select(s => order.IndexOf(s, StringComparison.Ordinal)).ToArray() is [> 0, var alarm, var warning, var normal] && alarm < warning && warning < normal);
     }
 
     [Fact]

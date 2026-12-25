@@ -1,0 +1,42 @@
+{
+  "kind": "model",
+  "key": "core.user",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "User",
+    "fa": "کاربر"
+  },
+  "description": {
+    "en": "The accounts of the system, on the AspNetUsers table; read only, and only the names.",
+    "fa": "حساب‌های سامانه، روی جدول AspNetUsers؛ فقط خواندنی و فقط نام‌ها."
+  },
+  "payload": {
+    "model": {
+      "module": "core",
+      "slug": "user",
+      "titleField": "user-name"
+    },
+    "storage": {
+      "adopt": {
+        "table": { "name": "AspNetUsers", "key": "Id" },
+        "write": false,
+        "columns": { "user-name": "UserName", "full-name": "FullName", "employee-id": "EmployeeId" },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
+      }
+    },
+    "fields": [
+      { "slug": "user-name", "type": "text", "title": {"en": "User name", "fa": "نام کاربری"}, "maxLength": 256 },
+      { "slug": "full-name", "type": "text", "title": {"en": "Full name", "fa": "نام کامل"}, "multiline": true, "required": true },
+      { "slug": "employee-id", "type": "number", "title": {"en": "Employee", "fa": "کارمند"} }
+    ],
+    "access": {
+      "everyone": ["read"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "fixed": {
+        "read": ["SystemAdmin"],
+        "owns": ["AspNetUserClaims", "AspNetUserLogins", "AspNetUserTokens", "Users", "PasswordHistory", "AdminRecoveryCodes", "WebAuthnCredentials", "RoleAssignments", "EmployeeAreaScopes"]
+      }
+    }
+  }
+}

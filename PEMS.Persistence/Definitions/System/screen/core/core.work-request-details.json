@@ -1161,17 +1161,15 @@
               },
               {
                 "as": "equipment",
-                "handler": "entity.read",
+                "handler": "record.read",
                 "parameters": {
-                  "entity": "Equipment",
                   "permission": "WorkRequest.Approve",
-                  "match": {
-                    "EquipmentId": "equipment"
-                  },
+                  "match": { "id": "equipment" },
                   "missing": {
                     "fa": "تجهیز انتخاب‌شده یافت نشد.",
                     "en": "The selected equipment was not found."
-                  }
+                  },
+                  "recordType": "assets.equipment"
                 },
                 "values": {
                   "equipment": "step:asked.equipment"
@@ -1179,15 +1177,13 @@
               },
               {
                 "as": "mode",
-                "handler": "entity.read",
+                "handler": "record.read",
                 "when": "not isEmpty(steps.request['failure-mode'])",
                 "parameters": {
-                  "entity": "FailureMode",
                   "permission": "WorkRequest.Approve",
-                  "match": {
-                    "FailureModeId": "mode"
-                  },
-                  "optional": true
+                  "match": { "id": "mode" },
+                  "optional": true,
+                  "recordType": "maintenance.failure-mode"
                 },
                 "values": {
                   "mode": "step:request.failure-mode"
@@ -1195,18 +1191,14 @@
               },
               {
                 "as": "discipline",
-                "handler": "entity.read",
+                "handler": "record.read",
                 "when": "not isEmpty(steps.request['suggested-discipline'])",
                 "parameters": {
-                  "entity": "Discipline",
                   "permission": "WorkRequest.Approve",
-                  "match": {
-                    "DisciplineId": "discipline"
-                  },
-                  "where": {
-                    "IsActive": true
-                  },
-                  "optional": true
+                  "match": { "id": "discipline" },
+                  "where": { "is-active": true },
+                  "optional": true,
+                  "recordType": "organization.discipline"
                 },
                 "values": {
                   "discipline": "step:request.suggested-discipline"
@@ -1280,7 +1272,7 @@
                   "effect": "step:request.failure-effect",
                   "downtime": "step:request.reported-downtime-hours",
                   "mode": "step:mode.id",
-                  "modeCode": "step:mode.Code",
+                  "modeCode": "step:mode.code",
                   "responsibleDiscipline": "step:discipline.id",
                   "responsibleOrganization": "step:responsible.organization",
                   "organization": "step:requester.domain",

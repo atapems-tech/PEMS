@@ -113,7 +113,15 @@
             "permission": "MaterialItem.View"
           }
         ]
-      }
+      },
+      "grants": [
+        { "permission": "IRN.Create", "fields": ["material-code", "description", "is-stock-item", "is-active"] },
+        { "permission": "JobPlan.View", "fields": ["material-code", "description", "is-stock-item", "is-active"] },
+        { "permission": "Production.View", "fields": ["material-code", "description", "is-active"] },
+        { "permission": "StoreRequisition.View", "fields": ["material-code", "description", "is-stock-item", "is-active"] },
+        { "permission": "MrsImport.View", "fields": ["material-code"] },
+        { "permission": "WorkOrder.View", "fields": ["material-code", "description", "is-stock-item", "is-active"] }
+      ]
     }
   }
 }

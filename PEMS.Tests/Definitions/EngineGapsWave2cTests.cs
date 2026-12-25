@@ -91,17 +91,8 @@ public sealed class EngineGapsWave2cTests
     public void A_distinct_count_counts_each_value_once_and_leaves_the_empty_out()
     {
         var rows = new List<object?[]> { new object?[] { "a", 1 }, new object?[] { "a", 1 }, new object?[] { "b", 2 }, new object?[] { "c", null } };
-        var totals = EntityAggregateProvider.Totals(rows, [new AggregateMeasure("n", "countDistinct", 1), new AggregateMeasure("all", "count", null)]);
+        var totals = RecordAggregateProvider.Compute(rows, [], [new AggregateMeasure("n", "countDistinct", 1), new AggregateMeasure("all", "count", null)], []).Single();
         Assert.Equal(2, totals["n"]);
         Assert.Equal(4, totals["all"]);
-    }
-
-    [Fact]
-    public void An_entity_write_step_may_name_the_permission_that_stands_for_the_entitys_own_right()
-    {
-        var action = new EntityUpdateAction(null!, EntityCatalog.Default());
-        Assert.DoesNotContain(action.ValidateParameters(J("""{ "entity": "Vendor", "permission": "VDR.Edit", "map": { "code": "VendorCode" } }""")), e => e.Pointer == "/permission");
-        Assert.Contains(action.ValidateParameters(J("""{ "entity": "Vendor", "permission": "edit it", "map": { "code": "VendorCode" } }""")), e => e.Pointer == "/permission");
-        Assert.Contains(action.ValidateParameters(J("""{ "entity": "Vendor", "permission": 5, "map": { "code": "VendorCode" } }""")), e => e.Pointer == "/permission");
     }
 }

@@ -130,7 +130,7 @@ The order is the module order of the plan. A module is not "partly fixed": all i
 | `fields` | list: slug, title, type, component, required, unique, default, choices, lookup, formula, rollup, file profile, view/edit (roles + statuses), help |
 | `rules` | `validation` (old `rules`), `unique` combinations, deny, compute |
 | `numbering` | pattern and tokens |
-| `access` | `rights`, `permissions` (old record-type `permissions`), `rowAccess`, `everyone` and `derivedOff` (SCRUM-1250, section 12), `phaseAccess` (guideline 15) |
+| `access` | `rights`, `permissions` (old record-type `permissions`), `rowAccess`, `everyone` and `derivedOff` (SCRUM-1250, section 12), `phaseAccess`, `grants` and `fixed` (guideline 15) |
 | `list` | the list pages by address (section 2a); `page` (old `listPage`): the address of a list that stands elsewhere |
 | `form` | the forms by key, each with the action it saves with (section 2a) |
 | `detail` | the pages of one record by address (section 2a); `page` (old model `detailPage`, SCRUM-1250: the page with `{id}` a record's links open) |
@@ -269,6 +269,7 @@ the platform permission sets.
 | model | `everyone`, `derivedOff` | `access.<same>` (SCRUM-1250, section 12) |
 | model | `gates`, `conditions` | `access.<same>` (SCRUM-1250 wave 2, P19: named row gates) |
 | model | `phaseAccess` | `access.phaseAccess` (SCRUM-1250 ERP round 1: what each phase of a record lets a user do with its parts) |
+| model | `grants`, `fixed` | `access.<same>` (SCRUM-1398: who reads a few fields without the read right; an access that comes with the product) |
 | model | `detailPage` | `detail.page` (SCRUM-1250 T3: the page My Work, the search and the reminders open for a record, `/p/x-details?id={id}`) |
 | workflow | `module`, `context`, `name`, `description`, `slug`, `model` | `flow.<same>` |
 | workflow | `stages` | `statuses` |
@@ -499,7 +500,8 @@ Generic model inputs, so a module whose pages any signed-in user opens today con
   with its own `success` and `redirect`. Order: a file, the model's limit, the upload guard with the model's profile, then the record exists and is readable, then the storage provider
   (the model's folder) and the row (link column, the user's employee, local time, AI status `NotApplicable`). The refusals are the old upload path's texts.
 - **Download**: `/Files/Download/{id}` and `/Files/Preview/{id}` ask `ModelAttachmentAccess` first: a file whose link column a published model declares opens for whoever may read that
-  record (read right, then row access), else 403; several models on one column must all allow it. A file no model claims keeps the controller's own rules.
+  record (read right, then row access), else 403; several models on one column must all allow it. A removed record (`is-active` false) shows and opens no files and takes no new one.
+  A file no model claims keeps the controller's own rules; when it fills a foreign key to a record these do not judge (its module is switched off, its model is not published), it is closed.
 
 ## 14. Engines name no module (owner 2026-12-20, lock `engine-names` since 2026-12-21)
 The four kinds name the module: the module definition holds its slug, menu, permissions and settings; models hold their tables (`adopt.table`), columns, rules and search; screens hold their sources. An engine or component C# file therefore holds no module slug (`vdr.item`, `help-article-view`), no module table name and no module entity type. `python tools/module-guard/module_code.py --base origin/main --report` lists each new one as `engine-names`; existing ones (mostly the entity catalog `EntityCatalogDefaults`, the old menu registrations and `ReferenceDataApplier`) only go down.

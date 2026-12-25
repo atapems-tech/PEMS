@@ -163,7 +163,7 @@ public sealed partial record RecordPhaseAccess(string Status, string? InstanceKe
             .ToDictionary(m => m.Key, m => new PhaseMessage(KindChecks.Str(m.Value!["code"])!, PhaseText.Parse(m.Value["text"])), StringComparer.Ordinal);
         if (Cases.Any(c => !messages.ContainsKey(c))) return null;
         var log = o["log"] is JsonObject l && Tables.Value.TryGetValue(KindChecks.Str(l["entity"]) ?? "", out var entity)
-            ? new PhaseLog(entity, (l["map"] as JsonObject ?? []).Where(m => entity.GetProperty(m.Key) is not null && LogValues.ContainsKey(KindChecks.Str(m.Value) ?? ""))
+            ? new PhaseLog(entity, (l["map"] as JsonObject ?? []).Where(m => entity.GetProperty(m.Key)?.IsSecret() == false && LogValues.ContainsKey(KindChecks.Str(m.Value) ?? ""))
                 .ToDictionary(m => m.Key, m => KindChecks.Str(m.Value)!, StringComparer.Ordinal)) : null;
         var denial = o["denial"] is JsonObject d && KindChecks.Str(d["resource"]) is { } resource && KindChecks.Str(d["action"]) is { } action && KindChecks.Str(d["reason"]) is { } reason
             ? new PhaseDenial(resource, action, reason) : null;
@@ -338,7 +338,7 @@ public sealed partial record RecordPhaseAccess(string Status, string? InstanceKe
                 if (!LogValues.TryGetValue(KindChecks.Str(source) ?? "", out var given)) { errors.Add(new($"{at}/log/map/{property}", "wrong-source", "Def_Err_Type", $"A log value is one of: {string.Join(", ", LogValues.Keys)}.")); continue; }
                 if (entity is null) continue;
                 var target = entity.GetProperty(property);
-                if (target is not { CanWrite: true } || (Nullable.GetUnderlyingType(target.PropertyType) ?? target.PropertyType) != given)
+                if (target is not { CanWrite: true } || target.IsSecret() || (Nullable.GetUnderlyingType(target.PropertyType) ?? target.PropertyType) != given)
                     errors.Add(new($"{at}/log/map/{property}", "unknown-property", "Def_Err_UnknownProperty", $"'{property}' is not a {given.Name} property of {entity.Name}."));
             }
             var sources = map.Select(m => KindChecks.Str(m.Value)).ToHashSet();
@@ -743,25 +743,21 @@ public static class PhaseColumns
         => spec is "phase" or "phaseTitle" or "final" or "canCorrect"
            || spec?.Split(':', 2) is ["controls" or "access" or "flag", var name] && RecordPhaseAccess.IsName(name);
 
-    public static void Validate(JsonNode? node, EntityRegistration entity, IReadOnlyList<string> fields, List<DefinitionFieldError> errors) => Validate(node, entity.KeyProperty, fields, EntityCatalog.Camel, errors);
-
-    /// <summary>SCRUM-1350: the same for a grid over a model: the key of a row is <c>id</c> and a field keeps its slug.</summary>
-    public static void Validate(JsonNode? node, IReadOnlyList<string> fields, List<DefinitionFieldError> errors) => Validate(node, "id", fields, f => f, errors);
-
-    private static void Validate(JsonNode? node, string keyField, IReadOnlyList<string> fields, Func<string, string> shown, List<DefinitionFieldError> errors)
+    /// <summary>The check for a grid over a model: the key of a row is <c>id</c> and a field keeps its slug.</summary>
+    public static void Validate(JsonNode? node, IReadOnlyList<string> fields, List<DefinitionFieldError> errors)
     {
         const string at = "/" + Property;
         if (node is null) return;
         if (node is not JsonObject o) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "phase is { recordType, record, columns }.")); return; }
         KindChecks.UnknownProperties(o, at, PhaseInputs.Columns, errors);
         if (!RecordSql.IsModelKey(EntityJson.Str(o["recordType"]), out _, out _)) errors.Add(new(at + "/recordType", "required", "Def_Err_Required", "recordType is the address of the model with the phase access (module.model)."));
-        if (EntityJson.Str(o["record"]) is not { } record || record != keyField && !fields.Contains(record, StringComparer.Ordinal))
+        if (EntityJson.Str(o["record"]) is not { } record || record != "id" && !fields.Contains(record, StringComparer.Ordinal))
             errors.Add(new(at + "/record", "not-exposed", "Def_Err_NotReadable", "record is the field of this data source that holds the id of the record."));
         if (o["columns"] is not JsonObject { Count: > 0 } columns) { errors.Add(new(at + "/columns", "required", "Def_Err_Required", "columns names the columns: { name: controls:Part }.")); return; }
         foreach (var (name, spec) in columns)
         {
             if (!RecordPhaseAccess.IsName(name)) errors.Add(new($"{at}/columns/{name}", "invalid-name", "Def_Err_Key", "A column has a name: letters, digits, - and _, starting with a letter."));
-            else if (fields.Append(keyField).Any(f => string.Equals(shown(f), name, StringComparison.OrdinalIgnoreCase)))
+            else if (fields.Append("id").Any(f => string.Equals(f, name, StringComparison.OrdinalIgnoreCase)))
                 errors.Add(new($"{at}/columns/{name}", "duplicate", "Def_Err_Type", $"'{name}' is the key of a field; a phase column has a name of its own."));
             if (!IsColumn(EntityJson.Str(spec))) errors.Add(new($"{at}/columns/{name}", "wrong-type", "Def_Err_Type", "A phase column is controls:Part, access:Part, flag:name, phase, phaseTitle, final or canCorrect."));
         }
@@ -784,10 +780,7 @@ public static class PhaseColumns
         };
     }
 
-    public static Task FillAsync(IServiceProvider services, JsonNode? node, EntityRegistration entity, IReadOnlyList<Dictionary<string, object?>> rows, IReadOnlyCollection<string> roles, string culture)
-        => FillAsync(services, node, EntityCatalog.Camel(EntityJson.Str((node as JsonObject)?["record"]) ?? entity.KeyProperty), rows, roles, culture);
-
-    /// <summary>SCRUM-1350: the same with the column <paramref name="key"/> of the rows that holds the id of the record.</summary>
+    /// <summary>Fills the phase columns of the rows; the column <paramref name="key"/> of the rows that holds the id of the record.</summary>
     public static async Task FillAsync(IServiceProvider services, JsonNode? node, string key, IReadOnlyList<Dictionary<string, object?>> rows, IReadOnlyCollection<string> roles, string culture)
     {
         if (node is not JsonObject o || o["columns"] is not JsonObject columns || rows.Count == 0) return;

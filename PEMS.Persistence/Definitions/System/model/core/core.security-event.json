@@ -1,0 +1,55 @@
+{
+  "kind": "model",
+  "key": "core.security-event",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Security event",
+    "fa": "رویداد امنیتی"
+  },
+  "description": {
+    "en": "The sign-in and security events, on the SecurityEvents table; read only.",
+    "fa": "رویدادهای ورود و امنیت، روی جدول SecurityEvents؛ فقط خواندنی."
+  },
+  "payload": {
+    "model": {
+      "module": "core",
+      "slug": "security-event",
+      "titleField": "event-type"
+    },
+    "storage": {
+      "adopt": {
+        "table": { "name": "SecurityEvents", "key": "SecurityEventId" },
+        "write": false,
+        "columns": {
+          "event-type": "EventType",
+          "method": "Method",
+          "result": "Result",
+          "failure-reason": "FailureReason",
+          "actor-user-name": "ActorUserName",
+          "target-user-name": "TargetUserName",
+          "ip-address": "IpAddress",
+          "occurred-at-utc": "OccurredAtUtc",
+          "forwarded-to-siem-at": "ForwardedToSiemAt"
+        },
+        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
+      }
+    },
+    "fields": [
+      { "slug": "event-type", "type": "text", "title": {"en": "Event", "fa": "رویداد"}, "maxLength": 64, "required": true },
+      { "slug": "method", "type": "text", "title": {"en": "Method", "fa": "روش"}, "maxLength": 32, "required": true },
+      { "slug": "result", "type": "text", "title": {"en": "Result", "fa": "نتیجه"}, "maxLength": 16, "required": true },
+      { "slug": "failure-reason", "type": "text", "title": {"en": "Reason", "fa": "دلیل"}, "maxLength": 64 },
+      { "slug": "actor-user-name", "type": "text", "title": {"en": "By", "fa": "انجام‌دهنده"}, "maxLength": 256 },
+      { "slug": "target-user-name", "type": "text", "title": {"en": "On user", "fa": "روی کاربر"}, "maxLength": 256 },
+      { "slug": "ip-address", "type": "text", "title": {"en": "IP address", "fa": "نشانی IP"}, "maxLength": 64 },
+      { "slug": "occurred-at-utc", "type": "datetime", "title": {"en": "Time (UTC)", "fa": "زمان (UTC)"} },
+      { "slug": "forwarded-to-siem-at", "type": "datetime", "title": {"en": "Forwarded at", "fa": "زمان ارسال به SIEM"} }
+    ],
+    "access": {
+      "everyone": ["read"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "fixed": { "read": ["SystemAdmin"] }
+    }
+  }
+}

@@ -148,7 +148,8 @@
           "message": { "en": "The contract is not under review now.", "fa": "قرارداد در حال حاضر در مرحله‌ی بازبینی نیست." }
         },
         "create": { "permission": "Contracts.Create", "message": { "en": "You are not allowed to do this.", "fa": "شما مجاز به انجام این کار نیستید." } }
-      }
+      },
+      "grants": [{ "permission": "Vendors.View", "fields": ["vendor"] }]
     },
     "form": {
       "contract-create": {

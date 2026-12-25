@@ -142,7 +142,7 @@ public sealed record RecordSearchTyped(string Type)
 
     internal static void CheckWhere(JsonObject where, RecordType type, List<DefinitionFieldError> errors)
     {
-        if (!RecordWhere.IsWhere(where, requireEntry: true) || EntityFilters.HasParam(where)) { errors.Add(new("/search/where", "wrong-type", "Def_Err_Type", "search.where of a typed search is the where of a record source, without request parameters.")); return; }
+        if (!RecordWhere.IsWhere(where, requireEntry: true) || WhereWords.HasParam(where)) { errors.Add(new("/search/where", "wrong-type", "Def_Err_Type", "search.where of a typed search is the where of a record source, without request parameters.")); return; }
         foreach (var name in RecordWhere.FieldNames(where).Distinct(StringComparer.Ordinal))
             if (RecordFields.Of(type, name) is null) errors.Add(new($"/search/where/{name}", "unknown-field", "Def_Err_UnknownField", $"'{name}' is not a field of the record type."));
     }

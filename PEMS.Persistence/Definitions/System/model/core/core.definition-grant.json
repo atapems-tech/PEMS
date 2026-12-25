@@ -1,0 +1,43 @@
+{
+  "kind": "model",
+  "key": "core.definition-grant",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Definition grant",
+    "fa": "مجوز تعریف"
+  },
+  "description": {
+    "en": "A role a definition is opened or closed for, on the DefinitionGrants table.",
+    "fa": "نقشی که یک تعریف برای آن باز یا بسته می‌شود، روی جدول DefinitionGrants."
+  },
+  "payload": {
+    "model": {
+      "module": "core",
+      "slug": "definition-grant",
+      "titleField": "definition-key"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "DefinitionGrant",
+        "table": { "name": "DefinitionGrants", "key": "DefinitionGrantId" },
+        "write": true,
+        "columns": { "kind": "Kind", "definition-key": "DefinitionKey", "role-name": "RoleName", "effect": "Effect", "reason": "Reason", "granted-by": "CreatedBy" },
+        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
+      }
+    },
+    "fields": [
+      { "slug": "kind", "type": "text", "title": {"en": "Kind", "fa": "نوع"}, "maxLength": 40, "required": true },
+      { "slug": "definition-key", "type": "text", "title": {"en": "Definition key", "fa": "کلید تعریف"}, "maxLength": 120, "required": true },
+      { "slug": "role-name", "type": "text", "title": {"en": "Role", "fa": "نقش"}, "maxLength": 256, "required": true },
+      { "slug": "effect", "type": "text", "title": {"en": "Effect", "fa": "اثر"}, "maxLength": 10, "default": "allow" },
+      { "slug": "reason", "type": "text", "title": {"en": "Reason", "fa": "دلیل"}, "maxLength": 500 },
+      { "slug": "granted-by", "type": "text", "title": {"en": "Created by", "fa": "ایجادکننده"}, "maxLength": 200 }
+    ],
+    "access": {
+      "everyone": ["read", "create", "delete"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "fixed": { "read": ["SystemAdmin"], "write": ["SystemAdmin"], "owns": ["Definitions", "DefinitionVersions", "DefinitionReferences", "DefinitionStamps"] }
+    }
+  }
+}

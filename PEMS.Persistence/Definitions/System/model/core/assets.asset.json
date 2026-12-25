@@ -8,15 +8,15 @@
     "fa": "دارایی"
   },
   "description": {
-    "en": "The maintenance asset of an equipment on the Assets table, read side: the asset count of the location list is data. The writes are still the entity actions of the module.",
-    "fa": "دارایی نگهداری یک تجهیز روی جدول Assets، سمت خواندن: شمار دارایی فهرست محل‌ها در تعریف است. نوشتن‌ها هنوز اکشن‌های موجودیتی ماژول‌اند."
+    "en": "The maintenance asset of an equipment, on the Assets table.",
+    "fa": "دارایی نگهداری یک تجهیز، روی جدول Assets."
   },
   "payload": {
     "model": { "module": "assets", "slug": "asset", "titleField": "asset-number" },
     "storage": {
       "adopt": {
         "entity": "Asset",
-        "write": false,
+        "write": true,
         "columns": {
           "equipment": "EquipmentId",
           "asset-number": "AssetNumber",
@@ -32,15 +32,15 @@
     },
     "fields": [
       { "slug": "equipment", "type": "lookup", "title": { "en": "Equipment", "fa": "تجهیز" }, "target": "assets.equipment", "required": true },
-      { "slug": "asset-number", "type": "text", "title": { "en": "Asset number", "fa": "شماره دارایی" }, "maxLength": 100, "required": true },
-      { "slug": "location-text", "type": "text", "title": { "en": "Location (text)", "fa": "محل (متن)" }, "maxLength": 200 },
+      { "slug": "asset-number", "type": "text", "title": { "en": "Asset number", "fa": "شماره دارایی" }, "required": true, "multiline": true },
+      { "slug": "location-text", "type": "text", "title": { "en": "Location (text)", "fa": "محل (متن)" }, "multiline": true },
       { "slug": "functional-location", "type": "lookup", "title": { "en": "Functional location", "fa": "محل عملکردی" }, "target": "assets.functional-location" },
-      { "slug": "maintenance-class", "type": "text", "title": { "en": "Maintenance class", "fa": "کلاس نگهداری" }, "maxLength": 100 },
+      { "slug": "maintenance-class", "type": "text", "title": { "en": "Maintenance class", "fa": "کلاس نگهداری" }, "multiline": true },
       { "slug": "commissioning-date", "type": "datetime", "title": { "en": "Commissioning date", "fa": "تاریخ راه‌اندازی" } },
-      { "slug": "status", "type": "text", "title": { "en": "Status", "fa": "وضعیت" }, "maxLength": 50 },
-      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "توضیحات" }, "maxLength": 2000, "multiline": true }
+      { "slug": "status", "type": "text", "title": { "en": "Status", "fa": "وضعیت" }, "multiline": true, "default": "Active" },
+      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "توضیحات" }, "multiline": true }
     ],
-    "access": { "everyone": ["read"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
+    "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
     "sources": {
       "asset-grid": {
         "version": 1,

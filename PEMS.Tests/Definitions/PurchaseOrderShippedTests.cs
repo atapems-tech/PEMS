@@ -87,7 +87,7 @@ public sealed class PurchaseOrderShippedTests
     [Fact]
     public void An_order_from_a_requisition_takes_each_free_item_as_a_line()
     {
-        Assert.Equal(["record.read", "values.compute", "entity.read", "record.create", "record.read", "record.createFrom", "access.record"], Handlers("po-create-from-mr"));
+        Assert.Equal(["record.read", "values.compute", "record.read", "record.create", "record.read", "record.createFrom", "access.record"], Handlers("po-create-from-mr"));
         Assert.Equal(["record.read", "record.read", "values.compute", "record.read", "record.createFrom", "record.update"], Handlers("po-add-lines"));
         foreach (var action in new[] { "po-create-from-mr", "po-add-lines" })
         {
@@ -117,7 +117,7 @@ public sealed class PurchaseOrderShippedTests
     [Fact]
     public void A_line_changes_only_while_the_order_is_a_draft()
     {
-        Assert.Equal(["record.read", "record.read", "values.compute", "entity.read", "record.update", "record.update"], Handlers("po-update-line"));
+        Assert.Equal(["record.read", "record.read", "values.compute", "record.read", "record.update", "record.update"], Handlers("po-update-line"));
         Assert.Equal(["Lines can be changed only while the PO is a draft (current status: {state}).", "The quantity must be greater than zero.", "The unit price cannot be negative."], Refusals(Step("po-update-line", "c")));
         Assert.Equal("!isEmpty(values.warehouseId)", (string)Step("po-update-line", "place")["when"]!);   // an empty field keeps the warehouse
         Assert.Equal(["record.read", "record.read", "values.compute", "record.delete"], Handlers("po-remove-line"));

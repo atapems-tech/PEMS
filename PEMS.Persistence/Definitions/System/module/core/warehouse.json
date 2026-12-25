@@ -857,14 +857,9 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
+          "provider": "record-options",
           "permission": "IRN.Create",
-          "parameters": {
-            "entity": "Vendor",
-            "value": "VendorId",
-            "label": "Name",
-            "active": "IsActive"
-          }
+          "parameters": { "recordType": "core.vendor", "label": "name" }
         }
       },
       "mrs-import-batch": {
@@ -879,59 +874,41 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "MrsImportBatch",
-            "fields": [
-              "SourceFileName",
-              "SourceSheet",
-              "Status",
-              "TotalRows",
-              "ImportDate"
-            ],
-            "sort": [
-              "-ImportDate"
-            ],
+            "recordType": "warehouse.import-batch",
+            "fields": ["source-file-name", "source-sheet", "status", "total-rows", "import-date"],
+            "as": {
+              "sourceFileName": "source-file-name",
+              "sourceSheet": "source-sheet",
+              "totalRows": "total-rows",
+              "importDate": "import-date",
+              "mrsImportBatchId": "id"
+            },
+            "sort": ["-import-date"],
             "counts": [
-              {
-                "name": "newCount",
-                "entity": "MrsImportRow",
-                "foreignKey": "MrsImportBatchId",
-                "where": {
-                  "MatchStatus": "New"
-                }
-              },
+              { "name": "newCount", "recordType": "warehouse.import-row", "parent": "batch", "on": "id", "where": { "match-status": "New" }, "permission": "MrsImport.View" },
               {
                 "name": "matchedCount",
-                "entity": "MrsImportRow",
-                "foreignKey": "MrsImportBatchId",
-                "where": {
-                  "MatchStatus": "MatchedExisting"
-                }
+                "recordType": "warehouse.import-row",
+                "parent": "batch", "on": "id",
+                "where": { "match-status": "MatchedExisting" },
+                "permission": "MrsImport.View"
               },
               {
                 "name": "duplicateCount",
-                "entity": "MrsImportRow",
-                "foreignKey": "MrsImportBatchId",
-                "where": {
-                  "MatchStatus": "DuplicateInBatch"
-                }
+                "recordType": "warehouse.import-row",
+                "parent": "batch", "on": "id",
+                "where": { "match-status": "DuplicateInBatch" },
+                "permission": "MrsImport.View"
               },
-              {
-                "name": "invalidCount",
-                "entity": "MrsImportRow",
-                "foreignKey": "MrsImportBatchId",
-                "where": {
-                  "MatchStatus": "Invalid"
-                }
-              },
+              { "name": "invalidCount", "recordType": "warehouse.import-row", "parent": "batch", "on": "id", "where": { "match-status": "Invalid" }, "permission": "MrsImport.View" },
               {
                 "name": "approvedCount",
-                "entity": "MrsImportRow",
-                "foreignKey": "MrsImportBatchId",
-                "where": {
-                  "ReviewStatus": "Approved"
-                }
+                "recordType": "warehouse.import-row",
+                "parent": "batch", "on": "id",
+                "where": { "review-status": "Approved" },
+                "permission": "MrsImport.View"
               }
             ]
           }
@@ -949,20 +926,12 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "Warehouse",
-            "fields": [
-              "Code",
-              "Name",
-              "Description",
-              "IsActive"
-            ],
-            "search": [
-              "Code",
-              "Name",
-              "Description"
-            ]
+            "recordType": "warehouse.warehouse",
+            "fields": ["code", "name", "description", "is-active"],
+            "as": { "isActive": "is-active", "warehouseId": "id" },
+            "search": ["code", "name", "description"]
           }
         }
       }
@@ -980,33 +949,13 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "Warehouse",
-            "map": {
-              "code": "Code",
-              "name": "Name",
-              "description": "Description"
-            },
-            "required": [
-              "Code",
-              "Name"
-            ],
-            "defaults": {
-              "IsActive": true,
-              "CreatedDate": "$now"
-            },
-            "unique": [
-              {
-                "fields": [
-                  "Code"
-                ],
-                "message": {
-                  "en": "This code already exists.",
-                  "fa": "این کد از قبل وجود دارد."
-                }
-              }
-            ]
+            "recordType": "warehouse.warehouse",
+            "gate": "create",
+            "map": { "code": "code", "name": "name", "description": "description" },
+            "required": ["code", "name"],
+            "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد از قبل وجود دارد." } }]
           },
           "success": {
             "en": "Warehouse created.",
@@ -1033,57 +982,26 @@
             "steps": [
               {
                 "as": "warehouse",
-                "handler": "entity.create",
+                "handler": "record.create",
                 "parameters": {
-                  "entity": "Warehouse",
-                  "map": {
-                    "code": "Code",
-                    "name": "Name",
-                    "description": "Description"
-                  },
-                  "required": [
-                    "Code",
-                    "Name"
-                  ],
-                  "defaults": {
-                    "IsActive": true,
-                    "CreatedDate": "$now"
-                  },
-                  "unique": [
-                    {
-                      "fields": [
-                        "Code"
-                      ],
-                      "message": {
-                        "en": "This code already exists.",
-                        "fa": "این کد از قبل وجود دارد."
-                      }
-                    }
-                  ]
+                  "recordType": "warehouse.warehouse",
+                  "gate": "create",
+                  "map": { "code": "code", "name": "name", "description": "description" },
+                  "required": ["code", "name"],
+                  "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد از قبل وجود دارد." } }]
                 }
               },
               {
                 "as": "location",
-                "handler": "entity.create",
+                "handler": "record.create",
                 "values": {
-                  "warehouseId": "step:warehouse.WarehouseId"
+                  "warehouseId": "step:warehouse.id"
                 },
                 "parameters": {
-                  "entity": "StorageLocation",
-                  "map": {
-                    "locationCode": "Code",
-                    "locationName": "Name",
-                    "warehouseId": "WarehouseId"
-                  },
-                  "required": [
-                    "Code",
-                    "Name",
-                    "WarehouseId"
-                  ],
-                  "defaults": {
-                    "IsActive": true,
-                    "CreatedDate": "$now"
-                  }
+                  "recordType": "warehouse.storage-location",
+                  "gate": "create",
+                  "map": { "locationCode": "code", "locationName": "name", "warehouseId": "warehouse" },
+                  "required": ["code", "name", "warehouse"]
                 }
               }
             ]
@@ -1107,27 +1025,13 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.update",
+          "handler": "record.update",
           "parameters": {
-            "entity": "Warehouse",
-            "map": {
-              "name": "Name",
-              "description": "Description"
-            },
-            "required": [
-              "Name"
-            ],
-            "unique": [
-              {
-                "fields": [
-                  "Code"
-                ],
-                "message": {
-                  "en": "This code already exists.",
-                  "fa": "این کد از قبل وجود دارد."
-                }
-              }
-            ]
+            "recordType": "warehouse.warehouse",
+            "permission": "InventoryMasterData.Edit",
+            "map": { "name": "name", "description": "description" },
+            "required": ["name"],
+            "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد از قبل وجود دارد." } }]
           },
           "success": {
             "en": "Warehouse saved.",
@@ -1148,11 +1052,8 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.toggle",
-          "parameters": {
-            "entity": "Warehouse",
-            "property": "IsActive"
-          },
+          "handler": "record.toggle",
+          "parameters": { "recordType": "warehouse.warehouse", "permission": "InventoryMasterData.Edit" },
           "success": {
             "en": "Status updated.",
             "fa": "وضعیت به‌روز شد."

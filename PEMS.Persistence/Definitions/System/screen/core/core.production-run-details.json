@@ -683,14 +683,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "MaterialItem",
-            "value": "MaterialItemId",
-            "label": "{MaterialCode} {Description}",
-            "active": "IsActive",
-            "orderBy": "MaterialCode"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "warehouse.material-item", "label": "{material-code} {description}", "order": "material-code" }
         }
       },
       "production-run-events": {
@@ -705,28 +699,21 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "ProductionEvent",
-            "fields": [
-              "ProductionEventId",
-              "ProductionRunId",
-              "EventType",
-              "EventDate",
-              "EmployeeId",
-              "Details"
-            ],
-            "sort": [
-              "-ProductionEventId"
-            ],
-            "lookups": [
-              {
-                "name": "employee",
-                "entity": "Employee",
-                "foreignKey": "EmployeeId",
-                "label": "{FirstName} {LastName}"
-              }
-            ]
+            "recordType": "production.event",
+            "fields": ["run", "event-type", "event-date", "employee", "details"],
+            "as": {
+              "employee": "employeeText",
+              "productionRunId": "run",
+              "eventType": "event-type",
+              "eventDate": "event-date",
+              "employeeId": "employee",
+              "productionEventId": "id"
+            },
+            "sort": ["-id"],
+            "lookups": [{ "name": "employeeText", "field": "employee", "label": "{FirstName} {LastName}" }],
+            "permission": "Production.View"
           }
         }
       },
@@ -742,56 +729,32 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "ProductionInput",
-            "fields": [
-              "ProductionInputId",
-              "ProductionRunId",
-              "MaterialItemId",
-              "Quantity",
-              "UomId",
-              "SourceProductionBatchId",
-              "InventoryTransactionId",
-              "EmployeeId",
-              "TransactionDate",
-              "Notes"
-            ],
-            "sort": [
-              "-ProductionInputId"
-            ],
+            "recordType": "production.input",
+            "fields": ["run", "material", "quantity", "uom", "source-batch", "inventory-transaction", "employee", "transaction-date", "notes"],
+            "as": {
+              "material": "materialText",
+              "uom": "uomText",
+              "employee": "employeeText",
+              "productionRunId": "run",
+              "materialItemId": "material",
+              "uomId": "uom",
+              "sourceProductionBatchId": "source-batch",
+              "inventoryTransactionId": "inventory-transaction",
+              "employeeId": "employee",
+              "transactionDate": "transaction-date",
+              "productionInputId": "id"
+            },
+            "sort": ["-id"],
             "lookups": [
-              {
-                "name": "material",
-                "entity": "MaterialItem",
-                "foreignKey": "MaterialItemId",
-                "label": "MaterialCode"
-              },
-              {
-                "name": "uom",
-                "entity": "MaterialUOM",
-                "foreignKey": "UomId",
-                "label": "Code"
-              },
-              {
-                "name": "sourceBatch",
-                "entity": "ProductionBatch",
-                "foreignKey": "SourceProductionBatchId",
-                "label": "BatchNumber"
-              },
-              {
-                "name": "employee",
-                "entity": "Employee",
-                "foreignKey": "EmployeeId",
-                "label": "{FirstName} {LastName}"
-              }
+              { "name": "materialText", "field": "material", "label": "MaterialCode" },
+              { "name": "uomText", "field": "uom", "label": "Code" },
+              { "name": "sourceBatch", "field": "source-batch", "label": "batch-number", "permission": "Production.View" },
+              { "name": "employeeText", "field": "employee", "label": "{FirstName} {LastName}" }
             ],
-            "computed": [
-              {
-                "name": "postedToInventory",
-                "expression": "InventoryTransactionId != null"
-              }
-            ]
+            "computed": [{ "name": "postedToInventory", "expression": "row['inventory-transaction'] != null" }],
+            "permission": "Production.View"
           }
         }
       },
@@ -807,36 +770,23 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "ProductionLoss",
-            "fields": [
-              "ProductionLossId",
-              "ProductionRunId",
-              "Quantity",
-              "UomId",
-              "LossCategory",
-              "EmployeeId",
-              "TransactionDate",
-              "Notes"
-            ],
-            "sort": [
-              "-ProductionLossId"
-            ],
-            "lookups": [
-              {
-                "name": "uom",
-                "entity": "MaterialUOM",
-                "foreignKey": "UomId",
-                "label": "Code"
-              },
-              {
-                "name": "employee",
-                "entity": "Employee",
-                "foreignKey": "EmployeeId",
-                "label": "{FirstName} {LastName}"
-              }
-            ]
+            "recordType": "production.loss",
+            "fields": ["run", "quantity", "uom", "category", "employee", "transaction-date", "notes"],
+            "as": {
+              "uom": "uomText",
+              "employee": "employeeText",
+              "productionRunId": "run",
+              "uomId": "uom",
+              "lossCategory": "category",
+              "employeeId": "employee",
+              "transactionDate": "transaction-date",
+              "productionLossId": "id"
+            },
+            "sort": ["-id"],
+            "lookups": [{ "name": "uomText", "field": "uom", "label": "Code" }, { "name": "employeeText", "field": "employee", "label": "{FirstName} {LastName}" }],
+            "permission": "Production.View"
           }
         }
       },
@@ -852,57 +802,33 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "ProductionOutput",
-            "fields": [
-              "ProductionOutputId",
-              "ProductionRunId",
-              "MaterialItemId",
-              "ProductionBatchId",
-              "Quantity",
-              "UomId",
-              "OutputClassification",
-              "InventoryTransactionId",
-              "EmployeeId",
-              "TransactionDate",
-              "Notes"
-            ],
-            "sort": [
-              "-ProductionOutputId"
-            ],
+            "recordType": "production.output",
+            "fields": ["run", "material", "batch", "quantity", "uom", "classification", "inventory-transaction", "employee", "transaction-date", "notes"],
+            "as": {
+              "material": "materialText",
+              "uom": "uomText",
+              "employee": "employeeText",
+              "productionRunId": "run",
+              "materialItemId": "material",
+              "productionBatchId": "batch",
+              "uomId": "uom",
+              "outputClassification": "classification",
+              "inventoryTransactionId": "inventory-transaction",
+              "employeeId": "employee",
+              "transactionDate": "transaction-date",
+              "productionOutputId": "id"
+            },
+            "sort": ["-id"],
             "lookups": [
-              {
-                "name": "material",
-                "entity": "MaterialItem",
-                "foreignKey": "MaterialItemId",
-                "label": "MaterialCode"
-              },
-              {
-                "name": "batchNumber",
-                "entity": "ProductionBatch",
-                "foreignKey": "ProductionBatchId",
-                "label": "BatchNumber"
-              },
-              {
-                "name": "uom",
-                "entity": "MaterialUOM",
-                "foreignKey": "UomId",
-                "label": "Code"
-              },
-              {
-                "name": "employee",
-                "entity": "Employee",
-                "foreignKey": "EmployeeId",
-                "label": "{FirstName} {LastName}"
-              }
+              { "name": "materialText", "field": "material", "label": "MaterialCode" },
+              { "name": "batchNumber", "field": "batch", "label": "batch-number", "permission": "Production.View" },
+              { "name": "uomText", "field": "uom", "label": "Code" },
+              { "name": "employeeText", "field": "employee", "label": "{FirstName} {LastName}" }
             ],
-            "computed": [
-              {
-                "name": "postedToInventory",
-                "expression": "InventoryTransactionId != null"
-              }
-            ]
+            "computed": [{ "name": "postedToInventory", "expression": "row['inventory-transaction'] != null" }],
+            "permission": "Production.View"
           }
         }
       },
@@ -918,13 +844,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "MaterialUOM",
-            "value": "MaterialUOMId",
-            "label": "Code",
-            "active": "IsActive"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "warehouse.unit", "label": "code" }
         }
       },
       "production-warehouses": {
@@ -939,14 +860,8 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "Warehouse",
-            "value": "WarehouseId",
-            "label": "{Code} {Name}",
-            "active": "IsActive",
-            "orderBy": "Code"
-          }
+          "provider": "record-options",
+          "parameters": { "recordType": "warehouse.warehouse", "label": "{code} {name}", "order": "code" }
         }
       }
     }

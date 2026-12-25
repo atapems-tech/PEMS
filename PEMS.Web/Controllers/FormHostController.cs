@@ -17,7 +17,7 @@ namespace PEMS.Web.Controllers;
 /// in code: a changed definition is a changed form.
 /// </summary>
 [Route("f/{key}")]
-public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecutor actions, ICurrentUserService currentUser, IAntiforgery antiforgery, IPemsComponentRenderer renderer, ILogger<FormHostController> log, EntityRecordLoader? records = null, PEMS.Application.Definitions.PipelineBudgets? budgets = null, OperationReader? reader = null, CodePages? pages = null) : Controller
+public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecutor actions, ICurrentUserService currentUser, IAntiforgery antiforgery, IPemsComponentRenderer renderer, ILogger<FormHostController> log, FormLoader? records = null, PEMS.Application.Definitions.PipelineBudgets? budgets = null, OperationReader? reader = null, CodePages? pages = null) : Controller
 {
     private static readonly Regex KeyShape = new("^[a-z0-9][a-z0-9._-]{0,80}$", RegexOptions.Compiled);
     private static readonly JsonSerializerOptions Strict = new(PemsJson.Options);
@@ -33,7 +33,7 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
         var routeId = Request.RouteValues.TryGetValue("id", out var rv) ? rv?.ToString() : null;
         if (routeId is not null && loaded.Form.Load is null)      // a form with its own load (SCRUM-818) does not read an entity of the catalog
         {
-            var current = loaded.Form.ActionKey is null || records is null ? null : await records.LoadAsync(await actions.ParametersAsync(loaded.Form.ActionKey, "core", ct), routeId, loaded.Context.Roles, ct, loaded.Context.UserName);   // SCRUM-1154: the entity's row scope is the user's
+            var current = loaded.Form.ActionKey is null || records is null ? null : await records.LoadAsync(await actions.ParametersAsync(loaded.Form.ActionKey, "core", ct), routeId, loaded.Context.Roles, ct);
             if (current is null) return NotFound();
             foreach (var (name, v) in current) if (values.ContainsKey(name)) values[name] = v;
         }

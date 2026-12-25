@@ -1,0 +1,58 @@
+{
+  "kind": "model",
+  "key": "maintenance.evaluation-profile",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Evaluation profile",
+    "fa": "پروفایل ارزیابی"
+  },
+  "description": {
+    "en": "How a measured variable is judged for a class of equipment, on the EvaluationProfiles table.",
+    "fa": "چگونگی ارزیابی یک متغیر اندازه‌گیری برای یک کلاس تجهیز، روی جدول EvaluationProfiles."
+  },
+  "payload": {
+    "model": {
+      "module": "maintenance",
+      "slug": "evaluation-profile",
+      "titleField": "name"
+    },
+    "storage": {
+      "adopt": {
+        "table": { "name": "EvaluationProfiles", "key": "EvaluationProfileId" },
+        "write": true,
+        "columns": {
+          "code": "Code",
+          "name": "Name",
+          "name-fa": "NameFa",
+          "standard-reference": "StandardReferenceId",
+          "equipment-class": "EquipmentClassId",
+          "variable-type": "VariableType",
+          "operating-condition": "OperatingCondition",
+          "version": "Version",
+          "effective-from": "EffectiveFrom",
+          "effective-to": "EffectiveTo"
+        },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+      }
+    },
+    "fields": [
+      { "slug": "code", "type": "text", "title": {"en": "Code", "fa": "کد"}, "multiline": true, "required": true },
+      { "slug": "name", "type": "text", "title": {"en": "Name", "fa": "نام"}, "multiline": true, "required": true },
+      { "slug": "name-fa", "type": "text", "title": {"en": "Persian name", "fa": "نام فارسی"}, "multiline": true },
+      { "slug": "standard-reference", "type": "lookup", "title": {"en": "Standard reference", "fa": "استاندارد مرجع"}, "target": "maintenance.standard-reference" },
+      { "slug": "equipment-class", "type": "lookup", "title": {"en": "Equipment class", "fa": "کلاس تجهیز"}, "target": "assets.equipment-class" },
+      { "slug": "variable-type", "type": "text", "title": {"en": "Variable type", "fa": "نوع متغیر"}, "multiline": true, "required": true },
+      { "slug": "operating-condition", "type": "text", "title": {"en": "Operating condition", "fa": "شرایط بهره‌برداری"}, "multiline": true },
+      { "slug": "version", "type": "number", "title": {"en": "Version", "fa": "نسخه"}, "default": 1 },
+      { "slug": "effective-from", "type": "datetime", "title": {"en": "Effective from", "fa": "تاریخ اثر"}, "default": "$now" },
+      { "slug": "effective-to", "type": "datetime", "title": {"en": "Effective to", "fa": "تا تاریخ"} }
+    ],
+    "access": {
+      "everyone": ["read", "create", "edit"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "rowAccess": { "default": "none", "rules": [{"permission": "MaintenanceMasterData.View"}] },
+      "gates": { "create": {"permission": "MaintenanceMasterData.Create"}, "edit": {"permission": "MaintenanceMasterData.Edit"} }
+    }
+  }
+}
