@@ -288,6 +288,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "permitId": {
@@ -312,6 +313,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "reason": {
@@ -337,6 +339,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -378,6 +381,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "permitId": {
@@ -402,6 +406,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "reason": {
@@ -427,6 +432,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -550,6 +556,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "isolationMethod": {
@@ -575,6 +582,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "location": {
@@ -600,6 +608,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "normalState": {
@@ -625,6 +634,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "permitId": {
@@ -649,6 +659,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "requiredIsolationState": {
@@ -674,6 +685,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -797,6 +809,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "isolationMethod": {
@@ -822,6 +835,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "location": {
@@ -847,6 +861,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "normalState": {
@@ -872,6 +887,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "permitId": {
@@ -896,6 +912,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "requiredIsolationState": {
@@ -921,6 +938,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -962,6 +980,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "permitId": {
@@ -986,6 +1005,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "reason": {
@@ -1011,6 +1031,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -1052,6 +1073,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "permitId": {
@@ -1076,6 +1098,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "reason": {
@@ -1101,6 +1124,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -1144,6 +1168,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "lockNumber": {
@@ -1169,6 +1194,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "permitId": {
@@ -1193,6 +1219,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "reason": {
@@ -1218,6 +1245,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "tagNumber": {
@@ -1243,6 +1271,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -1286,6 +1315,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "lockNumber": {
@@ -1311,6 +1341,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "permitId": {
@@ -1335,6 +1366,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "reason": {
@@ -1360,6 +1392,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "tagNumber": {
@@ -1385,6 +1418,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -1426,6 +1460,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "permitId": {
@@ -1450,6 +1485,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "reason": {
@@ -1475,6 +1511,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },
@@ -1516,6 +1553,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "permitId": {
@@ -1540,6 +1578,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         },
         "reason": {
@@ -1565,6 +1604,7 @@
           "rowToggles": false,
           "searchable": false,
           "searched": false,
+          "secret": false,
           "slugFrozen": false
         }
       },

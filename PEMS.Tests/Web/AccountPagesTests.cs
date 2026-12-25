@@ -160,7 +160,7 @@ public sealed class AccountPagesTests
         Assert.DoesNotContain("role=\"alert\"", CodePagesRig.Html(await Account(w).Controller.AccessDenied()));
         var controller = Account(w).Controller;
         controller.TempData["Error"] = "Only the <b>owner</b> may open {{params.reason}}";
-        var html = CodePagesRig.Html(await controller.AccessDenied());
+        var html = CodePagesRig.Markup(await controller.AccessDenied());
         Assert.Contains("Only the &lt;b&gt;owner&lt;/b&gt; may open", html);
         Assert.DoesNotContain("<b>owner</b>", html);
     }

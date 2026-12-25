@@ -35,7 +35,7 @@ public static class ComponentSamples
         ["accordion"] = """{"id":"a1"}""",
         ["accordion-item"] = """{"target":"a1-item","parentId":"a1"}""",
         ["list-group"] = """{"flush":true}""",
-        ["script-templates"] = """{"set":"dccRegister"}""",
+        ["script-templates"] = """{"set":"layout"}""",
         ["spinner"] = """{"size":"sm","tone":"neutral"}""",
         ["info-grid"] = """{"layout":"rows"}""",
         ["info-item"] = """{"label":"Vendor code"}""",

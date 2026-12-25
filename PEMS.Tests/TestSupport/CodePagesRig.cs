@@ -31,19 +31,22 @@ internal static class CodePagesRig
     }
 
     public static CodePages Pages() => new ServiceCollection().AddPemsUi()
-        .AddSingleton<IDefinitionStore, BrokenStore>().AddSingleton<IAntiforgery, Tokens>().AddHttpContextAccessor().AddScoped<CodePages>()
+        .AddSingleton<IDefinitionStore, BrokenStore>().AddSingleton<IAntiforgery, Tokens>().AddSingleton<IHttpContextAccessor>(new HttpContextAccessor { HttpContext = new DefaultHttpContext() }).AddScoped<CodePages>()
         .BuildServiceProvider().CreateScope().ServiceProvider.GetRequiredService<CodePages>();
 
     public static IFormCollection Post(params (string Name, string Value)[] fields) => new FormCollection(fields.ToDictionary(f => f.Name, f => new StringValues(f.Value)));
 
     /// <summary>The markup of an answer drawn from the code definitions, as a reader of the page sees it (entities resolved).</summary>
-    public static string Html(IActionResult answer)
+    public static string Html(IActionResult answer) => System.Net.WebUtility.HtmlDecode(Markup(answer));
+
+    /// <summary>The markup as the browser gets it.</summary>
+    public static string Markup(IActionResult answer)
     {
         var view = Assert.IsType<ViewResult>(answer);
         Assert.Equal("~/Views/PageHost/Index.cshtml", view.ViewName);
         var page = Assert.IsType<RenderedPage>(view.Model);
         Assert.Empty(page.Problems);
-        return System.Net.WebUtility.HtmlDecode(page.Html);
+        return page.Html;
     }
 
     public static async Task<T> In<T>(string culture, Func<Task<T>> run)

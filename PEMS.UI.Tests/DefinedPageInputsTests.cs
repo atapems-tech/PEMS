@@ -70,13 +70,14 @@ public sealed class DefinedPageInputsTests
         const string state = """{"values":{"a":"typed-code"}}""";
         Assert.DoesNotContain("typed-code", Form("", $$"""{"name":"a","label":"A","kind":"{{kind}}","secret":true}""", state));
         Assert.DoesNotContain("typed-code", Form("", """{"name":"a","label":"A","secret":true,"hidden":true}""", state));
+        Assert.DoesNotContain("typed-code", Render("form-section", $$"""{"options":{"title":"T","presentation":"summary","fields":[{"name":"a","label":"A","secret":true}]},"state":{{state}}}"""));
         Assert.Contains("typed-code", Form("", $$"""{"name":"a","label":"A","kind":"{{kind}}"}""", state));
     }
 
     [Fact]
     public void A_check_box_may_have_a_link_of_this_site_at_the_end_of_its_line()
     {
-        string Box(string href) => Form("", $$"""{"name":"a","label":"A","kind":"checkbox","link":{"label":"More","href":"{{href}}"}}""");
+        string Box(string href) => Form("", $$$"""{"name":"a","label":"A","kind":"checkbox","link":{"label":"More","href":"{{{href}}}"}}""");
         Assert.Contains("href=\"/help\"", Box("/help"));
         Assert.DoesNotContain("evil", Box("https://evil.example"));
     }

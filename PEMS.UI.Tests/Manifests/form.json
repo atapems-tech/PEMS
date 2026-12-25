@@ -421,6 +421,15 @@
                     "null"
                   ]
                 },
+                "optionsSource": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "searched": {
+                  "type": "boolean"
+                },
                 "searchSource": {
                   "type": [
                     "string",

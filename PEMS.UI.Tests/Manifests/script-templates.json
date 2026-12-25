@@ -11,8 +11,6 @@
     "properties": {
       "set": {
         "enum": [
-          "dccRegister",
-          "letterCompose",
           "globalSearch",
           "orgChart",
           "orgPositionChart",
@@ -62,7 +60,7 @@
     }
   ],
   "sample": {
-    "set": "dccRegister"
+    "set": "layout"
   },
   "settings": [
     "set",

@@ -112,17 +112,14 @@ public class PersianMessagesAndTitlesTests
     }
 
     [Fact]
-    public void EveryLiteralPageTitle_HasAPersianValue_AndNoTitleIsWrittenInPersian()
+    public void NoViewOrController_WritesItsTitle_TheDefinitionsCarryBothLanguages()
     {
-        var fa = Resx("SharedResource.fa.resx");
         var web = Path.Combine(Repo(), "PEMS.Web");
         var titles = Directory.EnumerateFiles(web, "*.*", SearchOption.AllDirectories)
             .Where(f => (f.EndsWith(".cshtml") || f.EndsWith(".cs")) && !f.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar) && !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar))
             .SelectMany(f => Regex.Matches(File.ReadAllText(f), "ViewData\\[\"Title\"\\]\\s*=\\s*\"([^\"]*)\"").Select(m => (File: Path.GetFileName(f), Title: m.Groups[1].Value)))
             .ToList();
-        Assert.True(titles.Count > 5);   // the literal titles of the controllers and views that became definitions are gone (definitions carry both languages themselves); the scan must still find the rest
-        Assert.Empty(titles.Where(t => Regex.IsMatch(t.Title, "[\u0600-\u06FF]")).Select(t => t.File + ": " + t.Title));
-        Assert.Empty(titles.Where(t => t.Title.Length > 0 && !fa.ContainsKey(t.Title)).Select(t => t.File + ": " + t.Title).Distinct());
+        Assert.Empty(titles.Select(t => t.File + ": " + t.Title));
     }
 
     [Theory]

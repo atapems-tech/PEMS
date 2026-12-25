@@ -9,13 +9,13 @@
     <div class="pems-language-switch__choices">
         @foreach (var choice in Options.Languages)
         {
-            var active = Locale.Culture.TwoLetterISOLanguageName == choice.Culture;
-            <a class="@(active ? "pems-language-switch__choice active" : "pems-language-switch__choice")" href="@Address(choice)" aria-current="@(active ? "true" : null)" aria-label="@(choice.Label is null ? null : Locale.Text(choice.Label))">@Locale.Text(choice.Text)</a>
+            <a class="@FrameMarkup.Join("pems-language-switch__choice", Active(choice) ? "active" : null)" href="@Address(choice)" aria-current="@(Active(choice) ? "true" : null)" aria-label="@(choice.Label is null ? null : Locale.Text(choice.Label))">@Locale.Text(choice.Text)</a>
         }
     </div>
 </div>
 @code {
     [Parameter, EditorRequired] public LanguageSwitchOptions Options { get; set; } = default!;
+    private bool Active(LanguageChoice choice) => Locale.Culture.TwoLetterISOLanguageName == choice.Culture;
     private string Address(LanguageChoice choice)
         => "/Culture/SetCulture?culture=" + Uri.EscapeDataString(choice.Culture) + "&returnUrl=" + Uri.EscapeDataString(PemsContentBlocks.SafeHref(Options.ReturnUrl) ?? "/");
 }

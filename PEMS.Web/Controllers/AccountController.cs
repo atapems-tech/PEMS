@@ -249,8 +249,6 @@ public class AccountController : Controller
         return await _pages.ShowAsync(this, "access-denied", new CodePageData { Values = new Dictionary<string, string?> { ["reason"] = TempData["Error"]?.ToString() } });
     }
 
-
-
     [HttpGet]
     [AllowAnonymous]
     public async Task<IActionResult> ForgotPassword()

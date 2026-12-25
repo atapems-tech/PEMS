@@ -213,10 +213,10 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
         if (!Covered(readable, entity, reads)) throw new UnauthorizedAccessException();   // SCRUM-1171, SCRUM-1301: the check MayAsync asks
         var maxRows = int.TryParse(request.Parameters.GetValueOrDefault("maxRows"), CultureInfo.InvariantCulture, out var configured) ? Math.Clamp(configured, 1, AbsoluteMaxRows) : DefaultMaxRows;
 
-        var load = typeof(EntityAggregateProvider).GetMethod(nameof(Load), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType);
         var month = groupBy is not null && request.Parameters.GetValueOrDefault("bucket") == "month";
         var measured = asked.Select(m => (m, m["where"] is JsonObject w ? (IReadOnlyList<GridFilter>)EntityFilters.AllFromWhere(w, user) : null)).ToList();
-        var rows = await (Task<List<object?[]>>)load.Invoke(null, [db, entity, readable, visible, groupBy, month, where, filters, measured, maxRows, throughNavigation, parentVisible, catalog, ct])!;
+        var rows = await EntityExpressions.Call<Task<List<object?[]>>>(typeof(EntityAggregateProvider), nameof(Load), [entity.ClrType],
+            db, entity, readable, visible, groupBy, month, where, filters, measured, maxRows, throughNavigation, parentVisible, catalog, ct);
         List<Dictionary<string, object?>> grouped;
         if (groupBy is null) grouped = [Totals(rows, measures)];
         else if (month)

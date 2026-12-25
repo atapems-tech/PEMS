@@ -8,7 +8,7 @@
         <span class="pems-form-summary__values">@SummaryText()</span>
         @foreach (var f in Options.Fields)
         {
-            <input type="hidden" name="@f.Name" value="@State.ValueOf(f.Name)" />
+            <input type="hidden" name="@f.Name" value="@f.Written(State.ValueOf(f.Name))" />
         }
     </div>
 }
@@ -39,7 +39,7 @@ else
 }
 @code {
     private string SummaryText() => string.Join(" · ", Options.Fields
-        .Select(f => State.ValueOf(f.Name)?.Trim())
+        .Select(f => f.Written(State.ValueOf(f.Name))?.Trim())
         .Where(v => !string.IsNullOrEmpty(v)));
 
     private bool DisclosureVisible() => Options.Fields.Count == 0

@@ -41,7 +41,7 @@
 }
 @if (Descriptor.Hidden)
 {
-    <input type="hidden" name="@Descriptor.Name" value="@Value" />
+    <input type="hidden" name="@Descriptor.Name" value="@Written" />
 }
 else
 {
@@ -199,7 +199,7 @@ else
                 @* The textarea is the form value and the no-script fallback; pems-rte.js puts the editor next to it. No maxlength: the limit applies to text, not to HTML. *@
                 <textarea id="@state.Id" name="@Descriptor.Name" class="@state.InputCss pems-rte" data-pems-rte="" data-pems-rte-merge="@mergeAttr" data-pems-rte-upload="@Descriptor.UploadUrl" rows="8"
                           placeholder="@placeholderAttr" required="@Descriptor.Required" readonly="@Descriptor.ReadOnly"
-                          aria-describedby="@state.DescribedBy" aria-invalid="@(state.Invalid ? "true" : null)">@Value</textarea>
+                          aria-describedby="@state.DescribedBy" aria-invalid="@(state.Invalid ? "true" : null)">@Written</textarea>
                 break;
             case FieldKind.Select when IsTree:
                 @* SCRUM-1222: a tree picker (was the standalone pems-tree-select): the value is a hidden input, the button opens the tree *@
@@ -289,8 +289,7 @@ else
     /// <summary>The selected "row|column" pairs of a checkbox matrix.</summary>
     [Parameter] public IReadOnlyList<string>? Values { get; set; }
 
-    /// <summary>What goes back into the page: never a password, never a value the definition calls secret.</summary>
-    private string? Written => Descriptor.Kind == FieldKind.Password || Descriptor.Secret ? null : Value;
+    private string? Written => Descriptor.Written(Value);
 
     private bool IsChosen(string option) => (Value ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Contains(option);
 

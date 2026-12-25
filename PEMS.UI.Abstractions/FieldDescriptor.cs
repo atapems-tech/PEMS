@@ -183,6 +183,8 @@ public sealed record FieldDescriptor
     public bool LabelHidden { get; init; }
     /// <summary>SCRUM-1370: the value is typed anew each time (a one-time code, a token): it is never written back into the page, as a <see cref="FieldKind.Password"/> value never is.</summary>
     public bool Secret { get; init; }
+    /// <summary>What of <paramref name="value"/> may go back into the page: never a password, never a value the definition calls secret.</summary>
+    public string? Written(string? value) => Kind == FieldKind.Password || Secret ? null : value;
     /// <summary>SCRUM-1370: a local link at the end of the line of a check box ("Remember me ... Forgot password?").</summary>
     public FieldLink? Link { get; init; }
     /// <summary>

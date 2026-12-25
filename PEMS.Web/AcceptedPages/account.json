@@ -312,7 +312,7 @@
                 "id": "home",
                 "component": "button",
                 "settings": {
-                  "tone": "none",
+                  "tone": null,
                   "css": "btn-pems"
                 },
                 "inputs": {
