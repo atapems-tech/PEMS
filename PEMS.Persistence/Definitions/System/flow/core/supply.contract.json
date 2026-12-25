@@ -107,6 +107,9 @@
         ],
         "to": "under-review",
         "gate": "edit",
+        "beside": {
+          "flow": "supply.contract-finalization"
+        },
         "inbox": false,
         "effects": [
           {
@@ -136,6 +139,12 @@
         ],
         "to": "rejected",
         "gate": "edit",
+        "beside": {
+          "flow": "supply.contract-finalization",
+          "status": [
+            "rejected"
+          ]
+        },
         "inbox": false
       },
       {
@@ -149,6 +158,12 @@
         ],
         "to": "approved",
         "gate": "approve",
+        "beside": {
+          "flow": "supply.contract-finalization",
+          "status": [
+            "completed"
+          ]
+        },
         "inbox": false,
         "guards": [
           {
@@ -232,6 +247,9 @@
         ],
         "to": "draft",
         "gate": "approve",
+        "beside": {
+          "flow": "supply.contract-finalization"
+        },
         "inbox": false,
         "effects": [
           {

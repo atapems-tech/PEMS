@@ -29,6 +29,7 @@ public sealed class ModelFlowCutoverRun(PEMSDbContext db, RecordType type, Model
         {
             if (ModelFlowActors.Employee(row.GetValueOrDefault("id")) is not { } id) continue;
             var mine = byRecord[id].OrderByDescending(i => i.StartDate).ThenByDescending(i => i.WorkflowInstanceId).ToList();
+            if (legacy.Follows is { } follows && await FollowAsync(follows, row, id, mine, ct)) { _report.Records++; continue; }
             if (mine.Count == 0 && (type.Beside is not null || legacy.KeepsStatus)) continue;   // SCRUM-1399: a flow beside the record that never ran
             _report.Records++;
             if (legacy.KeepsStatus) await HistoryOnlyAsync(row, id, mine, ct);
@@ -114,6 +115,35 @@ public sealed class ModelFlowCutoverRun(PEMSDbContext db, RecordType type, Model
             _report.Tasks++;
         }
         foreach (var instance in running) Close(instance, _lines[instance.WorkflowInstanceId].Where(s => s.Status == "Pending").ToList());
+    }
+
+    /// <summary>
+    /// SCRUM-1399 (<see cref="CutoverFollows"/>): the approval of a record that runs, by its review rows, whatever its old run says; for any other record a run that is still open ends. False when the
+    /// old run says it as well: it never ran, it ended, or it is past the vote as the record is.
+    /// </summary>
+    private async Task<bool> FollowAsync(CutoverFollows follows, Dictionary<string, object?> row, int id, List<WorkflowInstance> mine, CancellationToken ct)
+    {
+        var running = mine.Where(i => i.Status == "Running").ToList();
+        var runs = follows.Runs(row);
+        if (!runs && running.Count == 0) return false;
+        var first = flow.Initial!.Slug;
+        var votes = runs ? follows.Votes(await target.ReviewsAsync(follows.RecordType, follows.Match, id, ct)) : [];
+        var decided = runs ? CutoverFollows.Decided(flow, votes) : null;
+        if (decided is not null && running.Count > 0 && _statuses.GetValueOrDefault(running[0].CurrentStageId ?? 0) != first) return false;
+
+        await HistoryAsync(id, mine, ct);
+        if (running.Count == 0) { await RowAsync(null, null, first, "Start"); _report.Started++; }
+        if (decided is not null) await RowAsync(decided.Slug, first, decided.To, decided.Action ?? "");
+        if (!runs) await RowAsync(null, _statuses.GetValueOrDefault(running[0].CurrentStageId ?? 0), legacy.Cancelled!, "Cancel");
+        var status = runs ? decided?.To ?? first : legacy.Cancelled!;
+        var task = await target.OpenTaskAsync(id, status, running.Count > 0 ? Utc(running[0].StartDate) : DateTime.UtcNow, null, null, ct);
+        if (status == first) foreach (var vote in votes) await target.AddVoteAsync(task, id, status, vote, ct);
+        if (runs) _report.Tasks++;
+        foreach (var instance in running) Close(instance, _lines[instance.WorkflowInstanceId].Where(s => s.Status == "Pending").ToList());
+        return true;
+
+        Task RowAsync(string? step, string? from, string to, string action)
+            => target.AddHistoryAsync(id, new CutoverHistoryRow(step, from, to, null, null, null, DateTime.UtcNow, null, action != "Start", action), ct);
     }
 
     /// <summary>Ruling 1: a never-started record whose initial status is responsible starts as record.create starts it, by its creator.</summary>
@@ -209,6 +239,13 @@ public sealed class SqlCutoverTarget(IServiceProvider services, PEMSDbContext db
 
     public async Task<int> OpenTaskAsync(int id, string status, DateTime enteredAtUtc, string? state, string? details, CancellationToken ct)
         => ModelFlowActors.Employee(await RecordDb.ScalarAsync(db, TaskInsert, [Module, Model, id, status, enteredAtUtc, state, details, Actor], ct))!.Value;
+
+    public async Task<IReadOnlyList<Dictionary<string, object?>>> ReviewsAsync(string recordType, string match, int id, CancellationToken ct)
+    {
+        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(recordType, ct) is not { } reviews) throw new InvalidOperationException($"legacy.follows names the unknown model {recordType}.");
+        var names = RecordFields.All(reviews);
+        return await RecordDb.RowsAsync(db, $"SELECT {string.Join(", ", names.Select(n => RecordSql.Column(reviews, n)))} FROM {RecordSql.Quoted(reviews.Key)} WHERE {RecordSql.Column(reviews, match)} = @p0;", [id], names, ct);
+    }
 
     public async Task<bool> HasTaskAsync(int id, CancellationToken ct) => await ModelFlowActors.OpenTaskAsync(db, type, id, ct) is not null;
 

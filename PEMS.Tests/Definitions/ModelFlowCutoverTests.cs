@@ -113,6 +113,9 @@ public sealed class ModelFlowCutoverTests : IDisposable
         public Task<int> OpenTaskAsync(int id, string status, DateTime enteredAtUtc, string? state, string? details, CancellationToken ct) { Tasks.Add((id, status, enteredAtUtc, state)); return Task.FromResult(Tasks.Count); }
         public List<(int Task, CarriedVote Vote)> Votes { get; } = [];
         public Task AddVoteAsync(int task, int id, string status, CarriedVote vote, CancellationToken ct) { Votes.Add((task, vote)); return Task.CompletedTask; }
+        public Dictionary<int, Dictionary<string, object?>[]> Reviews { get; } = [];
+        public Task<IReadOnlyList<Dictionary<string, object?>>> ReviewsAsync(string recordType, string match, int id, CancellationToken ct)
+            => Task.FromResult<IReadOnlyList<Dictionary<string, object?>>>(Reviews.GetValueOrDefault(id) ?? []);
         public HashSet<int> WithTask { get; } = [];
         public Task<bool> HasTaskAsync(int id, CancellationToken ct) => Task.FromResult(WithTask.Contains(id));
         public Task AddCandidateAsync(int task, FlowCandidate candidate, CancellationToken ct) { Candidates.Add((task, candidate)); return Task.CompletedTask; }
@@ -498,6 +501,64 @@ public sealed class ModelFlowCutoverTests : IDisposable
         Assert.All(new[] { open, listed }, r => Assert.Equal("Migrated", Ctx.WorkflowInstances.Single(i => i.WorkflowInstanceId == r.WorkflowInstanceId).Status));
         Assert.Equal("Completed", Ctx.WorkflowInstances.Single(i => i.WorkflowInstanceId == ended.WorkflowInstanceId).Status);
         Assert.All(flow.Leaving("pending-approval"), t => Assert.Equal("SystemAdmin|QAManager", string.Join("|", t.Roles)));   // the same people decide
+    }
+
+    private static readonly string[] Disciplines = ["Engineering", "TechnicalInspection", "Legal", "Finance", "Procurement", "HSE"];
+
+    private static Dictionary<string, object?>[] ReviewsWith(params string[] approved)
+        => Disciplines.Select(d => new Dictionary<string, object?> { ["discipline"] = d, ["decision"] = approved.Contains(d) ? "Approved" : "Pending", ["review-date"] = approved.Contains(d) ? Now : null }).ToArray();
+
+    /// <summary>
+    /// SCRUM-1399: a contract sent for review while nothing started its approval gets one with the reviews that are there, and an old run that went on without its contract follows the contract.
+    /// </summary>
+    [Fact]
+    public async Task The_approval_of_a_contract_stands_where_the_contract_and_its_reviews_say()
+    {
+        const string key = "supply.contract-finalization";
+        var root = JsonNode.Parse(ShippedFlows.Head(key).PayloadJson)!.AsObject();
+        var (flow, legacy) = (ModelFlow.Parse(key, root.ToJsonString())!, CutoverLegacy.Of(root)!);
+        Assert.Empty(ModelFlowCutover.Problems(root, flow));
+        var version = new WorkflowVersion { Definition = new WorkflowDefinition { Name = "Contract", Category = "Finalization", Module = "Contract" }, VersionNumber = 1, Status = "Published" };
+        Ctx.WorkflowVersions.Add(version);
+        Ctx.SaveChanges();
+        var review = new WorkflowStage { WorkflowVersionId = version.WorkflowVersionId, Name = "discipline-review", StageOrder = 1 };
+        var final = new WorkflowStage { WorkflowVersionId = version.WorkflowVersionId, Name = "final-approval", StageOrder = 2 };
+        Ctx.WorkflowStages.AddRange(review, final);
+        Ctx.SaveChanges();
+        WorkflowInstance Run(int record, WorkflowStage at)
+        {
+            var run = Instance(record, "Running", at, "Contract");
+            run.WorkflowVersionId = version.WorkflowVersionId;
+            History(run, null, review, "Start", 7);
+            return run;
+        }
+        var behind = Run(3, review);   // two reviews were recorded on the contract only
+        var left = Run(4, final);      // approved without the run
+        var again = Run(5, final);     // sent back and sent again: the reviews are open
+        var agreed = Run(6, final);    // the run and the contract say the same
+        Ctx.WorkflowInstanceStages.Add(new WorkflowInstanceStage { WorkflowInstanceId = agreed.WorkflowInstanceId, WorkflowStageId = final.WorkflowStageId, AssignedToRole = "ContractManager", Status = "Pending", AssignedDate = Now });
+        Ctx.SaveChanges();
+        Dictionary<string, object?> Contract(int id, string state) => new() { ["id"] = id, ["state"] = state };
+        var target = new Target(Contract(1, "under-review"), Contract(2, "under-review"), Contract(3, "under-review"), Contract(4, "approved"), Contract(5, "under-review"), Contract(6, "under-review"), Contract(7, "draft"))
+        {
+            Reviews = { [1] = ReviewsWith("Legal"), [2] = ReviewsWith(Disciplines), [3] = ReviewsWith("Legal", "HSE"), [5] = ReviewsWith(), [6] = ReviewsWith(Disciplines) },
+        };
+        var type = ModelRecords.Parse("supply", "contract", ShippedDefinitions.Payload("model", "supply.contract").ToJsonString()) with { Beside = key };
+
+        var report = await new ModelFlowCutoverRun(Ctx, type, flow, legacy, target).RunAsync(default);
+
+        Assert.True(report.Complete);
+        Assert.Empty(target.Statuses);   // the contract keeps its own status
+        Assert.Equal(new[] { (1, "discipline-review"), (2, "final-approval"), (3, "discipline-review"), (4, "cancelled"), (5, "discipline-review"), (6, "final-approval") }, target.Tasks.Select(t => (t.Id, t.Status)));
+        string[] Voted(int contract) => target.Votes.Where(v => target.Tasks[v.Task - 1].Id == contract && v.Vote.Decision == "Approve").Select(v => v.Vote.Participant).ToArray();
+        Assert.Equal(new[] { "role:Legal" }, Voted(1));
+        Assert.Equal(new[] { "role:Legal", "role:HSE" }, Voted(3));
+        Assert.Empty(Voted(5));
+        Assert.Equal(18, target.Votes.Count);   // six people each for the first, the third and the fifth
+        Assert.Equal(new[] { "Start", "Approve" }, target.History.Where(h => h.Id == 2).Select(h => h.Row.Action));
+        Assert.Equal(new[] { "Start", "Cancel" }, target.History.Where(h => h.Id == 4).Select(h => h.Row.Action));
+        Assert.Equal(2, report.Started);
+        Assert.All(new[] { behind, left, again, agreed }, r => Assert.Equal("Migrated", Ctx.WorkflowInstances.Single(i => i.WorkflowInstanceId == r.WorkflowInstanceId).Status));
     }
 
     // ---- the keyed check

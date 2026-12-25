@@ -174,6 +174,8 @@ public static partial class ModelFlows
             return new(false, true, RefusalTexts.Join(broken.Select(RecordRules.MessageOf)));
         // SCRUM-1250 (ERP round 1): the authority of the step, a rule table that names the role the actor must hold for this record
         if (transition.Authority is { } authority && await ModelFlowAuthority.CheckAsync(services, authority, row, roles, ct) is { } unauthorized) return unauthorized;
+        // SCRUM-1399: a step that belongs to an approval beside the record waits for it; the last question, so the reasons above are told first
+        if (transition.Beside is { } beside && (recordId is not { } besideId ? NotSetUpText : await beside.RefusalAsync(services, type, besideId, ct)) is { } waits) return new(false, true, waits);
         return FlowCheck.Yes;
     }
 
@@ -383,6 +385,7 @@ public static partial class ModelFlows
     private static async Task<ActionOutcome> TakeAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, RecordType type, int id, Dictionary<string, object?> row, RecordField field,
         string? stored, string? current, FlowTransition transition, string? comment, int? actor, int? initiator, ActionInvocation invocation, CancellationToken ct, bool effects = true)
     {
+        if (transition.Beside is { } beside && await beside.RefusalAsync(services, type, id, ct) is { } waits) return ActionOutcome.Refused(waits);   // SCRUM-1399: a timer too
         // SCRUM-1069: the whole route first; a step may end in its route's "otherwise" instead
         if (transition.Route is not null)
         {

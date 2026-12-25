@@ -173,6 +173,9 @@ public sealed record FlowTransition(string Slug, string? En, string? Fa, IReadOn
     /// <summary>SCRUM-1250 (G2): the name of a row gate of the model (<see cref="RecordGates"/>) the user must pass for this step, as the rows part of a flow asks it; null for none. It comes after the role and permission checks.</summary>
     public string? Gate { get; init; }
 
+    /// <summary>SCRUM-1399: where a flow beside the record must stand before this step; null for none.</summary>
+    public FlowBeside? Beside { get; init; }
+
     /// <summary>SCRUM-1304: the permission <c>m.x.&lt;transition&gt;</c> is checked on a responsible status too (the old RequiredPermission); without it only the candidates are checked there.</summary>
     public bool RequirePermission { get; init; }
 
@@ -328,7 +331,7 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
             Deny = t["deny"] as JsonArray,   // SCRUM-1350
             Route = ModelFlowRouting.RouteOf(t["route"]), ByRoute = otherwise.Contains(slug) || ModelFlowRouting.ByStep(t), CommentRequired = KindChecks.Str(t["comment"]) == ModelFlowRouting.CommentRequired,   // SCRUM-1069
             Authority = ModelFlowAuthority.Parse(t["authority"]),   // SCRUM-1250 (ERP round 1)
-            Permission = KindChecks.Str(t["permission"]), Action = KindChecks.Str(t["action"]),
+            Permission = KindChecks.Str(t["permission"]), Action = KindChecks.Str(t["action"]), Beside = FlowBeside.Parse(t["beside"]),
         };
     }
 

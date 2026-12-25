@@ -178,6 +178,7 @@ public static partial class SlugWorkflowShape
                 if (!ExpressionCompiler.TryCompile(when, out _, out var bad, DenyRoots)) errors.Add(new(at + "/deny", bad!.Code, "Def_Err_Expression", "A deny rule of a step reads row and user: " + bad.Message));
         }
         if (t["authority"] is { } authority) ModelFlowAuthority.Check(authority, at + "/authority", errors);   // SCRUM-1250 (ERP round 1)
+        if (t["beside"] is { } beside) FlowBeside.Check(beside, at + "/beside", errors);   // SCRUM-1399
         if (t["lifecycle"] is { } lifecycle && KindChecks.Str(lifecycle) is not (ModelFlowActors.FlowLifecycle or ModelFlowActors.LegacyLifecycle))   // SCRUM-1323 (G-2LEG)
             errors.Add(new(at + "/lifecycle", "wrong-type", "Def_Err_Type", "lifecycle is flow (only a record started in this flow) or legacy (only a record carried over without a start)."));
         Flags(t, at, errors, "retired", "forbidInitiator", "start", "requirePermission", "inbox");

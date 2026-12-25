@@ -168,7 +168,7 @@ public sealed class ContractOnDefinitionsShippedTests
         var review = Assert.Single(Beside("contract-record-discipline-review"));
         Assert.Equal(("step:vote.act", "step:vote.role"), ((string)review["values"]!["transition"]!, (string)review["values"]![ModelFlowActors.VoteAs]!));
         Assert.Equal("workflow.transition:literal:approve-final-approval", Of(Assert.Single(Beside("contract-approve"))));
-        Assert.Equal("workflow.transition:literal:reject-final-approval,reject-discipline-review", Of(Assert.Single(Beside("contract-reject"))));
+        Assert.Equal(["workflow.transition:literal:reject-final-approval,reject-discipline-review", "workflow.cancel:cancel"], Beside("contract-reject").Select(Of));
 
         // a rejected discipline rejects the contract when the votes are in, not before
         var last = actions["contract-record-discipline-review"]!["payload"]!["parameters"]!["steps"]!.AsArray()[^1]!;
@@ -179,7 +179,24 @@ public sealed class ContractOnDefinitionsShippedTests
         Assert.Equal((true, true, "all"), (vote.Given, vote.PerRole, vote.Strategy));
         Assert.All(flow.Transitions.Where(t => t.From.Contains("final-approval") && !t.ByRoute), t => Assert.Equal(["ContractManager", "EngineeringManager"], t.Roles));
         // My Work shows the run, not the contract's own steps beside it
-        Assert.All(ModelFlow.Parse("supply.contract", ShippedFlows.Head("supply.contract").PayloadJson)!.Transitions, t => Assert.False(t.Inbox, t.Slug));
+        var contract = ModelFlow.Parse("supply.contract", ShippedFlows.Head("supply.contract").PayloadJson)!;
+        Assert.All(contract.Transitions, t => Assert.False(t.Inbox, t.Slug));
+
+        // no path past the run: the contract's own step waits until the run stands where the decision left it, so each action moves the run first
+        FlowBeside Waits(string slug) => contract.Transitions.Single(t => t.Slug == slug).Beside!;
+        foreach (var (slug, place, passes) in new (string, string?, bool)[]
+                 {
+                     ("submit", null, true), ("submit", "discipline-review", false), ("submit", "cancelled", true), ("discipline-reject", "discipline-review", false), ("discipline-reject", "rejected", true),
+                     ("approve", null, false), ("approve", "discipline-review", false), ("approve", "final-approval", false), ("approve", "rejected", false), ("approve", "completed", true),
+                     ("reject", null, true), ("reject", "final-approval", false), ("reject", "rejected", true), ("reject", "cancelled", true),
+                 })
+            Assert.True(Waits(slug).Flow == Approval && Waits(slug).Holds(flow, place) == passes, $"{slug} at {place}");
+        foreach (var (key, own) in new[] { ("contract-submit-for-review", "submit"), ("contract-approve", "approve"), ("contract-reject", "reject"), ("contract-record-discipline-review", "discipline-reject") })
+        {
+            var steps = actions[key]!["payload"]!["parameters"]!["steps"]!.AsArray().OfType<JsonObject>().ToList();
+            var move = steps.FindIndex(s => (string?)s["values"]?["transition"] == "literal:" + own);
+            Assert.InRange(steps.FindIndex(s => (string?)s["parameters"]?["flow"] == Approval), 0, move - 1);
+        }
     }
 
     [Fact]
@@ -205,7 +222,7 @@ public sealed class ContractOnDefinitionsShippedTests
         Assert.Contains(Steps("contract-request-revision"), s => s!["handler"]!.GetValue<string>() == "access.record");
         // six review rows, one per discipline, kept when they exist; a rejected review moves the contract
         Assert.Equal(6, Steps("contract-submit-for-review").Count(s => s!["handler"]!.GetValue<string>() == "record.save"));
-        Assert.Equal("values.decision == 'Rejected'", Steps("contract-record-discipline-review")[2]!["when"]!.GetValue<string>());
+        Assert.Equal("steps.approval.status == 'rejected'", Steps("contract-record-discipline-review")[4]!["when"]!.GetValue<string>());
     }
 
     [Fact]

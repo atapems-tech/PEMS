@@ -163,7 +163,29 @@
       "completed": "completed",
       "rejected": "rejected",
       "returned": "discipline-review",
-      "cancelled": "cancelled"
+      "cancelled": "cancelled",
+      "follows": {
+        "where": {
+          "state": "under-review"
+        },
+        "votes": {
+          "recordType": "supply.contract-review",
+          "match": "contract",
+          "voter": "discipline",
+          "voters": {
+            "Engineering": "EngineeringManager",
+            "TechnicalInspection": "QAManager",
+            "Legal": "Legal",
+            "Finance": "Finance",
+            "Procurement": "ContractManager",
+            "HSE": "HSE"
+          },
+          "decision": "decision",
+          "approve": "Approved",
+          "reject": "Rejected",
+          "at": "review-date"
+        }
+      }
     }
   }
 }

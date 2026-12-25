@@ -314,15 +314,15 @@
               "values": { "resourceId": "field:contractId" }
             },
             {
+              "handler": "workflow.cancel",
+              "parameters": { "recordType": "supply.contract", "flow": "supply.contract-finalization", "transition": "cancel" },
+              "values": { "recordId": "field:contractId" }
+            },
+            {
               "as": "move",
               "handler": "workflow.transition",
               "parameters": { "recordType": "supply.contract" },
               "values": { "id": "field:contractId", "transition": "literal:submit" }
-            },
-            {
-              "handler": "workflow.cancel",
-              "parameters": { "recordType": "supply.contract", "flow": "supply.contract-finalization", "transition": "cancel" },
-              "values": { "recordId": "field:contractId" }
             },
             {
               "as": "approval",
@@ -458,15 +458,15 @@
               "values": { "resourceId": "field:contractId" }
             },
             {
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "supply.contract", "flow": "supply.contract-finalization", "idle": "skip", "unavailable": "skip" },
+              "values": { "recordId": "field:contractId", "transition": "literal:approve-final-approval", "comment": "field:comment" }
+            },
+            {
               "as": "move",
               "handler": "workflow.transition",
               "parameters": { "recordType": "supply.contract" },
               "values": { "id": "field:contractId", "transition": "literal:approve", "comment": "field:comment" }
-            },
-            {
-              "handler": "workflow.transition",
-              "parameters": { "recordType": "supply.contract", "flow": "supply.contract-finalization" },
-              "values": { "recordId": "field:contractId", "transition": "literal:approve-final-approval", "comment": "field:comment" }
             }
           ]
         },
@@ -485,15 +485,20 @@
           "redirect": "/Contract/Details/{contractId}",
           "steps": [
             {
+              "handler": "workflow.transition",
+              "parameters": { "recordType": "supply.contract", "flow": "supply.contract-finalization", "idle": "skip" },
+              "values": { "recordId": "field:contractId", "transition": "literal:reject-final-approval,reject-discipline-review", "comment": "field:comment" }
+            },
+            {
+              "handler": "workflow.cancel",
+              "parameters": { "recordType": "supply.contract", "flow": "supply.contract-finalization", "transition": "cancel" },
+              "values": { "recordId": "field:contractId" }
+            },
+            {
               "as": "move",
               "handler": "workflow.transition",
               "parameters": { "recordType": "supply.contract" },
               "values": { "id": "field:contractId", "transition": "literal:reject", "comment": "field:comment" }
-            },
-            {
-              "handler": "workflow.transition",
-              "parameters": { "recordType": "supply.contract", "flow": "supply.contract-finalization", "idle": "skip" },
-              "values": { "recordId": "field:contractId", "transition": "literal:reject-final-approval,reject-discipline-review", "comment": "field:comment" }
             }
           ]
         },

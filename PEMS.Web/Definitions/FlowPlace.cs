@@ -1,12 +1,53 @@
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Persistence.Context;
+using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
 // SCRUM-1399: where a record stands in a flow. The flow of a record's own status keeps the place in the status field. A flow beside a record ("of": "shop.order" in place of "model") is an approval
 // that runs next to the status: its place is the open task under its own address, so it has no column, no page and no right of its own. It is started, moved and stopped by the steps workflow.start,
 // workflow.transition and workflow.cancel ("flow": "shop.order-approval"), and it may run again after its end.
+
+// A step of the record's own flow that belongs to such an approval says so, and is then refused while the approval runs, by whatever path it is asked (ModelFlows.CheckAsync and the move itself):
+//   "beside": { "flow": "shop.order-approval" }                              the approval does not run: it was not started, or it has ended
+//   "beside": { "flow": "shop.order-approval", "status": [ "completed" ] }   the approval stands at one of these statuses; one that was not started does not
+// So an action that moves both moves the approval first; its steps are one transaction, and a refused second step undoes the first.
+
+/// <summary>Where the flow beside the record must stand before a step of the record's own flow (see the file comment of <see cref="FlowPlace"/>).</summary>
+public sealed record FlowBeside(string Flow, IReadOnlyList<string> Statuses)
+{
+    private static readonly CatalogInputs Inputs = CatalogInputs.Of("flow.transition.beside");
+
+    /// <summary>The input <c>beside</c> of a transition; null for none.</summary>
+    public static FlowBeside? Parse(JsonNode? node)
+        => node is JsonObject beside ? new(EntityJson.Str(beside["flow"]) ?? "", (beside["status"] as JsonArray ?? []).Select(EntityJson.Str).OfType<string>().ToList()) : null;
+
+    public static void Check(JsonNode node, string at, List<DefinitionFieldError> errors)
+    {
+        if (node is not JsonObject beside) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "beside is an object: { flow, status }.")); return; }
+        KindChecks.UnknownProperties(beside, at, Inputs, errors);
+        if (!RecordSql.IsModelKey(EntityJson.Str(beside["flow"]), out _, out _)) errors.Add(new(at + "/flow", "required", "Def_Err_Required", "flow is the address (module.flow) of the flow beside the record."));
+        if (beside["status"] is { } status && !(status is JsonArray { Count: > 0 } list && list.All(s => Slug.IsValid(EntityJson.Str(s)))))
+            errors.Add(new(at + "/status", "wrong-type", "Def_Err_Type", "status is a list of statuses of the flow beside the record."));
+    }
+
+    /// <summary>Whether the flow beside the record stands where the step asks; <paramref name="place"/> is null when it was not started.</summary>
+    public bool Holds(ModelFlow flow, string? place) => Statuses.Count == 0 ? flow.Idle(place) : place is not null && Statuses.Contains(place, StringComparer.Ordinal);
+
+    /// <summary>Why the step of the record <paramref name="id"/> waits for the flow beside it; null when it does not.</summary>
+    public async Task<TranslatableText?> RefusalAsync(IServiceProvider services, RecordType type, int id, CancellationToken ct)
+    {
+        if (await FlowPlace.NamedAsync(services, type, Flow, ct) is not { Beside: not null } beside
+            || await ModelFlows.ForAsync(services, beside, ct) is not { } flow) return ModelFlows.NotSetUpText;
+        var place = (await ModelFlowActors.OpenTaskAsync(services.GetRequiredService<PEMSDbContext>(), beside, id, ct))?.Status;
+        if (Holds(flow, place)) return null;
+        string At(string culture) => flow.Status(place)?.Title(culture) ?? place ?? "";
+        return place is null
+            ? TranslatableText.Of(("en", "The approval this step belongs to was not started for this record."), ("fa", "تأییدی که این گام به آن تعلق دارد برای این رکورد شروع نشده است."))
+            : TranslatableText.Of(("en", $"This step comes after the approval of the record, which stands at «{At("en")}»."), ("fa", $"این گام پس از تأییدِ رکورد انجام می‌شود که اکنون در «{At("fa")}» است."));
+    }
+}
 
 /// <summary>The place of a record in its flow (see the file comment).</summary>
 public static class FlowPlace
