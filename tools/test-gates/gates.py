@@ -8,7 +8,7 @@
 
 How it chooses (all rules are in this file, standard library only):
   1. build and UI tests whenever code, views, components, resources or the guideline changed (cheap, catch Razor compile errors, golden manifests, ratchet, registry);
-  2. guard classes by kind of file: a Persian-key check for any view or resource change, theme and token checks for stylesheets, the list-page tests for pems-list-*,
+  2. guard classes by kind of file: a Persian-key check for any view or resource change, theme and token checks for stylesheets,
      the API tests for /api and the pipeline, the error-handling tests for Diagnostics;
   3. the exact test classes that mention a changed file (its path or its controller or class name), found by reading PEMS.Tests; classes of the slow families
      (SQL Server, concurrency, migrations ...) are never chosen, they are listed as left to the end-of-sprint QA;
@@ -38,8 +38,6 @@ GUARDS = [
      'every constant Localizer key needs a Persian entry; layouts keep their contract'),
     (r'wwwroot/(css/.*|tokens)\.css$|tokens\.css$|pems-themes|pems-glass', 'themes and tokens', ['ThemeContrastTests', 'ThemeSystemTests', 'PremiumGlassSystemTests'],
      'no literal hex in the four shared sheets, theme blocks and contrast pairs'),
-    (r'pems-list\.(js|css)|PemsListTagHelpers|Views/.*/Index\.cshtml$', 'list pages', ['ListPageComponentTests'],
-     'the list-page frame and the pages built from it'),
     (r'PEMS\.Web/Api/|PEMS\.Web/Program\.cs$', 'API and pipeline', None, 'conformance, policy, snapshot (namespace PEMS.Tests.Api)'),
     (r'PEMS\.Web/Definitions/|PEMS\.Application/Definitions/|PEMS\.Persistence/(Servises/Definition|Seed/SystemDefinition|Definitions/)|PEMS\.Web/Api/V1/Definition|PEMS\.Persistence/Definitions/System/', 'definition engines',
      ['ns:Definitions'], 'the definition store, shipping, kinds, pages, forms, actions (in memory, no SQL Server; classes with Sql in the name are left out)'),

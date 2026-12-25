@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.Extensions.Localization;
-using PEMS.Application.Common;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Identity;
 using PEMS.UI.Components;

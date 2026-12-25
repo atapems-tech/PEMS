@@ -76,7 +76,6 @@ public static class NavigationMenuItemKinds
     public const string Section = "Section";
     public const string Subheading = "Subheading";
     public const string Link = "Link";
-    public static readonly string[] All = { Section, Subheading, Link };
 }
 
 public static class NavigationVisibilityRules

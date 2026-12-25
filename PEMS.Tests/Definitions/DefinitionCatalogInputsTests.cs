@@ -55,7 +55,7 @@ public sealed partial class DefinitionCatalogInputsTests
         Assert.True(asked.Count > 100, "The engines ask the catalog for their inputs.");
         foreach (var key in asked)
         {
-            Assert.True(DefinitionCatalog.HasInputs(key), $"An engine asks for the inputs of '{key}', which the catalog does not declare.");
+            Assert.True(DefinitionCatalog.InputKeys.Contains(key), $"An engine asks for the inputs of '{key}', which the catalog does not declare.");
             Assert.Equal(key, CatalogInputs.Of(key).Key);
         }
         Assert.Throws<InvalidOperationException>(() => CatalogInputs.Of("no.such.part"));
@@ -126,7 +126,7 @@ public sealed partial class DefinitionCatalogInputsTests
                     if (prefix is not null)
                     {
                         seen++;
-                        if (!DefinitionCatalog.HasInputs(prefix)) undeclared.Add(prefix);
+                        if (!DefinitionCatalog.InputKeys.Contains(prefix)) undeclared.Add(prefix);
                         else if (o["parameters"] is JsonObject parameters) foreach (var name in CatalogInputs.Of(prefix).Unknown(parameters)) undeclared.Add($"{prefix}/{name}");
                     }
                     foreach (var (_, value) in o) Walk(value);

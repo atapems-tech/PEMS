@@ -253,7 +253,7 @@ internal sealed class StagedImportCommitRun(IServiceProvider services, RecordTyp
             var id = Number(values["id"]);
             if (await WriteGroupsAsync(payload, id, values, update: false) is { } notWritten) return notWritten;
             if (await PostAsync(row, payload, id, values) is { } notPosted) return notPosted;
-            Written(row, id, values, lines);
+            Written(row, id, lines);
             Held(row.Key);
             if (_uses && row.Key.Length > 0) _usedIds[row.Key] = id;
             _unit.Created++;
@@ -292,7 +292,7 @@ internal sealed class StagedImportCommitRun(IServiceProvider services, RecordTyp
             // SCRUM-1305 (IA6): the update pipeline of a form (required of the changed fields, compute, rules, unique, rollups), in this commit's transaction
             if (changes.Count > 0 && await RecordWrites.UpdateAsync(services, _db, target, id, current, changes, _user, ct) is { } refused) return StagedImportRuns.Reason(refused);
             if (row.Payload is not null && (await WriteGroupsAsync(row.Payload, id, merged, update: true) ?? await PostAsync(row, row.Payload, id, merged)) is { } notWritten) return notWritten;
-            Written(row, id, merged, lines);
+            Written(row, id, lines);
             _unit.Updated++;
             return null;
         });
@@ -311,7 +311,7 @@ internal sealed class StagedImportCommitRun(IServiceProvider services, RecordTyp
         return refused;
     }
 
-    private void Written(Row row, int id, IReadOnlyDictionary<string, object?> values, IReadOnlyDictionary<string, string> lines)
+    private void Written(Row row, int id, IReadOnlyDictionary<string, string> lines)
     {
         _unit.Lines.AddRange(lines.Select(l => (id, l.Key, l.Value)));
         _unit.Ids[row.Id] = id;
@@ -331,7 +331,7 @@ internal sealed class StagedImportCommitRun(IServiceProvider services, RecordTyp
         if (refused is not null) return refused;
         foreach (var row in rows)
         {
-            Written(_rows[row.StagedId], id, Converted(row.Payload, target), new Dictionary<string, string>());
+            Written(_rows[row.StagedId], id, new Dictionary<string, string>());
             Held(row.Key);
         }
         _unit.Created += done;

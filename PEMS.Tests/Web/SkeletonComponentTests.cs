@@ -1,6 +1,4 @@
-using System.Text.Encodings.Web;
 using System.Text.RegularExpressions;
-using Microsoft.AspNetCore.Razor.TagHelpers;
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.UI;
 using PEMS.UI.Rendering;
@@ -9,8 +7,8 @@ using PEMS.UI.TagHelpers;
 namespace PEMS.Tests.Web;
 
 /// <summary>
-/// SCRUM-337 Skeleton: one placeholder markup for Razor (<c>pems-skeleton</c>), for script-filled panels
-/// (<c>PemsSkeleton.show</c>) and for the Blazor <c>PemsSkeleton</c>, and the first panels moved to it (wave S1).
+/// SCRUM-337 Skeleton: one placeholder markup for the <c>skeleton</c> component and for script-filled panels
+/// (<c>PemsSkeleton.show</c>), and the first panels moved to it (wave S1).
 /// </summary>
 public class SkeletonComponentTests
 {
@@ -50,21 +48,12 @@ public class SkeletonComponentTests
         Assert.Contains("<span class=\"visually-hidden\">a &lt;b&gt;</span>", PemsSkeletonMarkup.Build("text", label: "a <b>"));
 
     [Fact]
-    public async Task TagHelper_WritesTheMarkup_AndKeepsItsId()
-    {
-        var helper = new PemsSkeletonTagHelper(Renderer) { Kind = "kpi", Label = "Loading" };
-        var attrs = new TagHelperAttributeList { { "id", "kpiWait" } };
-        var context = new TagHelperContext("pems-skeleton", attrs, new Dictionary<object, object>(), "u1");
-        var output = new TagHelperOutput("pems-skeleton", attrs, (_, _) => Task.FromResult<TagHelperContent>(new DefaultTagHelperContent()));
-        helper.ProcessAsync(context, output).GetAwaiter().GetResult();
-        using var w = new StringWriter();
-        output.WriteTo(w, HtmlEncoder.Default);
-        Assert.StartsWith("<div id=\"kpiWait\" class=\"pems-skeleton pems-skeleton--kpi\"", w.ToString());
-        await Task.CompletedTask;
-    }
+    public async Task Component_WritesTheMarkup_AndKeepsItsId()
+        => Assert.StartsWith("<div id=\"kpiWait\" class=\"pems-skeleton pems-skeleton--kpi\"", (await Renderer.RenderAsync("skeleton",
+            new Dictionary<string, object?> { ["Kind"] = "kpi", ["Label"] = (PEMS.UI.Abstractions.TranslatableText)"Loading", ["Id"] = "kpiWait" })).Trim());
 
     [Fact]
-    public void Script_BuildsTheSameClassesAsTheTagHelper()
+    public void Script_BuildsTheSameClassesAsTheComponent()
     {
         var js = File.ReadAllText(Path.Combine(RepoRoot(), "PEMS.UI", "wwwroot", "pems-skeleton.js"));
         js += File.ReadAllText(Path.Combine(RepoRoot(), "PEMS.UI", "Components", "PemsScriptTemplates.razor"));   // SCRUM-512: the base markup is the script template

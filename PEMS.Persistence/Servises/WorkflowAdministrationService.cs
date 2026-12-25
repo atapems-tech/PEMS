@@ -127,7 +127,7 @@ public class WorkflowAdministrationService : IWorkflowAdministrationService
         return message;
     }
 
-    private async Task<WorkflowAdminResult> Run(int? versionId, Func<Task<WorkflowAdminResult>> op)
+    private async Task<WorkflowAdminResult> Run(Func<Task<WorkflowAdminResult>> op)
     {
         try { return await op(); }
         catch (WorkflowConcurrencyConflictException ex) { return WorkflowAdminResult.Fail(Localize(ex.Message), conflict: true); }
@@ -330,7 +330,7 @@ public class WorkflowAdministrationService : IWorkflowAdministrationService
         var p = await DefinitionPolicyAsync(src.WorkflowDefinitionId);
         if (p == null || !p.Value.Editable) return NotEditable(p);
         if (src.Status == WorkflowVersionStatus.Discarded) return WorkflowAdminResult.Fail(T("Draft رهاشده قابل Clone نیست.", "A discarded draft cannot be cloned."));
-        return await Run(null, async () =>
+        return await Run(async () =>
         {
             var v = await _defs.CloneVersionAsync(sourceVersionId, Wa(actor), changeSummary);
             return WorkflowAdminResult.Ok(v.WorkflowVersionId, TokenOf(v));
@@ -342,7 +342,7 @@ public class WorkflowAdministrationService : IWorkflowAdministrationService
         if (await Deny(actor, WorkflowManagementPermissions.Edit) is { } d) return d;
         var p = await DefinitionPolicyAsync(definitionId);
         if (p == null || !p.Value.Editable) return NotEditable(p);
-        return await Run(null, async () => { await _defs.UpdateDefinitionAsync(definitionId, name, nameFa, description, Wa(actor)); return WorkflowAdminResult.Ok(definitionId); });
+        return await Run(async () => { await _defs.UpdateDefinitionAsync(definitionId, name, nameFa, description, Wa(actor)); return WorkflowAdminResult.Ok(definitionId); });
     }
 
     public async Task<WorkflowAdminResult> DiscardDraftAsync(WorkflowAdminActor actor, int versionId, string? rowVersion)
@@ -350,7 +350,7 @@ public class WorkflowAdministrationService : IWorkflowAdministrationService
         if (await Deny(actor, WorkflowManagementPermissions.Edit) is { } d) return d;
         var (v, err) = await EditableDraftAsync(versionId);
         if (err != null) return err;
-        return await Run(versionId, async () => { await _defs.DiscardDraftAsync(versionId, Wa(actor), default, Token(rowVersion)); return WorkflowAdminResult.Ok(v!.WorkflowDefinitionId); });
+        return await Run(async () => { await _defs.DiscardDraftAsync(versionId, Wa(actor), default, Token(rowVersion)); return WorkflowAdminResult.Ok(v!.WorkflowDefinitionId); });
     }
 
     private async Task<WorkflowAdminResult> Edit(WorkflowAdminActor actor, int versionId, Func<Task> op, int? stageIdCheck = null, int? transitionIdCheck = null)
@@ -362,7 +362,7 @@ public class WorkflowAdministrationService : IWorkflowAdministrationService
             return WorkflowAdminResult.Fail(T("مرحله متعلق به این نسخه نیست.", "The stage does not belong to this version."));
         if (transitionIdCheck.HasValue && !await _db.WorkflowTransitions.AnyAsync(t => t.WorkflowTransitionId == transitionIdCheck && t.WorkflowVersionId == versionId))
             return WorkflowAdminResult.Fail(T("گذار متعلق به این نسخه نیست.", "The transition does not belong to this version."));
-        return await Run(versionId, async () => { await op(); return WorkflowAdminResult.Ok(versionId, await CurrentTokenAsync(versionId)); });
+        return await Run(async () => { await op(); return WorkflowAdminResult.Ok(versionId, await CurrentTokenAsync(versionId)); });
     }
 
     private static WorkflowStageInput ToInput(WorkflowStageEditModel m, WorkflowStage? existing) => new()
@@ -416,7 +416,7 @@ public class WorkflowAdministrationService : IWorkflowAdministrationService
         if (await Deny(actor, WorkflowManagementPermissions.Validate) is { } d) return d;
         var (_, err) = await EditableDraftAsync(versionId);
         if (err != null) return err;
-        return await Run(versionId, async () =>
+        return await Run(async () =>
         {
             var r = await _defs.ValidateVersionAsync(versionId, Wa(actor), default, Token(rowVersion));
             var token = await CurrentTokenAsync(versionId);
@@ -435,7 +435,7 @@ public class WorkflowAdministrationService : IWorkflowAdministrationService
         var last = await LastEditorAsync(versionId);
         if (last.UserId.HasValue && last.UserId.Value == actor.UserId)
             return WorkflowAdminResult.Fail(T("ناشر نمی‌تواند همان آخرین ویرایشگر این Draft باشد؛ مدیر دیگری باید منتشر کند.", "The publisher cannot be the last editor of this draft; another administrator must publish it."), forbidden: true);
-        return await Run(versionId, async () =>
+        return await Run(async () =>
         {
             var pub = await _defs.PublishVersionAsync(versionId, Wa(actor), null, default, Token(rowVersion));
             return WorkflowAdminResult.Ok(pub.WorkflowVersionId, TokenOf(pub));
@@ -449,7 +449,7 @@ public class WorkflowAdministrationService : IWorkflowAdministrationService
         if (v == null) return WorkflowAdminResult.Fail(T("نسخه یافت نشد.", "Version not found."));
         var p = await DefinitionPolicyAsync(v.WorkflowDefinitionId);
         if (p == null || !p.Value.Editable) return NotEditable(p);
-        return await Run(versionId, async () => { await _defs.RetireVersionAsync(versionId, Wa(actor)); return WorkflowAdminResult.Ok(versionId); });
+        return await Run(async () => { await _defs.RetireVersionAsync(versionId, Wa(actor)); return WorkflowAdminResult.Ok(versionId); });
     }
 
     public async Task<WorkflowAdminResult> ArchiveDefinitionAsync(WorkflowAdminActor actor, int definitionId)
@@ -457,7 +457,7 @@ public class WorkflowAdministrationService : IWorkflowAdministrationService
         if (await Deny(actor, WorkflowManagementPermissions.Retire) is { } d) return d;
         var p = await DefinitionPolicyAsync(definitionId);
         if (p == null || !p.Value.Editable) return NotEditable(p);
-        return await Run(null, async () => { await _defs.ArchiveDefinitionAsync(definitionId, Wa(actor)); return WorkflowAdminResult.Ok(definitionId); });
+        return await Run(async () => { await _defs.ArchiveDefinitionAsync(definitionId, Wa(actor)); return WorkflowAdminResult.Ok(definitionId); });
     }
 
     public async Task<WorkflowAdminResult> ChangeBindingAsync(WorkflowAdminActor actor, int bindingId, int targetVersionId, bool confirmed)
@@ -471,7 +471,7 @@ public class WorkflowAdministrationService : IWorkflowAdministrationService
         if (target == null || target.WorkflowDefinitionId != b.WorkflowDefinitionId || target.Status != WorkflowVersionStatus.Published)
             return WorkflowAdminResult.Fail(T("نسخه‌ی هدف باید نسخه‌ی Published همین تعریف باشد.", "The target must be a Published version of the same definition."));
         if (!confirmed) return WorkflowAdminResult.Fail(T("تأیید صریح لازم است.", "Explicit confirmation is required."));
-        return await Run(null, async () => { await _bindings.ChangeAsync(bindingId, targetVersionId, b.EffectiveFrom, b.EffectiveTo, Wa(actor)); return WorkflowAdminResult.Ok(bindingId); });
+        return await Run(async () => { await _bindings.ChangeAsync(bindingId, targetVersionId, b.EffectiveFrom, b.EffectiveTo, Wa(actor)); return WorkflowAdminResult.Ok(bindingId); });
     }
 
     public async Task<WorkflowAdminResult> DeactivateBindingAsync(WorkflowAdminActor actor, int bindingId, bool confirmed)
@@ -482,6 +482,6 @@ public class WorkflowAdministrationService : IWorkflowAdministrationService
         var p = await DefinitionPolicyAsync(b.WorkflowDefinitionId);
         if (p == null || !p.Value.Editable) return NotEditable(p);
         if (!confirmed) return WorkflowAdminResult.Fail(T("تأیید صریح لازم است.", "Explicit confirmation is required."));
-        return await Run(null, async () => { await _bindings.DeactivateAsync(bindingId, Wa(actor)); return WorkflowAdminResult.Ok(bindingId); });
+        return await Run(async () => { await _bindings.DeactivateAsync(bindingId, Wa(actor)); return WorkflowAdminResult.Ok(bindingId); });
     }
 }

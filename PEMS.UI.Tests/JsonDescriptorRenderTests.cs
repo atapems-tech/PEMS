@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Net;
+using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.UI.Abstractions;
 using PEMS.UI.Rendering;
@@ -29,7 +30,7 @@ public sealed class JsonDescriptorRenderTests : IAsyncLifetime
 
     private Task<string> RenderForm(string culture, FormState? state = null) => _renderer.RenderAsync("form", new Dictionary<string, object?>
     {
-        ["Definition"] = PemsJson.Deserialize<FormDefinition>(Sample("instrument-form.json")),
+        ["Definition"] = JsonSerializer.Deserialize<FormDefinition>(Sample("instrument-form.json"), PemsJson.Options)!,
         ["State"] = state ?? FormState.Empty
     }, new CultureInfo(culture));
 
@@ -87,7 +88,7 @@ public sealed class JsonDescriptorRenderTests : IAsyncLifetime
     [Fact]
     public async Task View_json_renders_data_formatted_by_culture_and_never_translated()
     {
-        var view = PemsJson.Deserialize<ViewDescriptor>(Sample("instrument-view.json"));
+        var view = JsonSerializer.Deserialize<ViewDescriptor>(Sample("instrument-view.json"), PemsJson.Options)!;
         var rows = new List<IReadOnlyDictionary<string, object?>>
         {
             new Dictionary<string, object?> { ["tag"] = "PT-0001", ["calibrated"] = new DateOnly(2026, 10, 27), ["price"] = 1234567.5m, ["active"] = true },
@@ -126,11 +127,11 @@ public sealed class JsonDescriptorRenderTests : IAsyncLifetime
     [Fact]
     public void Definitions_round_trip_through_json_unchanged()
     {
-        var form = PemsJson.Deserialize<FormDefinition>(Sample("instrument-form.json"));
-        var again = PemsJson.Deserialize<FormDefinition>(PemsJson.Serialize(form));
+        var form = JsonSerializer.Deserialize<FormDefinition>(Sample("instrument-form.json"), PemsJson.Options)!;
+        var again = JsonSerializer.Deserialize<FormDefinition>(JsonSerializer.Serialize(form, PemsJson.Options), PemsJson.Options)!;
         Assert.Equal(form.Title, again.Title);
         Assert.Equal(form.Fields.Count, again.Fields.Count);
         Assert.Equal(form.Fields[1].Options![1].Label, again.Fields[1].Options![1].Label);
-        Assert.Equal(PemsJson.Serialize(form), PemsJson.Serialize(again));            // stable: the stored shape does not drift
+        Assert.Equal(JsonSerializer.Serialize(form, PemsJson.Options), JsonSerializer.Serialize(again, PemsJson.Options));            // stable: the stored shape does not drift
     }
 }

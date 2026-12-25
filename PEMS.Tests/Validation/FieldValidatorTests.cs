@@ -26,7 +26,6 @@ public sealed class FieldValidatorTests
         Assert.Equal(ConstraintCodes.All.Count, ConstraintCodes.All.Distinct().Count());
         foreach (var code in ConstraintCodes.All)
         {
-            Assert.True(ValidationMessages.Has(code), code + " has no text");
             var text = ValidationMessages.Text(code, new Dictionary<string, object?> { ["min"] = 1, ["max"] = 2, ["scale"] = 3 });
             Assert.Empty(text.MissingLanguages(["en", "fa"]));
             Assert.DoesNotContain("{", text.Resolve(System.Globalization.CultureInfo.GetCultureInfo("en")));   // every parameter placeholder is filled

@@ -1,4 +1,4 @@
-// SCRUM-1251: the browser slug rule gives the answers of tools/js-tests/slug-cases.json, the same file PEMS.UI.Tests runs against SlugRule (design §3.4d). Node 18+, no packages.
+// SCRUM-1251: the browser slug rule gives the answers of tools/js-tests/slug-cases.json, the same file PEMS.Tests runs against Slug.FromName (design §3.4d). Node 18+, no packages.
 'use strict';
 const fs = require('fs');
 const path = require('path');

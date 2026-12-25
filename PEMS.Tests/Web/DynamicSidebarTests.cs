@@ -23,7 +23,7 @@ namespace PEMS.Tests.Web;
 /// </summary>
 public class DynamicSidebarTests
 {
-    private const string OpenCountBadge = NavigationBadges.SourcePrefix + "example-open-count";
+    private const string OpenCountBadge = "source:example-open-count";
 
     [Fact]
     public void Every_shipped_entry_has_its_own_key_a_submenu_that_exists_an_icon_a_known_badge_and_a_title_in_both_languages()
@@ -175,7 +175,7 @@ public class DynamicSidebarTests
         ms.On["GetMenuAsync"] = _ => Task.FromResult<IReadOnlyList<NavigationMenuItemDto>>(new[] { new NavigationMenuItemDto { Key = "example.item", BadgeKey = OpenCountBadge } });
         var svc = new NavigationBadgeService(myWork, notifications, new FakeReads(5), menu);
         var result = await svc.GetCountsAsync([NavigationBadges.MyWorkPending, NavigationBadges.MyWorkOverdue, "mywork.module.Desk", "mywork.module.Other", NavigationBadges.NotificationsUnread, OpenCountBadge,
-            "sql:select 1", NavigationBadges.SourcePrefix + "not-in-the-menu"], userId: 1, employeeId: 10, roles: ["X"]);
+            "sql:select 1", "source:not-in-the-menu"], userId: 1, employeeId: 10, roles: ["X"]);
 
         Assert.Equal(new Dictionary<string, int>
         {

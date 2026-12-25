@@ -1,6 +1,4 @@
 using System.Diagnostics;
-using System.Reflection;
-using System.Runtime.Loader;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.UI.Abstractions;
@@ -12,60 +10,12 @@ namespace PEMS.UI.Tests;
 
 /// <summary>
 /// SCRUM-23 / plan row #319: the vertical slice behind ADR-0007. Each test is one criterion of the comparison
-/// (binding and validation parity, antiforgery, descriptor rendering, extension loading, RTL, offline, testability, render time).
+/// (antiforgery, descriptor rendering, RTL, offline, testability, render time).
 /// </summary>
 public sealed class SpikeTests(SpikeHost host, ITestOutputHelper output) : IClassFixture<SpikeHost>
 {
     private static readonly Regex Ws = new(@"\s+", RegexOptions.Compiled);
     private static string Norm(string s) => Ws.Replace(s, " ").Replace("> <", "><").Trim();
-
-    // ---- binding and validation parity (facade over the component)
-    [Fact]
-    public async Task TagHelper_field_takes_label_required_and_kind_from_the_model_metadata()
-    {
-        var (html, _, _) = await host.GetFormAsync("/b/form");
-        Assert.Contains("name=\"Name\"", html);
-        Assert.Contains("pems-field__required", html);              // [Required] on Name
-        Assert.Contains("type=\"number\"", html);                   // int Quantity
-        Assert.Contains("type=\"date\"", html);                     // DateTime? Due
-        Assert.Contains("type=\"checkbox\"", html);                 // bool Active
-        Assert.Contains("type=\"file\"", html);                     // kind="File"
-        Assert.Contains("id=\"f-Name\"", html);
-        Assert.Contains("aria-describedby=\"f-Name-help\"", html);
-    }
-
-    [Fact]
-    public async Task Invalid_post_shows_modelstate_errors_and_keeps_the_entered_values()
-    {
-        var (_, token, cookie) = await host.GetFormAsync("/b/form");
-        var response = await host.PostFormAsync("/b/form", token, cookie,
-            new Dictionary<string, string> { ["Name"] = "", ["Quantity"] = "500", ["Due"] = "2026-10-27" });
-        var html = await response.Content.ReadAsStringAsync();
-        Assert.Contains("pems-field__error", html);
-        Assert.Contains("role=\"alert\"", html);
-        Assert.Contains("aria-invalid=\"true\"", html);
-        Assert.Contains("value=\"500\"", html);
-        Assert.Contains("value=\"2026-10-27\"", html);
-    }
-
-    [Fact]
-    public async Task Valid_post_binds_the_model_including_the_uploaded_file()
-    {
-        var (_, token, cookie) = await host.GetFormAsync("/b/form");
-        var response = await host.PostFormAsync("/b/form", token, cookie,
-            new Dictionary<string, string> { ["Name"] = "PT-0001", ["Quantity"] = "5", ["Due"] = "2026-10-27", ["Active"] = "true" },
-            file: new byte[1234]);
-        Assert.Equal("saved:PT-0001:5:2026-10-27:True:1234:0", await response.Content.ReadAsStringAsync());
-    }
-
-    // ---- antiforgery
-    [Fact]
-    public async Task Post_without_antiforgery_token_is_rejected()
-    {
-        var response = await host.PostFormAsync("/b/form", token: null, cookie: "",
-            new Dictionary<string, string> { ["Name"] = "x", ["Quantity"] = "1" });
-        Assert.Equal(System.Net.HttpStatusCode.BadRequest, response.StatusCode);
-    }
 
     [Fact]
     public async Task Descriptor_form_works_with_the_request_token_passed_as_a_parameter()
@@ -110,10 +60,8 @@ public sealed class SpikeTests(SpikeHost host, ITestOutputHelper output) : IClas
     }
 
     [Fact]
-    public async Task A_valid_model_value_for_a_date_field_uses_the_html_date_format()
+    public async Task A_value_of_a_date_field_uses_the_html_date_format()
     {
-        var html = (await host.GetFormAsync("/b/form")).Html;
-        Assert.DoesNotContain("value=\"01/01", html);               // an unset DateTime? renders no value
         var renderer = host.Services.CreateScope().ServiceProvider.GetRequiredService<IPemsComponentRenderer>();
         var field = await renderer.RenderAsync("field", new Dictionary<string, object?>
         {
@@ -121,16 +69,6 @@ public sealed class SpikeTests(SpikeHost host, ITestOutputHelper output) : IClas
         });
         Assert.Contains("type=\"date\"", field);
         Assert.Contains("value=\"2026-10-27\"", field);
-    }
-
-    // ---- one rendering path
-    [Fact]
-    public async Task Descriptor_host_renders_a_component_chosen_by_key()
-    {
-        var html = await host.Client.GetStringAsync("/b/descriptor-table");
-        Assert.Contains("<table class=\"pems-table\" id=\"spike-table\">", html);
-        Assert.Equal(6, Regex.Matches(html, "<th ").Count);
-        Assert.Equal(5, Regex.Matches(html, "PT-000").Count);
     }
 
     [Fact]
@@ -145,32 +83,11 @@ public sealed class SpikeTests(SpikeHost host, ITestOutputHelper output) : IClas
         Assert.Equal(Norm(standalone), Norm(fromMvc));
     }
 
-    [Fact]
-    public async Task A_component_from_an_extension_assembly_loads_at_runtime_and_renders_by_key()
-    {
-        var path = Path.Combine(AppContext.BaseDirectory, "PEMS.UI.Tests.ExtensionPack.dll");
-        var context = new AssemblyLoadContext("extension-pack", isCollectible: true);
-        try
-        {
-            var assembly = context.LoadFromAssemblyPath(path);
-            var registry = new PemsComponentRegistry();
-            Assert.Equal(1, registry.RegisterAssembly(assembly));
-
-            var services = new ServiceCollection().AddPemsUi();
-            services.AddSingleton<IPemsComponentRegistry>(registry);
-            await using var provider = services.BuildServiceProvider();
-            var html = await provider.GetRequiredService<IPemsComponentRenderer>().RenderAsync("sample-kpi",
-                new Dictionary<string, object?> { ["Value"] = "42", ["Label"] = "Open work orders" });
-            Assert.Contains("pems-kpi__value\">42<", html);
-        }
-        finally { context.Unload(); }
-    }
-
     // ---- RTL and offline
     [Fact]
     public async Task Markup_and_stylesheet_are_direction_neutral_and_offline()
     {
-        var html = await host.Client.GetStringAsync("/b/table") + (await host.GetFormAsync("/b/form")).Html;
+        var html = await host.Client.GetStringAsync("/b/table") + (await host.GetFormAsync("/b/descriptor-form")).Html;
         Assert.DoesNotContain("style=", html);
         Assert.DoesNotMatch(@"class=""[^""]*\b(left|right|float-)", html);
         Assert.DoesNotContain("http://", html);
@@ -221,10 +138,7 @@ public sealed class SpikeTests(SpikeHost host, ITestOutputHelper output) : IClas
         var results = new (string Name, double Ms, int Bytes)[]
         {
             await Measure("B standalone, rows in one component", async () => await renderer.RenderAsync<PemsTable>(p)),
-            await Measure("B standalone, one component per cell", async () => await renderer.RenderAsync<PemsTablePerCell>(p)),
-            await Measure("A MVC request, View Component", async () => await host.Client.GetStringAsync("/a/table")),
             await Measure("B MVC request, rows in one component", async () => await host.Client.GetStringAsync("/b/table")),
-            await Measure("B MVC request, one component per cell", async () => await host.Client.GetStringAsync("/b/table-percell")),
         };
         output.WriteLine("| Case (1,000 rows x 6 columns) | median ms | html bytes |");
         output.WriteLine("|---|---|---|");

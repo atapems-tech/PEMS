@@ -69,8 +69,6 @@ public static class ApiProblem
 
     public static ObjectResult Forbidden() => Build(403, "forbidden", "You are not allowed to do this.");
 
-    public static ObjectResult BadRequest(string title, string? detail = null) => Build(400, "bad-request", title, detail: detail);
-
     public static ObjectResult Server() => Build(500, "server-error", "The server could not complete the request.");
 
     public static ObjectResult Build(int status, string code, string title, IReadOnlyList<ApiFieldError>? errors = null, string? detail = null)

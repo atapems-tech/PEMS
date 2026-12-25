@@ -164,8 +164,6 @@ public sealed class ModelAdoptionWave2Tests
         Assert.Equal("[w2vdr].[item]", RecordSql.Quoted(type.Key));
         Assert.Equal(new AdoptedParts("[dbo].[W2VendorPapers]", "[dbo].[W2Papers]", "[W2PaperId]", "[W2PaperId]"), table.Parts);
         Assert.Equal(new[] { "[CreatedDate]", "[IsActive]", "[Kind]", "[ModifiedDate]", "[PaperNo]", "[Title]" }, table.BaseColumns.Order(StringComparer.Ordinal));
-        Assert.Equal(("[dbo].[W2Papers]", "[dbo].[W2VendorPapers]", "[dbo].[W2VendorPapers]"),
-            (RecordSql.WriteTable(type, "[Title]"), RecordSql.WriteTable(type, "[Status]"), RecordSql.WriteTable(type, "[VendorId]")));
         // the columns keep their names, so every read keeps FROM [view] untouched
         Assert.Equal(("[Title]", "[VendorId]", "[W2PaperId]"), (RecordSql.Column(type, "title"), RecordSql.Column(type, "vendor"), RecordSql.Sys(type, "id")));
     }
@@ -244,7 +242,6 @@ public sealed class ModelAdoptionWave2Tests
         Assert.Empty(ModelAdoptions.Register(type, Catalog(), Model.Value));
         var table = ModelAdoptions.TableOf(type.Key)!;
         Assert.Equal(("[dbo].[W2Notes]", (AdoptedParts?)null), (table.Table, table.Parts));
-        Assert.Equal("[dbo].[W2Notes]", RecordSql.WriteTable(type, "[Text]"));
         Assert.Throws<ArgumentException>(() => RecordAudit.SplitPlan(table, "[Text] = @p0", []));
     }
 

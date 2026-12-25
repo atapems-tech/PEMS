@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Net;
-using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
@@ -24,7 +23,6 @@ public static class PdfLayoutRenderer
 {
     private static readonly string[] Types = ["text", "heading", "keyValue", "table", "html", "row", "line", "spacer", "pageNumber", "image", "svg", "code"];
     private static readonly Regex Merge = new(@"\{\{([A-Za-z0-9_.]{1,80})\}\}", RegexOptions.Compiled);
-    private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
 
     /// <summary>What is wrong with a layout as a definition: the shape, the block types, the datasets a block names.</summary>
     public static IReadOnlyList<DefinitionFieldError> Validate(JsonObject? layout, IReadOnlyCollection<string> datasets)

@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
@@ -82,8 +81,7 @@ public sealed class MenuVisibilityTests
 
         public async Task<List<SidebarNode>> BuildAsync(string path, params string[] roles)
         {
-            var user = new ClaimsPrincipal(new ClaimsIdentity(roles.Select(r => new Claim(ClaimTypes.Role, r)), "test"));
-            var roots = await Builder.BuildAsync(user, roles, new SidebarRouteContext(null, "", "", path), i => i.ExternalPath, k => k);
+            var roots = await Builder.BuildAsync(roles, new SidebarRouteContext(null, "", "", path), i => i.ExternalPath, k => k);
             return roots.SelectMany(r => new[] { r }.Concat(r.Descendants())).ToList();
         }
     }

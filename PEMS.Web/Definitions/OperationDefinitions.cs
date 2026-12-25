@@ -203,7 +203,7 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
     /// one audit row) before the service is called. mode "sod" (default, the behaviour of the Production Order controller) stops only a separation-of-duties refusal; mode "strict"
     /// stops everything except an explicit allow, and a user without identity. Null = the action may go on.
     /// </summary>
-    internal static async Task<ActionOutcome?> EvaluateGuardAsync(IServiceProvider services, JsonObject guard, ActionInvocation invocation, Dictionary<string, object?> context, int? userId, CancellationToken ct)
+    internal static async Task<ActionOutcome?> EvaluateGuardAsync(IServiceProvider services, JsonObject guard, ActionInvocation invocation, Dictionary<string, object?> context, int? userId)
     {
         var access = services.GetRequiredService<PEMS.Application.Interfaces.IAccessControlService>();
         var resource = EntityJson.Str(guard["resource"])!;
@@ -331,7 +331,7 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
 
         if (invocation.Parameters?["guard"] is JsonObject guard)
         {
-            var refusal = await EvaluateGuardAsync(scope.ServiceProvider, guard, invocation, context, identity?.Id, ct);
+            var refusal = await EvaluateGuardAsync(scope.ServiceProvider, guard, invocation, context, identity?.Id);
             if (refusal is not null) return refusal;
         }
 

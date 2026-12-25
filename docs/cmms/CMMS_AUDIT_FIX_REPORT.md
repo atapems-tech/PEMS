@@ -76,7 +76,6 @@ Rejections: form posts redirect with a specific localized toast (PRG, policy cod
 - Schema: two migrations, additive only (no data loss): `20261012222003_AddWorkOrderChangeLog` (new table) and `20261012230433_WorkRequestRiskFailureCapture` (nullable columns / bool defaults on `WorkRequests`, `WorkOrders`; one FK to `FailureModes`). Both applied cleanly by `Migrate()` on disposable databases. Not applied to `PEMSDB`.
 - Idempotent seed: `WorkOrderReopenPermissionSeeder` (called from `Program.cs` after the v2 lifecycle seeder). `DisciplineSeeder` is alias-aware.
 - Scripts (`scripts/cmms/`, all default to **dry-run**): `Report-PostClosureChildRecords.sql` (H30), `Deactivate-PostClosureCrews.ps1` (flag-only, needs `-Execute -ConfirmCrewIds -ConfirmDatabase`), `Cleanup-DuplicateDisciplines.sql`, `Report-TestDataSuspects.sql`, `Link-FailureTextToCatalog.sql`. Run them on a restored copy first.
-- Patch set: `scripts/cmms/Export-CmmsAuditPatch.ps1` writes a `git diff` of exactly the files of this work to a folder of your choice.
 
 ## 5. Security notes (E23)
 

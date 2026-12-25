@@ -36,7 +36,7 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
     });
 
     /// <summary>The schema of a component without the required properties a binding of the page supplies at render time (SCRUM-835/836: the steps of a stepper, the rows and columns of a matrix).</summary>
-    private JsonValidator Relaxed(string key, ComponentManifest manifest, IReadOnlyCollection<string> supplied)
+    private JsonValidator Relaxed(ComponentManifest manifest, IReadOnlyCollection<string> supplied)
     {
         var copy = JsonNode.Parse(manifest.Options.ToJsonString())!.AsObject();
         if (copy["required"] is JsonArray req)
@@ -67,7 +67,7 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
                 errors.Add(new OptionsError("/" + ComponentLook.Css, "pattern", "validation.pattern", "css is class names separated by spaces."));
             optionsJson = WithoutLook(manifest, withLook);
         }
-        if (suppliedByBindings is { Count: > 0 }) validator = Relaxed(key, manifest, suppliedByBindings);
+        if (suppliedByBindings is { Count: > 0 }) validator = Relaxed(manifest, suppliedByBindings);
         var result = validator.Validate(optionsJson, new JsonSchemaOptions { OutputFormat = OutputFormat.List, GenerateErrorMessages = true });
         if (result.IsValid) return errors.Count == 0 ? OptionsValidationResult.Ok : new OptionsValidationResult(false, errors);
 

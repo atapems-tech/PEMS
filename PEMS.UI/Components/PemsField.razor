@@ -315,7 +315,7 @@ else
         {
             var state = FieldState.From(Descriptor, Error is { IsEmpty: false });
             var jalali = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("fa", StringComparison.OrdinalIgnoreCase);
-            var iso = PEMS.UI.TagHelpers.PemsDateTagHelper.ToIsoDateTimeText(Value);
+            var iso = DateTimeText.Iso(Value);
             var attributes = new Dictionary<string, object>
             {
                 ["class"] = state.InputCss,
@@ -342,7 +342,7 @@ else
             attributes["data-jdp"] = "";
             attributes["data-pems-date-time"] = "";
             attributes["data-pems-date-target"] = "#" + hiddenId;
-            var jalaliValue = PEMS.UI.TagHelpers.PemsDateTagHelper.ToJalaliDateTimeText(iso);
+            var jalaliValue = DateTimeText.Jalali(iso);
             if (jalaliValue.Length > 0) attributes["value"] = jalaliValue;
 
             return new DateOptions

@@ -28,30 +28,18 @@ public sealed class JalaliDateTests
         Assert.Equal(201, starts.Count);
         foreach (var (year, expected) in starts)
         {
-            Assert.True(JalaliDate.TryToGregorian(year, 1, 1, out var actual), $"{year}/1/1 did not convert");
-            Assert.True(expected == actual, $"1 Farvardin {year}: browser {expected:yyyy-MM-dd}, server {actual:yyyy-MM-dd}");
+            Assert.Equal($"{year}/01/01", JalaliDate.Format(expected));
         }
     }
 
     [Theory]
-    [InlineData(1403, true)]
-    [InlineData(1404, false)]
-    [InlineData(1407, false)]
-    [InlineData(1408, true)]
-    public void Esfand_30_exists_only_in_a_leap_year(int year, bool leap)
+    [InlineData(1403, 30)]
+    [InlineData(1404, 29)]
+    [InlineData(1407, 29)]
+    [InlineData(1408, 30)]
+    public void The_day_before_nowruz_is_Esfand_30_only_in_a_leap_year(int year, int last)
     {
-        Assert.Equal(leap, JalaliDate.TryToGregorian(year, 12, 30, out _));
-        Assert.True(JalaliDate.TryToGregorian(year, 12, 29, out _));
-    }
-
-    [Fact]
-    public void The_last_day_of_a_leap_year_is_the_day_before_the_next_nowruz_and_a_date_has_no_time_part()
-    {
-        Assert.True(JalaliDate.TryToGregorian(1403, 12, 30, out var last));
-        Assert.True(JalaliDate.TryToGregorian(1404, 1, 1, out var nowruz));
-        Assert.Equal(new DateTime(2025, 3, 20), last);
-        Assert.Equal(last.AddDays(1), nowruz);
-        Assert.Equal(TimeSpan.Zero, last.TimeOfDay);   // midnight: a range "to" boundary adds a day instead of 23:59:59
+        Assert.Equal($"{year}/12/{last}", JalaliDate.Format(Starts()[year + 1].AddDays(-1)));
     }
 
     [Fact]
@@ -77,16 +65,4 @@ public sealed class JalaliDateTests
             Assert.True(process.ExitCode == 0, output);
         }
     }
-
-    [Theory]
-    [InlineData("1403/12/30", true)]
-    [InlineData("۱۴۰۳/۱۲/۳۰", true)]
-    [InlineData("1403-12-30", true)]
-    [InlineData("1404/12/30", false)]
-    [InlineData("1403/13/01", false)]
-    [InlineData("1403/00/10", false)]
-    [InlineData("03/12/30", false)]
-    [InlineData("", false)]
-    public void Typed_dates_are_parsed_tolerantly_and_impossible_ones_are_rejected(string text, bool valid)
-        => Assert.Equal(valid, JalaliDate.TryParse(text, out _));
 }

@@ -104,15 +104,6 @@ public static class ScreenViews
         };
     }
 
-    /// <summary>The model's <c>m.x.move</c> (<c>workflow.move</c>): a card dropped on a status takes the transition there; each transition needs its own right, so the action needs the read right.</summary>
-    public static JsonObject WorkflowMoveAction(ModelInfo model) => new()
-    {
-        ["kind"] = "handler",
-        ["handler"] = WorkflowMoveHandler,
-        ["permission"] = model.ReadPermission,
-        ["parameters"] = new JsonObject { ["recordType"] = model.Key },
-    };
-
     /// <summary>
     /// The data source at the screen's key (provider <c>model-view</c>): the kind of view, the fields it places rows by, the paths through lookups it shows, and its flags (a conflict's window is
     /// the view's date and end unless the flag names its own).
@@ -214,7 +205,7 @@ public static class ScreenViews
     {
         var kind = Kind(view);
         if (kind == "preview") return PreviewInstance(screenKey, view);   // SCRUM-1294 IB6b
-        if (kind == "attachments") return AttachmentsInstance(screenKey, view);   // SCRUM-1294 IB5
+        if (kind == "attachments") return AttachmentsInstance(screenKey);   // SCRUM-1294 IB5
         var id = screenKey.Replace('.', '-') + "-view";
         var itemUrl = model.Address + "/{id}";
         var title = Shown(model, Str(view["title"]) ?? model.TitleField ?? "id")!;
@@ -572,7 +563,7 @@ public static class ScreenViews
         };
     }
 
-    private static JsonObject AttachmentsInstance(string screenKey, JsonObject view) => new()
+    private static JsonObject AttachmentsInstance(string screenKey) => new()
     {
         ["id"] = InstanceId,
         ["component"] = "def:related-table",

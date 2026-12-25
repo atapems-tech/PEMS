@@ -10,8 +10,6 @@ using PEMS.Application.Interfaces;
 using PEMS.Application.Uploads;
 using PEMS.Persistence.Context;
 using PEMS.UI.Abstractions;
-using QuestPDF.Fluent;
-using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 
 namespace PEMS.Web.Definitions;

@@ -98,7 +98,7 @@ public static class FieldValidator
     public static bool IsEmpty(FieldConstraints f, string? value)
         => string.IsNullOrWhiteSpace(value) || (f.Type is FieldType.Checkbox or FieldType.Switch && string.Equals(value, "false", StringComparison.OrdinalIgnoreCase));
 
-    /// <summary>Every violation of one field's value (a non-empty value; emptiness and required are decided by the caller or by <see cref="Validate"/>), in the order max-length, min-length, type, range, pattern.</summary>
+    /// <summary>Every violation of one field's value (a non-empty value; emptiness and required are decided by the caller), in the order max-length, min-length, type, range, pattern.</summary>
     public static IReadOnlyList<Violation> CheckValue(FieldConstraints f, string value)
     {
         var found = new List<Violation>();

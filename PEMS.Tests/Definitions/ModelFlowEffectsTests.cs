@@ -91,7 +91,7 @@ public sealed class ModelFlowEffectsTests
 
     [Fact]
     public void A_status_move_asks_the_pipeline_to_recompute_and_refresh()
-        => Assert.Equal(new[] { RecordWrites.Compute, RecordWrites.Rollups }, RecordWrites.AfterStatusMoveSteps(Instrument()));
+        => Assert.Equal(new[] { RecordWrites.Compute, RecordWrites.Rollups }, RecordWrites.AfterStatusMoveSteps);
 
     [Fact]
     public void A_create_record_without_values_is_unchanged()

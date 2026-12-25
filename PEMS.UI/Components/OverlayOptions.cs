@@ -50,17 +50,6 @@ public sealed record ModalOptions
     public required TranslatableText CloseLabel { get; init; }
     public TranslatableText? Body { get; init; }
     public OverlaySize Size { get; init; } = OverlaySize.Medium;
-    /// <summary>
-    /// Bootstrap skin only: write just the frame (<c>modal fade</c>, dialog, content) around the page's own markup (a form with header, body and footer) instead of the
-    /// title / body / footer layout. For pages whose modal is a form; <see cref="Title"/> and <see cref="CloseLabel"/> are not used then.
-    /// </summary>
-    public bool Frame { get; init; }
-    /// <summary>Frame only: extra classes on the dialog (<c>modal-dialog-scrollable</c>, <c>modal-dialog-centered</c>).</summary>
-    public string? DialogCssClass { get; init; }
-    /// <summary>Frame only: extra classes on the modal itself.</summary>
-    public string? Css { get; init; }
-    /// <summary>Frame only: the other attributes of the element (tabindex, aria-*, data-*), written after the class.</summary>
-    public IReadOnlyDictionary<string, object>? Attributes { get; init; }
 }
 
 /// <summary>Inputs of <see cref="PemsDrawer"/>: a side panel dialog. Same opening rule as the modal.</summary>

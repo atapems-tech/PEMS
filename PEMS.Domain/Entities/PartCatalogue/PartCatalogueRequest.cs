@@ -156,8 +156,6 @@ public class PartCatalogueRequestEquipment : BaseEntity
 /// <summary>۷ - Attribute Values. ردیف «FREE FORMAT TEXT» اجباری است (تک‌خطی، با فاصله‌ی ابتدایی).</summary>
 public class PartCatalogueRequestAttribute : BaseEntity
 {
-    public const string FreeFormatText = "FREE FORMAT TEXT";
-
     public int RequestAttributeId { get; set; }
     public int PartCatalogueRequestId { get; set; }
     public PartCatalogueRequest? Request { get; set; }

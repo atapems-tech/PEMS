@@ -34,25 +34,15 @@ public sealed class SpikeController(IAntiforgery antiforgery) : Controller
 {
     private const int Rows = 1000;
 
-    // Option A: View Component
-    [HttpGet("/a/table")] public IActionResult TableA() => View("TableA");
-
     // Option B: static Razor component rendered from an MVC view
     [HttpGet("/b/table")] public IActionResult TableB() => View("TableB");
-    [HttpGet("/b/table-percell")] public IActionResult TableBPerCell() => View("TableBPerCell");
-    [HttpGet("/b/descriptor-table")] public IActionResult DescriptorTable() => View("DescriptorTable");
-    [HttpGet("/b/template-cell")] public IActionResult TemplateCell() => View("TemplateCell");   // SCRUM-570
-    [HttpGet("/b/perf-hand")] public IActionResult PerfHand() => View("PerfHand");   // SCRUM-570: the same 1000 rows as hand-written pems-table markup ...
-    [HttpGet("/b/perf-template")] public IActionResult PerfTemplate() => View("PerfTemplate");   // ... and as pems-data-table with a template cell
     [HttpGet("/b/antiforgery-probe")] public IActionResult AntiforgeryProbe() => View("AntiforgeryProbe");
 
-    // Form through the Tag Helper facade: model binding + data-annotation validation + antiforgery by the MVC form
-    [HttpGet("/b/form")] public IActionResult Form() => View("Form", new SpikeModel());
-
+    // Model binding with data annotations and the antiforgery check
     [HttpPost("/b/form")]
     public IActionResult FormPost(SpikeModel model)
     {
-        if (!ModelState.IsValid) return View("Form", model);
+        if (!ModelState.IsValid) return BadRequest(ModelState);
         return Content($"saved:{model.Name}:{model.Quantity}:{model.Due:yyyy-MM-dd}:{model.Active}:{model.Attachment?.Length}:{model.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)}");   // invariant: the output is a test probe, not display
     }
 

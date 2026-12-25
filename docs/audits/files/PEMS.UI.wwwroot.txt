@@ -18,8 +18,6 @@ PEMS.UI/wwwroot/pems-form.js | clean | 185bfb25cd |  |
 PEMS.UI/wwwroot/pems-grid.css | clean | e7917e47be |  | 
 PEMS.UI/wwwroot/pems-grid.js | clean | a5bdf856a5 |  | 
 PEMS.UI/wwwroot/pems-item-rows.js | clean | fb1a0c49f7 |  | 
-PEMS.UI/wwwroot/pems-list.css | clean | 155cf9f695 |  | 
-PEMS.UI/wwwroot/pems-list.js | clean | 798cab53fe |  | 
 PEMS.UI/wwwroot/pems-mask.js | clean | f9aae8196c |  | 
 PEMS.UI/wwwroot/pems-matrix.js | clean | 33328eebf4 |  | 
 PEMS.UI/wwwroot/pems-modal-fill.js | clean | 3d5b0e9cbf |  | 
@@ -35,11 +33,10 @@ PEMS.UI/wwwroot/pems-select.css | clean | 19a5f0f9cf |  |
 PEMS.UI/wwwroot/pems-select.js | clean | 9decab4418 |  | 
 PEMS.UI/wwwroot/pems-sidebar.js | clean | 550a2e3c28 |  | 
 PEMS.UI/wwwroot/pems-signature.js | clean | aa1e00f0bc |  | 
-PEMS.UI/wwwroot/pems-skeleton.js | clean | bc1ba6632c |  | 
-PEMS.UI/wwwroot/pems-slug.js | clean | 43956094ec |  | 
+PEMS.UI/wwwroot/pems-skeleton.js | clean | 16efe48807 |  | 
+PEMS.UI/wwwroot/pems-slug.js | clean | c875ff269e |  | 
 PEMS.UI/wwwroot/pems-tree-select.js | clean | 163d72186f |  | 
-PEMS.UI/wwwroot/pems-tree.js | clean | 9e518ccaa0 |  | 
-PEMS.UI/wwwroot/pems-ui.css | clean | d56ebe9a04 |  | 
+PEMS.UI/wwwroot/pems-ui.css | clean | af1502c420 |  | 
 PEMS.UI/wwwroot/pems-upload.js | clean | 3e56ab24d3 |  | 
 PEMS.UI/wwwroot/pems-views.css | clean | 42a93212e0 |  | 
 PEMS.UI/wwwroot/pems-views.js | clean | 74ed2d8b6c |  | 

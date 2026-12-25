@@ -1,15 +1,17 @@
 ---
 name: pems-list-page
-description: Convert or add a PEMS record list view with the pems-list-* components (filters, chips, paging, tests, ratchet, Persian keys).
+description: Add or change a PEMS record list (columns, filters, search, buttons, export) in the model definition; never a hand-written view.
 ---
 
-# PEMS list page (docs/design/LIST_PAGE_COMPONENT.md; guideline 02)
+# PEMS list (guideline 14; examples: any model under `PEMS.Persistence/Definitions/System/model`)
 
-Only record lists (search, filters, paging, column picker). Dashboards, reports, calendars, upload wizards and detail pages are not lists; leave them. Never hand-write the table, badge or button: call the components.
+A list is the `list` section of its **model**, drawn by the list engine. There is no list view, controller or script to write.
 
-**Skeleton** (copy `PEMS.Web/Views/ProductionOrder/Index.cshtml`, filters + paging; `Views/Projects/Index.cshtml`, live search + modal; `Views/Task/Index.cshtml`, tab filter + create popover):
-`<pems-list-page texts="@ListPageTexts.From(Localizer)">` > `<pems-list-panel>` > `<pems-list-toolbar heading total>` with `<pems-list-search>` (`live-filter="true"` for a short list without server paging), `<pems-list-tools>` (`<pems-list-filters>`, `<pems-list-reset-columns grid-key>`, `<pems-list-new href|modal>`, `<pems-list-menu>`, `<pems-list-popover>` for a short form), `<pems-list-chips>` + `<pems-list-chip remove-href>`, `<pems-list-grid>` > `<pems-list-table grid-key empty empty-text filtered clear-href>` with rows `<tr class="lp-row">` and `<pems-list-footer>` holding `_Pagination` (give it `GridKey` only when the controller honours `pageSize`). Add `@section Styles/Scripts` for `pems-list.css/js`. Keep the page's own columns, row actions, forms and permissions.
+1. Open the model. Columns, their order and width, search, sort, filters, buttons and row actions are entries of its `list` section; titles, types and choices come from the fields.
+2. A column of another record is a lookup path of a field, not a new query. A list over several models is a **screen** definition.
+3. The list cannot say what you need: add a generic, optional input to the closest engine part or component (guideline 10 section 0), then use it. No module name in the engine.
+4. Rights come from the `access` section; the list never decides them.
 
-**Rules learned:** a filter value that must always be one of N has no `all-text`; a bool filter is a one-item select posting `true`; status colours are `<pems-badge tone=...>` (success, neutral, danger, info, warning, dark); keep `data-col-key` on headers when the grid key is set; every new `Localizer["Key"]` needs an English and a Persian resource entry; no `alert(`, no inline `onclick`.
+**Rules learned:** a filter that must always be one of N has no "all" entry; status colours are tones (success, neutral, danger, info, warning, dark), not CSS; every text is written in fa and en in the definition.
 
-**Test:** add a case to `PEMS.Tests/Web/CmmsListPagesTests.cs` (`Render<Controller>` + `AssertBuiltFromTheComponent(html, gridKey|null, rows, keepsDataBadges)`; ViewData keys as the controller sets them). Then `PEMS_RATCHET_RECORD=1 dotnet test PEMS.UI.Tests --filter AdoptionRatchet`, `python tools/test-gates/gates.py`, CHANGELOG entry, PR, merge at once; the browser check is a QA line.
+**Checks:** the definition tests of the touched classes and the surface snapshot; the browser check of fa and en, both themes and mobile width is a QA line.

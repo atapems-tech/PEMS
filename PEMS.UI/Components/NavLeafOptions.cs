@@ -3,7 +3,7 @@ using PEMS.Web.Models;
 
 namespace PEMS.UI.Components;
 
-// SCRUM-507: the nav frames (dropdown panel, tab strip, breadcrumb trail, table, list-group row, toast), the button frame, the chart
+// SCRUM-507: the nav frames (dropdown panel, tab strip, toast), the button frame, the chart
 // host and the date field as registered components. The classes come from FrameState / ButtonState / ControlState (plain C#, unit
 // tested); the page's own class is kept after the component's, every other attribute the page wrote follows in its order.
 
@@ -28,32 +28,6 @@ public sealed record NavOptions : FrameOptions
     /// <summary>tabs (default) or pills.</summary>
     public string Kind { get; init; } = "tabs";
     public string? Css { get; init; }
-}
-
-/// <summary>Inputs of <see cref="PemsCrumbTrail"/>: the breadcrumb list frame.</summary>
-public sealed record CrumbTrailOptions : FrameOptions
-{
-    public string? Css { get; init; }
-}
-
-/// <summary>Inputs of <see cref="PemsTableFrame"/>: the table element; thead and tbody are the child content.</summary>
-public sealed record TableFrameOptions : FrameOptions
-{
-    /// <summary>enterprise adds table-enterprise.</summary>
-    public string? Kind { get; init; }
-    /// <summary>sm adds table-sm (the shared size setting; md and lg write nothing).</summary>
-    public Size Size { get; init; } = Size.Medium;
-    public string? Css { get; init; }
-}
-
-/// <summary>Inputs of <see cref="PemsListGroupItem"/>: one list-group row (a link, a div or a button).</summary>
-public sealed record ListGroupItemOptions : FrameOptions
-{
-    public bool Action { get; init; }
-    public bool Active { get; init; }
-    public string? Css { get; init; }
-    /// <summary>a (default), div or button.</summary>
-    public string As { get; init; } = "a";
 }
 
 /// <summary>Inputs of <see cref="PemsToast"/>: the toast frame; body and close button are the child content.</summary>
@@ -119,8 +93,8 @@ internal static class FrameMarkup
     };
 }
 
-// SCRUM-507: the bare form controls (input, select, textarea, label, validation summary). The built-in ASP.NET Core helper still computes the
-// model-bound values (name, id, value, validation attributes, option list, message list); the component writes the element.
+// SCRUM-507: the bare form control (input). The built-in ASP.NET Core helper still computes the
+// model-bound values (name, id, value, validation attributes); the component writes the element.
 
 /// <summary>Inputs of <see cref="PemsInput"/>: a text-like input or a check box / radio / switch input.</summary>
 public sealed record InputOptions : FrameOptions
@@ -129,22 +103,6 @@ public sealed record InputOptions : FrameOptions
     public string Kind { get; init; } = "text";
     /// <summary>The shared size setting: sm, md (default) or lg.</summary>
     public Size Size { get; init; } = Size.Medium;
-    public string? Css { get; init; }
-}
-
-
-
-/// <summary>Inputs of <see cref="PemsFormLabel"/>: the form label; its text is the child content (from the page or from the model metadata).</summary>
-public sealed record FormLabelOptions : FrameOptions
-{
-    /// <summary>The element: label (default), or span / legend for a caption that labels no single control.</summary>
-    public string As { get; init; } = "label";
-    public string? Css { get; init; }
-}
-
-/// <summary>Inputs of <see cref="PemsValidationSummary"/>: the validation summary box (alert alert-danger); the message list is the child content.</summary>
-public sealed record ValidationSummaryOptions : FrameOptions
-{
     public string? Css { get; init; }
 }
 
@@ -189,13 +147,6 @@ public sealed record ColOptions : FrameOptions
 
 // SCRUM-508: the check / switch row and the page-number pager.
 
-/// <summary>Inputs of <see cref="PemsFormGroup"/> (SCRUM-501): the wrapper of one label, its control and its validation message in a form; they are the child content, the spacing is <see cref="Css"/> (<c>mb-3</c>).</summary>
-public sealed record FormGroupOptions : FrameOptions
-{
-    public string? Css { get; init; }
-}
-
-
 /// <summary>Inputs of <see cref="PemsPager"/>: page-number links (<c>pagination</c>); <c>Href</c> holds <c>{page}</c> where the page number goes.</summary>
 public sealed record PagerOptions : FrameOptions
 {
@@ -214,13 +165,6 @@ public sealed record ContentCardOptions : FrameOptions
 {
     /// <summary>The element: div (default), section, article or details.</summary>
     public string As { get; init; } = "div";
-    public string? Css { get; init; }
-}
-
-/// <summary>Inputs of <see cref="PemsPageShell"/>: the outer wrapper of a page: <c>admin</c> (<c>admin-page-shell</c>, the Administration look) or <c>workspace</c> (<c>vs-page</c>, the workspace look).</summary>
-public sealed record PageShellOptions : FrameOptions
-{
-    public string Kind { get; init; } = "workspace";
     public string? Css { get; init; }
 }
 
@@ -247,20 +191,6 @@ public sealed record FlexOptions : FrameOptions
 
 // SCRUM-339 (slice 3): the form-page and detail-page parts.
 
-/// <summary>Inputs of <see cref="PemsHelpText"/>: the muted help line under a form control (<c>form-text</c>).</summary>
-public sealed record HelpTextOptions : FrameOptions
-{
-    /// <summary>The element: div (default), small, span or p.</summary>
-    public string As { get; init; } = "div";
-    public string? Css { get; init; }
-}
-
-/// <summary>Inputs of <see cref="PemsTableScroll"/>: the horizontal-scroll wrapper of a wide table (<c>table-responsive</c>); the table is the child content.</summary>
-public sealed record TableScrollOptions : FrameOptions
-{
-    public string? Css { get; init; }
-}
-
 /// <summary>Inputs of <see cref="PemsTabContent"/>: the container of the tab panes (<c>tab-content</c>); the panes are the child content.</summary>
 public sealed record TabContentOptions : FrameOptions
 {
@@ -285,62 +215,6 @@ public sealed record TabPaneOptions : FrameOptions
     public bool Fade { get; init; }
     /// <summary>The visible pane (<c>active</c>, and <c>show</c> when it fades).</summary>
     public bool Active { get; init; }
-    public string? Css { get; init; }
-}
-
-// SCRUM-339 (slice 4): the parts inside a modal frame (<pems-modal> writes modal, modal-dialog and modal-content).
-
-/// <summary>Inputs of <see cref="PemsModalHeader"/>: the modal header (<c>modal-header</c>) with the title (<c>modal-title</c> in a heading of the given level, the child content) and, when asked, the close button.</summary>
-public sealed record ModalHeaderOptions : FrameOptions
-{
-    /// <summary>Heading level of the title, 1 to 6 (default 6).</summary>
-    public int Level { get; init; } = 6;
-    public string? TitleCss { get; init; }
-    public string? TitleId { get; init; }
-    /// <summary>Write the close button (<c>btn-close</c>, <c>data-bs-dismiss="modal"</c>).</summary>
-    public bool Close { get; init; }
-    /// <summary>The close button's accessible name (already localized).</summary>
-    public string? CloseLabel { get; init; }
-    public string? CloseCss { get; init; }
-    public string? Css { get; init; }
-}
-
-/// <summary>Inputs of <see cref="PemsModalBody"/>: the modal body (<c>modal-body</c>).</summary>
-public sealed record ModalBodyOptions : FrameOptions
-{
-    public string? Css { get; init; }
-}
-
-/// <summary>Inputs of <see cref="PemsModalFooter"/>: the modal footer (<c>modal-footer</c>); the buttons are the child content.</summary>
-public sealed record ModalFooterOptions : FrameOptions
-{
-    public string? Css { get; init; }
-}
-
-// SCRUM-339 (slice 5): the dashboard blocks.
-
-/// <summary>Inputs of <see cref="PemsStat"/>: a labelled number tile of the Administration look (<c>admin-kpi</c> with <c>admin-kpi-label</c> and <c>admin-kpi-value</c>); the value is the child content.</summary>
-public sealed record StatOptions : FrameOptions
-{
-    public string Label { get; init; } = "";
-    public string? Css { get; init; }
-}
-
-/// <summary>Inputs of <see cref="PemsStatGrid"/>: the responsive grid of stat tiles (<c>admin-kpi-grid</c>).</summary>
-public sealed record StatGridOptions : FrameOptions
-{
-    public string? Css { get; init; }
-}
-
-/// <summary>Inputs of <see cref="PemsMetric"/>: a big number (<c>fs-4 fw-bold</c>); the number is the child content.</summary>
-public sealed record MetricOptions : FrameOptions
-{
-    public string? Css { get; init; }
-}
-
-/// <summary>Inputs of <see cref="PemsPageHero"/>: the intro banner under a page title (<c>admin-hero</c>); its text and actions are the child content.</summary>
-public sealed record PageHeroOptions : FrameOptions
-{
     public string? Css { get; init; }
 }
 

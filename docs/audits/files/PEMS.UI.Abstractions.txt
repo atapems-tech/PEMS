@@ -1,14 +1,13 @@
 # path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
-PEMS.UI.Abstractions/BkChartSpec.cs | clean | d9fe7996d0 |  | 
+PEMS.UI.Abstractions/BkChartSpec.cs | clean | 25c0b5c0c6 |  | 
 PEMS.UI.Abstractions/ColumnDescriptor.cs | clean | b052da0707 |  | 
-PEMS.UI.Abstractions/ComponentSettings.cs | clean | 4ac992061f |  | 
+PEMS.UI.Abstractions/ComponentSettings.cs | clean | c1c5c7612f |  | 
 PEMS.UI.Abstractions/DefaultTexts.cs | clean | fa8c828044 |  | 
-PEMS.UI.Abstractions/FieldDescriptor.cs | clean | 96da75ac60 |  | 
-PEMS.UI.Abstractions/FieldMask.cs | clean | c14e18990c |  | 
+PEMS.UI.Abstractions/FieldDescriptor.cs | clean | 1299a8cc57 |  | 
+PEMS.UI.Abstractions/FieldMask.cs | clean | ed3067efa8 |  | 
 PEMS.UI.Abstractions/FormDefinition.cs | clean | a1579d2282 |  | 
 PEMS.UI.Abstractions/IPemsLocale.cs | clean | 07d442c074 |  | 
-PEMS.UI.Abstractions/KpiCardViewModel.cs | clean | 29f192c79d |  | 
-PEMS.UI.Abstractions/PemsJson.cs | clean | 6b9f88a8a3 |  | 
+PEMS.UI.Abstractions/PemsJson.cs | clean | 5ce5190ed9 |  | 
 PEMS.UI.Abstractions/TranslatableText.cs | clean | 13175f223f |  | 
 PEMS.UI.Abstractions/TranslatableTextJsonConverter.cs | clean | 690746d9a0 |  | 
 PEMS.UI.Abstractions/ValueKind.cs | clean | 875869ea09 |  | 

@@ -5,7 +5,7 @@ namespace PEMS.Tests.Web;
 
 /// <summary>
 /// SCRUM-543: date-and-time fields used the native <c>type="datetime-local"</c> input, so a Persian user got a Gregorian picker.
-/// They now use <c>&lt;pems-date time="true"&gt;</c> (Jalali date and time on a Persian page, ISO <c>yyyy-MM-ddTHH:mm</c> posted).
+/// They now use the date-time field (Jalali date and time on a Persian page, ISO <c>yyyy-MM-ddTHH:mm</c> posted).
 /// No view may write a <c>datetime-local</c> input by hand again.
 /// </summary>
 public class NoNativeDateTimeInputTests

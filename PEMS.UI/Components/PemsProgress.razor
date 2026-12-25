@@ -4,7 +4,7 @@
 @inject IPemsLocale Locale
 <div class="@Css" style="@TrackStyle" role="progressbar" aria-valuenow="@Number(Options.Value)" aria-valuemin="0" aria-valuemax="@Number(Options.Max)"
      aria-label="@(Options.Label is null ? null : Locale.Text(Options.Label))" title="@Options.Title">
-    <div class="@BarCss" style="width:@(Number(Percent))%">@ChildContent</div>
+    <div class="@BarCss" style="width:@(Number(Percent))%"></div>
     @if (Options.Segments is not null)
     {
         @foreach (var segment in Options.Segments)
@@ -15,8 +15,6 @@
 </div>
 @code {
     [Parameter, EditorRequired] public ProgressOptions Options { get; set; } = default!;
-    /// <summary>Text shown inside the bar (the tag helper passes what is between its tags).</summary>
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private double Percent => Options.Max <= 0 ? 0 : Math.Clamp(Options.Value * 100 / Options.Max, 0, 100);
     private static string Number(double v) => Math.Round(v, 1).ToString("0.#", CultureInfo.InvariantCulture);

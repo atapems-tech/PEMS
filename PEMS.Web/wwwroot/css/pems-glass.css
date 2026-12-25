@@ -455,7 +455,6 @@ html[dir="rtl"][data-theme="turquoise"] .table-enterprise tbody tr[aria-selected
 [data-theme="turquoise"] .toast.text-bg-danger  { background-color: #9c2b24 !important; color: #fff !important; }
 
 /* وضعیت «معوق» (مکاتبات و ...): متن + آیکون با رنگ متنی AA */
-[data-theme="turquoise"] .pems-due-overdue { color: var(--pems-chart-danger-text); }
 
 /* --- ناحیه‌ی Administration: هدر صفحه با شیب فیروزه‌ای (نه مس) و نشان لاجورد/فیروزه‌ای (آیکون سفید ≥۴.۸:۱) --- */
 [data-theme="turquoise"] .admin-area .admin-hero {

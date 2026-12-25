@@ -1,5 +1,4 @@
-﻿using PEMS.WorkflowPlatform.Entities;
-using PEMS.WorkflowPlatform.Interfaces;
+﻿using PEMS.WorkflowPlatform.Interfaces;
 
 namespace PEMS.Application.DTOs;
 

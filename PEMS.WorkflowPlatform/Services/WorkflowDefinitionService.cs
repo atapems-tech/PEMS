@@ -159,7 +159,7 @@ public class WorkflowDefinitionService : IWorkflowDefinitionService
     private async Task SaveAsync(CancellationToken ct)
     {
         try { await _db.SaveChangesAsync(ct); }
-        catch (DbUpdateConcurrencyException ex)
+        catch (DbUpdateConcurrencyException)
         {
             if (_db is DbContext c) c.ChangeTracker.Clear();
             throw new WorkflowConcurrencyConflictException(T("این Draft گردش‌کار هم‌زمان توسط مدیر دیگری تغییر کرد؛ صفحه را دوباره بارگذاری کنید.", "This workflow draft was changed by another administrator. Reload before continuing."));
@@ -351,13 +351,5 @@ public class WorkflowDefinitionService : IWorkflowDefinitionService
         d.IsActive = false;
         WorkflowConfigAuditWriter.Add(_db, WorkflowConfigAuditActions.DefinitionArchived, actor, definitionId, previous: prev, current: "Archived");
         await _db.SaveChangesAsync(ct);
-    }
-
-    public async Task<IReadOnlyList<WorkflowConfigAudit>> GetAuditAsync(int? definitionId = null, int? versionId = null, CancellationToken ct = default)
-    {
-        var q = _db.WorkflowConfigAudits.AsNoTracking().AsQueryable();
-        if (definitionId.HasValue) q = q.Where(a => a.WorkflowDefinitionId == definitionId);
-        if (versionId.HasValue) q = q.Where(a => a.WorkflowVersionId == versionId);
-        return await q.OrderBy(a => a.WorkflowConfigAuditId).ToListAsync(ct);
     }
 }
