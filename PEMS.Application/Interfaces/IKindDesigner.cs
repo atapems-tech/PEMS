@@ -94,6 +94,14 @@ public interface IKindDesigner
     /// <summary>Creates a model in the module (its slug unique within the module, made from the English name when empty), with no fields yet.</summary>
     [PEMS.Application.Common.PemsOperation("Designer", "CreateModel", "Definitions.Create")]
     Task<(bool Success, string? Error)> CreateModelAsync(string module, string? slug, string titleEn, string titleFa, string actor);
+
+    /// <summary>SCRUM-81: every right of the models, flows and screens of a module with the roles the module gives it to; <paramref name="permission"/> narrows it to one (the form).</summary>
+    [PEMS.Application.Common.PemsOperation("Designer", "ModuleRights", "Definitions.View")]
+    Task<List<RightRow>> ModuleRightsAsync(string module, string? permission = null, string? culture = null);
+
+    /// <summary>SCRUM-81: gives a right of the module to the roles of a comma separated list, in the draft of the module; an empty list takes it out of the module.</summary>
+    [PEMS.Application.Common.PemsOperation("Designer", "SaveRight", "Definitions.Edit")]
+    Task<(bool Success, string? Error)> SaveRightAsync(string module, string permission, string? roles, string actor);
 }
 
 /// <summary>A module on the module page: its settings (draft first), its counts and whether it is published or has a draft.</summary>
@@ -101,6 +109,9 @@ public sealed record ModuleRow(string Module, string En, string Fa, bool Enabled
 
 /// <summary>A model, workflow or screen of a module: its key, the model it belongs to (screens), its own slug and name.</summary>
 public sealed record ModulePartRow(string Kind, string Key, string Model, string Slug, string En, string Fa, bool Published, bool Draft);
+
+/// <summary>SCRUM-81: a right of a module: its permission, the name of the model or screen it is of, what it lets a role do, and the roles that have it (comma separated, empty: nobody).</summary>
+public sealed record RightRow(string Module, string Permission, string Part, string Right, string Roles);
 
 /// <summary>The values of the module forms; <see cref="Taken"/> lists every module slug, <see cref="Models"/> the model slugs of the module (comma separated).</summary>
 public sealed record ModuleValues(string Module, string TitleEn, string TitleFa, string Enabled, string Order, string License, string Taken, string Models);

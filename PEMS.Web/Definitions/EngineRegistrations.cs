@@ -20,6 +20,7 @@ public static partial class EngineRegistrations
         AddFlow(services);
         AddComponents(services);
         AddCutover(services);
+        AddEditor(services);
         return services;
     }
 
@@ -46,6 +47,7 @@ public static partial class EngineRegistrations
     static partial void AddImports(IServiceCollection services);
     static partial void AddComponents(IServiceCollection services);
     static partial void AddCutover(IServiceCollection services);
+    static partial void AddEditor(IServiceCollection services);
     static partial void AddModelSearch(IServiceCollection services);
     static partial void AddModelJobs(IServiceCollection services, IConfiguration configuration);
     static partial void AddFlowJobs(IServiceCollection services, IConfiguration configuration);

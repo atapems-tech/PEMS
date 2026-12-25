@@ -57,6 +57,33 @@ public sealed class ModelFlowEffectsTests
         Assert.Equal("/transitions/0/effects/0/values/title", Assert.Single(SlugWorkflowShape.Validate(JsonNode.Parse(foreignRoot)!.AsObject())).Pointer);
     }
 
+    private static JsonObject WithEffect(string effect) => JsonNode.Parse($$"""{ "transitions": [ { "slug": "calibrate", "effects": [ {{effect}} ] } ] }""")!.AsObject();
+
+    [Theory]   // SCRUM-1266: what the step would refuse when it runs is told before the flow is published
+    [InlineData("""{ "kind": "set-field", "field": "tag", "value": "PT-1" }""", null)]
+    [InlineData("""{ "kind": "set-field", "field": "tag" }""", null)]
+    [InlineData("""{ "kind": "set-field", "field": "next-due", "value": "now" }""", null)]
+    [InlineData("""{ "kind": "set-field", "field": "next-due", "value": "param:due" }""", null)]
+    [InlineData("""{ "kind": "set-field", "field": "next-due", "value": "soon" }""", "/transitions/0/effects/0/value")]
+    [InlineData("""{ "kind": "set-field", "field": "tag", "value": "a text of more than the forty characters a tag may have" }""", "/transitions/0/effects/0/value")]
+    [InlineData("""{ "kind": "set-field", "field": "stage", "value": "calibrating" }""", "/transitions/0/effects/0/field")]
+    [InlineData("""{ "kind": "set-field", "field": "colour", "value": "red" }""", "/transitions/0/effects/0/field")]
+    public void Set_field_writes_a_field_of_the_model_with_a_value_that_fits(string effect, string? pointer)
+        => Assert.Equal(pointer, SlugWorkflowShape.SetFieldsAgainstModel(WithEffect(effect), Instrument()).SingleOrDefault()?.Pointer);
+
+    [Theory]   // SCRUM-1266
+    [InlineData("""{ "kind": "create-record", "model": "work.work-order", "field": "instrument" }""", null)]
+    [InlineData("""{ "kind": "create-record", "model": "work.work-order" }""", null)]
+    [InlineData("""{ "kind": "create-record", "model": "work.work-order", "field": "title" }""", "/transitions/0/effects/0/field")]
+    [InlineData("""{ "kind": "create-record", "model": "work.work-order", "field": "asset" }""", "/transitions/0/effects/0/field")]
+    [InlineData("""{ "kind": "create-record", "model": "work.job", "field": "instrument" }""", "/transitions/0/effects/0/model")]
+    [InlineData("""{ "kind": "create-record", "model": "work.work-order", "each": { "model": "work.job" } }""", "/transitions/0/effects/0/each/model")]
+    public void Create_record_names_a_model_and_its_lookup_back_to_this_one(string effect, string? pointer)
+    {
+        var models = new Dictionary<string, RecordType> { ["work.work-order"] = WorkOrder() };
+        Assert.Equal(pointer, SlugWorkflowShape.CreateRecordsAgainstModels(WithEffect(effect), Instrument(), models).SingleOrDefault()?.Pointer);
+    }
+
     [Fact]
     public void The_new_row_is_built_from_defaults_back_link_and_values()
     {

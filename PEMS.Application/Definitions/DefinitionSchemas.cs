@@ -17,7 +17,20 @@ public interface IDefinitionKindSchema
 /// One property expected at a pointer: name, value type (<see cref="DefinitionValueTypes"/>), required, in how many of the <paramref name="Seen"/> parents it is present, a few values seen, a description,
 /// and where it comes from (<c>schema</c>: declared, <c>inferred</c>: from the published definitions).
 /// </summary>
-public sealed record SchemaProperty(string Name, string Type, bool Required, int Present, int Seen, IReadOnlyList<string> Examples, string? Description, string Source);
+public sealed record SchemaProperty(string Name, string Type, bool Required, int Present, int Seen, IReadOnlyList<string> Examples, string? Description, string Source)
+{
+    /// <summary>SCRUM-1268: what the value is a name of (the <c>of</c> of a catalog line: fields, models, permissions, statuses): the editor offers those names.</summary>
+    public string? Of { get; init; }
+
+    /// <summary>The values a declared line allows (its <c>enum</c>).</summary>
+    public IReadOnlyList<string> Choices { get; init; } = [];
+
+    /// <summary>The value type of the items of a list; empty when it is not known.</summary>
+    public string ItemType { get; init; } = DefinitionValueTypes.Empty;
+
+    /// <summary>The property a plain text in the list stands for (the <c>short</c> of a catalog line): <c>"tag"</c> is <c>{ "key": "tag" }</c>.</summary>
+    public string? Short { get; init; }
+}
 
 /// <summary>
 /// SCRUM-1358: what the catalog adds to the inference of a part. <paramref name="Schema"/>: the declared schema of the document (its keyed places match every entry), resolved in
@@ -152,6 +165,7 @@ public static class DefinitionSchemas
             foreach (var payload in all) Collect(payload, segments, 0, parents, keyed, null, null, false);
         }
 
+        var items = new Dictionary<string, string>(StringComparer.Ordinal);   // SCRUM-1268: what the lists of a property hold: plain texts in every one, or parts
         var stats = new Dictionary<string, (int Present, Dictionary<string, int> Types, List<string> Examples, int Order)>(StringComparer.Ordinal);
         foreach (var parent in parents)
             foreach (var (name, value) in parent)
@@ -159,6 +173,7 @@ public static class DefinitionSchemas
                 if (!stats.TryGetValue(name, out var s)) s = (0, new Dictionary<string, int>(StringComparer.Ordinal), [], stats.Count);
                 var type = DefinitionValueTypes.Of(value);
                 s.Types[type] = s.Types.GetValueOrDefault(type) + 1;
+                if (value is JsonArray { Count: > 0 } list) items[name] = DefinitionParts.IsPlain(list) && items.GetValueOrDefault(name) != DefinitionValueTypes.Object ? DefinitionValueTypes.Text : DefinitionValueTypes.Object;
                 if (value is JsonValue && s.Examples.Count < MaxExamples)
                 {
                     var text = value.GetValueKind() == JsonValueKind.String ? value.GetValue<string>() : value.ToJsonString();
@@ -169,7 +184,7 @@ public static class DefinitionSchemas
 
         return stats
             .Select(p => new SchemaProperty(p.Key, p.Value.Types.OrderByDescending(t => t.Value).ThenBy(t => t.Key, StringComparer.Ordinal).First().Key,
-                parents.Count >= 2 && p.Value.Present == parents.Count, p.Value.Present, parents.Count, p.Value.Examples, null, "inferred"))
+                parents.Count >= 2 && p.Value.Present == parents.Count, p.Value.Present, parents.Count, p.Value.Examples, null, "inferred") { ItemType = items.GetValueOrDefault(p.Key, DefinitionValueTypes.Empty) })
             .OrderByDescending(p => p.Required).ThenByDescending(p => p.Present).ThenBy(p => stats[p.Name].Order)
             .ToList();
     }
@@ -242,7 +257,12 @@ public static class DefinitionSchemas
             var ps = Deref(root, p.Value) as JsonObject;
             var examples = (ps?["enum"] as JsonArray)?.Where(e => e is not null).Take(MaxExamples).Select(e => e!.GetValueKind() == JsonValueKind.String ? e.GetValue<string>() : e.ToJsonString()).ToList() ?? new List<string>();
             var description = DefinitionCatalog.Text((p.Value as JsonObject)?["description"], culture) ?? DefinitionCatalog.Text(ps?["description"], culture);
-            return new SchemaProperty(p.Key, DefinitionValueTypes.OfSchema(ps), required.Contains(p.Key), 0, 0, examples, description, "schema");
+            string? Hint(string name) => ((p.Value as JsonObject)?[name] ?? ps?[name])?.ToString();
+            return new SchemaProperty(p.Key, DefinitionValueTypes.OfSchema(ps), required.Contains(p.Key), 0, 0, examples, description, "schema")
+            {
+                Of = Hint("of"), Short = Hint("short"), Choices = (ps?["enum"] as JsonArray)?.OfType<JsonValue>().Select(e => e.ToString()).ToList() ?? [],
+                ItemType = ps?["items"] is { } items ? DefinitionValueTypes.OfSchema(Deref(root, items)) : DefinitionValueTypes.Empty,
+            };
         }).ToList();
     }
 
@@ -289,7 +309,8 @@ public static class DefinitionSchemas
     {
         var seen = inferred.ToDictionary(p => p.Name, StringComparer.Ordinal);
         var merged = declared.Select(d => seen.TryGetValue(d.Name, out var i)
-            ? d with { Type = d.Type == DefinitionValueTypes.Empty ? i.Type : d.Type, Present = i.Present, Seen = i.Seen, Examples = d.Examples.Count > 0 ? d.Examples : i.Examples }
+            ? d with { Type = d.Type == DefinitionValueTypes.Empty ? i.Type : d.Type, Present = i.Present, Seen = i.Seen, Examples = d.Examples.Count > 0 ? d.Examples : i.Examples,
+                ItemType = d.ItemType == DefinitionValueTypes.Empty ? i.ItemType : d.ItemType }
             : d).ToList();
         var names = declared.Select(d => d.Name).ToHashSet(StringComparer.Ordinal);
         merged.AddRange(inferred.Where(i => !names.Contains(i.Name)));

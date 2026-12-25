@@ -79,6 +79,50 @@ public static partial class SlugWorkflowShape
     }
 
     /// <summary>
+    /// SCRUM-1266: set-field against the model of the flow: <c>field</c> is a field of it that an effect may write (not its status, not a rollup) and a fixed <c>value</c> fits it. A step with
+    /// such an effect is refused when it runs, so it is told before the flow is published.
+    /// </summary>
+    public static IReadOnlyList<DefinitionFieldError> SetFieldsAgainstModel(JsonObject root, RecordType model)
+    {
+        var errors = new List<DefinitionFieldError>();
+        var status = ModelFlow.StatusField(model)?.Name;
+        foreach (var (effect, at) in OfKind(root, "set-field"))
+        {
+            if (KindChecks.Str(effect["field"]) is not { } slug) continue;   // told by the shape
+            if (model.Field(slug) is not { } field) errors.Add(new(at + "/field", "unknown-field", "Def_Err_UnknownField", $"'{slug}' is not a field of the model {model.Key}."));
+            else if (slug == status) errors.Add(new(at + "/field", "status-field", "Def_Err_Type", "set-field never names the status; the step itself changes it."));
+            else if (field.Rollup is not null) errors.Add(new(at + "/field", "computed-field", "Def_Err_Type", $"'{slug}' is worked out from other records, no effect writes it."));
+            else if (!Fits(field, KindChecks.Str(effect["value"]))) errors.Add(new(at + "/value", "wrong-value", "Def_Err_Type", $"The value does not fit the field '{slug}' ({field.Type})."));
+        }
+        return errors;
+    }
+
+    /// <summary>Whether a set-field value can be stored in <paramref name="field"/>; no value (it clears the field), a posted value and the actor's employee are known only when the step runs.</summary>
+    private static bool Fits(RecordField field, string? value)
+        => value is null || value.StartsWith(ModelFlows.PostedPrefix, StringComparison.Ordinal) || (value == ModelFlows.ActorEmployee && field.Type is "number" or "lookup")
+            || RecordValues.Convert(field, ModelFlows.SetText(field, value), "user") is not EntityJson.NotConvertible;
+
+    /// <summary>
+    /// SCRUM-1266: create-record against the models (<paramref name="models"/>, as they will be published): the model (and the one <c>each</c> reads) exists, and <c>field</c> is a lookup of it
+    /// that does not point to another model than <paramref name="source"/>, because the new record keeps the id of this one there.
+    /// </summary>
+    public static IReadOnlyList<DefinitionFieldError> CreateRecordsAgainstModels(JsonObject root, RecordType source, IReadOnlyDictionary<string, RecordType> models)
+    {
+        var errors = new List<DefinitionFieldError>();
+        foreach (var (effect, at) in OfKind(root, "create-record"))
+        {
+            if (KindChecks.Str((effect["each"] as JsonObject)?["model"]) is { } each && !models.ContainsKey(each))
+                errors.Add(new(at + "/each/model", "unknown-model", "Def_Err_UnknownField", $"The model {each} does not exist."));
+            if (KindChecks.Str(effect["model"]) is not { } key) continue;
+            if (!models.TryGetValue(key, out var target)) errors.Add(new(at + "/model", "unknown-model", "Def_Err_UnknownField", $"The model {key} does not exist."));
+            else if (KindChecks.Str(effect["field"]) is { } link
+                && (target.Field(link) is not { Type: "lookup" } back || (back.Target != source.Key && RecordSql.IsModelKey(back.Target, out _, out _))))
+                errors.Add(new(at + "/field", "not-a-link", "Def_Err_UnknownField", $"field is a lookup of {key} to {source.Key}: the new record keeps this one there."));
+        }
+        return errors;
+    }
+
+    /// <summary>
     /// SCRUM-1304 (E1-B4): the <c>values</c> of each create-record effect name fields of its target model (<paramref name="targets"/>: the models by key, as they will be published; a target
     /// not in it is not checked here).
     /// </summary>
@@ -168,16 +212,21 @@ public sealed class ModelFlowKeyedCheck(PEMSDbContext db, IServiceProvider servi
         var registry = services.GetRequiredService<RecordTypeRegistry>();
         if ((await ModelAsync(app, KindChecks.Str(root["of"]) ?? key, ct) ?? await FlowPlace.TypeAsync(registry, key, payloadJson, ct)) is not { } model) return [];
         var errors = SlugWorkflowShape.AgainstModel(root, model).ToList();
+        if (ModelFlow.StatusField(model) is null) errors.Add(new("/statuses", "no-status-field", "Def_Err_UnknownField", $"The model {model.Key} has no field of the type status to keep the status in."));   // SCRUM-1266
         // SCRUM-1304 (E1-B4): the values of create-record name fields of the target
         var targets = new Dictionary<string, RecordType>(StringComparer.Ordinal);
         var effects = SlugWorkflowShape.EffectsOf(root).ToList();
         foreach (var target in effects.Where(e => KindChecks.Str(e["kind"]) is "create-record" or "update-records")
-                     .Concat(effects.SelectMany(e => (e["children"] as JsonArray ?? []).OfType<JsonObject>())).Select(e => KindChecks.Str(e["model"]))   // SCRUM-1304 (E1-B9): the children of a clone
+                     .Concat(effects.SelectMany(e => (e["children"] as JsonArray ?? []).Append(e["each"]).OfType<JsonObject>())).Select(e => KindChecks.Str(e["model"]))   // SCRUM-1304 (E1-B9): the children of a clone
                      .OfType<string>().Distinct(StringComparer.Ordinal))
             if ((target == model.Key ? model : await ModelAsync(app, target, ct)) is { } found) targets[target] = found;
-        errors.AddRange(SlugWorkflowShape.ValuesAgainstTargets(root, targets));
-        errors.AddRange(SlugWorkflowShape.OfEnter(root, r => [.. SlugWorkflowShape.ValuesAgainstTargets(r, targets), .. SlugWorkflowShape.UpdateRecordsAgainstModels(r, model, targets)]));   // SCRUM-1069
-        errors.AddRange(SlugWorkflowShape.UpdateRecordsAgainstModels(root, model, targets));   // SCRUM-1304 (E1-B8)
+        IEnumerable<DefinitionFieldError> Effects(JsonObject of) =>
+        [
+            .. SlugWorkflowShape.SetFieldsAgainstModel(of, model), .. SlugWorkflowShape.CreateRecordsAgainstModels(of, model, targets),   // SCRUM-1266
+            .. SlugWorkflowShape.ValuesAgainstTargets(of, targets), .. SlugWorkflowShape.UpdateRecordsAgainstModels(of, model, targets),   // SCRUM-1304 (E1-B8)
+        ];
+        errors.AddRange(Effects(root));
+        errors.AddRange(SlugWorkflowShape.OfEnter(root, Effects));   // SCRUM-1069
         errors.AddRange(SlugWorkflowShape.CloneAgainstModels(root, model, targets));           // SCRUM-1304 (E1-B9)
         // SCRUM-1304 (E1-B10): a responsibility owner names a responsibility row
         var keys = (root["statuses"] as JsonArray ?? []).SelectMany(s => SlugWorkflowShape.Owners(s as JsonObject, "")).Select(o => o.Owner)

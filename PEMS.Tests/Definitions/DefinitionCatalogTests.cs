@@ -191,6 +191,10 @@ public sealed class DefinitionCatalogTests
         Assert.True(JsonNode.DeepEquals(before["forms"], draft["forms"]));
         Assert.Equal(new[] { ("screen", "desk.old-board"), ("page", "old-board") }, DefinitionSections.Replaced("screen", "desk.board", draft));
 
+        // SCRUM-88: a flow is opened with all its sections by the name of the workflow it holds
+        var flow = await ServedDefinitions.FindAsync(world.New().Definitions, "core:workflow:desk-item-flow" + ServedDefinitions.StoredMark);
+        Assert.Equal(("flow", null), (flow!.Row.Kind, flow.Held));
+
         // a reference that names nothing is refused with the plain name
         var none = await world.New().Designer.SetValueAsync("core:screen:desk.none@stored", "/screen/replaces", "[]", User);
         Assert.False(none.Success);
@@ -218,7 +222,7 @@ public sealed class DefinitionCatalogTests
         Assert.Equal("schema", sections["import"]["source"]);
         Assert.Contains("staged imports", (string)sections["import"]["description"]!);
         Assert.Contains(Uri.EscapeDataString(stored), (string)sections["import"]["editUrl"]!);
-        Assert.Contains("designer-set-value", (string)sections["import"]["editUrl"]!);
+        Assert.Contains("designer-part", (string)sections["import"]["editUrl"]!);
 
         // the same model by its plain reference is its old document: the properties the mapping table gives, described from the same catalog
         var old = (await world.New().GridAsync(s => new DefinitionSchemaGridProvider(s), null, ("ref", plain), ("pointer", "/"))).ToDictionary(p => (string)p["name"]!);

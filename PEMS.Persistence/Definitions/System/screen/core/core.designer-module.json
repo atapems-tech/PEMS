@@ -118,6 +118,20 @@
                 }
               },
               {
+                "id": "preview",
+                "component": "button",
+                "settings": {
+                  "tone": "neutral"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Preview",
+                    "fa": "پیش‌نمایش"
+                  },
+                  "href": "/preview/definition?ref=core:module:{{params.module|url}}"
+                }
+              },
+              {
                 "id": "editor",
                 "component": "button",
                 "settings": {
@@ -640,6 +654,199 @@
                 }
               },
               {
+                "id": "rights-title",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "rights-title",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 2,
+                      "text": {
+                        "en": "Who may do what",
+                        "fa": "چه کسی چه کاری می‌تواند بکند"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": {
+                        "en": "Every right of the models, flows and pages of the module, and the roles that get it when the module is published. A right without a role is nobody's, except the system administrator's.",
+                        "fa": "همه‌ی حق‌های مدل‌ها، گردش‌کارها و صفحه‌های ماژول و نقش‌هایی که با انتشار ماژول آن را می‌گیرند. حق بدون نقش از آن هیچ‌کس نیست، جز مدیر سامانه."
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "rights",
+                "component": "data-grid",
+                "settings": {
+                  "selectable": false,
+                  "variant": "embedded",
+                  "density": "compact"
+                },
+                "inputs": {
+                  "id": "rights",
+                  "url": "/d/designer-module-rights?f.module=eq:{{params.module|url}}",
+                  "idField": "permission",
+                  "columns": [
+                    {
+                      "key": "part",
+                      "header": {
+                        "en": "Part",
+                        "fa": "بخش"
+                      },
+                      "width": 240,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "right",
+                      "header": {
+                        "en": "Right",
+                        "fa": "حق"
+                      },
+                      "width": 220,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "roles",
+                      "header": {
+                        "en": "Roles",
+                        "fa": "نقش‌ها"
+                      },
+                      "width": 320,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "edit",
+                          "label": {
+                            "en": "Choose roles",
+                            "fa": "انتخاب نقش‌ها"
+                          },
+                          "url": "/f/designer-module-right?module={raw.module}&permission={raw.permission}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ],
+                  "texts": {
+                    "empty": {
+                      "en": "The module has no model, flow or page yet",
+                      "fa": "ماژول هنوز مدل، گردش‌کار یا صفحه‌ای ندارد"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "parts-title",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "parts-title",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 2,
+                      "text": {
+                        "en": "The other parts of the module",
+                        "fa": "بخش‌های دیگر ماژول"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": {
+                        "en": "The menu, the rights of the roles, the settings and the data the module brings. Open a part to change it with its own inputs.",
+                        "fa": "منو، حق‌های نقش‌ها، تنظیمات و داده‌هایی که ماژول با خود می‌آورد. هر بخش را باز کنید تا با ورودی‌های خودش تغییرش دهید."
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "parts",
+                "component": "data-grid",
+                "settings": {
+                  "selectable": false,
+                  "variant": "embedded",
+                  "density": "compact"
+                },
+                "inputs": {
+                  "id": "parts",
+                  "url": "/d/definition-schema-grid?f.ref=eq:core:module:{{params.module|url}}@stored&f.pointer=eq:/",
+                  "idField": "rowId",
+                  "columns": [
+                    {
+                      "key": "name",
+                      "header": {
+                        "en": "Part",
+                        "fa": "بخش"
+                      },
+                      "width": 140,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "description",
+                      "header": {
+                        "en": "What it says",
+                        "fa": "چه می‌گوید"
+                      },
+                      "width": 420,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "present",
+                      "header": {
+                        "en": "Written",
+                        "fa": "نوشته‌شده"
+                      },
+                      "width": 100,
+                      "sortable": false,
+                      "filterable": false,
+                      "type": "bool"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 160,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "open",
+                          "url": "{raw.openUrl}",
+                          "method": "get",
+                          "showWhen": "row.openUrl != ''",
+                          "icon": "bi-box-arrow-in-down-right"
+                        },
+                        {
+                          "key": "edit",
+                          "url": "{raw.editUrl}",
+                          "method": "get",
+                          "showWhen": "row.editUrl != ''"
+                        }
+                      ]
+                    }
+                  ],
+                  "texts": {
+                    "empty": {
+                      "en": "Nothing to show yet",
+                      "fa": "هنوز چیزی برای نمایش نیست"
+                    }
+                  }
+                }
+              },
+              {
                 "id": "problems-title",
                 "component": "content-blocks",
                 "inputs": {
@@ -924,6 +1131,94 @@
             }
           ]
         }
+      },
+      "designer-module-right": {
+        "version": 1,
+        "title": {
+          "en": "Roles of a right",
+          "fa": "نقش‌های یک حق"
+        },
+        "description": {
+          "en": "Choose the roles that get a right of the module (module page)",
+          "fa": "انتخاب نقش‌هایی که یک حق ماژول را می‌گیرند (صفحه‌ی ماژول)"
+        },
+        "payload": {
+          "id": "designer-module-right",
+          "title": {
+            "en": "Roles of a right",
+            "fa": "نقش‌های یک حق"
+          },
+          "submitLabel": {
+            "en": "Save",
+            "fa": "ذخیره"
+          },
+          "actionKey": "designer-save-right",
+          "permission": "Definitions.Edit",
+          "columns": 1,
+          "warnOnLeave": true,
+          "load": {
+            "model": "Designer",
+            "action": "ModuleRights",
+            "args": {
+              "module": "param:module",
+              "permission": "param:permission",
+              "culture": "context:culture"
+            }
+          },
+          "fields": [
+            {
+              "name": "module",
+              "label": {
+                "en": "Module",
+                "fa": "ماژول"
+              },
+              "kind": "text",
+              "hidden": true,
+              "maxLength": 60
+            },
+            {
+              "name": "permission",
+              "label": {
+                "en": "Permission",
+                "fa": "مجوز"
+              },
+              "kind": "text",
+              "hidden": true,
+              "maxLength": 200
+            },
+            {
+              "name": "part",
+              "label": {
+                "en": "Part",
+                "fa": "بخش"
+              },
+              "kind": "text",
+              "readOnly": true
+            },
+            {
+              "name": "right",
+              "label": {
+                "en": "Right",
+                "fa": "حق"
+              },
+              "kind": "text",
+              "readOnly": true
+            },
+            {
+              "name": "roles",
+              "label": {
+                "en": "Roles",
+                "fa": "نقش‌ها"
+              },
+              "kind": "tags",
+              "maxLength": 4000,
+              "helpText": {
+                "en": "Type the role names. They get the right when the module is published. Without a role the module gives it to nobody; a role that has it already keeps it until it is taken back on the page of roles.",
+                "fa": "نام نقش‌ها را بنویسید. با انتشار ماژول این حق را می‌گیرند. بدون نقش، ماژول آن را به کسی نمی‌دهد؛ نقشی که از پیش آن را دارد نگهش می‌دارد تا در صفحه‌ی نقش‌ها پس گرفته شود."
+              }
+            }
+          ]
+        }
       }
     },
     "sources": {
@@ -947,6 +1242,30 @@
             "args": {
               "module": "param:module",
               "kind": "param:kind",
+              "culture": "context:culture"
+            }
+          }
+        }
+      },
+      "designer-module-rights": {
+        "version": 1,
+        "title": {
+          "en": "Designer: rights of a module",
+          "fa": "طراح: حق‌های یک ماژول"
+        },
+        "description": {
+          "en": "Every right of a module with the roles that get it (f.module=eq:slug).",
+          "fa": "همه‌ی حق‌های یک ماژول با نقش‌هایی که آن را می‌گیرند (f.module=eq:slug)."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "permission": "Definitions.View",
+          "parameters": {
+            "model": "Designer",
+            "action": "ModuleRights",
+            "args": {
+              "module": "param:module",
               "culture": "context:culture"
             }
           }
@@ -1013,6 +1332,36 @@
               "enabled": "field:enabled",
               "order": "field:order",
               "license": "field:license",
+              "actor": "context:userName"
+            }
+          }
+        }
+      },
+      "designer-save-right": {
+        "version": 1,
+        "title": {
+          "en": "Save the roles of a right",
+          "fa": "ذخیره‌ی نقش‌های یک حق"
+        },
+        "description": {
+          "en": "Give a right of the module to roles, in the draft",
+          "fa": "دادن یک حق ماژول به نقش‌ها، در پیش‌نویس"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "success": {
+            "en": "Saved in the draft; it counts once the module is published.",
+            "fa": "در پیش‌نویس ذخیره شد؛ با انتشار ماژول اثر می‌کند."
+          },
+          "redirect": "/p/designer-module?module={module}",
+          "parameters": {
+            "model": "Designer",
+            "action": "SaveRight",
+            "args": {
+              "module": "field:module",
+              "permission": "field:permission",
+              "roles": "field:roles",
               "actor": "context:userName"
             }
           }
