@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Domain.Common;
 using PEMS.Domain.Entities;
@@ -7,11 +6,9 @@ using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Rcm;
 
-/// <summary>کاتالوگ ISO 14224، گزارش پوشش بر پایه‌ی تخصیص، جستجوی تجهیز با خط‌تیره، و بررسی کلیدهای Resource دو فرهنگ.</summary>
+/// <summary>گزارش پوشش بر پایه‌ی تخصیص.</summary>
 public class RcmCatalogCoverageAndSearchTests
 {
-    // ---------- catalog ----------
-
     // ---------- coverage ----------
 
     [Fact]
@@ -93,88 +90,5 @@ public class RcmCatalogCoverageAndSearchTests
             ((string?)export["handler"], (string?)export["permission"], (string?)export["parameters"]!["format"], (string?)export["parameters"]!["dataSource"]));
         Assert.Equal(["Tag", "Name", "Class", "Area", "Unit", "Criticality"], ((System.Text.Json.Nodes.JsonArray)export["parameters"]!["columns"]!).Select(c => (string?)c!["header"]!["en"]));
         Assert.Contains("/a/strategy-uncovered-csv", ShippedDefinitions.Text("page", "strategy-coverage"));
-    }
-
-    // ---------- scripts stay in sync with the code ----------
-
-    [Fact]
-    public void StandaloneDryRunSqlFile_IsIdenticalToTheEmbeddedConstant()
-    {
-        var file = File.ReadAllText(Path.Combine(RepoRoot(), "scripts", "rcm", "rcm-dry-run-report.sql")).ReplaceLineEndings("\n").Trim();
-        var embedded = PEMS.Persistence.DataMigrations.RcmDataMigrationSql.DryRunReportSql.ReplaceLineEndings("\n").Trim();
-        Assert.Equal(embedded, file);
-    }
-
-    // ---------- localization completeness (issue 24) ----------
-
-    private static string RepoRoot([System.Runtime.CompilerServices.CallerFilePath] string sourceFile = "")
-    {
-        var dir = new DirectoryInfo(Path.GetDirectoryName(sourceFile)!);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "PEMS.slnx"))) dir = dir.Parent;
-        return dir?.FullName ?? throw new InvalidOperationException("Repo root (PEMS.slnx) not found.");
-    }
-
-    private static HashSet<string> ResxKeys(string file)
-        => Regex.Matches(File.ReadAllText(file), "<data name=\"([^\"]+)\"").Select(m => m.Groups[1].Value).ToHashSet();
-
-    [Fact]
-    public void EveryRcmResourceKeyUsedInCodeAndViews_ExistsInBothCultures()
-    {
-        var root = RepoRoot();
-        var en = ResxKeys(Path.Combine(root, "PEMS.Web", "Resources", "SharedResource.resx"));
-        var fa = ResxKeys(Path.Combine(root, "PEMS.Web", "Resources", "SharedResource.fa.resx"));
-
-        var used = new HashSet<string>();
-        foreach (var project in new[] { "PEMS.Web", "PEMS.Application", "PEMS.Persistence" })
-        {
-            var files = Directory.EnumerateFiles(Path.Combine(root, project), "*.*", SearchOption.AllDirectories)
-                .Where(f => (f.EndsWith(".cs") || f.EndsWith(".cshtml")) && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
-                            && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}") && !f.Contains("Migrations"));
-            foreach (var f in files)
-                foreach (Match m in Regex.Matches(File.ReadAllText(f), "\"((?:Rcm|Error)_[A-Za-z_]*[A-Za-z])\""))
-                    used.Add(m.Groups[1].Value);
-        }
-
-        // کلیدهای خانواده‌ی پویا (Rcm_<Group>_<Code>) از روی کدهای واقعی تولید می‌شوند
-        void Family(string group, IEnumerable<string> codes) { foreach (var c in codes) used.Add($"Rcm_{group}_{c}"); }
-        Family("StrategyType", RcmCodes.StrategyType.All);
-        Family("Consequence", RcmCodes.Consequence.All);
-        Family("Frequency", RcmCodes.Frequency.All);
-        Family("Trigger", RcmCodes.Trigger.All);
-        Family("MeterType", RcmCodes.MeterType.All);
-        Family("TaskType", RcmCodes.TaskType.All);
-        Family("Source", RcmCodes.Source.All);
-        Family("Status", RcmCodes.Status.All);
-        Family("Criticality", new[] { "A", "B", "C", "Unrated" });
-        Family("ScheduleMode", new[] { "Fixed", "Floating" });
-        Family("OverrideStatus", new[] { "None", "Pending", "Approved", "Rejected" });
-        Family("HistoryAction", new[] { "Created", "Edited", "Submitted", "Approved", "Rejected", "Activated", "NewVersion", "Superseded",
-            "Retired", "Deactivated", "Assigned", "Unassigned", "OverrideRequested", "OverrideApproved", "OverrideRejected" });
-        foreach (var c in new[] { "AlreadyAssigned", "ConflictingStrategy", "CriticalityBlocks", "ClassMismatch" })
-        { used.Add("Rcm_Bulk_" + c); used.Add("Rcm_Err_Bulk_" + c); }
-        used.Add("Rcm_Bulk_NotFound");
-
-        used.RemoveWhere(k => k is "Rcm_Err_" or "Rcm_Bulk_");
-        Assert.NotEmpty(used);
-        var missingEn = used.Where(k => !en.Contains(k)).OrderBy(k => k).ToList();
-        var missingFa = used.Where(k => !fa.Contains(k)).OrderBy(k => k).ToList();
-        Assert.True(missingEn.Count == 0, "Missing in SharedResource.resx: " + string.Join(", ", missingEn));
-        Assert.True(missingFa.Count == 0, "Missing in SharedResource.fa.resx: " + string.Join(", ", missingFa));
-    }
-
-    [Fact]
-    public void RcmResources_HaveIdenticalKeySetsInBothCultures_AndPersianIsActuallyPersian()
-    {
-        var root = RepoRoot();
-        var faText = File.ReadAllText(Path.Combine(root, "PEMS.Web", "Resources", "SharedResource.fa.resx"));
-        var en = ResxKeys(Path.Combine(root, "PEMS.Web", "Resources", "SharedResource.resx")).Where(k => k.StartsWith("Rcm_") || k.StartsWith("Error_")).ToHashSet();
-        var fa = ResxKeys(Path.Combine(root, "PEMS.Web", "Resources", "SharedResource.fa.resx")).Where(k => k.StartsWith("Rcm_") || k.StartsWith("Error_")).ToHashSet();
-
-        Assert.Empty(en.Except(fa));
-        Assert.Empty(fa.Except(en));
-
-        // هر مقدار فارسی Rcm_Err_* باید حداقل یک حرف فارسی داشته باشد (نه کپی انگلیسی)
-        foreach (Match m in Regex.Matches(faText, "<data name=\"(Rcm_Err_[^\"]+)\"[^>]*><value>([^<]*)</value>"))
-            Assert.True(Regex.IsMatch(m.Groups[2].Value, "[؀-ۿ]"), m.Groups[1].Value);
     }
 }

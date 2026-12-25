@@ -102,7 +102,7 @@ public class MaintenanceStrategy : BaseEntity
     // ==============================================================================
     // تعریف کار (Task) طبق JA1011
     // ==============================================================================
-    // کد ثابت RcmCodes.TaskType
+    // کد ثابت نوع کار (گزینه‌های مدل maintenance.strategy)
     public string? TaskType { get; set; }
 
     // رشته‌ی مسئول انجام کار (Discipline) - به WO تولیدشده کپی می‌شود
@@ -126,15 +126,15 @@ public class MaintenanceStrategy : BaseEntity
     public int? PfIntervalDays { get; set; }
     public int? InspectionIntervalDays { get; set; }
 
-    // منبع تصمیم (RcmCodes.Source) و تاریخ بازنگری دوره‌ای
+    // منبع تصمیم و تاریخ بازنگری دوره‌ای
     public string? Source { get; set; }
     public DateTime? ReviewDate { get; set; }
 
     // ==============================================================================
-    // چرخه‌عمر و نسخه‌بندی (RcmCodes.Status): Draft → InReview → Approved → Active →
+    // چرخه‌عمر و نسخه‌بندی: Draft → InReview → Approved → Active →
     // Superseded/Retired. نسخه‌ی تاییدشده هرگز ویرایش درجا نمی‌شود؛ تغییر = نسخه‌ی جدید.
     // ==============================================================================
-    public string Status { get; set; } = RcmCodes.Status.Draft;
+    public string Status { get; set; } = "Draft";
 
     public int VersionNumber { get; set; } = 1;
 

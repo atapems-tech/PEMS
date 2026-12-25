@@ -19,7 +19,7 @@ public class MaintenanceStrategyHistory
 
     public int VersionNumber { get; set; }
 
-    // RcmCodes.HistoryAction
+    // Created, Edited, Submitted, Approved, Rejected, Activated, NewVersion, Superseded, Retired, Deactivated, Assigned, Unassigned, OverrideRequested, OverrideApproved, OverrideRejected
     [MaxLength(30)]
     public string Action { get; set; } = string.Empty;
 

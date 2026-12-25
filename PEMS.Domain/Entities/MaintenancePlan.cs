@@ -31,7 +31,7 @@ public class MaintenancePlan : BaseEntity
     public int? MaintenanceStrategyAssignmentId { get; set; }
     public MaintenanceStrategyAssignment? MaintenanceStrategyAssignment { get; set; }
 
-    // سیاست زمان‌بندی (RcmCodes.ScheduleMode): Fixed = لنگر روی سررسید قبلی، Floating = از تاریخ تکمیل
+    // سیاست زمان‌بندی (ScheduleMode): Fixed = لنگر روی سررسید قبلی، Floating = از تاریخ تکمیل
     public string ScheduleMode { get; set; } = "Fixed";
 
     // آخرین تاریخ تکمیل واقعی Work Order (برای سیاست Floating)

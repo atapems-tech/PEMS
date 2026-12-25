@@ -24,8 +24,8 @@ public class MaintenanceStrategyAssignment : BaseEntity
     public int EquipmentId { get; set; }
     public Equipment? Equipment { get; set; }
 
-    // RcmCodes.AssignmentStatus
-    public string Status { get; set; } = RcmCodes.AssignmentStatus.Active;
+    // Active, Suspended, Retired
+    public string Status { get; set; } = "Active";
 
     public DateTime AssignedDate { get; set; } = DateTime.Now;
 
@@ -40,8 +40,8 @@ public class MaintenanceStrategyAssignment : BaseEntity
     [MaxLength(1000)]
     public string? OverrideJustification { get; set; }
 
-    // RcmCodes.OverrideStatus
-    public string OverrideStatus { get; set; } = RcmCodes.OverrideStatus.None;
+    // None, Pending, Approved, Rejected
+    public string OverrideStatus { get; set; } = "None";
 
     public int? OverrideRequestedByEmployeeId { get; set; }
     public int? OverrideApprovedByEmployeeId { get; set; }
