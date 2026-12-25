@@ -997,7 +997,11 @@
     "permission-set.role": { "type": "object", "description": { "en": "The inputs of permission-set.role.", "fa": "ورودی‌های permission-set.role." }, "properties": {
       "name": { "description": { "en": "The name of the part.", "fa": "نام این بخش." } },
       "title": { "description": { "en": "The title, in fa and en.", "fa": "عنوان، به فارسی و انگلیسی." } },
-      "description": { "description": { "en": "A description, in fa and en where it is shown.", "fa": "توضیح؛ اگر نشان داده شود به فارسی و انگلیسی." } }
+      "description": { "description": { "en": "A description, in fa and en where it is shown.", "fa": "توضیح؛ اگر نشان داده شود به فارسی و انگلیسی." } },
+      "system": { "type": "boolean", "description": { "en": "A base role of the platform: it cannot be deleted, its name needs no module, and what is empty of a stored one is filled.", "fa": "نقش پایه سامانه: حذف نمی‌شود، نامش به ماژول نیاز ندارد و جای خالی نقش ذخیره‌شده پر می‌شود." } },
+      "domain": { "description": { "en": "The area of responsibility the role list groups by.", "fa": "حوزه مسئولیتی که فهرست نقش‌ها بر پایه آن گروه‌بندی می‌شود." } },
+      "category": { "description": { "en": "The kind of role: Platform, Domain, Functional (the default) or ReadOnly.", "fa": "نوع نقش: Platform، Domain، Functional (پیش‌فرض) یا ReadOnly." } },
+      "sortOrder": { "description": { "en": "The place in the role list, a whole number.", "fa": "جای نقش در فهرست، یک عدد صحیح." } }
     } },
     "permission-set.grant": { "type": "object", "description": { "en": "The inputs of permission-set.grant.", "fa": "ورودی‌های permission-set.grant." }, "properties": {
       "permission": { "description": { "en": "The permission a user needs for this part.", "fa": "مجوزی که کاربر برای این بخش لازم دارد." } },

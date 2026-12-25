@@ -1,25 +1,15 @@
+using PEMS.Persistence.Initialization;
+
 namespace PEMS.Web.Definitions;
 
 /// <summary>
 /// SCRUM-767: the module-as-data appliers (ADR-0017) in their one order: the record tables, the permission sets (permissions, roles,
-/// default grants), the reference data (the help articles are reference data of the help models) and the workflows. Each is idempotent and additive. The application runs them
-/// at start; SCRUM-1272: a package's definitions are drafts until they are published, so <see cref="ModuleDataOnPublish"/> runs them after
+/// default grants), the reference data (the help articles are reference data of the help models) and the workflows. Each is idempotent and additive. They are a part of the
+/// install of a version (<see cref="InstallParts"/>); SCRUM-1272: a package's definitions are drafts until they are published, so <see cref="ModuleDataOnPublish"/> runs them after
 /// the publish (before, the migrator center ran them after it shipped definitions), and a grant, a table or a menu takes effect at once.
 /// </summary>
 public static class ModuleDataAppliers
 {
-    /// <summary>
-    /// SCRUM-767: the start runs every applier and ends with one line that says whether everything was updated (each problem is logged by its own applier above it).
-    /// SCRUM-1359: returns the number of problems, for the start report.
-    /// </summary>
-    public static async Task<int> StartAsync(IServiceProvider services, ILogger logger, CancellationToken ct = default)
-    {
-        var problems = await ApplyAsync(services, ct);
-        if (problems.Count == 0) logger.LogInformation("Module data: everything of this version is applied.");
-        else logger.LogWarning("Module data: {Count} problem(s); these parts were NOT updated: {Problems}", problems.Count, string.Join(" | ", problems.Take(10)));
-        return problems.Count;
-    }
-
     /// <summary>Runs every applier; returns the problems they reported (each applier also logs its own).</summary>
     public static async Task<IReadOnlyList<string>> ApplyAsync(IServiceProvider services, CancellationToken ct = default)
     {
@@ -42,8 +32,6 @@ public static class ModuleDataAppliers
         problems.AddRange(await PermissionSetApplier.ApplyAsync(services, ct));
         // SCRUM-1001: value lists and sample rows of the modules into their record types (samples only where Definitions:Samples:Apply is true)
         problems.AddRange(await RecordReferenceDataApplier.ApplyAsync(services, ct));
-        // SCRUM-1130: the models that keep a row for every row of a platform table get the missing ones
-        problems.AddRange(await RecordFollows.ApplyAsync(services, ct));
         // SCRUM-999: the workflow definitions of the modules (new: published; changed: upstream draft for review)
         problems.AddRange(await PEMS.Persistence.Workflow.WorkflowDefinitionApplier.ApplyAsync(services, ct));
         return problems;
@@ -79,36 +67,52 @@ public sealed class ModuleDataOnPublish(IServiceScopeFactory scopes, ILogger<Mod
                 if (changed.Any(c => c.Kind == PEMS.Application.Definitions.ModuleSwitch.Kind)) services.GetService<PEMS.Application.Definitions.ModuleSwitch>()?.Changed();
                 var items = await PEMS.Web.Navigation.SidebarMenuSync.ApplyAsync(services, ct);
                 log?.LogInformation("{Definitions} published by {Actor}: {Changed} sidebar item(s) changed.", string.Join(", ", menus), actor, items);
+                return [];
             });
         var data = changed.Where(c => ApplierKinds.Contains(c.Kind)).Select(c => c.Kind + " " + c.Key).ToList();
         var names = string.Join(", ", data);
         if (data.Count > 0)
             await FollowAsync(names, async services =>
             {
-                foreach (var problem in await ModuleDataAppliers.ApplyAsync(services, ct)) log?.LogWarning("Module data after {Definitions} was published: {Problem}", names, problem);
-                if (!changed.Any(c => c.Kind == "reference-data")) return;
-                // SCRUM-1250 (N9): the lists with a table of their own (at start their seeders apply them)
-                foreach (var problem in await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, ct)) log?.LogWarning("Module data after {Definitions} was published: {Problem}", names, problem);
+                var problems = new List<string>(await ModuleDataAppliers.ApplyAsync(services, ct));
+                problems.AddRange(await RecordFollows.ApplyAsync(services, ct));   // SCRUM-1130: a model that keeps a row for every row of a platform table gets the missing ones
+                // SCRUM-1250 (N9): the lists with a table of their own
+                if (changed.Any(c => c.Kind == "reference-data")) problems.AddRange(await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, ct));
+                return problems;
             });
         // SCRUM-1250 (N8): a workflow of the old engine is published as its next version; after the data above, because its stages name roles and permissions
         var workflows = changed.Where(c => c.Kind == "workflow").Select(c => c.Key).ToList();
         if (workflows.Count > 0)
-            await FollowAsync("workflow " + string.Join(", ", workflows), async services =>
-            {
-                foreach (var problem in await PEMS.Persistence.Workflow.WorkflowDefinitionApplier.PublishAsync(services, workflows, actor, ct)) log?.LogWarning("A published workflow did not take effect: {Problem}", problem);
-            });
+            await FollowAsync("workflow " + string.Join(", ", workflows), services => PEMS.Persistence.Workflow.WorkflowDefinitionApplier.PublishAsync(services, workflows, actor, ct));
     }
 
-    private async Task FollowAsync(string what, Func<IServiceProvider, Task> run)
+    /// <summary>Runs what follows in its own scope. A problem or a failure is logged, and the install of this version is opened again, so the next start repeats it (SCRUM-1397).</summary>
+    private async Task FollowAsync(string what, Func<IServiceProvider, Task<IReadOnlyList<string>>> run)
+    {
+        string? failed;
+        try
+        {
+            using var scope = scopes.CreateScope();
+            var problems = (await run(scope.ServiceProvider)).Where(p => !InstallNote.Is(p)).ToList();
+            foreach (var problem in problems) log?.LogWarning("After {Definitions} was published: {Problem}", what, problem);
+            failed = problems.FirstOrDefault();
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            log?.LogError(ex, "What follows the publish of {Definitions} failed; the next start applies it.", what);
+            failed = ex.GetBaseException().Message;
+        }
+        if (failed is not null) await ReopenAsync($"{what} was published: {failed}");
+    }
+
+    /// <summary>In a scope of its own: the one that failed may still hold what it could not save.</summary>
+    private async Task ReopenAsync(string reason)
     {
         try
         {
             using var scope = scopes.CreateScope();
-            await run(scope.ServiceProvider);
+            await InstallRecord.ReopenAsync(scope.ServiceProvider.GetRequiredService<PEMS.Persistence.Context.PEMSDbContext>(), reason, CancellationToken.None);
         }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            log?.LogError(ex, "What follows the publish of {Definitions} failed; it applies at the next start.", what);
-        }
+        catch (Exception ex) { log?.LogError(ex, "The next start could not be told to repeat this: {Reason}", reason); }
     }
 }

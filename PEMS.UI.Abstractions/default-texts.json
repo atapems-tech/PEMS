@@ -170,6 +170,14 @@
       "en": "Imported as drafts: {0} new, {1} with a new draft; nothing is published.",
       "fa": "به‌صورت پیش‌نویس وارد شد: {0} تازه، {1} با پیش‌نویس تازه؛ چیزی منتشر نشده است."
     },
+    "package.unchanged": {
+      "en": "{0} were already here as in the package.",
+      "fa": "{0} تعریف از پیش همان‌گونه که در بسته است موجود بود."
+    },
+    "package.nothingNew": {
+      "en": "Every definition of the package is already here; there is nothing to import.",
+      "fa": "همهٔ تعریف‌های بسته از پیش موجودند؛ چیزی برای وارد کردن نیست."
+    },
     "package.checkChangeSet": {
       "en": "Check and publish change set {0} (/p/change-set?id={0}).",
       "fa": "بستهٔ تغییر {0} را بررسی و منتشر کنید (/p/change-set?id={0})."
@@ -180,6 +188,10 @@
     },
 
 
+    "database.reinstall.done": { "en": "The definitions of this version were installed again.", "fa": "تعریف‌های این نسخه دوباره نصب شدند." },
+    "database.reinstall.problems": { "en": "The definitions were installed again, but some parts could not be updated. This page shows which; the next start tries again.", "fa": "تعریف‌ها دوباره نصب شدند، ولی بخش‌هایی به‌روز نشد. همین صفحه نشان می‌دهد کدام‌ها؛ اجرای بعدی برنامه دوباره تلاش می‌کند." },
+    "database.reinstall.failed": { "en": "The definitions could not be installed. This page shows the reason; fix it and try again.", "fa": "تعریف‌ها نصب نشدند. همین صفحه دلیل را نشان می‌دهد؛ آن را برطرف و دوباره تلاش کنید." },
+    "database.reinstall.notNow": { "en": "The definitions can be installed again only when the database is up to date (now: {0}). Apply the pending updates first.", "fa": "تعریف‌ها فقط وقتی پایگاه داده به‌روز است دوباره نصب می‌شوند (اکنون: {0}). نخست به‌روزرسانی‌های در انتظار را اعمال کنید." },
     "migrator.refused": { "en": "The package is not run: {0}", "fa": "بسته اجرا نمی‌شود: {0}" },
     "migrator.summary": { "en": "{0} {1} file(s), {2} definition(s).", "fa": "{0} {1} فایل، {2} تعریف." },
     "migrator.action.install": { "en": "First install.", "fa": "نصب نخست." },

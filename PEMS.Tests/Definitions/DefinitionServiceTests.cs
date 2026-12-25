@@ -317,8 +317,10 @@ public class DefinitionServiceTests
         var d = (await t.GetAsync(imported.Value.DefinitionIds[0])).Value!;
         Assert.Equal((null, true), (d.Summary.PublishedVersion, d.Summary.HasDraft));
 
-        var again = await t.ImportAsync(package, User);                                // the open draft is not overwritten
-        Assert.Contains(again.Errors!, e => e.Code == "draft-exists");
+        var again = await t.ImportAsync(package, User);                                // the draft already is as the package: nothing to do
+        Assert.Equal((0, 0, 1), (again.Value!.Created, again.Value.Updated, again.Value.Unchanged));
+        var other = package with { Items = [package.Items[0] with { TitleJson = """{"en":"Other","fa":"دیگر"}""" }] };
+        Assert.Contains((await t.ImportAsync(other, User)).Errors!, e => e.Code == "draft-exists");   // another open draft is not overwritten
     }
 
     [Fact]

@@ -348,7 +348,7 @@ public sealed class DefinitionsApiController : ApiControllerBase
     [EndpointDescription("Checks every item (kind, payload, content hash) and creates drafts; nothing is published.")]
     public async Task<IActionResult> Import([FromBody] DefinitionPackageResource package, CancellationToken ct)
     {
-        var r = await _service.ImportAsync(package.ToPackage(), Actor, ct);
+        var r = await _service.ImportAsync(package.ToPackage(), Actor, ct: ct);
         if (!r.Success) return Problem(r);
         return StatusCode(StatusCodes.Status201Created, new DefinitionImportResource(r.Value!.Created, r.Value.Updated, r.Value.DefinitionIds));
     }

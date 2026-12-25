@@ -113,9 +113,10 @@ public sealed partial class DefinitionService
     // ------------------------------------------------------------------ one owner per definition
 
     /// <summary>SCRUM-515: a customer's edit of a shipped form may not touch its platform fields (see <see cref="FormOwnership"/>); SCRUM-767: nor those of a form a shipped container holds, wherever it is put.</summary>
-    private async Task<IReadOnlyList<DefinitionFieldError>> OwnershipErrorsAsync(Definition def, string payloadJson, CancellationToken ct)
+    /// <param name="product">SCRUM-1273: the product's version the payload brings (<see cref="ProductOf"/>): the platform fields are those of it.</param>
+    private async Task<IReadOnlyList<DefinitionFieldError>> OwnershipErrorsAsync(Definition def, string payloadJson, CancellationToken ct, DefinitionVersion? product = null)
     {
-        var shipped = def.Origin == DefinitionOrigin.System ? ShippedOf(def)?.PayloadJson : null;
+        var shipped = (product ?? (def.Origin == DefinitionOrigin.System ? ShippedOf(def) : null))?.PayloadJson;
         if (DefinitionSections.IsContainerKind(def.Kind)) return DefinitionMembers.OwnershipErrors(def.Kind, shipped, payloadJson, await ShippedElsewhereAsync(def, shipped, payloadJson, ct));
         return def.Kind == "form" && shipped != null ? FormOwnership.Protect(shipped, payloadJson) : [];
     }
@@ -214,17 +215,18 @@ public sealed partial class DefinitionService
         return DefinitionSections.Expand(kind, "", container).Definitions.Where(h => _kinds.ContainsKey(h.Kind)).SelectMany(h => _kinds[h.Kind].References(h.PayloadJson)).ToList();
     }
 
-    private sealed record Fold(Definition Container, string Canonical);
+    /// <param name="Own">True when the payload is the head of the container, so its title is the title of the container.</param>
+    private sealed record Fold(Definition Container, string Canonical, bool Own);
 
     /// <summary>
     /// Where a payload of the old shape goes when it is published: into the container that holds its row (<see cref="FoldAsync"/>), or into the head of the row's own container
     /// (<see cref="IntoContainer"/>: the new payload of the row). Both null: it is published as it is.
     /// </summary>
-    private async Task<(Fold? Fold, string? Sectioned, DefinitionFieldError? Problem)> PlaceAsync(Definition def, string payloadJson, CancellationToken ct)
+    private async Task<(Fold? Fold, string? Sectioned, DefinitionFieldError? Problem)> PlaceAsync(Definition def, DefinitionVersion version, CancellationToken ct)
     {
-        var (fold, foldProblem) = await FoldAsync(def, payloadJson, ct);
+        var (fold, foldProblem) = await FoldAsync(def, version, ct);
         if (foldProblem != null) return (null, null, foldProblem);
-        var (sectioned, headProblem) = IntoContainer(def, payloadJson);
+        var (sectioned, headProblem) = IntoContainer(def, version.PayloadJson);
         return (fold, sectioned, headProblem);
     }
 
@@ -233,24 +235,31 @@ public sealed partial class DefinitionService
     /// (<see cref="PutBack"/>) and the container gets a new published version in the same save, so the engines, which read the container, serve the edit. Null when no
     /// container holds the row; a problem when the container has an open draft or the payload cannot be put back.
     /// </summary>
-    private async Task<(Fold? Fold, DefinitionFieldError? Problem)> FoldAsync(Definition def, string payloadJson, CancellationToken ct)
+    private async Task<(Fold? Fold, DefinitionFieldError? Problem)> FoldAsync(Definition def, DefinitionVersion version, CancellationToken ct)
     {
         if (await HeldAsync(def, ct) is not { } held || await HolderRowAsync(held, tracking: true, ct) is not { PublishedVersion: { } current } container) return (null, null);
         if (OpenDraft(container) != null) return (null, HolderHasDraft(container));
         if (JsonNode.Parse(current.PayloadJson) is not JsonObject payload || DefinitionSections.Locate(container.Kind, container.Key, payload, def.Kind, def.Key) is not { } place) return (null, null);
-        var (canonical, problem) = PutBack(container.Kind, payload, place, payloadJson);
+        if (version.TitleJson is { } title) DefinitionMembers.Retitle(payload, place, title, version.DescriptionJson);
+        var (canonical, problem) = PutBack(container.Kind, payload, place, version.PayloadJson);
         // SCRUM-767: the platform fields too: an old-key row that was imported is a customer's row, so its own check does not know the shipped form
-        problem ??= (await OwnershipErrorsAsync(container, canonical!, ct)).FirstOrDefault();
-        return problem != null ? (null, problem) : (new Fold(container, canonical!), null);
+        if (ProductOf(def, version) is null) problem ??= (await OwnershipErrorsAsync(container, canonical!, ct)).FirstOrDefault();
+        return problem != null ? (null, problem) : (new Fold(container, canonical!, place.Own), null);
     }
 
-    private async Task ApplyFoldAsync(Fold fold, Definition from, DefinitionVersion published, string actor, CancellationToken ct)
+    /// <summary>Publishes the container with the definition put back (<see cref="FoldAsync"/>); false when it was changed meanwhile.</summary>
+    private async Task<bool> ApplyFoldAsync(Fold fold, Definition from, DefinitionVersion published, string actor, CancellationToken ct)
     {
         var container = fold.Container;
         var next = AddVersion(container, fold.Canonical, $"{from.Kind} {from.Key}: version {published.VersionNumber}", DateTime.UtcNow, actor, container.PublishedVersionId);
+        if (fold.Own) (next.TitleJson, next.DescriptionJson) = (published.TitleJson, published.DescriptionJson);
+        // SCRUM-1273: the product's definition in a container as the product ships it gives the container as the product ships it now; one the customer changed stays the customer's
+        next.IsShipped = published.IsShipped && container is { Origin: DefinitionOrigin.System, IsCustomized: false };
+        if (next.IsShipped && !await SaveApartAsync(next, ct)) return false;
         MarkValidated(next, actor);
         await ReplaceReferencesAsync(next, container.Kind, ct);
         await PublishVersionAsync(container, next, actor, ct);
+        return true;
     }
 
     /// <summary>

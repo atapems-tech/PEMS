@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Initialization;
 
 namespace PEMS.Web.Definitions;
 
@@ -20,14 +21,14 @@ public static class RecordSchemaApplier
         var db = services.GetRequiredService<PEMSDbContext>();
         var problems = new List<string>();
         if (!db.Database.IsSqlServer()) { log?.LogInformation("Record types: skipped, the database is not SQL Server."); return problems; }
-        RecordWhere.UseModel(db.Model);   // SCRUM-1250 (P8): the entities an exists of a where may name
         var registry = new RecordTypeRegistry(services.GetRequiredService<IDefinitionStore>());
         var types = await registry.AllAsync(ct);
         var models = await registry.ModelsAsync(ct);   // SCRUM-1260: the models [m].[x] (their tables are the model schema applier's) join the rules and rollups checks
+        var catalog = services.GetService<EntityCatalog>();
+        problems.AddRange(Resolve(db, models, catalog));
         if (types.Count == 0 && models.Count == 0) return problems;
         var all = types.Concat(models).ToList();
-        var catalog = services.GetService<EntityCatalog>();
-        foreach (var adopted in models.Where(m => m.Adopt is not null && catalog is not null)) await AdoptAsync(db, adopted, catalog!, problems, ct);
+        foreach (var adopted in models.Where(m => m.Adopt is not null)) await ViewAsync(db, adopted, problems, ct);
         await RecordDb.ExecuteAsync(db, RecordSql.EnsureSchema, [], ct);
         // SCRUM-1270 (recovery): the record types whose table a model took over (its legacy); a table of theirs that is gone (moved) is not made again, empty, while one is still published
         var takenOver = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -60,11 +61,27 @@ public static class RecordSchemaApplier
         return problems;
     }
 
-    /// <summary>SCRUM-1302 (A7): the dbo table and columns of an adopted model, from the EF metadata of its catalog entity.</summary>
-    private static async Task AdoptAsync(PEMSDbContext db, RecordType adopted, EntityCatalog catalog, List<string> problems, CancellationToken ct)
+    /// <summary>
+    /// SCRUM-1397: what the engines keep in memory of the EF model: every start does this, also one with nothing to install (it writes nothing). Returns how many adopted models it resolved, for the report.
+    /// </summary>
+    public static async Task<string?> StartAsync(IServiceProvider services, ILogger log, CancellationToken ct = default)
     {
-        problems.AddRange(ModelAdoptions.Register(adopted, catalog, db.Model));
-        // SCRUM-1250 (P1): the view a table-per-type adoption reads, made again at every start (CREATE OR ALTER), so a changed column map is followed
+        var models = (await new RecordTypeRegistry(services.GetRequiredService<IDefinitionStore>()).ModelsAsync(ct)).Where(m => m.Adopt is not null).ToList();
+        var problems = Resolve(services.GetRequiredService<PEMSDbContext>(), models, services.GetService<EntityCatalog>());
+        foreach (var problem in problems) log.LogError("Record type problem: {Problem}", problem);
+        return $"{models.Count} adopted model(s), {problems.Count} problem(s)";
+    }
+
+    /// <summary>The entities an exists of a where may name (SCRUM-1250, P8), and the dbo table and columns of every adopted model, from the EF metadata of its catalog entity (SCRUM-1302, A7).</summary>
+    private static List<string> Resolve(PEMSDbContext db, IEnumerable<RecordType> models, EntityCatalog? catalog)
+    {
+        RecordWhere.UseModel(db.Model);
+        return catalog is null ? [] : models.SelectMany(m => ModelAdoptions.Register(m, catalog, db.Model)).ToList();
+    }
+
+    /// <summary>SCRUM-1250 (P1): the view a table-per-type adoption reads, made again by every install (CREATE OR ALTER), so a changed column map is followed.</summary>
+    private static async Task ViewAsync(PEMSDbContext db, RecordType adopted, List<string> problems, CancellationToken ct)
+    {
         if (ModelAdoptions.TableOf(adopted.Key) is not { Parts: not null } split) return;
         try
         {
@@ -99,7 +116,7 @@ public static class RecordSchemaApplier
                 added.Add((type, field));
             }
             else if (!string.Equals(existing, field.SqlType, StringComparison.OrdinalIgnoreCase))
-                problems.Add($"record-type {type.Key}: the column '{field.Name}' is {existing}, the definition says {field.SqlType}; it is kept as it is until the schema-change planner moves it.");
+                problems.Add(InstallNote.Kept($"record-type {type.Key}: the column '{field.Name}' is {existing}, the definition says {field.SqlType}; it is kept as it is until the schema-change planner moves it."));
         return false;
     }
 

@@ -7,7 +7,7 @@ PEMS.Domain/Entities/AIReliabilityInsight.cs | clean | 89d4bbc75d |  |
 PEMS.Domain/Entities/ActorResolution/WorkflowActorResponsibility.cs | clean | 9bf100ebdf |  | 
 PEMS.Domain/Entities/AdminRecoveryCode.cs | clean | 27f8d39025 |  | 
 PEMS.Domain/Entities/Alarm.cs | clean | 1b9e7cac9d |  | 
-PEMS.Domain/Entities/AppliedPackage.cs | clean | 92913a70c4 |  | 
+PEMS.Domain/Entities/AppliedPackage.cs | clean | d8c2b574cc |  | 
 PEMS.Domain/Entities/Asset.cs | clean | 72f5076a90 |  | 
 PEMS.Domain/Entities/AuditLog.cs | clean | 38d77223dd |  | 
 PEMS.Domain/Entities/AuthorizationAuditLog.cs | clean | ec3f7dfcca |  | 
@@ -37,7 +37,7 @@ PEMS.Domain/Entities/CriticalityAssessment.cs | clean | 70d8acc7a7 |  |
 PEMS.Domain/Entities/DatabaseUpdateRun.cs | clean | 8f37f7540e |  | 
 PEMS.Domain/Entities/DefinitionGrant.cs | clean | 79a436f793 |  | 
 PEMS.Domain/Entities/DefinitionGrantSummary.cs | clean | 404c1b3bfa |  | 
-PEMS.Domain/Entities/Definitions/DefinitionEntities.cs | clean | cca2ce62bf |  | 
+PEMS.Domain/Entities/Definitions/DefinitionEntities.cs | clean | 7afd393e05 |  | 
 PEMS.Domain/Entities/Department.cs | clean | 633491dfd9 |  | 
 PEMS.Domain/Entities/Discipline.cs | clean | 577240caf4 |  | 
 PEMS.Domain/Entities/DisciplineTask.cs | clean | c2909a69bc |  | 

@@ -2,16 +2,19 @@ using System.Data;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using PEMS.Application.Common;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Initialization;
+using PEMS.UI.Abstractions;
 
 namespace PEMS.Persistence.Services;
 
 public class DatabaseUpdateService : IDatabaseUpdateService
 {
-    // One migration run per process at a time; EF Core's own migration lock covers other instances.
+    // One run per process at a time; the start lock covers other instances (and EF Core's own lock the migrations).
     private static readonly SemaphoreSlim Gate = new(1, 1);
 
     private readonly PEMSDbContext _db;
@@ -19,18 +22,21 @@ public class DatabaseUpdateService : IDatabaseUpdateService
     private readonly int _migrationCommandTimeoutMinutes;
     private readonly bool _backupBeforeUpdate;
     private readonly string? _backupDirectory;
+    private readonly DefinitionInstall? _install;
 
     /// <param name="migrationCommandTimeoutMinutes">Setting Database:MigrationCommandTimeoutMinutes; the host always passes it. The default exists only so tests can build the service without the settings.</param>
     /// <param name="backupBeforeUpdate">SCRUM-280, setting Database:BackupBeforeUpdate: an update first takes a COPY_ONLY backup and is not started when the backup fails.</param>
     /// <param name="backupDirectory">Setting Database:BackupDirectory: a folder on the SQL Server machine; empty = the instance's default backup folder.</param>
+    /// <param name="install">SCRUM-1397: what follows the schema, the definitions of this version; null in a test of the schema alone.</param>
     public DatabaseUpdateService(PEMSDbContext db, ILogger<DatabaseUpdateService> logger, int migrationCommandTimeoutMinutes = 10,
-        bool backupBeforeUpdate = false, string? backupDirectory = null)
+        bool backupBeforeUpdate = false, string? backupDirectory = null, DefinitionInstall? install = null)
     {
         _db = db;
         _logger = logger;
         _migrationCommandTimeoutMinutes = migrationCommandTimeoutMinutes;
         _backupBeforeUpdate = backupBeforeUpdate;
         _backupDirectory = string.IsNullOrWhiteSpace(backupDirectory) ? null : backupDirectory.Trim();
+        _install = install;
     }
 
     public async Task<DatabaseUpdateStatusDto> GetStatusAsync(CancellationToken ct = default)
@@ -68,6 +74,8 @@ public class DatabaseUpdateService : IDatabaseUpdateService
 
         if (applied.Count > 0)
             dto.RecentRuns = await LoadRecentRunsAsync(ct);
+        if (dto.State == DatabaseSetupState.UpToDate && await InstallRecord.Rows(_db).AsNoTracking().FirstOrDefaultAsync(ct) is { } install)
+            (dto.InstalledAtUtc, dto.InstallSucceeded, dto.InstallSummary) = (install.AppliedAtUtc, install.Succeeded, install.Summary);
 
         return dto;
     }
@@ -77,104 +85,138 @@ public class DatabaseUpdateService : IDatabaseUpdateService
         await Gate.WaitAsync(ct);
         try
         {
-            var status = await GetStatusAsync(ct);
-            var result = new DatabaseUpdateResultDto { StateBefore = status.State, StateAfter = status.State };
-
-            switch (status.State)
-            {
-                case DatabaseSetupState.UpToDate:
-                    result.Succeeded = true;
-                    result.NothingToDo = true;
-                    result.Message = "The database is already up to date.";
-                    return result;
-                case DatabaseSetupState.Unreachable:
-                case DatabaseSetupState.UnmanagedSchema:
-                case DatabaseSetupState.DatabaseNewerThanApplication:
-                    result.Message = status.Summary;
-                    return result;
-            }
-
-            var mode = status.State == DatabaseSetupState.FirstRun ? "FirstRun" : "Update";
-            var started = DateTime.UtcNow;
-            string? error = null;
-
-            // SCRUM-280: the rollback point of an update is a backup taken right before it. An install has nothing to lose.
-            string? backupFile = null;
-            if (_backupBeforeUpdate && mode == "Update")
-            {
-                try
-                {
-                    backupFile = await BackupAsync(ct);
-                    _logger.LogInformation("Database pre-update backup written to {BackupFile}.", backupFile);
-                }
-                catch (Exception ex)
-                {
-                    var reason = ex.GetBaseException().Message;
-                    _logger.LogError(ex, "Database pre-update backup failed; the update was not started.");
-                    result.Message = "Database update was not started because the pre-update backup failed: " + reason +
-                        " Fix the backup (permissions, Database:BackupDirectory, disk space) or take a backup by hand and set Database:BackupBeforeUpdate=false.";
-                    await RecordRunAsync(new DatabaseUpdateRun
-                    {
-                        StartedAtUtc = started,
-                        CompletedAtUtc = DateTime.UtcNow,
-                        Trigger = trigger,
-                        Mode = mode,
-                        FromMigration = status.LastAppliedMigration,
-                        ToMigration = status.LastAppliedMigration,
-                        Succeeded = false,
-                        Error = Truncate("Pre-update backup failed: " + reason, 2000),
-                        PerformedBy = performedBy
-                    }, ct);
-                    return result;
-                }
-            }
-
-            try
-            {
-                _logger.LogInformation("Database {Mode}: applying {Count} migration(s), latest {Latest}.",
-                    mode, status.PendingMigrations.Count, status.LatestKnownMigration);
-                _db.Database.SetCommandTimeout(TimeSpan.FromMinutes(_migrationCommandTimeoutMinutes));
-                await _db.Database.MigrateAsync(ct);
-            }
-            catch (Exception ex)
-            {
-                error = ex.GetBaseException().Message;
-                _logger.LogError(ex, "Database {Mode} failed.", mode);
-            }
-
-            var succeeded = error is null;
-            result.Succeeded = succeeded;
-            result.BackupFile = backupFile;
-            result.MigrationsApplied = succeeded ? status.PendingMigrations.Count : 0;
-            result.Message = succeeded
-                ? (mode == "FirstRun"
-                    ? $"Database installed ({status.PendingMigrations.Count} migrations applied)."
-                    : $"Database updated ({status.PendingMigrations.Count} migration(s) applied).")
-                : "Database " + (mode == "FirstRun" ? "install" : "update") + " failed: " + error;
-            if (backupFile is not null)
-                result.Message += " Pre-update backup: " + backupFile;
-
-            await RecordRunAsync(new DatabaseUpdateRun
-            {
-                StartedAtUtc = started,
-                CompletedAtUtc = DateTime.UtcNow,
-                Trigger = trigger,
-                Mode = mode,
-                FromMigration = status.LastAppliedMigration,
-                ToMigration = succeeded ? status.LatestKnownMigration : status.LastAppliedMigration,
-                MigrationsApplied = result.MigrationsApplied,
-                Succeeded = succeeded,
-                Error = error is null ? null : Truncate(error, 2000),
-                PerformedBy = performedBy,
-                BackupFile = backupFile
-            }, ct);
-
-            result.StateAfter = (await GetStatusAsync(ct)).State;
+            var result = await MigrateAsync(trigger, performedBy, ct);
+            if (result.Succeeded && _install is not null) await InstallAsync(_install, result, performedBy, ct);
             return result;
         }
         finally
         {
             Gate.Release();
+        }
+    }
+
+    public async Task<OperationAnswer> ReinstallAsync(string? performedBy, CancellationToken ct = default)
+    {
+        await Gate.WaitAsync(ct);
+        try
+        {
+            var status = await GetStatusAsync(ct);
+            if (status.State != DatabaseSetupState.UpToDate || _install is null) return Told(false, "database.reinstall.notNow", status.State);
+            // the record is opened first: a run that stops half-way is taken up by the next start
+            await InstallRecord.ReopenAsync(_db, "an administrator asked for it on the database update page.", ct);
+            var result = new DatabaseUpdateResultDto { Succeeded = true };
+            await InstallAsync(_install, result, performedBy, ct);
+            var ended = result.Succeeded && await InstallRecord.Rows(_db).AsNoTracking().Select(r => r.Succeeded).FirstOrDefaultAsync(ct);
+            return Told(result.Succeeded, ended ? "database.reinstall.done" : result.Succeeded ? "database.reinstall.problems" : "database.reinstall.failed");
+        }
+        finally
+        {
+            Gate.Release();
+        }
+    }
+
+    private static OperationAnswer Told(bool success, string text, params object[] values)
+    {
+        var told = DefaultTexts.Format(text, values);
+        return new OperationAnswer(success, DefaultTexts.In(told, "en"), DefaultTexts.In(told, "fa"));
+    }
+
+    /// <summary>SCRUM-1397: what this version ships follows the schema, in the same call for the start, the update page and a package. A failure makes the result a failure; the next run takes it up.</summary>
+    private async Task InstallAsync(DefinitionInstall install, DatabaseUpdateResultDto result, string? performedBy, CancellationToken ct)
+    {
+        try
+        {
+            var done = await install.RunAsync(performedBy, ct);
+            if (done == DefinitionInstall.Unchanged) return;
+            result.NothingToDo = false;
+            result.Message += " " + done;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogError(ex, "The definitions of this version could not be installed.");
+            result.Succeeded = false;
+            result.Message += " The definitions of this version could not be installed: " + ex.GetBaseException().Message + " Fix the cause and run the update or start again; it goes on from here.";
+        }
+    }
+
+    private async Task<DatabaseUpdateResultDto> MigrateAsync(string trigger, string? performedBy, CancellationToken ct)
+    {
+        await using var one = await StartLock.AcquireAsync(_db, new StartLockOptions(TimeSpan.FromMinutes(_migrationCommandTimeoutMinutes)), _logger, ct);   // one instance at a time takes the backup and migrates
+        var status = await GetStatusAsync(ct);
+        var result = new DatabaseUpdateResultDto { StateBefore = status.State, StateAfter = status.State };
+        if (status.State == DatabaseSetupState.UpToDate)
+        {
+            result.Succeeded = true;
+            result.NothingToDo = true;
+            result.Message = "The database is already up to date.";
+            return result;
+        }
+        if (status.State is DatabaseSetupState.Unreachable or DatabaseSetupState.UnmanagedSchema or DatabaseSetupState.DatabaseNewerThanApplication)
+        {
+            result.Message = status.Summary;
+            return result;
+        }
+
+        var install = status.State == DatabaseSetupState.FirstRun;
+        var run = new DatabaseUpdateRun
+        {
+            StartedAtUtc = DateTime.UtcNow, Trigger = trigger, Mode = install ? "FirstRun" : "Update", PerformedBy = performedBy,
+            FromMigration = status.LastAppliedMigration, ToMigration = status.LastAppliedMigration
+        };
+        // SCRUM-280: the rollback point of an update is a backup taken right before it. An install has nothing to lose.
+        if (_backupBeforeUpdate && !install && await BackupFailureAsync(run, ct) is { } reason)
+        {
+            result.Message = "Database update was not started because the pre-update backup failed: " + reason +
+                " Fix the backup (permissions, Database:BackupDirectory, disk space) or take a backup by hand and set Database:BackupBeforeUpdate=false.";
+            await RecordRunAsync(run, ct);
+            return result;
+        }
+
+        try
+        {
+            _logger.LogInformation("Database {Mode}: applying {Count} migration(s), latest {Latest}.", run.Mode, status.PendingMigrations.Count, status.LatestKnownMigration);
+            _db.Database.SetCommandTimeout(TimeSpan.FromMinutes(_migrationCommandTimeoutMinutes));
+            await _db.Database.MigrateAsync(ct);
+            run.Succeeded = true;
+            run.ToMigration = status.LatestKnownMigration;
+            run.MigrationsApplied = status.PendingMigrations.Count;
+        }
+        catch (Exception ex)
+        {
+            run.Error = Truncate(ex.GetBaseException().Message, 2000);
+            _logger.LogError(ex, "Database {Mode} failed.", run.Mode);
+        }
+
+        result.Succeeded = run.Succeeded;
+        result.BackupFile = run.BackupFile;
+        result.MigrationsApplied = run.MigrationsApplied;
+        result.Message = (run.Succeeded, install) switch
+        {
+            (true, true) => $"Database installed ({run.MigrationsApplied} migrations applied).",
+            (true, false) => $"Database updated ({run.MigrationsApplied} migration(s) applied).",
+            _ => $"Database {(install ? "install" : "update")} failed: {run.Error}"
+        };
+        if (run.BackupFile is not null) result.Message += " Pre-update backup: " + run.BackupFile;
+        await RecordRunAsync(run, ct);
+        result.StateAfter = (await GetStatusAsync(ct)).State;
+        return result;
+    }
+
+    /// <summary>Takes the backup of an update and notes its file in <paramref name="run"/>; returns why it failed, null when it is there.</summary>
+    private async Task<string?> BackupFailureAsync(DatabaseUpdateRun run, CancellationToken ct)
+    {
+        try
+        {
+            run.BackupFile = await BackupAsync(ct);
+            _logger.LogInformation("Database pre-update backup written to {BackupFile}.", run.BackupFile);
+            return null;
+        }
+        catch (Exception ex)
+        {
+            var reason = ex.GetBaseException().Message;
+            _logger.LogError(ex, "Database pre-update backup failed; the update was not started.");
+            run.Error = Truncate("Pre-update backup failed: " + reason, 2000);
+            return reason;
         }
     }
 
@@ -300,6 +342,7 @@ public class DatabaseUpdateService : IDatabaseUpdateService
     {
         try
         {
+            run.CompletedAtUtc = DateTime.UtcNow;
             _db.DatabaseUpdateRuns.Add(run);
             await _db.SaveChangesAsync(ct);
         }

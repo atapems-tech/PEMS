@@ -87,6 +87,367 @@
             }
           }
         }
+      },
+      "platform-roles": {
+        "version": 1,
+        "title": {
+          "en": "Base roles of the platform",
+          "fa": "نقش‌های پایه سامانه"
+        },
+        "description": {
+          "en": "The roles every installation starts with. Their rights are in the permission sets of the modules.",
+          "fa": "نقش‌هایی که هر نصب با آن‌ها آغاز می‌شود. حقوق آن‌ها در مجموعه‌مجوزهای ماژول‌هاست."
+        },
+        "payload": {
+          "module": "Admin",
+          "roles": [
+            {
+              "name": "SystemAdmin",
+              "title": {
+                "en": "System Admin",
+                "fa": "مدیر سامانه"
+              },
+              "description": {
+                "en": "Platform administration: users, roles, permissions and configuration. Bypasses the permission matrix by design.",
+                "fa": "راهبری سامانه: کاربران، نقش‌ها، مجوزها و پیکربندی. بنا به طراحی از جدول مجوزها عبور می‌کند."
+              },
+              "system": true,
+              "domain": "Platform",
+              "category": "Platform",
+              "sortOrder": 10
+            },
+            {
+              "name": "EngineeringManager",
+              "title": {
+                "en": "Engineering Manager",
+                "fa": "مدیر مهندسی"
+              },
+              "description": {
+                "en": "Leads Engineering: document approval, cross-discipline review and final approval of Work Orders originating in Engineering.",
+                "fa": "سرپرستی مهندسی: تأیید مدارک، بازبینی میان‌دیسیپلینی و تأیید نهایی دستورکارهایی که از مهندسی آغاز شده‌اند."
+              },
+              "system": true,
+              "domain": "Engineering",
+              "category": "Domain",
+              "sortOrder": 20
+            },
+            {
+              "name": "EngineeringSupervisor",
+              "title": {
+                "en": "Engineering Supervisor",
+                "fa": "سرپرست مهندسی"
+              },
+              "description": {
+                "en": "Supervises Engineering work: document checks, work request approval and Work Order final approval.",
+                "fa": "نظارت بر کار مهندسی: کنترل مدارک، تأیید درخواست کار و تأیید نهایی دستورکار."
+              },
+              "system": true,
+              "domain": "Engineering",
+              "category": "Domain",
+              "sortOrder": 30
+            },
+            {
+              "name": "DisciplineEngineer",
+              "title": {
+                "en": "Discipline Engineer",
+                "fa": "مهندس دیسیپلین"
+              },
+              "description": {
+                "en": "Engineering discipline specialist: prepares documents and verifies completed work for the originating discipline.",
+                "fa": "کارشناس دیسیپلین مهندسی: مدارک را تهیه می‌کند و کار انجام‌شده را برای دیسیپلین آغازکننده بررسی می‌کند."
+              },
+              "system": true,
+              "domain": "Engineering",
+              "category": "Functional",
+              "sortOrder": 40
+            },
+            {
+              "name": "DocumentController",
+              "title": {
+                "en": "Document Controller",
+                "fa": "کنترل‌کننده مدارک"
+              },
+              "description": {
+                "en": "Controls engineering documents and correspondence: issue, transmittals and client responses.",
+                "fa": "کنترل مدارک مهندسی و مکاتبات: صدور، ترنسمیتال و پاسخ کارفرما."
+              },
+              "system": true,
+              "domain": "DocumentControl",
+              "category": "Functional",
+              "sortOrder": 50
+            },
+            {
+              "name": "MaintenanceEngineer",
+              "title": {
+                "en": "Maintenance Engineer",
+                "fa": "مهندس نگهداری و تعمیرات"
+              },
+              "description": {
+                "en": "Maintenance engineering: equipment, plans, strategies, inspections and condition monitoring.",
+                "fa": "مهندسی نگهداری و تعمیرات: تجهیزات، برنامه‌ها، راهبردها، بازرسی و پایش وضعیت."
+              },
+              "system": true,
+              "domain": "Maintenance",
+              "category": "Functional",
+              "sortOrder": 60
+            },
+            {
+              "name": "ContractManager",
+              "title": {
+                "en": "Contract Manager",
+                "fa": "مدیر قراردادها"
+              },
+              "description": {
+                "en": "Manages contracts, procurement packages and tenders, including their approval.",
+                "fa": "مدیریت قراردادها، بسته‌های خرید و مناقصه‌ها، همراه با تأیید آن‌ها."
+              },
+              "system": true,
+              "domain": "Contracts",
+              "category": "Domain",
+              "sortOrder": 70
+            },
+            {
+              "name": "QAManager",
+              "title": {
+                "en": "QA Manager",
+                "fa": "مدیر تضمین کیفیت"
+              },
+              "description": {
+                "en": "Quality assurance: IRN disposition, NCR, MOC closure and permit health/safety review.",
+                "fa": "تضمین کیفیت: تعیین تکلیف IRN، NCR، بستن MOC و بازبینی ایمنی و بهداشت پروانه کار."
+              },
+              "system": true,
+              "domain": "Quality",
+              "category": "Domain",
+              "sortOrder": 80
+            },
+            {
+              "name": "Viewer",
+              "title": {
+                "en": "Viewer",
+                "fa": "مشاهده‌گر"
+              },
+              "description": {
+                "en": "Read-only access to Engineering, CMMS and import status information. Cannot change data.",
+                "fa": "دسترسی فقط خواندنی به اطلاعات مهندسی، نگهداری و وضعیت واردسازی. داده را تغییر نمی‌دهد."
+              },
+              "system": true,
+              "domain": "General",
+              "category": "ReadOnly",
+              "sortOrder": 90
+            },
+            {
+              "name": "Legal",
+              "title": {
+                "en": "Legal",
+                "fa": "حقوقی"
+              },
+              "description": {
+                "en": "Legal review participant in multi-discipline contract review.",
+                "fa": "مشارکت در بازبینی حقوقی قرارداد در بازبینی چنددیسیپلینی."
+              },
+              "system": true,
+              "domain": "Legal",
+              "category": "Functional",
+              "sortOrder": 100
+            },
+            {
+              "name": "Finance",
+              "title": {
+                "en": "Finance",
+                "fa": "مالی"
+              },
+              "description": {
+                "en": "Finance review participant in multi-discipline contract review.",
+                "fa": "مشارکت در بازبینی مالی قرارداد در بازبینی چنددیسیپلینی."
+              },
+              "system": true,
+              "domain": "Finance",
+              "category": "Functional",
+              "sortOrder": 110
+            },
+            {
+              "name": "HSE",
+              "title": {
+                "en": "HSE",
+                "fa": "ایمنی، بهداشت و محیط‌زیست"
+              },
+              "description": {
+                "en": "Health, safety and environment review participant in multi-discipline contract review.",
+                "fa": "مشارکت در بازبینی ایمنی، بهداشت و محیط‌زیست قرارداد در بازبینی چنددیسیپلینی."
+              },
+              "system": true,
+              "domain": "HSE",
+              "category": "Functional",
+              "sortOrder": 120
+            },
+            {
+              "name": "MNT.Manager",
+              "title": {
+                "en": "Maintenance Manager",
+                "fa": "مدیر نگهداری و تعمیرات"
+              },
+              "description": {
+                "en": "Heads Maintenance: rejects or cancels Work Orders and gives final approval for Work Orders originating in Maintenance.",
+                "fa": "سرپرست نگهداری و تعمیرات: دستورکار را رد یا لغو می‌کند و دستورکارهای آغازشده از نگهداری را تأیید نهایی می‌کند."
+              },
+              "system": true,
+              "domain": "Maintenance",
+              "category": "Domain",
+              "sortOrder": 200
+            },
+            {
+              "name": "MNT.PlanningHead",
+              "title": {
+                "en": "Maintenance Planning Head",
+                "fa": "رئیس برنامه‌ریزی نگهداری"
+              },
+              "description": {
+                "en": "Leads maintenance planning: creates, plans and prepares Work Orders and approves work requests.",
+                "fa": "سرپرستی برنامه‌ریزی نگهداری: دستورکار را ایجاد، برنامه‌ریزی و آماده می‌کند و درخواست کار را تأیید می‌کند."
+              },
+              "system": true,
+              "domain": "Maintenance",
+              "category": "Domain",
+              "sortOrder": 210
+            },
+            {
+              "name": "MNT.PlanningExpert",
+              "title": {
+                "en": "Maintenance Planning Expert",
+                "fa": "کارشناس برنامه‌ریزی نگهداری"
+              },
+              "description": {
+                "en": "Maintenance planner: creates, plans and prepares Work Orders.",
+                "fa": "برنامه‌ریز نگهداری: دستورکار را ایجاد، برنامه‌ریزی و آماده می‌کند."
+              },
+              "system": true,
+              "domain": "Maintenance",
+              "category": "Functional",
+              "sortOrder": 220
+            },
+            {
+              "name": "MNT.DisciplineHead",
+              "title": {
+                "en": "Maintenance Discipline Head",
+                "fa": "رئیس دیسیپلین نگهداری"
+              },
+              "description": {
+                "en": "Leads a maintenance discipline: assigns executors, starts and executes work, verifies and gives final approval.",
+                "fa": "سرپرستی یک دیسیپلین نگهداری: مجری تعیین می‌کند، کار را آغاز و اجرا می‌کند، بررسی و تأیید نهایی می‌کند."
+              },
+              "system": true,
+              "domain": "Maintenance",
+              "category": "Domain",
+              "sortOrder": 230
+            },
+            {
+              "name": "MNT.SeniorExpert",
+              "title": {
+                "en": "Maintenance Senior Expert",
+                "fa": "کارشناس ارشد نگهداری"
+              },
+              "description": {
+                "en": "Senior maintenance technician: executes and verifies work within the responsible discipline.",
+                "fa": "تکنسین ارشد نگهداری: کار را در دیسیپلین مسئول اجرا و بررسی می‌کند."
+              },
+              "system": true,
+              "domain": "Maintenance",
+              "category": "Functional",
+              "sortOrder": 240
+            },
+            {
+              "name": "MNT.Expert",
+              "title": {
+                "en": "Maintenance Expert",
+                "fa": "کارشناس نگهداری"
+              },
+              "description": {
+                "en": "Maintenance technician: executes assigned work within the responsible discipline.",
+                "fa": "تکنسین نگهداری: کار واگذارشده را در دیسیپلین مسئول اجرا می‌کند."
+              },
+              "system": true,
+              "domain": "Maintenance",
+              "category": "Functional",
+              "sortOrder": 250
+            },
+            {
+              "name": "OPS.IssueAuthority",
+              "title": {
+                "en": "Operations Issue Authority",
+                "fa": "مرجع صدور بهره‌برداری"
+              },
+              "description": {
+                "en": "Operations authority that issues (releases) Work Orders after permit/isolation/gas-test gates and verifies completed work.",
+                "fa": "مرجع بهره‌برداری که پس از گذر از پروانه کار، ایزوله‌سازی و آزمایش گاز دستورکار را صادر (آزاد) می‌کند و کار انجام‌شده را بررسی می‌کند."
+              },
+              "system": true,
+              "domain": "Operations",
+              "category": "Functional",
+              "sortOrder": 300
+            },
+            {
+              "name": "WH.Manager",
+              "title": {
+                "en": "Warehouse Manager",
+                "fa": "مدیر انبار"
+              },
+              "description": {
+                "en": "Heads the warehouse: approves store requisitions. Separate from the storekeeper who creates them; cannot approve IRN quality dispositions.",
+                "fa": "سرپرست انبار: درخواست کالا از انبار را تأیید می‌کند. جدا از انبارداری که آن را ایجاد می‌کند؛ تعیین تکلیف کیفی IRN را تأیید نمی‌کند."
+              },
+              "system": true,
+              "domain": "Warehouse",
+              "category": "Domain",
+              "sortOrder": 400
+            },
+            {
+              "name": "WH.Storekeeper",
+              "title": {
+                "en": "Storekeeper",
+                "fa": "انباردار"
+              },
+              "description": {
+                "en": "Warehouse operator: creates store requisitions, records receipts and maintains stock master data. Cannot approve requisitions or IRN quality dispositions.",
+                "fa": "اپراتور انبار: درخواست کالا از انبار را ایجاد، رسیدها را ثبت و داده پایه موجودی را نگهداری می‌کند. درخواست‌ها و تعیین تکلیف کیفی IRN را تأیید نمی‌کند."
+              },
+              "system": true,
+              "domain": "Warehouse",
+              "category": "Functional",
+              "sortOrder": 410
+            },
+            {
+              "name": "PRC.Buyer",
+              "title": {
+                "en": "Buyer",
+                "fa": "کارشناس خرید"
+              },
+              "description": {
+                "en": "Procurement expert: works the pre-procurement queue and turns each demand into a material requisition line, accepts engineering MRs or dismisses / returns them with a reason. Cannot approve purchase orders.",
+                "fa": "کارشناس تدارکات: صف پیش از خرید را پیش می‌برد و هر نیاز را به یک ردیف درخواست خرید کالا تبدیل می‌کند، درخواست‌های مهندسی را می‌پذیرد یا با ذکر دلیل رد یا بازمی‌گرداند. سفارش خرید را تأیید نمی‌کند."
+              },
+              "system": true,
+              "domain": "Contracts",
+              "category": "Functional",
+              "sortOrder": 500
+            },
+            {
+              "name": "PRC.Manager",
+              "title": {
+                "en": "Procurement Manager",
+                "fa": "مدیر خرید"
+              },
+              "description": {
+                "en": "Heads procurement: oversees the pre-procurement queue and can decide its items. Approval of purchase orders by amount comes from the purchase-order authority table; this role issues approved purchase orders (SCRUM-470).",
+                "fa": "سرپرست تدارکات: بر صف پیش از خرید نظارت دارد و می‌تواند درباره ردیف‌های آن تصمیم بگیرد. تأیید سفارش خرید بر پایه مبلغ از جدول اختیارات سفارش خرید می‌آید؛ این نقش سفارش‌های تأییدشده را صادر می‌کند."
+              },
+              "system": true,
+              "domain": "Contracts",
+              "category": "Domain",
+              "sortOrder": 510
+            }
+          ]
+        }
       }
     },
     "contents": {
