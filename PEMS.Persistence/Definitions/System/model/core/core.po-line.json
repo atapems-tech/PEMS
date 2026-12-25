@@ -104,12 +104,7 @@
               {
                 "as": "po",
                 "handler": "record.read",
-                "parameters": {
-                  "match": { "id": "orderId" },
-                  "missing": { "en": "Not found.", "fa": "پیدا نشد." },
-                  "permission": "IRN.Approve",
-                  "recordType": "core.purchase-order"
-                },
+                "parameters": { "match": { "id": "orderId" }, "missing": { "en": "Not found.", "fa": "پیدا نشد." }, "permission": "IRN.Approve", "recordType": "core.purchase-order" },
                 "values": { "orderId": "step:line.order" }
               },
               {
