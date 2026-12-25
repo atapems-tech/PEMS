@@ -366,14 +366,11 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
     [Fact]
     public async Task A_new_form_and_the_page_that_opens_it_pass_in_one_draft_or_in_two_drafts_of_one_set()
     {
-        static JsonObject Extra() => (JsonObject)JsonNode.Parse("""
-            {"version":1,"title":{"en":"Extra","fa":"اضافه"},"payload":{"kind":"options","source":"departments"}}
+        static JsonObject Source() => (JsonObject)JsonNode.Parse("""
+            {"version":1,"title":{"en":"Extra","fa":"اضافه"},"payload":{"kind":"static","items":[{"value":"1","label":{"en":"One","fa":"یک"}}]}}
             """)!;
         static void Field(JsonObject c) => ((JsonArray)c["forms"]!["departments"]!["payload"]!["fields"]!)
             .Add(JsonNode.Parse("""{"name":"extra","label":{"en":"Extra","fa":"اضافه"},"kind":"select","optionsFrom":"departments-extra"}"""));
-        var template = world.Package.Select(p => JsonNode.Parse(p.PayloadJson)!["sources"] as JsonObject).OfType<JsonObject>().SelectMany(s => s).First(s => (string?)s.Value!["payload"]!["kind"] == "static" || s.Value!["payload"]!["options"] is not null).Value!;
-        JsonObject Source() { var x = Extra(); x["payload"] = template["payload"]!.DeepClone(); return x; }
-
         var (_, alone) = await CheckAsync("screen", "core.departments", Field);
         Assert.Contains(alone, b => b.Contains("departments-extra", StringComparison.Ordinal));
         var (_, together) = await CheckAsync("screen", "core.departments", c => { Field(c); ((JsonObject)c["sources"]!)["departments-extra"] = Source(); });

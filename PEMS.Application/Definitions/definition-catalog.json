@@ -183,8 +183,8 @@
     "flow": {
       "type": "object",
       "properties": {
-        "flow": { "type": "object", "description": { "en": "The head of the flow: its module, model or context, name and slug.", "fa": "سرِ گردش‌کار: ماژول، مدل یا زمینه، نام و نامک آن." },
-          "properties": { "module": { "type": "string" }, "model": { "type": "string" }, "of": { "type": "string" }, "context": { "type": "string" }, "name": { "type": "string" }, "slug": { "type": "string" }, "description": { "type": "string" }, "origin": { "type": "object" } } },
+        "flow": { "type": "object", "description": { "en": "The head of the flow: its model, or the model it stands beside, and its slug.", "fa": "سرِ گردش‌کار: مدل آن، یا مدلی که کنار آن است، و نامک آن." },
+          "properties": { "model": { "type": "string" }, "of": { "type": "string" }, "slug": { "type": "string" }, "origin": { "type": "object" } } },
         "statuses": { "type": "array", "description": { "en": "The statuses (old stages) of the flow.", "fa": "وضعیت‌های گردش‌کار (مرحله‌های قدیمی)." }, "items": { "$ref": "#/inputs/flow.status" } },
         "transitions": { "type": "array", "description": { "en": "The moves between statuses, with who may take them and what follows.", "fa": "جابه‌جایی میان وضعیت‌ها، با اینکه چه کسی مجاز است و چه در پی دارد." }, "items": { "$ref": "#/inputs/flow.transition" } },
         "actors": { "description": { "en": "Reserved: responsible people, chains and votes.", "fa": "رزرو: مسئولان، زنجیره‌ها و رأی‌ها." } },

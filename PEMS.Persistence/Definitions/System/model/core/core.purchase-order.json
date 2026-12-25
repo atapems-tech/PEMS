@@ -1082,7 +1082,7 @@
                 "as": "stop",
                 "when": "steps.c.routed == 'true'",
                 "handler": "workflow.cancel",
-                "parameters": { "recordType": "core.purchase-order", "flow": "supply.purchase-order-approval" },
+                "parameters": { "recordType": "core.purchase-order", "flow": "supply.purchase-order-approval", "transition": "cancel" },
                 "values": { "recordId": "field:id", "reason": "literal:Re-routed: the routed role is no longer a valid approver" }
               },
               {
@@ -1269,7 +1269,7 @@
                 "as": "stop",
                 "when": "steps.c.transition == 'take-back'",
                 "handler": "workflow.cancel",
-                "parameters": { "recordType": "core.purchase-order", "flow": "supply.purchase-order-approval" },
+                "parameters": { "recordType": "core.purchase-order", "flow": "supply.purchase-order-approval", "transition": "cancel" },
                 "values": { "recordId": "field:id", "reason": "step:ask.reason" }
               }
             ]

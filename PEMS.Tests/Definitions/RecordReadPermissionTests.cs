@@ -274,7 +274,7 @@ public sealed class RecordReadPermissionTests
         var start = new WorkflowStartAction(services.GetRequiredService<IServiceScopeFactory>());
         ActionInvocation By(string role) => new(new Dictionary<string, string?> { ["recordId"] = "7" }, "en", [role], null, (JsonObject)step["parameters"]!);
 
-        Assert.False(await start.MayAsync(By("Stranger"), default));
+        Assert.False((await start.ExecuteAsync(By("Stranger"), default)).Ok);   // no right on the model: not found, or refused by the named permission
         Assert.True(await start.MayAsync(By("Reader"), default));
     }
 

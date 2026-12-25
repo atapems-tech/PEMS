@@ -39,8 +39,7 @@
         "target": "entity:Discipline",
         "targetLabel": "Name",
         "labelWith": "model",
-        "required": true,
-        "requireActive": true
+        "required": true
       },
       { "slug": "parent-group", "type": "lookup", "title": { "en": "Parent group", "fa": "گروه بالادست" }, "target": "organization.maintenance-group", "tree": true },
       { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },

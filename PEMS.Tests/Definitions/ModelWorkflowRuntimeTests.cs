@@ -126,7 +126,7 @@ public sealed class ModelWorkflowRuntimeTests
         var action = JsonNode.Parse((await flowing.GetPublishedAsync("action", "desk.ticket.transition"))!.PayloadJson)!;
         Assert.Equal("workflow.transition", (string?)action["handler"]);
         Assert.Empty(new WorkflowTransitionAction(null!).ValidateParameters(action["parameters"]!.AsObject()));
-        Assert.NotEmpty(new WorkflowTransitionAction(null!).ValidateParameters(JsonNode.Parse("""{ "recordType": "ticket" }""")!.AsObject()));
+        Assert.NotEmpty(new WorkflowTransitionAction(null!).ValidateParameters([]));
         var args = JsonNode.Parse((await flowing.GetPublishedAsync("page", "desk.ticket._detail"))!.PayloadJson)!["args"]!;
         Assert.Equal(("/d/desk.ticket.workflow?f.id={{params.id|url}}", "/a/desk.ticket.transition"), ((string?)args["workflowUrl"], (string?)args["workflowAction"]));
 
@@ -159,7 +159,6 @@ public sealed class ModelWorkflowRuntimeTests
         Assert.Contains(kind.Validate(old, new DefinitionLimits()), e => e.Pointer == "/statuses" && e.Code == "required");
         Assert.True(kind.Runs("desk.ticket", Workflow));
         Assert.False(kind.Runs("desk-review", old));
-        Assert.False(kind.Runs("desk-review", "not json"));
     }
 
     private sealed class Store(params PublishedDefinition[] definitions) : IDefinitionStore

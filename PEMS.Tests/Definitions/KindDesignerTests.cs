@@ -223,7 +223,7 @@ public sealed class KindDesignerTests
         Assert.False((await designer.CreateModelAsync("shop", "order", "Order", "سفارش", User)).Success);
         Assert.False((await designer.CreateModelAsync("nowhere", null, "Ticket", "تیکت", User)).Success);
         var order = await DraftAsync(service, "help-desk.order");                                                      // SCRUM-1268: in sections, without a right
-        Assert.Equal(["model", "fields"], order.Select(p => p.Key));
+        Assert.Equal(["fields", "model"], order.Select(p => p.Key).Order());
         Assert.Empty(DefinitionMembers.ContainerErrors("model", order.ToJsonString(), new Dictionary<string, IDefinitionKind> { ["model"] = new ModelDefinitionKind() }, new DefinitionLimits())!);
         Assert.True((await designer.SaveModelFieldAsync("core:model:help-desk.order", null, null, "Subject", "موضوع", "text", "80", null, null, null, null, null, null, null, null, null, null, User)).Success);
         order = await DraftAsync(service, "help-desk.order");

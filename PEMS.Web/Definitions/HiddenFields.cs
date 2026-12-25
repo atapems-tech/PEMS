@@ -10,13 +10,11 @@ namespace PEMS.Web.Definitions;
 /// </summary>
 public sealed class HiddenFields(IDefinitionStore store, RecordTypeRegistry types)
 {
-    private static readonly IReadOnlySet<string> None = new HashSet<string>();
-
     /// <summary>The names, in the rows of the data source <paramref name="key"/>, of the values a user with <paramref name="roles"/> may not read: the field itself, its aliases and its lookup labels.</summary>
     public async Task<IReadOnlySet<string>> OfAsync(string key, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
         if (await store.GetPublishedAsync("data-source", key, ct: ct) is not { } source || JsonNode.Parse(source.PayloadJson)?["parameters"] is not JsonObject parameters
-            || EntityJson.Str(parameters["recordType"]) is not { } typeKey || await types.GetAsync(typeKey, ct) is not { } type || type.HiddenFrom(roles) is not { Count: > 0 } hidden) return None;
+            || EntityJson.Str(parameters["recordType"]) is not { } typeKey || await types.GetAsync(typeKey, ct) is not { } type || type.HiddenFrom(roles) is not { Count: > 0 } hidden) return new HashSet<string>();
         bool Hides(JsonNode? field) => EntityJson.Str(field) is { } name && hidden.Contains(name);
         var aliases = (parameters[RecordGridProvider.AliasParameter] as JsonObject ?? []).Where(a => Hides(a.Value)).Select(a => a.Key);
         var labels = (parameters["lookups"] as JsonArray ?? []).OfType<JsonObject>().Where(l => Hides(l["field"])).Select(l => EntityJson.Str(l["name"])).OfType<string>();

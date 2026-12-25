@@ -14,7 +14,7 @@ public sealed class WorkflowDefinitionKindTests
           "statuses": [ { "slug": "draft", "title": { "en": "Draft", "fa": "پیش‌نویس" }, "initial": true }, { "slug": "done", "title": { "en": "Done", "fa": "انجام‌شده" }, "final": true } ],
           "transitions": [ { "slug": "finish", "title": { "en": "Finish", "fa": "پایان" }, "from": [ "draft" ], "to": "done", "roles": [ "Shop.Manager" ], "condition": "record.total > 0",
                              "effects": [ { "kind": "set-field", "field": "closed-at", "value": "now" }, { "kind": "create-record", "model": "shop.invoice" },
-                                          { "kind": "notify", "roles": [ "Shop.Clerk" ], "text": { "en": "Done", "fa": "انجام شد" } }, { "kind": "call", "function": "shop.close-order" } ] } ] }
+                                          { "kind": "notify", "roles": [ "Shop.Clerk" ], "text": { "en": "Done", "fa": "انجام شد" } } ] } ] }
         """;
 
     [Fact]
@@ -33,8 +33,7 @@ public sealed class WorkflowDefinitionKindTests
     [InlineData("\"final\": true", "\"initial\": true", "/statuses")]
     [InlineData("record.total > 0", "record.total >", "/transitions/0/condition")]
     [InlineData("\"model\": \"shop.invoice\"", "\"model\": \"invoice\"", "/transitions/0/effects/1/model")]
-    [InlineData("\"function\": \"shop.close-order\"", "\"function\": \"Close Order\"", "/transitions/0/effects/3/function")]
-    [InlineData("\"kind\": \"call\"", "\"kind\": \"script\"", "/transitions/0/effects/3/kind")]
+    [InlineData("\"kind\": \"notify\"", "\"kind\": \"call\"", "/transitions/0/effects/2/kind")]
     [InlineData("\"to\": \"done\", ", "\"to\": \"done\", \"stage\": 1, ", "/transitions/0/stage")]
     public void SCRUM_1255_a_wrong_redesign_workflow_is_refused_where_it_is_wrong(string from, string to, string pointer)
     {

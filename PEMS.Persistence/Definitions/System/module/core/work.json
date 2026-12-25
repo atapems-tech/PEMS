@@ -1477,7 +1477,8 @@
                 "handler": "workflow.cancel",
                 "parameters": {
                   "recordType": "work.work-order",
-                  "flow": "work.work-order-review"
+                  "flow": "work.work-order-review",
+                  "transition": "cancel"
                 },
                 "values": {
                   "recordId": "field:id",

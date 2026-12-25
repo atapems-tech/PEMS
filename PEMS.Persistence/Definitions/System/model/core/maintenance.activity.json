@@ -53,7 +53,10 @@
         },
         "system": {
           "is-active": "IsActive",
-          "created-at": "CreatedDate"
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
         },
         "write": true
       }
@@ -72,7 +75,10 @@
         "targetLabel": "Name",
         "labelWith": "model",
         "required": true,
-        "requireActive": true
+        "mustExist": {
+          "where": { "IsActive": true },
+          "message": { "en": "The selected maintenance group is not valid or not active.", "fa": "گروه تعمیراتی انتخاب‌شده معتبر یا فعال نیست." }
+        }
       },
       { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
       { "slug": "display-order", "type": "number", "title": { "en": "Order", "fa": "ترتیب" }, "default": 0 },

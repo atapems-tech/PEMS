@@ -108,8 +108,8 @@ public class EngineRegistrationsTests
         var config = Config();
 
         var engines = Added(BeforeEngines);
-        Assert.Equal(19, engines.Count);
-        // SCRUM-1303 (main session ruling): the seam may grow (stream partials add their engines), so the 19 moved descriptors must all be there, in the same relative order
+        Assert.Equal(18, engines.Count);   // SCRUM-1399: one approval engine, so one source of its rows
+        // SCRUM-1303 (main session ruling): the seam may grow (stream partials add their engines), so the 18 moved descriptors must all be there, in the same relative order
         var seamEngines = Added(s => EngineRegistrations.AddModelEngines(s));
         var found = 0;
         foreach (var d in seamEngines)

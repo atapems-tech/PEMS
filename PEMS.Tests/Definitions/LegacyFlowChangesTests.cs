@@ -138,7 +138,8 @@ public sealed class LegacyFlowChangesTests
     [Fact]
     public void The_rule_of_the_votes_is_carried()
     {
-        var delivered = Delivered.Replace("\"en\": \"Head\" } }", "\"en\": \"Head\" }, \"vote\": { \"participants\": { \"given\": true }, \"strategy\": \"all\", \"empty\": \"approve\", \"approve\": \"approve-head\" } }", StringComparison.Ordinal)
+        var delivered = Delivered.Replace("\"en\": \"Head\" } }", "\"en\": \"Head\" }, \"vote\": { \"participants\": { \"given\": true }, \"strategy\": \"all\", \"empty\": \"approve\", \"approve\": \"approve-head\", \"reject\": \"reject\" } }", StringComparison.Ordinal)
+            .Replace("\"from\": [ \"review\" ], \"to\": \"rejected\"", "\"from\": [ \"review\", \"head\" ], \"to\": \"rejected\"", StringComparison.Ordinal)
             .Replace(", \"roles\": [ \"Desk.Head\" ]", "", StringComparison.Ordinal);
         var (flow, left) = Lay((stages, _) => (stages[1].StageType, stages[1].ResponsibleRole, stages[1].ApprovalStrategy, stages[1].MinimumApprovalCount) = ("Parallel", null, "MinimumCount", 2), delivered);
         Assert.Empty(left);

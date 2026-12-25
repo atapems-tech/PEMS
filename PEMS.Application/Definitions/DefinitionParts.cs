@@ -88,9 +88,10 @@ public static partial class DefinitionParts
     {
         var shape = posted.GetValueOrDefault(ShapeField);
         if (shape is not (Whole or Item or Entry or Values)) return Refuse("The form is out of date. Open it again.", "فرم قدیمی است. دوباره آن را باز کنید.");
-        var current = shape == Whole ? JsonPointer.Resolve(root, pointer) : null;
+        var current = shape is Whole or Values ? JsonPointer.Resolve(root, pointer) : null;
         var part = current as JsonObject ?? new JsonObject();
         if (current is JsonValue && shortName is not null) part[shortName] = current.DeepClone();
+        if (shape == Values) part[""] = current?.DeepClone();
         if (WriteInputs(part, posted) is { } refused) return refused;
 
         JsonNode? written = part;

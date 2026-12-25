@@ -125,7 +125,7 @@ public sealed class PreProcurementDefinitionTests
         Assert.Equal("edit", (string)File("model", Item)["access"]!["gates"]!["add"]!["anyOf"]![0]!["gate"]!);
         var item = Type(Item);
         Assert.All(line["parameters"]!["map"]!.AsObject(), m => Assert.NotNull(item.Field((string)m.Value!)));
-        Assert.Equal(("field:existingMrId", "step:d.description", "step:part.MaterialCode", "step:unit.Name", "field:id"),
+        Assert.Equal(("field:existingMrId", "step:d.description", "step:part.material-code", "step:unit.name", "field:id"),
             ((string)line["values"]!["requisition"]!, (string)line["values"]!["description"]!, (string)line["values"]!["partNumber"]!, (string)line["values"]!["unit"]!, (string)line["values"]!["demand"]!));
         Assert.Equal(("literal:Converted", "field:existingMrId"), ((string)existing.Single(s => (string?)s["as"] == "decision")["values"]!["status"]!, (string)existing.Single(s => (string?)s["as"] == "decision")["values"]!["requisition"]!));
 
