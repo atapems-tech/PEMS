@@ -81,7 +81,7 @@
             "projectId": "id"
           },
           "search": ["project-code", "project-name", "client-name", "location"],
-          "counts": [{ "name": "documentsCount", "recordType": "documents.item", "parent": "project" }]
+          "counts": [{ "name": "documentsCount", "recordType": "documents.item", "parent": "project", "on": "id" }]
         },
         "actions": {
           "projects-toggle": {
