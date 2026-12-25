@@ -53,12 +53,6 @@ public sealed class ModelAttachmentsTests
         public Task DeleteAsync(string key) => throw new NotSupportedException();
     }
 
-    private sealed class NoRights : IAccessControlService
-    {
-        public Task<AccessDecision> AuthorizeForRolesAsync(IEnumerable<string> roles, string resourceName, string actionName) => throw new NotSupportedException();
-        public Task<AccessDecision> AuthorizeAsync(AccessControlRequest request) => throw new NotSupportedException();
-    }
-
     private static ServiceProvider Services(bool allow, string modelPayload, PEMSDbContext? db = null)
     {
         var services = new ServiceCollection();
@@ -100,6 +94,10 @@ public sealed class ModelAttachmentsTests
     [InlineData("""{ "link": "MOCId", "folder": "moc", "maxFileMb": 501 }""", "/attachments/maxFileMb")]
     [InlineData("""{ "link": "MOCId", "folder": "moc", "maxFileMb": "20" }""", "/attachments/maxFileMb")]
     [InlineData("""{ "link": "MOCId", "folder": "moc", "table": "x" }""", "/attachments/table")]
+    [InlineData("""{ "link": "MOCId", "folder": "moc", "access": { "rules": [{ "everyone": true, "where": { "noEmployee": true } }] } }""", null)]
+    [InlineData("""{ "link": "MOCId", "folder": "moc", "access": { "rules": [] } }""", "/attachments/access/rules")]
+    [InlineData("""{ "link": "MOCId", "folder": "moc", "access": { "rules": [{ "everyone": true, "where": { "nope": 1 } }] } }""", "/attachments/access/rules/0/where/nope")]
+    [InlineData("""{ "link": "MOCId", "folder": "moc", "access": { "rules": [{ "everyone": true, "where": { "noEmployee": false } }] } }""", "/attachments/access/rules/0/where/noEmployee")]
     public void The_model_checks_its_attachments_at_their_pointer(string attachments, string? pointer)
     {
         var errors = new ModelDefinitionKind().Validate(Model(attachments), new DefinitionLimits());
@@ -142,7 +140,7 @@ public sealed class ModelAttachmentsTests
         {
             ("desk.ticket", Model()), ("desk.note", Model(null)), ("desk.letter", Model("""{ "link": "LetterId", "folder": "letters" }""")), ("not-a-model", Model()),
         };
-        Assert.Equal(new[] { ("desk.ticket", 7) }, ModelAttachments.Owners(file, models));
+        Assert.Equal(new[] { ("desk.ticket", 7) }, ModelAttachments.Owners(file, models).Select(o => (o.Model, o.Id)));
         Assert.Empty(ModelAttachments.Owners(new DocumentAttachment { LetterId = null, DocumentId = 3 }, models));
         Assert.Equal(7, ModelAttachments.LinkOf(file, "MOCId"));
         Assert.Null(ModelAttachments.LinkOf(file, "LetterId"));
@@ -267,7 +265,7 @@ public sealed class ModelAttachmentsTests
         Assert.False(await access.MayReadAsync(owned, ["Staff"], "hamid", default));
         Assert.Null(await access.MayReadAsync(loose, ["Staff"], "hamid", default));   // no model owns it
 
-        FilesController Controller() => new(ctx, new FakeCurrentUserService { UserName = "hamid", Roles = ["Staff"] }, new NoRights(), new Storage(), access)
+        FilesController Controller() => new(ctx, new FakeCurrentUserService { UserName = "hamid", Roles = ["Staff"] }, new Storage(), access)
         {
             ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
         };

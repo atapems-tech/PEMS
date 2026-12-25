@@ -60,6 +60,7 @@ public sealed record RowAccessRule(IReadOnlyList<string> Roles, JsonObject? Wher
 //   "work-space.owner-department": "$userDepartment"   a path of one step: the field of the row a lookup to a model points to
 //   "candidate": true                                  the user's employee is a selected candidate of the row's open flow task (who may act on it now; SCRUM-1069)
 //   "activeEmployee": true                             the user's employee is active (also as a property of a rule and of an exists)
+//   "noEmployee": true                                 the user's account belongs to no employee (SCRUM-1415)
 // The lookups' target models are read when the type is bound (RowAccessBound.Targets); a path whose target is not bound lets no row through.
 
 /// <summary>
@@ -106,6 +107,7 @@ public static class RecordRowAccess
     public const string Exists = "exists";
     public const string Or = "$or";                          // SCRUM-1250 (wave 2, P19)
     public const string ActiveEmployee = "activeEmployee";  // SCRUM-1250 (wave 2, P19)
+    public const string NoEmployee = "noEmployee";          // SCRUM-1415
     public const string Candidate = "candidate";            // SCRUM-1069
     public const int MaxOr = 6;
     public const int MaxMatch = 3;
@@ -152,6 +154,14 @@ public static class RecordRowAccess
         => userName is null ? "1 = 0"
             : $"EXISTS (SELECT 1 FROM [AspNetUsers] a_au INNER JOIN [Employees] a_ae ON a_ae.[EmployeeId] = a_au.[EmployeeId] WHERE a_au.[UserName] = {param(userName)} AND a_ae.[IsActive] = 1)";
 
+    /// <summary>SCRUM-1415: the condition "the user's account belongs to no employee" (no user: false).</summary>
+    public static string NoEmployeeCondition(string? userName, Func<object?, string> param)
+        => userName is null ? "1 = 0" : $"EXISTS (SELECT 1 FROM [AspNetUsers] n_u WHERE n_u.[UserName] = {param(userName)} AND n_u.[EmployeeId] IS NULL)";
+
+    /// <summary>SCRUM-1415: <paramref name="type"/> with the row access <paramref name="access"/> in place of its own, not bound to a reader yet.</summary>
+    public static RecordType With(RecordType type, JsonObject access)
+        => type with { RowAccess = Parse(access), RowAccessDefaultAll = DefaultAll(access), RowGrant = ParseGrant(access), RowGranted = null, RowBound = null };
+
     /// <summary>
     /// SCRUM-1250 (wave 2, P19): the SQL of one where on the rows of <paramref name="type"/>, with the grammar and the code of the row access rules (<see cref="Condition"/>): the where is
     /// read as the one rule of every user. An empty where holds for every row.
@@ -181,10 +191,9 @@ public static class RecordRowAccess
             : null;
 
     /// <summary>The definition check of <c>rowAccess</c>; <paramref name="type"/> is the record type parsed from the same payload (its fields and system columns).</summary>
-    public static void Validate(JsonNode? node, RecordType type, List<DefinitionFieldError> errors)
+    public static void Validate(JsonNode? node, RecordType type, List<DefinitionFieldError> errors, string root = "/rowAccess")
     {
         if (node is null) return;
-        var root = "/rowAccess";
         if (node is JsonObject form)   // SCRUM-1032: { "default": "none" | "all", "rules": [ ... ] }
         {
             foreach (var p in form) if (!CatalogInputs.Of("rowAccess").Contains(p.Key)) errors.Add(new($"{root}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of rowAccess."));
@@ -266,6 +275,11 @@ public static class RecordRowAccess
         if (name == ActiveEmployee)
         {
             if (value is not JsonValue v || !v.TryGetValue<bool>(out var active) || !active) errors.Add(new(at, "wrong-type", "Def_Err_Type", "activeEmployee is true: the user's employee is active."));
+            return true;
+        }
+        if (name == NoEmployee)   // SCRUM-1415
+        {
+            if (value is not JsonValue n || !n.TryGetValue<bool>(out var none) || !none) errors.Add(new(at, "wrong-type", "Def_Err_Type", "noEmployee is true: the user's account belongs to no employee."));
             return true;
         }
         if (name == Candidate)   // SCRUM-1069
@@ -435,6 +449,7 @@ public static class RecordRowAccess
                 // SCRUM-1250 (wave 2, P19): one of several wheres, the user's active employee, the field of a looked-up row
                 if (name == Or) { all.Add(OrCondition(type, value, userName, param)); continue; }
                 if (name == ActiveEmployee) { all.Add(ActiveEmployeeCondition(userName, param)); continue; }
+                if (name == NoEmployee) { all.Add(NoEmployeeCondition(userName, param)); continue; }   // SCRUM-1415
                 if (name == Candidate) { all.Add(CandidateCondition(type, userName, param)); continue; }   // SCRUM-1069
                 if (name.Contains('.')) { all.Add(PathCondition(type, name, value, userName, param)); continue; }
                 var field = RecordFields.Of(type, name);

@@ -3,29 +3,24 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Definitions;
-using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Controllers;
-using PEMS.Web.Security;
+using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Security;
 
 /// <summary>
-/// طبق ممیزی امنیتی (P0 - Engineering File Security Containment): تست‌های زنجیره‌ی مجوزدهی
-/// FilesController.Download روی SQL Server واقعی و ایزوله (نه PEMSDB مشترک). ICurrentUserService/
-/// IAccessControlService عمداً Fake شده‌اند تا هر سناریو (کاربر ناشناس، دیسیپلین اشتباه، دسترسی
-/// لغوشده، ...) به‌صورت قطعی و مستقل از داده‌ی واقعی RBAC قابل بازتولید باشد - خودِ منطق واقعی
-/// تصمیم‌گیری (CheckAccessAsync/CheckEngineeringDocumentAccessAsync) دست‌نخورده و واقعی اجرا
-/// می‌شود، فقط ورودی‌هایش کنترل‌شده‌اند. ApplicationUser واقعی (نه شبیه‌سازی) ساخته می‌شود چون
-/// FilesController مسیر واقعی AspNetUsers.EmployeeId را طی می‌کند.
+/// P0, Engineering File Security Containment: who may download the file of a document, on a real SQL Server database of its own. The user and the permissions are given by each test.
+/// SCRUM-1415: the rule is <c>storage.attachments.access</c> of the shipped document models; the tests are the ones the rule in the controller had before.
 /// </summary>
 public class FilesControllerAccessTests : IAsyncLifetime
 {
     private const string IsolatedDbName = "PEMSDB_FileSecurityTest";
+    private static readonly string[] DocumentModels = ["documents.document", "documents.item", "vdr.item"];
     private PEMSDbContext _ctx = null!;
     private string _storageRoot = null!;
     private LocalFileStorageProviderTestable _storage = null!;
@@ -40,6 +35,8 @@ public class FilesControllerAccessTests : IAsyncLifetime
     public async Task InitializeAsync()
     {
         _ctx = PemsDbContextFactory.CreateIsolatedSqlServerOrThrow(IsolatedDbName);
+        foreach (var key in DocumentModels)   // as at start: the models are bound to their tables
+            Assert.Empty(ModelAdoptions.Register(ModelRecords.Parse(key.Split('.')[0], key.Split('.')[1], ShippedDefinitions.Payload("model", key)), EntityCatalog.Default(), _ctx.Model));
         _storageRoot = Path.Combine(Path.GetTempPath(), "pems_filesecuritytest_" + Guid.NewGuid());
         _storage = new LocalFileStorageProviderTestable(_storageRoot);
 
@@ -149,10 +146,11 @@ public class FilesControllerAccessTests : IAsyncLifetime
 
     private FilesController BuildController(int? userId, IReadOnlyList<string> roles, bool canViewAllDisciplines)
     {
-        var currentUser = new FakeCurrentUserService(userId, roles);
-        var accessControl = new FakeAccessControlService(canViewAllDisciplines);
-        var noModels = new ServiceCollection().AddSingleton<IDefinitionStore>(new StubDefinitionStore()).BuildServiceProvider();   // no model claims a file here: the controller's own rules
-        return new FilesController(_ctx, currentUser, accessControl, _storage, new PEMS.Web.Definitions.ModelAttachmentAccess(noModels))
+        var name = _ctx.Users.Where(u => u.Id == userId).Select(u => u.UserName).FirstOrDefault();
+        var models = DocumentModels.Select(RecordFileRig.Shipped).ToArray();
+        var services = new ServiceCollection().AddSingleton(_ctx).AddSingleton<IDefinitionStore>(new StubDefinitionStore(models))
+            .AddSingleton<IDefinitionAccess>(new Rights(canViewAllDisciplines)).AddScoped<RecordTypeRegistry>().BuildServiceProvider();
+        return new FilesController(_ctx, new TestSupport.FakeCurrentUserService { UserId = userId, UserName = name, Roles = roles }, _storage, new ModelAttachmentAccess(services))
         {
             ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() }
         };
@@ -252,6 +250,17 @@ public class FilesControllerAccessTests : IAsyncLifetime
         await fileResult.FileStream.DisposeAsync();
     }
 
+    // ==================== an account without an employee has no discipline: it opens every document ====================
+    [Fact]
+    public async Task Download_AccountWithoutAnEmployee_ReturnsFile()
+    {
+        var (_, attachmentId) = await SeedDocumentWithAttachmentAsync(_elecDisciplineId);
+        await _ctx.Users.Where(u => u.Id == _mechUserId).ExecuteUpdateAsync(u => u.SetProperty(x => x.EmployeeId, (int?)null));
+
+        var file = Assert.IsType<FileStreamResult>(await BuildController(_mechUserId, new[] { "DisciplineEngineer" }, canViewAllDisciplines: false).Download(attachmentId));
+        await file.FileStream.DisposeAsync();
+    }
+
     // ==================== 5. Revoked access (IsActive=false on attachment) → denied ====================
     [Fact]
     public async Task Download_RevokedAttachment_ReturnsNotFound()
@@ -345,31 +354,10 @@ public class FilesControllerAccessTests : IAsyncLifetime
         Assert.Equal(expectedContent, actualContent);
     }
 
-    private sealed class FakeCurrentUserService : ICurrentUserService
+    private sealed class Rights(bool viewAllDisciplines) : IDefinitionAccess
     {
-        public FakeCurrentUserService(int? userId, IReadOnlyList<string> roles)
-        {
-            UserId = userId;
-            Roles = roles;
-        }
-        public int? UserId { get; }
-        public string? UserName => "test-user";
-        public string? FullName => "Test User";
-        public bool IsAuthenticated => UserId.HasValue;
-        public IReadOnlyList<string> Roles { get; }
-    }
-
-    private sealed class FakeAccessControlService : IAccessControlService
-    {
-        private readonly bool _canViewAllDisciplines;
-        public FakeAccessControlService(bool canViewAllDisciplines) => _canViewAllDisciplines = canViewAllDisciplines;
-
-        public Task<AccessDecision> AuthorizeForRolesAsync(IEnumerable<string> roles, string resourceName, string actionName) =>
-            Task.FromResult(_canViewAllDisciplines
-                ? AccessDecision.Allow("Test")
-                : AccessDecision.Deny(AccessDecisionReason.DeniedByRole, "test-denied"));
-
-        public Task<AccessDecision> AuthorizeAsync(AccessControlRequest request) => throw new NotImplementedException();
+        public Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default)
+            => Task.FromResult(permission is null || permission == "EngineeringDocuments.ViewAllDisciplines" && viewAllDisciplines);
     }
 
     private sealed class LocalFileStorageProviderTestable : PEMS.Infrastructure.FileStorage.LocalFileStorageProvider

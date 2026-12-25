@@ -1,3 +1,6 @@
+using Microsoft.EntityFrameworkCore;
+using PEMS.Application.Definitions;
+using PEMS.Persistence.Context;
 using PEMS.Persistence.Initialization;
 using PEMS.Persistence.Seed;
 
@@ -10,7 +13,7 @@ namespace PEMS.Web.Definitions;
 public static class InstallParts
 {
     /// <summary>The settings the parts read; a changed one installs again.</summary>
-    private static readonly string[] Settings = [RecordReferenceDataApplier.SamplesSetting, PEMS.Application.Definitions.ModuleSwitch.SettingPrefix.TrimEnd(':')];
+    private static readonly string[] Settings = [RecordReferenceDataApplier.SamplesSetting, ModuleSwitch.SettingPrefix.TrimEnd(':')];
 
     public static IServiceCollection AddPemsInstall(this IServiceCollection services, IConfiguration configuration)
     {
@@ -32,5 +35,19 @@ public static class InstallParts
         new("reference lists", async (services, ct) => new(null, await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, ct))),
         // SCRUM-1387: every sidebar item is a published menu definition; an item an administrator changed stays
         new("sidebar", async (services, ct) => InstallPartResult.Done($"{await PEMS.Web.Navigation.SidebarMenuSync.ApplyAsync(services, ct)} item(s) changed")),
+        // SCRUM-1415: what no installation can work without; last, because it looks at what the parts before it left
+        new("base", async (services, ct) => new(null, await MissingAsync(services, ct))),
     ];
+
+    /// <summary>One line for each thing of the base that is not there: the models of the admin module, the grants of the roles, the sidebar.</summary>
+    private static async Task<IReadOnlyList<string>> MissingAsync(IServiceProvider services, CancellationToken ct)
+    {
+        var db = services.GetRequiredService<PEMSDbContext>();
+        var models = await services.GetRequiredService<IDefinitionStore>().ListPublishedAsync(SlugKinds.Model, ct: ct);
+        var missing = new List<string>();
+        if (!models.Any(m => Slug.TryParseKey(SlugKinds.Model, m.Key, out var module, out _, out _) && module == Slug.AdminModule)) missing.Add("base: no model of the admin module is published.");
+        if (!await db.RolePermissionGrants.AnyAsync(ct)) missing.Add("base: no role holds a permission.");
+        if (!await db.NavigationMenuItems.AnyAsync(ct)) missing.Add("base: the sidebar is empty.");
+        return missing;
+    }
 }

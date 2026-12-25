@@ -24,7 +24,7 @@ public class LetterFileAccessTests
     [InlineData(Query)]
     [InlineData(Moc)]
     public void The_shipped_model_owns_the_files_of_its_records(string model)
-        => Assert.Equal(new[] { (model, 7) }, ModelAttachments.Owners(FileOf(model), new[] { Letter, Query, Moc }.Select(m => (m, RecordFileRig.Shipped(m).PayloadJson))));
+        => Assert.Equal(new[] { (model, 7) }, ModelAttachments.Owners(FileOf(model), new[] { Letter, Query, Moc }.Select(m => (m, RecordFileRig.Shipped(m).PayloadJson))).Select(o => (o.Model, o.Id)));
 
     [Theory]
     [InlineData(Letter, "correspondence")]
@@ -37,6 +37,39 @@ public class LetterFileAccessTests
     [InlineData(Query)]
     [InlineData(Moc)]
     public async Task The_file_of_a_model_that_is_not_published_is_closed(string model) => await ClosedAsync(model, StubDefinitions.Without(null));
+
+    /// <summary>SCRUM-1415: a file of a document is judged by each document model that holds the document: every document lets a signed-in user, an engineering document asks the discipline.</summary>
+    [Fact]
+    public void The_files_of_a_document_open_by_the_rule_of_its_models()
+    {
+        string[] models = ["documents.document", "documents.item", "vdr.item"];
+        var owners = ModelAttachments.Owners(new DocumentAttachment { DocumentId = 7 }, models.Select(m => (m, RecordFileRig.Shipped(m).PayloadJson)));
+        Assert.Equal(models.Select(m => (m, 7)), owners.Select(o => (o.Model, o.Id)));
+
+        string? Rule(string key, params string[] permissions)
+        {
+            var name = key.Split('.');
+            var type = RecordRowAccess.With(ModelRecords.Parse(name[0], name[1], ShippedDefinitions.Payload("model", key)), owners.Single(o => o.Model == key).Spec.Access!);
+            return RecordRowAccess.Condition(type with { RowBound = new RowAccessBound(permissions.ToHashSet(), new Dictionary<string, AdoptedTable?>()) }, ["Engineer"], "sara", _ => "@p");
+        }
+        Assert.Null(Rule("documents.document"));   // null: every row
+        Assert.Null(Rule("vdr.item"));
+        Assert.Null(Rule("documents.item", "EngineeringDocuments.ViewAllDisciplines"));
+        var own = Rule("documents.item");
+        Assert.Contains("SELECT e.[DisciplineId] FROM [Employees]", own);
+        Assert.Contains(" IS NULL OR ", own!.Replace("(", "").Replace(")", ""));   // a document without a discipline
+        Assert.Contains("n_u.[EmployeeId] IS NULL", own);                            // an account without an employee
+    }
+
+    [Theory]
+    [InlineData("documents,vdr")]
+    [InlineData(null)]
+    public async Task The_file_of_a_document_is_closed_when_no_document_model_is_served(string? off)
+    {
+        await using var db = PemsDbContextFactory.CreateInMemory($"LetterFile_{Guid.NewGuid():N}");
+        var definitions = off is null ? StubDefinitions.Without(null) : StubDefinitions.Without(off, RecordFileRig.Shipped("documents.item"), RecordFileRig.Shipped("vdr.item"));
+        Assert.All(await RecordFileRig.OpenAsync(db, new DocumentAttachment { DocumentId = 7 }, definitions, "sara", "SystemAdmin"), answer => Assert.IsType<ForbidResult>(answer));
+    }
 
     [Fact]
     public async Task A_file_without_an_owning_record_keeps_the_rules_of_the_controller()
@@ -85,7 +118,7 @@ internal static class RecordFileRig
         db.DocumentAttachments.Add(file);
         await db.SaveChangesAsync();
         await using var services = new ServiceCollection().AddSingleton(db).AddSingleton(definitions).AddSingleton<IDefinitionAccess, Rights>().AddScoped<RecordTypeRegistry>().BuildServiceProvider();
-        FilesController Files() => new(db, new FakeCurrentUserService { UserName = userName, Roles = [role] }, null!, new Storage(), new ModelAttachmentAccess(services))
+        FilesController Files() => new(db, new FakeCurrentUserService { UserName = userName, Roles = [role] }, new Storage(), new ModelAttachmentAccess(services))
         {
             ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
         };

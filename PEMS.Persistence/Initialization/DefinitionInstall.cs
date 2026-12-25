@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using PEMS.Persistence.Context;
@@ -29,7 +30,8 @@ public static class InstallNote
 /// SCRUM-1397 (docs/guidelines/04 section 7): everything the shipped definitions bring into the database, as one recorded step: the definitions, and the tables, roles, permissions, lists, workflows,
 /// help and menus that follow from them. The start, the database update page and an install or update package all run it through <see cref="Services.DatabaseUpdateService"/>.
 /// The record (<see cref="InstallRecord"/>) holds the hash of the content (<see cref="InstallContent"/>). It is written before the work and closed after it: the same content is one query and nothing
-/// else; a run that stopped, or told a problem, is taken up by the next one. One instance at a time (<see cref="StartLock"/>): the one that waited finds the record of the other.
+/// else; a run that stopped, or told a problem, is taken up by the next one. SCRUM-1415: a first install, told by a database without any account (they are made after it), does not go on with a
+/// problem: it throws, so nobody works in half a system; an update tells it and goes on. One instance at a time (<see cref="StartLock"/>): the one that waited finds the record of the other.
 /// </summary>
 public sealed class DefinitionInstall(IServiceScopeFactory scopes, IEnumerable<InstallPart> parts, InstallContent content, StartLockOptions wait, ILogger<DefinitionInstall> log)
 {
@@ -45,6 +47,7 @@ public sealed class DefinitionInstall(IServiceScopeFactory scopes, IEnumerable<I
         db.ChangeTracker.Clear();   // read again: the instance this one waited for may have written it
         if (await InstallRecord.IsInstalledAsync(db, content.Hash, ct)) return Unchanged;
 
+        var first = !await db.Users.AnyAsync(ct);
         var record = await InstallRecord.OpenAsync(db, content.Hash, content.Version, actor ?? "system", ct);
         var report = new StartReport(log, name: "Install");
         List<string> lines;
@@ -58,7 +61,7 @@ public sealed class DefinitionInstall(IServiceScopeFactory scopes, IEnumerable<I
         if (problems.Count > 0) log.LogWarning("Install: {Count} problem(s), these parts were NOT updated and the next start tries again: {Problems}", problems.Count, string.Join(" | ", problems.Take(10)));
         var summary = Told(problems, lines.Count - problems.Count) + report.Summary();
         await InstallRecord.CloseAsync(db, record, problems.Count == 0, summary, ct);
-        return summary;
+        return first && problems.Count > 0 ? throw new InvalidOperationException("The first install is not complete. " + summary) : summary;
     }
 
     /// <summary>Runs the parts in their order, each in its own scope; returns what they could not do.</summary>

@@ -64,6 +64,7 @@ The log ends with one line, `Start finished in N s (3 steps): ...`, naming each 
 - a one-time data move records itself (a migration, or a row in `[admin].[schema-ledger]`) and runs inside one transaction.
 
 **What still needs a person (known limits, not to be added to):** a changed old-engine workflow is stored as a draft for an administrator; a definition a customer changed keeps the customer's version; a model field whose type changes or narrows waits for a migration; a database login without `CREATE SCHEMA` needs that right once. The audit behind this section (2026-12-22) is summarised in SCRUM-1359.
+- **A first install is complete or it stops (SCRUM-1415).** On a database without any account a problem of a part stops the start with its message; an update names it, goes on and tries it again at the next start. The last part, `base`, checks that the admin models, the grants of the roles and the sidebar are there.
 
 ## Verification pointers (no copies here)
 Local tests and the known failures: [../../README.md](../../README.md) "Local tests". Manual UI checks: README.md "Manual checks in the UI". Settings checks: [../../env/README.md](../../env/README.md) "Verifying settings". Deployed environment: [../deployment/DEPLOYMENT_README.md](../deployment/DEPLOYMENT_README.md) section 8. QA procedure: [07](07-qa-check-in-the-ui.md).
