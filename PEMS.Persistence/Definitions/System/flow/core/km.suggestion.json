@@ -248,6 +248,8 @@
     ],
     "legacy": {
       "workflow": "km-suggestion",
+      "module": "Knowledge",
+      "context": "SuggestionReview",
       "recordType": "km-suggestion",
       "stages": {
         "acknowledgement": "acknowledgement",

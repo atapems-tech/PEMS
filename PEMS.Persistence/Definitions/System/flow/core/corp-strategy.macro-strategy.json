@@ -126,6 +126,8 @@
     ],
     "legacy": {
       "workflow": "corp-strategy-macro-approval",
+      "module": "CorpStrategy",
+      "context": "MacroStrategyApproval",
       "recordType": "corp-strategy-macro-strategy",
       "stages": {
         "committee-review": "committee-review",

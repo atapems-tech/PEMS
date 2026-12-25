@@ -110,6 +110,8 @@
     ],
     "legacy": {
       "workflow": "supply-purchase-order-approval",
+      "module": "PurchaseOrder",
+      "context": "PurchaseOrderApproval",
       "objectTypes": [
         "PurchaseOrder"
       ],

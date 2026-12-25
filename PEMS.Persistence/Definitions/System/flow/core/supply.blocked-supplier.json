@@ -122,6 +122,8 @@
     ],
     "legacy": {
       "workflow": "supply-blocking",
+      "module": "Supply",
+      "context": "SupplierBlocking",
       "recordType": "supply-blocked-supplier",
       "stages": {
         "proposed": "proposed",

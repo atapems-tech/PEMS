@@ -91,6 +91,8 @@
     ],
     "legacy": {
       "workflow": "erm-event-review",
+      "module": "Erm",
+      "context": "EventReview",
       "recordType": "erm-event",
       "stages": {
         "reported": "reported"

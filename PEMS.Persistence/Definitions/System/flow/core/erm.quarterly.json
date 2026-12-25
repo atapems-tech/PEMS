@@ -106,6 +106,8 @@
     ],
     "legacy": {
       "workflow": "erm-approval",
+      "module": "Erm",
+      "context": "Approval",
       "recordType": "erm-quarterly",
       "stages": {
         "draft": "draft",

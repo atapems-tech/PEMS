@@ -85,6 +85,8 @@
     ],
     "legacy": {
       "workflow": "warehouse-irn-hold-resolution",
+      "module": "IRN",
+      "context": "HoldResolution",
       "objectTypes": [
         "IrnHold"
       ],

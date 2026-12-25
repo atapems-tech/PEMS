@@ -137,6 +137,8 @@
     ],
     "legacy": {
       "workflow": "erm-audit",
+      "module": "Erm",
+      "context": "Audit",
       "recordType": "erm-audit",
       "stages": {
         "planned": "planned",

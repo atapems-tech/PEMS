@@ -89,6 +89,8 @@
     ],
     "legacy": {
       "workflow": "maintenance-strategy-approval",
+      "module": "CMMS",
+      "context": "StrategyApproval",
       "objectTypes": [
         "MaintenanceStrategy"
       ],

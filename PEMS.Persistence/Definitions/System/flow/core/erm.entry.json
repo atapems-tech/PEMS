@@ -114,6 +114,8 @@
     ],
     "legacy": {
       "workflow": "erm-identification",
+      "module": "Erm",
+      "context": "Identification",
       "recordType": "erm-entry",
       "stages": {
         "submitted": "submitted",

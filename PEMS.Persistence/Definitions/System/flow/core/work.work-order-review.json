@@ -110,6 +110,8 @@
     ],
     "legacy": {
       "workflow": "work-work-order-review",
+      "module": "WorkOrder",
+      "context": "MultiDisciplineReview",
       "objectTypes": [
         "WorkOrderMultiDisciplineReview",
         "WorkOrder"

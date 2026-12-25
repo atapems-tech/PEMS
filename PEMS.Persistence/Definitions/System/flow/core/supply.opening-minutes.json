@@ -85,6 +85,8 @@
     ],
     "legacy": {
       "workflow": "supply-opening-signoff",
+      "module": "Supply",
+      "context": "OpeningMinutes",
       "recordType": "supply-opening-minutes",
       "stages": {
         "opened": "opened"

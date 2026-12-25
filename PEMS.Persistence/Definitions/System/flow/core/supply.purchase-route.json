@@ -85,6 +85,8 @@
     ],
     "legacy": {
       "workflow": "supply-route-approval",
+      "module": "Supply",
+      "context": "PurchaseRoute",
       "recordType": "supply-purchase-route",
       "stages": {
         "review": "review"

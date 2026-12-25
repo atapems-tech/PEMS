@@ -165,6 +165,8 @@
     ],
     "legacy": {
       "workflow": "permits-permit-approval",
+      "module": "Permit",
+      "context": "PermitApproval",
       "objectTypes": [
         "Permit"
       ],

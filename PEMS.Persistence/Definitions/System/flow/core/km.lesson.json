@@ -187,6 +187,8 @@
     ],
     "legacy": {
       "workflow": "km-lesson-review",
+      "module": "Knowledge",
+      "context": "LessonReview",
       "recordType": "km-lesson",
       "stages": {
         "completeness-check": "completeness-check",

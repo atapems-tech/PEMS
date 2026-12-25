@@ -122,6 +122,8 @@
     ],
     "legacy": {
       "workflow": "supply-plan-approval",
+      "module": "Supply",
+      "context": "AnnualPlan",
       "recordType": "supply-annual-plan",
       "stages": {
         "draft": "draft",

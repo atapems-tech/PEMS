@@ -102,6 +102,8 @@
     ],
     "legacy": {
       "workflow": "km-round-approval",
+      "module": "Knowledge",
+      "context": "IdentificationRound",
       "recordType": "km-round",
       "stages": {
         "unit-review": "unit-review",

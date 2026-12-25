@@ -87,6 +87,8 @@
     ],
     "legacy": {
       "workflow": "supply-pre-procurement",
+      "module": "PreProcurement",
+      "context": "PreProcurement",
       "objectTypes": [
         "ProcurementDemand"
       ],

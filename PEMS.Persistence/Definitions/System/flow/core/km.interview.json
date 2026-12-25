@@ -104,6 +104,8 @@
     ],
     "legacy": {
       "workflow": "km-interview",
+      "module": "Knowledge",
+      "context": "TacitInterview",
       "recordType": "km-interview",
       "stages": {
         "held": "held",

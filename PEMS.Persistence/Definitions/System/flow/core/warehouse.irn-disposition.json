@@ -9,62 +9,96 @@
   },
   "payload": {
     "flow": {
-      "module": "IRN",
-      "context": "DispositionApproval",
-      "name": "تایید Disposition دریافت مادی (IRN)",
-      "description": "پیش از تبدیل مقدار پذیرفته‌شده‌ی یک IRN به موجودی قابل‌استفاده، تایید مستقل QA الزامی است",
-      "contract": {
-        "objectType": "IrnReceiptDisposition",
-        "actions": [
-          "Approve",
-          "Reject"
-        ]
-      },
+      "slug": "irn-disposition",
+      "of": "warehouse.irn",
       "origin": {
         "kind": "workflow",
-        "key": "warehouse-irn-disposition",
+        "key": "warehouse.irn-disposition",
         "props": [
-          "module",
-          "context",
-          "name",
-          "description",
-          "stages",
-          "transitions",
-          "contract"
+          "slug",
+          "of",
+          "legacy",
+          "statuses",
+          "transitions"
         ]
       }
     },
     "statuses": [
       {
-        "key": "qadispositionapproval",
-        "name": "QADispositionApproval",
-        "nameFa": "تأیید Disposition توسط QA",
-        "order": 1,
-        "stageType": "Sequential",
-        "responsibleRole": "SystemAdmin,QAManager",
-        "approvalStrategy": "AllApprovalsRequired",
-        "isMandatory": true
+        "slug": "qadispositionapproval",
+        "title": {
+          "fa": "تأیید Disposition توسط QA",
+          "en": "QADispositionApproval"
+        },
+        "initial": true
+      },
+      {
+        "slug": "completed",
+        "title": {
+          "fa": "تکمیل‌شده",
+          "en": "Completed"
+        },
+        "final": true,
+        "aside": true
+      },
+      {
+        "slug": "rejected",
+        "title": {
+          "fa": "ردشده",
+          "en": "Rejected"
+        },
+        "final": true,
+        "aside": true
       }
     ],
     "transitions": [
       {
-        "from": null,
-        "to": "qadispositionapproval",
-        "action": "Start",
-        "priority": 0
-      },
-      {
-        "from": "qadispositionapproval",
-        "to": null,
+        "slug": "approve",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approve"
+        },
+        "from": [
+          "qadispositionapproval"
+        ],
+        "to": "completed",
         "action": "Approve",
-        "priority": 0
+        "roles": [
+          "SystemAdmin",
+          "QAManager"
+        ]
       },
       {
-        "from": "qadispositionapproval",
-        "to": null,
+        "slug": "reject",
+        "title": {
+          "fa": "رد",
+          "en": "Reject"
+        },
+        "from": [
+          "qadispositionapproval"
+        ],
+        "to": "rejected",
         "action": "Reject",
-        "priority": 0
+        "roles": [
+          "SystemAdmin",
+          "QAManager"
+        ]
       }
-    ]
+    ],
+    "legacy": {
+      "workflow": "warehouse-irn-disposition",
+      "module": "IRN",
+      "context": "DispositionApproval",
+      "objectTypes": [
+        "IrnReceiptDisposition"
+      ],
+      "stages": {
+        "qadispositionapproval": "qadispositionapproval"
+      },
+      "completed": "completed",
+      "rejected": "rejected",
+      "returned": "qadispositionapproval",
+      "cancelled": "rejected"
+    }
   }
 }

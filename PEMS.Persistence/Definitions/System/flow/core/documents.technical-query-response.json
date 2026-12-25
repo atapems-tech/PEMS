@@ -106,6 +106,8 @@
     ],
     "legacy": {
       "workflow": "documents-technical-query-response",
+      "module": "TechnicalQuery",
+      "context": "Response",
       "objectTypes": [
         "TechnicalQuery"
       ],

@@ -126,6 +126,8 @@
     ],
     "legacy": {
       "workflow": "corp-strategy-scorecard-approval",
+      "module": "CorpStrategy",
+      "context": "ScorecardApproval",
       "recordType": "corp-strategy-objective",
       "stages": {
         "committee-review": "committee-review",

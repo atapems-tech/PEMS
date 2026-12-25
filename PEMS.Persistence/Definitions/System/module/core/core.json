@@ -5068,7 +5068,9 @@
         "work.work-order-review": "/WorkOrder/Details/{id}",
         "warehouse.warehouse-intake": "/p/warehouse-intake?id={id}",
         "supply.pre-procurement": "/p/pre-procurement-details?id={id}",
-        "supply.purchase-order-approval": "/p/purchase-order-details?id={id}"
+        "supply.purchase-order-approval": "/p/purchase-order-details?id={id}",
+        "supply.contract-finalization": "/p/contract-details?id={id}",
+        "warehouse.irn-disposition": "/Warehouse/IrnReceipt/Details/{id}"
       },
       "codeMatchers": {
         "discipline": {

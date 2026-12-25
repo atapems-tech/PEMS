@@ -163,6 +163,8 @@
     ],
     "legacy": {
       "workflow": "corp-strategy-unit-programme-approval",
+      "module": "CorpStrategy",
+      "context": "UnitProgrammeApproval",
       "recordType": "corp-strategy-unit-strategy",
       "stages": {
         "unit-manager-approval": "unit-manager-approval",

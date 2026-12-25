@@ -85,6 +85,8 @@
     ],
     "legacy": {
       "workflow": "supply-evaluation-approval",
+      "module": "Supply",
+      "context": "SupplierEvaluation",
       "recordType": "supply-supplier-evaluation",
       "stages": {
         "submitted": "submitted"

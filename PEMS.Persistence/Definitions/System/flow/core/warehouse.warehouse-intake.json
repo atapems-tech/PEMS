@@ -87,6 +87,8 @@
     ],
     "legacy": {
       "workflow": "warehouse-warehouse-intake",
+      "module": "WarehouseIntake",
+      "context": "WarehouseIntake",
       "objectTypes": [
         "WorkOrderMaterialIntake"
       ],

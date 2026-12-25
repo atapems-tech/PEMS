@@ -126,6 +126,8 @@
     ],
     "legacy": {
       "workflow": "corp-strategy-corrective-action",
+      "module": "CorpStrategy",
+      "context": "CorrectiveAction",
       "recordType": "corp-strategy-corrective-action",
       "stages": {
         "in-progress": "in-progress",

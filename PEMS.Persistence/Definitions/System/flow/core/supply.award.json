@@ -159,6 +159,8 @@
     ],
     "legacy": {
       "workflow": "supply-award-approval",
+      "module": "Supply",
+      "context": "Award",
       "recordType": "supply-award",
       "stages": {
         "proposed": "proposed",
