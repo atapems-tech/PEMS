@@ -167,6 +167,7 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
         RecordSearch.Validate(root["search"], parsed, errors);
         RecordReminders.Validate(root["reminders"], parsed, errors);
         RecordFollows.Validate(root["follows"], parsed, catalog ?? PlatformCatalog.Value, errors);   // SCRUM-1130
+        ModelPersons.Validate(root, parsed, errors);   // SCRUM-1415
         RecordIndex.Validate(root["index"], parsed, errors);   // SCRUM-1250 (wave 2f)
         // SCRUM-1270: the rows each role sees (as a record type's rowAccess), and the record type the model was converted from (its table moves once, ModelSchemaApplier)
         RecordRowAccess.Validate(root["rowAccess"], parsed, errors);
@@ -188,7 +189,7 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
         ModelDerivedOff.Validate(root, errors);   // SCRUM-1250 (E6c)
         RecordFieldGrants.Validate(root, errors);   // SCRUM-1398
         FixedAccess.Validate(root, errors);
-        ModelAttachments.Validate(root[ModelAttachments.Property], errors);   // SCRUM-1250 (E7): the files of a record, a part of the model
+        ModelAttachments.Validate(root[ModelAttachments.Property], parsed, errors);   // SCRUM-1250 (E7): the files of a record, a part of the model
         { var linkErrors = new List<DefinitionFieldError>(); ModelLinks.Validate(root[ModelLinks.Property], "/" + ModelLinks.Property, linkErrors); ModelLinks.ValidatePalette(root[ModelLinks.PaletteProperty], "/" + ModelLinks.PaletteProperty, linkErrors); errors.AddRange(linkErrors); }   // SCRUM-1250 (wave 3, E6): the page of a record by document type
         ModelSystemTables.Validate(root, errors);   // SCRUM-1302 (SCRUM-1292)
         RecordTypeKind.ValidateUnique(root["unique"], parsed, errors);   // SCRUM-1284: the unique rules over several fields (system columns included), as a record type's

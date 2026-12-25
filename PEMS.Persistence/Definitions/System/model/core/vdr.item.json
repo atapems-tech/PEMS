@@ -89,6 +89,10 @@
           "area": "Area"
         },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": "ModifiedDate", "updated-by": null }
+      },
+      "attachments": {
+        "link": "DocumentId", "folder": "vdr/documents",
+        "access": { "rules": [{ "everyone": true }] }
       }
     },
     "fields": [

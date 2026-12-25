@@ -18,15 +18,21 @@ namespace PEMS.Web.Definitions;
 //   - the grid provider record-attachments lists the active files of one record (?f.id=), for whoever may read that record (the model's read right, then its row access);
 //   - the handler record.attach stores one posted file through the upload guard (the model's profile and limit) and the storage provider (the model's folder), and writes its row;
 //   - ModelAttachmentAccess answers /Files/Download and /Files/Preview for a file whose link column a model declares: the same read right and row access, else 403.
+// SCRUM-1415: "access" opens the files by a rule of their own, in the words of rowAccess, where they are not read by whoever reads the record:
+//   "access": { "rules": [ { "permission": "Shop.ViewAllBranches" }, { "everyone": true, "where": { "branch": "$userDisciplines" } } ] }
 // The texts of a refusal are the old upload path's (operation.invoke with upload), word for word.
 
-/// <summary>The <c>attachments</c> of a model: the link column of the file table that holds the record's id, the storage folder, the upload profile and its own size limit (null: the setting's).</summary>
-public sealed record ModelAttachmentSpec(string Link, string Folder, string Profile, int? MaxFileMb);
+/// <summary>The <c>attachments</c> of a model: the link column of the file table that holds the record's id, the storage folder, the upload profile, its own size limit (null: the setting's) and
+/// the rule that opens a file (<c>access</c>, null: whoever may read the record).</summary>
+public sealed record ModelAttachmentSpec(string Link, string Folder, string Profile, int? MaxFileMb, JsonObject? Access = null);
 
 public static class ModelAttachments
 {
     /// <summary>The model property (flat) and the property of the <c>storage</c> section (sectioned).</summary>
     public const string Property = "attachments";
+
+    /// <summary>SCRUM-1415: the property with the rule that opens a file.</summary>
+    public const string AccessProperty = "access";
 
     /// <summary>The profile when the model names none.</summary>
     public const string DefaultProfile = "attachment";
@@ -58,7 +64,7 @@ public static class ModelAttachments
         var profile = EntityJson.Str(o["profile"]) ?? DefaultProfile;
         if (!FileUploadAction.ProfileNames.Contains(profile, StringComparer.Ordinal)) return null;
         int? limit = o["maxFileMb"] is JsonValue v && v.TryGetValue<int>(out var mb) && mb is >= 1 and <= MaxFileMb ? mb : null;
-        return new ModelAttachmentSpec(link.Name, folder, profile, limit);
+        return new ModelAttachmentSpec(link.Name, folder, profile, limit, o[AccessProperty] as JsonObject);
     }
 
     /// <summary>The spec of the published model payload <paramref name="payloadJson"/>; null when it declares none.</summary>
@@ -67,15 +73,16 @@ public static class ModelAttachments
 
     /// <summary>
     /// The start check of a model's <c>attachments</c> (pointers under <c>/attachments</c>): <c>link</c> a nullable whole-number column of the file table that keys an owning record,
-    /// <c>folder</c> a logical folder (lower-case letters, digits, / _ -), <c>profile</c> an upload profile, <c>maxFileMb</c> a whole number from 1 to 500.
+    /// <c>folder</c> a logical folder (lower-case letters, digits, / _ -), <c>profile</c> an upload profile, <c>maxFileMb</c> a whole number from 1 to 500, <c>access</c> a row access of <paramref name="type"/>.
     /// </summary>
-    public static void Validate(JsonNode? node, List<DefinitionFieldError> errors)
+    public static void Validate(JsonNode? node, RecordType type, List<DefinitionFieldError> errors)
     {
         const string at = "/" + Property;
         if (node is null) return;
-        if (node is not JsonObject o) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "attachments is { link, folder, profile, maxFileMb }.")); return; }
+        if (node is not JsonObject o) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "attachments is { link, folder, profile, maxFileMb, access }.")); return; }
         foreach (var (name, _) in o)
-            if (!Allowed.Contains(name)) errors.Add(new(at + "/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a property of attachments (link, folder, profile, maxFileMb)."));
+            if (!Allowed.Contains(name)) errors.Add(new(at + "/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a property of attachments (link, folder, profile, maxFileMb, access)."));
+        RecordRowAccess.Validate(o[AccessProperty], type, errors, $"{at}/{AccessProperty}");
         if (LinkProperty(EntityJson.Str(o["link"])) is null)
             errors.Add(new(at + "/link", "unknown-field", "Def_Err_UnknownField", "link is the column of the attachment table that holds the record's id (a nullable whole-number column such as DocumentId)."));
         if (EntityJson.Str(o["folder"]) is not { } folder || !FolderName.IsMatch(folder))
@@ -100,11 +107,11 @@ public static class ModelAttachments
     /// The records that own <paramref name="attachment"/> by the models that declare attachments (model key, record id): one for each published model whose link column the file fills.
     /// Pure: <paramref name="models"/> are (model key, published payload).
     /// </summary>
-    public static IReadOnlyList<(string Model, int Id)> Owners(IStoredFile attachment, IEnumerable<(string Key, string PayloadJson)> models)
+    public static IReadOnlyList<(string Model, int Id, ModelAttachmentSpec Spec)> Owners(IStoredFile attachment, IEnumerable<(string Key, string PayloadJson)> models)
     {
-        var owners = new List<(string, int)>();
+        var owners = new List<(string, int, ModelAttachmentSpec)>();
         foreach (var (key, payload) in models)
-            if (RecordSql.IsModelKey(key, out _, out _) && Of(payload) is { } spec && LinkOf(attachment, spec.Link) is { } id) owners.Add((key, id));
+            if (RecordSql.IsModelKey(key, out _, out _) && Of(payload) is { } spec && LinkOf(attachment, spec.Link) is { } id) owners.Add((key, id, spec));
         return owners;
     }
 
@@ -123,6 +130,28 @@ public static class ModelAttachments
         if (type is not { IsModel: true } || !may) return false;
         var db = services.GetRequiredService<PEMSDbContext>();
         return IsThere(await RecordFields.RowAsync(db, type, id, ct)) && await RecordRowAccess.CanSeeAsync(db, type, id, roles, userName, ct);
+    }
+
+    /// <summary>
+    /// SCRUM-1415: whether the user may open a file of the record <paramref name="id"/> of the model <paramref name="modelKey"/>; null when the model has no such record. By the model's
+    /// <c>access</c> of its files when it has one, which decides alone; else by the read of the record (<see cref="MayReadRecordAsync"/>). The files of a removed record are closed.
+    /// </summary>
+    public static async Task<bool?> MayOpenFileAsync(IServiceProvider services, string modelKey, ModelAttachmentSpec spec, int id, IReadOnlyCollection<string> roles, string? userName, CancellationToken ct)
+    {
+        RecordType? type;
+        if (spec.Access is not { } access)
+        {
+            (type, var may) = await RecordAccess.ReadGateAsync(services, new Dictionary<string, string?> { ["recordType"] = modelKey }, roles, ct);
+            if (type is not { IsModel: true } || !may) return false;
+        }
+        else
+        {
+            type = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(modelKey, ct);
+            if (type is not { IsModel: true }) return false;
+            type = await RecordRowAccess.BindAsync(services, RecordRowAccess.With(type, access), roles, ct);
+        }
+        var db = services.GetRequiredService<PEMSDbContext>();
+        return await RecordFields.RowAsync(db, type, id, ct) is not { } row ? null : IsThere(row) && await RecordRowAccess.CanSeeAsync(db, type, id, roles, userName, ct);
     }
 
     /// <summary>Whether the row exists and is active; a model without <c>is-active</c> has no removed rows.</summary>
@@ -313,10 +342,11 @@ public sealed class ModelAttachmentAccess(IServiceProvider services)
     {
         var models = await services.GetRequiredService<IDefinitionStore>().ListPublishedAsync(SlugKinds.Model, "core", ct);
         bool? decided = null;
-        foreach (var (model, id) in ModelAttachments.Owners(attachment, models.Select(m => (m.Key, m.PayloadJson))))
+        foreach (var (model, id, spec) in ModelAttachments.Owners(attachment, models.Select(m => (m.Key, m.PayloadJson))))
         {
-            if (!await ModelAttachments.MayReadRecordAsync(services, model, id, roles, userName, ct)) return false;
-            decided = true;
+            var may = await ModelAttachments.MayOpenFileAsync(services, model, spec, id, roles, userName, ct);
+            if (may == false) return false;
+            decided = decided == true || may == true;   // no such record here: the link column serves several models, and one of them must hold it
         }
         return decided;
     }

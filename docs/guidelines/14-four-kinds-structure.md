@@ -257,6 +257,7 @@ the platform permission sets.
 | model | `adopt` | `storage.adopt` (SCRUM-1323: an adopted EF table, entity + column map; see section 11) |
 | model | `attachments` | `storage.attachments` (SCRUM-1250 E7: the files of a record; see section 12) |
 | model | `follows` | `storage.follows` (SCRUM-1130: a row for every active row of a platform table, added at start) |
+| model | `persons` | `storage.persons` (SCRUM-1415: the rows name the responsible persons of a kind or a scope; chapter 15) |
 | model | `link`, `palette` | `link`, `palette` (SCRUM-1250 wave 3: the page of a record by document type, the command palette actions; chapter 15) |
 | model | (no old property) | `import`: gives the six staged import actions `<key>-stage` ... `-errors` (SCRUM-1250 wave 3; chapter 15) |
 | model | `unique` | `rules.unique` |
@@ -407,6 +408,9 @@ Exceptions: one (the module `core` over 1 MiB), placed by hand as above; no file
   them (a member the customer removed stays removed; a customized form member still gets the product's platform fields,
   `FormOwnership.Merge`); a change the product now ships the same is not customized any more (`DefinitionMembers.Upgrade`). The new shipped
   version stays in the history beside it, and the seeder logs each kept member. With no unit kept, the upgrade is an ordinary one.
+  SCRUM-1415: a customized head gets what the product **adds** to it (a new section or property, a new field by its slug), so a new input such as `storage.attachments` reaches every
+  installation (`DefinitionAdditions`). What the customer changed or removed stays; an object the customer changed a plain value of, or the product took something out of, stays whole. An `access` the customer changed anywhere stays whole too. If the
+  result is not valid, the head stays as it is.
   SCRUM-1317: a platform-field conflict (`FormOwnership`) in a customized form member that the update changes stops the ship before anything
   is written, as for a form with its own row (`DefinitionMembers.OwnershipConflicts`).
 - **A definition that moved keeps the customer's change (SCRUM-1397).** When the package holds a page, a form or another member in another container than the row a customer changed it in, the
@@ -501,7 +505,11 @@ Generic model inputs, so a module whose pages any signed-in user opens today con
   (the model's folder) and the row (link column, the user's employee, local time, AI status `NotApplicable`). The refusals are the old upload path's texts.
 - **Download**: `/Files/Download/{id}` and `/Files/Preview/{id}` ask `ModelAttachmentAccess` first: a file whose link column a published model declares opens for whoever may read that
   record (read right, then row access), else 403; several models on one column must all allow it. A removed record (`is-active` false) shows and opens no files and takes no new one.
-  A file no model claims keeps the controller's own rules; when it fills a foreign key to a record these do not judge (its module is switched off, its model is not published), it is closed.
+  A model on that column that has no such record does not judge the file, but one of them must have it.
+- **A rule of its own (SCRUM-1415)**: `"access"` in `attachments`, in the words of `rowAccess`, decides alone who opens a file; the read right of the model is not asked. For files that more
+  people may open than the page of the record, or fewer: `"access": { "rules": [ { "permission": "Shop.ViewAllBranches" }, { "everyone": true, "where": { "branch": "$userDepartment" } } ] }`.
+  Where one table is the base of several kinds, each kind declares it, never the model of the base table: that one holds the records of every kind and would open what a kind closes.
+- A file no model claims keeps the controller's own rules; when it fills a foreign key to a record these do not judge (its module is switched off, its model is not published), it is closed.
 
 ## 14. Engines name no module (owner 2026-12-20, lock `engine-names` since 2026-12-21)
 The four kinds name the module: the module definition holds its slug, menu, permissions and settings; models hold their tables (`adopt.table`), columns, rules and search; screens hold their sources. An engine or component C# file therefore holds no module slug (`vdr.item`, `help-article-view`), no module table name and no module entity type. `python tools/module-guard/module_code.py --base origin/main --report` lists each new one as `engine-names`; existing ones (mostly the entity catalog `EntityCatalogDefaults`, the old menu registrations and `ReferenceDataApplier`) only go down.

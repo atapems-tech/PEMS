@@ -120,6 +120,15 @@
           }
         },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": "ModifiedDate", "updated-by": "ModifiedBy" }
+      },
+      "attachments": {
+        "link": "DocumentId", "folder": "documents",
+        "access": {
+          "rules": [
+            { "permission": "EngineeringDocuments.ViewAllDisciplines" },
+            { "everyone": true, "where": { "$or": [{ "discipline": "$userDisciplines" }, { "discipline": null }, { "noEmployee": true }] } }
+          ]
+        }
       }
     },
     "fields": [

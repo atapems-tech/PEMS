@@ -193,7 +193,7 @@ public sealed partial class DefinitionService
     /// SCRUM-1273: the customer's published version with what the product changed in <paramref name="shippedNow"/>: a form with its platform fields, a container with every member the customer left
     /// alone. Null when nothing of the customer's is kept in it, or the kind has no merge.
     /// </summary>
-    private static string? MergedWithCustomer(Definition def, string shippedNow)
+    private string? MergedWithCustomer(Definition def, string shippedNow)
     {
         if (def.Kind == "form") return def.PublishedVersion is { } mine && FormOwnership.Merge(mine.PayloadJson, shippedNow) is { Ok: true } form ? form.MergedJson : null;
         return ContainerOf(def.Kind, shippedNow) is not null && MembersOf(def, ShippedOf(def), shippedNow) is { Kept.Count: > 0 } members ? members.PayloadJson : null;
@@ -211,15 +211,17 @@ public sealed partial class DefinitionService
     /// <summary>
     /// SCRUM-1316: the product upgrade of a customized container row, member by member (<see cref="DefinitionMembers.Upgrade"/>): <paramref name="shippedBefore"/> is the version shipped
     /// before (null: none of the container's shape), <paramref name="shippedNow"/> the new one. Null for a row that is not a container kind or whose versions are not JSON objects.
+    /// SCRUM-1415: what the product adds to a customized head comes along when the result is valid.
     /// </summary>
-    private static MemberUpgrade? MembersOf(Definition def, DefinitionVersion? shippedBefore, string shippedNow)
+    private MemberUpgrade? MembersOf(Definition def, DefinitionVersion? shippedBefore, string shippedNow)
     {
         if (!DefinitionSections.IsContainerKind(def.Kind) || def.PublishedVersion is not { } current) return null;
         try
         {
             if (JsonNode.Parse(current.PayloadJson) is not JsonObject published || JsonNode.Parse(shippedNow) is not JsonObject now) return null;
             var before = shippedBefore is null ? null : JsonNode.Parse(shippedBefore.PayloadJson) as JsonObject;
-            return DefinitionMembers.Upgrade(def.Kind, def.Key, before, published, now);
+            var upgrade = DefinitionMembers.Upgrade(def.Kind, def.Key, before, published, now);
+            return upgrade is { Kept.Count: > 0 } && ProblemOf(def.Kind, upgrade.PayloadJson) is not null ? DefinitionMembers.Upgrade(def.Kind, def.Key, before, published, now, additions: false) : upgrade;
         }
         catch (JsonException) { return null; }
     }

@@ -94,8 +94,33 @@ public sealed class DefinitionInstallTests : IDisposable
     }
 
     [Fact]
+    public async Task A_first_install_stops_at_a_problem_and_an_update_goes_on()
+    {
+        List<string> told = ["the table x could not be made.", InstallNote.Kept("row 7 was changed by the customer.")];
+        InstallPart One() => Part("one", () => new(null, told));
+        var stopped = await Assert.ThrowsAsync<InvalidOperationException>(() => Install(One(), Part("two")).RunAsync(null));
+        Assert.Contains("the table x could not be made.", stopped.Message);
+        Assert.Equal(["one", "two"], _ran);   // the other parts ran, so the message names everything there is to repair
+        Assert.False(Assert.Single(await RecordsAsync()).Succeeded);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Install(One()).RunAsync(null));   // the next start is still the first install
+
+        told.RemoveAt(0);
+        await Install(One()).RunAsync(null);   // a kept change is no problem
+        Assert.True(Assert.Single(await RecordsAsync()).Succeeded);
+    }
+
+    /// <summary>An installation in use: it has an account.</summary>
+    private async Task InUseAsync()
+    {
+        await using var db = Db();
+        db.Users.Add(new PEMS.Persistence.Identity.ApplicationUser { UserName = "sara", FullName = "Sara Test" });
+        await db.SaveChangesAsync();
+    }
+
+    [Fact]
     public async Task A_problem_is_tried_again_at_every_start_and_a_kept_change_of_the_customer_is_not()
     {
+        await InUseAsync();
         List<string> told = ["the table x could not be made.", InstallNote.Kept("row 7 was changed by the customer.")];
         InstallPart One() => Part("one", () => new(null, told));
         Assert.Contains("the table x could not be made.", await Install(One()).RunAsync(null));

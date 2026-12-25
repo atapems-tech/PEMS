@@ -2,6 +2,7 @@
 PEMS.Application/Definitions/CatalogInputs.cs | clean | a14bf3d864 |  | 
 PEMS.Application/Definitions/ChangeSets.cs | clean | d1e279d74b |  | 
 PEMS.Application/Definitions/ConvertedKeys.cs | clean | 5db50cdaad |  | 
+PEMS.Application/Definitions/DefinitionAdditions.cs | clean | 7fd868010c |  | 
 PEMS.Application/Definitions/DefinitionCaches.cs | clean | 6c019e46d3 |  | 
 PEMS.Application/Definitions/DefinitionCatalog.cs | clean | 3cca8b3ff8 |  | 
 PEMS.Application/Definitions/DefinitionContracts.cs | clean | 6b030e3753 |  | 

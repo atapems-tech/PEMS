@@ -14,13 +14,14 @@ PEMS.Persistence/Servises/DefinitionService.Archive.cs | clean | 2ddf928467 |  |
 PEMS.Persistence/Servises/DefinitionService.Held.cs | clean | 9fc2b019b3 |  | 
 PEMS.Persistence/Servises/DefinitionService.Import.cs | clean | dea6fa3faa |  | 
 PEMS.Persistence/Servises/DefinitionService.Moved.cs | clean | 649704fce5 |  | 
-PEMS.Persistence/Servises/DefinitionService.Shipping.cs | clean | a261675f1f |  | 
+PEMS.Persistence/Servises/DefinitionService.Shipping.cs | clean | 78e249a0bc |  | 
 PEMS.Persistence/Servises/DefinitionService.Versions.cs | clean | 21c11d6ab4 |  | 
 PEMS.Persistence/Servises/DefinitionService.cs | clean | d21b6c2e70 |  | 
 PEMS.Persistence/Servises/DefinitionStore.cs | clean | b3e820a8c5 |  | 
 PEMS.Persistence/Servises/DefinitionWorkbench.cs | clean | a93731bdaa |  | 
 PEMS.Persistence/Servises/DisciplineMasterService.cs | clean | c63e9632d5 |  | 
-PEMS.Persistence/Servises/EnterpriseActorResolver.cs | fix | b191da24ef | module-names 2 | 
+PEMS.Persistence/Servises/EnterpriseActorResolver.DataQuality.cs | clean | fae3f46fe7 |  | 
+PEMS.Persistence/Servises/EnterpriseActorResolver.cs | clean | 836049a662 |  | 
 PEMS.Persistence/Servises/EnterpriseFileStorageService.cs | clean | ffa5059e7c |  | 
 PEMS.Persistence/Servises/FtpUploadService.cs | clean | e40b5617ef |  | 
 PEMS.Persistence/Servises/HashingStream.cs | clean | 6327ac5cdf |  | 

@@ -11,6 +11,7 @@ public static partial class EngineRegistrations
         services.AddScoped<PEMS.Web.Definitions.RecordTypeRegistry>();
         services.AddScoped<PEMS.Application.Interfaces.IRecordCreator, PEMS.Web.Definitions.RecordCreator>();   // SCRUM-1250 (wave 2f): a record of a model written by server code through the write pipeline
         services.AddScoped<PEMS.Application.Interfaces.IRecordRows, PEMS.Web.Definitions.RecordRows>();   // SCRUM-1250 (wave 2g): trusted reads and changes of the rows of a model by server code
+        services.AddScoped<PEMS.Application.ActorResolution.PersonSources>();   // SCRUM-1415: the models that are a source of responsible persons
         services.AddSingleton<PEMS.Web.Definitions.RecordFormLoader>();
         services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.RecordGridProvider>();
         services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.RecordAggregateProvider>();

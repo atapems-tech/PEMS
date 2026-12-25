@@ -1,2 +1,3 @@
 # path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
-PEMS.Application/ActorResolution/ActorResolution.cs | clean | 0243a2493e |  | 
+PEMS.Application/ActorResolution/ActorResolution.cs | clean | b4e0e722e4 |  | 
+PEMS.Application/ActorResolution/PersonSources.cs | clean | c132ecf90c |  | 

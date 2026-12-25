@@ -27,7 +27,8 @@
         },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
-      }
+      },
+      "persons": { "scope": "MaintenanceGroup", "discipline": "discipline" }
     },
     "fields": [
       { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "required": true, "maxLength": 30 },

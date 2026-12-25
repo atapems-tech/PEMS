@@ -25,7 +25,6 @@ public class FilesController : Controller
 {
     private readonly PEMSDbContext _context;
     private readonly ICurrentUserService _currentUser;
-    private readonly IAccessControlService _accessControlService;
     private readonly IFileStorageService _fileStorage;
     private readonly PEMS.Application.Uploads.IProtectedImageStore? _images;
     private readonly PEMS.Web.Definitions.ModelAttachmentAccess _modelFiles;
@@ -33,14 +32,12 @@ public class FilesController : Controller
     public FilesController(
         PEMSDbContext context,
         ICurrentUserService currentUser,
-        IAccessControlService accessControlService,
         IFileStorageService fileStorage,
         PEMS.Web.Definitions.ModelAttachmentAccess modelFiles,
         PEMS.Application.Uploads.IProtectedImageStore? images = null)
     {
         _context = context;
         _currentUser = currentUser;
-        _accessControlService = accessControlService;
         _fileStorage = fileStorage;
         _images = images;
         _modelFiles = modelFiles;
@@ -117,28 +114,9 @@ public class FilesController : Controller
 
     private async Task<(bool Allowed, string? Reason)> CheckAccessAsync(PEMS.Domain.Entities.DocumentAttachment attachment)
     {
-        // SCRUM-1250 (E7): a file whose link column a model declares (attachments.link) is the model's: it opens for whoever may read that record (read right, then row access)
+        // SCRUM-1250 (E7), SCRUM-1415: a file whose link column a model declares (storage.attachments) is the model's: it opens by the rule of its files, else for whoever may read the record
         if (await _modelFiles.MayReadAsync(attachment, _currentUser.Roles, _currentUser.UserName, HttpContext?.RequestAborted ?? default) is { } byModel)
             return byModel ? (true, null) : (false, "The record of the file is not visible to this user");
-
-        // پیوست مرتبط با یک Document (EngineeringDocument یا VDRItem - هر دو از پایه‌ی Document
-        // مشترک TPT هستند)
-        if (attachment.DocumentId.HasValue)
-        {
-            var isEngineeringDocument = await _context.EngineeringDocuments
-                .AnyAsync(x => x.DocumentId == attachment.DocumentId.Value);
-
-            if (isEngineeringDocument)
-                return await CheckEngineeringDocumentAccessAsync(attachment.DocumentId.Value);
-
-            // VDRItem یا هر زیرنوع دیگر Document: طبق طراحی فعلی ماژول VDR (بررسی‌شده در
-            // VDRController) امروز هیچ محدودیت Scope/دیسیپلینی روی دیدن آیتم‌های VDR اعمال
-            // نمی‌شود - فقط ورود معتبر لازم است. این‌جا همان سطح واقعی امروز حفظ می‌شود؛ اختراع
-            // یک محدودیت جدید و سخت‌گیرانه‌تر که امروز جایی اعمال نمی‌شود، می‌تواند دسترسی
-            // مشروع کاربران VDR را بشکند - خارج از حدود این وظیفه‌ی امنیتی مشخص.
-            var documentExists = await _context.Documents.AnyAsync(x => x.DocumentId == attachment.DocumentId.Value && x.IsActive);
-            return documentExists ? (true, null) : (false, "Parent document not found or inactive");
-        }
 
         // SCRUM-1402: the file of another record that no published model has claimed above (a switched-off module, an unpublished model) is closed, not open to every signed-in user
         if (PEMS.Web.Definitions.ModelAttachments.HasRecord(_context.Model, attachment, nameof(attachment.DocumentRevisionId), nameof(attachment.IntakeProjectId)))
@@ -153,43 +131,5 @@ public class FilesController : Controller
         // بدون هیچ FK والدی (مثلاً پیوست‌های Comment/Reply ماژول VDR که طبق طراحی موجود
         // DocumentId ندارند) - سطح دسترسی امروز هم همین است: فقط ورود معتبر
         return (true, null);
-    }
-
-    /// <summary>The discipline rule for the files of an engineering document. It names the model until its <c>attachments</c> carry the rule (guideline 10 section 0.2e).</summary>
-    private async Task<(bool Allowed, string? Reason)> CheckEngineeringDocumentAccessAsync(int documentId)
-    {
-        var document = await _context.Documents
-            .Where(x => x.DocumentId == documentId && x.IsActive)
-            .Select(x => new { x.DocumentId, x.DisciplineId })
-            .FirstOrDefaultAsync();
-
-        if (document == null)
-            return (false, "Document not found or inactive");
-
-        // دقیقاً همون منطق EngineeringDocumentsController/DocumentRegisterController (فاز ۳
-        // RBAC-ABAC) - نه یک قانون موازی جدید
-        var canViewAllDisciplines = (await _accessControlService.AuthorizeForRolesAsync(
-            _currentUser.Roles, "EngineeringDocuments", "ViewAllDisciplines")).Allowed;
-
-        if (canViewAllDisciplines || !_currentUser.UserId.HasValue)
-            return (true, null);
-
-        var myEmployeeId = await _context.Users
-            .Where(u => u.Id == _currentUser.UserId!.Value)
-            .Select(u => u.EmployeeId)
-            .FirstOrDefaultAsync();
-
-        if (!myEmployeeId.HasValue)
-            return (true, null); // طبق رفتار موجود: کارمند نامشخص = بدون محدودیت (نه بدون دسترسی)
-
-        var myDisciplineId = await _context.Employees
-            .Where(e => e.EmployeeId == myEmployeeId.Value)
-            .Select(e => (int?)e.DisciplineId)
-            .FirstOrDefaultAsync();
-
-        if (document.DisciplineId == null || document.DisciplineId == myDisciplineId)
-            return (true, null);
-
-        return (false, "Document belongs to a different discipline");
     }
 }

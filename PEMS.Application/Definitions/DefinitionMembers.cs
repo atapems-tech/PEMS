@@ -77,9 +77,10 @@ public static class DefinitionMembers
     /// The product upgrade of a customized container row: <paramref name="shippedNow"/> with the customer's members of <paramref name="published"/> kept (<see cref="Customized"/>; a member
     /// the customer removed stays removed). A published version of today's flat shape under the same kind and key (a model, screen or module customized before the move) is the head: it
     /// goes into the shipped container's head (<see cref="DefinitionSections.Replace"/>), so the members are served from the container. Null when <paramref name="shippedNow"/> is not
-    /// sectioned or the flat document cannot be put into its head (the row is then kept as it is).
+    /// sectioned or the flat document cannot be put into its head (the row is then kept as it is). SCRUM-1415: a customized head gets what the product adds to it
+    /// (<see cref="DefinitionAdditions"/>), unless <paramref name="additions"/> is false.
     /// </summary>
-    public static MemberUpgrade? Upgrade(string kind, string key, JsonObject? shippedBefore, JsonObject published, JsonObject shippedNow)
+    public static MemberUpgrade? Upgrade(string kind, string key, JsonObject? shippedBefore, JsonObject published, JsonObject shippedNow, bool additions = true)
     {
         if (!DefinitionSections.IsContainerKind(kind) || !DefinitionSections.IsSectioned(kind, shippedNow)) return null;
         var result = (JsonObject)shippedNow.DeepClone();
@@ -99,6 +100,7 @@ public static class DefinitionMembers
             {
                 var was = kind == "module" && shippedBefore is not null && DefinitionSections.IsSectioned(kind, shippedBefore) ? shippedBefore : null;
                 TakeHead(kind, result, published, name => was is not null && JsonNode.DeepEquals(published[name], was[name]));   // SCRUM-766: a module that is only switched off still gets the product's settings
+                if (additions && shippedBefore is not null && DefinitionSections.IsSectioned(kind, shippedBefore)) TakeAdditions(kind, result, shippedBefore, shippedNow);
                 kept.Add(kind + " " + key);
                 continue;
             }
@@ -148,6 +150,15 @@ public static class DefinitionMembers
             }
             if (own is null) target.Remove(name); else target[name] = own;
         }
+    }
+
+    private static void TakeAdditions(string kind, JsonObject target, JsonObject before, JsonObject now)
+    {
+        JsonObject HeadOf(JsonObject from) => new(from.Where(p => !IsMemberSection(kind, p.Key) && !IsWholeSection(kind, p.Key) && !ModelSections.Is(kind, p.Key))
+            .Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone())));
+        var head = HeadOf(target);
+        DefinitionAdditions.Take(head, HeadOf(before), HeadOf(now));
+        foreach (var (name, value) in head) target[name] = value?.DeepClone();
     }
 
     /// <summary>SCRUM-515: the product's platform fields reach a form the customer changed, whether it stands as a member or as an entry of the section <c>form</c>.</summary>
