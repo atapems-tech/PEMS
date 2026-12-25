@@ -135,8 +135,6 @@ builder.Services.AddScoped<PEMS.Application.Definitions.DefinitionPipeline>();
 builder.Services.AddScoped<PEMS.Web.Definitions.PageRenderer>();
 builder.Services.AddScoped<PEMS.Web.Definitions.CodePages>();   // SCRUM-1370
 builder.Services.AddScoped<PEMS.Web.Definitions.FormOptionsHydrator>();   // SCRUM-767: also the option lists of page filters
-builder.Services.AddSingleton<PEMS.Web.Definitions.IFormFieldsSource, PEMS.Web.Definitions.DefinitionPartFields>();   // SCRUM-1268: the inputs of the edited part of a definition
-builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionHydrator, PEMS.Web.Definitions.FormFieldsHydrator>();
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionHydrator>(sp => sp.GetRequiredService<PEMS.Web.Definitions.FormOptionsHydrator>());   // SCRUM-437: options of a form field from its data source
 builder.Services.AddScoped<PEMS.Web.Definitions.ActionExecutor>();
 // SCRUM-437/578 pilot: the registered providers and handlers a definition may name
@@ -184,10 +182,6 @@ builder.Services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.D
 if (builder.Configuration["Definitions:RetainRetiredVersions"] is { Length: > 0 } retainSetting && !string.Equals(retainSetting, "forever", StringComparison.OrdinalIgnoreCase))
     throw new InvalidOperationException($"Definitions:RetainRetiredVersions must be 'forever' (got '{retainSetting}'): retired definition versions are never deleted.");
 builder.Services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.DefinitionTranslationsGridProvider>();
-builder.Services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.DefinitionPayloadGridProvider>();
-builder.Services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.DefinitionSchemaGridProvider>();   // SCRUM-1199
-builder.Services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.DefinitionProblemsGridProvider>();   // SCRUM-1200
-builder.Services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.DefinitionUpstreamGridProvider>();   // SCRUM-1201
 builder.Services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.SlugAvailableProvider>();   // SCRUM-1252: GET /d/slug-available, the slug check of every naming form
 builder.Services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider>(sp => new PEMS.Web.Definitions.OperationCatalogGridProvider(sp.GetRequiredService<PEMS.Web.Definitions.OperationCatalog>()));   // SCRUM-606   // SCRUM-439, 604, 606, 607, 608   // SCRUM-419, 609
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionImpact, PEMS.Persistence.Services.DefinitionImpactService>();   // SCRUM-450, 457, 459
