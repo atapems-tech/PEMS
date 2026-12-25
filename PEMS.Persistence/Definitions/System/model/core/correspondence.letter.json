@@ -1535,6 +1535,7 @@
               { "name": "canSend", "expression": "row.author and row.status == 'Approved' and row['letter-type'] == 'Internal'" },
               { "name": "canArchive", "expression": "row.mayAct and row.status in ['Sent', 'Closed', 'Issued', 'Acknowledged', 'Registered']" },
               { "name": "canSubmit", "expression": "row.author and row.status == 'Draft'" },
+              { "name": "canResubmit", "expression": "row.author and row.status == 'ReturnedForRevision'" },
               {
                 "name": "canApprove",
                 "expression": "row.status == 'PendingApproval' and (hasPermission('Correspondence.Approve') or (row.myStep != null and row.myStep == row.firstPending))"
