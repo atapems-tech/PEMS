@@ -68,7 +68,13 @@ The lock (section 4a) checks points 2 to 4 for `main`.
 
 1. **A refactor job reaches its goal completely.** Its module or part ends with no module C#, no module name and no call to module C#. A rest is not left "for later"; what cannot be done is an issue with its reason.
 2. **Every other job improves what it edits.** A feature, a bug fix or a text change also leaves each file it edits better in the direction of the pattern, in the size that fits the job: a list moved to the definition, a name replaced by an input, a dead branch removed. It does not rewrite the file. A file that is **ok** needs no improvement and only stays ok.
-3. **Problems are read before the edit and compared after it.** Before: `python tools/module-guard/file_audit.py <files>` (the stored result, at once). After: `python tools/module-guard/file_audit.py --changed` (each edited file: better, same, worse). The two results stand in the Jira comment of the job.
+   **A task is never only its task (owner 2026-12-25): after it the whole system is better in every file it touched** - engine, component, definition, test, guide and the structure around them:
+   - *The measure (owner 2026-12-25)* is not only "no module C#": the **whole** code is basic components and engines that get a definition and do their work, reusable and as generic as possible. Every definition comes from the database. Only the accepted pages hold theirs in code, and they hand it to the same engines.
+   - *Engine and component:* the part can be used by the next module unchanged, says the thing once, and has less code or fewer special cases than before.
+   - *Definition:* it no longer repeats what the model, the engine's default or another definition already says; unused entries are gone; each entry stands in its right section and kind. The script finds only calls to module C# in a definition, so read the part you edit.
+   - *Structure:* a file, folder or part at the wrong place moves to its right one, and two parts that do the same become one.
+   Behaviour, rights and screens stay as they are; what is too large for the job becomes a Jira issue, not a half change. An input nobody uses is no improvement.
+3. **Problems are read before the edit and compared after it.** Before: `python tools/module-guard/file_audit.py <files>` (the stored result, at once). After: `python tools/module-guard/file_audit.py --changed` (each edited file: better, same, worse). The two results stand in the Jira comment of the job, with one line **"Better after this job:"** for engines, components, definitions and structure, each with what became better or "nothing touched".
 4. **No file is audited twice.** The results are stored per file in `docs/audits/files/`:
 
    | State | Meaning | What to do at an edit |
