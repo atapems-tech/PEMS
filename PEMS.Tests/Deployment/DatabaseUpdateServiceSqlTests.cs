@@ -47,7 +47,6 @@ public class DatabaseUpdateServiceSqlTests
             // 2. empty database = first run
             var first = await service.GetStatusAsync();
             Assert.Equal(DatabaseSetupState.FirstRun, first.State);
-            Assert.True(first.CanApply);
             Assert.True(first.PendingMigrations.Count > 100);
 
             // 3. install

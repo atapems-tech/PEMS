@@ -1,7 +1,7 @@
 @namespace PEMS.UI.Components
 @attribute [PEMS.UI.Rendering.PemsComponent("skeleton", Category = "feedback", Icon = "bi-hourglass-split")]
 @inject IPemsLocale Locale
-@* SCRUM-337: the same markup as <pems-skeleton> and PemsSkeleton.show (PemsSkeletonMarkup), so all three look alike. *@
+@* SCRUM-337: the same markup as PemsSkeleton.show (PemsSkeletonMarkup), so both look alike. *@
 @((MarkupString)PEMS.UI.TagHelpers.PemsSkeletonMarkup.Build(Kind, Lines, Rows, Cols, Locale.Text(Label), Id))
 @code {
     /// <summary>text (default), title, card, kpi, table or form.</summary>

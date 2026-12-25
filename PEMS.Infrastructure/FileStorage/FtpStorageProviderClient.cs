@@ -168,7 +168,7 @@ public class FtpStorageProviderClient : IStorageProviderClient
             result.Steps.Add(new StorageHealthStepResultDto { Step = "Connection", Pass = true });
             result.Steps.Add(new StorageHealthStepResultDto { Step = "Authentication", Pass = true });
         }
-        catch (FtpAuthenticationException ex)
+        catch (FtpAuthenticationException)
         {
             result.Steps.Add(new StorageHealthStepResultDto { Step = "Connection", Pass = true });
             result.Steps.Add(new StorageHealthStepResultDto { Step = "Authentication", Pass = false, Detail = T("نام کاربری/رمز عبور نادرست است.", "The user name or password is wrong.") });
@@ -176,7 +176,7 @@ public class FtpStorageProviderClient : IStorageProviderClient
             result.Message = T("احراز هویت ناموفق بود.", "Authentication failed.");
             return result;
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             result.Steps.Add(new StorageHealthStepResultDto { Step = "Connection", Pass = false, Detail = T("سرور در دسترس نیست یا زمان اتصال به پایان رسید.", "The server is unreachable or the connection timed out.") });
             result.OverallStatus = StorageHealthStatuses.Offline;

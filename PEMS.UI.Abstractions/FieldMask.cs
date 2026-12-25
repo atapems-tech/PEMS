@@ -18,27 +18,5 @@ public static class FieldMask
         return sb.ToString();
     }
 
-    /// <summary>The value shown in the mask: slots are filled in order, a character that does not fit its slot is skipped, separators are written between filled slots.</summary>
-    public static string Format(string? canonical, string mask)
-    {
-        var raw = Canonical(canonical);
-        var sb = new System.Text.StringBuilder();
-        var i = 0;
-        foreach (var m in mask)
-        {
-            if (i >= raw.Length) break;
-            if (m is '9' or 'A' or '*')
-            {
-                while (i < raw.Length && !Fits(raw[i], m)) i++;
-                if (i >= raw.Length) break;
-                sb.Append(raw[i++]);
-            }
-            else sb.Append(m);
-        }
-        return sb.ToString().TrimEnd(mask.Where(c => c is not ('9' or 'A' or '*')).Distinct().ToArray());
-    }
-
     public static bool IsAllDigits(string mask) => mask.Length > 0 && mask.All(c => c == '9' || !char.IsLetterOrDigit(c) && c != 'A' && c != '*');
-
-    private static bool Fits(char c, char slot) => slot switch { '9' => c is >= '0' and <= '9', 'A' => char.IsLetter(c), _ => char.IsLetterOrDigit(c) };
 }

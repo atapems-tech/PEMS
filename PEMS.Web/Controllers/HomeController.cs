@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Mvc;
-using PEMS.Web.Models;
 
 namespace PEMS.Web.Controllers
 {

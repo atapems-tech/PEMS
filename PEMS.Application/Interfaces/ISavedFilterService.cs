@@ -1,6 +1,4 @@
-﻿using PEMS.Application.DTOs;
-
-namespace PEMS.Application.Interfaces;
+﻿namespace PEMS.Application.Interfaces;
 
 /// <summary>
 /// Saved Filters عمومی و قابل‌استفاده‌ی مجدد در هر صفحه‌ی فهرست‌دار (طبق بازبینی معماری).

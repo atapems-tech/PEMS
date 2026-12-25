@@ -320,9 +320,6 @@ public static class ModelSql
     public static string CreateIndex(ModelTable t, ModelIndex index)
         => $"CREATE {(index.Unique ? "UNIQUE " : "")}INDEX [{IndexName(index)}] ON {Table(t.Module, t.Slug)} ({string.Join(", ", index.Fields.Select(Name))});";
 
-    /// <summary>The bracketed two-part name for OBJECT_ID (a parameter, never inlined).</summary>
-    public static string ObjectName(string module, string model) => Table(module, model);
-
     public const string Columns = RecordSql.Columns;
 
     public const string IndexNames = "SELECT i.name FROM sys.indexes i WHERE i.object_id = OBJECT_ID(@p0, N'U') AND i.name IS NOT NULL;";
@@ -774,7 +771,7 @@ public static class ModelSchemaApplier
 
     private static async Task<ExistingTable?> ReadAsync(PEMSDbContext db, ModelTable model, CancellationToken ct)
     {
-        var name = ModelSql.ObjectName(model.Module, model.Slug);
+        var name = ModelSql.Table(model.Module, model.Slug);
         if (Convert.ToInt32(await RecordDb.ScalarAsync(db, RecordSql.TableExists.Replace("@table", "@p0"), [name], ct), CultureInfo.InvariantCulture) == 0) return null;
         var columns = await RecordDb.RowsAsync(db, ModelSql.Columns.Replace("@table", "@p0"), [name], ["name", "type", "max", "precision", "scale"], ct);
         var declared = columns.ToDictionary(c => (string)c["name"]!, c => RecordSql.Declared((string)c["type"]!, Convert.ToInt32(c["max"], CultureInfo.InvariantCulture), Convert.ToInt32(c["precision"], CultureInfo.InvariantCulture), Convert.ToInt32(c["scale"], CultureInfo.InvariantCulture)), StringComparer.OrdinalIgnoreCase);

@@ -71,7 +71,7 @@ public static class Slug
     public static bool IsValid(string? slug) => slug is { Length: > 0 and <= MaxLength } && Shape.IsMatch(slug);
 
     /// <summary>
-    /// The slug made from an English name: A-Z lowercased (ASCII only, SCRUM-1253: the same rule as <c>PemsSlug.make</c> in pems-slug.js and <c>SlugRule.Make</c> in PEMS.UI; all three run
+    /// The slug made from an English name: A-Z lowercased (ASCII only, SCRUM-1253: the same rule as <c>PemsSlug.make</c> in pems-slug.js; both run
     /// <c>tools/js-tests/slug-cases.json</c>), every run of other characters becomes one dash, the dashes at the ends go, a letter is put first when it starts with a digit,
     /// and it is cut to 60 characters (no dash left at the end). A name with no Latin letter or digit gives the empty text.
     /// </summary>

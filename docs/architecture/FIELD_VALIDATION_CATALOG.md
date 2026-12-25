@@ -10,9 +10,7 @@ One validator, one list of stable constraint codes, one error shape.
 
 - **The server is the authority.** A direct API call, an import row and a form post are checked by the same `FieldValidator`; the browser repeats the checks only to give feedback (OWASP Input Validation Cheat Sheet: validate on the server, syntactic and semantic, allow-list over deny-list).
 - **A constraint is data** of the field (`FieldConstraints`), built from a form field, an entity column or an import column. A new constraint is a new code, a new case in the dispatch and a new row below; nothing else changes.
-- **Hard and advisory.** A field marked `Advisory` reports its violations with `advisory: true`; they do not make the result invalid and are not part of the 422 error list.
-- **Create and update.** Create requires every required field. Update (partial) checks only the keys that are present; an omitted key is never "missing" and never clears a stored value. Whitespace-only counts as empty.
-- **All violations, capped.** The validator returns every violation, cut at `Validation:MaxErrors` (default 200, the ASP.NET Core default); the result says when it was cut.
+- **Empty values.** The caller decides whether a value is required; whitespace alone counts as empty.
 - **Validation never replaces** authorisation, parameterised queries, output encoding or HTML sanitisation (rich text still goes through `FormValueSanitizer`).
 - **Persian and Arabic-Indic digits** are read as digits and thousands separators are ignored in numbers, so the same number typed either way is the same number.
 - **A pattern that cannot be decided within 250 ms is a refusal**, never an allow (protection against catastrophic backtracking).
@@ -65,9 +63,6 @@ An invalid API call, form post or import row returns the same list. In the API i
 
 - `pointer` is a JSON Pointer to the field (`/quantity`, `/items/2/quantity` for nested data).
 - `code` is from section 2 (or a rule code of a definition, such as `unknown-property`); `messageKey` and `params` let a client translate; `message` is already in the user's language.
-- No stack trace, SQL or internal name is ever returned. The list is capped by `Validation:MaxErrors`.
+- No stack trace, SQL or internal name is ever returned.
 - A form shows the first violation of a field next to the field (the definition may override the text per code with `messages`); an import report lists the same errors per row.
 
-## 4. Settings
-
-`Validation:MaxErrors` (default 200) in every `env/*.env`.

@@ -14,7 +14,6 @@ public static class NavigationBadges
     public const string MyWorkOverdue = "mywork.overdue";
     public const string NotificationsUnread = "notifications.unread";
     public const string MyWorkModulePrefix = "mywork.module.";
-    public const string SourcePrefix = "source:";
     private const string Danger = "danger";
 
     private static readonly Regex Source = new("^source:(?<slug>[a-z0-9][a-z0-9-]{0,50})(:(?<tone>danger))?$", RegexOptions.Compiled);

@@ -180,21 +180,6 @@ public static class ModelViews
         catch (ExpressionException) { return false; }
     }
 
-    /// <summary>
-    /// The board columns, the rows data-view reads from <c>groupsUrl</c>: one per live status in the flow's order, <c>{ value, label, tone }</c>, the label in the request's language (the other language,
-    /// then the slug, when a title is missing), the tone of the task board (to do neutral, in progress info, done success). Rows in an unknown status fall into data-view's own "Other" column.
-    /// </summary>
-    public static List<Dictionary<string, object?>> Columns(ModelFlow flow, string culture)
-    {
-        var initial = flow.Initial?.Slug;
-        return flow.Statuses.Where(s => !s.Retired).Select(s => new Dictionary<string, object?>
-        {
-            ["value"] = s.Slug,
-            ["label"] = s.Title(culture),
-            ["tone"] = s.Final ? "success" : s.Slug == initial ? "neutral" : "info",
-        }).ToList();
-    }
-
     // ---- the calendar
 
     /// <summary>

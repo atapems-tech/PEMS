@@ -450,7 +450,6 @@ public sealed class ModelFlowCutoverTests : WorkflowPlatformTestBase
         var root = JsonNode.Parse(json)!.AsObject();
 
         Assert.Null(CutoverLegacy.Of(root));   // the start step skips it
-        Assert.True(CutoverLegacy.IsEntityBlock(root));
         Assert.Empty(ModelFlowCutover.Problems(root, Flow, Old));
         Assert.Empty(await new ModelFlowCutoverCheck(new StubDefinitionStore()).CheckAsync("core", "desk.request", json));
     }

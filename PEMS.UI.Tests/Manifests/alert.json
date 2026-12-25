@@ -135,12 +135,6 @@
   },
   "parameters": [
     {
-      "name": "childContent",
-      "type": "RenderFragment",
-      "kind": "slot",
-      "required": false
-    },
-    {
       "name": "options",
       "type": "AlertOptions",
       "kind": "option",

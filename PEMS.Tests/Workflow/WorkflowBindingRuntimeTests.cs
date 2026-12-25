@@ -89,14 +89,12 @@ public class WorkflowBindingTests : WorkflowPlatformTestBase
     }
 
     [Fact]
-    public async Task Deactivate_and_Activate_toggle_resolution()
+    public async Task A_deactivated_binding_no_longer_resolves()
     {
         var b = await BuildPublishedAsync();
         var bind = await Bindings.CreateAsync("Test", "Doc", "Std", b.Def.WorkflowDefinitionId, null, null, null, Actor);
         await Bindings.DeactivateAsync(bind.WorkflowBindingId, Actor);
         Assert.Null(await Bindings.ResolveAsync("Test", "Doc", "Std"));
-        await Bindings.ActivateAsync(bind.WorkflowBindingId, Actor);
-        Assert.NotNull(await Bindings.ResolveAsync("Test", "Doc", "Std"));
     }
 
     [Fact]
@@ -385,12 +383,19 @@ public class WorkflowConditionEvaluatorTests
     }
 
     [Fact]
-    public void Supported_fields_are_a_closed_list() =>
-        Assert.Equal(new[] { "BusinessObjectId", "BusinessObjectType", "Module", "Priority", "ProjectId", "StageName" }, _e.SupportedFields.OrderBy(x => x).ToArray());
+    public void Supported_fields_are_a_closed_list()
+    {
+        foreach (var field in new[] { "BusinessObjectId", "BusinessObjectType", "Module", "Priority", "ProjectId", "StageName" }) Assert.Empty(_e.Validate($"{field} == 'x'"));
+        Assert.NotEmpty(_e.Validate("CreatedBy == 'x'"));
+    }
 }
 
 public class WorkflowConfigAuditTests : WorkflowPlatformTestBase
 {
+    private Task<List<WorkflowConfigAudit>> AuditAsync(int? definitionId = null, int? versionId = null)
+        => Ctx.WorkflowConfigAudits.AsNoTracking().Where(a => (definitionId == null || a.WorkflowDefinitionId == definitionId) && (versionId == null || a.WorkflowVersionId == versionId))
+            .OrderBy(a => a.WorkflowConfigAuditId).ToListAsync();
+
     [Fact]
     public async Task Full_lifecycle_is_audited_with_actor_state_and_ids_separately_from_runtime_history()
     {
@@ -408,7 +413,7 @@ public class WorkflowConfigAuditTests : WorkflowPlatformTestBase
         await Defs.RetireVersionAsync(b.Version.WorkflowVersionId, Actor);
         await Defs.ArchiveDefinitionAsync(b.Def.WorkflowDefinitionId, Actor);
 
-        var actions = (await Defs.GetAuditAsync()).Select(a => a.Action).ToHashSet();
+        var actions = (await AuditAsync()).Select(a => a.Action).ToHashSet();
         foreach (var expected in new[]
         {
             "DefinitionCreated", "VersionCreated", "DraftEdited", "ValidationFailed", "Validated", "Published", "BindingCreated", "BindingChanged",
@@ -416,7 +421,7 @@ public class WorkflowConfigAuditTests : WorkflowPlatformTestBase
         })
             Assert.Contains(expected, actions);
 
-        var published = (await Defs.GetAuditAsync(b.Def.WorkflowDefinitionId, b.Version.WorkflowVersionId)).Single(a => a.Action == "Published");
+        var published = (await AuditAsync(b.Def.WorkflowDefinitionId, b.Version.WorkflowVersionId)).Single(a => a.Action == "Published");
         Assert.Equal(42, published.ActorUserId);
         Assert.Equal("tester", published.ActorName);
         Assert.Equal("Validated", published.PreviousState);
@@ -425,7 +430,7 @@ public class WorkflowConfigAuditTests : WorkflowPlatformTestBase
         Assert.Equal(b.Version.WorkflowVersionId, published.WorkflowVersionId);
         Assert.True(published.Timestamp > DateTime.Now.AddMinutes(-5));
 
-        var bindingAudit = (await Defs.GetAuditAsync(b.Def.WorkflowDefinitionId)).Where(a => a.WorkflowBindingId == bind.WorkflowBindingId).ToList();
+        var bindingAudit = (await AuditAsync(b.Def.WorkflowDefinitionId)).Where(a => a.WorkflowBindingId == bind.WorkflowBindingId).ToList();
         Assert.True(bindingAudit.Count >= 3);
         var changed = bindingAudit.Single(a => a.Action == "BindingChanged");
         Assert.NotEqual(changed.PreviousState, changed.CurrentState);
@@ -453,7 +458,7 @@ public class WorkflowConfigAuditTests : WorkflowPlatformTestBase
         var b = await BuildDraftAsync();
         await Defs.ValidateVersionAsync(b.Version.WorkflowVersionId, Actor);
         await Defs.AddStageAsync(b.Version.WorkflowVersionId, Stage("Extra", 3, "RoleA"), Actor);
-        var last = (await Defs.GetAuditAsync(versionId: b.Version.WorkflowVersionId)).Last(a => a.Action == "DraftEdited");
+        var last = (await AuditAsync(versionId: b.Version.WorkflowVersionId)).Last(a => a.Action == "DraftEdited");
         Assert.Equal("Validated", last.PreviousState);
         Assert.Equal("Draft", last.CurrentState);
         Assert.Contains("AddStage", last.Details);

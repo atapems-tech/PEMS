@@ -135,10 +135,6 @@ public sealed class ScreenViewsTests
         Assert.Equal("Only allowed transitions are accepted.", DefaultTexts.In(options.Texts.InvalidMove, "en"));
         Assert.Null(ScreenViews.MoveAction(Info(), View("""{ "kind": "board", "group": "stage" }""")));   // no view.move of its own
 
-        var workflowMove = ScreenViews.WorkflowMoveAction(Info());
-        Assert.Equal(("handler", "workflow.move", "desk.ticket.read", "desk.ticket"),
-            ((string?)workflowMove["kind"], (string?)workflowMove["handler"], (string?)workflowMove["permission"], (string?)workflowMove["parameters"]!["recordType"]));
-
         // a board on a choice field: its columns are the choices, moved by the screen's view.move in lane mode
         var choice = Options<DataViewOptions>(ScreenViews.Instance(Info(), "desk.ticket.by-priority", View("""{ "kind": "board", "group": "priority" }""")));
         Assert.Equal(["low", "high"], choice.Groups.Select(g => g.Value));

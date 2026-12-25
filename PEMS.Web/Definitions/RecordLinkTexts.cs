@@ -16,10 +16,6 @@ public static class RecordLinkTexts
 
     private static bool IsProperty(string? name) => name is { Length: > 0 and <= 64 } && char.IsAsciiLetter(name[0]) && name.All(char.IsAsciiLetterOrDigit);
 
-    /// <summary>The names of the columns this input adds.</summary>
-    public static IReadOnlyList<string> Added(JsonObject? parameters)
-        => (parameters?[Key] as JsonArray ?? []).OfType<JsonObject>().Select(o => EntityJson.Str(o["name"])).OfType<string>().ToList();
-
     public static void Check(JsonObject? parameters, IReadOnlyCollection<string> fields, List<DefinitionFieldError> errors)
     {
         if (parameters?[Key] is not { } node) return;

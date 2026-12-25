@@ -728,28 +728,8 @@ html[dir="rtl"] .kpi-value {
 }
 
 /* ---- Chip های فیلتر فعال ---- */
-.pems-filter-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    background: var(--pems-bg, #f1f3f5);
-    border: 1px solid var(--pems-surface-border, #dee2e6);
-    border-radius: 999px;
-    padding: 2px 10px;
-    font-size: var(--pems-text-xs);
-    color: var(--pems-text);
-}
 
-.pems-filter-chip .pems-chip-remove {
-    color: var(--pems-text-muted);
-    text-decoration: none;
-    font-weight: 700;
-    line-height: 1;
-}
 
-.pems-filter-chip .pems-chip-remove:hover {
-    color: var(--bs-danger, #dc3545);
-}
 
 /* ---- ردیف‌های فشرده‌ی کلید-مقدار (Overview) ---- */
 .pems-kv-row {

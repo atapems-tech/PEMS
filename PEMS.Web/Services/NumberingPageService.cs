@@ -1,14 +1,10 @@
-using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Interfaces;
 using PEMS.Application.Numbering;
-using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Services;
 
 public sealed class NumberingPageService(INumberingSchemeService schemes) : INumberingPageService
 {
-    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
-
     public async Task<List<NumberingSchemeView>> SchemesAsync() => (await schemes.GetAllAsync()).ToList();
 
     public async Task<List<NumberingSchemeFormRowDto>> SchemeOfAsync(string documentType)

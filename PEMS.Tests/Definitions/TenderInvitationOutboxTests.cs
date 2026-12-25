@@ -268,10 +268,9 @@ public sealed class TenderInvitationOutboxTests
         ActionAfterCommit.Hold(db, () => ran.Add("a"));
         ActionAfterCommit.Hold(db, () => throw new InvalidOperationException("a failing piece does not stop the next"));
         ActionAfterCommit.Hold(db, () => ran.Add("b"));
-        Assert.Equal(3, ActionAfterCommit.Waiting(db));
+        Assert.Equal(new[] { "now" }, ran);
         ActionAfterCommit.Release(db);
         Assert.Equal(new[] { "now", "a", "b" }, ran);
-        Assert.Equal(0, ActionAfterCommit.Waiting(db));
 
         ActionAfterCommit.Hold(db, () => ran.Add("rolled back"));
         ActionAfterCommit.Discard(db);

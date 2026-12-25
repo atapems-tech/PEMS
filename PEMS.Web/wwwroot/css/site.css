@@ -549,10 +549,6 @@ html[dir="rtl"] .pems-sidebar .collapse .nav-link {
     font-weight: 600;
 }
 
-.pems-compact-rows td {
-    padding-top: 6px;
-    padding-bottom: 6px;
-}
 
 /* =========================================
    PEMS — Azure-Inspired Enterprise UI Consolidation

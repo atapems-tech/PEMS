@@ -65,7 +65,21 @@ public sealed class RecordFilesTests
 
     private static JsonObject P(string json) => (JsonObject)JsonNode.Parse(json)!;
 
-    private static readonly string FileAction = RecordFiles.DownloadAction("desk", "ticket", "evidence").ToJsonString();
+    /// <summary>The download action <c>m.x.file</c> of a file field, as a module writes it.</summary>
+    internal static JsonObject DownloadAction(string module, string model, string fieldSlug) => new()
+    {
+        ["kind"] = "handler",
+        ["handler"] = FileDownloadAction.HandlerKey,
+        ["permission"] = ModelRecords.Permission(module, model, "read"),
+        ["parameters"] = new JsonObject
+        {
+            ["prefix"] = RecordFiles.Folder(module, model),
+            ["authorizeBy"] = new JsonObject { ["dataSource"] = Slug.Address(module, model), ["filter"] = fieldSlug },
+            ["inline"] = true,
+        },
+    };
+
+    private static readonly string FileAction = DownloadAction("desk", "ticket", "evidence").ToJsonString();
     private const string PlainDownload = """{ "kind": "handler", "handler": "file.download", "parameters": { "prefix": "m/desk/ticket" } }""";
     private const string DeleteAction = """{ "kind": "handler", "handler": "record.delete", "parameters": { "recordType": "desk.ticket" } }""";
     private const string Grid = """{ "kind": "grid", "provider": "desk-rows" }""";
@@ -133,7 +147,7 @@ public sealed class RecordFilesTests
         Assert.Null(plain["maxFileMb"]);
         Assert.Empty(new FileUploadAction(null!, null!).ValidateParameters(plain));
 
-        var download = RecordFiles.DownloadAction("desk", "ticket", "evidence");
+        var download = DownloadAction("desk", "ticket", "evidence");
         Assert.Equal("file.download", (string?)download["handler"]);
         Assert.Equal("desk.ticket.read", (string?)download["permission"]);
         Assert.Empty(new FileDownloadAction(null!).ValidateParameters((JsonObject)download["parameters"]!));
@@ -144,7 +158,7 @@ public sealed class RecordFilesTests
     [Fact]
     public async Task The_download_serves_only_keys_of_the_model_folder_of_a_readable_row()
     {
-        var parameters = (JsonObject)RecordFiles.DownloadAction("desk", "ticket", "evidence")["parameters"]!;
+        var parameters = (JsonObject)DownloadAction("desk", "ticket", "evidence")["parameters"]!;
         Assert.Equal(Folder, (string?)parameters["prefix"]);
         Assert.Equal("desk.ticket", (string?)parameters["authorizeBy"]!["dataSource"]);
         Assert.Equal("evidence", (string?)parameters["authorizeBy"]!["filter"]);

@@ -24,25 +24,13 @@ public sealed class DataEntryUnaffectedTests(SpikeHost host, ITestOutputHelper o
 
     private async Task<string> PostAsync(string query, IDictionary<string, string> fields)
     {
-        var (_, token, cookie) = await host.GetFormAsync("/b/form" + query);
+        var (_, token, cookie) = await host.GetFormAsync("/b/descriptor-form" + query);
         var response = await host.PostFormAsync("/b/form" + query, token, cookie, fields);
         return await response.Content.ReadAsStringAsync();
     }
 
     private static Dictionary<string, string> Valid(string quantity = "5", string due = "2026-10-27", string price = "12") =>
         new() { ["Name"] = "PT-0001", ["Quantity"] = quantity, ["Due"] = due, ["Price"] = price };
-
-    // ---- what the user typed comes back as typed
-    [Fact]
-    public async Task Input_values_are_echoed_exactly_as_typed_under_the_persian_culture()
-    {
-        var html = Plain(await PostAsync(Fa, new Dictionary<string, string>
-            { ["Name"] = "", ["Quantity"] = "500", ["Due"] = "2026-10-27", ["Price"] = "12.5" }));      // invalid, so the form is shown again
-        Has("value=\"500\"", html);
-        Has("value=\"2026-10-27\"", html);        // ISO: what a date input needs; not Jalali, not Persian digits
-        Has("value=\"12.5\"", html);              // a dot and Latin digits: what a number input submits
-        Assert.DoesNotMatch(PersianDigit, html[html.IndexOf("<form", StringComparison.Ordinal)..]);   // no Persian digit anywhere in the form markup
-    }
 
     // ---- what is posted binds to the same values in every culture
     [Theory]

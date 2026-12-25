@@ -70,9 +70,6 @@ public sealed class HydrationCache(TimeProvider? time = null)
     public long Hits => Interlocked.Read(ref _hits);
     public long Misses => Interlocked.Read(ref _misses);
 
-    /// <summary>Share of lookups answered from the cache (0 to 1; 0 when nothing was asked).</summary>
-    public double HitRate => Hits + Misses == 0 ? 0 : (double)Hits / (Hits + Misses);
-
     /// <summary>The permission set as a short stable hash: the same roles in any order and case are the same set.</summary>
     public static string PermissionSet(IEnumerable<string> roles)
         => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join(',', roles.Select(r => r.Trim().ToLowerInvariant()).Where(r => r.Length > 0).Distinct().OrderBy(r => r, StringComparer.Ordinal)))))[..16];

@@ -5,7 +5,6 @@ using PEMS.Application.Migration;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Definitions;
 using PEMS.UI.Abstractions;
-using PEMS.Web.Api.V1;
 
 namespace PEMS.Web.Definitions;
 

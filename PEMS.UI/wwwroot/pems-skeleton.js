@@ -1,5 +1,5 @@
 // PEMS.UI skeleton (SCRUM-337): the grey placeholder a script-filled panel shows while its data is on the way.
-// The same markup as the <pems-skeleton> tag helper (PemsSkeletonMarkup). Vanilla, offline, no inline handlers.
+// The same markup as the skeleton component (PemsSkeletonMarkup). Vanilla, offline, no inline handlers.
 //   PemsSkeleton.html(kind, opts)        -> markup string; kind: text | title | card | kpi | table | form
 //                                           opts: { lines: 3, rows: 5, cols: 4, label: "Loading..." }
 //   PemsSkeleton.show(element, kind, opts) puts it into element (replaces its content)

@@ -87,7 +87,7 @@ public sealed class MigratorCenter(PEMSDbContext db, ILogger<MigratorCenter> log
                 case PackageAction.Feed:
                 case PackageAction.Refeed:
                 {
-                    var fed = await feeds.ApplyAsync(manifest, files, hash, ["SystemAdmin"], actor);
+                    var fed = await feeds.ApplyAsync(manifest, files, ["SystemAdmin"]);
                     if (!fed.Ok) return await RecordAsync(hash, manifest, actor, null, false, fed.Error ?? fed.Summary);
                     en = fa = (plan.Action == PackageAction.Refeed ? "Refeed: " : "") + fed.Summary;
                     break;
