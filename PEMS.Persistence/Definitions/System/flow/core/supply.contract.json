@@ -107,6 +107,7 @@
         ],
         "to": "under-review",
         "gate": "edit",
+        "inbox": false,
         "effects": [
           {
             "kind": "update-records",
@@ -148,6 +149,7 @@
         ],
         "to": "approved",
         "gate": "approve",
+        "inbox": false,
         "guards": [
           {
             "when": "counts.pending > 0",
@@ -230,6 +232,7 @@
         ],
         "to": "draft",
         "gate": "approve",
+        "inbox": false,
         "effects": [
           {
             "kind": "update-records",
@@ -257,6 +260,7 @@
         ],
         "to": "signed",
         "gate": "approve",
+        "inbox": false,
         "effects": [
           {
             "kind": "set-field",
@@ -291,6 +295,7 @@
         ],
         "to": "effective",
         "gate": "approve",
+        "inbox": false,
         "effects": [
           {
             "kind": "set-field",
@@ -310,6 +315,7 @@
         ],
         "to": "completed",
         "gate": "approve",
+        "inbox": false,
         "guards": [
           {
             "when": "values['requires-inspection'] == true and counts.plans == 0",
@@ -374,6 +380,7 @@
         ],
         "to": "terminated",
         "gate": "approve",
+        "inbox": false,
         "effects": [
           {
             "kind": "set-field",

@@ -29,6 +29,9 @@ public sealed record FlowParties(int? Actor, int? Initiator)
 {
     /// <summary>SCRUM-1304: the record's open task with its candidates, read for a step that leaves a responsible status (null: none, or not read).</summary>
     public FlowTask? Task { get; init; }
+
+    /// <summary>SCRUM-1399: the one role whose vote is cast (<see cref="ModelFlowActors.VoteAs"/>); null: any of the user's.</summary>
+    public string? VoteAs { get; init; }
 }
 
 /// <summary>SCRUM-1304: one stored candidate of a task: the employee, whether the resolver selected them (only those act; the rest are kept for audit) and why.</summary>
@@ -114,6 +117,13 @@ public static class ModelFlowActors
         UPDATE [admin].[workflow-vote] SET [decision] = @p1, [comment] = @p2, [who] = @p3, [when] = SYSUTCDATETIME(), [updated-at] = SYSUTCDATETIME(), [updated-by] = @p3
         WHERE [id] = @p0 AND [decision] = N'Pending';
         """;
+
+    /// <summary>SCRUM-1399: the value of a step that names the role whose vote is cast, for a user who votes in more than one.</summary>
+    public const string VoteAs = "voteAs";
+
+    /// <summary>The roles a user votes with: <paramref name="roles"/>, or only the one <paramref name="voteAs"/> names. It narrows, a role the user does not hold gives none.</summary>
+    public static IReadOnlyCollection<string> VoteRoles(IReadOnlyCollection<string> roles, string? voteAs)
+        => string.IsNullOrWhiteSpace(voteAs) ? roles : roles.Where(r => string.Equals(r, voteAs.Trim(), StringComparison.OrdinalIgnoreCase)).ToList();
 
     /// <summary>
     /// SCRUM-1304 (E1-B11): the pending vote <paramref name="userName"/> casts: the first pending participant it is (its role, its user name or its employee); null when it has none or has

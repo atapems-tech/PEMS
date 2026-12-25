@@ -58,7 +58,7 @@ public sealed class ShippedApprovalFlowsTests
     {
         var flow = ModelFlow.Parse(key, ShippedFlows.Head(key).PayloadJson)!;
         Assert.Equal(before, Line(flow));
-        Assert.All(flow.Statuses.Where(s => !s.Final), s => Assert.Single(flow.Leaving(s.Slug).Select(t => string.Join("|", t.Roles)).Distinct()));   // one group of people for each stage
+        Assert.All(flow.Statuses.Where(s => !s.Final), s => Assert.Single(flow.Leaving(s.Slug).Where(t => !t.ByRoute).Select(t => string.Join("|", t.Roles)).Distinct()));   // one group of people for each stage
     }
 
     /// <summary>Every flow whose approvals ran on the old engine: it is valid, all its texts are in both languages, and its <c>legacy</c> block says where a running approval goes on.</summary>

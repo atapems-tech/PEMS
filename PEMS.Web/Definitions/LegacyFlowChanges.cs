@@ -9,34 +9,36 @@ using PEMS.Domain.Entities;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1399: what an installation changed in an old workflow on its administration page goes into the flow, before the running approvals do (<see cref="ModelFlowCutoverStep"/>): the version in
-/// force there is laid over the flow that is delivered, and a difference is published as a version of the installation, as the definition editor would. Carried are the stages (their names, hours,
-/// roles and rule of the votes; added ones too) and the steps (their target, name, permission and the bar for the initiator; added and removed ones too). A condition is written over facts a flow
-/// does not know, and one named employee is no role: what has one stays in the old tables and is named in the log. A delivered step without an act is known by its status and its target.
+/// SCRUM-1399: what an installation changed in an old workflow on its administration page goes into the flow, before the running approvals do (<see cref="ModelFlowCutoverStep"/>), by the rule the
+/// install has for a customized container: the version in force is compared with the one shipped before it, each stage that differs is put into the delivered flow (<see cref="LegacyFlowStages"/>),
+/// and the install publishes the result (<see cref="IDefinitionShipper.CarryAsync"/>). Carried are the stages (their names, hours, roles and rule of the votes; added ones too) and their steps
+/// (target, name, permission and the bar for the initiator; added and removed ones too). A condition is written over facts a flow does not know, and one named employee is no role: what has one
+/// stays in the old tables and is named in the log. A delivered step without an act is known by its status and its target.
 /// </summary>
 public static class LegacyFlowChanges
 {
-    private const string Actor = "system";
-
-    /// <summary>Publishes the changes of the installation; the flow and its <c>legacy</c> block as they are then, or null when nothing was changed or it could not be published.</summary>
+    /// <summary>Publishes the changes of the installation; the flow and its <c>legacy</c> block as they are then, or null when nothing was changed or carried.</summary>
     public static async Task<(ModelFlow Flow, CutoverLegacy Legacy)?> PublishAsync(IServiceProvider services, PEMSDbContext db, PublishedDefinition published, CutoverLegacy legacy, ILogger logger, CancellationToken ct)
     {
-        if (legacy.Workflow is null || await InForceAsync(db, legacy, ct) is not { } version || JsonNode.Parse(published.PayloadJson) is not JsonObject delivered) return null;
-        var change = new Overlay(delivered, legacy, published.Key);
-        change.Lay(version);
-        foreach (var left in change.Left) logger.LogWarning("The flow {Flow}: {Left}; it was not carried over and stays readable in the old workflow tables.", published.Key, left);
-        if (change.Changed() is not { } payload) return null;
-        var workbench = services.GetRequiredService<IDefinitionWorkbench>();
-        var saved = await workbench.SaveDraftAsync(SlugKinds.Workflow, published.Key, published.AppKey, payload.ToJsonString(), $"The changes of this installation in the workflow {legacy.Workflow}", Actor);
-        var done = saved.Success ? await workbench.PublishAsync($"{published.AppKey}:{SlugKinds.Workflow}:{published.Key}", Actor) : saved;
-        if (!done.Success)
-        {
-            logger.LogError("The changes this installation made in the workflow {Workflow} could not be published as {Flow}: {Error}. The delivered flow runs; the changes wait as a draft.", legacy.Workflow, published.Key, done.Error);
-            return null;
-        }
-        logger.LogInformation("The changes this installation made in the workflow {Workflow} are a version of the flow {Flow} now.", legacy.Workflow, published.Key);
-        return (ModelFlow.Parse(published.Key, payload.ToJsonString())!, CutoverLegacy.Of(payload)!);
+        if (legacy.Workflow is not { } old || await InForceAsync(db, legacy, ct) is not { } version || JsonNode.Parse(published.PayloadJson) is not JsonObject delivered) return null;
+        var mine = new Overlay(delivered, legacy, published.Key);
+        mine.Lay(version);
+        var was = new Overlay(delivered, legacy, published.Key);
+        if (await ShippedBeforeAsync(db, version, ct) is { } before) was.Lay(before);
+        var (flow, unfit) = LegacyFlowStages.Carry(delivered, was.Flow, mine.Flow, ProblemOf);
+        foreach (var left in mine.Left.Concat(unfit)) logger.LogWarning("The flow {Flow}: {Left}; it was not carried over and stays readable in the old workflow tables.", published.Key, left);
+        if (flow?.ToJsonString() is not { } payload) return null;
+
+        var done = await services.GetRequiredService<IDefinitionShipper>().CarryAsync(new StoredContainer(SlugKinds.Workflow, $"{old.Module}/{old.Context}", published.AppKey, version.VersionNumber, "{}", null),
+            new MovedMember(published.Kind, published.Key, new SectionedDefinition(published.Kind, published.Key, payload, null, null, null, ""),
+                new HeldDefinition(published, DefinitionSections.Flow, published.Key, published.AppKey, null)), "system", ct);
+        foreach (var left in done.Left) logger.LogWarning("The changes this installation made in {Left} They stay readable in the old workflow tables.", left);
+        foreach (var carried in done.Carried) logger.LogInformation("The changes this installation made in {Carried} were carried over.", carried);
+        return done.Carried.Count == 0 ? null : (ModelFlow.Parse(published.Key, payload)!, CutoverLegacy.Of(JsonNode.Parse(payload))!);
     }
+
+    /// <summary>What is wrong with a flow, as its kind checks it; null when nothing is.</summary>
+    public static string? ProblemOf(JsonObject flow) => new WorkflowDefinitionKind().Validate(flow.ToJsonString(), new DefinitionLimits()).Select(e => $"{e.Pointer} {e.Message}").FirstOrDefault();
 
     /// <summary>The version of the old workflow new approvals ran on: the one its active binding names, else the newest published one; null when there is none.</summary>
     private static async Task<WorkflowVersion?> InForceAsync(PEMSDbContext db, CutoverLegacy legacy, CancellationToken ct)
@@ -44,25 +46,32 @@ public static class LegacyFlowChanges
         var (module, context) = legacy.Workflow!.Value;
         var binding = await db.WorkflowBindings.AsNoTracking().Where(b => b.IsActive && b.Module == module && b.Context == context && legacy.ObjectTypes.Contains(b.EntityType))
             .OrderByDescending(b => b.WorkflowBindingId).FirstOrDefaultAsync(ct);
-        return await db.WorkflowVersions.AsNoTracking().Include(v => v.Stages).Include(v => v.Transitions)
+        return await Versions(db)
             .Where(v => v.Status == WorkflowVersionStatus.Published && (binding == null ? v.Definition!.IsActive && v.Definition.Module == module && v.Definition.Category == context
                 : binding.PinnedVersionId == null ? v.WorkflowDefinitionId == binding.WorkflowDefinitionId : v.WorkflowVersionId == binding.PinnedVersionId))
             .OrderByDescending(v => v.VersionNumber).FirstOrDefaultAsync(ct);
     }
 
+    /// <summary>The version the product shipped before <paramref name="version"/> and that was in force once; null when there is none (then every difference to the delivered flow is a change).</summary>
+    private static Task<WorkflowVersion?> ShippedBeforeAsync(PEMSDbContext db, WorkflowVersion version, CancellationToken ct)
+        => Versions(db).Where(v => v.WorkflowDefinitionId == version.WorkflowDefinitionId && v.VersionNumber < version.VersionNumber && v.ChangeSummary != null && v.ChangeSummary.StartsWith("shipped:")
+            && (v.Status == WorkflowVersionStatus.Published || v.Status == WorkflowVersionStatus.Retired)).OrderByDescending(v => v.VersionNumber).FirstOrDefaultAsync(ct);
+
+    private static IQueryable<WorkflowVersion> Versions(PEMSDbContext db) => db.WorkflowVersions.AsNoTracking().Include(v => v.Stages).Include(v => v.Transitions);
+
     /// <summary>One version of the old workflow laid over the delivered flow. Pure.</summary>
     public sealed class Overlay
     {
-        private readonly JsonObject _delivered;
         private readonly JsonObject _flow;
         private readonly CutoverLegacy _legacy;
         private readonly ModelFlow? _known;
         private readonly Dictionary<int, (WorkflowStage Stage, string Slug)> _stages = [];
         private readonly HashSet<string> _kept = new(StringComparer.Ordinal);
+        private readonly HashSet<string> _delivered = new(StringComparer.Ordinal);   // steps that stay as they are delivered: what the version says of them cannot be carried
 
         public Overlay(JsonObject delivered, CutoverLegacy legacy, string key)
         {
-            (_delivered, _legacy) = (delivered, legacy);
+            _legacy = legacy;
             _flow = (JsonObject)delivered.DeepClone();
             _known = ModelFlow.Parse(key, delivered.ToJsonString());
         }
@@ -70,24 +79,14 @@ public static class LegacyFlowChanges
         /// <summary>What was not carried over, a line each.</summary>
         public List<string> Left { get; } = [];
 
-        private IEnumerable<JsonObject> Statuses => ((JsonArray)_flow["statuses"]!).OfType<JsonObject>();
-        private IEnumerable<JsonObject> Steps => ((JsonArray)_flow["transitions"]!).OfType<JsonObject>();
-        private static string? Slug(JsonObject item) => EntityJson.Str(item["slug"]);
-        private static bool Leaves(JsonObject step, string status) => (step["from"] as JsonArray ?? []).Any(f => EntityJson.Str(f) == status);
-        private static string? Act(JsonObject step) => EntityJson.Str(step["action"]);
-        private static bool OfPeople(JsonObject step) => EntityJson.Str(step["by"]) != "step";   // a step a page takes on its own was none of the old workflow
+        /// <summary>The flow as the version says it.</summary>
+        public JsonObject Flow => (JsonObject)JsonNode.Parse(_flow.ToJsonString())!;
 
-        /// <summary>The changed flow; null when the version says what the flow says, or leaves a status without a step.</summary>
-        public JsonObject? Changed()
-        {
-            if (_stages.Values.Where(s => !Steps.Any(t => OfPeople(t) && Leaves(t, s.Slug))).Select(s => s.Stage.Name).FirstOrDefault() is { } stuck)
-            {
-                Left.Add($"without what is named here nobody could leave the stage '{stuck}', so none of the changes was taken");
-                return null;
-            }
-            var written = JsonNode.Parse(_flow.ToJsonString());
-            return JsonNode.DeepEquals(written, JsonNode.Parse(_delivered.ToJsonString())) ? null : (JsonObject)written!;
-        }
+        private IEnumerable<JsonObject> Statuses => LegacyFlowStages.Items(_flow, "statuses");
+        private IEnumerable<JsonObject> Steps => LegacyFlowStages.Items(_flow, "transitions");
+        private static string? Slug(JsonObject item) => LegacyFlowStages.Slug(item);
+        private static bool Leaves(JsonObject step, string status) => LegacyFlowStages.Leaves(step, status) && LegacyFlowStages.OfPeople(step);
+        private static string? Act(JsonObject step) => EntityJson.Str(step["action"]);
 
         public void Lay(WorkflowVersion version)
         {
@@ -95,7 +94,7 @@ public static class LegacyFlowChanges
             foreach (var stage in version.Stages.OrderBy(s => s.StageOrder).ThenBy(s => s.WorkflowStageId)) _stages[stage.WorkflowStageId] = (stage, StatusOf(stage));
             foreach (var step in version.Transitions.OrderBy(t => t.Priority).ThenBy(t => t.WorkflowTransitionId)) LayStep(step);
             foreach (var (_, slug) in _stages.Values)
-                foreach (var gone in Steps.Where(t => Act(t) is not null && OfPeople(t) && Leaves(t, slug) && !_kept.Contains(Slug(t)!) && !Votes(slug).Contains(Slug(t))).ToList())
+                foreach (var gone in Steps.Where(t => Act(t) is not null && Leaves(t, slug) && !_kept.Contains(Slug(t)!) && !_delivered.Contains(Slug(t)!) && !Votes(slug).Contains(Slug(t))).ToList())
                     ((JsonArray)_flow["transitions"]!).Remove(gone);
             foreach (var (stage, slug) in _stages.Values) LayOwner(stage, slug);
             Order();
@@ -134,7 +133,7 @@ public static class LegacyFlowChanges
             var status = Statuses.First(s => Slug(s) == slug);
             if (string.IsNullOrWhiteSpace(stage.ResponsibilityKey)) { status.Remove("responsible"); return; }
             if (_known!.Status(slug) is { } known && known.Actors.Any(a => a.Key == stage.ResponsibilityKey)) return;
-            var leaving = Steps.Where(t => OfPeople(t) && Leaves(t, slug)).ToList();
+            var leaving = Steps.Where(t => Leaves(t, slug)).ToList();
             if (leaving.FirstOrDefault(t => Act(t) == "Approve") is not { } skip || status["vote"] is not null || leaving.Any(t => t["from"] is JsonArray { Count: > 1 }))
             {
                 Left.Add($"the stage '{stage.Name}' names a responsibility ({stage.ResponsibilityKey})");
@@ -152,9 +151,14 @@ public static class LegacyFlowChanges
                 return;
             }
             var to = t.ToStageId is { } next && _stages.TryGetValue(next, out var into) ? into.Slug : End(t.ActionType);
-            var leaving = Steps.Where(x => OfPeople(x) && Leaves(x, stage.Slug)).ToList();
+            var leaving = Steps.Where(x => Leaves(x, stage.Slug)).ToList();
             var step = leaving.FirstOrDefault(x => Act(x) == t.ActionType) ?? leaving.FirstOrDefault(x => Act(x) is null && EntityJson.Str(x["to"]) == to);
-            if (!string.IsNullOrWhiteSpace(t.ConditionExpression)) { Left.Add($"the step '{t.ActionType}' of the stage '{stage.Stage.Name}' has a condition ({t.ConditionExpression})"); return; }
+            if (!string.IsNullOrWhiteSpace(t.ConditionExpression))
+            {
+                Left.Add($"the step '{t.ActionType}' of the stage '{stage.Stage.Name}' has a condition ({t.ConditionExpression})");
+                if (step is not null) _delivered.Add(Slug(step)!);
+                return;
+            }
             if (step is null)
             {
                 if (leaving.Any(x => Act(x) is null)) { Left.Add($"the step '{t.ActionType}' of the stage '{stage.Stage.Name}' leads to '{to}'"); return; }

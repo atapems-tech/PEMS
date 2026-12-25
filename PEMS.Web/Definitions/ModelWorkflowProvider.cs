@@ -28,7 +28,8 @@ public sealed record FlowAsk(JsonNode? Deny, string? Permission, bool SkipIdle, 
 /// SCRUM-1250 (E4): <c>transition</c> may be a comma list, of which the first the user may take now is taken (<see cref="ModelFlows.MoveAsync"/>); the parameter <c>deny</c>
 /// (<c>[{ "when": "row.status == 'closed'", "message": { "en", "fa" } }]</c>, over <c>row</c>, <c>values</c> and <c>user</c> with <c>user.employee</c> and <c>user.discipline</c>) refuses
 /// before a step is chosen, with its own message. SCRUM-1399: <c>recordType</c> may be a record type, and <c>flow</c> a flow beside the record (<see cref="FlowPlace"/>); the step may be named by its act
-/// (<c>Approve</c>), the record by <c>recordId</c>; the value <c>participants</c> names who votes in the status entered; <c>idle</c>, <c>unavailable</c>: <see cref="FlowAsk"/>; <c>actAs</c>: <see cref="ActAs"/>.
+/// (<c>Approve</c>), the record by <c>recordId</c>; the value <c>participants</c> names who votes in the status entered; <c>idle</c>, <c>unavailable</c>: <see cref="FlowAsk"/>; <c>actAs</c>: <see cref="ActAs"/>;
+/// the value <c>voteAs</c> names the role whose vote is cast (<see cref="ModelFlowActors.VoteAs"/>).
 /// </summary>
 public sealed class WorkflowTransitionAction(IServiceScopeFactory scopes) : IActionHandler, IAccessGate<ActionInvocation>
 {

@@ -59,7 +59,7 @@ public sealed partial class InMemoryRecordSteps
         if ((string?)p[WorkflowTransitionAction.ActAs] is { } template
             && WorkflowTransitionAction.Participant(template, await FlowUser.OfAsync(db, invocation.UserName, invocation.Roles, ct, employee)) is { } participant) roles.Add(participant);
         var votes = book.Votes(flow.ModelKey, record);
-        var mine = ModelFlowActors.Slot(votes, invocation.UserName, roles, employee);
+        var mine = ModelFlowActors.Slot(votes, invocation.UserName, ModelFlowActors.VoteRoles(roles, invocation.Values.GetValueOrDefault(ModelFlowActors.VoteAs)), employee, flow.Status(current)?.Vote?.PerRole ?? false);
         var asked = invocation.Values.GetValueOrDefault("transition") ?? invocation.Values.GetValueOrDefault("actionType");
         var step = (asked ?? "").Split(',').Select(name => flow.Named(current, name.Trim())).OfType<FlowTransition>()
             .FirstOrDefault(t => (t.ByVote ? mine is not null : t.Roles.Count == 0 || t.Roles.Any(roles.Contains)) && ModelFlowActors.Refusal(t, new FlowParties(employee, book.Initiator(flow.ModelKey, record))) is null);

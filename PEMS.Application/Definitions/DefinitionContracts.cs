@@ -226,6 +226,12 @@ public interface IDefinitionShipper
     Task<MovedMembersResult> CarryMovedAsync(IReadOnlyList<ShippedDefinition> package, string actor, CancellationToken ct = default) => Task.FromResult(new MovedMembersResult([], []));
 
     /// <summary>
+    /// SCRUM-1399: puts one definition an installation changed outside the definition tables (<paramref name="from"/> says where, for the messages) into the container that holds it, by the rule and
+    /// with the checks of <see cref="CarryMovedAsync"/>.
+    /// </summary>
+    Task<MovedMembersResult> CarryAsync(StoredContainer from, MovedMember member, string actor, CancellationToken ct = default) => Task.FromResult(new MovedMembersResult([], []));
+
+    /// <summary>
     /// SCRUM-1315: after the four kinds shipped as containers, archives every published old row a stored container now holds (Retired, no longer served; the row, its history and its grants
     /// stay, nothing is deleted). Idempotent. A customized or customer row archived this way is added to <paramref name="archivedCustomized"/>. Returns how many were archived.
     /// </summary>

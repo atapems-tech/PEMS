@@ -5,7 +5,10 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
-/// <summary>SCRUM-1399: the changes an installation made in an old workflow, laid over the delivered flow (<see cref="LegacyFlowChanges.Overlay"/>). A made-up flow; no database.</summary>
+/// <summary>
+/// SCRUM-1399: the changes an installation made in an old workflow, said as a flow (<see cref="LegacyFlowChanges.Overlay"/>) and carried stage by stage into the delivered one
+/// (<see cref="LegacyFlowStages"/>). A made-up flow; no database.
+/// </summary>
 public sealed class LegacyFlowChangesTests
 {
     private const string Key = "desk.request";
@@ -44,16 +47,23 @@ public sealed class LegacyFlowChangesTests
         ([Stage(1, "Review", "Desk.Clerk", s => s.TimeoutHours = 24), Stage(2, "Head", "Desk.Head")],
          [Step(1, null, 1, "Start"), Step(2, 1, 2, "Approve"), Step(3, 1, null, "Reject"), Step(4, 2, null, "Approve")]);
 
-    private static (JsonObject? Flow, IReadOnlyList<string> Left) Lay(Action<List<WorkflowStage>, List<WorkflowTransition>> change, string delivered = Delivered)
+    /// <summary>What is carried when the installation changed <paramref name="change"/>; <paramref name="shipped"/>: how the version shipped before it differs from today's delivered flow.</summary>
+    private static (JsonObject? Flow, IReadOnlyList<string> Left) Lay(Action<List<WorkflowStage>, List<WorkflowTransition>> change, string delivered = Delivered,
+        Action<List<WorkflowStage>, List<WorkflowTransition>>? shipped = null)
     {
-        var (stages, steps) = AsDelivered();
-        change(stages, steps);
         var root = JsonNode.Parse(delivered)!.AsObject();
-        var overlay = new LegacyFlowChanges.Overlay(root, CutoverLegacy.Of(root)!, Key);
-        overlay.Lay(new WorkflowVersion { Stages = stages, Transitions = steps });
-        var changed = overlay.Changed();
-        if (changed is not null) Assert.Empty(new WorkflowDefinitionKind().Validate(changed.ToJsonString(), new DefinitionLimits()));   // what is published is a valid flow
-        return (changed, overlay.Left);
+        LegacyFlowChanges.Overlay Version(params Action<List<WorkflowStage>, List<WorkflowTransition>>?[] changes)
+        {
+            var (stages, steps) = AsDelivered();
+            foreach (var one in changes) one?.Invoke(stages, steps);
+            var overlay = new LegacyFlowChanges.Overlay(root, CutoverLegacy.Of(root)!, Key);
+            overlay.Lay(new WorkflowVersion { Stages = stages, Transitions = steps });
+            return overlay;
+        }
+        var mine = Version(shipped, change);
+        var (flow, unfit) = LegacyFlowStages.Carry(root, shipped is null ? root : Version(shipped).Flow, mine.Flow, LegacyFlowChanges.ProblemOf);
+        if (flow is not null) Assert.Null(LegacyFlowChanges.ProblemOf(flow));   // what is published is a valid flow
+        return (flow, [.. mine.Left, .. unfit]);
     }
 
     private static JsonObject Of(JsonObject? flow, string list, string slug) => ((JsonArray)flow![list]!).OfType<JsonObject>().Single(x => (string?)x["slug"] == slug);
@@ -136,7 +146,7 @@ public sealed class LegacyFlowChangesTests
     }
 
     [Fact]
-    public void A_condition_and_a_named_employee_are_told_and_a_stage_without_a_step_stops_every_change()
+    public void A_step_with_a_condition_stays_as_it_is_delivered_and_a_named_employee_is_told()
     {
         var (flow, left) = Lay((stages, steps) =>
         {
@@ -144,9 +154,39 @@ public sealed class LegacyFlowChangesTests
             stages[0].ResponsibleEmployeeId = 7;
             steps[3].ConditionExpression = "Amount > 5";
         });
-        Assert.Null(flow);   // without its only step nobody could leave the stage Head
-        Assert.Equal(3, left.Count);
+        Assert.Equal(12, (int)Of(flow, "statuses", "review")["slaHours"]!);
+        Assert.Equal("completed", (string?)Of(flow, "transitions", "approve-head")["to"]);
+        Assert.Equal(2, left.Count);
         Assert.Contains(left, l => l.Contains("names one employee (7)", StringComparison.Ordinal));
         Assert.Contains(left, l => l.Contains("Amount > 5", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_stage_that_does_not_fit_is_left_out_and_told_and_the_others_are_carried()
+    {
+        var (flow, left) = Lay((stages, steps) =>
+        {
+            stages[1].ResponsibleRole = "Desk.Deputy";
+            stages.Add(Stage(9, "Budget check", "Desk.Finance", s => s.StageOrder = 2));
+            stages[1].StageOrder = 3;
+            steps[1].ToStageId = 9;
+            steps.Add(Step(9, 9, 2, "Approve", t => t.ConditionExpression = "Amount > 5"));   // its only step
+        });
+        Assert.Equal(["Desk.Deputy"], Of(flow, "transitions", "approve-head")["roles"]!.AsArray().Select(r => (string)r!));
+        Assert.Equal("head", (string?)Of(flow, "transitions", "approve-review")["to"]);   // the product's: the stage it would lead to is not there
+        Assert.DoesNotContain("budget-check", Slugs(flow, "statuses"));
+        Assert.Contains(left, l => l.StartsWith("the changes of the stage 'Budget check': nobody could leave it", StringComparison.Ordinal));
+        Assert.Contains(left, l => l.StartsWith("the changes of the stage 'Review': ", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void What_the_installation_did_not_change_since_it_was_shipped_is_the_products_of_now()
+    {
+        var (flow, left) = Lay((stages, _) => stages[1].ResponsibleRole = "Desk.Deputy", shipped: (stages, _) => stages[0].TimeoutHours = 12);
+        Assert.Empty(left);
+        Assert.Equal(24, (int)Of(flow, "statuses", "review")["slaHours"]!);
+        Assert.Equal(["Desk.Deputy"], Of(flow, "transitions", "approve-head")["roles"]!.AsArray().Select(r => (string)r!));
+
+        Assert.Null(Lay((_, _) => { }, shipped: (stages, _) => stages[0].TimeoutHours = 12).Flow);
     }
 }

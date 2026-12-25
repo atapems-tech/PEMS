@@ -93,4 +93,17 @@ public sealed class ModelFlowVoteTests
         Assert.Null(ModelFlowActors.Slot(slots, "lead", ["Docs.Civil", "Docs.Mechanical"], null));                          // one vote in all without it
         Assert.Null(ModelFlowActors.Slot(slots, "lead", ["Docs.Civil"], null, perRole: true));                              // its only role has voted
     }
+
+    /// <summary>SCRUM-1399: <c>voteAs</c> names the role whose vote is cast; it narrows to a role the user holds and never gives one.</summary>
+    [Fact]
+    public void VoteAs_casts_the_vote_of_the_named_role_and_gives_none_the_user_does_not_hold()
+    {
+        string[] held = ["Docs.Civil", "Docs.Mechanical"];
+        var slots = Slots(("role:Docs.Civil", "Pending", null), ("role:Docs.Mechanical", "Pending", null), ("role:Docs.Electrical", "Pending", null));
+        VoteSlot? Cast(string? voteAs) => ModelFlowActors.Slot(slots, "lead", ModelFlowActors.VoteRoles(held, voteAs), null, perRole: true);
+
+        Assert.Equal(1, Cast(null)!.Id);                 // the first one the user holds
+        Assert.Equal(2, Cast(" docs.mechanical ")!.Id);
+        Assert.Null(Cast("Docs.Electrical"));            // a participant, but not a role of the user
+    }
 }
