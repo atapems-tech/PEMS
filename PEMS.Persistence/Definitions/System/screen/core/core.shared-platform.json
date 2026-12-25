@@ -3050,67 +3050,6 @@
           },
           "redirect": "/p/permission-matrix"
         }
-      },
-      "saved-filter-delete": {
-        "version": 1,
-        "title": {
-          "en": "Delete a saved filter",
-          "fa": "حذف فیلتر ذخیره‌شده"
-        },
-        "description": {
-          "en": "Delete a saved filter",
-          "fa": "حذف فیلتر ذخیره‌شده"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "SavedFilter",
-            "action": "Delete",
-            "args": {
-              "savedFilterId": "field:id",
-              "applicationUserId": "context:userId"
-            }
-          },
-          "success": {
-            "en": "Filter deleted.",
-            "fa": "فیلتر حذف شد."
-          },
-          "redirect": "/DocumentRegister",
-          "redirectBack": true
-        }
-      },
-      "saved-filter-save": {
-        "version": 1,
-        "title": {
-          "en": "Save the current filter",
-          "fa": "ذخیره‌ی فیلتر جاری"
-        },
-        "description": {
-          "en": "Save the current filter",
-          "fa": "ذخیره‌ی فیلتر جاری"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "SavedFilter",
-            "action": "Save",
-            "args": {
-              "applicationUserId": "context:userId",
-              "pageKey": "field:pageKey",
-              "name": "field:name",
-              "queryString": "field:queryString",
-              "isDefault": "field:isDefault"
-            }
-          },
-          "success": {
-            "en": "Filter saved.",
-            "fa": "فیلتر ذخیره شد."
-          },
-          "redirect": "/DocumentRegister",
-          "redirectBack": true
-        }
       }
     }
   }

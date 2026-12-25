@@ -520,63 +520,6 @@
             "allRows": true
           }
         }
-      },
-      "task-related-items": {
-        "version": 1,
-        "title": {
-          "fa": "وظایف مرتبط با یک رکورد",
-          "en": "Tasks related to a record"
-        },
-        "description": {
-          "fa": "وظایف مرتبط با یک رکورد",
-          "en": "Tasks related to a record"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "tasks.item",
-            "fields": [
-              "title",
-              "assigned-to",
-              "due-date",
-              "priority",
-              "status",
-              "is-active",
-              {
-                "name": "created-at",
-                "hidden": true
-              }
-            ],
-            "where": {
-              "related-type": "param:relatedType",
-              "related-id": "param:relatedId",
-              "is-active": true
-            },
-            "sort": [
-              "-created-at"
-            ],
-            "lookups": [
-              {
-                "name": "assigneeName",
-                "field": "assigned-to",
-                "label": "{FirstName} {LastName}"
-              }
-            ],
-            "computed": [
-              {
-                "name": "overdue",
-                "expression": "row['due-date'] != null && row['due-date'] < today() && row.status != 'completed' && row.status != 'cancelled'"
-              }
-            ],
-            "as": {
-              "dueDate": "due-date",
-              "assignedTo": "assigneeName",
-              "isOverdue": "overdue"
-            },
-            "allRows": true
-          }
-        }
       }
     },
     "actions": {
