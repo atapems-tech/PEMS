@@ -20,7 +20,7 @@ namespace PEMS.Tests.Security;
 public class FilesControllerAccessTests : IAsyncLifetime
 {
     private const string IsolatedDbName = "PEMSDB_FileSecurityTest";
-    private static readonly string[] DocumentModels = ["documents.document", "documents.item", "vdr.item"];
+    private static readonly string[] DocumentModels = ["documents.document", "documents.item", "supply.contract-document", "vdr.item"];
     private PEMSDbContext _ctx = null!;
     private string _storageRoot = null!;
     private LocalFileStorageProviderTestable _storage = null!;
@@ -144,10 +144,10 @@ public class FilesControllerAccessTests : IAsyncLifetime
         return (doc.DocumentId, attachment.AttachmentId);
     }
 
-    private FilesController BuildController(int? userId, IReadOnlyList<string> roles, bool canViewAllDisciplines)
+    private FilesController BuildController(int? userId, IReadOnlyList<string> roles, bool canViewAllDisciplines, bool engineeringRule = true)
     {
         var name = _ctx.Users.Where(u => u.Id == userId).Select(u => u.UserName).FirstOrDefault();
-        var models = DocumentModels.Select(RecordFileRig.Shipped).ToArray();
+        var models = DocumentModels.Where(m => engineeringRule || m != "documents.item").Select(RecordFileRig.Shipped).ToArray();
         var services = new ServiceCollection().AddSingleton(_ctx).AddSingleton<IDefinitionStore>(new StubDefinitionStore(models))
             .AddSingleton<IDefinitionAccess>(new Rights(canViewAllDisciplines)).AddScoped<RecordTypeRegistry>().BuildServiceProvider();
         return new FilesController(_ctx, new TestSupport.FakeCurrentUserService { UserId = userId, UserName = name, Roles = roles }, _storage, new ModelAttachmentAccess(services))
@@ -248,6 +248,14 @@ public class FilesControllerAccessTests : IAsyncLifetime
 
         var fileResult = Assert.IsType<FileStreamResult>(result);
         await fileResult.FileStream.DisposeAsync();
+    }
+
+    // ==================== the engineering model is not served: no other document model opens its file ====================
+    [Fact]
+    public async Task Download_WithoutTheRuleOfItsKind_ReturnsForbid()
+    {
+        var (_, attachmentId) = await SeedDocumentWithAttachmentAsync(_mechDisciplineId);
+        Assert.IsType<ForbidResult>(await BuildController(_mechUserId, new[] { "EngineeringManager" }, canViewAllDisciplines: true, engineeringRule: false).Download(attachmentId));
     }
 
     // ==================== an account without an employee has no discipline: it opens every document ====================

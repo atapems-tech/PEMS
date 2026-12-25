@@ -504,6 +504,7 @@ Generic model inputs, so a module whose pages any signed-in user opens today con
   A model on that column that has no such record does not judge the file, but one of them must have it.
 - **A rule of its own (SCRUM-1415)**: `"access"` in `attachments`, in the words of `rowAccess`, decides alone who opens a file; the read right of the model is not asked. For files that more
   people may open than the page of the record, or fewer: `"access": { "rules": [ { "permission": "Shop.ViewAllBranches" }, { "everyone": true, "where": { "branch": "$userDepartment" } } ] }`.
+  Where one table is the base of several kinds, each kind declares it, never the model of the base table: that one holds the records of every kind and would open what a kind closes.
 - A file no model claims keeps the controller's own rules; when it fills a foreign key to a record these do not judge (its module is switched off, its model is not published), it is closed.
 
 ## 14. Engines name no module (owner 2026-12-20, lock `engine-names` since 2026-12-21)
