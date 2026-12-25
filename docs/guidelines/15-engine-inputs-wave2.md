@@ -1633,8 +1633,8 @@ Used by the global search, the semantic search, the assistant (`ai.file`) and th
 - **`table` of a `reference-data` list** (a list without `recordType`): `{ "entity": "MaintenanceGroup", "key": "Code" }` (or `matchBy`: the values that find a row where the table has no key). The applier writes the rows; there is no line of C# per list any more. `addOnly` (a missing row is added, a stored one is never changed, retired or remembered), `whenNone` (with `addOnly`: only while the table has no row with this value), `defaults` (a new row only), `lookups` (`{ "disciplineId": { "entity": "Discipline", "code": "Code", "aliases": "ImportAliases", "active": true, "optional": true } }`) and `links` (the collections the `links` of a row fill, by code).
 - The active flag `IsActive`, the date `CreatedDate` and the mark `IsSystemDefault` are set where the entity has them: do not write them. A list is applied after the lists of the tables it names, so no order is written.
 - Used by: `core` (seven lists), `maintenance` (eight), `warehouse` (two).
-- **Default access rows of a `permission-set`** (`PermissionDefaults`): a `matrix` row takes `only`: `new-module` (no role has a row of the module yet) or `new-role` (the role is made by this start; for the roles of `RoleCatalog`). `actions` gives the named actions of a module while it has none: `{ "module": "Permit", "roles": ["Viewer"], "actions": ["View"] }`, or `flag` in place of `roles` (every role whose matrix row has that flag). `viewWithAny` lists modules where a role with any right may also view. The rows are added after every set is read; nothing stored is changed.
-- **No default access in C#**: `PermissionService`, `RoleModuleActionService` and `RoleCatalog` hold no module names. `PEMS.Tests/Definitions/DefaultAccessTests.cs` lists every role and right as before; change it together with a definition. A test that needs the default rows calls `ShippedPermissionSets.ApplyDefaultsAsync`.
+- **Default access rows of a `permission-set`** (`PermissionDefaults`): a `matrix` row takes `only`: `new-module` (no role has a row of the module yet) or `new-role` (the role is made by this install). `actions` gives the named actions of a module while it has none: `{ "module": "Permit", "roles": ["Viewer"], "actions": ["View"] }`, or `flag` in place of `roles` (every role whose matrix row has that flag). `viewWithAny` lists modules where a role with any right may also view. The rows are added after every set is read; nothing stored is changed.
+- **No default access in C#**: `PermissionService` and `RoleModuleActionService` hold no module names. `PEMS.Tests/Definitions/DefaultAccessTests.cs` lists every role and right as before; change it together with a definition. A test that needs the default rows calls `ShippedPermissionSets.ApplyDefaultsAsync`.
 - **Entities of a `permission-set`** (`entities`, read by `EntityCatalogDefaults`): what a source, lookup or action may use of a platform entity that has no model access of its own. One entry per entity: `key`, `permissions` (read, create, edit, delete), `roles` (read, write), `fields` (name to `read`, `write` or `read-write`), `grants` (a few fields for another `permission` or `roles`) and `rows` (`any` of `owner`, `member`, `where`, `all`, with `bypass` permissions). There is no C# list any more: a new field or grant is a line in the module's `<module>-entities` set; a table a model adopts still needs none. The entries are read from the shipped package at start, never from a stored definition, so a change in the studio opens no data. `EntityCatalogShippedTests` holds the access per entity as before; change it together with the definition.
 
 ## Rights and upgrade (SCRUM-1386): what a search finds, and records that ran in an old workflow
@@ -1750,6 +1750,33 @@ return await pages.ShowAsync(this, "change-password", new CodePageData { Values 
 - **Entries of `list`, `detail`, `views` and `form`**: [chapter 14, section 2a](14-four-kinds-structure.md). Inputs `model.page`, `model.form`, `model.rows` and `model.action` in the catalog; engine `ModelSections.cs` and `ModelFieldLines.cs`; test `ModelSectionsTests.cs`.
 - **Convert and prove**: `python tools/unify/readable.py --convert <module>` writes the old members of a module's models as entries and moves in the screens that show one model only; `--compare <revision>` compares every page, form, source, action and menu link with that revision; `--stays` writes the list of what stays.
 - **System columns in `fields` of a list or detail screen**: `is-active`, `created-at` and `updated-at` show with their header in fa and en, and a list may sort by them. A form leaves them out.
+
+## SCRUM-1151: base roles are definitions
+
+A role of a `permission-set` takes four more inputs. The base roles of the platform are the set `platform-roles` in `module/core/admin.json`.
+
+```json
+{ "name": "WH.Manager", "title": { "en": "Warehouse Manager", "fa": "مدیر انبار" }, "description": { "en": "...", "fa": "..." },
+  "system": true, "domain": "Warehouse", "category": "Domain", "sortOrder": 400 }
+```
+
+- **`system`**: a base role. It cannot be deleted, its name needs no module prefix, and it names its `domain` and `category`. Of a stored role only what is empty is filled, so what an administrator wrote stays. A custom role with a look-alike name is told and never merged.
+- **`domain`**, **`category`** (`Platform`, `Domain`, `Functional`, `ReadOnly`), **`sortOrder`**: how the role list groups and sorts. Without `category` a role is `Functional`.
+- The sets are applied in one pass: the default access rows, then the roles of every set, the permissions, the grants. So a set may grant to a role of another set, and a grant to a role nobody declares is a problem of the install.
+- Tests: `BaseRoles` (`PEMS.Tests/TestSupport`) gives the shipped roles and applies them.
+
+## SCRUM-1267: the key of a row that a list writes into a model
+
+A list of the section `seed` (a value list or `"sample": true` rows) names its model with `recordType: "module.model"`. The `key` of each row must find the row again at the next version, so the model needs one of these, in this order:
+
+1. **`keyField`** of the list: the field that holds the key. The field must be unique (`unique` of the field, or a `unique` rule of the model with this one field).
+2. **No `keyField`**: the only unique field of the model. With two unique fields the list has to name one.
+3. **`"keyField": "record-key"`**: the system column of every model, for a model without a unique field. The key is stored there and shown nowhere.
+
+- A list whose rows have no key by this rule is a problem of the install and writes nothing. `addMissing` needs no key: it only adds rows.
+- `values` never repeats the key field; the key fills it. A lookup value is the key of the target row, by the same rule for the target model; `key:10850` marks a key that is a number.
+- A row the customer changed is kept, a row that left the list is switched off, and sample rows go in only where `Definitions:Samples:Apply` is on.
+- Tests: `RecordReferenceDataTests` (every shipped list has a key), `ModelReferenceDataSqlTests` (on SQL Server).
 
 ## SCRUM-1268: every part of a definition is edited with its own inputs
 

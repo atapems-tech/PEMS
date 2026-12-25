@@ -24,7 +24,7 @@ public class ProcurementP0ReadAndSodDecisionTests
     private static async Task<(PEMSDbContext Ctx, PermissionService Permissions, AccessControlService Access)> CreateAsync(string name)
     {
         var ctx = PemsDbContextFactory.CreateInMemory($"P0Read_{name}");
-        foreach (var roleName in SystemRoles.All)
+        foreach (var roleName in BaseRoles.OfPlatform)
             ctx.Roles.Add(new ApplicationRole(roleName) { NormalizedName = roleName.ToUpperInvariant() });
         await ctx.SaveChangesAsync();
 

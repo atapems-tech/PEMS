@@ -1,7 +1,9 @@
 using System.Security.Cryptography;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
+using PEMS.Application.Definitions;
 using PEMS.Application.Migration;
+using PEMS.Tests.Definitions;
 using PEMS.Web.Services;
 
 namespace PEMS.Tests.Deployment;
@@ -13,7 +15,7 @@ public sealed class PackageBuilderTests : IDisposable
 
     public void Dispose() => _key.Dispose();
 
-    private PackageBuilder Builder(bool withKey)
+    private PackageBuilder Builder(bool withKey, IDefinitionPackages? packages = null)
     {
         var settings = new Dictionary<string, string?>();
         if (withKey)
@@ -21,7 +23,7 @@ public sealed class PackageBuilderTests : IDisposable
             settings["Migrator:SigningKey"] = Convert.ToBase64String(_key.ExportPkcs8PrivateKey());
             settings["Migrator:SignerKeyId"] = "vendor-1";
         }
-        return new PackageBuilder(new ConfigurationBuilder().AddInMemoryCollection(settings).Build(), null!, NullLogger<PackageBuilder>.Instance);
+        return new PackageBuilder(new ConfigurationBuilder().AddInMemoryCollection(settings).Build(), packages!, NullLogger<PackageBuilder>.Instance);
     }
 
     private TrustedKeys Trust => new(new Dictionary<string, string> { ["vendor-1"] = Convert.ToBase64String(_key.ExportSubjectPublicKeyInfo()) });
@@ -37,6 +39,26 @@ public sealed class PackageBuilderTests : IDisposable
         Assert.Equal(1, manifest.DataSets[0].Rows);
         Assert.Single(files);
         Assert.Equal(PackageAction.Feed, MigrationPackage.Detect(manifest, hash, new DatabaseState(false, "1.0.0", null, new HashSet<string>())).Action);
+    }
+
+    [Fact]
+    public async Task A_package_of_definitions_is_a_signed_feed_that_any_installed_site_accepts_again()
+    {
+        var desk = (await HeldMemberWorld.ShippedAsync()).New();
+        var trusted = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Migrator:TrustedKeys:vendor-1"] = Trust.PublicKeys["vendor-1"] }).Build();
+        var packages = new DefinitionPackages(trusted, desk.Definitions, desk.Db);
+        var result = await Builder(true, packages).BuildDefinitionsAsync("core:screen:desk.board,\r\ncore:model:desk.item\r\n");
+        Assert.True(result.Success, result.Error);
+
+        var read = packages.Read(result.Bytes!);
+        Assert.True(read.IsOfVendor);
+        Assert.Equal((PackageKind.Feed, null, 0), (read.Manifest!.Kind, read.Manifest.FromVersion, read.Manifest.DataSets.Count));
+        Assert.Equal(["screen desk.board", "model desk.item"], read.Definitions.Select(d => $"{d.Kind} {d.Key}"));
+        PackageAction Detected(params string[] applied) => MigrationPackage.Detect(read.Manifest, read.PackageHash!, new DatabaseState(false, "0.0.1", null, applied.ToHashSet())).Action;
+        Assert.Equal((PackageAction.Feed, PackageAction.Refeed), (Detected(), Detected(read.PackageHash!)));
+
+        foreach (var refs in new[] { "", " , ", "desk.board", "core:screen:desk.none" })
+            Assert.False((await Builder(true, packages).BuildDefinitionsAsync(refs)).Success);
     }
 
     [Fact]

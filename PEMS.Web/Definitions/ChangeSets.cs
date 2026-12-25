@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Definitions;
+using PEMS.Persistence.Initialization;
 using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
@@ -496,8 +497,11 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
             {
                 using var inner = DefinitionPublishScope.Begin(id);
                 failure = await body(inner, rolledBack, changed);
-                if (failure is null && changed.Count > 0)   // the action's transaction is still open: what follows opens its own connection, so it cannot run here
-                    log.LogInformation("Change set {Id} is part of a larger action: the module data of what it changed is applied at the next start.", id);
+                if (failure is null && changed.Count > 0)   // the action's transaction is still open: what follows opens its own connection, so it cannot run here; the next start installs again (SCRUM-1397)
+                {
+                    await InstallRecord.ReopenAsync(db, $"change set {id} was published inside a larger action.", ct);
+                    log.LogInformation("Change set {Id} is part of a larger action: the next start applies the module data of what it changed.", id);
+                }
                 return failure;
             }
             var strategy = db.Database.CreateExecutionStrategy();
@@ -541,7 +545,11 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
         foreach (var hook in services.GetServices<IDefinitionsChanged>())
         {
             try { await hook.ChangedAsync(changed, actor, CancellationToken.None); }
-            catch (Exception ex) { log.LogError(ex, "Change set {Id}: what follows its publish failed; it applies at the next start.", id); }
+            catch (Exception ex)
+            {
+                log.LogError(ex, "Change set {Id}: what follows its publish failed; the next start applies it.", id);
+                await InstallRecord.ReopenAsync(db, $"change set {id} was published: {ex.GetBaseException().Message}", CancellationToken.None);
+            }
         }
     }
 

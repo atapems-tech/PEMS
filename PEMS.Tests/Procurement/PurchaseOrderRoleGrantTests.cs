@@ -23,13 +23,13 @@ public class PurchaseOrderRoleGrantTests
 
         await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx);
 
-        var manager = await ctx.RolePermissions.SingleAsync(x => x.RoleName == RoleCatalog.ProcurementManager && x.ModuleName == "PurchaseOrder");
+        var manager = await ctx.RolePermissions.SingleAsync(x => x.RoleName == BaseRoles.ProcurementManager && x.ModuleName == "PurchaseOrder");
         Assert.True(manager.CanView);
         Assert.True(manager.CanApprove);
         Assert.False(manager.CanCreate);
         Assert.False(manager.CanDelete);
 
-        var buyer = await ctx.RolePermissions.SingleAsync(x => x.RoleName == RoleCatalog.ProcurementBuyer && x.ModuleName == "PurchaseOrder");
+        var buyer = await ctx.RolePermissions.SingleAsync(x => x.RoleName == BaseRoles.ProcurementBuyer && x.ModuleName == "PurchaseOrder");
         Assert.True(buyer.CanCreate);
         Assert.True(buyer.CanEdit);
         Assert.False(buyer.CanApprove);
@@ -39,12 +39,12 @@ public class PurchaseOrderRoleGrantTests
     public async Task AdminSetRow_IsKept()
     {
         var ctx = PemsDbContextFactory.CreateInMemory(nameof(AdminSetRow_IsKept));
-        ctx.RolePermissions.Add(new RolePermission { RoleName = RoleCatalog.ProcurementManager, ModuleName = "PurchaseOrder", CanView = true, CanApprove = false, CreatedDate = DateTime.Now });
+        ctx.RolePermissions.Add(new RolePermission { RoleName = BaseRoles.ProcurementManager, ModuleName = "PurchaseOrder", CanView = true, CanApprove = false, CreatedDate = DateTime.Now });
         await ctx.SaveChangesAsync();
 
         await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx);
 
-        var rows = await ctx.RolePermissions.Where(x => x.RoleName == RoleCatalog.ProcurementManager && x.ModuleName == "PurchaseOrder").ToListAsync();
+        var rows = await ctx.RolePermissions.Where(x => x.RoleName == BaseRoles.ProcurementManager && x.ModuleName == "PurchaseOrder").ToListAsync();
         Assert.Single(rows);
         Assert.False(rows[0].CanApprove);
     }

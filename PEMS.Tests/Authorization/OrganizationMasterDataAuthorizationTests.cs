@@ -27,7 +27,7 @@ public class OrganizationMasterDataAuthorizationTests
         CreateInfra(string dbName, string? role)
     {
         var ctx = PemsDbContextFactory.CreateInMemory($"OrgMasterDataAuth_{dbName}");
-        foreach (var roleName in SystemRoles.All)
+        foreach (var roleName in BaseRoles.OfPlatform)
             ctx.Roles.Add(new ApplicationRole(roleName) { NormalizedName = roleName.ToUpperInvariant() });
         await ctx.SaveChangesAsync();
 

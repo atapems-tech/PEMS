@@ -41,6 +41,11 @@ public class DefinitionVersion
     public int PayloadSchemaVersion { get; set; } = 1;
     /// <summary>SHA-256 (hex) of <see cref="PayloadJson"/>: ETag of reads, tamper check of packages, change detection.</summary>
     public string ContentHash { get; set; } = "";
+    /// <summary>The title and description this version brings (SCRUM-1223): its publish gives them to the definition. Null title: the version keeps the ones the definition has.</summary>
+    public string? TitleJson { get; set; }
+    public string? DescriptionJson { get; set; }
+    /// <summary>True for a version whose content is the product's (SCRUM-1273): the start or a signed package of the vendor brought it. Its publish makes it the shipped version.</summary>
+    public bool IsShipped { get; set; }
     public string? ChangeSummary { get; set; }
     public int? ClonedFromVersionId { get; set; }
     public DateTime CreatedAtUtc { get; set; }

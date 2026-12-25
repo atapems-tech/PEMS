@@ -221,16 +221,16 @@ public sealed class SurfaceParityTests(SurfaceFixture fixture, ITestOutputHelper
         var expected = SurfaceWorld.Startup.Where(s => s.NotRun is not null).Select(s => s.Name + ": " + s.NotRun).ToList();
         foreach (var line in fixture.World.Skipped) output.WriteLine("not run: " + line);
         Assert.Equal(expected, fixture.World.Skipped);
-        // every seeder of Program.cs that writes roles, permissions or grants is a step of the world
-        var program = File.ReadAllText(Path.Combine(Repository, "PEMS.Web", "Program.cs"));
+        // every seeder of the install that writes roles, permissions or grants is a step of the world
+        var install = File.ReadAllText(Path.Combine(Repository, "PEMS.Web", "Definitions", "InstallParts.cs"));
         var named = SurfaceWorld.Startup.Select(s => s.Name.Split('.')[0]).ToHashSet(StringComparer.Ordinal);
-        foreach (Match m in Regex.Matches(program, @"Seed\.(\w+Seeder)\.\w+Async"))
+        foreach (Match m in Regex.Matches(install, @"\b(\w+Seeder)\.\w+Async"))
         {
             var seeder = m.Groups[1].Value;
             var source = Directory.GetFiles(Path.Combine(Repository, "PEMS.Persistence"), seeder + ".cs", SearchOption.AllDirectories).FirstOrDefault();
             if (source is null) continue;
             if (!Regex.IsMatch(File.ReadAllText(source), @"\b(Roles|Permissions|RolePermissions|RolePermissionGrants|RoleModuleActions|DefinitionGrants)\.Add")) continue;
-            Assert.True(named.Contains(seeder), $"Program.cs runs {seeder}, which writes roles or grants, and the surface world does not: add it to SurfaceWorld.Startup");
+            Assert.True(named.Contains(seeder), $"the install runs {seeder}, which writes roles or grants, and the surface world does not: add it to SurfaceWorld.Startup");
         }
     }
 

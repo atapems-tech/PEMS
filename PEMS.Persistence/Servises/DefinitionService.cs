@@ -12,7 +12,7 @@ namespace PEMS.Persistence.Services;
 /// <summary>
 /// The write path of the definition store (SCRUM-434, ADR-0010/0011): draft → validated → published → retired, rollback by republishing,
 /// optimistic concurrency by revision numbers, kind validation, references, per-kind cache stamps. The REST API is its only caller.
-/// Its parts: the edits (here), the versions and their saving, the definitions a container holds, and the shipping.
+/// Its parts: the edits (here), the versions and their saving, the definitions a container holds, the export and import, and the shipping.
 /// </summary>
 public sealed partial class DefinitionService : IDefinitionService, IDefinitionShipper, IDefinitionPreflight
 {
@@ -145,6 +145,7 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         Touch(def, expectedRevision);
         def.TitleJson = titleJson;
         def.DescriptionJson = descriptionJson;
+        if (OpenDraft(def) is { TitleJson: not null } draft) (draft.TitleJson, draft.DescriptionJson) = (titleJson, descriptionJson);   // SCRUM-1223: the later edit counts, also over an imported draft
         return await SaveDetailAsync(def, ct);
     }
 
@@ -185,6 +186,7 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         Touch(draft, expectedDraftRevision);
         draft.PayloadJson = canonical!;
         draft.ContentHash = Hash(canonical!);
+        draft.IsShipped = false;   // SCRUM-1273: an edited draft is the customer's
         draft.Status = DefinitionStatus.Draft;
         draft.ValidatedAtUtc = null;
         draft.ValidatedBy = null;
@@ -200,7 +202,7 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         var (def, draft, miss) = await LoadDraftAsync<DefinitionVersionPayload>(id, ct);
         if (miss != null) return miss;
         if (draft!.Revision != expectedDraftRevision) return VersionOutcome.Stale();
-        var errors = await DraftErrorsAsync(def!, draft.PayloadJson, null, ct);
+        var errors = await DraftErrorsAsync(def!, draft, null, ct);
         if (errors.Count > 0) return VersionOutcome.Invalid(errors);
 
         Touch(draft, expectedDraftRevision);
@@ -216,17 +218,18 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         var def = await LoadAsync(id, tracking: false, ct);
         if (def == null) return VersionOutcome.NotFound();
         if (OpenDraft(def) is not { } draft) return VersionOutcome.Fail(DefinitionFailure.NotFound, "no-draft");
-        var errors = await DraftErrorsAsync(def, draft.PayloadJson, together, ct);
-        if (errors.Count == 0 && (await PlaceAsync(def, draft.PayloadJson, ct)).Problem is { } problem) errors = [problem];
+        var errors = await DraftErrorsAsync(def, draft, together, ct);
+        if (errors.Count == 0 && (await PlaceAsync(def, draft, ct)).Problem is { } problem) errors = [problem];
         return errors.Count > 0 ? VersionOutcome.Invalid(errors) : VersionOutcome.Ok(Payload(def, draft));
     }
 
     /// <summary>SCRUM-767: what validate, publish and the check of a change set refuse a draft for: the kind's rules (a container's member by member), the platform fields, a definition another container holds, then the keyed checks (SCRUM-1262).</summary>
-    private async Task<IReadOnlyList<DefinitionFieldError>> DraftErrorsAsync(Definition def, string payloadJson, IReadOnlyCollection<int>? together, CancellationToken ct)
+    private async Task<IReadOnlyList<DefinitionFieldError>> DraftErrorsAsync(Definition def, DefinitionVersion draft, IReadOnlyCollection<int>? together, CancellationToken ct)
     {
+        var payloadJson = draft.PayloadJson;
         var undoing = DefinitionPublishScope.Current is { Undoing: true };   // what comes back was published before
         if (!undoing && FlatOverContainer(def, payloadJson) is { } flat) return [flat];
-        var errors = Check(def.Kind, payloadJson).Concat(await OwnershipErrorsAsync(def, payloadJson, ct)).ToList();
+        var errors = Check(def.Kind, payloadJson).Concat(await OwnershipErrorsAsync(def, payloadJson, ct, ProductOf(def, draft))).ToList();
         if (!undoing) errors.AddRange(UnreadErrors(def.Kind, payloadJson, def.PublishedVersion?.PayloadJson));   // SCRUM-1250 (N5): only what this draft brings in
         if (!undoing) errors.AddRange(await HeldElsewhereAsync(def, payloadJson, together ?? [], ct));
         return errors.Count > 0 ? errors : await KeyedErrorsAsync(def, payloadJson, ct);
@@ -237,9 +240,9 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         var (def, draft, miss) = await LoadDraftAsync<DefinitionDetail>(id, ct);
         if (miss != null) return miss;
         if (draft!.Revision != expectedDraftRevision) return DetailOutcome.Stale();
-        var errors = await DraftErrorsAsync(def!, draft.PayloadJson, DefinitionPublishScope.Current?.Drafts, ct);
+        var errors = await DraftErrorsAsync(def!, draft, DefinitionPublishScope.Current?.Drafts, ct);
         if (errors.Count > 0) return DetailOutcome.Invalid(errors);
-        var (fold, sectioned, problem) = await PlaceAsync(def!, draft.PayloadJson, ct);
+        var (fold, sectioned, problem) = await PlaceAsync(def!, draft, ct);
         if (problem != null) return DetailOutcome.Invalid([problem]);
 
         Touch(draft, expectedDraftRevision);
@@ -247,6 +250,7 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         {
             draft.PayloadJson = sectioned;
             draft.ContentHash = Hash(sectioned);
+            draft.IsShipped &= !def!.IsCustomized;   // SCRUM-1273: beside the customer's parts of the container it is not the product's container
         }
         return await PublishAndTellAsync(def!, draft, fold, actor, ct);
     }
@@ -266,12 +270,13 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         if (DefinitionPublishScope.Current is not { Undoing: true } && ShippedOf(def) is { } product
             && DefinitionSections.IsStoredContainer(def.Kind, product.PayloadJson) && FlatOverContainer(def, target.PayloadJson) is { } flat)
             return DetailOutcome.Invalid([flat]);
-        var (fold, restored, problem) = await PlaceAsync(def, target.PayloadJson, ct);
+        var (fold, restored, problem) = await PlaceAsync(def, target, ct);
         if (problem != null) return DetailOutcome.Invalid([problem]);
 
         Touch(def, expectedEnvelopeRevision);
         var copy = AddVersion(def, restored ?? target.PayloadJson, changeSummary ?? $"Rollback to version {target.VersionNumber}", DateTime.UtcNow, actor, target.DefinitionVersionId);
         copy.PayloadSchemaVersion = target.PayloadSchemaVersion;
+        (copy.TitleJson, copy.DescriptionJson) = (target.TitleJson, target.DescriptionJson);
         return await PublishAndTellAsync(def, copy, fold, actor, ct, envelopeAlreadyTouched: true);
     }
 
@@ -301,70 +306,5 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         var discarded = await SaveDetailAsync(def, ct);
         if (discarded.Success) await DraftedAsync(def, draft, actor, ct, discarded: true);
         return discarded;
-    }
-
-    // ------------------------------------------------------------------ export and import
-
-    public async Task<DefinitionOutcome<DefinitionPackage>> ExportAsync(int id, int? version, CancellationToken ct = default)
-    {
-        var def = await LoadAsync(id, tracking: false, ct);
-        if (def == null) return DefinitionOutcome<DefinitionPackage>.NotFound();
-        var v = version is { } n ? def.Versions.FirstOrDefault(x => x.VersionNumber == n) : def.PublishedVersion;
-        if (v == null) return DefinitionOutcome<DefinitionPackage>.Fail(version != null ? DefinitionFailure.NotFound : DefinitionFailure.Conflict, version != null ? "not-found" : "not-published");
-        var item = new DefinitionPackageItem(def.Kind, def.Key, def.AppKey, def.TitleJson, def.DescriptionJson, v.PayloadJson, v.ContentHash, v.VersionNumber);
-        return DefinitionOutcome<DefinitionPackage>.Ok(new DefinitionPackage(DefinitionPackage.CurrentFormat, DateTime.UtcNow, new[] { item }));
-    }
-
-    public async Task<DefinitionOutcome<DefinitionImportResult>> ImportAsync(DefinitionPackage package, string actor, CancellationToken ct = default)
-    {
-        var errors = new List<DefinitionFieldError>();
-        if (package.Format != DefinitionPackage.CurrentFormat) errors.Add(Err("/format", "unsupported-format", "Def_Err_Format", $"Expected '{DefinitionPackage.CurrentFormat}'."));
-        if (package.Items.Count == 0) errors.Add(Err("/items", "empty", "Def_Err_Empty", "The package has no items."));
-        var payloads = package.Items.Select((_, i) => ImportedPayload(package.Items, i, errors)).ToList();
-        if (errors.Count > 0) return DefinitionOutcome<DefinitionImportResult>.Invalid(errors);
-
-        var kinds = package.Items.Select(i => i.Kind).Distinct().ToList();
-        var keys = package.Items.Select(i => i.Key).Distinct().ToList();
-        var rows = (await _db.Definitions.Include(d => d.Versions).Where(d => kinds.Contains(d.Kind) && keys.Contains(d.Key)).ToListAsync(ct)).ToDictionary(d => (d.AppKey, d.Kind, d.Key));
-        var pending = new List<Definition>();
-        var updated = 0;
-        var now = DateTime.UtcNow;
-        foreach (var (item, canonical) in package.Items.Zip(payloads))
-        {
-            var summary = $"Imported (version {item.VersionNumber} of the source)";
-            if (rows.TryGetValue((item.AppKey, item.Kind, item.Key), out var def))
-            {
-                if (OpenDraft(def) != null)
-                    return DefinitionOutcome<DefinitionImportResult>.Invalid([Err($"/items/{pending.Count}/key", "draft-exists", "Def_Err_DraftExists", "This definition has an open draft; publish or discard it first.")]);
-                Touch(def, def.Revision);
-                AddVersion(def, canonical!, summary, now, actor, null);
-                updated++;
-            }
-            else (def, _) = AddDefinition(new(item.Kind, item.Key, item.AppKey, item.TitleJson, item.DescriptionJson, canonical!), DefinitionOrigin.Customer, summary, now, actor);
-            pending.Add(def);
-        }
-        if (!await SaveAsync(ct)) return DefinitionOutcome<DefinitionImportResult>.Stale();
-        foreach (var def in pending)   // SCRUM-1257: an imported draft of the four kinds joins the importer's open change set, so it goes through the same check and publish
-            if (OpenDraft(def) is { } draft) await DraftedAsync(def, draft, actor, ct);
-        return DefinitionOutcome<DefinitionImportResult>.Ok(new DefinitionImportResult(pending.Count - updated, updated, pending.Select(d => d.DefinitionId).ToList()));
-    }
-
-    /// <summary>The canonical payload of item <paramref name="i"/> of a package; what is wrong with the item goes into <paramref name="errors"/>.</summary>
-    private string? ImportedPayload(IReadOnlyList<DefinitionPackageItem> items, int i, List<DefinitionFieldError> errors)
-    {
-        var item = items[i];
-        var at = $"/items/{i}";
-        if (!Known(item.Kind)) errors.Add(UnknownKind(at + "/kind", item.Kind));
-        if (item.Key.Length is 0 or > 200 || !KeyPattern.IsMatch(item.Key)) errors.Add(Err(at + "/key", "invalid-key", "Def_Err_InvalidKey", "The key is not valid."));
-        if (item.AppKey.Length is 0 or > 100 || !AppKeyPattern.IsMatch(item.AppKey)) errors.Add(Err(at + "/appKey", "invalid-app-key", "Def_Err_InvalidAppKey", "The app key is not valid."));
-        if (!IsJsonValue(item.TitleJson)) errors.Add(Err(at + "/title", "invalid-json", "Def_Err_InvalidJson", "The title must be a string or a language map."));
-        var canonical = Canonicalize(item.PayloadJson, out var error);
-        if (error != null) { errors.Add(error with { Pointer = at + "/payload" }); return null; }
-        if (!string.Equals(Hash(canonical!), item.ContentHash, StringComparison.OrdinalIgnoreCase))
-            errors.Add(Err(at + "/contentHash", "hash-mismatch", "Def_Err_Hash", "The payload does not match its content hash; the package was changed."));
-        if (Known(item.Kind)) errors.AddRange(Check(item.Kind, canonical!).Select(e => e with { Pointer = at + "/payload" + e.Pointer }));
-        if (items.Take(i).Any(o => o.AppKey == item.AppKey && o.Kind == item.Kind && o.Key == item.Key))
-            errors.Add(Err(at + "/key", "duplicate-in-package", "Def_Err_Duplicate", "The same definition appears twice in the package."));
-        return canonical;
     }
 }

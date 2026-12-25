@@ -22,7 +22,7 @@ public class EquipmentControllerAuthorizationTests
     private static async Task<bool> MayAsync(string dbName, string? role, string module, string action)
     {
         var ctx = PemsDbContextFactory.CreateInMemory($"EquipmentAuth_{dbName}");
-        foreach (var roleName in SystemRoles.All)
+        foreach (var roleName in BaseRoles.OfPlatform)
             ctx.Roles.Add(new ApplicationRole(roleName) { NormalizedName = roleName.ToUpperInvariant() });
         await ctx.SaveChangesAsync();
         var permissionService = new PermissionService(ctx, new AccessControlService(ctx));

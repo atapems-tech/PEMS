@@ -11,7 +11,7 @@ public sealed class PackageFileResult
 }
 
 /// <summary>
-/// The vendor's package panel (SCRUM-584) as operations: build and sign an install, update or feed package and download it. Signing needs the vendor key, which is configuration of the vendor's own deployment only
+/// The vendor's package panel (SCRUM-584) as operations: build and sign an install, update, feed or definitions-only package and download it. Signing needs the vendor key, which is configuration of the vendor's own deployment only
 /// (<c>Migrator:SigningKey</c>, a PKCS#8 private key in base64, and <c>Migrator:SignerKeyId</c>, set in the secrets env file of that machine, never in the repository and never on a customer's installation); without it every
 /// operation refuses. A built package is verified against the matching public key before it is handed out, so the migrator center accepts it and refuses a changed copy (SCRUM-581).
 /// </summary>
@@ -26,6 +26,13 @@ public interface IPackageBuilder
     /// <summary>What the feed package would contain (entity, mode, key fields, row count, the first rows, what is refused) without signing or handing out anything: the preview before download (SCRUM-815).</summary>
     [PEMS.Application.Common.PemsOperation("Packager", "PreviewFeed", Roles = "SystemAdmin")]
     Task<MigratorResult> PreviewFeedAsync(string toVersion, string entity, string mode, string rowsJson, string? keyFields = null);
+
+    /// <summary>
+    /// SCRUM-1224: a feed package with only the definitions listed in <paramref name="definitionRefs"/> (appKey:kind:key, one per line or comma separated), each in its published version. It names no
+    /// version to come from and changes no schema, so it can be sent to any installed site and run again.
+    /// </summary>
+    [PEMS.Application.Common.PemsOperation("Packager", "BuildDefinitions", Roles = "SystemAdmin")]
+    Task<PackageFileResult> BuildDefinitionsAsync(string definitionRefs);
 
     /// <summary>A first-installation package: the definitions listed in <paramref name="definitionRefs"/> (appKey:kind:key, comma separated) and the schema level.</summary>
     [PEMS.Application.Common.PemsOperation("Packager", "BuildInstall", Roles = "SystemAdmin")]

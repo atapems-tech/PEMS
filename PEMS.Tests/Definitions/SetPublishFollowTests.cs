@@ -150,9 +150,9 @@ public sealed class SetPublishFollowTests
         var scopes = new CountedScopes();
         var changed = kinds.Select((k, i) => new ChangedDefinition(k, "x" + i, null, null)).ToList();
         await new ModuleDataOnPublish(scopes, scopes).ChangedAsync(changed, User);
-        Assert.Equal((runs, runs), (scopes.Made, scopes.Errors));
+        Assert.Equal((runs * 2, runs * 2), (scopes.Made, scopes.Errors));   // each run, and the word to the next start to repeat it (SCRUM-1397), in a scope of its own
 
         using (DefinitionPublishScope.Begin(3)) await new ModuleDataOnPublish(scopes, scopes).ChangedAsync(changed, User);   // never inside the transaction of a set
-        Assert.Equal(runs, scopes.Made);
+        Assert.Equal(runs * 2, scopes.Made);
     }
 }

@@ -71,6 +71,10 @@ public sealed class PartCatalogueAccessShippedTests
     public void My_work_and_the_search_open_the_page_of_a_request()
         => Assert.Equal("/p/pc-request-details?id={id}", ShippedDefinitions.Payload("model", "part-catalogue.request")["detailPage"]!.GetValue<string>());
 
+    /// <summary>The actions of a container, those its lists and forms give included.</summary>
+    private static JsonObject Actions(string file)
+        => ShippedDefinitions.Members(Path.GetFileName(Path.GetDirectoryName(Path.GetDirectoryName(file)))!, Path.GetFileNameWithoutExtension(file))["actions"] as JsonObject ?? [];
+
     /// <summary>The right of the model a write step asks.</summary>
     private static IEnumerable<string?> Asked(RecordType type, string handler) => handler switch
     {
@@ -89,7 +93,7 @@ public sealed class PartCatalogueAccessShippedTests
         var actions = 0;
         var problems = new List<string>();
         foreach (var file in Files)
-            foreach (var (key, action) in JsonNode.Parse(File.ReadAllText(file))!["payload"]!["actions"] as JsonObject ?? [])
+            foreach (var (key, action) in Actions(file))
             {
                 actions++;
                 var payload = action!["payload"]!.AsObject();
@@ -107,7 +111,7 @@ public sealed class PartCatalogueAccessShippedTests
     [Fact]
     public void A_model_opens_only_the_verbs_an_action_of_the_module_uses()
     {
-        var used = Files.SelectMany(f => (JsonNode.Parse(File.ReadAllText(f))!["payload"]!["actions"] as JsonObject ?? []).Select(a => a.Value!["payload"]!.AsObject()))
+        var used = Files.SelectMany(f => Actions(f).Select(a => a.Value!["payload"]!.AsObject()))
             .SelectMany(p => p["parameters"]?["steps"] is JsonArray list ? list.OfType<JsonObject>() : [p])
             .Select(s => (Model: s["parameters"]?["recordType"]?.GetValue<string>() ?? "", Handler: s["handler"]!.GetValue<string>())).ToHashSet();
         bool Uses(string model, params string[] handlers) => handlers.Any(h => used.Contains((model, h)));

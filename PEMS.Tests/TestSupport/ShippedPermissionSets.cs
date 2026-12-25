@@ -28,7 +28,7 @@ public static class ShippedPermissionSets
         "production-defaults", "reliability-defaults", "supply-defaults", "warehouse-access", "work-defaults",
     ];
 
-    /// <summary>SCRUM-1348: the access rows a role of the catalogue gets when it is new (before: DefaultPermissions of RoleCatalog); apply them before the role is made.</summary>
+    /// <summary>SCRUM-1348: the access rows a role of the catalogue gets when it is new (before: DefaultPermissions of the C# role catalogue); applied together with the roles, or before them.</summary>
     public static readonly string[] NewRoleDefaults = ["supply-role-defaults", "warehouse-role-defaults"];
 
     /// <summary>Full and view-only WorkOrder rows for the tests of the permission screens to switch; example data, the shipped rows are in the set work-order-access.</summary>
@@ -44,9 +44,9 @@ public static class ShippedPermissionSets
     /// <summary>The text of a set of the package beside the tests, unpacked once per run: the package does not change while the tests run.</summary>
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> Texts = new();
 
-    public static Task ApplyDefaultsAsync(PEMSDbContext db, params string[] more) => ApplyAsync(db, [.. ModuleDefaults, .. more]);
+    public static Task<IReadOnlyList<string>> ApplyDefaultsAsync(PEMSDbContext db, params string[] more) => ApplyAsync(db, [.. ModuleDefaults, .. more]);
 
-    public static async Task ApplyAsync(PEMSDbContext db, params string[] keys)
+    public static async Task<IReadOnlyList<string>> ApplyAsync(PEMSDbContext db, params string[] keys)
     {
         // SCRUM-1313: each permission set as its own file, whether it ships as one or is held in a container (the package itself holds containers of every kind)
         var source = ShippedDefinitions.Copy;
@@ -64,7 +64,7 @@ public static class ShippedPermissionSets
                 new DefinitionFileOptions { Folder = copy ?? source, Watch = false, FailOnInvalid = false },
                 FilesOwnership.For(kinds));
             var services = new ServiceCollection().AddSingleton(db).AddSingleton<IDefinitionStore>(store).BuildServiceProvider();
-            await PermissionSetApplier.ApplyAsync(services);
+            return await PermissionSetApplier.ApplyAsync(services);
         }
         finally
         {

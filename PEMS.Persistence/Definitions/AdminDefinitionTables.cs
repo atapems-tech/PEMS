@@ -19,7 +19,7 @@ namespace PEMS.Persistence.Definitions;
 // SCRUM-1252 (W1-A of SCRUM-1250, design §3.4c, §3.4d "Transition"): the four definition kinds (module, model, screen, workflow) live in [admin].[module|model|screen|workflow], one row per slug
 // with the published definition, and their history in [admin].[definition-version] and [admin].[definition-reference]. The tables are made by the general schema applier from the admin module's
 // shipped models. The store reads these tables first and the old Definition tables as the fallback, so nothing that exists breaks. A publish of one of the four kinds is written to them (the
-// writer below), and at start (after the shipped definitions and the schema) every published definition of the four kinds that the tables do not have yet, or have older, is copied in.
+// writer below), and by an install (after the shipped definitions and the schema) every published definition of the four kinds that the tables do not have yet, or have older, is copied in.
 // Only keys that are slug addresses are kept here (a module "m", a model "m.x", a screen "m.x.s" or "m.s", a workflow "m.x"); an old key such as the workflow "erm-approval" stays in the old tables.
 
 /// <summary>A row of one of the four definition tables, as the store reads it.</summary>
@@ -294,7 +294,7 @@ public sealed class AdminDefinitionWriter(PEMSDbContext db, DefinitionStore stor
 }
 
 /// <summary>
-/// SCRUM-1252: at start and after a migrator package (after the shipped definitions and the schema): every published module, model, screen and workflow of the old tables whose key is a slug
+/// SCRUM-1252: by an install and after a migrator package (after the shipped definitions and the schema): every published module, model, screen and workflow of the old tables whose key is a slug
 /// address is copied into its <c>[admin]</c> table when the table does not have it, or has an older one; a row whose old definition is no longer published is retired. A row written to the admin
 /// tables alone (later, by a change set) is never touched.
 /// </summary>

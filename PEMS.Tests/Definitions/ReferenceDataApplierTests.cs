@@ -221,6 +221,20 @@ public sealed class ReferenceDataApplierTests
     }
 
     [Fact]
+    public async Task A_row_deleted_in_its_table_comes_back_and_is_still_the_products()   // SCRUM-1397: it was remembered a second time, which the unique index of the states refuses
+    {
+        var db = Db();
+        var applier = new ReferenceDataApplier(db);
+        await applier.ApplyAsync(Uom(("KG", "Kilogram"), ("LT", "Liter")), Binding);
+        db.MaterialUOMs.Remove(await db.MaterialUOMs.SingleAsync(x => x.Code == "KG"));
+        await db.SaveChangesAsync();
+
+        Assert.Equal(1, (await applier.ApplyAsync(Uom(("KG", "Kilogram"), ("LT", "Liter")), Binding)).Inserted);
+        Assert.Equal(["KG", "LT"], (await db.ReferenceDataRowStates.ToListAsync()).Select(s => s.RowKey).Order(StringComparer.Ordinal));
+        Assert.Equal(1, (await applier.ApplyAsync(Uom(("KG", "Kilogramme"), ("LT", "Liter")), Binding)).Updated);
+    }
+
+    [Fact]
     public async Task A_customer_edit_survives_an_update_and_is_reported_as_upstream_changed()
     {
         var db = Db();
