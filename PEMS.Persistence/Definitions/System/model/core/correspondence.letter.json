@@ -3726,46 +3726,6 @@
           "redirect": "/p/letter-details?id={id}"
         }
       },
-      "letter-save-draft": {
-        "version": 1,
-        "title": { "en": "Save the draft", "fa": "ذخیره‌ی پیش‌نویس" },
-        "description": { "en": "Save the draft", "fa": "ذخیره‌ی پیش‌نویس" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "permission": "Correspondence.View",
-          "parameters": {
-            "steps": [
-              {
-                "as": "text",
-                "handler": "record.update",
-                "parameters": {
-                  "recordType": "correspondence.letter",
-                  "gate": "edit-text",
-                  "map": { "subject": "subject", "body": "body" },
-                  "version": "rowVersion",
-                  "stale": {
-                    "fa": "این نامه هم‌زمان توسط کاربر دیگری تغییر کرده است. لطفاً صفحه را رفرش کنید و دوباره تلاش کنید.",
-                    "en": "This letter was changed by another user at the same time. Refresh the page and try again."
-                  },
-                  "deny": [
-                    {
-                      "when": "not (row.status in ['Draft', 'ReturnedForRevision'])",
-                      "message": {
-                        "fa": "محتوای رسمی این نامه در وضعیت فعلی غیرقابل‌ویرایش است (وضعیت فعلی: {state}).",
-                        "en": "The content of this letter cannot be edited in its current status (current status: {state})."
-                      }
-                    }
-                  ]
-                },
-                "values": { "id": "field:letterId", "subject": "field:subject", "body": "field:body", "rowVersion": "field:rowVersion" }
-              }
-            ]
-          },
-          "success": { "en": "Draft saved.", "fa": "پیش‌نویس ذخیره شد." },
-          "redirect": "/p/letter-details?id={letterId}"
-        }
-      },
       "letter-resubmit": {
         "version": 1,
         "title": { "en": "Revise and resubmit the letter", "fa": "اصلاح و ارسال مجدد نامه" },
@@ -3929,52 +3889,6 @@
           },
           "success": { "en": "Draft discarded.", "fa": "پیش‌نویس حذف شد." },
           "redirect": "/p/letters"
-        }
-      },
-      "letter-toggle-star": {
-        "version": 1,
-        "title": { "en": "Star or unstar a letter", "fa": "ستاره‌دار کردن نامه" },
-        "description": { "en": "Star or unstar a letter", "fa": "ستاره‌دار کردن نامه" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "permission": "Correspondence.View",
-          "parameters": {
-            "steps": [
-              {
-                "as": "letter",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "correspondence.letter",
-                  "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." }
-                },
-                "values": { "id": "field:letterId" }
-              },
-              {
-                "as": "star",
-                "handler": "record.read",
-                "parameters": { "recordType": "correspondence.letter-star", "match": { "letter": "letterId" }, "where": { "user": "$userId" }, "optional": true },
-                "values": { "letterId": "field:letterId" }
-              },
-              {
-                "as": "off",
-                "handler": "record.delete",
-                "when": "steps.star.found == 'true'",
-                "parameters": { "recordType": "correspondence.letter-star" },
-                "values": { "id": "step:star.id" }
-              },
-              {
-                "as": "on",
-                "handler": "record.create",
-                "when": "steps.star.found != 'true'",
-                "parameters": { "recordType": "correspondence.letter-star", "map": { "letterId": "letter" }, "defaults": { "user": "$userId" } },
-                "values": { "id": "literal:", "letterId": "field:letterId" }
-              }
-            ]
-          },
-          "success": { "en": "Done.", "fa": "انجام شد." },
-          "redirect": "/p/letters",
-          "redirectBack": true
         }
       },
       "letter-row-star": {

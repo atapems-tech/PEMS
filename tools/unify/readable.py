@@ -144,14 +144,25 @@ def fold_form(m: ms.Model, key: str, old: dict, save_of) -> dict:
     return without({"id": key, "columns": 2}, p) | out
 
 
-URL = re.compile(r"(?:^|[^A-Za-z0-9_])/(p|f|d|a)/([A-Za-z0-9][A-Za-z0-9._-]*)")
-URL_SECTION = {"p": "pages", "f": "forms", "d": "sources", "a": "actions"}
+URL = re.compile(r"(?:^|[^A-Za-z0-9_])/(p|f|d|a|x)/([A-Za-z0-9][A-Za-z0-9._-]*)")
+URL_SECTION = {"p": "pages", "f": "forms", "d": "sources", "a": "actions", "x": "sources"}
+BUILT = re.compile(r"/(p|f|d|a|x)/\{\{params\.(\w+)[^}]*\}\}([A-Za-z0-9._-]*)")   # an address the page puts together from a parameter
+GIVEN = re.compile(r"[?&;](\w+)=([A-Za-z0-9][A-Za-z0-9._-]*)")   # a parameter an address hands over
 NO_KEY = {"recordType", "model", "slug", "field", "name", "id", "key", "type", "kind", "value"}   # properties that never hold the key of a source, an action or a form
 MEMBERS = ["pages", "forms", "sources", "actions"]
 
 
+def texts(node):
+    """Every text of a document."""
+    if isinstance(node, (dict, list)):
+        for v in node.values() if isinstance(node, dict) else node:
+            yield from texts(v)
+    elif isinstance(node, str):
+        yield node
+
+
 def named(node, prop=None) -> set[tuple[str, str]]:
-    """What a document names: by address (/p /f /d /a), or ("", key) by a property that may hold a key."""
+    """What a document names: by address (/p /f /d /a /x), or ("", key) by a property that may hold a key."""
     if isinstance(node, (dict, list)):
         return set().union(*(named(v, k) for k, v in node.items()) if isinstance(node, dict) else (named(v, prop) for v in node))
     if not isinstance(node, str):
@@ -168,9 +179,14 @@ def users(containers: dict[str, dict]) -> dict[tuple[str, str], set]:
             documents += [((s, k), d["payload"]) for s, k, d, _ in ms.expand(doc["key"], doc)]
         documents.append((path, {k: v for k, v in doc["payload"].items() if k not in MEMBERS and not (doc["kind"] == "model" and k in ms.SECTIONS)}))
     known = {who for who, _ in documents}
+    given: dict[str, set] = {}
+    for _, node in documents:
+        for name, value in (g for t in texts(node) for g in GIVEN.findall(t)):
+            given.setdefault(name, set()).add(value)
     out: dict[tuple[str, str], set] = {}
     for who, node in documents:
-        for section, key in named(node):
+        built = {(URL_SECTION[a], value + rest) for t in texts(node) for a, name, rest in BUILT.findall(t) for value in given.get(name, ())}
+        for section, key in named(node) | built:
             for what in [(section, key)] if section else [(s, key) for s in ("forms", "sources", "actions")]:
                 if what != who and what in known:
                     out.setdefault(what, set()).add(who)
@@ -458,6 +474,14 @@ def compare(ref: str) -> int:
     return 1 if differ else 0
 
 
+LOST_LINK = {   # no definition names it, but a page needs it: kept until the page has its link again
+    "letter-resubmit": "kept: the only action that runs the flow step resubmit of a returned letter; the letter page has no button for it",
+    "letter-empty-trash": "kept: the empty trash button of the letter list is missing",
+    "help-article-row": "kept: the article page has no record binding to it",
+    "organization-readiness-employees-rows": "kept: four figures of organization-issues and organization-readiness are asked from organization-readiness-rows, which does not have them",
+}
+
+
 def stays() -> None:
     docs = load()
     used, rows, count = users(docs), [], Counter()
@@ -466,7 +490,8 @@ def stays() -> None:
             continue
         for (section, key), reason in convert_model(doc, used)[1].items():
             by = sorted({u if isinstance(u, str) else f"{u[0][:-1]} {u[1]}" for u in used.get((section, key), set())})
-            rows.append(f"| {doc['key']} | {section} | `{key}` | {reason}{': ' + ', '.join(by[:3]) + (f' and {len(by) - 3} more' if len(by) > 3 else '') if by else ''} |")
+            why = LOST_LINK.get(key, reason) if not by else reason
+            rows.append(f"| {doc['key']} | {section} | `{key}` | {why}{': ' + ', '.join(by[:3]) + (f' and {len(by) - 3} more' if len(by) > 3 else '') if by else ''} |")
             count[(section, reason)] += 1
     lines = ["# Old members the models still have (SCRUM-1328)", "", "Written by `python tools/unify/readable.py --stays`; do not edit. A source or action stays a member of its model when more than the pages and forms of that model use it.", "",
              "| Section | Reason | Count |", "|---|---|---|", *(f"| {s} | {r} | {n} |" for (s, r), n in sorted(count.items())), "", "| Model | Section | Key | Reason |", "|---|---|---|---|", *rows]
