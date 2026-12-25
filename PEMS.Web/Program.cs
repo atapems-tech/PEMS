@@ -745,10 +745,6 @@ using (var scope = app.Services.CreateScope())
 
     // SCRUM-103: explicit binding for every module workflow (after all workflow seeders), so Workflow Management can edit them
     await PEMS.Persistence.Seed.WorkflowBindingBackfillSeeder.SeedAsync(scope.ServiceProvider);
-
-    // طبق CMMS Production Baseline v1 بند P0-04: شمارنده‌ی WorkOrder را از روی شماره‌های قدیمی
-    // (پیش از NumberingService) Seed می‌کند تا شماره‌ی بعدی با آن‌ها برخورد نکند.
-    await PEMS.Persistence.Seed.NumberingBackfillSeeder.SeedAsync(scope.ServiceProvider);
     });
 
     // SCRUM-590, B12 (SCRUM-1114, SCRUM-1142): every sidebar item is a published menu definition (a submenu of a module, a place of a model or a screen: SCRUM-1387); the ownership rule of the sync is unchanged

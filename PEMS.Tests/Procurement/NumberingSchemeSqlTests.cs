@@ -68,7 +68,7 @@ public class NumberingSchemeSqlTests
         {
             await using var ctx = PemsDbContextFactory.CreateIsolatedSqlServerOrThrow(Db);
             // the number as the model field's numbering scheme resolves it (the purchase order service is gone: model core.purchase-order)
-            var number = await new NumberingService(ctx).ResolveNumberAsync("PurchaseOrder", typed!, projectId);
+            var number = (await PEMS.Web.Definitions.RecordNumbers.NextFreeAsync(() => new NumberingService(ctx).ResolveNumberAsync("PurchaseOrder", typed!, projectId), n => ctx.PurchaseOrders.AnyAsync(o => o.PoNumber == n)))!;
             ctx.PurchaseOrders.Add(new PurchaseOrder { PoNumber = number, ProjectId = projectId, VendorId = vendorId, Description = "numbering test", Value = 1m, Status = "Draft" });
             await ctx.SaveChangesAsync();
             return number;

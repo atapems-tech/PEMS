@@ -69,9 +69,6 @@ public sealed class FakeDisciplineService : IDisciplineMasterService
         return Task.FromResult(DisciplineOpResult.Ok());
     }
 
-    public Task<List<DisciplineRow>> GetAllAsync(CancellationToken ct = default) => throw new NotSupportedException();
-    public Task<DisciplineOpResult> CreateAsync(string code, string name, string? description, string? importAliases, string? transmittalCode, CancellationToken ct = default) => throw new NotSupportedException();
-    public Task<DisciplineOpResult> UpdateAsync(int disciplineId, string code, string name, string? description, string? importAliases, string? transmittalCode, CancellationToken ct = default) => throw new NotSupportedException();
 }
 
 public sealed class AllowAllAuthorization : IAuthorizationService

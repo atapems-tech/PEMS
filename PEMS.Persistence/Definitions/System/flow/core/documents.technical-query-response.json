@@ -13,6 +13,39 @@
       "context": "Response",
       "name": "پاسخ‌دهی TQ/TSR/RFI",
       "description": "ارجاع به دیسیپلین مسئول → پاسخ → تایید ثبت‌کننده یا بازگشت",
+      "contract": {
+        "objectType": "TechnicalQuery",
+        "actions": [
+          "Respond",
+          "Confirm",
+          "Reopen"
+        ],
+        "stages": [
+          {
+            "name": "PendingResponse"
+          },
+          {
+            "name": "PendingConfirmation"
+          }
+        ],
+        "transitions": [
+          {
+            "from": null,
+            "action": "Start",
+            "to": "PendingResponse"
+          },
+          {
+            "from": "PendingResponse",
+            "action": "Respond",
+            "to": "PendingConfirmation"
+          }
+        ],
+        "ownActions": [
+          "Confirm",
+          "Reopen",
+          "Respond"
+        ]
+      },
       "origin": {
         "kind": "workflow",
         "key": "documents-technical-query-response",
@@ -22,7 +55,8 @@
           "name",
           "description",
           "stages",
-          "transitions"
+          "transitions",
+          "contract"
         ]
       }
     },

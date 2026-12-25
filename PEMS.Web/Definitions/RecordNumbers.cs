@@ -164,17 +164,23 @@ public static class RecordNumbers
     internal static async Task<string?> OfSchemeAsync(IServiceProvider services, PEMSDbContext db, RecordType type, string scheme, string field, int self, string? userName, CancellationToken ct)
     {
         if (services.GetService<INumberingService>() is not { } numbering) return null;
+        return await NextFreeAsync(() => numbering.ResolveNumberAsync(scheme, null), number => TakenAsync(db, type, field, number, self, userName, ct));
+    }
+
+    /// <summary>The first number <paramref name="next"/> gives that is not taken; null when it gives none.</summary>
+    internal static async Task<string?> NextFreeAsync(Func<Task<string>> next, Func<string, Task<bool>> taken)
+    {
         for (var attempt = 0; attempt < MaxSchemeSkips; attempt++)
         {
-            var number = await numbering.ResolveNumberAsync(scheme, null);
+            var number = await next();
             if (string.IsNullOrEmpty(number)) return null;
-            if (!await TakenAsync(db, type, field, number, self, userName, ct)) return number;
+            if (!await taken(number)) return number;
         }
         return null;
     }
 
     /// <summary>True when another row already has <paramref name="number"/> in the numbered field: the field's own unique rule and the rules of the model on that field alone (with their <c>where</c>), or the whole table when none is declared.</summary>
-    private static async Task<bool> TakenAsync(PEMSDbContext db, RecordType type, string field, string number, int? self, string? userName, CancellationToken ct)
+    internal static async Task<bool> TakenAsync(PEMSDbContext db, RecordType type, string field, string number, int? self, string? userName, CancellationToken ct)
     {
         var rules = (type.UniqueRules ?? []).Where(u => EntityJson.Names(u["fields"]) is [var only] && only == field).Select(u => u["where"] as JsonObject).ToList();
         if (rules.Count == 0) rules.Add(null);

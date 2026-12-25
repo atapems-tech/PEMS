@@ -13,6 +13,26 @@
       "context": "PurchaseOrderApproval",
       "name": "Purchase order approval",
       "description": "Approval of a submitted purchase order by the role of the matching PO authority rule (SCRUM-470).",
+      "contract": {
+        "objectType": "PurchaseOrder",
+        "actions": [
+          "Approve",
+          "Reject"
+        ],
+        "stages": [
+          {
+            "name": "Approval",
+            "type": "Parallel"
+          }
+        ],
+        "transitions": [
+          {
+            "from": null,
+            "action": "Start",
+            "to": "Approval"
+          }
+        ]
+      },
       "origin": {
         "kind": "workflow",
         "key": "supply-purchase-order-approval",
@@ -22,7 +42,8 @@
           "name",
           "description",
           "stages",
-          "transitions"
+          "transitions",
+          "contract"
         ]
       }
     },

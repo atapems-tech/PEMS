@@ -23,6 +23,7 @@ public sealed class WorkflowDefinitionKind : IDefinitionKind
     private static readonly CatalogInputs Root = CatalogInputs.Of("workflow");
     private static readonly CatalogInputs Stage = CatalogInputs.Of("workflow.stage");
     private static readonly CatalogInputs Transition = CatalogInputs.Of("workflow.transition");
+    private static readonly CatalogInputs Contract = CatalogInputs.Of("workflow.contract");
 
     public string Key => "workflow";
 
@@ -33,6 +34,12 @@ public sealed class WorkflowDefinitionKind : IDefinitionKind
         if (SlugWorkflowShape.IsSlugShape(root)) return SlugWorkflowShape.Validate(root);   // SCRUM-1255: the redesign workflow of one model (statuses and transitions by slug)
         foreach (var p in root) if (!Root.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a workflow."));
         if (!PermissionSetKind.ModuleName.IsMatch(EntityJson.Str(root["module"]) ?? "")) errors.Add(new("/module", "required", "Def_Err_Required", "module is the module name in PascalCase."));
+        if (root["contract"] is { } contract)
+        {
+            var c = contract as JsonObject ?? [];
+            KindChecks.UnknownProperties(c, "/contract", Contract, errors);
+            if (string.IsNullOrEmpty(EntityJson.Str(c["objectType"])) || c["actions"] is not JsonArray { Count: > 0 }) errors.Add(new("/contract", "required", "Def_Err_Required", "A contract has its objectType and its actions."));
+        }
         var stages = root["stages"] as JsonArray ?? [];
         for (var i = 0; i < stages.Count; i++)
         {

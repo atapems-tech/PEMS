@@ -13,6 +13,30 @@
       "context": "MultiDisciplineReview",
       "name": "بازبینی چند-دیسیپلینه WorkOrder",
       "description": "دیسیپلین‌های تعمیراتی ارجاع‌شده، یافته/نظر خودشان را روی همین WorkOrder ثبت می‌کنند",
+      "contract": {
+        "objectType": "WorkOrderMultiDisciplineReview",
+        "actions": [
+          "Approve",
+          "Reject"
+        ],
+        "stages": [
+          {
+            "name": "DisciplineReview",
+            "type": "Parallel"
+          }
+        ],
+        "transitions": [
+          {
+            "from": null,
+            "action": "Start",
+            "to": "DisciplineReview"
+          }
+        ],
+        "ownActions": [
+          "Hold",
+          "Comment"
+        ]
+      },
       "origin": {
         "kind": "workflow",
         "key": "work-work-order-review",
@@ -22,7 +46,8 @@
           "name",
           "description",
           "stages",
-          "transitions"
+          "transitions",
+          "contract"
         ]
       }
     },

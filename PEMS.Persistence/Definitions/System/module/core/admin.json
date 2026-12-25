@@ -272,6 +272,50 @@
         "admin.workflow-task",
         "admin.workflow-vote"
       ]
+    },
+    "settings": {
+      "permissionMatrix": [
+        "EngineeringDocuments",
+        "VDR",
+        "Contracts",
+        "Vendors",
+        "MaterialRequisition",
+        "Equipment",
+        "DisciplineWorkspace",
+        "DisciplineMaster",
+        "Correspondence",
+        "WorkOrder",
+        "StoreRequisition",
+        "WorkRequest",
+        "Inspection",
+        "Transmittal",
+        "Task",
+        "FunctionalLocation",
+        "EquipmentCriticality",
+        "JobPlan",
+        "MaintenancePlan",
+        "ProcurementPackage",
+        "MDRImport",
+        "EquipmentImport",
+        "MrsImport",
+        "AIExtraction",
+        "TableExtraction",
+        "Relationship",
+        "OCRProcessing",
+        "Team",
+        "Crew",
+        "InventoryMasterData",
+        "MaintenanceMasterData",
+        "Setup",
+        "IRN",
+        "MaterialItem",
+        "Tender",
+        "PurchaseOrder",
+        "CMFinding",
+        "ConditionReadingImport",
+        "ReplenishmentRecommendation",
+        "PreProcurement"
+      ]
     }
   }
 }

@@ -87,10 +87,10 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
         var matchBy = natural ? binding.MatchBy!.Select(m => names.FirstOrDefault(n => string.Equals(n, m, StringComparison.OrdinalIgnoreCase)) ?? throw new InvalidOperationException($"'{m}' is not a value of the list '{binding.ListKey}' (MatchBy).")).ToList() : new List<string>();
         var activeProp = binding.ActiveProperty is null ? null : typeof(T).GetProperty(binding.ActiveProperty, Flags) ?? throw new InvalidOperationException($"{binding.ActiveProperty} is not a property of {typeof(T).Name}.");
 
+        var table = new ListTable<T>(binding, props, keyProp, matchBy);
         var (shippedRaw, unresolved, skipped) = await ResolveAsync(rows, names, binding.ListKey, binding.Lookups ?? [], ct);
         if (binding.AddOnly)
         {
-            var table = new AddOnlyTable<T>(binding, props, keyProp, matchBy);
             var added = await AddMissingAsync(shippedRaw, table, ct);
             // a row may name another row of the same list, so its codes are read again once every row is there
             var filled = binding.FillEmpty.Count == 0 ? 0 : await FillEmptyAsync((await ResolveAsync(rows, names, binding.ListKey, binding.Lookups ?? [], ct)).Rows, table, ct);
@@ -99,27 +99,11 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
 
         // the shipped values in the form the table stores them, so a comparison never fails on "1" against "1.0"
         var shipped = shippedRaw.Select(r => new ShippedRow(r.Key, r.Owner, names.ToDictionary(n => n, n => Canonical(r.Values.GetValueOrDefault(n), props[n].PropertyType), StringComparer.Ordinal))).ToList();
-        var shippedByKey = shipped.ToDictionary(r => r.Key, StringComparer.OrdinalIgnoreCase);
         var states = (await db.ReferenceDataRowStates.Where(s => s.ListKey == binding.ListKey).ToListAsync(ct)).ToDictionary(s => s.RowKey, StringComparer.Ordinal);
 
-        var entities = new Dictionary<string, T>(StringComparer.Ordinal);
-        if (natural)
-        {
-            // SCRUM-1147: a table row belongs to the shipped row with the same natural key; the first one found wins, as the key property does
-            var byNatural = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var r in shipped) byNatural.TryAdd(NaturalKey(matchBy.Select(n => r.Values.GetValueOrDefault(n))), r.Key);
-            foreach (var e in await db.Set<T>().ToListAsync(ct))
-                if (byNatural.TryGetValue(NaturalKey(matchBy.Select(n => Format(props[n].GetValue(e)))), out var rowKey)) entities.TryAdd(rowKey, e);
-            // a row the product wrote or adopted whose table row is gone or renamed is the customer's decision: it is neither inserted again nor planned
-            shipped = shipped.Where(r => entities.ContainsKey(r.Key) || !states.ContainsKey(r.Key)).ToList();
-        }
-        else
-            foreach (var e in await db.Set<T>().ToListAsync(ct))
-            {
-                var key = keyProp!.GetValue(e) as string;
-                if (key is null) continue;
-                entities.TryAdd(shippedByKey.TryGetValue(key, out var s) ? s.Key : key, e);
-            }
+        var entities = await EntitiesByRowAsync(shipped, table, ct);
+        // SCRUM-1147: a row the product wrote or adopted whose table row is gone or renamed is the customer's decision: it is neither inserted again nor planned
+        if (natural) shipped = shipped.Where(r => entities.ContainsKey(r.Key) || !states.ContainsKey(r.Key)).ToList();
 
         var stored = entities.Select(kv =>
         {
@@ -178,6 +162,21 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
         return new ReferenceDataApplyResult(inserted, updated, adopted, retired, upstream) { Unchanged = unchanged, Unresolved = unresolved };
     }
 
+    /// <summary>The rows of the table by the key of their shipped row; of two rows with one key the first one found wins. A row that is not shipped keeps its own key, a row matched by its values is left out.</summary>
+    private async Task<Dictionary<string, T>> EntitiesByRowAsync<T>(List<ShippedRow> shipped, ListTable<T> table, CancellationToken ct) where T : class, new()
+    {
+        var keys = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var r in shipped) keys.TryAdd(table.Identity(r), r.Key);
+        var entities = new Dictionary<string, T>(StringComparer.Ordinal);
+        foreach (var e in await db.Set<T>().ToListAsync(ct))
+        {
+            var own = table.Identity(e);
+            if (keys.TryGetValue(own, out var row)) entities.TryAdd(row, e);
+            else if (table.HasKey && own.Length > 0) entities.TryAdd(own, e);
+        }
+        return entities;
+    }
+
     /// <summary>SCRUM-1192: a value that names another table's row by its code becomes that row's key; a row naming a code that is not there is skipped and reported, never written with a null key.</summary>
     private async Task<(IReadOnlyList<ShippedRow> Rows, List<string> Unresolved, HashSet<string> Skipped)> ResolveAsync(
         IReadOnlyList<ShippedRow> rows, List<string> names, string list, IReadOnlyList<ReferenceLookup> lookups, CancellationToken ct)
@@ -203,7 +202,7 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
     }
 
     /// <summary>SCRUM-1348: adds the rows the table does not have; nothing stored is touched or remembered. Returns the number added.</summary>
-    private async Task<int> AddMissingAsync<T>(IReadOnlyList<ShippedRow> rows, AddOnlyTable<T> table, CancellationToken ct) where T : class, new()
+    private async Task<int> AddMissingAsync<T>(IReadOnlyList<ShippedRow> rows, ListTable<T> table, CancellationToken ct) where T : class, new()
     {
         var stored = await db.Set<T>().AsNoTracking().ToListAsync(ct);
         if (table.Binding.OnlyEmpty && stored.Count > 0) return 0;
@@ -225,7 +224,7 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
     }
 
     /// <summary>SCRUM-766: gives a stored row the values of the list for the properties of <c>FillEmpty</c> that are empty; a value somebody set stays. Returns the number of rows filled.</summary>
-    private async Task<int> FillEmptyAsync<T>(IReadOnlyList<ShippedRow> rows, AddOnlyTable<T> table, CancellationToken ct) where T : class, new()
+    private async Task<int> FillEmptyAsync<T>(IReadOnlyList<ShippedRow> rows, ListTable<T> table, CancellationToken ct) where T : class, new()
     {
         var stored = await db.Set<T>().ToListAsync(ct);
         var taken = stored.Select(table.WhenNone).ToHashSet();
@@ -244,14 +243,15 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
         return filled;
     }
 
-    /// <summary>The table of a list with <c>AddOnly</c>: how a row is made, and by what a stored row is recognized.</summary>
-    private sealed class AddOnlyTable<T>(ReferenceListBinding<T> binding, Dictionary<string, PropertyInfo> props, PropertyInfo? keyProp, IReadOnlyList<string> matchBy) where T : class, new()
+    /// <summary>The table of a list: how a row is made, and by what a stored row is recognized.</summary>
+    private sealed class ListTable<T>(ReferenceListBinding<T> binding, Dictionary<string, PropertyInfo> props, PropertyInfo? keyProp, IReadOnlyList<string> matchBy) where T : class, new()
     {
         private readonly PropertyInfo? _whenNone = binding.WhenNone is null ? null : PropertyOf<T>(binding.WhenNone);
         private readonly PropertyInfo? _name = binding.Name is null ? null : PropertyOf<T>(binding.Name);
         private readonly PropertyInfo? _aliases = binding.Aliases is null ? null : PropertyOf<T>(binding.Aliases);
 
         public ReferenceListBinding<T> Binding => binding;
+        public bool HasKey => keyProp is not null;
 
         public T New(ShippedRow row)
         {
@@ -263,6 +263,8 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
 
         /// <summary>The key property, else the values of MatchBy.</summary>
         public string Identity(T e) => keyProp is not null ? Format(keyProp.GetValue(e)) ?? "" : NaturalKey(matchBy.Select(n => Format(props[n].GetValue(e))));
+
+        public string Identity(ShippedRow row) => HasKey ? row.Key : NaturalKey(matchBy.Select(n => row.Values.GetValueOrDefault(n)));
 
         public string? WhenNone(T e) => Format(_whenNone?.GetValue(e));
         public bool IsTaken(T e, HashSet<string?> taken) => _whenNone is not null && taken.Contains(WhenNone(e));

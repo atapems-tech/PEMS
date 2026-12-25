@@ -1,8 +1,5 @@
 namespace PEMS.Application.Interfaces;
 
-public sealed record DisciplineRow(int DisciplineId, string Code, string Name, string? Description, string? ImportAliases, string? TransmittalCode,
-    bool IsActive, int EmployeeCount, int DocumentCount);
-
 public sealed record DisciplineOpResult(bool Success, string? ErrorKey = null, DisciplineDetail? Detail = null)
 {
     public static DisciplineOpResult Ok() => new(true);
@@ -34,11 +31,7 @@ public static class DisciplineErrorKeys
 /// </summary>
 public interface IDisciplineMasterService
 {
-    // SCRUM-1093 (Robust DEC B5): the master-data page reads and writes through the generic entity layer; these methods stay for the service tests
-    Task<List<DisciplineRow>> GetAllAsync(CancellationToken ct = default);
-    Task<DisciplineOpResult> CreateAsync(string code, string name, string? description, string? importAliases, string? transmittalCode, CancellationToken ct = default);
-    Task<DisciplineOpResult> UpdateAsync(int disciplineId, string code, string name, string? description, string? importAliases, string? transmittalCode, CancellationToken ct = default);
-    // REST API (SCRUM-435): same rules as the pages above, plus row version and a result that carries the stored record.
+    // REST API (SCRUM-435; the pages read and write through the generic entity layer): row version and a result that carries the stored record.
     Task<DisciplineDetail?> GetAsync(int disciplineId, CancellationToken ct = default);
     Task<DisciplinePageResult> QueryAsync(DisciplineQuery query, CancellationToken ct = default);
     Task<DisciplineOpResult> CreateAsync(DisciplineWrite write, CancellationToken ct = default);

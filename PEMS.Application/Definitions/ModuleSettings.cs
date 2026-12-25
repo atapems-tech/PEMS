@@ -11,7 +11,7 @@ namespace PEMS.Application.Definitions;
 /// </summary>
 public static class ModuleSettings
 {
-    public const string Context = "context", TopbarLinks = "topbarLinks", LinkTargets = "linkTargets", CodeMatchers = "codeMatchers", DocumentTargets = "documentTargets", PaletteActions = "paletteActions";
+    public const string Context = "context", TopbarLinks = "topbarLinks", LinkTargets = "linkTargets", CodeMatchers = "codeMatchers", NumberingTypes = "numberingTypes", PermissionMatrix = "permissionMatrix", DocumentTargets = "documentTargets", PaletteActions = "paletteActions";
 
     /// <summary>The group of the first module (by key) that has one as an object; null when none has.</summary>
     public static async Task<JsonObject?> ObjectAsync(IDefinitionStore store, string group, CancellationToken ct = default)
@@ -54,6 +54,11 @@ public static class ModuleSettings
             if (Settings(module.PayloadJson) is { } settings && settings[group] is JsonArray list) items.AddRange(list.OfType<JsonObject>());
         return items;
     }
+
+    /// <summary>The names in the group of every module (a list of texts), in module key order, each once.</summary>
+    public static async Task<IReadOnlyList<string>> NamesAsync(IDefinitionStore store, string group, CancellationToken ct = default)
+        => (await store.ListPublishedAsync(ModuleSwitch.Kind, "core", ct)).OrderBy(d => d.Key, StringComparer.Ordinal)
+            .SelectMany(m => Settings(m.PayloadJson)?[group] as JsonArray ?? []).Select(Str).OfType<string>().Distinct(StringComparer.Ordinal).ToList();
 
     private static JsonObject? Settings(string payloadJson)
     {

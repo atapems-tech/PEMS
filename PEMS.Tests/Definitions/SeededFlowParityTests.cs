@@ -55,16 +55,16 @@ public sealed class SeededFlowParityTests
 
     public static IEnumerable<object?[]> Keys() =>
     [
-        [ShippedFlows.TechnicalQuery, TechnicalQueryFlow.Module, TechnicalQueryFlow.Category, null],
-        [ShippedFlows.Contract, ContractFlow.Module, ContractFlow.Category, null],
-        [ShippedFlows.Permit, PermitFlow.Module, PermitFlow.Category, null],
-        [ShippedFlows.WorkOrderReview, WorkOrderReviewFlow.Module, WorkOrderReviewFlow.Category, null],
-        [ShippedFlows.IrnDisposition, IrnDispositionFlow.Module, IrnDispositionFlow.Category, null],
-        [ShippedFlows.IrnHoldResolution, IrnHoldResolutionFlow.Module, IrnHoldResolutionFlow.Category, IrnHoldResolutionFlow.StageName],
-        [ShippedFlows.MaintenanceStrategy, MaintenanceStrategyFlow.Module, MaintenanceStrategyFlow.Category, null],
-        [ShippedFlows.PreProcurement, PreProcurementFlow.Module, PreProcurementFlow.Category, PreProcurementFlow.StageName],
-        [ShippedFlows.PurchaseOrderApproval, PurchaseOrderApprovalFlow.Module, PurchaseOrderApprovalFlow.Category, PurchaseOrderApprovalFlow.StageName],
-        [ShippedFlows.WarehouseIntake, WarehouseIntakeFlow.Module, WarehouseIntakeFlow.Category, WarehouseIntakeFlow.StageName],
+        [ShippedFlows.TechnicalQuery, "TechnicalQuery", "Response", null],
+        [ShippedFlows.Contract, "Contract", "Finalization", null],
+        [ShippedFlows.Permit, "Permit", "PermitApproval", null],
+        [ShippedFlows.WorkOrderReview, "WorkOrder", "MultiDisciplineReview", null],
+        [ShippedFlows.IrnDisposition, "IRN", "DispositionApproval", null],
+        [ShippedFlows.IrnHoldResolution, "IRN", "HoldResolution", "HoldResolution"],
+        [ShippedFlows.MaintenanceStrategy, "CMMS", "StrategyApproval", null],
+        [ShippedFlows.PreProcurement, "PreProcurement", "PreProcurement", "BuyerReview"],
+        [ShippedFlows.PurchaseOrderApproval, "PurchaseOrder", "PurchaseOrderApproval", "Approval"],
+        [ShippedFlows.WarehouseIntake, "WarehouseIntake", "WarehouseIntake", "WarehouseIntake"],
     ];
 
     /// <summary>The keys the module code finds a workflow by (FlowKeys.cs) are the flow's own: the flow stays the one truth.</summary>

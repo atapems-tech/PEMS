@@ -13,6 +13,13 @@
       "context": "PreProcurement",
       "name": "Pre-procurement review",
       "description": "A procurement demand waits for the buyer's decision (SCRUM-471).",
+      "contract": {
+        "objectType": "ProcurementDemand",
+        "actions": [
+          "Complete",
+          "Cancel"
+        ]
+      },
       "origin": {
         "kind": "workflow",
         "key": "supply-pre-procurement",
@@ -22,7 +29,8 @@
           "name",
           "description",
           "stages",
-          "transitions"
+          "transitions",
+          "contract"
         ]
       }
     },

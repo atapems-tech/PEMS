@@ -94,7 +94,7 @@ if (disc == null)
     Say(apply ? "CREATE" : "WOULD", "Discipline TESTPCAT 'TEST-PCAT Test Discipline'");
     if (apply)
     {
-        var r = await new DisciplineMasterService(db).CreateAsync("TESTPCAT", "TEST-PCAT Test Discipline", "Virtual test discipline for Part Catalogue workflow tests (TEST-PCAT).", null, null);
+        var r = await new DisciplineMasterService(db).CreateAsync(new("TESTPCAT", "TEST-PCAT Test Discipline", "Virtual test discipline for Part Catalogue workflow tests (TEST-PCAT).", null, null));
         disc = await db.Disciplines.FirstOrDefaultAsync(d => d.Code == "TESTPCAT");
         if (disc == null) { Console.Error.WriteLine("Discipline creation failed: " + System.Text.Json.JsonSerializer.Serialize(r)); return 4; }
     }

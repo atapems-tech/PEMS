@@ -1688,7 +1688,16 @@
       "name": { "description": { "en": "The name of the part.", "fa": "نام این بخش." } },
       "description": { "description": { "en": "A description, in fa and en where it is shown.", "fa": "توضیح؛ اگر نشان داده شود به فارسی و انگلیسی." } },
       "stages": { "type": "array", "items": { "$ref": "#/inputs/workflow.stage" }, "description": { "en": "The stages of the old workflow.", "fa": "مرحله‌های گردش‌کار قدیمی." } },
-      "transitions": { "type": "array", "items": { "$ref": "#/inputs/workflow.transition" }, "description": { "en": "The moves between statuses or stages.", "fa": "جابه‌جایی‌ها میان وضعیت‌ها یا مرحله‌ها." } }
+      "transitions": { "type": "array", "items": { "$ref": "#/inputs/workflow.transition" }, "description": { "en": "The moves between statuses or stages.", "fa": "جابه‌جایی‌ها میان وضعیت‌ها یا مرحله‌ها." } },
+      "contract": { "$ref": "#/inputs/workflow.contract" }
+    } },
+    "workflow.contract": { "type": "object", "description": { "en": "What the definitions of the module rely on in the workflow; a version that breaks it cannot be published.", "fa": "آنچه تعریف‌های ماژول در گردش‌کار به آن تکیه دارند؛ نسخه‌ای که آن را بشکند منتشر نمی‌شود." }, "properties": {
+      "objectType": { "description": { "en": "The object type the workflow is started for (the binding key).", "fa": "نوع شیئی که گردش‌کار برای آن آغاز می‌شود (کلید اتصال)." } },
+      "actions": { "description": { "en": "The actions the module runs; each is on a transition.", "fa": "کنش‌هایی که ماژول اجرا می‌کند؛ هرکدام روی یک گذار است." } },
+      "stages": { "description": { "en": "The stages read by name: name and, where it matters, type.", "fa": "مرحله‌هایی که با نام خوانده می‌شوند: name و در صورت نیاز type." } },
+      "transitions": { "description": { "en": "The hand-overs that must exist: from, action, to.", "fa": "گذارهایی که باید باشند: from، action، to." } },
+      "businessStatus": { "description": { "en": "True: every stage needs a business status.", "fa": "true: هر مرحله وضعیت کسب‌وکاری لازم دارد." } },
+      "ownActions": { "description": { "en": "Action names of the module beyond the core ones.", "fa": "نام کنش‌های خود ماژول افزون بر کنش‌های اصلی." } }
     } },
     "workflow.stage": { "type": "object", "description": { "en": "The inputs of workflow.stage.", "fa": "ورودی‌های workflow.stage." }, "properties": {
       "key": { "description": { "en": "The key: the column, field or name that identifies the row or entry.", "fa": "کلید: ستون، فیلد یا نامی که ردیف یا مدخل را مشخص می‌کند." } },
@@ -2102,6 +2111,8 @@
       "topbarLinks": { "type": "array", "items": { "$ref": "#/inputs/module.topbarLink" }, "description": { "en": "Links of the top bar: url, icon, title.", "fa": "پیوندهای نوار بالا: url، icon، title." } },
       "linkTargets": { "type": "object", "description": { "en": "A business object type to the address of its record page ({id}).", "fa": "نوع شیء کسب‌وکاری به نشانی صفحه رکورد آن ({id})." } },
       "codeMatchers": { "type": "object", "additionalProperties": { "$ref": "#/inputs/module.codeMatcher" }, "description": { "en": "Named code lists for imports: entity, code, name, aliases, active, steps.", "fa": "فهرست‌های کد نام‌دار برای ایمپورت: entity، code، name، aliases، active، steps." } },
+      "numberingTypes": { "type": "object", "description": { "en": "The document types an administrator may number with a scheme, each with its first pattern.", "fa": "نوع سندهایی که مدیر می‌تواند با الگو شماره‌گذاری کند، هرکدام با الگوی نخست." } },
+      "permissionMatrix": { "type": "array", "items": { "type": "string" }, "description": { "en": "The rows of the permission matrix, in their order: the resource names a role gets rights on.", "fa": "ردیف‌های ماتریس دسترسی به ترتیب: نام منبع‌هایی که نقش روی آن‌ها حق می‌گیرد." } },
       "documentTargets": { "type": "object", "description": { "en": "The page of a document by its type name or kind:<Kind>: address or model, id, when.", "fa": "صفحه سند بر پایه نام نوع یا kind:<Kind>: address یا model، id، when." } },
       "paletteActions": { "description": { "en": "The command palette actions of the module.", "fa": "کنش‌های پالت فرمان ماژول." } }
     } },

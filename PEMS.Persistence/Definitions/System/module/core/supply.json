@@ -74,7 +74,15 @@
         "supply.routes"
       ]
     },
-    "menu": { "title": {"en": "Procurement and supply", "fa": "تأمین و تدارکات"}, "icon": "bi-truck", "order": 760, "hidden": true },
+    "menu": {
+      "title": {
+        "en": "Procurement and supply",
+        "fa": "تأمین و تدارکات"
+      },
+      "icon": "bi-truck",
+      "order": 760,
+      "hidden": true
+    },
     "permissions": {
       "supply-access": {
         "version": 1,
@@ -3235,7 +3243,15 @@
           },
           "permission": "Contracts.Create"
         }
-      ]
+      ],
+      "numberingTypes": {
+        "MaterialRequisition": "MR-{YYYY}-{SEQ}",
+        "ProcurementPackage": "PP-{YYYY}-{SEQ}",
+        "Tender": "TND-{YYYY}-{SEQ}",
+        "Bid": "BID-{YYYY}-{SEQ}",
+        "PurchaseOrder": "PO-{YYYY}-{SEQ}",
+        "Contract": "CT-{YYYY}-{SEQ}"
+      }
     }
   }
 }

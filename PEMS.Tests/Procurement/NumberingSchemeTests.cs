@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using PEMS.Application.Definitions;
 using PEMS.Application.Interfaces;
 using PEMS.Application.Numbering;
 using PEMS.Domain.Entities;
@@ -15,6 +16,9 @@ public class NumberingSchemeTests
 {
     private static NumberingScheme Scheme(string pattern, string calendar = NumberingCalendars.Gregorian, string reset = NumberingResetPeriods.Yearly, int pad = 4) =>
         new() { DocumentType = "PurchaseOrder", Pattern = pattern, Calendar = calendar, ResetPeriod = reset, PadWidth = pad };
+
+    /// <summary>The document types the modules offer: the shipped supply module.</summary>
+    private static readonly IDefinitionStore Offered = new StubDefinitionStore(new PublishedDefinition("module", "supply", "core", 1, ShippedDefinitions.Payload("module", "supply").ToJsonString(), "h"));
 
     // 2026-10-28 is 1405-08-06 in the Solar Hijri calendar
     private static readonly DateTime Day = new(2026, 10, 28, 10, 0, 0);
@@ -75,7 +79,7 @@ public class NumberingSchemeTests
     public async Task Save_validates_and_raises_the_version()
     {
         await using var ctx = PemsDbContextFactory.CreateInMemory(nameof(Save_validates_and_raises_the_version));
-        var svc = new NumberingSchemeService(ctx);
+        var svc = new NumberingSchemeService(ctx, Offered);
 
         Assert.Equal("Num_Err_DocumentType", await svc.SaveAsync(new("WorkOrder", "WO-{SEQ}", 4, "Jalali", "Never", true, false, null)));
         Assert.Equal("Num_Err_SeqOnce", await svc.SaveAsync(new("PurchaseOrder", "PO-{YYYY}", 4, "Jalali", "Yearly", true, false, null)));
@@ -94,10 +98,10 @@ public class NumberingSchemeTests
     public async Task List_shows_every_procurement_document_and_the_preview_consumes_no_number()
     {
         await using var ctx = PemsDbContextFactory.CreateInMemory(nameof(List_shows_every_procurement_document_and_the_preview_consumes_no_number));
-        var svc = new NumberingSchemeService(ctx);
+        var svc = new NumberingSchemeService(ctx, Offered);
 
         var all = await svc.GetAllAsync();
-        Assert.Equal(NumberingSchemeService.ProcurementDocumentTypes, all.Select(x => x.DocumentType));
+        Assert.Equal(new[] { "MaterialRequisition", "ProcurementPackage", "Tender", "Bid", "PurchaseOrder", "Contract" }, all.Select(x => x.DocumentType));
         Assert.All(all, x => Assert.False(x.IsActive));   // nothing configured yet: defaults shown, inactive
 
         var (number, error) = svc.Preview(new("Contract", "CT-{PROJECT}-{DISC}-{SEQ}", 3, "Jalali", "Never", true, false, null), new NumberingContext("PRJ", "MEC"));
@@ -132,7 +136,7 @@ public class NumberingSchemeTests
         await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "numbering-scheme");
         await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "numbering-scheme");   // idempotent
 
-        Assert.Equal(NumberingSchemeService.ProcurementDocumentTypes.Count, ctx.NumberingSchemes.Count());
+        Assert.Equal(6, ctx.NumberingSchemes.Count());
         var contract = ctx.NumberingSchemes.Single(x => x.DocumentType == "Contract");
         Assert.Equal(("K-{SEQ}", false, 3), (contract.Pattern, contract.IsActive, contract.Version));
         var po = ctx.NumberingSchemes.Single(x => x.DocumentType == "PurchaseOrder");

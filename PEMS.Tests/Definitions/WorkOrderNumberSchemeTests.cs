@@ -32,7 +32,7 @@ public sealed class WorkOrderNumberSchemeTests
         using var services = new ServiceCollection().AddSingleton<INumberingService>(numbers).BuildServiceProvider();
         var row = new Dictionary<string, object?> { ["work-order-number"] = null };
 
-        Assert.Null(await RecordNumberScheme.ApplyAsync(services, Type(), row));
+        Assert.Null(await RecordNumberScheme.ApplyAsync(services, Type(), row, (_, _) => Task.FromResult(false)));
 
         Assert.Equal(expected, row["work-order-number"]);
         Assert.Equal(["WorkOrder"], numbers.Asked);
@@ -48,11 +48,27 @@ public sealed class WorkOrderNumberSchemeTests
         using var services = new ServiceCollection().AddSingleton<INumberingService>(numbers).BuildServiceProvider();
         var row = new Dictionary<string, object?> { [number] = null };
 
-        Assert.Null(await RecordNumberScheme.ApplyAsync(services, type, row));
+        Assert.Null(await RecordNumberScheme.ApplyAsync(services, type, row, (_, _) => Task.FromResult(false)));
 
         Assert.Equal("ADM-1", row[number]);
         Assert.Equal([documentType], numbers.Asked);
         Assert.NotNull(type.Field(number)!.Numbering);
+    }
+
+    [Fact]
+    public async Task A_number_of_the_scheme_that_a_record_has_is_skipped_and_a_typed_one_is_not_looked_for()
+    {
+        var next = 0;
+        var taken = new List<string>();
+        Task<bool> Taken(string number) { taken.Add(number); return Task.FromResult(number is "N-1" or "N-2"); }
+        Assert.Equal("N-3", await RecordNumbers.NextFreeAsync(() => Task.FromResult($"N-{++next}"), Taken));
+        Assert.Equal(["N-1", "N-2", "N-3"], taken);
+        Assert.Null(await RecordNumbers.NextFreeAsync(() => Task.FromResult(""), Taken));
+
+        using var services = new ServiceCollection().AddSingleton<INumberingService>(new Numbers("MINE")).BuildServiceProvider();
+        var row = new Dictionary<string, object?> { ["work-order-number"] = "MINE" };
+        await RecordNumberScheme.ApplyAsync(services, Type(), row, (_, _) => Task.FromResult(true));
+        Assert.Equal("MINE", row["work-order-number"]);   // the unique rule answers for a typed number
     }
 
     [Fact]

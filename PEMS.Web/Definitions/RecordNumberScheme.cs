@@ -47,17 +47,20 @@ public static class RecordNumberScheme
 
     public static bool Any(RecordType type) => type.Fields.Any(f => f.Scheme is not null);
 
-    /// <summary>Sets every field with a scheme to the number the numbering service answers for the row (the typed one, or the next of the scheme). Never refuses: an empty answer is left to <c>required</c>.</summary>
-    public static async Task<ActionOutcome?> ApplyAsync(IServiceProvider services, RecordType type, Dictionary<string, object?> row)
+    /// <summary>
+    /// Sets every field with a scheme to the number the numbering service answers for the row: the typed one, or the next of the scheme that no record has (<paramref name="taken"/>: field and number).
+    /// Never refuses: an empty answer is left to <c>required</c>, a typed number that is taken to the unique rule.
+    /// </summary>
+    public static async Task<ActionOutcome?> ApplyAsync(IServiceProvider services, RecordType type, Dictionary<string, object?> row, Func<string, string, Task<bool>> taken)
     {
         if (services.GetService<INumberingService>() is not { } numbering) return null;
         foreach (var field in type.Fields.Where(f => f.Scheme is not null))
         {
             var scheme = field.Scheme!;
             var typed = row.GetValueOrDefault(field.Name) is { } value ? EntityJson.Show(value) : null;
-            var number = await numbering.ResolveNumberAsync(scheme.Type, typed,
-                scheme.Project is null ? null : RecordLookups.Id(row.GetValueOrDefault(scheme.Project)), scheme.Discipline is null ? null : RecordLookups.Id(row.GetValueOrDefault(scheme.Discipline)));
-            row[field.Name] = number.Length == 0 ? null : number;
+            int? Id(string? lookup) => lookup is null ? null : RecordLookups.Id(row.GetValueOrDefault(lookup));
+            row[field.Name] = await RecordNumbers.NextFreeAsync(() => numbering.ResolveNumberAsync(scheme.Type, typed, Id(scheme.Project), Id(scheme.Discipline)),
+                async number => number != typed?.Trim() && await taken(field.Name, number));
         }
         return null;
     }

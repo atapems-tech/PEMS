@@ -274,7 +274,7 @@ public sealed class ContractOnDefinitionsShippedTests
         Microsoft.Extensions.DependencyInjection.ServiceCollectionServiceExtensions.AddSingleton<PEMS.Application.Interfaces.INumberingService>(services, numbers);
         var row = new Dictionary<string, object?> { ["order-no"] = typed, ["project"] = 4 };
 
-        Assert.Null(await RecordNumberScheme.ApplyAsync(Microsoft.Extensions.DependencyInjection.ServiceCollectionContainerBuilderExtensions.BuildServiceProvider(services), type, row));
+        Assert.Null(await RecordNumberScheme.ApplyAsync(Microsoft.Extensions.DependencyInjection.ServiceCollectionContainerBuilderExtensions.BuildServiceProvider(services), type, row, (_, _) => Task.FromResult(false)));
 
         Assert.Equal(expected, row["order-no"]);
         Assert.Equal(("Order", typed, (int?)4, (int?)null), numbers.Asked.Single());

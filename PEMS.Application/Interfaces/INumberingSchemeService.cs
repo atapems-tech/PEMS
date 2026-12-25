@@ -13,9 +13,7 @@ public sealed record NumberingSchemeInput(
 /// <summary>SCRUM-40: administration of numbering schemes (Admin > Numbering).</summary>
 public interface INumberingSchemeService
 {
-    /// <summary>The document types that can be configured (the procurement documents).</summary>
-    IReadOnlyList<string> DocumentTypes { get; }
-
+    /// <summary>One row per document type the modules offer (<c>settings.numberingTypes</c>), its scheme or the first pattern, not active.</summary>
     Task<IReadOnlyList<NumberingSchemeView>> GetAllAsync();
 
     /// <summary>Resource key of the error, or null when saved. Each save raises Version by one (who and when: BaseEntity stamping and AuditLog).</summary>
