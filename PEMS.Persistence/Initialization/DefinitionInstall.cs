@@ -36,7 +36,7 @@ public sealed class DefinitionInstall(IServiceScopeFactory scopes, IEnumerable<I
     public const string Unchanged = "The definitions of this version are installed.";
 
     /// <summary>Installs the content of this version when it is not installed; returns what it did, for the report. Throws when a part throws: the record stays open.</summary>
-    /// <param name="again">True: also when it is installed, which puts back what is missing or damaged. The run gets a record of its own.</param>
+    /// <param name="again">True: also when it is installed, which puts back what is missing. The run gets a record of its own.</param>
     public async Task<string> RunAsync(string? actor, bool again = false, CancellationToken ct = default)
     {
         using var scope = scopes.CreateScope();

@@ -5,6 +5,7 @@ using PEMS.Application.Definitions;
 using PEMS.Application.Grids;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Definitions;
 using PEMS.Persistence.Initialization;
 
 namespace PEMS.Web.Definitions;
@@ -49,7 +50,7 @@ public static class RecordReferenceDataApplier
         var samplesOn = string.Equals(services.GetService<IConfiguration>()?[SamplesSetting], "true", StringComparison.OrdinalIgnoreCase);
         var registry = new RecordTypeRegistry(services.GetRequiredService<IDefinitionStore>());
         var published = await services.GetRequiredService<IDefinitionStore>().ListPublishedAsync("reference-data", "core", ct);
-        var lists = (await PEMS.Persistence.Definitions.ReferenceDataCatalog.EffectiveAsync(db, published, problems, ct))
+        var lists = (await ReferenceDataCatalog.EffectiveAsync(db, published, problems, ct))
             .Select(d => (Definition: d, Target: ReferenceDataKind.Target(d.PayloadJson))).Where(l => l.Target.RecordType is not null && (samplesOn || !l.Target.Sample))
             .OrderBy(l => l.Target.Sample).ThenBy(l => IsForeign(l.Definition.Key, l.Target.RecordType!)).ThenBy(l => l.Definition.Key, StringComparer.Ordinal).ToList();
         int inserted = 0, updated = 0, retired = 0, added = 0, filled = 0;
@@ -88,6 +89,7 @@ public static class RecordReferenceDataApplier
                 }
                 var names = shipped.SelectMany(r => r.Values.Keys).Distinct(StringComparer.Ordinal).ToList();
                 var stored = await StoredAsync(db, registry, type, key!, definition.Key, names, options, shipped.Select(r => r.Key).ToHashSet(StringComparer.Ordinal), ct);
+                var states = (await db.ReferenceDataRowStates.Where(s => s.ListKey == definition.Key).ToListAsync(ct)).ToDictionary(s => s.RowKey, StringComparer.Ordinal);
                 foreach (var step in ReferenceDataSync.Plan(shipped, stored))
                 {
                     var row = shipped.FirstOrDefault(r => r.Key == step.Key);
@@ -95,19 +97,16 @@ public static class RecordReferenceDataApplier
                     {
                         case RowAction.Insert:
                             await InsertAsync(db, type, key!, row!, defaults.Concat(row!.Fill).GroupBy(d => d.Key).ToDictionary(g => g.Key, g => g.Last().Value), ct);
-                            db.ReferenceDataRowStates.Add(State(definition.Key, row!));
+                            ReferenceDataApplier.Remember(db, states, definition.Key, row!);
                             inserted++;
                             break;
                         case RowAction.Update:
                             await UpdateAsync(db, type, key!, row!.Key, row.Values, ct);
-                            var state = await db.ReferenceDataRowStates.FirstAsync(s => s.ListKey == definition.Key && s.RowKey == step.Key, ct);
-                            state.ShippedHash = ReferenceDataSync.Fingerprint(row!.Values);
-                            state.Owner = row.Owner;
-                            state.UpdatedAtUtc = DateTime.UtcNow;
+                            ReferenceDataApplier.Remember(db, states, definition.Key, row);
                             updated++;
                             break;
                         case RowAction.Unchanged:
-                            if (!await db.ReferenceDataRowStates.AnyAsync(s => s.ListKey == definition.Key && s.RowKey == step.Key, ct)) db.ReferenceDataRowStates.Add(State(definition.Key, row!));
+                            if (!states.ContainsKey(step.Key)) ReferenceDataApplier.Remember(db, states, definition.Key, row!);
                             break;
                         case RowAction.UpstreamChanged:
                             problems.Add(InstallNote.Kept($"reference-data {definition.Key}: row {step.Key} was changed by the customer and is kept ({string.Join(", ", step.ChangedFields)})."));
@@ -385,9 +384,6 @@ public static class RecordReferenceDataApplier
 
     private static object? Value(RecordType type, string name, string? canonical)
         => RecordValues.TryConvert(RecordFields.Of(type, name)!, canonical, "system", out var v) ? v : null;
-
-    private static ReferenceDataRowState State(string list, ShippedRow row)
-        => new() { ListKey = list, RowKey = row.Key, Owner = row.Owner, ShippedHash = ReferenceDataSync.Fingerprint(row.Values), UpdatedAtUtc = DateTime.UtcNow };
 
     /// <summary>A value as the text the comparison uses: dates as ISO text, numbers without trailing zeros, booleans in lower case.</summary>
     public static string? Canon(object? value) => value switch
