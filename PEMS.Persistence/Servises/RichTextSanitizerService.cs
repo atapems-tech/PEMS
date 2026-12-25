@@ -51,7 +51,7 @@ public class RichTextSanitizerService : IRichTextSanitizerService
             var classes = element.GetAttribute("class");
             if (classes is not null)
             {
-                var kept = classes.Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(IsEditorClass).ToArray();
+                var kept = classes.Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(name => EditorClass.IsMatch(name)).ToArray();
                 if (kept.Length == 0) element.RemoveAttribute("class");
                 else element.SetAttribute("class", string.Join(' ', kept));
             }
@@ -75,8 +75,6 @@ public class RichTextSanitizerService : IRichTextSanitizerService
     }
 
     private static readonly Regex EditorClass = new("^ql-[a-z0-9-]{1,40}$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
-
-    private static bool IsEditorClass(string name) => EditorClass.IsMatch(name);
 
     public string Sanitize(string? html)
     {

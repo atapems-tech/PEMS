@@ -61,7 +61,7 @@ public sealed class LinuxSignalSource : ISignalSource
     private string? MachineId()
     {
         if (_container)
-            return ReadAbsolute(_hostMachineIdPath);   // the container's own id changes with the image, so it is not used
+            return ReadFile(_hostMachineIdPath);   // the container's own id changes with the image, so it is not used
         return Read("etc/machine-id") ?? Read("var/lib/dbus/machine-id");
     }
 
@@ -130,8 +130,6 @@ public sealed class LinuxSignalSource : ISignalSource
     }
 
     private string? Read(string relative) => ReadFile(Path.Combine(_root, relative));
-
-    private static string? ReadAbsolute(string path) => ReadFile(path);
 
     private static string? ReadFile(string path)
     {
