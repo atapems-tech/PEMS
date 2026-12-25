@@ -43,6 +43,10 @@
           "on-hold": "IsOnHold"
         },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+      },
+      "attachments": {
+        "link": "DocumentId", "folder": "contracts/documents",
+        "access": { "rules": [{ "everyone": true }] }
       }
     },
     "fields": [

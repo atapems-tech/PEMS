@@ -38,13 +38,14 @@ public class LetterFileAccessTests
     [InlineData(Moc)]
     public async Task The_file_of_a_model_that_is_not_published_is_closed(string model) => await ClosedAsync(model, StubDefinitions.Without(null));
 
-    /// <summary>SCRUM-1415: a file of a document is judged by each document model that holds the document: every document lets a signed-in user, an engineering document asks the discipline.</summary>
+    /// <summary>SCRUM-1415: a file of a document is judged by the model of its kind: an engineering document asks the discipline, a vendor or contract document any signed-in user. The model of all documents has no rule: it holds every kind, so it would open what the kind closes.</summary>
     [Fact]
     public void The_files_of_a_document_open_by_the_rule_of_its_models()
     {
-        string[] models = ["documents.document", "documents.item", "vdr.item"];
+        string[] models = ["documents.item", "supply.contract-document", "vdr.item"];
         var owners = ModelAttachments.Owners(new DocumentAttachment { DocumentId = 7 }, models.Select(m => (m, RecordFileRig.Shipped(m).PayloadJson)));
         Assert.Equal(models.Select(m => (m, 7)), owners.Select(o => (o.Model, o.Id)));
+        Assert.Null(ModelAttachments.Of(RecordFileRig.Shipped("documents.document").PayloadJson));
 
         string? Rule(string key, params string[] permissions)
         {
@@ -52,7 +53,7 @@ public class LetterFileAccessTests
             var type = RecordRowAccess.With(ModelRecords.Parse(name[0], name[1], ShippedDefinitions.Payload("model", key)), owners.Single(o => o.Model == key).Spec.Access!);
             return RecordRowAccess.Condition(type with { RowBound = new RowAccessBound(permissions.ToHashSet(), new Dictionary<string, AdoptedTable?>()) }, ["Engineer"], "sara", _ => "@p");
         }
-        Assert.Null(Rule("documents.document"));   // null: every row
+        Assert.Null(Rule("supply.contract-document"));   // null: every row
         Assert.Null(Rule("vdr.item"));
         Assert.Null(Rule("documents.item", "EngineeringDocuments.ViewAllDisciplines"));
         var own = Rule("documents.item");
