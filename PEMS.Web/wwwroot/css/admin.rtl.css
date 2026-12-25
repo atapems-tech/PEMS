@@ -11,11 +11,6 @@
     padding-left: 46px;
 }
 
-[dir="rtl"] .pems-sidebar .nav-group-toggle .chevron {
-    margin-right: 0;
-    margin-left: auto;
-}
-
 /* آیکون‌های Bootstrap Icons جهت ندارند، ولی فلش‌های Chevron/Caret باید آینه شوند */
 [dir="rtl"] .bi-chevron-right::before { content: "\f284"; }
 [dir="rtl"] .bi-chevron-left::before { content: "\f285"; }
@@ -24,7 +19,6 @@
 
 /* جدول‌ها و کارت‌های KPI در RTL نیازی به تغییر ساختاری ندارند (Flexbox/Grid خودکار برمی‌گردد)،
    فقط تراز متن اعداد/تاریخ انگلیسی داخل جدول LTR بماند تا خوانا باشد */
-[dir="rtl"] .table-enterprise td.ltr-numeric,
 [dir="rtl"] .kpi-value {
     direction: ltr;
     text-align: right;

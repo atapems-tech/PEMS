@@ -160,12 +160,7 @@ public sealed record FormLoad
     public string? Model { get; init; }
     public string? Action { get; init; }
     /// <summary>
-    /// SCRUM-1321: a named query instead of an operation (<c>module.query</c>): the form's values are its first row, read with the query's permission; the args name the query's arguments
-    /// (<c>param:id</c> the id of the address, <c>param:name</c> a value of the query string, else a literal value). One of <see cref="Model"/> and <see cref="Action"/>, or this, is given.
-    /// </summary>
-    public string? Query { get; init; }
-    /// <summary>
-    /// SCRUM-1250 (wave 2): a grid data source instead of an operation or a query: the form's values are the first row of the source, read as <c>/d/{source}</c> reads it (with its
+    /// SCRUM-1250 (wave 2): a grid data source instead of an operation: the form's values are the first row of the source, read as <c>/d/{source}</c> reads it (with its
     /// permission and the row rights of the user); the args name the source's parameters (<c>param:id</c> the id of the address or of the query string, else a literal value).
     /// </summary>
     public string? Source { get; init; }

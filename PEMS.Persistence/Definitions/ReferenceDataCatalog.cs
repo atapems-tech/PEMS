@@ -120,7 +120,10 @@ public static class ReferenceDataCatalog
             Set(row, "IsSystemDefault", true);   // the product's own row
             foreach (var (name, value) in table.Defaults) if (!Set(row, name, value)) throw new InvalidOperationException($"'{name}' is not a property of {typeof(T).Name} (list '{list}').");
         }
-        var binding = new ReferenceListBinding<T>(list, table.Key, Property<T>("IsActive")?.Name, OnCreate, table.MatchBy, Targets(table.Lookups)) { AddOnly = table.AddOnly, WhenNone = table.WhenNone, Links = Targets(table.Links) };
+        var binding = new ReferenceListBinding<T>(list, table.Key, Property<T>("IsActive")?.Name, OnCreate, table.MatchBy, Targets(table.Lookups)) 
+        {
+            AddOnly = table.AddOnly, WhenNone = table.WhenNone, OnlyEmpty = table.OnlyEmpty, FillEmpty = table.FillEmpty, Name = table.Name, Aliases = table.Aliases, Links = Targets(table.Links),
+        };
         return await new ReferenceDataApplier(db).ApplyAsync(payload, binding, ct);
     }
 

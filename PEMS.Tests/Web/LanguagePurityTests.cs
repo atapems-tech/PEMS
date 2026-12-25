@@ -57,8 +57,7 @@ public class LanguagePurityTests
         var letters = new Regex(@"[A-Za-z\u0600-\u06FF]{3,}", RegexOptions.Compiled);
         var total = 0;
         var web = Path.Combine(Root(), "PEMS.Web");
-        foreach (var f in SourceTree.Files(Path.Combine(web, "Views"), "*.cshtml")
-                     .Concat(SourceTree.Files(Path.Combine(web, "Areas"), "*.cshtml")))
+        foreach (var f in SourceTree.Files(Path.Combine(web, "Views"), "*.cshtml"))
         {
             var t = SourceTree.Text(f);
             t = Regex.Replace(t, @"@\*.*?\*@", "", RegexOptions.Singleline);

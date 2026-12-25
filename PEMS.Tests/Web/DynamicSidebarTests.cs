@@ -201,10 +201,7 @@ public class DynamicSidebarTests
 
     private sealed class FakeReads(int open) : PEMS.Web.Definitions.IDefinedReads
     {
-        public Task<IReadOnlyList<IReadOnlyDictionary<string, object?>>> RowsAsync(string key, IEnumerable<KeyValuePair<string, string?>>? query = null, int take = 200, CancellationToken ct = default) => throw new NotSupportedException();
-        public Task<List<T>> RowsAsync<T>(string key, object? filters = null, int take = 200, CancellationToken ct = default) => throw new NotSupportedException();
         public Task<int> CountAsync(string key, CancellationToken ct = default) => Task.FromResult(open);
-        public Task<string?> RunAsync(string key, object values, CancellationToken ct = default) => Task.FromResult<string?>(null);
     }
 
     private sealed class Descriptors : IActionDescriptorCollectionProvider

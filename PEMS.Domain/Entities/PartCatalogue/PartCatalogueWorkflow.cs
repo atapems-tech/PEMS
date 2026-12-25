@@ -22,46 +22,18 @@ public class PartCatalogueWorkflowStep : BaseEntity
     public string NameFa { get; set; } = string.Empty;
 
     /// <summary>Review | Approval | Registration - تعیین‌کننده‌ی مجوز لازم (Review/Approve) برای انجام گام.</summary>
-    public string Kind { get; set; } = PartCatalogueStepKinds.Review;
+    public string Kind { get; set; } = "Review";
 
     /// <summary>DirectManager | SuperiorManager | AssignedPool - گیرنده‌ی گام چگونه حل می‌شود.</summary>
-    public string ApproverSource { get; set; } = PartCatalogueApproverSources.AssignedPool;
+    public string ApproverSource { get; set; } = "AssignedPool";
 
     /// <summary>Always | CriticalOrCapital | SectionNeedsSpareReview | NewManufacturer | PlanningMethodNotA.</summary>
-    public string ConditionKey { get; set; } = PartCatalogueConditions.Always;
+    public string ConditionKey { get; set; } = "Always";
 
     public bool IsActive { get; set; } = true;
 
     /// <summary>نیازمند تأیید کاربر/مدیر (مثلاً شرط Section در فلوچارت کامل نیست).</summary>
     public bool NeedsConfirmation { get; set; }
-}
-
-public static class PartCatalogueStepKinds
-{
-    public const string Review = "Review";
-    public const string Approval = "Approval";
-    public const string Registration = "Registration";
-}
-
-public static class PartCatalogueApproverSources
-{
-    public const string DirectManager = "DirectManager";
-    public const string SuperiorManager = "SuperiorManager";
-    public const string AssignedPool = "AssignedPool";
-}
-
-public static class PartCatalogueConditions
-{
-    public const string Always = "Always";
-
-    /// <summary>برچسب «Cr/Ca» فلوچارت: Critical یا Capital (نه فقط Critical).</summary>
-    public const string CriticalOrCapital = "CriticalOrCapital";
-    public const string SectionNeedsSpareReview = "SectionNeedsSpareReview";
-    public const string NewManufacturer = "NewManufacturer";
-    public const string PlanningMethodNotA = "PlanningMethodNotA";
-
-    public static readonly string[] All =
-        { Always, CriticalOrCapital, SectionNeedsSpareReview, NewManufacturer, PlanningMethodNotA };
 }
 
 /// <summary>
@@ -71,8 +43,6 @@ public static class PartCatalogueConditions
 /// </summary>
 public class PartCatalogueApproverAssignment : BaseEntity
 {
-    public const string CeoKey = "CEO";
-
     public int ApproverAssignmentId { get; set; }
     public string StepKey { get; set; } = string.Empty;
     public int EmployeeId { get; set; }

@@ -13,7 +13,7 @@ namespace PEMS.Web.Definitions;
 // The workflow drives the model's status field (its field of type status; the one with the slug "status" when there are several) in [m].[x]:
 // - a new record starts in the initial status (record.create, record.createFrom and the create-record effect), and the start is written to the history;
 // - a transition moves the record when its from names the current status, its target is a live status, the user holds one of its roles (when it names roles) and the permission m.x.<transition>,
-//   and its condition (over record and user) holds; the status change and the effects (set-field, create-record, notify, call a named function), in their order, run in one transaction with the
+//   and its condition (over record and user) holds; the status change and the effects (set-field, create-record, notify), in their order, run in one transaction with the
 //   history row; any refusal undoes all of it;
 // - a retired status or transition is never offered or taken again; the status changes only through the transitions (record.update refuses a write of the status field).
 // History is one row per move in [admin].[workflow-history] (a model of the admin module, made by the general schema applier like the ledger), the same facts RecordWorkflow keeps in the
@@ -22,9 +22,6 @@ namespace PEMS.Web.Definitions;
 /// <summary>SCRUM-1264: the runtime of a model's workflow (see the file comment).</summary>
 public static partial class ModelFlows
 {
-    /// <summary>The history table: a model of the admin module (<c>model/core/admin.workflow-history.json</c>).</summary>
-    public const string HistoryTable = "[admin].[workflow-history]";
-
     /// <summary>One history row; written only when the table exists (it is made at start by the schema applier from the admin module).</summary>
     public const string HistoryInsert = """
         IF OBJECT_ID(N'[admin].[workflow-history]', N'U') IS NOT NULL
@@ -55,12 +52,6 @@ public static partial class ModelFlows
 
     private static ActionOutcome NotSetUp() => ActionOutcome.Refused(NotSetUpText);
     private static FlowCheck NotSetUpCheck() => new(false, true, NotSetUpText);
-
-    /// <summary>The registered function of that name, or null.</summary>
-    internal static INamedFunction? Function(IServiceProvider services, string? name) => services.GetServices<INamedFunction>().FirstOrDefault(f => string.Equals(f.Name, name, StringComparison.Ordinal));
-
-    /// <summary>Why a function refused, in both languages.</summary>
-    private static TranslatableText ReasonOf(NamedFunctionResult result) => Msg(result.ReasonEn ?? result.ReasonFa ?? "The step was refused.", result.ReasonFa ?? result.ReasonEn ?? "گام پذیرفته نشد.");
 
     /// <summary>The workflow that drives <paramref name="type"/>: its published redesign workflow <c>m.x</c>, when the model has a status field; null for a record type or a model without one.</summary>
     public static async Task<ModelFlow?> ForAsync(IServiceProvider services, RecordType type, CancellationToken ct)
@@ -180,32 +171,7 @@ public static partial class ModelFlows
             return new(false, true, RefusalTexts.Join(broken.Select(RecordRules.MessageOf)));
         // SCRUM-1250 (ERP round 1): the authority of the step, a rule table that names the role the actor must hold for this record
         if (transition.Authority is { } authority && await ModelFlowAuthority.CheckAsync(services, authority, row, roles, ct) is { } unauthorized) return unauthorized;
-        // SCRUM-1304 (E1-B6): the named check last, the same for the screen and the move (MoveAsync runs this check before the move)
-        if (transition.CheckFunction is { } name) return await CheckedAsync(services, type, transition, row, roles, userName, name, ct);
         return FlowCheck.Yes;
-    }
-
-    /// <summary>
-    /// SCRUM-1304 (E1-B6): runs the named function <paramref name="name"/> as the check of <paramref name="transition"/>: not registered is not set up; a refusal disables the step with its reason;
-    /// a function that fails refuses with the generic reason (fail closed).
-    /// </summary>
-    private static async Task<FlowCheck> CheckedAsync(IServiceProvider services, RecordType type, FlowTransition transition, IReadOnlyDictionary<string, object?> row, IReadOnlyCollection<string> roles,
-        string? userName, string name, CancellationToken ct)
-    {
-        if (Function(services, name) is not { } function) return NotSetUpCheck();
-        var from = ModelFlow.StatusField(type) is { } field ? row.GetValueOrDefault(field.Name) as string : null;
-        NamedFunctionResult result;
-        try
-        {
-            result = await function.RunAsync(new NamedFunctionCall(type.Key, ModelFlowActors.Employee(row.GetValueOrDefault("id")) ?? 0, new Dictionary<string, object?>(row, StringComparer.Ordinal),
-                transition.Slug, from, transition.To, userName, roles, services) { Check = true }, ct);
-        }
-        catch (Exception e) when (e is not OperationCanceledException)
-        {
-            services.GetService<ILoggerFactory>()?.CreateLogger("PEMS.Web.Definitions.ModelFlows").LogError(e, "The check {Function} of the step {Transition} failed; the step is refused.", name, transition.Slug);
-            return new(false, true, Msg("The step was refused.", "گام پذیرفته نشد."));
-        }
-        return result.Ok ? FlowCheck.Yes : new(false, true, ReasonOf(result));
     }
 
     /// <summary>

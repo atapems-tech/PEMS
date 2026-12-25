@@ -33,7 +33,7 @@ Every response carries `X-Trace-Id`, the W3C trace id of the request (the server
 
 ## Error taxonomy and the one mapping table (SCRUM-464)
 
-Throw the taxonomy of `PEMS.Application.Exceptions` (`NotFoundException`, `ConflictException`, `PemsValidationException`, `ForbiddenException`, `UnavailableException`; never a bare `new Exception(...)`). `PemsErrorMapper.Describe(exception)` (PEMS.Web) maps any exception to one kind, status and stable code; the API controller filter, the exception handler and the error page all use it, so they agree.
+Refuse with an outcome of the engine or an `ApiProblem`, never with a bare `new Exception(...)`; the kinds of error are `PemsErrorKind` (`PEMS.Application.Exceptions`). `PemsErrorMapper.Describe(exception)` (PEMS.Web) maps any exception to one kind, status and stable code; the API controller filter, the exception handler and the error page all use it, so they agree.
 
 | Kind | Status | Codes today | Other exceptions mapped to it |
 |---|---|---|---|

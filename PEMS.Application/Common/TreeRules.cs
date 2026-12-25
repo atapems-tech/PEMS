@@ -44,12 +44,4 @@ public static class TreeRules
         }
         return height;
     }
-
-    /// <summary>The same height over children already in memory.</summary>
-    public static int Height(int id, Func<int, IEnumerable<int>> childrenOf, int limit)
-        => HeightAsync(id, level => ValueTask.FromResult<IReadOnlyList<int>>(level.SelectMany(childrenOf).ToList()), limit).GetAwaiter().GetResult();
-
-    /// <summary>The same check over parents already in memory.</summary>
-    public static TreeProblem? WouldCycle(int? id, int? newParent, Func<int, int?> parentOf, int maxDepth, int below = 1)
-        => WouldCycleAsync(id, newParent, node => ValueTask.FromResult(parentOf(node)), maxDepth, below).GetAwaiter().GetResult();
 }

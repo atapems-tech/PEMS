@@ -121,16 +121,6 @@ public class CommandPaletteAccessTests
     }
 
     [Fact]
-    public async Task LookupOnlyProviders_AreNotInThePalette()
-    {
-        var p = new SpyProvider("Employee", SearchAccessRule.AnyUser().LookupOnly(), Item("Sara", "/Employee/1"));
-        var service = new GlobalSearchService(new[] { p }, new FakePermissionService(), User("Viewer"));
-
-        Assert.Empty(await service.SearchEverywhereAsync("Sara"));
-        Assert.Equal(0, p.Calls);
-    }
-
-    [Fact]
     public async Task ResultsWithoutALocalLink_AreDropped()
     {
         var p = new SpyProvider("Notification", SearchAccessRule.AnyUser(),

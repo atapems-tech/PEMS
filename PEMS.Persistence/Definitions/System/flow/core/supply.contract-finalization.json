@@ -13,6 +13,26 @@
       "context": "Finalization",
       "name": "نهایی‌سازی قرارداد (Multi-Discipline Review → Final Approval)",
       "description": "بازبینی مستقل هر رشته‌ی الزامی، سپس تصمیم نهایی - پیش از امضا/اثربخشی قرارداد",
+      "contract": {
+        "objectType": "Contract",
+        "actions": [
+          "Approve",
+          "Reject"
+        ],
+        "stages": [
+          {
+            "name": "DisciplineReview",
+            "type": "Parallel"
+          }
+        ],
+        "transitions": [
+          {
+            "from": null,
+            "action": "Start",
+            "to": "DisciplineReview"
+          }
+        ]
+      },
       "origin": {
         "kind": "workflow",
         "key": "supply-contract-finalization",
@@ -22,7 +42,8 @@
           "name",
           "description",
           "stages",
-          "transitions"
+          "transitions",
+          "contract"
         ]
       }
     },

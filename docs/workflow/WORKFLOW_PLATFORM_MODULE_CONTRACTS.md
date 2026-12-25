@@ -21,7 +21,7 @@ Opening the whitelist alone would let an administrator break a module by renamin
 |---|---|
 | Contract types and registry (engine level, reusable by BPMS) | `PEMS.WorkflowPlatform/Interfaces/WorkflowModuleContracts.cs`, `Services/WorkflowModuleContractRegistry.cs` |
 | Contract check in the validator: `CONTRACT_ACTION_MISSING`, `CONTRACT_STAGE_MISSING`, `CONTRACT_STAGE_TYPE`, `CONTRACT_TRANSITION_MISSING`, `CONTRACT_BUSINESS_STATUS_MISSING` (errors, so Validate/Publish refuse) | `WorkflowVersionValidator.Contract` |
-| The 13 contracts, plus the shared module action list (moved out of Program.cs) | `PEMS.Persistence/Workflow/PemsWorkflowContracts.cs` |
+| The contracts: the `contract` section of the shipped flow definitions, read by one class (since SCRUM-766) | `PEMS.Persistence/Definitions/System/flow/core/*.json`, `PEMS.Persistence/Workflow/PemsWorkflowContracts.cs` |
 | Explicit, pinned binding for every module workflow | `PEMS.Persistence/Seed/WorkflowBindingBackfillSeeder.cs` (startup, after all workflow seeders) |
 | Edit policy: active definition + active binding (the whitelist is gone); the reason names the contract | `WorkflowAdministrationService.EditablePolicy`, designer shows it |
 
@@ -33,21 +33,22 @@ Published version, and logs a warning.
 
 ## The contracts
 
-| Module / Category | Entity type | Actions the code runs | Stages read by name | Hand-overs | BusinessStatus |
-|---|---|---|---|---|---|
-| EngineeringDocument / Approval | Document | Approve, Reject, Issue | Check, IDC (Parallel), Approval, Issue | start->Check, Check-Approve->IDC | - |
-| VendorDocument / Review | VDRItem | Approve, Reject, AP, NC, AC, CO, RE, Issue | DisciplineReview (Parallel) | start->DisciplineReview | - |
-| Contract / Finalization | Contract | Approve, Reject | DisciplineReview (Parallel) | start->DisciplineReview | - |
-| MOC / ChangeApproval | MOC | Assess, Approve, Reject, Close | RiskAssessment, Approval, SeniorApproval | start->RiskAssessment, Approval-Approve->SeniorApproval | - |
-| TechnicalQuery / Response | TechnicalQuery | Respond, Confirm, Reopen | PendingResponse, PendingConfirmation | start->PendingResponse, PendingResponse-Respond->PendingConfirmation | - |
-| Permit / PermitApproval | Permit | Approve, Reject | - | - | - |
-| NCR / CriticalApproval | NonConformanceReport | Approve, Reject | - | - | - |
-| IRN / DispositionApproval | IrnReceiptDisposition | Approve, Reject | - | - | - |
-| CMMS / StrategyApproval | MaintenanceStrategy | Approve, Reject | - | - | - |
-| PartCatalogue / Approval | PartCatalogueRequest | Approve, Return | - | - | - |
-| WorkOrder / MultiDisciplineReview | WorkOrderMultiDisciplineReview | Approve, Reject | DisciplineReview (Parallel) | start->DisciplineReview | - |
-| WorkOrder / Standard | WorkOrderLifecycle | Approve, Cancel | - | - | every stage |
-| WorkRequest / Standard | WorkRequest | Approve, Reject, Cancel, Complete | - | - | every stage |
+Ten shipped flows keep a workflow and carry its contract in the definition; the other processes became statuses and transitions
+of their flow, which need none. A contract names only what the module relies on:
+
+```json
+"contract": {
+  "objectType": "Contract",
+  "actions": ["Approve", "Reject"],
+  "stages": [{ "name": "DisciplineReview", "type": "Parallel" }],
+  "transitions": [{ "from": null, "action": "Start", "to": "DisciplineReview" }]
+}
+```
+
+`objectType` is the binding key, `actions` are the ones the definitions run, `stages` the ones they read by name, `transitions` the
+hand-overs that carry participants. `"businessStatus": true` asks a BusinessStatus on every stage, `ownActions` names actions beyond
+the core ones. `git grep -l '"contract"' -- PEMS.Persistence/Definitions/System/flow` lists the flows. The shipped file is read, not the
+store, so an edit of the definition cannot loosen its own contract.
 
 Free to edit everywhere:
 - participants (roles, permissions, employees, responsibilities);
@@ -60,11 +61,10 @@ Free to edit everywhere:
 
 ## Rules for developers
 
-- A module that starts a workflow ships three things in the same change: its seeder, its binding key (the `EntityType`
-  it passes to `StartInstanceAsync`) and its contract in `PemsWorkflowContracts`.
+- A flow that keeps a workflow ships its stages, its binding key (`objectType`) and its `contract` in one definition.
   `PemsWorkflowContractTests` checks that each seeded definition meets its contract, that the binding resolves to
   the legacy choice, and that the entity types match the module constants.
-- When module code starts reading something new from the definition (a stage name, an action), add it to the
+- When a definition starts to rely on something new of the workflow (a stage name, an action), add it to the
   contract in the same change.
 - Prefer `BusinessStatus` over stage names for record status. It frees the stage names, and the contract then only
   asks for a BusinessStatus on every stage. Converting the document, MOC and TQ status maps is follow-up work.

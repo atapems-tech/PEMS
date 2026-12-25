@@ -37,9 +37,6 @@ public static class ModelImportSection
     /// <summary>The profile name of an import key (the stage action's key: the profile lives in its parameters).</summary>
     public static string Profile(string importKey) => importKey + "-stage";
 
-    /// <summary>The action keys an import key gives.</summary>
-    public static IEnumerable<string> ActionKeys(string importKey) => Verbs.Select(v => importKey + "-" + v.Verb);
-
     /// <summary>The actions of the <c>import</c> section of a model payload, as held definitions (pointer <c>/import/{key}</c>); the problems of the section are added to <paramref name="problems"/>.</summary>
     public static IEnumerable<SectionedDefinition> Read(string modelKey, JsonObject payload, ICollection<DefinitionFieldError> problems)
     {

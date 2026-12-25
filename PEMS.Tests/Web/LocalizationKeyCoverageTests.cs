@@ -19,7 +19,7 @@ public class LocalizationKeyCoverageTests
     private static IEnumerable<string> SourceFiles()
     {
         var web = Web();
-        foreach (var dir in new[] { "Views", "Areas", "Controllers", "Models", "Components", "Helpers" })
+        foreach (var dir in new[] { "Views", "Controllers", "Models", "Components", "Helpers" })
         {
             var path = Path.Combine(web, dir);
             if (!Directory.Exists(path)) continue;

@@ -287,7 +287,7 @@ public static class PdfLayoutRenderer
     }
 }
 
-/// <summary>SCRUM-839: the data source provider <c>pdf</c>: parameters <c>layout</c> (see <see cref="PdfLayoutRenderer"/>), <c>datasets</c> (name to a read operation: model, action, args with param:x from the query; SCRUM-1324 (G-DL): or a named query, { query, args }), <c>fileName</c> (a text with {{dataset.field}}) and <c>disposition</c>; served by <c>GET /x/{key}</c>.</summary>
+/// <summary>SCRUM-839: the data source provider <c>pdf</c>: parameters <c>layout</c> (see <see cref="PdfLayoutRenderer"/>), <c>datasets</c> (name to a read operation: model, action, args with param:x from the query), <c>fileName</c> (a text with {{dataset.field}}) and <c>disposition</c>; served by <c>GET /x/{key}</c>.</summary>
 public sealed class PdfLayoutProvider(OperationReader reader) : IDataSourceProvider
 {
     public string Key => "pdf";
@@ -300,13 +300,6 @@ public sealed class PdfLayoutProvider(OperationReader reader) : IDataSourceProvi
         foreach (var (name, spec) in datasets)
         {
             if (FileDatasets.IsSource(spec)) { FileDatasets.Check((JsonObject)spec!, "/datasets/" + name, errors); continue; }   // SCRUM-1069: the rows of a grid data source
-            if (spec is JsonObject named && named["query"] is not null)   // SCRUM-1324 (G-DL): a named query of the function home (its own permission, ComputedSources.ReadAsync)
-            {
-                foreach (var p in named) if (!CatalogInputs.Of("source:pdf.dataset").Contains(p.Key)) errors.Add(new($"/datasets/{name}/{p.Key}", "unknown-parameter", "Def_Err_UnknownField", $"'{p.Key}' is not a setting of a query dataset (query, args)."));
-                if (!ComputedSources.IsName(EntityJson.Str(named["query"]))) errors.Add(new($"/datasets/{name}/query", "required", "Def_Err_Required", "query is the name of a named query (module.name)."));
-                if (named["args"] is { } args && args is not JsonObject) errors.Add(new($"/datasets/{name}/args", "wrong-type", "Def_Err_Type", "args is an object: argument name to value or param:name."));
-                continue;
-            }
             foreach (var e in reader.Validate(spec as JsonObject)) errors.Add(new($"/datasets/{name}{e.Pointer}", e.Code, e.MessageKey, e.Message));
         }
         errors.AddRange(PdfLayoutRenderer.Validate(parameters?["layout"] as JsonObject, datasets.Select(d => d.Key).ToList()));

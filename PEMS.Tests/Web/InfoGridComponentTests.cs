@@ -1,5 +1,4 @@
 using System.Text.Encodings.Web;
-using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.UI;
@@ -98,19 +97,6 @@ public class InfoGridComponentTests
         Assert.Contains(".pems-info {", css);
         Assert.Contains(".pems-info__item--wide { grid-column: 1 / -1; }", css);
         Assert.Contains(".pems-info__num {", css);
-    }
-
-    [Fact]
-    public void WaveI4_NewLabels_AreTranslated()
-    {
-        var en = File.ReadAllText(Path.Combine(RepoRoot(), "PEMS.Web", "Resources", "SharedResource.resx"));
-        var fa = File.ReadAllText(Path.Combine(RepoRoot(), "PEMS.Web", "Resources", "SharedResource.fa.resx"));
-        foreach (var key in new[] { "Info_Asset", "Info_ReportedCondition", "Info_SuggestedDiscipline", "Info_ResponseDue", "Info_ResolutionDue",
-                     "Info_SafetyControls", "Info_PermitIssuer", "Info_PermitReceiver", "Info_ValidFrom", "Info_ValidTo", "Info_Started", "Info_Completed", "Info_FromPlan" })
-        {
-            Assert.Contains($"<data name=\"{key}\"", en);
-            Assert.Contains($"<data name=\"{key}\"", fa);
-        }
     }
 
     private static string RepoRoot()

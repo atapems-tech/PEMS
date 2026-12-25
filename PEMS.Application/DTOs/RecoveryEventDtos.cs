@@ -17,17 +17,3 @@ public sealed class RecoveryOutcome
     public int SecurityEventId { get; init; }
     public int AdminsNotified { get; init; }
 }
-
-public sealed class SecurityEventDto
-{
-    public int SecurityEventId { get; init; }
-    public string EventType { get; init; } = string.Empty;
-    public string Method { get; init; } = string.Empty;
-    public string Result { get; init; } = string.Empty;
-    public string? FailureReason { get; init; }
-    public string? ActorUserName { get; init; }
-    public string? TargetUserName { get; init; }
-    public string? IpAddress { get; init; }
-    public DateTime OccurredAtUtc { get; init; }
-    public bool Forwarded { get; init; }
-}

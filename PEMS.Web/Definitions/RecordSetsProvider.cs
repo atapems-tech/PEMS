@@ -48,8 +48,8 @@ public sealed class RecordSetsProvider(IServiceScopeFactory scopes) : IGridDataP
         IReadOnlyList<IReadOnlyDictionary<string, object?>> rows = run[request.Parameters.GetValueOrDefault("rows") ?? ""]
             .Select(r => (IReadOnlyDictionary<string, object?>)columns.ToDictionary(c => c, c => Sent(r.GetValueOrDefault(c)), StringComparer.Ordinal)).ToList();
         // a value a set reads itself (param:name, posted.name) is an argument, not a column filter
-        rows = NamedRows.Narrow(rows, request.Grid.Search, request.Grid.Filters.Where(f => columns.Contains(f.Field) && !texts.Any(t => t.Contains("posted." + f.Field, StringComparison.Ordinal) || t.TrimEnd('?') == "param:" + f.Field)));
-        return (ComputedSources.Page(rows, request.Grid).Cast<object>().ToList(), rows.Count);
+        rows = GridRows.Narrow(rows, request.Grid.Search, request.Grid.Filters.Where(f => columns.Contains(f.Field) && !texts.Any(t => t.Contains("posted." + f.Field, StringComparison.Ordinal) || t.TrimEnd('?') == "param:" + f.Field)));
+        return (GridRows.Page(rows, request.Grid).Cast<object>().ToList(), rows.Count);
     }
 
     private static object? Sent(object? value) => value is System.Collections.IEnumerable and not string ? RecordSets.TextOf(value) : value;

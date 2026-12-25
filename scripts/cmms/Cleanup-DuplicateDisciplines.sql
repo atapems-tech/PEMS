@@ -1,8 +1,8 @@
 /*
   PEMS CMMS - C18: duplicate seeded disciplines (for example two "Electrical", "Process", "Piping", "Civil").
 
-  Cause: the legacy HasData rows use codes EL/PR/PI/CV/... while DisciplineSeeder used to compare ONLY codes, so it added MECH/ELEC/PROC/PIP/CIV... as a
-  second discipline. DisciplineSeeder now treats a default as present when an existing discipline has the same code, the same code in ImportAliases,
+  Cause: the legacy HasData rows use codes EL/PR/PI/CV/... while the discipline seeder used to compare ONLY codes, so it added MECH/ELEC/PROC/PIP/CIV... as a
+  second discipline. The shipped list organization-disciplines treats a default as present when an existing discipline has the same code, the same code in ImportAliases,
   or the same name (new databases no longer get duplicates). This script handles databases that ALREADY contain them.
 
   SAFE BY DESIGN

@@ -287,8 +287,6 @@ html[dir="rtl"][data-theme="turquoise"] .pems-sidebar .nav-link.active {
 [data-theme="turquoise"] .pems-page-title { color: var(--pems-text); }
 [data-theme="turquoise"] .pems-page-section { color: var(--pems-text-muted); }
 [data-theme="turquoise"] .section-title { color: var(--pems-turquoise-bright); }
-[data-theme="turquoise"] .vs-panel__title .bi,
-[data-theme="turquoise"] .vs-section__title .bi { color: var(--pems-gold); }
 
 /* --- Tables: کدر؛ هدر با خط فیروزه‌ای، ردیف انتخاب‌شده با لبه‌ی فیروزه‌ای در سمت شروع --- */
 [data-theme="turquoise"] .table-enterprise,
@@ -347,9 +345,7 @@ html[dir="rtl"][data-theme="turquoise"] .table-enterprise tbody tr[aria-selected
    دکمه‌های اصلی ناحیه‌ی Admin) یک ظاهر می‌گیرند. --- */
 [data-theme="turquoise"] .btn-pems-solid,
 [data-theme="turquoise"] .vs-page .btn-pems-solid,
-[data-theme="turquoise"] .vs-btn--primary,
 [data-theme="turquoise"] .btn-pems,
-[data-theme="turquoise"] .admin-page .btn-primary,
 [data-theme="turquoise"] .admin-page-shell .btn-pems-solid,
 [data-theme="turquoise"] .admin-area .btn-pems-solid {
     background: linear-gradient(135deg, var(--pems-gold-hi), var(--pems-gold-lo));
@@ -359,9 +355,7 @@ html[dir="rtl"][data-theme="turquoise"] .table-enterprise tbody tr[aria-selected
     box-shadow: 0 6px 16px rgba(201, 143, 42, .22);
 }
 
-[data-theme="turquoise"] .btn-pems-solid:hover, [data-theme="turquoise"] .btn-pems-solid:focus,
-[data-theme="turquoise"] .vs-btn--primary:hover, [data-theme="turquoise"] .btn-pems:hover,
-[data-theme="turquoise"] .admin-page .btn-primary:hover, [data-theme="turquoise"] .admin-page-shell .btn-pems-solid:hover {
+[data-theme="turquoise"] .btn-pems-solid:hover, [data-theme="turquoise"] .btn-pems-solid:focus, [data-theme="turquoise"] .btn-pems:hover, [data-theme="turquoise"] .admin-page-shell .btn-pems-solid:hover {
     background: linear-gradient(135deg, #ffe08b, var(--pems-gold));
     color: var(--pems-on-gold);
     opacity: 1;
@@ -463,28 +457,10 @@ html[dir="rtl"][data-theme="turquoise"] .table-enterprise tbody tr[aria-selected
 /* وضعیت «معوق» (مکاتبات و ...): متن + آیکون با رنگ متنی AA */
 [data-theme="turquoise"] .pems-due-overdue { color: var(--pems-chart-danger-text); }
 
-/* --- Workspace (.vs-*): پیل‌ها هم‌رنگ Badge ها؛ «chip/دکمه‌ی خطر» به‌جای #ba1a1a (≈۳:۱ روی تیره) رنگ متنی AA می‌گیرد --- */
-[data-theme="turquoise"] .vs-pill--neutral { background: #1b3441; color: #dcebea; }
-[data-theme="turquoise"] .vs-pill--info    { background: #1b3566; color: #d3e3ff; }
-[data-theme="turquoise"] .vs-pill--success { background: #123f2e; color: #bdf2d3; }
-[data-theme="turquoise"] .vs-pill--warning { background: #4d3a12; color: #ffe0a6; }
-[data-theme="turquoise"] .vs-pill--danger  { background: #5a211d; color: #ffd6d1; }
-[data-theme="turquoise"] .vs-chip { background: var(--pems-elev-1); }
-[data-theme="turquoise"] .vs-chip--danger { border-color: #ff8f84; color: #ff8f84; }
-[data-theme="turquoise"] .vs-btn { background: var(--pems-elev-1); }
-[data-theme="turquoise"] .vs-btn--danger:hover { border-color: #ff8f84; color: #ff8f84; }
-[data-theme="turquoise"] .vs-icon-btn { background: var(--pems-table-header-bg); }
-
 /* --- ناحیه‌ی Administration: هدر صفحه با شیب فیروزه‌ای (نه مس) و نشان لاجورد/فیروزه‌ای (آیکون سفید ≥۴.۸:۱) --- */
 [data-theme="turquoise"] .admin-area .admin-hero {
     background: linear-gradient(135deg, var(--pems-elev-1), rgba(27, 197, 179, .09));
     box-shadow: inset 0 1px 0 var(--pems-glass-highlight), 0 12px 28px rgba(0, 0, 0, .34);
-}
-
-[data-theme="turquoise"] .admin-area .admin-hero .admin-hero-icon {
-    background: linear-gradient(135deg, var(--pems-turquoise-dark), var(--pems-lapis));
-    color: #fff;
-    box-shadow: 0 0 0 1px rgba(229, 176, 74, .6);
 }
 
 /* =========================================================================================

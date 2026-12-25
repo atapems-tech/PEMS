@@ -13,6 +13,13 @@
       "context": "HoldResolution",
       "name": "Goods receipt - Hold resolution",
       "description": "Hold quantity of an approved goods receipt waits for the Warehouse Manager to accept or reject it (SCRUM-473).",
+      "contract": {
+        "objectType": "IrnHold",
+        "actions": [
+          "Complete",
+          "Cancel"
+        ]
+      },
       "origin": {
         "kind": "workflow",
         "key": "warehouse-irn-hold-resolution",
@@ -22,7 +29,8 @@
           "name",
           "description",
           "stages",
-          "transitions"
+          "transitions",
+          "contract"
         ]
       }
     },

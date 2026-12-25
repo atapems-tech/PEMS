@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
-using PEMS.Application.Imports;
 using PEMS.Persistence.Context;
 using PEMS.UI.Abstractions;
 
@@ -122,7 +121,7 @@ public abstract class StagedImportAction(IServiceScopeFactory scopes, string key
 /// into the target <c>recordType</c>, stamping <c>committedRecordId</c> on each staged row and marking the batch <c>Committed</c>.
 /// SCRUM-1305 (IA3): v2. With <c>profile</c> it reads the profile from the stage action (an old batch keeps the commit's own parameters); it follows the plan of
 /// <see cref="StagedImportCommit.Plan"/> (rows, all-or-nothing or group; parents before children; a partial commit of the chosen rows) in one transaction, with the
-/// rollups, the named <c>hooks.commit</c> step and the batch update inside it; updates of existing rows; the batch stays <c>InReview</c> while rows are pending.
+/// rollups and the batch update inside it; updates of existing rows; the batch stays <c>InReview</c> while rows are pending.
 /// </summary>
 public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : StagedImportAction(scopes, HandlerKey, StagedImportGate.Commit)
 {
@@ -299,18 +298,4 @@ public sealed class StagedImportReadGrant : IRowGrantSource
         }
         return granted;
     }
-}
-
-/// <summary>SCRUM-1305: runs a named import step (<see cref="IImportStep"/>) of the scope; a step that is not registered refuses the run.</summary>
-internal static class StagedImportSteps
-{
-    public static async Task<(ImportStepResult? Result, TranslatableText? Refusal)> RunAsync(IServiceProvider services, string name, ImportStepCall call, CancellationToken ct)
-    {
-        var step = services.GetServices<IImportStep>().FirstOrDefault(s => string.Equals(s.Name, name, StringComparison.Ordinal));
-        if (step is null) return (null, Msg($"The import step {name} is not available.", $"گام ایمپورت {name} در دسترس نیست."));
-        var result = await step.RunAsync(call, ct);
-        return result.Refused ? (result, TranslatableText.Of(("en", result.RefusedEn ?? result.RefusedFa), ("fa", result.RefusedFa ?? result.RefusedEn))) : (result, null);
-    }
-
-    public static TranslatableText Text(ImportStepError e) => Msg(e.En, e.Fa);
 }

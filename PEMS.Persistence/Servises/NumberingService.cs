@@ -68,37 +68,13 @@ public class NumberingService : INumberingService
     private Task<NumberingScheme?> ActiveSchemeAsync(string documentType) =>
         _context.NumberingSchemes.AsNoTracking().FirstOrDefaultAsync(x => x.DocumentType == documentType && x.IsActive);
 
-    /// <summary>
-    /// شمارنده‌ی دامنه‌ی الگو را اتمیک بالا می‌برد و شماره را می‌سازد. اگر شماره‌ی ساخته‌شده از قبل در جدول خودِ سند هست (شماره‌ی دستی،
-    /// واردشده یا قالب قدیمی هم‌شکل)، شماره‌ی بعدی گرفته می‌شود تا هرگز تکراری صادر نشود.
-    /// </summary>
+    /// <summary>Raises the counter of the scheme's scope and builds the number. Whether a record already has it is asked by the caller, who knows the model (<c>RecordNumbers.NextFreeAsync</c>).</summary>
     private async Task<string> NextFromSchemeAsync(NumberingScheme scheme, NumberingContext context)
     {
         var now = DateTime.Now;
-        var scope = NumberingPattern.ScopeKey(scheme, now, context);
         var config = new Config(Prefix(scheme.DocumentType), scheme.PadWidth, false);
-        for (var attempt = 0; attempt < MaxSkips; attempt++)
-        {
-            var number = NumberingPattern.Format(scheme, now, context, await NextValueAsync(scheme.DocumentType, scope, config));
-            if (!await NumberExistsAsync(scheme.DocumentType, number))
-                return number;
-        }
-        throw new InvalidOperationException(T($"شماره‌گذاری {scheme.DocumentType}: پس از {MaxSkips} تلاش شماره‌ی آزاد پیدا نشد؛ الگو را بررسی کنید.", $"Numbering {scheme.DocumentType}: no free number was found after {MaxSkips} attempts; check the pattern."));
+        return NumberingPattern.Format(scheme, now, context, await NextValueAsync(scheme.DocumentType, NumberingPattern.ScopeKey(scheme, now, context), config));
     }
-
-    private const int MaxSkips = 500;
-
-    /// <summary>آیا این شماره در جدول خودِ نوع سند ثبت شده است؟ (برای نوع‌های بدون جدول شناخته‌شده: خیر)</summary>
-    private Task<bool> NumberExistsAsync(string documentType, string number) => documentType switch
-    {
-        "ProcurementPackage" => _context.ProcurementPackages.AnyAsync(x => x.PackageNumber == number),
-        "MaterialRequisition" => _context.MaterialRequisitions.AnyAsync(x => x.MRNumber == number),
-        "PurchaseOrder" => _context.PurchaseOrders.AnyAsync(x => x.PoNumber == number),
-        "Contract" => _context.Contracts.AnyAsync(x => x.ContractNo == number),
-        "Tender" => _context.Tenders.AnyAsync(x => x.TenderNumber == number),
-        "Bid" => _context.Bids.AnyAsync(x => x.BidNumber == number),
-        _ => Task.FromResult(false),
-    };
 
     private async Task<int> NextValueAsync(string documentType, string scope, Config config)
     {

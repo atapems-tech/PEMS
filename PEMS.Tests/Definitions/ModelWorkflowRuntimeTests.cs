@@ -20,7 +20,7 @@ public sealed class ModelWorkflowRuntimeTests
             { "slug": "closed", "title": { "en": "Closed", "fa": "بسته" }, "final": true } ],
           "transitions": [
             { "slug": "close", "title": { "en": "Close", "fa": "بستن" }, "from": [ "open" ], "to": "closed", "roles": [ "Desk.Agent" ], "condition": "record.score > 2",
-              "effects": [ { "kind": "set-field", "field": "closed-at", "value": "now" }, { "kind": "call", "function": "desk.close-ticket" } ] },
+              "effects": [ { "kind": "set-field", "field": "closed-at", "value": "now" } ] },
             { "slug": "archive", "title": { "en": "Archive", "fa": "بایگانی" }, "from": [ "open" ], "to": "old" },
             { "slug": "drop", "title": { "en": "Drop", "fa": "کنار گذاشتن" }, "from": [ "open" ], "to": "closed", "retired": true },
             { "slug": "reopen", "title": { "en": "Reopen", "fa": "بازگشایی" }, "from": [ "closed" ], "to": "open" } ] }

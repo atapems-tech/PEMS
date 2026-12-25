@@ -312,8 +312,8 @@ public class ThemeContrastTests
         var rules = Rules("pems-glass.css");
         foreach (var selector in new[]
         {
-            "[data-theme=\"turquoise\"] .btn-pems-solid", "[data-theme=\"turquoise\"] .vs-btn--primary", "[data-theme=\"turquoise\"] .btn-pems",
-            "[data-theme=\"turquoise\"] .admin-page .btn-primary", "[data-theme=\"turquoise\"] .admin-page-shell .btn-pems-solid"
+            "[data-theme=\"turquoise\"] .btn-pems-solid", "[data-theme=\"turquoise\"] .btn-pems",
+            "[data-theme=\"turquoise\"] .admin-page-shell .btn-pems-solid"
         })
         {
             var rule = rules.FirstOrDefault(r => r.Selector == selector && r.Body.Contains("linear-gradient"));

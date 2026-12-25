@@ -34,27 +34,6 @@ internal static class PemsList
         s.InnerHtml.Append(text);
         return s;
     }
-
-    /// <summary>An icon-only tool button or link, with its label as tool tip and for screen readers.</summary>
-    public static TagBuilder IconTool(string tag, string icon, string label)
-    {
-        var b = new TagBuilder(tag);
-        b.AddCssClass("lp-icon-btn");
-        if (tag == "button") b.Attributes["type"] = "button";
-        b.Attributes["title"] = label;
-        b.InnerHtml.AppendHtml(Icon(icon));
-        b.InnerHtml.AppendHtml(Hidden(label));
-        return b;
-    }
-
-    public static void Become(TagHelperOutput output, string tag, string cssClass)
-    {
-        output.TagName = tag;
-        output.TagMode = TagMode.StartTagAndEndTag;
-        // a class written on the tag by the page is kept after the component's own classes
-        var own = output.Attributes.TryGetAttribute("class", out var existing) ? " " + existing.Value : "";
-        output.Attributes.SetAttribute("class", cssClass + own);
-    }
 }
 
 /// <summary>What the list tag helpers share: render the component for a tag and replace the tag with it.</summary>

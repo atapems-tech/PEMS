@@ -53,8 +53,6 @@ public sealed class TenderShippedTests
         var persistence = typeof(PEMS.Persistence.Context.PEMSDbContext).Assembly;
         foreach (var name in new[] { "ContractCreationScope", "ContractCreatorEvents", "ContractCreationLocks" })
             Assert.Null(persistence.GetType("PEMS.Persistence.Services." + name));
-        Assert.DoesNotContain(ShippedKinds.ModuleQueries(), q => q.Name.StartsWith("supply.tender", StringComparison.Ordinal));
-        Assert.DoesNotContain(ShippedKinds.ModuleFunctions(), f => f.Name.StartsWith("supply.tender", StringComparison.Ordinal));
     }
 
     [Fact]

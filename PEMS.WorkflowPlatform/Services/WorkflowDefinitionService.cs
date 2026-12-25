@@ -90,22 +90,6 @@ public class WorkflowDefinitionService : IWorkflowDefinitionService
         return nv;
     }
 
-    public async Task<WorkflowDefinition> CloneDefinitionAsync(int sourceDefinitionId, string newName, WorkflowActor actor, CancellationToken ct = default)
-    {
-        var src = await _db.WorkflowDefinitions.AsNoTracking().FirstOrDefaultAsync(d => d.WorkflowDefinitionId == sourceDefinitionId, ct)
-                  ?? throw new InvalidOperationException(T("تعریف مبدأ یافت نشد.", "Source definition not found."));
-        var srcVersion = await _db.WorkflowVersions.AsNoTracking().Where(v => v.WorkflowDefinitionId == sourceDefinitionId)
-                             .OrderByDescending(v => v.VersionNumber).FirstOrDefaultAsync(ct)
-                         ?? throw new InvalidOperationException(T("تعریف مبدأ هیچ نسخه‌ای ندارد.", "The source definition has no version."));
-
-        var def = await CreateDefinitionAsync(newName, src.Category, src.Module, src.Description, actor, ct);
-        var nv = await CopyStructureAsync(srcVersion, def.WorkflowDefinitionId, 1, $"Cloned from definition {src.WorkflowDefinitionId} v{srcVersion.VersionNumber}", ct);
-        WorkflowConfigAuditWriter.Add(_db, WorkflowConfigAuditActions.DefinitionCloned, actor, def.WorkflowDefinitionId, nv.WorkflowVersionId,
-            previous: $"{src.WorkflowDefinitionId}", current: $"{def.WorkflowDefinitionId}");
-        await _db.SaveChangesAsync(ct);
-        return def;
-    }
-
     /// <summary>کپی ساختار با نگاشت شناسه‌ها. فقط Stage/Transition (شامل تنظیمات تایید، نقش/کاربر، SLA، Escalation، اعلان، شرط، مجوز).</summary>
     private async Task<WorkflowVersion> CopyStructureAsync(WorkflowVersion src, int targetDefinitionId, int number, string? summary, CancellationToken ct)
     {

@@ -41,7 +41,7 @@ public static class RecordWholeList
             rows.AddRange(items.OfType<IReadOnlyDictionary<string, object?>>());
             if (items.Count < GridRequest.MaxPageSize || rows.Count >= total) break;
         }
-        var kept = NamedRows.Narrow(rows, null, mine);
-        return (ComputedSources.Page(kept, request.Grid with { Sort = sort }).Cast<object>().ToList(), kept.Count);
+        var kept = GridRows.Narrow(rows, null, mine);
+        return (GridRows.Page(kept, request.Grid with { Sort = sort }).Cast<object>().ToList(), kept.Count);
     }
 }

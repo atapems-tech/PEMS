@@ -137,17 +137,6 @@ public sealed class GridQueryTests
         Assert.Equal(new[] { "C-28", "C-26", "C-22", "C-20", "C-16" }, page);
     }
 
-    [Fact]
-    public void The_csv_export_quotes_cells_keeps_persian_text_and_neutralises_formulas()
-    {
-        var bytes = GridCsv.Write(["Name", "Note"], [["پمپ", "say \"hi\", ok"], ["=SUM(A1)", null], [new DateTime(2026, 3, 5, 14, 30, 0), 5.5d]]);
-        Assert.Equal(new byte[] { 0xEF, 0xBB, 0xBF }, bytes.Take(3));
-        var text = System.Text.Encoding.UTF8.GetString(bytes[3..]);
-        Assert.Contains("پمپ,\"say \"\"hi\"\", ok\"", text);
-        Assert.Contains("'=SUM(A1),", text);
-        Assert.Contains("2026-03-05 14:30,5.5", text);
-    }
-
     /// <summary>SCRUM-1133: a page link sends a filter of any operator with a parameter that may be blank.</summary>
     [Theory]
     [InlineData("opt-gt:2", "gt", "2")]

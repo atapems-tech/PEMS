@@ -152,6 +152,7 @@ public class FilesController : Controller
         return (true, null);
     }
 
+    /// <summary>The discipline rule for the files of an engineering document. It names the model until its <c>attachments</c> carry the rule (guideline 10 section 0.2e).</summary>
     private async Task<(bool Allowed, string? Reason)> CheckEngineeringDocumentAccessAsync(int documentId)
     {
         var document = await _context.Documents

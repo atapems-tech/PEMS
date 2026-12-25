@@ -73,7 +73,7 @@ public class WorkflowLegacyCompatibilityTests : IDisposable
     {
         await SeedAllAsync();
         var runtime = new WorkflowRuntimeService(_ctx);
-        var id = await runtime.StartInstanceAsync("WorkOrder", "WorkOrder", 1, WorkOrderReviewFlow.Category, null, 1, new[] { "Discipline:1" });
+        var id = await runtime.StartInstanceAsync("WorkOrder", "WorkOrder", 1, "MultiDisciplineReview", null, 1, new[] { "Discipline:1" });
         var inst = await _ctx.WorkflowInstances.FirstAsync(i => i.WorkflowInstanceId == id);
         Assert.Null(inst.WorkflowBindingId);
         Assert.Equal("Running", inst.Status);

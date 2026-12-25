@@ -22,7 +22,7 @@ public static class OrgSeed
             db.EmployeeAssignments.Add(new EmployeeAssignment
             {
                 PositionId = positions[i].PositionId, EmployeeId = employees[i], IsActive = true, IsPrimary = true,
-                AssignmentType = EmployeeAssignmentTypes.Primary, StartDate = DateTime.Now.AddYears(-1)
+                AssignmentType = "Primary", StartDate = DateTime.Now.AddYears(-1)
             });
         await db.SaveChangesAsync();
         return positions.Select(p => p.PositionId).ToList();

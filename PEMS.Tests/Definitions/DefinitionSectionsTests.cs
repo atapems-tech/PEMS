@@ -513,17 +513,6 @@ public sealed class DefinitionSectionsTests : IDisposable
         Assert.Null(await new RecordTypeRegistry(new MemoryStore(model)).GetAsync("survey-response", CancellationToken.None));
     }
 
-    [Fact]
-    public async Task An_old_workflow_cut_over_to_a_flow_is_found_by_its_old_key()
-    {
-        var old = Def("workflow", "erm-approval", "{\"module\":\"Erm\",\"context\":\"Approval\",\"name\":\"x\",\"stages\":[],\"transitions\":[]}");
-        var flow = Def("workflow", "maturity.assessment", "{\"slug\":\"assessment\",\"model\":\"assessment\",\"legacy\":{\"workflow\":\"maturity-assessment\"}}");
-        var store = new MemoryStore(old, flow);
-        Assert.Equal("maturity.assessment", (await ConvertedKeys.FlowOfWorkflowAsync(store, "maturity-assessment"))?.Key);
-        Assert.Null(await ConvertedKeys.FlowOfWorkflowAsync(store, "erm-approval"));
-        Assert.Null(await ConvertedKeys.ModelOfRecordTypeAsync(store, "maturity-assessment"));
-    }
-
     // ---- SCRUM-1315: the four kinds stored ----
 
     [Fact]
@@ -615,6 +604,15 @@ public sealed class DefinitionSectionsTests : IDisposable
     }
 
     [Fact]
+    public void SCRUM_766_a_module_that_is_switched_off_stays_off_and_gets_the_products_settings()
+    {
+        static JsonObject Module(string enabled, string settings) => O($$$"""{"module":{"slug":"m","enabled":{{{enabled}}},"origin":{"kind":"module","key":"m","props":["enabled","settings"]}},"settings":{{{settings}}}}""");
+        var up = DefinitionMembers.Upgrade("module", "m", Module("true", """{"old":1}"""), Module("false", """{"old":1}"""), Module("true", """{"new":2}"""))!;
+        Same("""{"enabled":false,"settings":{"new":2}}""", DefinitionSections.Head("module", "m", O(up.PayloadJson))!.PayloadJson);
+        Assert.Equal(["module m"], up.Kept);
+    }
+
+    [Fact]
     public void SCRUM_1316_a_flat_same_key_row_goes_into_the_head_of_its_container_and_an_unchanged_one_takes_the_container()
     {
         var flatShipped = O("""{"titleField":"name","fields":[{"name":"name"}]}""");
@@ -679,6 +677,7 @@ internal static class SpecSections
             ["start"] = ("flow", "start"),   // guideline 14 row added by SCRUM-1080 (flow.start)
             ["rows"] = ("rows", null),   // row added by SCRUM-1250 (wave 2, Tasks): the P17 rows part of a flow
             ["facts"] = ("facts", null),   // row added by SCRUM-1069: what a flow reads besides the record's own fields
+            ["contract"] = ("flow", "contract"),   // row added by SCRUM-766: what the module's definitions rely on in the workflow
         },
         ["module"] = new() { ["enabled"] = ("module", "enabled"), ["enabledFrom"] = ("module", "enabledFrom"), ["order"] = ("module", "order"), ["settings"] = ("settings", null) },   // SCRUM-1250 (wave 2f, Help)
     };

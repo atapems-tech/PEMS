@@ -37,10 +37,3 @@ public class LetterReview : BaseEntity
 
     public bool IsActive { get; set; } = true;
 }
-
-public static class LetterReviewDecisions
-{
-    public const string Approved = "Approved";
-    public const string ReturnedForRevision = "ReturnedForRevision";
-    public const string Rejected = "Rejected";
-}

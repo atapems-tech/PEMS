@@ -101,7 +101,7 @@ public static class RecordWrites
                 Next => await FieldNormalize.PlaceNextAsync(db, type, row, ct),
                 Codec => FieldCodecs.Encode(services, type, parameters, row),
                 Rank => await PlaceAsync(db, type, row, null, ct),
-                Scheme => await RecordNumberScheme.ApplyAsync(services, type, row),
+                Scheme => await RecordNumberScheme.ApplyAsync(services, type, row, (field, number) => RecordNumbers.TakenAsync(db, type, field, number, null, userName, ct)),
                 Gate => gate?.Invoke(),
                 LookupsExist => await LookupsExistAsync(services, db, type, parameters, row, null, ct),
                 Rules => null,

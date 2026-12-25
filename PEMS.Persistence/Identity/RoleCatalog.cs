@@ -48,11 +48,7 @@ public static class RoleCatalog
         string Description,
         string Domain,
         string Category,
-        int SortOrder)
-    {
-        /// <summary>کلید منبع بومی‌سازی: Role_MNT_Manager_Name / Role_MNT_Manager_Desc.</summary>
-        public string ResourceKey => Name.Replace('.', '_');
-    }
+        int SortOrder);
 
     public static readonly RoleDefinition[] Definitions =
     {

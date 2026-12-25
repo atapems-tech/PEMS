@@ -118,14 +118,6 @@ public class RecordHtmlTests
 
     // the grid column of an html field shows plain text (the binding of A13 calls this)
     [Fact]
-    public void The_plain_text_of_a_value_has_no_tags_and_keeps_its_lines()
-    {
-        Assert.Equal("سلام desk\nHello & bye", RecordHtml.PlainText(Sanitizer, "<p dir=\"rtl\">سلام <strong>desk</strong></p><p>Hello &amp; bye</p><script>alert(1)</script>"));
-        Assert.Equal(string.Empty, RecordHtml.PlainText(Sanitizer, "<p><br></p>"));
-        Assert.Equal(string.Empty, RecordHtml.PlainText(Sanitizer, null));
-    }
-
-    [Fact]
     public void IsHtml_reads_the_field_format()
     {
         Assert.True(RecordHtml.IsHtml("html"));

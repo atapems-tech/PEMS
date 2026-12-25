@@ -102,8 +102,6 @@ html[dir="rtl"]:is([data-theme="light"], [data-theme="dark"]) .table-enterprise 
 [data-theme="dark"] .modal-backdrop { --bs-backdrop-bg: var(--pems-color-04070b); --bs-backdrop-opacity: .7; }
 
 /* chip/دکمه‌ی خطر: #ba1a1a (۲.۵:۱ روی تیره) → رنگ متنی AA */
-[data-theme="dark"] .vs-chip--danger { border-color: var(--pems-chart-danger-text); color: var(--pems-chart-danger-text); }
-[data-theme="dark"] .vs-btn--danger:hover { border-color: var(--pems-chart-danger-text); color: var(--pems-chart-danger-text); }
 [data-theme="dark"] .pems-due-overdue { color: var(--pems-chart-danger-text); }
 [data-theme="dark"] .btn-outline-danger {
     --bs-btn-color: var(--pems-color-ff8f84); --bs-btn-border-color: rgba(255, 143, 132, .55);

@@ -101,16 +101,13 @@ public static class DataCell
 
     /// <summary>Several parts in one cell: <c>DataCell.Group(a.Module, " - ", a.RequestNumber)</c>.</summary>
     public static CellNode Group(params object?[] parts) => new CellGroup(Parts(parts));
-    /// <summary>A span: <c>DataCell.Span("text-danger", DataCell.Icon("bi-x"), " ", Localizer["Yes"])</c>; <see cref="WithTitle"/> and <see cref="WithDir"/> add the attributes.</summary>
+    /// <summary>A span: <c>DataCell.Span("text-danger", DataCell.Icon("bi-x"), " ", Localizer["Yes"])</c>; <see cref="WithTitle"/> adds a title.</summary>
     public static CellSpan Span(string? css, params object?[] parts) => new(css, Parts(parts));
     public static CellSpan WithTitle(this CellSpan span, string? title) => span with { Title = title };
-    public static CellSpan WithDir(this CellSpan span, string? dir) => span with { Dir = dir };
     /// <summary>Another element than span: strong, small, em, bdi, pre or div.</summary>
     public static CellSpan WithTag(this CellSpan span, string tag) => span with { Tag = tag is "strong" or "small" or "em" or "bdi" or "pre" or "div" ? tag : "span" };
     /// <summary>A button-styled link: <c>DataCell.ButtonLink(Url.Action("Details", new { id = r.Id }), "primary", Size.Small, true, null, Localizer["Open"])</c> (tone as on pems-button, "none" when css carries the colour).</summary>
     public static CellButton ButtonLink(string? href, string tone, Size size, bool outline, string? css, params object?[] parts) => new(href, tone, size, outline, css, false, Parts(parts));
-    /// <summary>A link with only the page's classes (no btn classes), as <c>pems-button plain="true" as="a"</c>.</summary>
-    public static CellButton PlainLink(string? href, string? css, params object?[] parts) => new(href, "primary", Size.Medium, false, css, true, Parts(parts));
     /// <summary>An extra attribute on a button link (title, aria-label, target, rel).</summary>
     public static CellButton WithAttr(this CellButton button, string name, string? value) => button with { Attrs = new Dictionary<string, string>(button.Attrs ?? new Dictionary<string, string>()) { [name] = value ?? "" } };
     /// <summary>An icon (<c>bi bi-name</c>) with optional extra classes.</summary>

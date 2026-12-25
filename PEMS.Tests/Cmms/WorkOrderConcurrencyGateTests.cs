@@ -96,7 +96,7 @@ public class WorkOrderConcurrencyGateTests : IAsyncLifetime
             {
                 await using var ctx = new PEMSDbContext(Options(new BarrierInterceptor(barrier)));
                 var rt = new WorkflowRuntimeService(ctx);
-                try { await rt.StartInstanceAsync(WorkOrderReviewFlow.Module, ReviewType, id, WorkOrderReviewFlow.Category, null, null, ["Discipline:1"]); results.Add(null); }
+                try { await rt.StartInstanceAsync("WorkOrder", ReviewType, id, "MultiDisciplineReview", null, null, ["Discipline:1"]); results.Add(null); }
                 catch (Exception ex) { results.Add(ex); }
             }
             await Task.WhenAll(Task.Run(One), Task.Run(One));

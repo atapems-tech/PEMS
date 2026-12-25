@@ -1,7 +1,7 @@
 # path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
 PEMS.UI/Components/ActionButtonOptions.cs | clean | 27677f874e |  | 
 PEMS.UI/Components/BadgeOptions.cs | clean | aa8a475b08 |  | 
-PEMS.UI/Components/BlockOptions.cs | clean | d76aba9273 |  | 
+PEMS.UI/Components/BlockOptions.cs | clean | 0b6a356fbe |  | 
 PEMS.UI/Components/ButtonOptions.cs | clean | c3cea10d22 |  | 
 PEMS.UI/Components/ButtonState.cs | clean | c4f54dec57 |  | 
 PEMS.UI/Components/ChatPanelOptions.cs | clean | cc244f5de3 |  | 
@@ -10,7 +10,7 @@ PEMS.UI/Components/ContentBlocksOptions.cs | clean | 8a64d97cb5 |  |
 PEMS.UI/Components/ContextOptions.cs | clean | 2d32b6a7a9 |  | 
 PEMS.UI/Components/ControlState.cs | clean | 56a38fdb98 |  | 
 PEMS.UI/Components/DataGridOptions.cs | clean | 26b232b5be |  | 
-PEMS.UI/Components/DataTableOptions.cs | clean | fc7643dc51 |  | 
+PEMS.UI/Components/DataTableOptions.cs | clean | 6d6ef2e7ea |  | 
 PEMS.UI/Components/DataViewOptions.cs | clean | 40bfbef1e3 |  | 
 PEMS.UI/Components/FieldState.cs | clean | a22984cf3b |  | 
 PEMS.UI/Components/FieldWatchTexts.cs | clean | aa23a8ae08 |  | 
@@ -131,7 +131,7 @@ PEMS.UI/Components/PemsRelatedSave.razor | clean | 19ab75914d |  |
 PEMS.UI/Components/PemsRelatedTable.razor | clean | 9b33c37b62 |  | 
 PEMS.UI/Components/PemsRow.razor | clean | 38b27733d5 |  | 
 PEMS.UI/Components/PemsScriptIsland.razor | clean | 8eecb9d86d |  | 
-PEMS.UI/Components/PemsScriptTemplates.razor | clean | 36dd198933 |  | 
+PEMS.UI/Components/PemsScriptTemplates.razor | clean | ea6b1db99d |  | 
 PEMS.UI/Components/PemsSecretReveal.razor | clean | 2bdc98cadf |  | 
 PEMS.UI/Components/PemsSecurityKeyForm.razor | clean | fce78eddfb |  | 
 PEMS.UI/Components/PemsSideLink.razor | clean | 4405db21db |  | 

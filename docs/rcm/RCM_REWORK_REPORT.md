@@ -48,7 +48,7 @@ Branch: `feat/cmms-passport-global-page-header` (working tree; nothing committed
 
 ## 3. Deliverables
 
-* EF migration `20261013070629_RcmClassLevelStrategy` (additive only; data migration = `PEMS.Persistence/DataMigrations/RcmDataMigrationSql.cs`, idempotent, never deletes).
+* EF migration `20261013070629_RcmClassLevelStrategy` (additive only; data migration = `PEMS.Migrations/Migrations/Data/RcmDataMigrationSql.cs`, idempotent, never deletes).
 * `scripts/rcm/` — `Invoke-RcmDryRun.ps1`, `Apply-RcmMigration.ps1`, `Invoke-RcmDisciplineCleanup.ps1`, `New-RcmPatchSet.ps1`, SQL files. **Run order on PEMSDB:** dry-run → discipline dry-run → (backup) → `Apply-RcmMigration.ps1 -Execute`.
 * **Note:** PEMSDB is behind the working tree — migrations 20261010…20261012 (other in-progress work) will be applied by the same `database update`.
 * Dry-run on PEMSDB: 7 legacy strategies → 7 assignments, 3 plans linked, 1 strategy → Draft, 1 plan stops generating (plan 5), 0 failure modes map to the catalogue (all 7 enter the review queue).

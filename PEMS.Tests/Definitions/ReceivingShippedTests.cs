@@ -113,7 +113,7 @@ public sealed class ReceivingShippedTests
                 var state = states[random.Next(states.Length)];
                 var closed = state == "Closed"; var resolved = closed && hold > 0 && random.Next(2) == 0;
                 return new PoLineReceipt(state, 1, received, closed ? accepted : null, closed ? received - accepted - hold : null, closed ? hold : null, resolved ? hold - heldBack : null, resolved ? heldBack : null, resolved,
-                    random.Next(3) switch { 0 => IrnRejectionActions.CloseShort, 1 => IrnRejectionActions.Replace, _ => null });
+                    random.Next(3) switch { 0 => "CloseShort", 1 => "Replace", _ => null });
             }).ToList();
             var expected = PoLineSupply.Compute(ordered, lines);
             var row = new Dictionary<string, object?> { ["id"] = 1, ["quantity"] = ordered, ["inspectedTenders"] = 0, ["material-item"] = 5, ["inspection-released-at"] = null };

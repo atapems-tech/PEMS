@@ -151,7 +151,7 @@ public class RcmRealSqlTests
         var connection = ctx.Database.GetDbConnection();
         await connection.OpenAsync();
         await using var command = connection.CreateCommand();
-        command.CommandText = RcmDataMigrationSql.DryRunReportSql;
+        command.CommandText = await File.ReadAllTextAsync(Path.Combine(SupportedReleases.RepoRoot(), "scripts", "rcm", "rcm-dry-run-report.sql"));
         await using var reader = await command.ExecuteReaderAsync();
         var rows = 0;
         while (await reader.ReadAsync()) rows++;

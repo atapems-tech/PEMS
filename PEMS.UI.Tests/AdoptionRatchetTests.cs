@@ -187,7 +187,6 @@ public sealed class AdoptionRatchetTests
         }
 
         foreach (var f in Directory.EnumerateFiles(Path.Combine(root, "PEMS.Web", "Views"), "*.cshtml", SearchOption.AllDirectories)) Scan(f, true);
-        foreach (var f in Directory.EnumerateFiles(Path.Combine(root, "PEMS.Web", "Areas"), "*.cshtml", SearchOption.AllDirectories)) Scan(f, true);
         foreach (var f in Directory.EnumerateFiles(Path.Combine(root, "PEMS.Web", "wwwroot", "js"), "*.js", SearchOption.AllDirectories)) Scan(f, false);
         foreach (var f in Directory.EnumerateFiles(Path.Combine(root, "PEMS.UI", "wwwroot"), "*.js", SearchOption.TopDirectoryOnly)) Scan(f, false, library: true);   // SCRUM-509: the library scripts count too
         return result;

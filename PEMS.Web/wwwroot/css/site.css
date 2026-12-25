@@ -5,28 +5,25 @@
 /* The Light and Dark token blocks (:root, [data-theme="dark"], :root[data-theme="dark"]) moved to PEMS.UI/wwwroot/tokens.css
    (served as /_content/PEMS.UI/tokens.css and linked before this file). */
 
-
 /* =========================================
    Theme Engine (Multi-Theme Support)
    ========================================= */
-
 
 /* The turquoise, ocean, warm and midnight theme blocks moved to PEMS.UI/wwwroot/tokens.css (SCRUM-476), same order, appended after the
    Light and Dark blocks; admin.css and pems-glass.css still load after and override as before. */
 
     /* Bootstrap Overrides for Dark/Midnight/Turquoise Modes */
-    [data-theme="dark"] body, [data-theme="midnight"] body, [data-theme="turquoise"] body {
+    [data-theme="dark"] body, [data-theme="turquoise"] body {
         color: var(--pems-text);
     }
 
     [data-theme="dark"] .table, [data-theme="dark"] .table td, [data-theme="dark"] .table th,
-    [data-theme="midnight"] .table, [data-theme="midnight"] .table td, [data-theme="midnight"] .table th,
     [data-theme="turquoise"] .table, [data-theme="turquoise"] .table td, [data-theme="turquoise"] .table th {
         color: var(--pems-text);
         background-color: var(--pems-surface);
     }
 
-    [data-theme="dark"] .table, [data-theme="midnight"] .table, [data-theme="turquoise"] .table {
+    [data-theme="dark"] .table, [data-theme="turquoise"] .table {
         --bs-table-bg: var(--pems-surface);
         --bs-table-color: var(--pems-text);
         --bs-table-striped-bg: rgba(255, 255, 255, 0.03);
@@ -36,20 +33,20 @@
         --bs-table-border-color: var(--pems-surface-border);
     }
 
-    [data-theme="dark"] .table-enterprise thead th, [data-theme="midnight"] .table-enterprise thead th,
+    [data-theme="dark"] .table-enterprise thead th,
     [data-theme="turquoise"] .table-enterprise thead th {
         background: var(--pems-table-header-bg);
         color: var(--pems-text);
     }
 
-    [data-theme="dark"] .form-control, [data-theme="dark"] .form-select, [data-theme="midnight"] .form-control, [data-theme="midnight"] .form-select,
+    [data-theme="dark"] .form-control, [data-theme="dark"] .form-select,
     [data-theme="turquoise"] .form-control, [data-theme="turquoise"] .form-select {
         background-color: var(--pems-surface);
         border-color: var(--pems-surface-border);
         color: var(--pems-text);
     }
 
-    [data-theme="dark"] .modal-content, [data-theme="dark"] .dropdown-menu, [data-theme="midnight"] .modal-content, [data-theme="midnight"] .dropdown-menu,
+    [data-theme="dark"] .modal-content, [data-theme="dark"] .dropdown-menu,
     [data-theme="turquoise"] .modal-content, [data-theme="turquoise"] .dropdown-menu {
         background-color: var(--pems-surface);
         color: var(--pems-text);
@@ -636,36 +633,6 @@ html[dir="rtl"] .pems-sidebar .collapse .nav-link {
     text-decoration: underline;
 }
 
-/* Status Badges - طبق قرارداد badge-status-* موجود در admin.css (EDMS) - همین‌جا برای واژگان
-   عمومی CMMS (بند ۱۰ سند وظیفه) بسط داده شد، نه یک سیستم جدا. حالت‌هایی که از قبل با
-   bg-success/bg-secondary/bg-primary/bg-danger/bg-warning استاندارد Bootstrap به‌درستی نگاشت
-   می‌شدند (Active/Inactive/Completed/Approved/Rejected/Draft/Pending/Submitted/Warning/Error)
-   عمداً دوباره تعریف نشدند - این‌جا فقط حالت‌های صنعتی/CMMS که Bootstrap معادل مستقیم ندارد. */
-.badge-status-Released {
-    background: var(--pems-color-0d9488);
-    color: var(--pems-color-fff);
-}
-
-.badge-status-InProgress {
-    background: var(--pems-color-2563eb);
-    color: var(--pems-color-fff);
-}
-
-.badge-status-Cancelled {
-    background: var(--pems-color-6b7280);
-    color: var(--pems-color-fff);
-}
-
-.badge-status-Overdue {
-    background: var(--pems-color-dc2626);
-    color: var(--pems-color-fff);
-}
-
-.badge-status-DueSoon {
-    background: var(--pems-color-f59e0b);
-    color: var(--pems-color-1b2733);
-}
-
 /* =========================================
    Article body - sanitized HTML of a context article (IRichTextSanitizerService)
    ========================================= */
@@ -688,7 +655,6 @@ html[dir="rtl"] .pems-sidebar .collapse .nav-link {
     color: var(--pems-text-muted);
     margin: 0.75em 0;
 }
-
 
 /* Global page header: one compact row (title + muted module label). Replaces the old breadcrumb chain + duplicate H1. */
 .pems-page-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 12px; }
@@ -739,4 +705,3 @@ main.pems-content:focus { outline: none; }
 }
 .pems-sidebar.collapsed .pems-sb-search,
 .pems-sidebar.collapsed .pems-sb-status { display: none; }
-

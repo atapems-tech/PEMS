@@ -49,11 +49,4 @@ public class UserRoleAssignmentSynchronizer : IUserRoleAssignmentSynchronizer
         if (changes > 0) await _ctx.SaveChangesAsync(ct);
         return changes;
     }
-
-    public async Task<IReadOnlyList<int>> FindStaleMirrorsAsync(CancellationToken ct = default)
-    {
-        var pairs = (await _ctx.UserRoles.AsNoTracking().Select(ur => new { ur.UserId, ur.RoleId }).ToListAsync(ct)).Select(x => (x.UserId, x.RoleId)).ToHashSet();
-        return (await _ctx.RoleAssignments.AsNoTracking().Where(a => a.IsActive).ToListAsync(ct))
-            .Where(a => IsMirror(a) && !pairs.Contains((a.UserId, a.RoleId))).Select(a => a.RoleAssignmentId).ToList();
-    }
 }

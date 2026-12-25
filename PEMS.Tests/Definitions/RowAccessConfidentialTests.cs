@@ -105,49 +105,4 @@ public sealed class RowAccessConfidentialTests
     [Fact]
     public void No_user_sees_no_row_of_the_everyone_rules()
         => Assert.Equal("((1 = 0) OR (([status] IS NULL OR [status] NOT IN (@p0, @p1)) AND 1 = 0))", Condition(Bound([], withEntity: true), "Clerk", null).Sql);
-
-    private sealed class Pdf : INamedDownload, ICodePermission
-    {
-        public string Name => "corr.note-pdf";
-        public string? Permission(IReadOnlyDictionary<string, object?> input) => "Correspondence.View";
-        public Task<NamedFunctionResult> RunAsync(NamedFunctionCall call, CancellationToken ct)
-            => Task.FromResult(NamedFunctionResult.Download(new NamedFunctionDownload("note.pdf", "application/pdf", [1, 2, 3], Inline: true)));
-    }
-
-    private sealed class Close : INamedFunction, ICodePermission
-    {
-        public string Name => "corr.close-note";
-        public string? Permission(IReadOnlyDictionary<string, object?> input) => "Correspondence.Approve";
-        public Task<NamedFunctionResult> RunAsync(NamedFunctionCall call, CancellationToken ct) => Task.FromResult(NamedFunctionResult.Done);
-    }
-
-    private static JsonObject Action(string function, bool? get)
-        => new() { ["handler"] = FunctionCallAction.HandlerKey, ["parameters"] = get is null ? new JsonObject { ["function"] = function } : new JsonObject { ["function"] = function, ["get"] = get.Value } };
-
-    [Fact]
-    public void Only_a_function_that_answers_a_file_may_run_by_GET()
-    {
-        using var services = new ServiceCollection().AddSingleton<INamedFunction, Pdf>().AddSingleton<INamedFunction, Close>().BuildServiceProvider();
-        Assert.True(FunctionCallAction.ServableByGet(Action("corr.note-pdf", true), services));
-        Assert.False(FunctionCallAction.ServableByGet(Action("corr.note-pdf", false), services));
-        Assert.False(FunctionCallAction.ServableByGet(Action("corr.note-pdf", null), services));
-        Assert.False(FunctionCallAction.ServableByGet(Action("corr.close-note", true), services));   // a function that may write stays POST only
-        Assert.False(FunctionCallAction.ServableByGet(Action("corr.unknown", true), services));
-    }
-
-    [Fact]
-    public void get_is_a_flag_of_function_call()
-    {
-        var handler = new FunctionCallAction(null!);
-        Assert.Empty(handler.ValidateParameters(new JsonObject { ["function"] = "corr.note-pdf", ["get"] = true }));
-        Assert.Contains(handler.ValidateParameters(new JsonObject { ["function"] = "corr.note-pdf", ["get"] = "yes" }), e => e.Pointer == "/get");
-    }
-
-    [Fact]
-    public void A_download_answer_carries_its_file()
-    {
-        var answer = NamedFunctionResult.Download(new NamedFunctionDownload("note.pdf", "application/pdf", [1], Inline: true));
-        Assert.True(answer.Ok);
-        Assert.Equal(("note.pdf", "application/pdf", true), (answer.File!.FileName, answer.File.ContentType, answer.File.Inline));
-    }
 }

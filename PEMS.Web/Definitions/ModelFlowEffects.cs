@@ -18,7 +18,7 @@ public static partial class ModelFlows
         => FlowUser.ForAsync(db, invocation.UserName, invocation.Roles,
             new[] { effect.Values, effect.Set }.OfType<JsonObject>().SelectMany(o => o.Select(p => KindChecks.Str(p.Value))), ct);
 
-    /// <summary>One effect of <paramref name="transition"/>, inside the move's transaction (SCRUM-1304 B7: a call gets the move's services, which its tests show).</summary>
+    /// <summary>One effect of <paramref name="transition"/>, inside the move's transaction.</summary>
     public static async Task<ActionOutcome?> RunEffectAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, Dictionary<string, object?> row, RecordField statusField,
         FlowTransition transition, string? from, FlowEffect effect, ActionInvocation invocation, CancellationToken ct, IReadOnlyDictionary<string, object?>? matched = null)
     {
@@ -48,12 +48,6 @@ public static partial class ModelFlows
             case "notify":
                 await NotifyAsync(services, db, type, id, transition, effect, invocation, ct);
                 return null;
-            case "call":
-                if (Function(services, effect.Function) is not { } function)
-                    return ActionOutcome.Refused(Msg($"The function '{effect.Function}' is not registered.", $"تابع «{effect.Function}» ثبت نشده است."));
-                var result = await function.RunAsync(new NamedFunctionCall(type.Key, id, new Dictionary<string, object?>(row, StringComparer.Ordinal), transition.Slug, from, transition.To,
-                    invocation.UserName, invocation.Roles, services), ct);
-                return result.Ok ? null : ActionOutcome.Refused(ReasonOf(result));
             default:
                 // SCRUM-1250 (ERP round 1): allocate, consume, release and settle (RecordAllocations)
                 return effect.Raw is { } raw ? await RecordAllocations.RunAsync(services, db, type, id, row, statusField, raw, invocation, ct) : NotSetUp();

@@ -305,9 +305,9 @@ public static class ModelViews
     /// </summary>
     public static IReadOnlyList<string> MoveSteps(string? mode) => mode switch
     {
-        "span" => ["phase-guard", "duration", "row", "deny", "guards", "check", "write"],
-        "day" => ["phase-guard", "row", "duration", "deny", "guards", "check", "write"],
-        "lane" => ["phase-guard", "row", "deny", "guards", "check", "write"],
+        "span" => ["phase-guard", "duration", "row", "deny", "guards", "write"],
+        "day" => ["phase-guard", "row", "duration", "deny", "guards", "write"],
+        "lane" => ["phase-guard", "row", "deny", "guards", "write"],
         _ => [],
     };
 

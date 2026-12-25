@@ -34,65 +34,10 @@
     --pems-row-hover: rgba(217, 140, 43, 0.08);
 }
 
-/* Ocean Mode (آبی پلاستیکی) */
-[data-theme="ocean"] {
-    --pems-navy: #0c4a6e;
-    --pems-navy-2: #075985;
-    --pems-navy-dark: #082f49;
-    --pems-accent: #06b6d4;
-    --pems-accent-dark: #0891b2;
-    --pems-steel: #64748b;
-    --pems-bg: #f0f9ff;
-    --pems-surface: #ffffff;
-    --pems-surface-border: #bae6fd;
-    --pems-text: #0c4a6e;
-    --pems-text-muted: #64748b;
-    --pems-topbar-bg: #f0f9ff;
-    --pems-topbar-border: #bae6fd;
-    --pems-table-header-bg: #e0f2fe;
-    --pems-row-hover: rgba(6, 182, 212, 0.08);
-}
-
-/* Warm Mode (گرم و خاکی) */
-[data-theme="warm"] {
-    --pems-navy: #4a2c17;
-    --pems-navy-2: #5c3a23;
-    --pems-navy-dark: #2e1a0e;
-    --pems-accent: #d97706;
-    --pems-accent-dark: #b45309;
-    --pems-steel: #78716c;
-    --pems-bg: #fafaf9;
-    --pems-surface: #ffffff;
-    --pems-surface-border: #e7e5e4;
-    --pems-text: #4a2c17;
-    --pems-text-muted: #78716c;
-    --pems-topbar-bg: #ffffff;
-    --pems-topbar-border: #e7e5e4;
-    --pems-table-header-bg: #f5f5f4;
-    --pems-row-hover: rgba(217, 119, 6, 0.08);
-}
-
-/* Midnight Mode (تاریک آبی) */
-[data-theme="midnight"] {
-    --pems-bg: #0f172a;
-    --pems-surface: #1e293b;
-    --pems-surface-border: #334155;
-    --pems-text: #f1f5f9;
-    --pems-text-muted: #94a3b8;
-    --pems-topbar-bg: #1e293b;
-    --pems-topbar-border: #334155;
-    --pems-table-header-bg: #1e293b;
-    --pems-row-hover: rgba(217, 140, 43, 0.12);
-    --pems-navy: #e2e8f0;
-    --pems-navy-dark: #0f172a;
-    --pems-accent: #f59e0b;
-}
-
     /* Override های مشترک برای تمام تم‌های تاریک - طبق «PEMS Global Three-Theme Design System»:
        turquoise هم یک تم تیره است (پایه گرافیت/زغالی)، پس دقیقاً همین Override های مشترک را
        لازم دارد - نه یک بلوک جدای تکراری. */
     [data-theme="dark"] body,
-    [data-theme="midnight"] body,
     [data-theme="turquoise"] body {
         color: var(--pems-text);
     }
@@ -100,9 +45,6 @@
     [data-theme="dark"] .table,
     [data-theme="dark"] .table td,
     [data-theme="dark"] .table th,
-    [data-theme="midnight"] .table,
-    [data-theme="midnight"] .table td,
-    [data-theme="midnight"] .table th,
     [data-theme="turquoise"] .table,
     [data-theme="turquoise"] .table td,
     [data-theme="turquoise"] .table th {
@@ -111,7 +53,6 @@
     }
 
     [data-theme="dark"] .table,
-    [data-theme="midnight"] .table,
     [data-theme="turquoise"] .table {
         --bs-table-bg: var(--pems-surface);
         --bs-table-color: var(--pems-text);
@@ -123,7 +64,6 @@
     }
 
     [data-theme="dark"] .table-enterprise thead th,
-    [data-theme="midnight"] .table-enterprise thead th,
     [data-theme="turquoise"] .table-enterprise thead th {
         background: var(--pems-table-header-bg);
         color: var(--pems-text);
@@ -131,8 +71,6 @@
 
     [data-theme="dark"] .form-control,
     [data-theme="dark"] .form-select,
-    [data-theme="midnight"] .form-control,
-    [data-theme="midnight"] .form-select,
     [data-theme="turquoise"] .form-control,
     [data-theme="turquoise"] .form-select {
         background-color: var(--pems-surface);
@@ -142,8 +80,6 @@
 
     [data-theme="dark"] .modal-content,
     [data-theme="dark"] .dropdown-menu,
-    [data-theme="midnight"] .modal-content,
-    [data-theme="midnight"] .dropdown-menu,
     [data-theme="turquoise"] .modal-content,
     [data-theme="turquoise"] .dropdown-menu {
         background-color: var(--pems-surface);
@@ -323,20 +259,6 @@ body {
             text-align: center;
             font-size: 15px;
             opacity: 0.9;
-        }
-
-    .pems-sidebar .nav-group-toggle {
-        cursor: pointer;
-    }
-
-        .pems-sidebar .nav-group-toggle .chevron {
-            margin-right: auto;
-            transition: transform .15s ease-in-out;
-            font-size: 11px;
-        }
-
-        .pems-sidebar .nav-group-toggle[aria-expanded="true"] .chevron {
-            transform: rotate(90deg);
         }
 
     .pems-sidebar .nav-subitem {
@@ -587,50 +509,6 @@ html[dir="rtl"] .kpi-value {
 
 .bg-icon-slate {
     background: linear-gradient(135deg,#64748b,#334155);
-}
-
-/* استاتوس‌های رنگی */
-.badge-status-Draft {
-    background: #94a3b8;
-}
-
-.badge-status-Submitted {
-    background: #f59e0b;
-    color: #1b2733;
-}
-
-.badge-status-Approved {
-    background: #22c55e;
-}
-
-.badge-status-Rejected {
-    background: #ef4444;
-}
-
-.badge-status-Issued {
-    background: #2E75B6;
-}
-
-.badge-status-Checked {
-    background: #17a2b8;
-}
-
-.badge-status-Superseded {
-    background: #8b95a1;
-}
-
-.badge-status-IDCReview {
-    background: #f59e0b;
-    color: #1b2733;
-}
-
-.badge-status-ReviseResubmit {
-    background: #fb923c;
-    color: #1b2733;
-}
-
-.badge-status-ClientApproved {
-    background: #16a34a;
 }
 
 /* =========================

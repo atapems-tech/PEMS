@@ -42,7 +42,6 @@ public sealed class OfflineAssetsTests
         var patterns = new (string Folder, string Pattern)[]
         {
             (Path.Combine(web, "Views"), "*.cshtml"),
-            (Path.Combine(web, "Areas"), "*.cshtml"),
             (Path.Combine(web, "wwwroot", "js"), "*.js"),
             (Path.Combine(web, "wwwroot", "css"), "*.css"),
             (ui, "*.cshtml"), (ui, "*.razor"), (ui, "*.css"), (ui, "*.js"),

@@ -101,7 +101,7 @@ public class KpiTileComponentTests
     public async Task Compact_AddsItsClass_AndToneColoursTheValue()
     {
         var html = await Run(new PemsKpiTileTagHelper(Renderer) { Label = "Difference", Compact = true, Tone = "danger" }, "1.500");
-        Assert.StartsWith("<div class=\"kpi-card kpi-card--compact\"><div><div class=\"kpi-value text-danger\">1.500</div>", html);
+        Assert.StartsWith("<div class=\"kpi-card kpi-card--compact kpi-card--danger\"><div><div class=\"kpi-value kpi-value--danger\">1.500</div>", html);
         Assert.Contains("<div class=\"kpi-value\">0</div>", await Run(new PemsKpiTileTagHelper(Renderer) { Label = "Difference", Tone = "" }, "0"));
         var css = File.ReadAllText(Path.Combine(RepoRoot(), "PEMS.Web", "wwwroot", "css", "admin.css"));
         Assert.Contains(".kpi-card--compact .kpi-value { font-size: 18px; }", css);

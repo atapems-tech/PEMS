@@ -20,7 +20,6 @@ public static partial class EngineRegistrations
         AddFlow(services);
         AddComponents(services);
         AddCutover(services);
-        AddFunctions(services);   // SCRUM-1318 (W0-1): every named function of the home PEMS.Web/Functions/<Module>/ (EngineRegistrations.Functions.cs)
         return services;
     }
 
@@ -47,8 +46,6 @@ public static partial class EngineRegistrations
     static partial void AddImports(IServiceCollection services);
     static partial void AddComponents(IServiceCollection services);
     static partial void AddCutover(IServiceCollection services);
-    // SCRUM-1318 (W0-1): the home of the module functions; one generic scan, so no module adds a line here or in Program.cs
-    static partial void AddFunctions(IServiceCollection services);
     static partial void AddModelSearch(IServiceCollection services);
     static partial void AddModelJobs(IServiceCollection services, IConfiguration configuration);
     static partial void AddFlowJobs(IServiceCollection services, IConfiguration configuration);

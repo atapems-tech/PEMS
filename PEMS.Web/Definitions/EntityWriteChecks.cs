@@ -46,9 +46,8 @@ public abstract partial class EntityWriteAction
         CheckExists(p["exists"], entity, errors);
         CheckFallbacks(p["fallbacks"], entity, errors);
         if (p["tree"] is { } tree && !IsTree(tree, entity)) errors.Add(UnknownField("/tree/parent", $"tree is {{ parent }}: a nullable property of {entity.Name} holding the key of its parent row."));
-        // SCRUM-1320: or { function, args } without a model: a named function of the home, called as function.call calls it (train 7: one action handler)
-        if (p["validate"] is { } validate && !(validate is JsonObject v && (v["model"] is null ? IsNamed(v["function"]) : IsNamed(v["model"]) && IsNamed(v["action"]))))
-            errors.Add(new("/validate", "wrong-validate", "Def_Err_Type", "validate is an object { model, action, args }: a service operation that runs before the write (or { function, args }: a named function)."));
+        if (p["validate"] is { } validate && !(validate is JsonObject v && IsNamed(v["model"]) && IsNamed(v["action"])))
+            errors.Add(new("/validate", "wrong-validate", "Def_Err_Type", "validate is an object { model, action, args }: a service operation that runs before the write."));
         return errors;
     }
 

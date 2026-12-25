@@ -133,12 +133,25 @@ public sealed class PmPlanGenerationShippedTests
     public void The_priority_comes_from_the_consequence_and_the_criticality(string? consequence, string? criticality, string expected)
         => Assert.Equal(expected, Made(Now, Plan(("consequence", consequence), ("class", criticality)))["priority"]);
 
-    [Fact]
-    public void Every_old_consequence_label_of_the_code_map_gives_the_level_of_its_code()
-    {
-        foreach (var (label, code) in PEMS.Application.Common.LegacyMaps.ConsequenceMap)
-            Assert.Equal(Made(Now, Plan(("consequence", code)))["priority"], Made(Now, Plan(("consequence", label)))["priority"]);
-    }
+    [Theory]
+    [InlineData("safety", "Safety")]
+    [InlineData("ایمنی", "Safety")]
+    [InlineData("environmental", "Environmental")]
+    [InlineData("environment", "Environmental")]
+    [InlineData("زیستمحیطی", "Environmental")]
+    [InlineData("محیطزیست", "Environmental")]
+    [InlineData("operational", "Operational")]
+    [InlineData("production", "Operational")]
+    [InlineData("عملیاتی", "Operational")]
+    [InlineData("تولیدی", "Operational")]
+    [InlineData("economic", "NonOperational")]
+    [InlineData("nonoperational", "NonOperational")]
+    [InlineData("اقتصادی", "NonOperational")]
+    [InlineData("غیرعملیاتی", "NonOperational")]
+    [InlineData("hidden", "Hidden")]
+    [InlineData("پنهان", "Hidden")]
+    public void An_old_consequence_label_gives_the_level_of_its_code(string label, string code)
+        => Assert.Equal(Made(Now, Plan(("consequence", code)))["priority"], Made(Now, Plan(("consequence", label)))["priority"]);
 
     [Theory]
     [InlineData("Operational", "B", "High")]

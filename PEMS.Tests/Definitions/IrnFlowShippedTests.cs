@@ -175,14 +175,14 @@ public sealed class IrnFlowShippedTests
             Assert.All(steps, s => Assert.Empty(handlers[s["handler"]!.GetValue<string>()].ValidateParameters(s["parameters"]!.AsObject())));
             var where = steps[1]["parameters"]!["measures"]![0]!["where"]!;
             Assert.Equal((0, true, true), (where["hold-quantity"]!["gt"]!.GetValue<int>(), where["hold-resolved-at"]!["null"]!.GetValue<bool>(), where["is-active"]!.GetValue<bool>()));
-            Assert.Equal(IrnHoldResolutionFlow.BusinessObjectType, steps[2]["parameters"]!["objectType"]!.GetValue<string>());
+            Assert.Equal("IrnHold", steps[2]["parameters"]!["objectType"]!.GetValue<string>());
         }
         var (start, done) = (Steps("irn-approve")[2], Steps("irn-resolve-hold")[2]);
         Assert.Equal((true, false), (Runs(start, "2"), Runs(start, "0")));
         Assert.Equal((false, true), (Runs(done, "1"), Runs(done, "0")));
         Assert.Equal(("skip", "skip", "literal:Complete"), (done["parameters"]!["idle"]!.GetValue<string>(), done["parameters"]!["unavailable"]!.GetValue<string>(), done["values"]!["actionType"]!.GetValue<string>()));
         var workflow = ShippedDefinitions.Load("workflow", start["parameters"]!["workflow"]!.GetValue<string>())["payload"]!;
-        Assert.Equal((IrnHoldResolutionFlow.Module, IrnHoldResolutionFlow.Category), (workflow["module"]!.GetValue<string>(), workflow["context"]!.GetValue<string>()));
+        Assert.Equal(("IRN", "HoldResolution"), (workflow["module"]!.GetValue<string>(), workflow["context"]!.GetValue<string>()));
     }
 
     [Fact]
@@ -211,7 +211,7 @@ public sealed class IrnFlowShippedTests
     {
         var web = typeof(RecordPosting).Assembly;
         Assert.Null(web.GetType("PEMS.Web.Functions.Warehouse.IrnReceiptService"));
-        Assert.Null(typeof(PEMS.Application.Interfaces.INamedQuery).Assembly.GetType("PEMS.Application.Interfaces.IIrnReceiptService"));
+        Assert.Null(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly.GetType("PEMS.Application.Interfaces.IIrnReceiptService"));
         var catalog = OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly, web);
         foreach (var gone in new[] { "Submit", "Cancel", "Disposition", "DispositionLines", "Approve", "ResolveHold", "HoldTask" }) Assert.Null(catalog.Get("Irn", gone));
 

@@ -88,11 +88,9 @@ public class EmployeeRoleDisciplineManagementTests
         e.Ctx.UserRoles.RemoveRange(e.Ctx.UserRoles);
         await e.Ctx.SaveChangesAsync();
         Assert.True(await Allowed(e, u.Id, "Thing", "View"));          // STALE grant via the active mirror RoleAssignment (root cause)
-        Assert.Single(await sync.FindStaleMirrorsAsync());
 
         Assert.Equal(1, await sync.SyncAsync(u.Id));
         Assert.False(await Allowed(e, u.Id, "Thing", "View"));         // fixed
-        Assert.Empty(await sync.FindStaleMirrorsAsync());
         var row = await e.Ctx.RoleAssignments.AsNoTracking().SingleAsync();
         Assert.False(row.IsActive); Assert.NotNull(row.EffectiveTo);    // deactivated, never deleted
     }
@@ -285,33 +283,26 @@ public class EmployeeRoleDisciplineManagementTests
     // ------------------------------------------------------------------ Discipline master data
 
     [Fact]
-    public async Task DisciplineMaster_CreateEditDeactivateReactivate_AndUniqueness()
+    public async Task DisciplineMaster_CreateEdit_AndUniqueness()
     {
         var e = NewEnv();
         var svc = new DisciplineMasterService(e.Ctx);
 
-        Assert.True((await svc.CreateAsync("mec", "Mechanical Eng", "desc", "ME, Mech", "m")).Success);
+        Assert.True((await svc.CreateAsync(new("mec", "Mechanical Eng", "desc", "ME, Mech", "m"))).Success);
         var d = await e.Ctx.Disciplines.SingleAsync();
         Assert.Equal("MEC", d.Code); Assert.Equal("M", d.TransmittalCode); Assert.Equal("ME, Mech", d.ImportAliases);
 
-        Assert.Equal("Disc_Err_DuplicateCode", (await svc.CreateAsync("MEC", "Other name", null, null, null)).ErrorKey);
-        Assert.Equal("Disc_Err_DuplicateName", (await svc.CreateAsync("NEW", "mechanical eng", null, null, null)).ErrorKey);
-        Assert.Equal("Disc_Err_AliasConflict", (await svc.CreateAsync("ELE", "Electrical", null, "me", null)).ErrorKey);       // alias clashes with another alias
-        Assert.Equal("Disc_Err_AliasConflict", (await svc.CreateAsync("ELE", "Electrical", null, "MEC", null)).ErrorKey);      // alias clashes with another code
-        Assert.Equal("Disc_Err_Required", (await svc.CreateAsync("", "x", null, null, null)).ErrorKey);
-        Assert.Equal("Disc_Err_TransmittalCode", (await svc.CreateAsync("TTT", "Tx", null, null, "12")).ErrorKey);
+        Assert.Equal("Disc_Err_DuplicateCode", (await svc.CreateAsync(new("MEC", "Other name", null, null, null))).ErrorKey);
+        Assert.Equal("Disc_Err_DuplicateName", (await svc.CreateAsync(new("NEW", "mechanical eng", null, null, null))).ErrorKey);
+        Assert.Equal("Disc_Err_AliasConflict", (await svc.CreateAsync(new("ELE", "Electrical", null, "me", null))).ErrorKey);       // alias clashes with another alias
+        Assert.Equal("Disc_Err_AliasConflict", (await svc.CreateAsync(new("ELE", "Electrical", null, "MEC", null))).ErrorKey);      // alias clashes with another code
+        Assert.Equal("Disc_Err_Required", (await svc.CreateAsync(new("", "x", null, null, null))).ErrorKey);
+        Assert.Equal("Disc_Err_TransmittalCode", (await svc.CreateAsync(new("TTT", "Tx", null, null, "12"))).ErrorKey);
 
-        Assert.True((await svc.CreateAsync("ELE", "Electrical", null, "EL", "e")).Success);
+        Assert.True((await svc.CreateAsync(new("ELE", "Electrical", null, "EL", "e"))).Success);
         var ele = await e.Ctx.Disciplines.SingleAsync(x => x.Code == "ELE");
-        Assert.Equal("Disc_Err_DuplicateCode", (await svc.UpdateAsync(ele.DisciplineId, "MEC", "Electrical", null, null, null)).ErrorKey);   // edit cannot steal a code
-        Assert.True((await svc.UpdateAsync(ele.DisciplineId, "ELE", "Electrical Systems", "d2", "EL, Elec", "E")).Success);                 // editing itself is fine
-
-        Assert.True((await svc.SetActiveAsync(ele.DisciplineId, false)).Success);
-        Assert.False((await e.Ctx.Disciplines.AsNoTracking().SingleAsync(x => x.DisciplineId == ele.DisciplineId)).IsActive);
-        Assert.True((await svc.SetActiveAsync(ele.DisciplineId, true)).Success);
-        Assert.True((await e.Ctx.Disciplines.AsNoTracking().SingleAsync(x => x.DisciplineId == ele.DisciplineId)).IsActive);
-        Assert.Equal(2, (await svc.GetAllAsync()).Count);                                                                                // never deleted
-        Assert.Equal("Disc_Err_NotFound", (await svc.SetActiveAsync(9999, false)).ErrorKey);
+        Assert.Equal("Disc_Err_DuplicateCode", (await svc.ReplaceAsync(ele.DisciplineId, new("MEC", "Electrical", null, null, null), null)).ErrorKey);   // edit cannot steal a code
+        Assert.True((await svc.ReplaceAsync(ele.DisciplineId, new("ELE", "Electrical Systems", "d2", "EL, Elec", "E"), null)).Success);                 // editing itself is fine
     }
 
     [Fact]

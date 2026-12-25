@@ -266,17 +266,6 @@ node tools/js-tests/pems-slug.test.js
 
 This is a list only; nothing is deleted in this PR. Each line is a backlog item: unassigned, no sprint.
 
-**Delete (no test, or a vacuous one):**
-
-| Class | Why |
-|---|---|
-| `PEMS.Tests.Web.CmmsListPagesTests` | 0 tests; its `Pages` list is empty since the CMMS views were deleted. Also remove it from the "list pages" guard in `tools/test-gates/gates.py`, and the "35+ tests, 8 s" row from the guideline 05 table. |
-| `PEMS.Tests.Web.DocumentControlListPagesTests` | 0 tests. |
-| `PEMS.Tests.Web.ProcurementWarehouseListPagesTests` | 0 tests. |
-| `PEMS.Tests.Web.ButtonRoutingRenderTests` | 0 tests. |
-| `PEMS.Tests.Web.AdminBaseDataListPagesTests` | Its `Pages` array is empty, so its one fact checks nothing. |
-| `PEMS.Tests.UnitTest1` | Empty placeholder fact. |
-
 **Rewrite:**
 
 | Class | Change |

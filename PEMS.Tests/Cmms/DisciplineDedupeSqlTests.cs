@@ -2,7 +2,6 @@ using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.Domain.Entities;
-using PEMS.Persistence.Seed;
 using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Cmms;
@@ -45,8 +44,8 @@ public class DisciplineDedupeSqlTests
             var legacyElectrical = await ctx.Disciplines.CountAsync(d => d.Name == "Electrical");
             Assert.Equal(1, legacyElectrical);                                                     // HasData: EL / Electrical
             var sp = new ServiceCollection().AddSingleton(ctx).BuildServiceProvider();
-            await DisciplineSeeder.SeedAsync(sp);
-            await DisciplineSeeder.SeedAsync(sp);                                                  // Idempotent
+            await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(sp, "organization-disciplines");
+            await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(sp, "organization-disciplines");   // Idempotent
 
             foreach (var name in new[] { "Electrical", "Process", "Piping", "Civil" })
                 Assert.Equal(1, await ctx.Disciplines.CountAsync(d => d.Name == name));

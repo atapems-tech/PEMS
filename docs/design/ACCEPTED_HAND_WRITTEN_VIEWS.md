@@ -1,6 +1,6 @@
 # Accepted hand-written views and controllers
 
-Owner decision, 2026-12-09 (SCRUM-1218, SCRUM-1013; answers SCRUM-833). The sprint goal is that forms and pages change by definitions only. The views and controllers below are **accepted as code**. An audit of that goal, a definition-ratchet review and the final cutover (SCRUM-766) **do not count them as gaps**.
+Owner decision, 2026-12-09 (SCRUM-1218, SCRUM-1013; answers SCRUM-833). The sprint goal is that forms and pages change by definitions only. The views and controllers below are **accepted as code**. An audit of that goal and a definition-ratchet review **do not count them as gaps**. The final cutover (SCRUM-766) checked the list: there is no other view and no other controller in `PEMS.Web`, except the two of the REST API below.
 
 > **Owner, 2026-12-16:** being accepted means that the **definition** of such a page may stay in code. It does not mean hand-written markup: the page should be built by our engines from our components, with a definition held in code. So it still works when the definition store is broken.
 
@@ -33,9 +33,10 @@ Owner decision, 2026-12-09 (SCRUM-1218, SCRUM-1013; answers SCRUM-833). The spri
 
 | Group | Views | Controllers (actions) | Why not a definition |
 |---|---|---|---|
-| Engine hosts | `PageHost/Index` | `PageHostController` (1), `FormHostController` (3), `DataHostController` (1), `FileHostController` (1), `FilesController` (1), `DefinitionPreviewHostController` (2), `SearchApiController` (4), `NavigationBadgeController` (1) | They are the engines: they render and serve the definitions. |
+| Engine hosts | `PageHost/Index` | `PageHostController` (1), `FormHostController` (2), `ActionHostController` (2), `FormOptionsController` (1), `PageOptionsController` (1), `ModelApiController` (7), `DataHostController` (1), `FileHostController` (1), `FilesController` (3), `DefinitionPreviewHostController` (2), `SearchApiController` (4), `NavigationBadgeController` (1) | They are the engines: they render and serve the definitions. |
 | Shell | `Shared/_Layout`, `Shared/_AuthLayout`, `Shared/_LayoutEmbed`, `Shared/Error` | `HomeController` (1, forwards to `/p/home`), `CultureController` (1), `ThemeController` (1) | The frame around every page, the language and theme switches, and the error page shown when anything else fails. |
-| Configuration | `Areas/*/Views/_ViewImports`, `Areas/*/Views/_ViewStart` | - | Razor configuration files, not pages. |
+| Configuration | `Views/_ViewImports`, `Views/_ViewStart` | - | Razor configuration files, not pages. |
+| REST API | - | `DefinitionsApiController` (20), `DisciplinesApiController` (6) | Published addresses for other systems ([chapter 8](../guidelines/08-rest-api-standard.md)); no page is behind them. |
 
 The controllers of the pages above stay code too: `AccountController` (9), `WebAuthnController` (3), `AccountRecoveryController` (2), `RecoveryCodesController` (2) and `BreakGlassController` (2). Sign-in and the last way back in must not depend on anything an administrator can change. The numbers are those of `plan/sheets/definition-ratchet.json`.
 
@@ -43,4 +44,4 @@ The controllers of the pages above stay code too: `AccountController` (9), `WebA
 
 * A new view or controller action that is not in this list. The definition ratchet reports it.
 * Hand-written markup in a listed view. The adoption ratchet reports it.
-* Domain logic behind these controllers that belongs to a module (G1, the `*Operations.cs` / `*Service.cs` handlers), tracked by the Robust Flexible DEC issues. The account and security services themselves stay code.
+* Domain logic of a module behind these controllers. None is left; the names that remain in C# stand with their reason in [chapter 10 section 0.2e](../guidelines/10-module-development-pattern.md). The account and security services themselves stay code.

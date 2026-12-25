@@ -13,6 +13,13 @@
       "context": "WarehouseIntake",
       "name": "Warehouse intake of work-order materials",
       "description": "Stock lines of a work order wait for the storekeeper to pick the supplying warehouse (SCRUM-472).",
+      "contract": {
+        "objectType": "WorkOrderMaterialIntake",
+        "actions": [
+          "Complete",
+          "Cancel"
+        ]
+      },
       "origin": {
         "kind": "workflow",
         "key": "warehouse-warehouse-intake",
@@ -22,7 +29,8 @@
           "name",
           "description",
           "stages",
-          "transitions"
+          "transitions",
+          "contract"
         ]
       }
     },

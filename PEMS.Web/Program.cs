@@ -15,7 +15,6 @@ using PEMS.AI.Interfaces;
 using PEMS.AI.Services;
 
 using PEMS.Web.Security;
-using PEMS.Infrastructure.Cache;
 using PEMS.WorkflowPlatform.Interfaces;
 using PEMS.WorkflowPlatform.Services;
 
@@ -103,7 +102,6 @@ builder.Services.AddSingleton<PEMS.Web.Api.ApiIdempotencyStore>();
 
 // Definition store (SCRUM-434, ADR-0010/0011): write service, cached runtime read side, the registered kinds and the limits (Definitions:* settings).
 builder.Services.AddSingleton(builder.Configuration.GetSection("Definitions").Get<PEMS.Application.Definitions.DefinitionLimits>() ?? new PEMS.Application.Definitions.DefinitionLimits());
-builder.Services.AddSingleton(builder.Configuration.GetSection("Validation").Get<PEMS.Application.Validation.ValidationOptions>() ?? new PEMS.Application.Validation.ValidationOptions());
 builder.Services.AddSingleton(builder.Configuration.GetSection("Definitions:Budgets").Get<PEMS.Application.Definitions.PipelineBudgets>() ?? new PEMS.Application.Definitions.PipelineBudgets());
 // SCRUM-576 and 574: compiled render plans and hydrated results per permission set
 builder.Services.AddSingleton<PEMS.Application.Definitions.RenderPlanCache>();
@@ -232,7 +230,6 @@ builder.Services.AddSingleton<PEMS.Web.Definitions.IDataSourceProvider, PEMS.Web
 builder.Services.AddSingleton<PEMS.Web.Definitions.IDataSourceProvider, PEMS.Web.Definitions.OperationFileProvider>();   // 6b: a file or JSON from a read operation, served by GET /x/{key}
 builder.Services.AddSingleton<PEMS.Web.Definitions.IDataSourceProvider, PEMS.Web.Definitions.PdfLayoutProvider>();   // SCRUM-839: the PDF engine (a layout as a data source, served by /x/{key})
 builder.Services.AddScoped<PEMS.Web.Definitions.DataSourceExecutor>();
-builder.Services.AddScoped<PEMS.Application.Interfaces.IDefinedCounts>(sp => (PEMS.Web.Definitions.DefinedReads)sp.GetRequiredService<PEMS.Web.Definitions.IDefinedReads>());   // SCRUM-1250 (wave 2g): the same reader, for the services outside the web project
 builder.Services.AddScoped<PEMS.Web.Definitions.IDefinedReads, PEMS.Web.Definitions.DefinedReads>();   // SCRUM-1250 (wave 2c): code outside the engine reads a source and runs an action by definition
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionService, PEMS.Persistence.Services.DefinitionService>();
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionPublished, PEMS.Persistence.Definitions.AdminDefinitionWriter>();   // SCRUM-1252: a module, model, screen or workflow is written to [admin] (first, so the schema reads it)
@@ -319,34 +316,7 @@ builder.Services.AddHangfire(config => config
 builder.Services.AddHangfireServer();
 
 
-// =========================
-// Caching (طبق Volume II-Bible: "Caching: Redis")
-// =========================
-// اگر Connection String واقعی Redis تنظیم شده باشد از Redis (توزیع‌شده، مناسب چندسروری)
-// استفاده می‌شود؛ در غیر این صورت (پیش‌فرض) از IMemoryCache داخل همان Process - بدون نیاز به
-// نصب/راه‌اندازی هیچ زیرساخت بیرونی. تغییر این تصمیم فقط همین‌جا انجام می‌شود، هیچ سرویس دیگری
-// وابسته به این انتخاب نیست چون همه از طریق ICacheService کار می‌کنند.
-
-var redisConnection = builder.Configuration.GetConnectionString("Redis");
-
 builder.Services.AddMemoryCache();
-
-if (!string.IsNullOrWhiteSpace(redisConnection))
-{
-    builder.Services.AddStackExchangeRedisCache(options =>
-    {
-        options.Configuration = redisConnection;
-    });
-
-    builder.Services.AddScoped<ICacheService, RedisCacheService>();
-}
-else
-{
-    builder.Services.AddScoped<ICacheService, MemoryCacheService>();
-}
-
-
-
 
 // =========================
 // ASP.NET Core Identity (Authentication / Authorization)
@@ -481,7 +451,6 @@ builder.Services.AddScoped<IWorkflowReadModelService, WorkflowReadModelService>(
 
 
 // طبق «PEMS Dynamic Maintenance Organization»
-builder.Services.AddScoped<PEMS.Application.Organization.IOrganizationResolver, OrganizationResolver>();
 
 // SCRUM-470: PO lines, submission and approval by the PO authority table; Procurement__* settings from env
 builder.Services.AddScoped<IAccessControlService, AccessControlService>();
@@ -492,8 +461,6 @@ builder.Services.AddScoped<PEMS.Application.Interfaces.INavigationVisibilityOver
 // طبق «PEMS — Enterprise User-Centric Authorization Workspace Consolidation»: تنها سرویس تازه‌ی این
 // فاز - هم Admin/Authorization موجود، هم Admin/Users/Details تازه، از همین یک سرویس می‌خوانند
 builder.Services.AddScoped<PEMS.Application.Interfaces.IUserAuthorizationSummaryService, PEMS.Persistence.Services.UserAuthorizationSummaryService>();
-builder.Services.AddScoped<PEMS.Application.Interfaces.IRolePermissionAdminService, PEMS.Persistence.Services.RolePermissionAdminService>();
-builder.Services.AddScoped<PEMS.Application.Interfaces.IPermissionMatrixEditor, PEMS.Persistence.Services.PermissionMatrixEditor>();
 builder.Services.AddScoped<IRoleModuleActionService, RoleModuleActionService>();
 builder.Services.AddScoped<IWebAuthnService, WebAuthnService>();
 
@@ -749,7 +716,7 @@ using (var scope = app.Services.CreateScope())
         return moduleDataProblems == 0 ? "all applied" : $"{moduleDataProblems} problem(s), those parts were NOT updated (see the warning above)";
     });
 
-    // SCRUM-1359: the seeders of the modules still in C# (reference rows, roles, workflows, backfills), in their one order; each only adds what is missing
+    // SCRUM-1359: roles, permissions, the reference lists and the backfills, in their one order; each only adds what is missing
     await startReport.RunAsync("seeders", async () =>
     {
     // طبق «PEMS Phase 6B Closure Validation» بند ۳: مکانیزم Development-only برای بازنشانی
@@ -759,13 +726,6 @@ using (var scope = app.Services.CreateScope())
     await DevAdminPasswordReset.ResetIfRequestedAsync(
         scope.ServiceProvider, app.Environment, app.Logger);
 
-    // دپارتمان‌های پیش‌فرض
-    await PEMS.Persistence.Seed.DepartmentSeeder.SeedAsync(scope.ServiceProvider);
-
-    // دیسیپلین‌های مهندسی پیش‌فرض - بدون این Seed، پس از پاک‌سازی دیتابیس Workspace دیسیپلین‌ها
-    // خالی می‌شوند و UI مربوط به default items/discipline list هیچ آیتمی نشان نمی‌دهد.
-    await PEMS.Persistence.Seed.DisciplineSeeder.SeedAsync(scope.ServiceProvider);
-
     // Role Catalog: نقش‌های پایه + متادیتا (فقط افزودنی، Idempotent) - باید قبل از SeedFromLegacyAsync
     // اجرا شود تا RolePermission های نقش‌های تازه‌ساخته‌شده به Grant همگام شوند.
     var roleCatalogResult = await PEMS.Persistence.Seed.RoleCatalogSeeder.SeedAsync(scope.ServiceProvider);
@@ -774,29 +734,17 @@ using (var scope = app.Services.CreateScope())
 
     // طبق سند RBAC-ABAC Authorization Architecture (فاز ۱): داده‌ی RolePermission/
     // RoleModuleAction/AspNetUserRoles بالا را به مدل عمومی جدید (Permission/RolePermissionGrant/
-    // RoleAssignment) کپی می‌کند - باید بعد از دو Seed بالا اجرا شود
+    // RoleAssignment) کپی می‌کند - باید بعد از نقش‌ها اجرا شود
     await PEMS.Persistence.Seed.AccessControlSeeder.SeedFromLegacyAsync(scope.ServiceProvider);
 
-    // SCRUM-1348: the reference lists of the definitions (each names its table) in the order they need each other, after the disciplines and the equipment classes they name and before the links of the failure taxonomy
-    await PEMS.Persistence.Seed.EquipmentClassSeeder.SeedAsync(scope.ServiceProvider);
+    // SCRUM-1348: the reference lists of the definitions (each names its table), in the order they need each other: departments, disciplines, equipment classes, failure modes and the rest
     await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(scope.ServiceProvider);
-    await PEMS.Persistence.Seed.FailureCauseMechanismSeeder.SeedAsync(scope.ServiceProvider);
-    await PEMS.Persistence.Seed.FailureModeSeeder.SeedAsync(scope.ServiceProvider);
 
     // SCRUM-1086: the rule tables that run at the start (record.apply-rules with start), after the coded lists they give a row of
     await PEMS.Web.Definitions.RuleTableRun.StartAsync(scope.ServiceProvider, app.Logger);
 
-    // طبق «PEMS — Work Order Governance Remediation» F1: ممیزی زنده نشان داد هیچ Department ای با
-    // OrganizationDomain='Operations' وجود ندارد - بدون این، گذار Operations Issue/Release برای هیچ
-    // کاربری قابل اجرا نیست. Idempotent؛ هیچ Employee واقعی تخصیص داده نمی‌شود.
-    await PEMS.Persistence.Seed.OperationsOrganizationSeeder.SeedAsync(scope.ServiceProvider);
-
     // SCRUM-103: explicit binding for every module workflow (after all workflow seeders), so Workflow Management can edit them
     await PEMS.Persistence.Seed.WorkflowBindingBackfillSeeder.SeedAsync(scope.ServiceProvider);
-
-    // طبق CMMS Production Baseline v1 بند P0-04: شمارنده‌ی WorkOrder را از روی شماره‌های قدیمی
-    // (پیش از NumberingService) Seed می‌کند تا شماره‌ی بعدی با آن‌ها برخورد نکند.
-    await PEMS.Persistence.Seed.NumberingBackfillSeeder.SeedAsync(scope.ServiceProvider);
     });
 
     // SCRUM-590, B12 (SCRUM-1114, SCRUM-1142): every sidebar item is a published menu definition (a submenu of a module, a place of a model or a screen: SCRUM-1387); the ownership rule of the sync is unchanged
@@ -969,12 +917,6 @@ app.UseHangfireDashboard("/hangfire", new DashboardOptions
 {
     Authorization = new[] { new HangfireDashboardAuthFilter() }
 });
-
-
-app.MapControllerRoute(
-    name: "areas",
-    pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}"
-);
 
 
 app.MapControllerRoute(

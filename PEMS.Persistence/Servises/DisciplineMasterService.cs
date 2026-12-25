@@ -11,44 +11,6 @@ public class DisciplineMasterService : IDisciplineMasterService
 
     public DisciplineMasterService(PEMSDbContext ctx) => _ctx = ctx;
 
-    public async Task<List<DisciplineRow>> GetAllAsync(CancellationToken ct = default)
-    {
-        var empCounts = await _ctx.Employees.AsNoTracking().GroupBy(e => e.DisciplineId).Select(g => new { g.Key, C = g.Count() }).ToDictionaryAsync(x => x.Key, x => x.C, ct);
-        var docCounts = await _ctx.EngineeringDocuments.AsNoTracking().Where(d => d.DisciplineId != null).GroupBy(d => d.DisciplineId!.Value).Select(g => new { g.Key, C = g.Count() }).ToDictionaryAsync(x => x.Key, x => x.C, ct);
-        var rows = await _ctx.Disciplines.AsNoTracking().OrderByDescending(d => d.IsActive).ThenBy(d => d.Name).ThenBy(d => d.Code).ToListAsync(ct);
-        return rows.Select(d => new DisciplineRow(d.DisciplineId, d.Code, d.Name, d.Description, d.ImportAliases, d.TransmittalCode, d.IsActive,
-            empCounts.GetValueOrDefault(d.DisciplineId), docCounts.GetValueOrDefault(d.DisciplineId))).ToList();
-    }
-
-    public async Task<DisciplineOpResult> CreateAsync(string code, string name, string? description, string? importAliases, string? transmittalCode, CancellationToken ct = default)
-    {
-        var (err, c, n, aliases, tc) = await NormalizeAsync(null, code, name, importAliases, transmittalCode, ct);
-        if (err != null) return DisciplineOpResult.Fail(err);
-        _ctx.Disciplines.Add(new Discipline { Code = c, Name = n, Description = Clean(description), ImportAliases = aliases, TransmittalCode = tc, IsActive = true, CreatedDate = DateTime.Now });
-        await _ctx.SaveChangesAsync(ct);
-        return DisciplineOpResult.Ok();
-    }
-
-    public async Task<DisciplineOpResult> UpdateAsync(int disciplineId, string code, string name, string? description, string? importAliases, string? transmittalCode, CancellationToken ct = default)
-    {
-        var d = await _ctx.Disciplines.FirstOrDefaultAsync(x => x.DisciplineId == disciplineId, ct);
-        if (d == null) return DisciplineOpResult.Fail("Disc_Err_NotFound");
-        var (err, c, n, aliases, tc) = await NormalizeAsync(disciplineId, code, name, importAliases, transmittalCode, ct);
-        if (err != null) return DisciplineOpResult.Fail(err);
-        d.Code = c; d.Name = n; d.Description = Clean(description); d.ImportAliases = aliases; d.TransmittalCode = tc;
-        await _ctx.SaveChangesAsync(ct);
-        return DisciplineOpResult.Ok();
-    }
-
-    public async Task<DisciplineOpResult> SetActiveAsync(int disciplineId, bool isActive, CancellationToken ct = default)
-    {
-        var d = await _ctx.Disciplines.FirstOrDefaultAsync(x => x.DisciplineId == disciplineId, ct);
-        if (d == null) return DisciplineOpResult.Fail("Disc_Err_NotFound");
-        d.IsActive = isActive;
-        await _ctx.SaveChangesAsync(ct);
-        return DisciplineOpResult.Ok();
-    }
-
     private static DisciplineDetail ToDetail(Discipline d) =>
         new(d.DisciplineId, d.Code, d.Name, d.Description, d.ImportAliases, d.TransmittalCode, d.IsActive, d.CreatedDate, d.RowVersion);
 

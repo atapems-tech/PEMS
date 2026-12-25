@@ -35,7 +35,8 @@ public sealed class PermissionMatrixDefinitionsTests
     {
         var permissions = new Permissions();
         var sp = new ServiceCollection().AddScoped(_ => PemsDbContextFactory.CreateInMemory("pm-" + Guid.NewGuid())).AddSingleton<IDefinitionAccess>(new Access())
-            .AddSingleton<IPermissionService>(permissions).AddScoped<IPermissionMatrixPageService, PermissionMatrixPageService>().AddSingleton(Operations).BuildServiceProvider();
+            .AddSingleton<IPermissionService>(permissions).AddScoped<IPermissionMatrixPageService, PermissionMatrixPageService>()
+            .AddSingleton<IDefinitionStore>(new PEMS.Tests.TestSupport.StubDefinitionStore(new PublishedDefinition("module", "admin", "core", 1, PEMS.Tests.TestSupport.ShippedDefinitions.Payload("module", "admin").ToJsonString(), "h"))).AddSingleton(Operations).BuildServiceProvider();
         return (sp.GetRequiredService<IServiceScopeFactory>(), permissions);
     }
 

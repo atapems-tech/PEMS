@@ -17,7 +17,4 @@ public interface IRecoveryEventService
 
     /// <summary>تلاش ناموفق: فقط ممیزی (بدون اعلان و بدون ابطال نشست). reason باید یکی از <c>RecoveryFailureReasons</c> باشد، وگرنه «Other» ثبت می‌شود.</summary>
     Task<int> RecordFailureAsync(RecoveryAttempt attempt, string reason, CancellationToken ct = default);
-
-    /// <summary>فهرست رویدادها (جدیدترین اول) برای صفحه‌ی مدیریت. method/result اختیاری.</summary>
-    Task<PagedResult<SecurityEventDto>> GetEventsAsync(string? method, string? result, int page, int pageSize, CancellationToken ct = default);
 }

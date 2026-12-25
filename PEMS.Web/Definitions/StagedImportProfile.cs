@@ -18,7 +18,7 @@ public static class StagedImportProfile
     /// <summary>The parameters an action keeps as its own when it reads a profile: what it works on and where it goes.</summary>
     public static readonly IReadOnlyCollection<string> OwnProperties = ["recordType", "batchField", "redirect", "profile"];
 
-    /// <summary>A profile key or a step name: lowercase slugs, optionally joined by dots (the rule of named functions).</summary>
+    /// <summary>A profile key: lowercase slugs, optionally joined by dots.</summary>
     public static readonly Regex KeyRule = new(@"^[a-z][a-z0-9]*(-[a-z0-9]+)*(\.[a-z][a-z0-9]*(-[a-z0-9]+)*){0,3}$", RegexOptions.Compiled);
 
     public static TranslatableText NotAvailable => Msg("The import profile is not available.", "پروفایل ایمپورت در دسترس نیست.");
@@ -27,7 +27,6 @@ public static class StagedImportProfile
     private static readonly IReadOnlyCollection<string> SheetModes = ["all", "first", "named", "most-rows"];
     private static readonly Regex PropertyName = new("^[A-Za-z][A-Za-z0-9-]{0,63}$", RegexOptions.Compiled);
     private static readonly IReadOnlyCollection<string> MatchWays = ["code", "name", "aliases", "import-aliases", "loose"];
-    private static readonly IReadOnlyCollection<string> Hooks = ["parse", "validate", "commit"];
 
     /// <summary>The <c>profileKey</c> a stage writes on its batch: its <c>profile</c> (its own action key) when given, else the target type's key, as before.</summary>
     public static string BatchKey(JsonObject stage, string targetKey) => EntityJson.Str(stage["profile"]) ?? targetKey;
@@ -153,7 +152,6 @@ public static class StagedImportProfile
         errors.Expect(p["inFileDuplicate"], v => EntityJson.Str(v) is "warn" or "error" or StagedImportUse.Mode, "/inFileDuplicate", "inFileDuplicate is warn, error or use.");
         errors.ExpectOptionalFields(p["conflictOn"], "/conflictOn");
         CheckCommit(p["commit"], errors);
-        CheckHooks(p["hooks"], errors);
         CheckPermissions(p["permissions"], errors);
         errors.Expect(p["template"], v => v is JsonObject t && t["example"] is null or JsonObject && t["order"] is null or JsonArray, "/template", "template is { example: { field: value } }.");
         errors.Expect(p["statuses"], IsTextMap, "/statuses", "statuses maps an outcome to its status text.");
@@ -308,17 +306,7 @@ public static class StagedImportProfile
         errors.ExpectOptionalField(commit["parentKey"], "/commit/parentKey");
         errors.Expect(commit["partial"], IsYesNo, "/commit/partial", "partial is true or false.");
         errors.Expect(commit["auto"], IsYesNo, "/commit/auto", "auto is true or false.");
-        errors.ExpectRange(commit["flush"], 1, 10000, "/commit/flush", "flush is between 1 and 10000 rows.");
         foreach (var name in CatalogInputs.Of("import.profile.commit").Unknown(commit)) errors.Unknown("/commit/" + name, $"'{name}' is not a property of commit.");
-    }
-
-    private static void CheckHooks(JsonNode? node, List<DefinitionFieldError> errors)
-    {
-        errors.Expect(node, v => v is JsonObject, "/hooks", "hooks is { parse, validate, commit }, each the name of an import step.");
-        foreach (var (hook, step) in node as JsonObject ?? [])
-            if (!Hooks.Contains(hook)) errors.Unknown("/hooks/" + hook, $"'{hook}' is not a hook: parse, validate or commit.");
-            else if (EntityJson.Str(step) is not { } name || !KeyRule.IsMatch(name))
-                errors.Add(new("/hooks/" + hook, "invalid-name", "Def_Err_Key", "A hook names an import step (lowercase slugs joined by dots, for example mrs.post-inventory)."));
     }
 
     private static void CheckPermissions(JsonNode? node, List<DefinitionFieldError> errors)

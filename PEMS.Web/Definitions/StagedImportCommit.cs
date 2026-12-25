@@ -18,17 +18,16 @@ public static class StagedImportCommit
 
     public static class Steps
     {
-        public const string Begin = "begin", Unit = "unit", Create = "create", Update = "update", Hook = "hook", Batch = "batch", Commit = "commit";
+        public const string Begin = "begin", Unit = "unit", Create = "create", Update = "update", Batch = "batch", Commit = "commit";
     }
 
-    /// <summary>The <c>commit</c> object of the profile, and its <c>hooks.commit</c> step.</summary>
-    public sealed record Options(string Mode = Rows, string? GroupBy = null, string? ParentKey = null, bool Partial = false, bool Auto = false, int Flush = 0, string? Hook = null)
+    /// <summary>The <c>commit</c> object of the profile.</summary>
+    public sealed record Options(string Mode = Rows, string? GroupBy = null, string? ParentKey = null, bool Partial = false, bool Auto = false)
     {
         public static Options From(JsonObject? p)
         {
             var c = p?["commit"] as JsonObject;
-            return new Options(EntityJson.Str(c?["mode"]) ?? Rows, EntityJson.Str(c?["groupBy"]), EntityJson.Str(c?["parentKey"]), On(c?["partial"]), On(c?["auto"]),
-                WholeNumber(c?["flush"]) ?? 0, EntityJson.Str((p?["hooks"] as JsonObject)?["commit"]));
+            return new Options(EntityJson.Str(c?["mode"]) ?? Rows, EntityJson.Str(c?["groupBy"]), EntityJson.Str(c?["parentKey"]), On(c?["partial"]), On(c?["auto"]));
         }
     }
 
@@ -131,7 +130,6 @@ public static class StagedImportCommit
             }
         }
         else steps.AddRange(ordered.Select(Write));
-        if (options.Hook is not null) steps.Add(new(Steps.Hook));
         steps.Add(new(Steps.Batch));
         steps.Add(new(Steps.Commit));
         return new(steps, options.Mode == AllOrNothing, null);
@@ -238,7 +236,6 @@ public static class StagedImportCommit
         public TranslatableText? Reason;
         public List<TranslatableText> Reasons { get; } = [];
         public List<IReadOnlyDictionary<string, object?>> Written { get; } = [];
-        public List<ImportStepRow> Committed { get; } = [];
         public List<string> Keys { get; } = [];
         /// <summary>SCRUM-1111: the written records with a field that names another line of the file, set when every line is written.</summary>
         public List<(int Id, string Field, string Text)> Lines { get; } = [];
@@ -264,7 +261,6 @@ public static class StagedImportCommit
             Refused += group.Refused;
             Reasons.AddRange(group.Reasons);
             Written.AddRange(group.Written);
-            Committed.AddRange(group.Committed);
             Lines.AddRange(group.Lines);
             foreach (var (staged, target) in group.Ids) Ids[staged] = target;
         }

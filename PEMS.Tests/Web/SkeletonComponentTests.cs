@@ -98,7 +98,6 @@ public class SkeletonComponentTests
     [Theory]
     [InlineData("wwwroot/js/views/shared-context-drawer.js", "PemsSkeleton.show(body, 'card')")]
     [InlineData("wwwroot/js/pems-global-search.js", "PemsSkeleton.show(loading, 'table'")]
-    [InlineData("wwwroot/js/pems-org-position-chart.js", "PemsSkeleton.show(stateEl, \"card\"")]
     public void WaveS1_PanelsShowTheSkeletonWhileLoading(string file, string call)
     {
         var text = File.ReadAllText(Path.Combine(RepoRoot(), "PEMS.Web", file));

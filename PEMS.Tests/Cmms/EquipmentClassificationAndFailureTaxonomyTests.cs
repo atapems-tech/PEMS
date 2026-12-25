@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.Domain.Entities;
-using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 
@@ -20,11 +19,11 @@ public class EquipmentClassificationAndFailureTaxonomyTests
         var ctx = PemsDbContextFactory.CreateInMemory($"Phase2_{dbName}");
         var services = BuildProvider(ctx);
 
-        await DisciplineSeeder.SeedAsync(services);
+        await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "organization-disciplines");
         await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "maintenance-groups");
         await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "maintenance-type");
         await ShippedSeedRows.ApplyAsync(ctx, "maintenance-strategy-types");
-        await EquipmentClassSeeder.SeedAsync(services);
+        await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "maintenance-equipment-classes");
         await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "standard-reference");
         await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "maintenance-activities");
 
@@ -32,8 +31,9 @@ public class EquipmentClassificationAndFailureTaxonomyTests
         await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "failure-mechanism");
         await ShippedSeedRows.ApplyAsync(ctx, "maintenance-failure-effects");
         await ShippedSeedRows.ApplyAsync(ctx, "maintenance-failure-consequences");
-        await FailureCauseMechanismSeeder.SeedAsync(services);
-        await FailureModeSeeder.SeedAsync(services);
+        await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "maintenance-cause-mechanisms");
+        await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "maintenance-failure-modes");
+        await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "maintenance-mode-causes");
         await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "maintenance-pm-templates");
 
         return ctx;
@@ -82,13 +82,13 @@ public class EquipmentClassificationAndFailureTaxonomyTests
         pumpCent.ParentEquipmentClassId = staticEquipment.EquipmentClassId;
         await ctx.SaveChangesAsync();
 
-        await EquipmentClassSeeder.SeedAsync(services);
+        await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "maintenance-equipment-classes");
 
         var reloaded = await ctx.EquipmentClasses.AsNoTracking().SingleAsync(x => x.Code == "PUMP_CENT");
         Assert.Equal(staticEquipment.EquipmentClassId, reloaded.ParentEquipmentClassId);
 
         var countBefore = await ctx.EquipmentClasses.CountAsync();
-        await EquipmentClassSeeder.SeedAsync(services);
+        await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "maintenance-equipment-classes");
         Assert.Equal(countBefore, await ctx.EquipmentClasses.CountAsync());
     }
 

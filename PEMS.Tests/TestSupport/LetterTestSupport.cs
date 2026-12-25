@@ -8,13 +8,6 @@ using Microsoft.AspNetCore.Identity;
 
 namespace PEMS.Tests.TestSupport;
 
-/// <summary>کش بی‌اثر: هر بار Factory را اجرا می‌کند (تا تست‌ها به داده‌ی کهنه‌ی کش وابسته نشوند).</summary>
-public sealed class NoCache : ICacheService
-{
-    public Task<T> GetOrCreateAsync<T>(string key, Func<Task<T>> factory, TimeSpan? expiration = null) => factory();
-    public Task RemoveAsync(string key) => Task.CompletedTask;
-}
-
 /// <summary>INotificationService ثبت‌کننده برای تست سرویس‌های نامه.</summary>
 public sealed class LetterTestNotifications : INotificationService
 {

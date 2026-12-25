@@ -14,7 +14,7 @@ using PEMS.Web.Security;
 
 namespace PEMS.Tests.Cartable;
 
-/// <summary>What the shell and the style sheet of the cartable keep: the retired menu row, the page without a header of its own, and the theme tokens.</summary>
+/// <summary>What the shell keeps: the retired menu row and the page without a header of its own.</summary>
 public class CartableShellTests
 {
     private static string Web(params string[] parts) => File.ReadAllText(Path.Combine(new[] { Environment.GetEnvironmentVariable("PEMS_REPO_ROOT") ?? FindRoot(), "PEMS.Web" }.Concat(parts).ToArray()));
@@ -50,18 +50,5 @@ public class CartableShellTests
         var layout = Web("Views", "Shared", "_Layout.cshtml");
         Assert.DoesNotContain("_PageHeader", layout);
         Assert.DoesNotContain("pems-page-head", layout);
-    }
-
-    [Fact]
-    public void Stylesheet_UsesThemeTokens_AndOverridesThemesWithRootDataTheme()
-    {
-        var css = Web("wwwroot", "css", "pems-cartable.css");
-        Assert.Contains(":root[data-theme=\"dark\"]", css);
-        Assert.Contains(":root[data-theme=\"turquoise\"]", css);
-        Assert.Contains("var(--pems-surface)", css);
-        Assert.DoesNotContain("backdrop-filter", css);                    // would trap dropdowns inside their parent (see the theme cascade note)
-        Assert.DoesNotContain(".ct-count.alert", css);                    // Bootstrap's .alert would restyle it
-        Assert.Contains("prefers-reduced-motion", css);
-        Assert.Contains("@media (max-width: 991.98px)", css);
     }
 }

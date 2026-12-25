@@ -89,35 +89,6 @@ public class RecoveryEventService : IRecoveryEventService
         return ev.SecurityEventId;
     }
 
-    public async Task<PagedResult<SecurityEventDto>> GetEventsAsync(string? method, string? result, int page, int pageSize, CancellationToken ct = default)
-    {
-        page = Math.Max(1, page);
-        pageSize = Math.Clamp(pageSize, 1, MaxPageSize);
-
-        var q = _ctx.SecurityEvents.AsNoTracking().AsQueryable();
-        if (!string.IsNullOrWhiteSpace(method)) q = q.Where(x => x.Method == method);
-        if (!string.IsNullOrWhiteSpace(result)) q = q.Where(x => x.Result == result);
-
-        var total = await q.CountAsync(ct);
-        var rows = await q.OrderByDescending(x => x.OccurredAtUtc).ThenByDescending(x => x.SecurityEventId)
-            .Skip((page - 1) * pageSize).Take(pageSize)
-            .Select(x => new SecurityEventDto
-            {
-                SecurityEventId = x.SecurityEventId,
-                EventType = x.EventType,
-                Method = x.Method,
-                Result = x.Result,
-                FailureReason = x.FailureReason,
-                ActorUserName = x.ActorUserName,
-                TargetUserName = x.TargetUserName,
-                IpAddress = x.IpAddress,
-                OccurredAtUtc = x.OccurredAtUtc,
-                Forwarded = x.ForwardedToSiemAt != null
-            }).ToListAsync(ct);
-
-        return new PagedResult<SecurityEventDto> { Items = rows, Page = page, PageSize = pageSize, TotalCount = total };
-    }
-
     private static SecurityEvent NewEvent(RecoveryAttempt a, string result, string? reason) => new()
     {
         EventType = RecoveryEventTypes.AdminRecovery,

@@ -29,6 +29,18 @@ public sealed record ReferenceListBinding<T>(string ListKey, string? KeyProperty
     /// <summary>SCRUM-1348: with <see cref="AddOnly"/>, a row is added only while the table had no row with its value of this property.</summary>
     public string? WhenNone { get; init; }
 
+    /// <summary>SCRUM-766: with <see cref="AddOnly"/>, rows are added only while the table has no row at all.</summary>
+    public bool OnlyEmpty { get; init; }
+
+    /// <summary>SCRUM-766: with <see cref="AddOnly"/>, the properties a stored row gets from the list while they are empty (a parent in the same table).</summary>
+    public IReadOnlyList<string> FillEmpty { get; init; } = [];
+
+    /// <summary>SCRUM-766: with <see cref="AddOnly"/>, the property with the name of a row and the one with its other codes: a row whose key or name a stored row already goes by is there already.</summary>
+    public string? Name { get; init; }
+
+    /// <inheritdoc cref="Name"/>
+    public string? Aliases { get; init; }
+
     /// <summary>SCRUM-1348: the collections the links of a new row fill, by the codes of their targets (an unknown code is left out).</summary>
     public IReadOnlyList<ReferenceLookup> Links { get; init; } = [];
 }
@@ -75,32 +87,23 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
         var matchBy = natural ? binding.MatchBy!.Select(m => names.FirstOrDefault(n => string.Equals(n, m, StringComparison.OrdinalIgnoreCase)) ?? throw new InvalidOperationException($"'{m}' is not a value of the list '{binding.ListKey}' (MatchBy).")).ToList() : new List<string>();
         var activeProp = binding.ActiveProperty is null ? null : typeof(T).GetProperty(binding.ActiveProperty, Flags) ?? throw new InvalidOperationException($"{binding.ActiveProperty} is not a property of {typeof(T).Name}.");
 
+        var table = new ListTable<T>(binding, props, keyProp, matchBy);
         var (shippedRaw, unresolved, skipped) = await ResolveAsync(rows, names, binding.ListKey, binding.Lookups ?? [], ct);
-        if (binding.AddOnly) return new ReferenceDataApplyResult(await AddMissingAsync(shippedRaw, binding, props, keyProp, matchBy, ct), 0, 0, 0, []) { Unresolved = unresolved };
+        if (binding.AddOnly)
+        {
+            var added = await AddMissingAsync(shippedRaw, table, ct);
+            // a row may name another row of the same list, so its codes are read again once every row is there
+            var filled = binding.FillEmpty.Count == 0 ? 0 : await FillEmptyAsync((await ResolveAsync(rows, names, binding.ListKey, binding.Lookups ?? [], ct)).Rows, table, ct);
+            return new ReferenceDataApplyResult(added, filled, 0, 0, []) { Unresolved = unresolved };
+        }
 
         // the shipped values in the form the table stores them, so a comparison never fails on "1" against "1.0"
         var shipped = shippedRaw.Select(r => new ShippedRow(r.Key, r.Owner, names.ToDictionary(n => n, n => Canonical(r.Values.GetValueOrDefault(n), props[n].PropertyType), StringComparer.Ordinal))).ToList();
-        var shippedByKey = shipped.ToDictionary(r => r.Key, StringComparer.OrdinalIgnoreCase);
         var states = (await db.ReferenceDataRowStates.Where(s => s.ListKey == binding.ListKey).ToListAsync(ct)).ToDictionary(s => s.RowKey, StringComparer.Ordinal);
 
-        var entities = new Dictionary<string, T>(StringComparer.Ordinal);
-        if (natural)
-        {
-            // SCRUM-1147: a table row belongs to the shipped row with the same natural key; the first one found wins, as the key property does
-            var byNatural = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var r in shipped) byNatural.TryAdd(NaturalKey(matchBy.Select(n => r.Values.GetValueOrDefault(n))), r.Key);
-            foreach (var e in await db.Set<T>().ToListAsync(ct))
-                if (byNatural.TryGetValue(NaturalKey(matchBy.Select(n => Format(props[n].GetValue(e)))), out var rowKey)) entities.TryAdd(rowKey, e);
-            // a row the product wrote or adopted whose table row is gone or renamed is the customer's decision: it is neither inserted again nor planned
-            shipped = shipped.Where(r => entities.ContainsKey(r.Key) || !states.ContainsKey(r.Key)).ToList();
-        }
-        else
-            foreach (var e in await db.Set<T>().ToListAsync(ct))
-            {
-                var key = keyProp!.GetValue(e) as string;
-                if (key is null) continue;
-                entities.TryAdd(shippedByKey.TryGetValue(key, out var s) ? s.Key : key, e);
-            }
+        var entities = await EntitiesByRowAsync(shipped, table, ct);
+        // SCRUM-1147: a row the product wrote or adopted whose table row is gone or renamed is the customer's decision: it is neither inserted again nor planned
+        if (natural) shipped = shipped.Where(r => entities.ContainsKey(r.Key) || !states.ContainsKey(r.Key)).ToList();
 
         var stored = entities.Select(kv =>
         {
@@ -159,6 +162,21 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
         return new ReferenceDataApplyResult(inserted, updated, adopted, retired, upstream) { Unchanged = unchanged, Unresolved = unresolved };
     }
 
+    /// <summary>The rows of the table by the key of their shipped row; of two rows with one key the first one found wins. A row that is not shipped keeps its own key, a row matched by its values is left out.</summary>
+    private async Task<Dictionary<string, T>> EntitiesByRowAsync<T>(List<ShippedRow> shipped, ListTable<T> table, CancellationToken ct) where T : class, new()
+    {
+        var keys = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var r in shipped) keys.TryAdd(table.Identity(r), r.Key);
+        var entities = new Dictionary<string, T>(StringComparer.Ordinal);
+        foreach (var e in await db.Set<T>().ToListAsync(ct))
+        {
+            var own = table.Identity(e);
+            if (keys.TryGetValue(own, out var row)) entities.TryAdd(row, e);
+            else if (table.HasKey && own.Length > 0) entities.TryAdd(own, e);
+        }
+        return entities;
+    }
+
     /// <summary>SCRUM-1192: a value that names another table's row by its code becomes that row's key; a row naming a code that is not there is skipped and reported, never written with a null key.</summary>
     private async Task<(IReadOnlyList<ShippedRow> Rows, List<string> Unresolved, HashSet<string> Skipped)> ResolveAsync(
         IReadOnlyList<ShippedRow> rows, List<string> names, string list, IReadOnlyList<ReferenceLookup> lookups, CancellationToken ct)
@@ -183,31 +201,82 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
         return (resolved, unresolved, skipped);
     }
 
-    /// <summary>SCRUM-1348: adds the rows the table does not have (by the key property, else by the values of MatchBy); nothing stored is touched or remembered. Returns the number added.</summary>
-    private async Task<int> AddMissingAsync<T>(IReadOnlyList<ShippedRow> rows, ReferenceListBinding<T> binding, Dictionary<string, PropertyInfo> props,
-        PropertyInfo? keyProp, IReadOnlyList<string> matchBy, CancellationToken ct) where T : class, new()
+    /// <summary>SCRUM-1348: adds the rows the table does not have; nothing stored is touched or remembered. Returns the number added.</summary>
+    private async Task<int> AddMissingAsync<T>(IReadOnlyList<ShippedRow> rows, ListTable<T> table, CancellationToken ct) where T : class, new()
     {
-        string Identity(T e) => keyProp is not null ? Format(keyProp.GetValue(e)) ?? "" : NaturalKey(matchBy.Select(n => Format(props[n].GetValue(e))));
         var stored = await db.Set<T>().AsNoTracking().ToListAsync(ct);
-        var known = stored.Select(Identity).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var noneBy = binding.WhenNone is null ? null : typeof(T).GetProperty(binding.WhenNone, Flags) ?? throw new InvalidOperationException($"{binding.WhenNone} is not a property of {typeof(T).Name}.");
-        HashSet<string?> taken = noneBy is null ? [] : stored.Select(e => Format(noneBy.GetValue(e))).ToHashSet();
+        if (table.Binding.OnlyEmpty && stored.Count > 0) return 0;
+        var (known, taken, called) = (stored.Select(table.Identity).ToHashSet(StringComparer.OrdinalIgnoreCase), stored.Select(table.WhenNone).ToHashSet(), table.Called(stored));
         var targets = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
-        foreach (var link in binding.Links) targets[link.Value] = await KeysAsync(link, ct);
+        foreach (var link in table.Binding.Links) targets[link.Value] = await KeysAsync(link, ct);
         var added = 0;
         foreach (var row in rows)
         {
-            var entity = new T();
-            keyProp?.SetValue(entity, row.Key);
-            Write(entity, row, props);
-            if ((noneBy is not null && taken.Contains(Format(noneBy.GetValue(entity)))) || !known.Add(Identity(entity))) continue;
-            binding.OnCreate?.Invoke(entity);
-            foreach (var link in binding.Links) Link(entity, link, row.Links.GetValueOrDefault(link.Value) ?? [], targets[link.Value]);
+            var entity = table.New(row);
+            if (table.IsTaken(entity, taken) || table.IsCalled(entity, called) || !known.Add(table.Identity(entity))) continue;
+            table.Binding.OnCreate?.Invoke(entity);
+            foreach (var link in table.Binding.Links) Link(entity, link, row.Links.GetValueOrDefault(link.Value) ?? [], targets[link.Value]);
             db.Set<T>().Add(entity);
             added++;
         }
         if (added > 0) await db.SaveChangesAsync(ct);
         return added;
+    }
+
+    /// <summary>SCRUM-766: gives a stored row the values of the list for the properties of <c>FillEmpty</c> that are empty; a value somebody set stays. Returns the number of rows filled.</summary>
+    private async Task<int> FillEmptyAsync<T>(IReadOnlyList<ShippedRow> rows, ListTable<T> table, CancellationToken ct) where T : class, new()
+    {
+        var stored = await db.Set<T>().ToListAsync(ct);
+        var taken = stored.Select(table.WhenNone).ToHashSet();
+        var byIdentity = new Dictionary<string, T>(StringComparer.OrdinalIgnoreCase);
+        foreach (var entity in stored) byIdentity.TryAdd(table.Identity(entity), entity);
+        var properties = table.Binding.FillEmpty.Select(PropertyOf<T>).ToList();
+        var filled = 0;
+        foreach (var shipped in rows.Select(table.New))
+        {
+            if (table.IsTaken(shipped, taken) || !byIdentity.TryGetValue(table.Identity(shipped), out var entity)) continue;
+            var empty = properties.Where(p => Format(p.GetValue(entity)) is null or "" && p.GetValue(shipped) is not null).ToList();
+            foreach (var property in empty) property.SetValue(entity, property.GetValue(shipped));
+            if (empty.Count > 0) filled++;
+        }
+        if (filled > 0) await db.SaveChangesAsync(ct);
+        return filled;
+    }
+
+    /// <summary>The table of a list: how a row is made, and by what a stored row is recognized.</summary>
+    private sealed class ListTable<T>(ReferenceListBinding<T> binding, Dictionary<string, PropertyInfo> props, PropertyInfo? keyProp, IReadOnlyList<string> matchBy) where T : class, new()
+    {
+        private readonly PropertyInfo? _whenNone = binding.WhenNone is null ? null : PropertyOf<T>(binding.WhenNone);
+        private readonly PropertyInfo? _name = binding.Name is null ? null : PropertyOf<T>(binding.Name);
+        private readonly PropertyInfo? _aliases = binding.Aliases is null ? null : PropertyOf<T>(binding.Aliases);
+
+        public ReferenceListBinding<T> Binding => binding;
+        public bool HasKey => keyProp is not null;
+
+        public T New(ShippedRow row)
+        {
+            var entity = new T();
+            keyProp?.SetValue(entity, row.Key);
+            Write(entity, row, props);
+            return entity;
+        }
+
+        /// <summary>The key property, else the values of MatchBy.</summary>
+        public string Identity(T e) => keyProp is not null ? Format(keyProp.GetValue(e)) ?? "" : NaturalKey(matchBy.Select(n => Format(props[n].GetValue(e))));
+
+        public string Identity(ShippedRow row) => HasKey ? row.Key : NaturalKey(matchBy.Select(n => row.Values.GetValueOrDefault(n)));
+
+        public string? WhenNone(T e) => Format(_whenNone?.GetValue(e));
+        public bool IsTaken(T e, HashSet<string?> taken) => _whenNone is not null && taken.Contains(WhenNone(e));
+
+        /// <summary>What the stored rows go by: their keys, their names and their other codes; nothing when the list asks for neither.</summary>
+        public HashSet<string> Called(IEnumerable<T> stored)
+            => _name is null && _aliases is null ? [] : stored.SelectMany(e => Codes(_aliases?.GetValue(e)).Append(Identity(e)).Append(Name(e))).Where(c => c.Length > 0).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        public bool IsCalled(T e, HashSet<string> called) => called.Contains(Identity(e)) || called.Contains(Name(e));
+
+        /// <summary>The name by its letters and digits, so "Fire &amp; Gas" is "Fire/Gas".</summary>
+        private string Name(T e) => new((Format(_name?.GetValue(e)) ?? "").Where(char.IsLetterOrDigit).ToArray());
     }
 
     /// <summary>Adds one link row per known code to the collection <paramref name="link"/> names; the link row's foreign key to the target comes from the EF model.</summary>
@@ -231,18 +300,22 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
     /// <summary>SCRUM-1192: the key of each row of <typeparamref name="TTarget"/> by its code (codes compared without case; the first row of a code wins), then by its aliases.</summary>
     private async Task<Dictionary<string, string>> CodesAsync<TTarget>(ReferenceLookup lookup, CancellationToken ct) where TTarget : class
     {
-        static PropertyInfo Property(string name) => typeof(TTarget).GetProperty(name, Flags) ?? throw new InvalidOperationException($"{name} is not a property of {typeof(TTarget).Name}.");
-        var (code, key) = (Property(lookup.CodeProperty), Property(lookup.KeyProperty));
-        var (aliases, active) = (lookup.Aliases is null ? null : Property(lookup.Aliases), lookup.Active ? Property("IsActive") : null);
+        var (code, key) = (PropertyOf<TTarget>(lookup.CodeProperty), PropertyOf<TTarget>(lookup.KeyProperty));
+        var (aliases, active) = (lookup.Aliases is null ? null : PropertyOf<TTarget>(lookup.Aliases), lookup.Active ? PropertyOf<TTarget>("IsActive") : null);
         var rows = (await db.Set<TTarget>().AsNoTracking().ToListAsync(ct)).Where(r => active?.GetValue(r) is not false).ToList();
         var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (var row in rows)
             if (code.GetValue(row) is string c && Format(key.GetValue(row)) is { } k) map.TryAdd(c, k);
         if (aliases is not null)
             foreach (var row in rows)
-                foreach (var alias in ((aliases.GetValue(row) as string) ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)) map.TryAdd(alias, Format(key.GetValue(row))!);
+                foreach (var alias in Codes(aliases.GetValue(row))) map.TryAdd(alias, Format(key.GetValue(row))!);
         return map;
     }
+
+    private static PropertyInfo PropertyOf<T>(string name) => typeof(T).GetProperty(name, Flags) ?? throw new InvalidOperationException($"{name} is not a property of {typeof(T).Name}.");
+
+    /// <summary>The codes of a text that holds several, separated by commas.</summary>
+    private static string[] Codes(object? text) => (text as string ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
     /// <summary>SCRUM-1147: the natural key of a row as one text (the values in order, null as empty).</summary>
     private static string NaturalKey(IEnumerable<string?> values) => string.Join("\u001f", values.Select(v => v ?? ""));

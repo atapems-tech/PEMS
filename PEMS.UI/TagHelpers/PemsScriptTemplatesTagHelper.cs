@@ -6,8 +6,8 @@ namespace PEMS.UI.TagHelpers;
 
 /// <summary>
 /// MVC facade for <see cref="PemsScriptTemplates"/>: <c>&lt;pems-script-templates set="global-search" /&gt;</c> renders the inert
-/// <c>&lt;template data-pems-template&gt;</c>s that one page script clones (pems-template.js). Sets: dcc-register, letter-compose,
-/// global-search, org-chart, org-position-chart.
+/// <c>&lt;template data-pems-template&gt;</c>s that one page script clones (pems-template.js).
+/// The sets: <see cref="ScriptTemplateSet"/>.
 /// </summary>
 [HtmlTargetElement("pems-script-templates")]
 [PemsFacade(UiKeys.ScriptTemplates)]

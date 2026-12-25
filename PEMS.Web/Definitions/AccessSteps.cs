@@ -10,8 +10,8 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (ERP round 1): the access-control decision and the access event as steps of action.steps, so an action made of record steps keeps what the `guard` of operation.invoke and
-// function.call gave an action that called a service.
+// SCRUM-1250 (ERP round 1): the access-control decision and the access event as steps of action.steps, so an action made of record steps keeps what the `guard` of operation.invoke
+// gives an action that calls a service.
 //   { "handler": "access.check", "parameters": { "resource": "Shop", "action": "Approve", "mode": "strict", "sod": { "fa": "...", "en": "..." }, "denied": { "fa": "...", "en": "..." } },
 //     "values": { "resourceId": "field:id" } }
 //   { "handler": "access.record", "parameters": { "resource": "Shop", "action": "Edit", "reason": "Edited the order" }, "values": { "resourceId": "step:order.id" } }

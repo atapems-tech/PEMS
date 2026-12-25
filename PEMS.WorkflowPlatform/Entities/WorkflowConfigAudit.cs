@@ -27,7 +27,6 @@ public class WorkflowConfigAudit
 public static class WorkflowConfigAuditActions
 {
     public const string DefinitionCreated = "DefinitionCreated";
-    public const string DefinitionCloned = "DefinitionCloned";
     public const string DefinitionArchived = "DefinitionArchived";
     public const string VersionCreated = "VersionCreated";
     public const string VersionCloned = "VersionCloned";

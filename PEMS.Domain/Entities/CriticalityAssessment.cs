@@ -28,7 +28,7 @@ public class CriticalityAssessment : BaseEntity
     // طبق بند ۷/۸: روش‌شناسی این‌جا «پروژه‌ای» است (نه ادعای انطباق با ISO/API) - نسخه‌بندی
     // صریح به‌جای یک جدول پیکربندی‌پذیر جداگانه (دقیقاً همان تصمیم فاز ۴ برای S/O/D FMEA:
     // ثابت و مستند، نه یک موتور پیکربندی جدید).
-    public string FrameworkVersion { get; set; } = CriticalityFramework.CurrentVersion;
+    public string FrameworkVersion { get; set; } = "PEMS-CRIT-1.0";
 
     // DRAFT, UNDER_REVIEW, APPROVED, SUPERSEDED
     public string Status { get; set; } = "DRAFT";
@@ -61,15 +61,6 @@ public class CriticalityAssessment : BaseEntity
     public DateTime CreatedDate { get; set; } = DateTime.Now;
 
     public ICollection<CriticalityAssessmentEvidence> Evidence { get; set; } = new List<CriticalityAssessmentEvidence>();
-
-    // طبق بند ۲۶: هرگز ذخیره نمی‌شود - همیشه از روی امتیازهای فعلی مشتق می‌شود (دقیقاً همان
-    // الگوی FMEAItem.RiskPriorityNumber فاز ۴: محاسبه‌شده، نه Stale).
-    public int? CalculatedMaxScore => (SafetyScore.HasValue && ProductionScore.HasValue && EnvironmentScore.HasValue)
-        ? Math.Max(SafetyScore.Value, Math.Max(ProductionScore.Value, EnvironmentScore.Value))
-        : null;
-
-    // طبق بند ۷: آستانه‌های صریح و مستندشده (بند ۹ فایل CriticalityFramework) - نه یک فرمول پنهان
-    public string? ProposedCriticalityClass => CriticalityFramework.ClassFromMaxScore(CalculatedMaxScore);
 }
 
 /// <summary>
@@ -95,30 +86,4 @@ public class CriticalityAssessmentEvidence
 
     public string? CreatedBy { get; set; }
     public DateTime CreatedDate { get; set; } = DateTime.Now;
-}
-
-/// <summary>
-/// طبق بند ۷/۸: «روش‌شناسی پروژه‌ای متاثر از رویه‌های مهندسی ریسک/قابلیت‌اطمینان رایج» - هرگز
-/// ادعای انطباق با یک استاندارد بیرونی مشخص (ISO/API) نمی‌شود چون این پروژه هیچ مدرکی برای آن
-/// ادعا ندارد. قاعده‌ی «بدترین بُعد حاکم است» (Max، نه میانگین) یک اصل رایج و قابل‌دفاع در
-/// عملکرد ارزیابی بحرانی‌بودن تجهیز است: یک تجهیز با پیامد ایمنی شدید، صرفاً به این دلیل که
-/// پیامد تولید/محیط‌زیستی آن پایین است، نباید کم‌اهمیت جلوه کند.
-/// </summary>
-public static class CriticalityFramework
-{
-    public const string CurrentVersion = "PEMS-CRIT-1.0";
-
-    public const int MinScore = 1;
-    public const int MaxScore = 5;
-
-    public static string? ClassFromMaxScore(int? maxScore) => maxScore switch
-    {
-        null => null,
-        5 => "A",
-        4 => "A",
-        3 => "B",
-        2 => "C",
-        1 => "C",
-        _ => null
-    };
 }

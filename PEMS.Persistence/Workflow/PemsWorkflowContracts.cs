@@ -1,102 +1,53 @@
-using PEMS.Persistence.Services;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using PEMS.Persistence.Definitions;
 using PEMS.WorkflowPlatform.Interfaces;
 using PEMS.WorkflowPlatform.Services;
 
 namespace PEMS.Persistence.Workflow;
 
 /// <summary>
-/// SCRUM-103: the module contracts of every workflow PEMS code drives (10 definitions). Each lists only what the module
-/// code really relies on - the actions it executes, the stages it reads by name, the hand-overs that carry dynamic
-/// participants, or BusinessStatus when the record status comes from the stage. With these in the validator, every one
-/// of the definitions is editable in Admin > Workflow Management without being able to break its module.
-/// EntityType = the BusinessObjectType the module passes to StartInstanceAsync (also the binding key).
-/// Keep in sync with the services named in each comment; PemsWorkflowContractTests checks the seeded definitions and keys.
+/// SCRUM-103, SCRUM-766: the contracts of the shipped workflows, read from the <c>contract</c> of their flow definitions:
+/// <c>{ "objectType": "Contract", "actions": ["Approve"], "stages": [{ "name": "DisciplineReview", "type": "Parallel" }], "transitions": [{ "from": null, "action": "Start", "to": "DisciplineReview" }],
+/// "businessStatus": true, "ownActions": ["Respond"] }</c>. A contract says what the definitions of a module rely on in its workflow: the object type it is started for (the binding key), the actions they
+/// run, the stages they read by name and the hand-overs that carry participants. The validator refuses a version that breaks it, so the workflow stays editable in Workflow Management.
+/// <c>ownActions</c> are action names of the module beyond the core ones. The shipped files are read, not the store: an edit of the definition cannot loosen its own contract.
 /// </summary>
 public static class PemsWorkflowContracts
 {
-    private const string Parallel = "Parallel";
+    private sealed record Shape(string ObjectType, List<string> Actions, List<Stage>? Stages, List<Transition>? Transitions, bool BusinessStatus, List<string>? OwnActions);
+    private sealed record Stage(string Name, string? Type);
+    private sealed record Transition(string? From, string Action, string? To);
+    private sealed record Shipped(WorkflowModuleContract Contract, IReadOnlyList<string> OwnActions);
 
-    private static WorkflowStageRequirement S(string name, string? type = null) => new(name, type);
-    private static WorkflowTransitionRequirement T(string? from, string action, string? to) => new(from, action, to);
+    private static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web);
+    private static readonly Lazy<IReadOnlyList<Shipped>> Read = new(() => ShippedDefinitionFiles.OfKind(Path.Combine(AppContext.BaseDirectory, "definitions-system"), "workflow")
+        .Select(d => Of(d.Payload)).OfType<Shipped>().ToList());
 
-    public static readonly IReadOnlyList<WorkflowModuleContract> All = new[]
+    public static IReadOnlyList<WorkflowModuleContract> All => Read.Value.Select(s => s.Contract).ToList();
+
+    private static Shipped? Of(JsonObject workflow)
     {
-        // the contract flow definition: reviewing disciplines are passed at start.
-        new WorkflowModuleContract(ContractFlow.Module, ContractFlow.Category, ContractFlow.BusinessObjectType,
-            new[] { "Approve", "Reject" },
-            new[] { S("DisciplineReview", Parallel) },
-            new[] { T(null, "Start", "DisciplineReview") }),
-
-        // the actions of the model documents.technical-query: Respond passes the confirmers; Confirm closes; Reopen goes back for a new response.
-        new WorkflowModuleContract(TechnicalQueryFlow.Module, TechnicalQueryFlow.Category, "TechnicalQuery",
-            new[] { "Respond", "Confirm", "Reopen" },
-            new[] { S("PendingResponse"), S("PendingConfirmation") },
-            new[] { T(null, "Start", "PendingResponse"), T("PendingResponse", "Respond", "PendingConfirmation") }),
-
-        // the actions of the model permits.permit: decision is Approve/Reject on the current stage; the permit status follows the instance outcome.
-        new WorkflowModuleContract(PermitFlow.Module, PermitFlow.Category, PermitFlow.BusinessObjectType,
-            new[] { "Approve", "Reject" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
-
-        // IrnReceiptController (IRN disposition).
-        new WorkflowModuleContract(IrnDispositionFlow.Module, IrnDispositionFlow.Category, IrnDispositionFlow.BusinessObjectType,
-            new[] { "Approve", "Reject" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
-
-        // The steps submit, approve and reject of the model maintenance.strategy (core.strategy-details).
-        new WorkflowModuleContract(MaintenanceStrategyFlow.Module, MaintenanceStrategyFlow.Category, MaintenanceStrategyFlow.BusinessObjectType,
-            new[] { "Approve", "Reject" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
-
-        // The actions of the work order page (SCRUM-1350): reviewing disciplines are passed at start.
-        new WorkflowModuleContract(WorkOrderReviewFlow.Module, WorkOrderReviewFlow.Category, "WorkOrderMultiDisciplineReview",
-            new[] { "Approve", "Reject" },
-            new[] { S("DisciplineReview", Parallel) },
-            new[] { T(null, "Start", "DisciplineReview") }),
-
-        // warehouse-intake-source-all / -line (SCRUM-472): Complete when every stock line is sourced; Cancel when the work order no longer needs them.
-        new WorkflowModuleContract(WarehouseIntakeFlow.Module, WarehouseIntakeFlow.Category, WarehouseIntakeFlow.BusinessObjectType,
-            new[] { "Complete", "Cancel" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
-
-        // The actions of the model supply.demand (SCRUM-471): Complete when the buyer converts or accepts the demand; Cancel when dismissed or returned.
-        new WorkflowModuleContract(PreProcurementFlow.Module, PreProcurementFlow.Category, PreProcurementFlow.BusinessObjectType,
-            new[] { "Complete", "Cancel" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
-
-        // The actions of the model core.purchase-order (SCRUM-470, SCRUM-1350): the approver role of the PO authority rule is passed at start; Approve or Reject.
-        new WorkflowModuleContract(PurchaseOrderApprovalFlow.Module, PurchaseOrderApprovalFlow.Category, PurchaseOrderApprovalFlow.BusinessObjectType,
-            new[] { "Approve", "Reject" },
-            new[] { S(PurchaseOrderApprovalFlow.StageName, Parallel) },
-            new[] { T(null, "Start", PurchaseOrderApprovalFlow.StageName) }),
-
-        // The actions of the model warehouse.irn (SCRUM-473 D7, SCRUM-1350): Complete when the warehouse manager resolved the last Hold of the IRN, Cancel when someone else did.
-        new WorkflowModuleContract(IrnHoldResolutionFlow.Module, IrnHoldResolutionFlow.Category, IrnHoldResolutionFlow.BusinessObjectType,
-            new[] { "Complete", "Cancel" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
-    };
-
-    public static void Register(IWorkflowModuleContractRegistry registry)
-    {
-        foreach (var c in All) registry.Register(c);
+        if (workflow["contract"].Deserialize<Shape>(Options) is not { } c) return null;
+        return new Shipped(new WorkflowModuleContract((string)workflow["module"]!, (string)workflow["context"]!, c.ObjectType, c.Actions,
+            (c.Stages ?? []).Select(s => new WorkflowStageRequirement(s.Name, s.Type)).ToList(),
+            (c.Transitions ?? []).Select(t => new WorkflowTransitionRequirement(t.From, t.Action, t.To)).ToList(), c.BusinessStatus), c.OwnActions ?? []);
     }
 
     public static IWorkflowModuleContractRegistry CreateRegistry()
     {
         var registry = new WorkflowModuleContractRegistry();
-        Register(registry);
+        foreach (var c in All) registry.Register(c);
         return registry;
     }
 
-    /// <summary>
-    /// Module action names beyond the core ones (name only, no code runs), so the seeded definitions validate. Moved here from
-    /// Program.cs so the app, the seeders and the tests use one list.
-    /// </summary>
+    /// <summary>The core actions and the <c>ownActions</c> of the shipped workflows (names only, no code runs): one list for the app, the shipper and the tests.</summary>
     public static IWorkflowActionRegistry CreateActionRegistry()
     {
         var registry = new WorkflowActionRegistry();
-        var legacy = new (string Module, string[] Actions)[]
-        {
-            (TechnicalQueryFlow.Module, new[] { "Confirm", "Reopen", "Respond" }),
-            (WorkOrderReviewFlow.Module, new[] { "Hold", "Comment" }),
-        };
-        foreach (var (module, actions) in legacy)
-            foreach (var a in actions)
-                registry.RegisterModuleAction(module, a, WorkflowActionKind.Outcome, "Legacy module action");
+        foreach (var (contract, actions) in Read.Value)
+            foreach (var action in actions)
+                registry.RegisterModuleAction(contract.Module, action, WorkflowActionKind.Outcome, "Action of the module");
         return registry;
     }
 }

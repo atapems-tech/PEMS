@@ -56,18 +56,6 @@ public static class AccessControlSeeder
             await SyncRowAsync(db, cache, row);
     }
 
-    /// <summary>
-    /// همان هم‌گام‌سازی SyncRoleFromRolePermissionsAsync ولی فقط برای یک ماژول - برای ذخیره‌ی خودکار
-    /// تک‌خانه‌ی Permission Matrix که نباید به‌ازای هر کلیک همه‌ی ماژول‌های نقش را دوباره هم‌گام کند.
-    /// </summary>
-    public static async Task SyncModuleFromRolePermissionAsync(PEMSDbContext db, string roleName, string moduleName)
-    {
-        var cache = new Dictionary<string, Permission>(StringComparer.Ordinal);
-        var row = await db.RolePermissions.FirstOrDefaultAsync(x => x.RoleName == roleName && x.ModuleName == moduleName);
-        if (row != null)
-            await SyncRowAsync(db, cache, row);
-    }
-
     private static async Task SeedFromRolePermissionsAsync(PEMSDbContext db, Dictionary<string, Permission> cache)
     {
         var rows = await db.RolePermissions.ToListAsync();
@@ -78,16 +66,12 @@ public static class AccessControlSeeder
 
     private static async Task SyncRowAsync(PEMSDbContext db, Dictionary<string, Permission> cache, RolePermission row)
     {
-        await SyncGrantAsync(db, cache, row.RoleName, row.ModuleName, "View", row.CanView);
-        await SyncGrantAsync(db, cache, row.RoleName, row.ModuleName, "Create", row.CanCreate);
-        await SyncGrantAsync(db, cache, row.RoleName, row.ModuleName, "Edit", row.CanEdit);
-        await SyncGrantAsync(db, cache, row.RoleName, row.ModuleName, "Delete", row.CanDelete);
-        await SyncGrantAsync(db, cache, row.RoleName, row.ModuleName, "Approve", row.CanApprove);
-        await SyncGrantAsync(db, cache, row.RoleName, row.ModuleName, "ManualNumber", row.CanManualNumber);
-        await SyncGrantAsync(db, cache, row.RoleName, row.ModuleName, "Freeze", row.CanFreeze);
-        await SyncGrantAsync(db, cache, row.RoleName, row.ModuleName, "Unfreeze", row.CanUnfreeze);
-        await SyncGrantAsync(db, cache, row.RoleName, row.ModuleName, "Hold", row.CanHold);
-        await SyncGrantAsync(db, cache, row.RoleName, row.ModuleName, "ReleaseHold", row.CanReleaseHold);
+        foreach (var (action, granted) in new[]
+        {
+            ("View", row.CanView), ("Create", row.CanCreate), ("Edit", row.CanEdit), ("Delete", row.CanDelete), ("Approve", row.CanApprove), ("ManualNumber", row.CanManualNumber),
+            ("Freeze", row.CanFreeze), ("Unfreeze", row.CanUnfreeze), ("Hold", row.CanHold), ("ReleaseHold", row.CanReleaseHold),
+        })
+            await SyncGrantAsync(db, cache, row.RoleName, row.ModuleName, action, granted);
     }
 
     private static async Task SeedFromRoleModuleActionsAsync(PEMSDbContext db, Dictionary<string, Permission> cache)

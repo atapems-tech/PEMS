@@ -23,8 +23,4 @@ public static class ErrorShape
             errors.Add(new ApiFieldError("/" + field, RefusedCode, RefusedKey, text.Resolve(info)));
         return errors;
     }
-
-    /// <summary>A problem of one cell of an import file: pointer <c>/rows/{row}/{field}</c> (row numbers count from 1 as in the file).</summary>
-    public static ApiFieldError ImportCell(int row, string field, string code, string messageKey, string message)
-        => new($"/rows/{row}/{field}", code, messageKey, message);
 }

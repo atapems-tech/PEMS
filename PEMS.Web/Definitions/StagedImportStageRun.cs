@@ -22,7 +22,6 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
     private readonly Dictionary<string, object?> _context = new(StringComparer.Ordinal);   // the fields the form gives to every row
     private StagedImportReader.Result _read = new([], [], [], null, null);
     private List<StagedImportClassifier.SourceRow> _source = [];
-    private IReadOnlyList<ImportStepError> _parseErrors = [];
     private List<StagedImportClassifier.ClassifiedRow> _rows = [];
     private StagedImportChildren.Result? _children;
 
@@ -46,20 +45,8 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
             if (_read.Refused) return Refused(_read.Refusal!);
             _source = _read.Rows.Select(r => new StagedImportClassifier.SourceRow(r.Sheet, r.RowNumber, r.Values.ToDictionary(v => v.Key, v => (string?)v.Value, StringComparer.Ordinal), r.Groups)).ToList();
         }
-        // SCRUM-1305: a parse step may replace the rows (repeated column blocks into child rows)
-        var (parsed, refusal) = await HookAsync("parse", () => _source.Select((r, i) => new ImportStepRow(i + 1, r.Sheet, r.RowNumber, r.Values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal))));
-        if (refusal is not null) return Refused(refusal);
-        if (parsed?.Rows is { } replaced)
-            _source = replaced.Select(r => new StagedImportClassifier.SourceRow(r.Sheet ?? "", r.SourceRowNumber,
-                r.Values.ToDictionary(v => v.Key, v => v.Value is null ? null : EntityJson.Show(v.Value), StringComparer.Ordinal))).ToList();
-        _parseErrors = parsed?.Errors ?? [];
         return _source.Count > 0 ? null : Refused(Msg("The uploaded file contains no data rows.", "فایل بارگذاری‌شده هیچ ردیف داده‌ای ندارد."));
     }
-
-    /// <summary>Runs the named step of the profile for a hook; nothing when it has none.</summary>
-    private async Task<(ImportStepResult? Result, TranslatableText? Refusal)> HookAsync(string hook, Func<IEnumerable<ImportStepRow>> rows)
-        => EntityJson.Str((p["hooks"] as JsonObject)?[hook]) is not { } step ? (null, null)
-            : await StagedImportSteps.RunAsync(services, step, new ImportStepCall(hook, target.Key, 0, rows().ToList(), p, _options.Flush, invocation.UserName, invocation.Roles, invocation.Culture, services), ct);
 
     /// <summary>The fields of the upload form that go into every row (e.g. listVersionId).</summary>
     private ActionOutcome? ReadContext()
@@ -87,17 +74,12 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
         // SCRUM-1350: the keys the lines name by several texts (find), before the rows are classified; then what the checks and the rule set of the profile refuse of the good rows
         (_source, var notFound, var findRefusal) = await StagedImportRuns.FindAsync(services, p, _source, invocation, ct);
         if (findRefusal is not null) return ActionOutcome.Refused(findRefusal);
-        var parseErrors = _parseErrors.ToLookup(e => e.SourceRowNumber);
         _rows = StagedImportClassifier.Classify(target, p, _source, new StagedImportClassifier.Data(_context, lookups, existing, invocation.UserName, groupTypes)).Rows
-            .Select(r => StagedImportRuns.WithFound(StagedImportStageAction.WithErrors(r, parseErrors[r.SourceRowNumber], p), notFound, p)).ToList();
+            .Select(r => StagedImportRuns.WithFound(r, notFound, p)).ToList();
         Mark(StagedImportRelations.LineErrors(p, _rows, existing.Values));   // SCRUM-1111 (ERP finish B3): the lines that name another line of the file
         var (problems, checkRefusal) = await StagedImportRuns.ProblemsAsync(services, _db, target, p, _rows, invocation, ct);
         if (checkRefusal is not null) return ActionOutcome.Refused(checkRefusal);
         Mark(problems);
-        // SCRUM-1305: a validate step's errors make their rows error rows
-        var (validated, refusal) = await HookAsync("validate", () => _rows.Select((r, i) => new ImportStepRow(i + 1, r.Sheet, r.SourceRowNumber, r.Values, r.TargetRecordId)));
-        if (refusal is not null) return Refused(refusal);
-        Mark(validated?.Errors ?? []);
         // SCRUM-1111 (ERP finish B3): what the commit would refuse or write about the saved child of a line is told now
         _children = await StagedImportChildren.ReadAsync(services, _db, p, groupTypes, _rows, invocation.UserName, ct);
         if (_children is null) return null;

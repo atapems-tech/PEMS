@@ -12,6 +12,7 @@ namespace PEMS.Persistence.Services;
 ///   حذف درخواست‌دهنده (SoD) ← کارمند فعال ← اعتبار تخصیص ← Scope سازمانی ← نقش ← مجوز ← راهبرد انتخاب.
 /// هیچ‌جا از FirstOrDefault روی مجموعه‌ی نامرتب استفاده نمی‌شود؛ ترتیب انتخاب: Priority سمت، سپس EmployeeId.
 /// این کلاس گردش‌کار را اجرا نمی‌کند و داده‌ی سازمانی را تغییر نمی‌دهد.
+/// Commodity groups and maintenance groups are named here because they are sources of responsible persons with tables of their own (guideline 10 section 0.2e).
 /// </summary>
 public class EnterpriseActorResolver : IEnterpriseActorResolver
 {

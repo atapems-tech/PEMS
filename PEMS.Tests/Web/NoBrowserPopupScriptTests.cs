@@ -19,8 +19,7 @@ public class NoBrowserPopupScriptTests
         var root = Root();
         var scripts = new[] { Path.Combine(root, "PEMS.Web", "wwwroot", "js"), Path.Combine(root, "PEMS.UI", "wwwroot") }
             .SelectMany(d => SourceTree.Files(d, "*.js"));
-        var views = new[] { Path.Combine(root, "PEMS.Web", "Views"), Path.Combine(root, "PEMS.Web", "Areas") }
-            .SelectMany(d => SourceTree.Files(d, "*.cshtml"));
+        var views = SourceTree.Files(Path.Combine(root, "PEMS.Web", "Views"), "*.cshtml");
         return scripts.Concat(views).Where(f => !f.Contains(Path.DirectorySeparatorChar + "lib" + Path.DirectorySeparatorChar) && !f.EndsWith(".min.js"));
     }
 

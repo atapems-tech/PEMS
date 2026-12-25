@@ -12,13 +12,13 @@ namespace PEMS.Web.Definitions;
 ///   "statuses": [ { "slug": "draft", "title": { "en", "fa" }, "initial": true }, { "slug": "done", "title": {...}, "final": true } ],
 ///   "transitions": [ { "slug": "finish", "title": {...}, "from": [ "draft" ], "to": "done", "roles": [ "Shop.Manager" ], "condition": "record.total &gt; 0", "forbidInitiator": true, "start": false,
 ///                      "effects": [ { "kind": "set-field", "field": "closed-at", "value": "now" }, { "kind": "notify", "roles": [...], "text": {...} },
-///                                   { "kind": "create-record", "model": "shop.invoice" }, { "kind": "call", "function": "shop.close-order" } ] } ] }</code>
+///                                   { "kind": "create-record", "model": "shop.invoice" } ] } ] }</code>
 /// Statuses and transitions are named by slug, each unique within the workflow; a status may be retired, never removed once published. The old workflow document (module, context, stages)
 /// stays valid through <see cref="WorkflowDefinitionKind"/>; a payload with <c>statuses</c>, <c>model</c> or <c>slug</c> is this shape.
 /// </summary>
 public static partial class SlugWorkflowShape
 {
-    public static readonly IReadOnlyList<string> EffectKinds = ["set-field", "create-record", "notify", "call", "update-records", "clone-record", "resolve-notifications", .. RecordAllocations.Kinds, RecordPosting.Kind, RecordPersonalRules.Kind];   // SCRUM-1304 B8: update-records; B9: clone-record
+    public static readonly IReadOnlyList<string> EffectKinds = ["set-field", "create-record", "notify", "update-records", "clone-record", "resolve-notifications", .. RecordAllocations.Kinds, RecordPosting.Kind, RecordPersonalRules.Kind];   // SCRUM-1304 B8: update-records; B9: clone-record
 
     /// <summary>The roots a transition condition may read: the record (its fields by slug, <c>record["due-date"]</c>) and the user.</summary>
     public static readonly string[] ConditionRoots = ["record", "user"];
@@ -38,25 +38,19 @@ public static partial class SlugWorkflowShape
     private static readonly CatalogInputs Status = CatalogInputs.Of("flow.status");   // SCRUM-1304 B3: the SLA; B11: vote
     // SCRUM-1287: forbidInitiator (separation of duties, the old ForbidInitiator) and start (the step starts the flow again; its actor becomes the initiator)
     // SCRUM-1304: requirePermission (the old RequiredPermission: m.x.<transition> is checked on a responsible status too)
-    private static readonly CatalogInputs Transition = CatalogInputs.Of("flow.transition");   // SCRUM-1250 (E4): inbox (false keeps the step out of My Work)   // SCRUM-1323 (G-2LEG): lifecycle (flow or legacy)   // SCRUM-1304 B5: guards (record rules over the record); B6: check (a named function that allows the step)
+    private static readonly CatalogInputs Transition = CatalogInputs.Of("flow.transition");   // SCRUM-1250 (E4): inbox (false keeps the step out of My Work)   // SCRUM-1323 (G-2LEG): lifecycle (flow or legacy)   // SCRUM-1304 B5: guards (record rules over the record)
     private static readonly CatalogInputs Effect = CatalogInputs.Of("flow.effect");   // SCRUM-1250 (wave 2, P21): to, exceptActor, when, title (and link) of notify   // SCRUM-1304 B4: values of create-record; B8: update-records; B9: clone-record
     /// <summary>SCRUM-1304 (E1-B3): the longest SLA of a status, one year in hours.</summary>
     public const int MaxSlaHours = 8760;
 
-    // SCRUM-1304 (E1-B10): when (the first entry of a list whose when holds), key (kind responsibility), function (kind function)
+    // SCRUM-1304 (E1-B10): when (the first entry of a list whose when holds), key (kind responsibility)
     private static readonly CatalogInputs Responsible = CatalogInputs.Of("flow.responsible");
 
     /// <summary>SCRUM-1304: the kinds of a status's owner, the shapes of the old stage's <c>responsible</c> (<see cref="ShippedResponsible"/>).</summary>
-    public static readonly IReadOnlyList<string> ResponsibleKinds = [ShippedResponsible.RequesterManager, ShippedResponsible.RecordField,
-        ResponsibilityKind, FunctionKind];   // SCRUM-1304 (E1-B10)
+    public static readonly IReadOnlyList<string> ResponsibleKinds = [ShippedResponsible.RequesterManager, ShippedResponsible.RecordField, ResponsibilityKind];   // SCRUM-1304 (E1-B10)
 
     /// <summary>SCRUM-1304 (E1-B10): an owner that names a WorkflowActorResponsibility row (the old stage's responsibilityKey), so an admin changes the routing without a release.</summary>
     public const string ResponsibilityKind = "responsibility";
-
-    /// <summary>SCRUM-1304 (E1-B10): an owner that is a named function returning the candidates (<c>NamedFunctionResult.Actors</c>).</summary>
-    public const string FunctionKind = "function";
-
-    private static readonly Regex FunctionName = new(@"^[a-z][a-z0-9]*(-[a-z0-9]+)*(\.[a-z][a-z0-9]*(-[a-z0-9]+)*){0,3}$", RegexOptions.Compiled);
 
     /// <summary>True for a payload of the redesign shape (it names statuses, its model or its own slug) rather than the old workflow document.</summary>
     public static bool IsSlugShape(JsonObject root) => root.ContainsKey("statuses") || root.ContainsKey("model") || root.ContainsKey("slug");
@@ -115,8 +109,6 @@ public static partial class SlugWorkflowShape
 
     private static bool IsHours(JsonNode? node) => WholeNumber(node) is >= 1 and <= MaxSlaHours;
 
-    private static bool IsFunction(JsonNode? node) => KindChecks.Str(node) is { } name && FunctionName.IsMatch(name);
-
     /// <summary>Each of these properties is true or false when it is there.</summary>
     private static void Flags(JsonObject item, string at, List<DefinitionFieldError> errors, params string[] names)
     {
@@ -174,8 +166,6 @@ public static partial class SlugWorkflowShape
         Roles(t["roles"], at + "/roles", errors);
         if (t["condition"] is { } condition) Condition(condition, at + "/condition", errors);
         if (t["effects"] is { } effects) Effects(effects, at + "/effects", errors);
-        if (t["check"] is { } check && !IsFunction(check))   // SCRUM-1304 (E1-B6): the name pattern of call
-            errors.Add(new(at + "/check", "invalid-name", "Def_Err_Key", "check names a function (lowercase slugs joined by dots, for example module.check-name)."));
         if (t["gate"] is { } gateNode && !Slug.IsValid(KindChecks.Str(gateNode)))   // SCRUM-1250 (G2): the name of a gate of the model's access
             errors.Add(new(at + "/gate", "invalid-name", "Def_Err_Key", "gate names a row gate of the model (a slug)."));
         if (t["deny"] is { } deny)   // SCRUM-1350: the shape of an action's deny rules, over row and user (a step has no posted values yet)
@@ -204,10 +194,6 @@ public static partial class SlugWorkflowShape
         else if (kind == ResponsibilityKind)
         {
             if (KindChecks.Str(r["key"]) is not { Length: > 0 and <= 100 }) errors.Add(new(at + "/key", "required", "Def_Err_Required", "A responsibility owner names the responsibility key (at most 100 characters)."));
-        }
-        else if (kind == FunctionKind)
-        {
-            if (!IsFunction(r["function"])) errors.Add(new(at + "/function", "required", "Def_Err_Required", "A function owner names the function (lowercase slugs joined by dots)."));
         }
         else
         {
@@ -282,7 +268,7 @@ public static partial class SlugWorkflowShape
     public static readonly IReadOnlyList<string> VoteStrategies = ["all", "any", "minimum"];
 
     /// <summary>
-    /// SCRUM-1304 (E1-B11): a status's parallel vote: its participants (roles, a field of user names, or a function returning employees), its strategy and minimum, and the steps taken when the
+    /// SCRUM-1304 (E1-B11): a status's parallel vote: its participants (roles or a field of user names), its strategy and minimum, and the steps taken when the
     /// votes approve or reject.
     /// </summary>
     private static void Vote(JsonNode node, string at, string status, List<(string Status, string Step, string At)> steps, List<DefinitionFieldError> errors)
@@ -290,11 +276,10 @@ public static partial class SlugWorkflowShape
         if (node is not JsonObject v) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "vote is { participants, strategy, minimum, approve, reject }.")); return; }
         KindChecks.UnknownProperties(v, at, VoteProperties, errors);
         int? roles = null;
-        if (v["participants"] is not JsonObject p || p["each"] is null && p.Count != 1) errors.Add(new(at + "/participants", "required", "Def_Err_Required", "participants is one of { roles }, { field }, { function } or { each, voters }."));
+        if (v["participants"] is not JsonObject p || p["each"] is null && p.Count != 1) errors.Add(new(at + "/participants", "required", "Def_Err_Required", "participants is one of { roles }, { field } or { each, voters }."));
         else if (p["each"] is not null) VoteEach(p, at + "/participants", errors);   // SCRUM-1250 (G1, P18)
         else if (p["roles"] is { } r) { Roles(r, at + "/participants/roles", errors); roles = (r as JsonArray)?.Count; }
-        else if (p["field"] is { } f) { if (!Slug.IsValid(KindChecks.Str(f))) errors.Add(new(at + "/participants/field", "invalid-name", "Def_Err_Key", "field is the slug of a field of user names.")); }
-        else if (!IsFunction(p["function"])) errors.Add(new(at + "/participants", "required", "Def_Err_Required", "participants is one of { roles }, { field } or { function }."));
+        else if (!Slug.IsValid(KindChecks.Str(p["field"]))) errors.Add(new(at + "/participants/field", "invalid-name", "Def_Err_Key", "field is the slug of a field of user names."));
         var strategy = KindChecks.Str(v["strategy"]);
         if (strategy is null || !VoteStrategies.Contains(strategy)) errors.Add(new(at + "/strategy", "unknown-kind", "Def_Err_Type", "strategy is one of " + string.Join(", ", VoteStrategies) + "."));
         var minimum = WholeNumber(v["minimum"]);

@@ -41,7 +41,7 @@ public class IrnReceiptLine : BaseEntity
 
     /// <summary>
     /// D6b (owner 2026-10-30): what happens to the rejected quantity (RejectedQuantity + HoldRejectedQuantity) on the PO line.
-    /// Null = not decided yet, treated as <see cref="IrnRejectionActions.Replace"/> (the line stays open for a replacement).
+    /// Null = not decided yet, treated as Replace (the line stays open for a replacement); CloseShort closes the PO line short by it.
     /// </summary>
     public string? RejectionAction { get; set; }
     public DateTime? RejectionDecidedAt { get; set; }
@@ -59,15 +59,4 @@ public class IrnReceiptLine : BaseEntity
     public bool IsActive { get; set; } = true;
 
     public DateTime CreatedDate { get; set; } = DateTime.Now;
-}
-
-/// <summary>SCRUM-473 / D6b: the buyer's decision on a rejected quantity.</summary>
-public static class IrnRejectionActions
-{
-    /// <summary>The vendor replaces the goods: the quantity reopens on the PO line (the default).</summary>
-    public const string Replace = "Replace";
-    /// <summary>The PO line is closed short by the rejected quantity.</summary>
-    public const string CloseShort = "CloseShort";
-
-    public static readonly string[] All = { Replace, CloseShort };
 }

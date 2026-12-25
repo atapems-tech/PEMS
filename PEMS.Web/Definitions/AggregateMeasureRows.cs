@@ -71,7 +71,7 @@ public static class AggregateMeasureRows
     {
         IReadOnlyList<IReadOnlyDictionary<string, object?>> all = rows;
         var own = grid.Filters.Where(f => IsColumn(shape, f.Field)).Select(f => f with { Field = ColumnOf(shape, f.Field) }).ToList();
-        var kept = NamedRows.Narrow(all, grid.Search, own).Cast<Dictionary<string, object?>>().ToList();
+        var kept = GridRows.Narrow(all, grid.Search, own).Cast<Dictionary<string, object?>>().ToList();
         if (grid.Sort.Count > 0) return EntityAggregateProvider.Shape(kept, grid);
         return (kept.Skip((Math.Max(1, grid.Page) - 1) * grid.PageSize).Take(grid.PageSize).Cast<object>().ToList(), kept.Count);
     }

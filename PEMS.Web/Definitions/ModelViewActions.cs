@@ -78,27 +78,8 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
                 errors.Add(new("/" + name, "required", "Def_Err_Required", $"{name} is the slug of the field the move writes."));
         if (parameters?["guards"] is { } guards && RecordRules.Parse(guards) is null)
             errors.Add(new("/guards", "wrong-type", "Def_Err_Type", "guards is a list of rules { when, message }: one that holds refuses the move with its message."));
-        if (parameters?["check"] is { } check && EntityJson.Str(check) is not { Length: > 0 })
-            errors.Add(new("/check", "wrong-type", "Def_Err_Type", "check is the name of a named function (module.name) that decides the move."));
         errors.AddRange(PhaseGuard.Validate(parameters?[PhaseGuard.Setting], IsSource));
         return errors;
-    }
-
-    /// <summary>
-    /// The B6 named check <paramref name="name"/> of a move: not registered is not set up; a refusal refuses with its reason; a function that fails refuses with the generic reason (fail closed,
-    /// logged), as a transition's check does.
-    /// </summary>
-    public static async Task<TranslatableText?> NamedCheckAsync(IServiceProvider services, string name, NamedFunctionCall call, CancellationToken ct)
-    {
-        if (ModelFlows.Function(services, name) is not { } function) return ModelViews.NotSetUp;
-        NamedFunctionResult result;
-        try { result = await function.RunAsync(call with { Check = true }, ct); }
-        catch (Exception e) when (e is not OperationCanceledException)
-        {
-            services.GetService<ILoggerFactory>()?.CreateLogger("PEMS.Web.Definitions.ViewMoveAction").LogError(e, "The check {Function} of a view move failed; the move is refused.", name);
-            return MoveRefused;
-        }
-        return result.Ok ? null : Msg(result.ReasonEn ?? result.ReasonFa ?? "The move was refused.", result.ReasonFa ?? result.ReasonEn ?? "جابه‌جایی پذیرفته نشد.");
     }
 
     /// <summary>The phase guard of the move: its refusal, else what the phase access writes after the move and for whom.</summary>
@@ -167,11 +148,6 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
                 case "guards":
                     if (RecordRules.Parse(p["guards"]) is not { Count: > 0 } guards) return null;
                     return RefusalTexts.Join((await RecordRules.CheckAsync(services, db, type with { Rules = guards }, row!, id, invocation.UserName, ct)).Select(RecordRules.MessageOf));
-                case "check":
-                    if (EntityJson.Str(p["check"]) is not { } name) return null;
-                    var status = ModelFlow.StatusField(type) is { } statusField ? row!.GetValueOrDefault(statusField.Name) as string : null;
-                    return await NamedCheckAsync(services, name, new NamedFunctionCall(type.Key, id, new Dictionary<string, object?>(row!, StringComparer.Ordinal), ScreenViews.MoveHandler, status,
-                        status ?? "", invocation.UserName, invocation.Roles, services), ct);
                 default:
                     return null;   // the write runs after the checks
             }

@@ -504,7 +504,7 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
                     ["transitions"] = Obj(flow.Transitions.Select(t => (t.Slug, (JsonNode?)new JsonObject
                     {
                         ["title"] = Pair(t.En, t.Fa), ["from"] = Sorted(t.From), ["to"] = t.To, ["roles"] = Sorted(t.Roles), ["permission"] = ModelRecords.Permission(m, x, t.Slug),
-                        ["condition"] = t.Condition, ["effects"] = new JsonArray(t.Effects.Select(e => (JsonNode?)(e.Kind + ":" + (e.Field ?? e.Model ?? e.Function ?? string.Join('|', e.Roles)))).ToArray()),
+                        ["condition"] = t.Condition, ["effects"] = new JsonArray(t.Effects.Select(e => (JsonNode?)(e.Kind + ":" + (e.Field ?? e.Model ?? string.Join('|', e.Roles)))).ToArray()),
                         ["retired"] = t.Retired ? true : null,
                     }))),
                 };

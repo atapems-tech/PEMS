@@ -46,8 +46,6 @@ public sealed class ProcurementPackageShippedTests
         var web = typeof(EngineRegistrations).Assembly;
         Assert.Null(web.GetType("PEMS.Web.Functions.Supply.ProcurementPackageLifecycle"));
         Assert.Null(web.GetType("PEMS.Web.Functions.Supply.ProcurementPackageReads"));
-        Assert.DoesNotContain(ShippedKinds.ModuleQueries(), q => q.Name.StartsWith("supply.procurement-package", StringComparison.Ordinal));
-        Assert.DoesNotContain(ShippedKinds.ModuleFunctions(), f => f.Name.StartsWith("supply.procurement-package", StringComparison.Ordinal) || f.Name.EndsWith("-clarification", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -172,6 +170,5 @@ public sealed class ProcurementPackageShippedTests
     {
         foreach (var page in new[] { "procurement-packages", "procurement-package-details" })
             Assert.DoesNotContain("supply.procurement-package", File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "screen", "core", "core." + page + ".json")));
-        Assert.DoesNotContain("-clarification\"", string.Join(' ', ShippedKinds.ModuleFunctions().Select(f => f.Name + "\"")));
     }
 }

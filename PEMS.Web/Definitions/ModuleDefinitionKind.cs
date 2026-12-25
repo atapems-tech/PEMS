@@ -91,17 +91,11 @@ public sealed class ModuleDefinitionKind : IDefinitionKind
                 else if (steps.Contains("alias") && m["aliases"] is null) errors.Add(new($"{at}/aliases", "required", "Def_Err_Required", "The alias step reads the aliases property."));
             }
         }
+        if (groups[ModuleSettings.NumberingTypes] is { } types && (types is not JsonObject numbered || numbered.Any(p => !PlainName(p.Key) || KindChecks.Str(p.Value) is not { Length: > 0 and <= 100 })))
+            errors.Add(new("/settings/numberingTypes", "wrong-type", "Def_Err_Type", "numberingTypes maps a document type to its first number pattern."));
+        if (groups[ModuleSettings.PermissionMatrix] is { } rows && (rows is not JsonArray names || names.Any(n => !PlainName(KindChecks.Str(n)))))
+            errors.Add(new("/settings/permissionMatrix", "wrong-type", "Def_Err_Type", "permissionMatrix is a list of resource names."));
         ModelLinks.Validate(groups[ModuleSettings.DocumentTargets], "/settings/documentTargets", errors);   // SCRUM-1250 (wave 3, E6): the same shape as a model's link section
-        if (groups[ModuleSettings.Roles] is { } roles)
-        {
-            if (roles is not JsonObject map || map.Count > 50) errors.Add(new("/settings/roles", "wrong-type", "Def_Err_Type", "roles maps a role name to the key the module ships for it (a record type module.model, a data source key or an action key)."));
-            else foreach (var (name, value) in map)
-            {
-                var at = $"/settings/roles/{name}";
-                if (!System.Text.RegularExpressions.Regex.IsMatch(name, "^[a-z][a-z0-9-]{0,60}$")) errors.Add(new(at, "invalid-name", "Def_Err_Key", "A role is a plain lower-case name (letters, digits, hyphens)."));
-                if (!System.Text.RegularExpressions.Regex.IsMatch(KindChecks.Str(value) ?? "", "^[a-z][a-z0-9.-]{0,100}$")) errors.Add(new(at, "wrong-type", "Def_Err_Type", "A role's key is a record type module.model, a data source key or an action key."));
-            }
-        }
         ModelLinks.ValidatePalette(groups[ModuleSettings.PaletteActions], "/settings/paletteActions", errors);   // SCRUM-1250 (wave 3, E6): the same shape as a model's palette
         if (groups[ModuleSettings.TopbarLinks] is { } links)
         {

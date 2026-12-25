@@ -13,6 +13,13 @@
       "context": "StrategyApproval",
       "name": "تایید استراتژی نگهداری (RCM)",
       "description": "هر نسخه‌ی استراتژی پیش از فعال‌شدن و تخصیص به تگ‌ها نیازمند بازبینی مستقل است",
+      "contract": {
+        "objectType": "MaintenanceStrategy",
+        "actions": [
+          "Approve",
+          "Reject"
+        ]
+      },
       "origin": {
         "kind": "workflow",
         "key": "maintenance-strategy-approval",
@@ -22,7 +29,8 @@
           "name",
           "description",
           "stages",
-          "transitions"
+          "transitions",
+          "contract"
         ]
       }
     },

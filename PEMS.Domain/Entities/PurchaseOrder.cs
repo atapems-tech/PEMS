@@ -3,18 +3,6 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-public static class PurchaseOrderStatuses
-{
-    public const string Draft = "Draft";
-    /// <summary>SCRUM-470: submitted for approval by the PO authority table (approver role, or responsible not set).</summary>
-    public const string Submitted = "Submitted";
-    /// <summary>SCRUM-470: approved at the right authority level; only an approved PO is issued.</summary>
-    public const string Approved = "Approved";
-    public const string Issued = "Issued";
-    public const string Closed = "Closed";
-    public const string Cancelled = "Cancelled";
-}
-
 public class PurchaseOrder : BaseEntity
 {
     [Key]
@@ -42,7 +30,7 @@ public class PurchaseOrder : BaseEntity
     // پیش‌فرض Issued برای سازگاری با داده‌ی قدیمی و مسیرهای Import حفظ شده؛ PO های دستی جدید
     // توسط the action po-create of the model core.purchase-order با Draft ساخته می‌شوند و فقط با IssueAsync (مجوز
     // Approve + SoD) به Issued می‌روند.
-    public string Status { get; set; } = PurchaseOrderStatuses.Issued;
+    public string Status { get; set; } = "Issued";
 
     public bool IsActive { get; set; } = true;
 

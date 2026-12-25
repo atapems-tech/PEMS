@@ -156,10 +156,6 @@ public sealed class ActionConventions(IDefinitionStore store, ActionConventions.
     public async Task<IReadOnlyList<string>> FormFieldsAsync(string actionKey, string appKey = "core", CancellationToken ct = default)
         => (await IndexAsync(appKey, ct)).Fields.TryGetValue(actionKey, out var names) ? names : [];
 
-    /// <summary>The action keys a published form names (<c>actionKey</c>, a mode's included) or a published form or page posts to (<c>/a/{key}</c>).</summary>
-    public async Task<bool> IsUsedAsync(string actionKey, string appKey = "core", CancellationToken ct = default)
-        => (await IndexAsync(appKey, ct)).Referenced.Contains(actionKey);
-
     private async Task<UsageIndex> IndexAsync(string appKey, CancellationToken ct)
     {
         var forms = await store.ListPublishedAsync("form", appKey, ct);

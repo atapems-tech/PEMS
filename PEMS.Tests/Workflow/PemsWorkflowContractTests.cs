@@ -115,14 +115,14 @@ public class PemsWorkflowContractTests : IDisposable
     public async Task Binding_backfill_is_idempotent_and_never_recreates_a_binding_an_administrator_turned_off()
     {
         var before = await _ctx.WorkflowBindings.CountAsync();
-        var tq = await _ctx.WorkflowBindings.SingleAsync(b => b.Module == TechnicalQueryFlow.Module);   // SCRUM-1250: MOC no longer seeds an old workflow
+        var tq = await _ctx.WorkflowBindings.SingleAsync(b => b.Module == "TechnicalQuery");   // SCRUM-1250: MOC no longer seeds an old workflow
         tq.IsActive = false;
         await _ctx.SaveChangesAsync();
 
         await WorkflowBindingBackfillSeeder.SeedAsync(_sp);
 
         Assert.Equal(before, await _ctx.WorkflowBindings.CountAsync());
-        Assert.False((await _ctx.WorkflowBindings.SingleAsync(b => b.Module == TechnicalQueryFlow.Module)).IsActive);
+        Assert.False((await _ctx.WorkflowBindings.SingleAsync(b => b.Module == "TechnicalQuery")).IsActive);
     }
 
     [Fact]
@@ -133,7 +133,7 @@ public class PemsWorkflowContractTests : IDisposable
 
         Assert.Equal(10, moduleRows.Count);   // SCRUM-1250, SCRUM-1069: the workflows of MOC, VDR, the critical NCR and the part catalogue are the model flows moc.change, vdr.item, quality.ncr, part-catalogue.request and work.work-order
         Assert.All(moduleRows, r => Assert.True(r.Editable, $"{r.Module}/{r.Category}: {r.EditableReason}"));
-        var contract = moduleRows.Single(r => r.Module == ContractFlow.Module);
+        var contract = moduleRows.Single(r => r.Module == "Contract");
         Assert.Contains("DisciplineReview (Parallel)", contract.EditableReason);
     }
 
@@ -151,9 +151,9 @@ public class PemsWorkflowContractTests : IDisposable
     [Fact]
     public void The_work_order_lifecycle_has_no_contract_and_its_old_action_names_stay_registered()
     {
-        Assert.Equal(["MultiDisciplineReview"], PemsWorkflowContracts.All.Where(c => c.Module == WorkOrderReviewFlow.Module).Select(c => c.Category));
+        Assert.Equal(["MultiDisciplineReview"], PemsWorkflowContracts.All.Where(c => c.Module == "WorkOrder").Select(c => c.Category));
         var actions = PemsWorkflowContracts.CreateActionRegistry();
-        Assert.All(new[] { "Hold", "Comment" }, a => Assert.NotNull(actions.Find(a, WorkOrderReviewFlow.Module)));
+        Assert.All(new[] { "Hold", "Comment" }, a => Assert.NotNull(actions.Find(a, "WorkOrder")));
     }
 
     // ---------------- an edit that would break the module is refused; other edits pass ----------------

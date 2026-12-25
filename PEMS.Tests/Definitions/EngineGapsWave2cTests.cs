@@ -37,13 +37,23 @@ public sealed class EngineGapsWave2cTests
     }
 
     [Fact]
-    public void The_database_form_of_add_working_days_gives_what_the_working_day_calculator_gives()
+    public void The_database_form_of_add_working_days_gives_what_counting_day_by_day_gives()
     {
+        static DateTime Counted(DateTime date, int days)
+        {
+            while (days > 0)
+            {
+                date = date.AddDays(1);
+                if (date.DayOfWeek != DayOfWeek.Friday) days--;
+            }
+            return date;
+        }
+
         for (var day = 0; day < 21; day++)
             for (var count = 0; count <= 40; count++)
             {
                 var start = new DateTime(2026, 12, 1).AddDays(day);
-                Assert.Equal(WorkingDayCalculator.AddWorkingDays(start, count), Formula(start, count, 4));
+                Assert.Equal(Counted(start, count), Formula(start, count, 4));
             }
     }
 

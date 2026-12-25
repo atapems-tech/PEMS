@@ -8,32 +8,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Areas\Admin\Controllers\" />
-    <Folder Include="Areas\Admin\Views\" />
-    <Folder Include="Helpers\" />
-    <Folder Include="Extensions\" />
-    <Folder Include="Middleware\" />
-    <Folder Include="Filters\" />
-    <Folder Include="ViewModels\" />
-    <Folder Include="Views\Equipment\" />
-    <Folder Include="Views\Document\" />
-    <Folder Include="Views\User\" />
-    <Folder Include="Views\Tag\" />
-    <Folder Include="wwwroot\css\site\" />
-    <Folder Include="wwwroot\css\themes\" />
-    <Folder Include="wwwroot\js\common\" />
-    <Folder Include="wwwroot\images\" />
-    <Folder Include="wwwroot\DTOs\" />
-    <Folder Include="wwwroot\js\site\" />
-    <Folder Include="wwwroot\icons\" />
-    <Folder Include="wwwroot\uploads\dwg\" />
-    <Folder Include="wwwroot\uploads\excel\" />
-    <Folder Include="wwwroot\uploads\images\" />
-    <Folder Include="wwwroot\uploads\documents\" />
-    <Folder Include="wwwroot\uploads\pdf\" />
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.10" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.10">
       <PrivateAssets>all</PrivateAssets>

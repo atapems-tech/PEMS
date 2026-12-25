@@ -54,8 +54,6 @@ public static class PemsErrorMapper
         {
             switch (ex)
             {
-                case PemsException pems:
-                    return new PemsErrorInfo(pems.Kind, Status(pems.Kind), pems.Code, (pems as UnavailableException)?.RetryAfterSeconds);
                 case DocumentFrozenException:
                     return new PemsErrorInfo(PemsErrorKind.Conflict, 409, "frozen");
                 case DbUpdateConcurrencyException:

@@ -23,15 +23,6 @@ public class FakeWorkflowRuntime : IWorkflowRuntime, IWorkflowInstanceControl
         return Task.FromResult(true);
     }
 
-    public Task<bool> ReopenInstanceAsync(int workflowInstanceId, int toStageId, int? actorEmployeeId, string reason, CancellationToken ct = default)
-    {
-        var entry = _instances.Values.FirstOrDefault(x => x.WorkflowInstanceId == workflowInstanceId);
-        if (entry == null || entry.Status != "Completed") return Task.FromResult(false);
-        entry.Status = "Running";
-        entry.CompletionDate = null;
-        return Task.FromResult(true);
-    }
-
     public HashSet<int> PendingPermitIds { get; set; } = new();
 
     /// <summary>

@@ -195,9 +195,6 @@ public static class ModelFlowActors
             .ToList();
     }
 
-    /// <summary>SCRUM-1304 (E1-B10): the state of a function owner that refused (its reason is the details).</summary>
-    public const string FunctionRefused = "FUNCTION_REFUSED";
-
     /// <summary>
     /// SCRUM-1304 (E1-B10): the owner of a status from its list: the first entry whose <c>when</c> holds over the record and the user (no <c>when</c> always holds; one that cannot be worked
     /// out does not hold); null when none holds.
