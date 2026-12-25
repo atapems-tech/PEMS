@@ -10,7 +10,7 @@
       "type": { "type": "string", "description": { "en": "How the value is shown: badge, date, bool, number and so on; left out, as the field says.", "fa": "شیوه نمایش مقدار: badge، date، bool، number و مانند آن؛ بدون آن، همان که فیلد می‌گوید." } },
       "tones": { "type": "object", "description": { "en": "The colour of a value: a value to a tone (success, warning, danger, info, neutral).", "fa": "رنگ هر مقدار: یک مقدار به یک رنگ‌مایه (success، warning، danger، info، neutral)." } },
       "hidden": { "type": "boolean", "description": { "en": "True: the column is off until the user turns it on.", "fa": "true: ستون تا وقتی کاربر آن را روشن نکند دیده نمی‌شود." } },
-      "align": { "type": "string", "description": { "en": "start, center or end.", "fa": "start، center یا end." } },
+      "align": { "type": "string", "enum": [ "start", "center", "end" ], "description": { "en": "start, center or end.", "fa": "start، center یا end." } },
       "href": { "type": "string", "description": { "en": "The local address the value opens; {id} is the id of the row.", "fa": "نشانی محلی که مقدار باز می‌کند؛ {id} شناسه ردیف است." } },
       "sortable": { "type": "boolean", "description": { "en": "False: the list is not sorted by this column.", "fa": "false: فهرست با این ستون مرتب نمی‌شود." } },
       "filterable": { "type": "boolean", "description": { "en": "False: the list is not filtered by this column.", "fa": "false: فهرست با این ستون پالایش نمی‌شود." } }
@@ -31,10 +31,19 @@
       "type": { "type": "string", "description": { "en": "How the value is shown; left out, as the field says.", "fa": "شیوه نمایش مقدار؛ بدون آن، همان که فیلد می‌گوید." } },
       "wide": { "type": "boolean", "description": { "en": "True: it takes the whole width.", "fa": "true: همه پهنا را می‌گیرد." } }
     } },
+    "itemColumn": { "type": "object", "description": { "en": "A column of the rows typed in a form.", "fa": "یک ستون از ردیف‌هایی که در فرم نوشته می‌شوند." }, "properties": {
+      "key": { "type": "string", "description": { "en": "The name of the column.", "fa": "نام ستون." } },
+      "label": { "$ref": "#/definitions/texts", "description": { "en": "Its heading.", "fa": "سرستون آن." } },
+      "kind": { "type": "string", "enum": [ "text", "number", "lookup" ], "description": { "en": "What is typed: a text, a number, or a lookup that suggests rows of a source.", "fa": "آنچه نوشته می‌شود: متن، عدد، یا lookup که ردیف‌های یک منبع را پیشنهاد می‌کند." } },
+      "source": { "type": "string", "description": { "en": "For a lookup: the local address of its rows; {q} is what was typed.", "fa": "برای lookup: نشانی محلی ردیف‌ها؛ {q} همان نوشته‌ی کاربر است." } },
+      "valueField": { "type": "string", "description": { "en": "For a lookup: the value of a row that is kept.", "fa": "برای lookup: مقداری از ردیف که نگه داشته می‌شود." } },
+      "labelField": { "type": "string", "description": { "en": "For a lookup: the value of a row that is shown.", "fa": "برای lookup: مقداری از ردیف که دیده می‌شود." } },
+      "fill": { "type": "object", "additionalProperties": { "type": "string" }, "description": { "en": "For a lookup: the other columns a chosen row fills, each from a value of that row.", "fa": "برای lookup: ستون‌های دیگری که ردیف انتخاب‌شده پر می‌کند، هرکدام از یک مقدار همان ردیف." } }
+    } },
     "formField": { "type": "object", "description": { "en": "A field of a form: what differs from the field of the model.", "fa": "یک فیلد فرم: آنچه با فیلد مدل فرق دارد." }, "properties": {
       "name": { "type": "string", "of": "fields", "description": { "en": "The field of the model it writes.", "fa": "فیلدی از مدل که می‌نویسد." } },
       "label": { "$ref": "#/definitions/texts", "description": { "en": "Its label; left out, the title of the field.", "fa": "برچسب آن؛ بدون آن، عنوان فیلد." } },
-      "kind": { "type": "string", "description": { "en": "The input: text, textArea, number, date, select, checkbox and so on; left out, as the field says.", "fa": "ورودی: text، textArea، number، date، select، checkbox و مانند آن؛ بدون آن، همان که فیلد می‌گوید." } },
+      "kind": { "type": "string", "enum": [ "text", "textArea", "number", "date", "select", "checkbox", "file", "richText", "password", "money", "time", "radio", "switch", "tags", "checkboxMatrix", "dateTime", "multiSelect" ], "description": { "en": "The input: text, textArea, number, date, select, checkbox and so on; left out, as the field says.", "fa": "ورودی: text، textArea، number، date، select، checkbox و مانند آن؛ بدون آن، همان که فیلد می‌گوید." } },
       "required": { "type": "boolean", "description": { "en": "True: the form is not saved without it.", "fa": "true: فرم بدون آن ذخیره نمی‌شود." } },
       "span": { "type": "integer", "description": { "en": "2: it takes both columns of the form.", "fa": "2: هر دو ستون فرم را می‌گیرد." } },
       "maxLength": { "type": "integer", "description": { "en": "The longest text.", "fa": "بلندترین متن." } },
@@ -51,7 +60,10 @@
       "pattern": { "type": "string", "description": { "en": "The regular expression a text must match.", "fa": "عبارت باقاعده‌ای که متن باید با آن بخواند." } },
       "optionsFrom": { "type": "string", "description": { "en": "The source its choices come from.", "fa": "منبعی که گزینه‌هایش از آن می‌آید." } },
       "searched": { "type": "boolean", "description": { "en": "True: its choices are searched, not listed.", "fa": "true: گزینه‌هایش جست‌وجو می‌شود، نه فهرست." } },
-      "searchable": { "type": "boolean", "description": { "en": "True: a search box above the choices.", "fa": "true: کادر جست‌وجو بالای گزینه‌ها." } }
+      "searchable": { "type": "boolean", "description": { "en": "True: a search box above the choices.", "fa": "true: کادر جست‌وجو بالای گزینه‌ها." } },
+      "itemRows": { "type": "object", "description": { "en": "Rows under the record, typed in the form: the field holds one line for each row.", "fa": "ردیف‌های زیرِ رکورد که در خود فرم نوشته می‌شوند: فیلد برای هر ردیف یک خط نگه می‌دارد." }, "properties": {
+        "columns": { "type": "array", "items": { "$ref": "#/definitions/itemColumn" }, "description": { "en": "The columns of a row, in their order.", "fa": "ستون‌های هر ردیف، به ترتیب." } }
+      } }
     } },
     "texts": { "type": "object", "additionalProperties": { "type": "string" } },
     "member": {
@@ -728,7 +740,22 @@
       "record": { "type": "array", "short": "key", "items": { "$ref": "#/definitions/shownValue" }, "description": { "en": "The fields a details page shows of one row of the list, each a name or an object.", "fa": "فیلدهایی که صفحه جزئیات از یک ردیف فهرست نشان می‌دهد؛ هرکدام یک نام یا یک شیء." } },
       "parts": { "type": "object", "description": { "en": "The regions of any other page, each with its list of component instances.", "fa": "ناحیه‌های هر صفحه دیگر، هرکدام با فهرست نمونه‌های مؤلفه." } }
     } },
-    "model.form": { "type": "object", "description": { "en": "A form of a model under its key; any other property is the form's own.", "fa": "یک فرم مدل زیر کلید خودش؛ هر ویژگی دیگر از آنِ خود فرم است." }, "properties": {
+    "form": { "type": "object", "description": { "en": "How a form looks.", "fa": "ظاهر یک فرم." }, "properties": {
+      "title": { "$ref": "#/definitions/texts", "description": { "en": "The heading of the form.", "fa": "سرعنوان فرم." } },
+      "submitLabel": { "$ref": "#/definitions/texts", "description": { "en": "The text of its button.", "fa": "متن دکمه‌ی آن." } },
+      "columns": { "type": "integer", "enum": [ 1, 2 ], "description": { "en": "Fields beside each other: 1 or 2.", "fa": "تعداد فیلد کنار هم: ۱ یا ۲." } },
+      "openIn": { "type": "string", "enum": [ "page", "dialog" ], "description": { "en": "Where a link to the form opens it: a page of its own, or a dialog over the page.", "fa": "پیوند فرم آن را کجا باز می‌کند: صفحه‌ی خودش یا پنجره‌ای روی همان صفحه." } },
+      "warnOnLeave": { "type": "boolean", "description": { "en": "True: leaving with unsaved changes asks first.", "fa": "true: پیش از رفتن با تغییرات ذخیره‌نشده می‌پرسد." } },
+      "permission": { "type": "string", "description": { "en": "The permission the form asks.", "fa": "مجوزی که فرم می‌خواهد." } },
+      "sections": { "type": "array", "description": { "en": "The parts of the form, in their order: tabs, cards or plain groups of its fields.", "fa": "بخش‌های فرم به ترتیب: زبانه، کارت یا گروه ساده‌ای از فیلدهایش." }, "items": { "type": "object", "properties": {
+        "key": { "type": "string", "description": { "en": "The name of the part.", "fa": "نام بخش." } },
+        "title": { "$ref": "#/definitions/texts", "description": { "en": "Its heading, or the text of its tab.", "fa": "سرعنوان آن یا متن زبانه‌اش." } },
+        "presentation": { "type": "string", "enum": [ "plain", "card", "tab", "disclosure" ], "description": { "en": "How the part is shown; tab parts beside each other are one row of tabs.", "fa": "شیوه‌ی نمایش بخش؛ بخش‌های tab پشت سر هم یک ردیف زبانه می‌شوند." } },
+        "columns": { "type": "integer", "enum": [ 1, 2 ], "description": { "en": "Fields beside each other in this part; left out, as in the form.", "fa": "تعداد فیلد کنار هم در این بخش؛ بدون آن، مانند خود فرم." } },
+        "fields": { "type": "array", "items": { "type": "string" }, "description": { "en": "The names of its fields, one in each line.", "fa": "نام فیلدهایش، هرکدام در یک خط." } }
+      } } }
+    } },
+    "model.form": { "type": "object", "include": [ "form" ], "description": { "en": "A form of a model under its key; any other property is the form's own.", "fa": "یک فرم مدل زیر کلید خودش؛ هر ویژگی دیگر از آنِ خود فرم است." }, "properties": {
       "name": { "$ref": "#/definitions/texts", "description": { "en": "The name of the form when it is not its heading.", "fa": "نام فرم وقتی با سرعنوان آن یکی نیست." } },
       "description": { "$ref": "#/definitions/texts", "description": { "en": "Its description; left out, its title; null for none.", "fa": "توضیح آن؛ بدون آن، عنوانش؛ null یعنی بدون توضیح." } },
       "version": { "type": "integer", "description": { "en": "Its version; 1 when left out.", "fa": "نسخه آن؛ بدون آن ۱." } },

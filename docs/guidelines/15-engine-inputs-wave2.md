@@ -1776,3 +1776,11 @@ return await pages.ShowAsync(this, "change-password", new CodePageData { Values 
 - **The rights of a module** (`/p/designer-module`, `KindDesigner.Rights.cs`): one row for every right of its models (see, add and change, delete, own `rights`), of the steps of its flows and of its pages, with the roles that get it. A right without a role is nobody's, so a new module is closed.
 - **Choose roles** writes the grant in the draft of the module, in the permission set that has it already, else in `<module>-rights`. It counts when the module is published. Taking a role out gives the right to nobody new; who has it already keeps it until it is taken back on the page of roles.
 - Test: `KindDesignerRightsTests.cs`.
+
+## SCRUM-65 and SCRUM-78: the look of a form and of a list, without JSON
+
+- **`form`** in the catalog holds what a form says of its look: `title`, `submitLabel`, `columns`, `openIn`, `warnOnLeave`, `permission` and `sections` (each with `key`, `title`, `presentation`, `columns`, `fields`). A form of a model includes it, so the form of a part offers them. `tab` sections one after the other are one row of tabs.
+- **Rows typed in a form**: `itemRows` of a field, with a `columns` list (`text`, `number` or `lookup` with its source).
+- A field or column written by its name alone becomes an object by itself when a part is written under it (`DefinitionParts.Grow`).
+- The input of a field (`kind`) and the side of a column (`align`) are chosen from a list. Order is changed with up and down; nothing is dragged.
+- Test: `DefinitionPartFormTests.cs`.

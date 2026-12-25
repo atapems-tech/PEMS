@@ -13,8 +13,12 @@ public sealed partial class DefinitionDesigner
         var posted = JsonSerializer.Deserialize<Dictionary<string, string?>>(valuesJson) ?? [];
         OperationAnswer? refused = null;
         OperationAnswer saved = await EditAsync(reference, actor, "Designer: part " + pointer, root =>
-            root is System.Text.Json.Nodes.JsonObject document && (refused = DefinitionParts.Write(document, pointer, posted, DefinitionParts.ShortOf(served.Summary.Kind, document, pointer))) is null
-                ? null : refused?.Error ?? "The draft is not a JSON object.");
+        {
+            if (root is not System.Text.Json.Nodes.JsonObject document) return "The draft is not a JSON object.";
+            DefinitionParts.Grow(served.Summary.Kind, document, pointer);
+            refused = DefinitionParts.Write(document, pointer, posted, DefinitionParts.ShortOf(served.Summary.Kind, document, pointer));
+            return refused?.Error;
+        });
         return refused ?? saved;
     }
 }

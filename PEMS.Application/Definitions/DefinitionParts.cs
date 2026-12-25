@@ -41,6 +41,17 @@ public static partial class DefinitionParts
         return At(pointer) ?? (JsonPointer.Segments(pointer) is { Count: > 0 } segments && int.TryParse(segments[^1], out _) ? At(JsonPointer.Parent(pointer)) : null);
     }
 
+    /// <summary>A plain text on the way to <paramref name="pointer"/> that stands for a part (a column or field written by its name) becomes that part, so it can hold what is written under it.</summary>
+    public static void Grow(string kind, JsonObject root, string pointer)
+    {
+        var segments = JsonPointer.Segments(pointer);
+        for (var i = 1; i < segments.Count; i++)
+        {
+            var at = JsonPointer.Of(segments.Take(i));
+            if (JsonPointer.Resolve(root, at) is JsonValue text && text.GetValueKind() == JsonValueKind.String && ShortOf(kind, root, at) is { } name) Put(root, at, new JsonObject { [name] = text.DeepClone() });
+        }
+    }
+
     /// <summary>The inputs of <paramref name="part"/> (null: a new one) among <paramref name="properties"/>. A property that is a part of its own (an object, a list of objects) is not one of them.</summary>
     public static IReadOnlyList<PartInput> Inputs(JsonObject? part, IReadOnlyList<SchemaProperty> properties)
         => properties.Select(p => InputType(p, part?[p.Name], part?.ContainsKey(p.Name) == true) is { } type ? new PartInput(p.Name, type, p, part?[p.Name]) : null).OfType<PartInput>().ToList();

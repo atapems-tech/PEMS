@@ -105,6 +105,25 @@ public sealed class DefinitionPartFormTests
     }
 
     [Fact]
+    public async Task The_parts_of_a_form_and_its_child_rows_are_offered_with_their_choices()
+    {
+        var r = (await HeldMemberWorld.ShippedAsync()).New();
+        var section = (await FieldsAsync(r, "/form/new-task/sections")).ToDictionary(f => f.Name);
+        Assert.Equal(DefinitionParts.Item, section[DefinitionParts.ShapeField].Default);
+        Assert.Superset(new HashSet<string> { "plain", "card", "tab" }, section["part-text-presentation"].Options!.Select(o => o.Value).ToHashSet());
+        Assert.Superset(new HashSet<string> { "part-text-key", "part-en-title", "part-fa-title", "part-lines-fields" }, section.Keys.ToHashSet());
+        Assert.Contains("part-text-openIn", (await FieldsAsync(r, "/form/new-task")).Select(f => f.Name));
+
+        var column = (await FieldsAsync(r, "/form/new-task/fields/0/itemRows/columns")).ToDictionary(f => f.Name);
+        Assert.Superset(new HashSet<string> { "text", "number", "lookup" }, column["part-text-kind"].Options!.Select(o => o.Value).ToHashSet());
+
+        // a field written by its name alone grows when something is written under it
+        var root = P("""{"form":{"new-task":{"fields":["lines"]}}}""");
+        DefinitionParts.Grow("model", root, "/form/new-task/fields/0/itemRows/columns");
+        Assert.Equal("""[{"name":"lines"}]""", Texts(root["form"]!["new-task"]!["fields"]));
+    }
+
+    [Fact]
     public async Task A_place_of_free_names_asks_the_name_of_a_new_entry()
     {
         var r = (await HeldMemberWorld.ShippedAsync()).New();
