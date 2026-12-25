@@ -168,7 +168,7 @@ public static class RecordNumbers
     }
 
     /// <summary>The first number <paramref name="next"/> gives that is not taken; null when it gives none.</summary>
-    internal static async Task<string?> NextFreeAsync(Func<Task<string>> next, Func<string, Task<bool>> taken)
+    public static async Task<string?> NextFreeAsync(Func<Task<string>> next, Func<string, Task<bool>> taken)
     {
         for (var attempt = 0; attempt < MaxSchemeSkips; attempt++)
         {
