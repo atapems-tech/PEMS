@@ -25,7 +25,7 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
     /// <summary>SCRUM-1302 (A13 rest): whether the verb stores the posted files of a model's file fields before its run, and whether it changes a row (an edit keeps a file it gets none for).</summary>
     protected virtual bool StoresFiles => false;
     protected virtual bool Changes => false;
-    /// <summary>SCRUM-1350: whether the verb works on one stored row, so its step may name the <c>permission</c> the row is found under (a change, and a delete).</summary>
+    /// <summary>SCRUM-1350: whether the verb works on one stored row, so its step may name the <c>permission</c> the row is found under (a change, a switch and a delete).</summary>
     protected virtual bool FindsRow => Changes;
 
     protected static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
@@ -557,6 +557,7 @@ public sealed class RecordToggleAction(IServiceScopeFactory scopes) : RecordWrit
 {
     protected override string? PermissionOf(RecordType t) => t.EditPermission;
     protected override bool NeedsMap => false;
+    protected override bool FindsRow => true;   // SCRUM-1398: the step may name the permission the row is found under
 
     public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {

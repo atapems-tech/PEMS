@@ -1384,7 +1384,7 @@ A page of one module may need a few values of a model its user may not open. The
   row as before. Used by `work.work-order` (`work-order-number`, scheme type `WorkOrder`).
 - **`batch` of `entity.createMany`** (`EntityCreateManyBatches.cs`; test `EntityCreateManyBatchesTests.cs`): `"batch": 1000` writes any number of rows, 1000 in one save, all inside the one transaction of the action;
   a failure leaves nothing. Without it the step is one save of at most 5000 rows. `limit` still caps it when given. Used by `shift-handover-prepare`.
-- **`over: "all"` of an entity grid overlap column** (`EntityGridOverlaps.cs`; test `MaintenanceCalendarShippedTests.cs`): the row is compared with every row the list holds (its where, parameters, filters and row
+- **`over: "all"` of an entity grid overlap column** (`GridOverlaps.cs`; test `MaintenanceCalendarShippedTests.cs`): the row is compared with every row the list holds (its where, parameters, filters and row
   scope), not only with the rows of the page; the others are read once more, without paging, only when the page does not hold the whole list. An unknown property of an overlap column is now refused at load. Used by
   `maintenance-calendar-items` and `calendar-my-work`.
 - **Sort and filter by a lookup column** (`RecordLabelColumns.cs`, `RecordLabelTemplates.cs`; test `RecordLabelTemplatesTests.cs`): the user's sort or filter of a record grid may name a lookup of the grid; the value
@@ -1750,3 +1750,11 @@ return await pages.ShowAsync(this, "change-password", new CodePageData { Values 
 - **Entries of `list`, `detail`, `views` and `form`**: [chapter 14, section 2a](14-four-kinds-structure.md). Inputs `model.page`, `model.form`, `model.rows` and `model.action` in the catalog; engine `ModelSections.cs` and `ModelFieldLines.cs`; test `ModelSectionsTests.cs`.
 - **Convert and prove**: `python tools/unify/readable.py --convert <module>` writes the old members of a module's models as entries and moves in the screens that show one model only; `--compare <revision>` compares every page, form, source, action and menu link with that revision; `--stays` writes the list of what stays.
 - **System columns in `fields` of a list or detail screen**: `is-active`, `created-at` and `updated-at` show with their header in fa and en, and a list may sort by them. A form leaves them out.
+
+## SCRUM-1398: one data engine
+
+- **`overlaps` of a record grid** (`GridOverlaps.cs`): the yes/no column the entity grid had, over the slugs of the source; with `"over": "all"` the row is compared with every row of the list, not only of the page.
+- **`measureRows` of a record aggregate** (`AggregateMeasureRows.cs`): without `groupBy`, one row per measure with its `label`, in place of one row of totals.
+- **`keepCurrent` of record options** (`RecordKeptOption.cs`): `{ "id": "param:id", "model": "m.x", "field": "owner", "suffix": { fa, en } }`: the value that row holds stays in the list, marked, when the conditions left it out.
+- **`permission` of `record.toggle`**: as on update and delete, the row is found under this permission in place of the model's read right.
+- Test of the four: `RecordEngineTwinInputsTests.cs`. A new definition uses these; the `entity` providers and handlers get no new input.

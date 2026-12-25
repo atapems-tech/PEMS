@@ -134,8 +134,8 @@ public sealed partial class EntityGridProvider(IServiceScopeFactory scopes, Enti
         await FillAsync(new GridPage(services, db, entity, request, user, rows, ct));
         // SCRUM-1250 (ERP round 1); SCRUM-1350: a rule that says "over": "all" also compares the rows of the list that are not on this page
         var overlaps = p.GetValueOrDefault("overlaps");
-        var others = await EntityGridOverlaps.OthersAsync(overlaps, rows, total, grid, EntityCatalog.Camel(entity.KeyProperty), async asked => (await ReadAsync(asked)).Rows);
-        EntityGridColumns.Overlaps(overlaps, rows, others);
+        var others = await GridOverlaps.OthersAsync(overlaps, rows, total, grid, EntityCatalog.Camel(entity.KeyProperty), async asked => (await ReadAsync(asked)).Rows);
+        GridOverlaps.Mark(overlaps, rows, others);
         // SCRUM-1250 (ERP round 1): the phase columns of the record each row belongs to; a computed column may read them
         var phase = JsonNode.Parse(p.GetValueOrDefault(PhaseColumns.Property) ?? "null");
         await PhaseColumns.FillAsync(services, phase, entity, rows, request.Roles, request.Culture);

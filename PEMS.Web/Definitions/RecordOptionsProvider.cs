@@ -45,6 +45,7 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSo
             errors.Add(new("/exclude", "overlap", "Def_Err_Overlap", "A source has an exclude or a notExists in its where, not both."));
         errors.Expect(parameters?["distinct"], IsYesNo, "/distinct", "distinct is true or false.");
         RecordLookupPaths.CheckOptions(parameters, errors);   // SCRUM-1250 (ERP round 1): options labelled by their path in a tree model
+        RecordKeptOption.Check(parameters, errors);   // SCRUM-1398
         RecordOptionRows.Check(parameters, errors);   // SCRUM-1350: more than the usual 2000 options
         return errors;
     }
@@ -88,7 +89,23 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSo
     public async Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);
-        var (type, may) = await RecordAccess.ReadGateAsync(scope.ServiceProvider, request.Parameters, request.Roles, ct);   // SCRUM-1283: the gate MayAsync asks
+        var options = await ReadAsync(scope.ServiceProvider, request, ct);
+        if (!request.Parameters.ContainsKey(RecordKeptOption.Key)) return options;
+        return await RecordKeptOption.AddAsync(scope.ServiceProvider, scope.ServiceProvider.GetRequiredService<PEMSDbContext>(), request, options, OneAsync, ct);
+
+        // SCRUM-1398: the option of one value, whatever the conditions of the source
+        Task<IReadOnlyList<FieldOption>> OneAsync(string value)
+        {
+            var one = request.Parameters.Where(p => p.Key is "recordType" or "value" or "label" or RecordAccess.Permission).ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal);
+            one["activeOnly"] = "false";
+            one["where"] = new JsonObject { [request.Parameters.GetValueOrDefault("value") ?? "id"] = value }.ToJsonString();
+            return ReadAsync(scope.ServiceProvider, request with { Parameters = one, Search = null }, ct);
+        }
+    }
+
+    private static async Task<IReadOnlyList<FieldOption>> ReadAsync(IServiceProvider services, DataSourceRequest request, CancellationToken ct)
+    {
+        var (type, may) = await RecordAccess.ReadGateAsync(services, request.Parameters, request.Roles, ct);   // SCRUM-1283: the gate MayAsync asks
         if (type is null) throw new InvalidOperationException("unknown record type");
         if (!may) return [];
         var value = request.Parameters.GetValueOrDefault("value") ?? "id";
@@ -106,15 +123,15 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSo
         var filter = new RecordFilter(type, parameters);
         RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);   // SCRUM-1005
         if (request.Parameters.GetValueOrDefault("activeOnly") is not "false") filter.Add(RecordSql.Sys(type, "isActive") + " = 1");
-        filter.Fixed(await RecordWhere.PrepareAsync(scope.ServiceProvider, filter, type, WhereOf(request.Parameters),
+        filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, WhereOf(request.Parameters),
             name => request.Query?.GetValueOrDefault(name), ct), request.UserName);   // SCRUM-1250 (P8): the parameters of the request; (wave 2, P7): exclude
-        var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
+        var db = services.GetRequiredService<PEMSDbContext>();
         var distinct = request.Parameters.GetValueOrDefault("distinct") is "true";
         if (request.Search is { } search)   // SCRUM-1384
         {
             limit = search.Narrow(filter, type, value, Reads(label).Where(n => !hidden.Contains(n)).Select(n => RecordFields.Shown(type, n, request.Culture)).ToList());
             if (request.Parameters.Json(RecordLookupPaths.Property) is { } asPath && RecordLookupPaths.IsPath(asPath) && RecordLookupPaths.ParentOf(type) is not null)
-                return await RecordLookupPaths.FoundAsync(scope.ServiceProvider, db, type, asPath, value, label, filter.Sql, parameters, request, limit, ct);
+                return await RecordLookupPaths.FoundAsync(services, db, type, asPath, value, label, filter.Sql, parameters, request, limit, ct);
         }
         // SCRUM-1250 (ERP round 1): the options of a tree model labelled by their path among the options read, in the order of the path
         if (request.Parameters.Json(RecordLookupPaths.Property) is { } path && RecordLookupPaths.IsPath(path) && RecordLookupPaths.ParentOf(type) is { } treeParent)

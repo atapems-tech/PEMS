@@ -105,6 +105,7 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
             if (aliasNode is not JsonObject aliases || aliases.Count is 0 or > MaxAliases || aliases.Any(a => !RecordLookups.Label.IsMatch(a.Key) || !IsField(a.Value, orId: true) && !sources.Contains(EntityJson.Str(a.Value))))
                 errors.NotExposed("/" + AliasParameter, $"as maps 1 to {MaxAliases} column names (letters and digits) to a field, id, a lookup name or an added column of the source: the row carries the same value under both.");
         }
+        errors.AddRange(GridOverlaps.Validate(parameters, fields, "id"));   // SCRUM-1398
         if (parameters?["tree"] is { } tree)   // SCRUM-1034
         {
             if (!IsField((tree as JsonObject)?["parent"])) errors.NotExposed("/tree/parent", "tree names its parent lookup (parent), one of the fields.");

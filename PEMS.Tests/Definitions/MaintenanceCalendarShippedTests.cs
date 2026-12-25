@@ -65,17 +65,17 @@ public sealed class MaintenanceCalendarShippedTests
         string[] fields = ["AssignedEmployeeId", "PlannedStart", "PlannedFinish", "Status"];
         JsonObject P(string overlaps) => new() { ["overlaps"] = JsonNode.Parse(overlaps) };
         const string rule = """[ { "name": "inConflict", "by": "AssignedEmployeeId", "start": "PlannedStart", "end": "PlannedFinish", "except": { "Status": ["Cancelled"] } } ]""";
-        Assert.Empty(EntityGridColumns.Validate(P(rule), fields, "WorkOrderId"));
-        Assert.Contains(EntityGridColumns.Validate(P("""{ "name": "x" }"""), fields, "WorkOrderId"), e => e.Pointer == "/overlaps");
-        Assert.Contains(EntityGridColumns.Validate(P("""[ { "name": "status", "by": "AssignedEmployeeId", "start": "PlannedStart", "end": "PlannedFinish" } ]"""), fields, "WorkOrderId"), e => e.Pointer == "/overlaps/0/name");
-        Assert.Contains(EntityGridColumns.Validate(P("""[ { "name": "c", "by": "AssignedEmployeeId", "start": "PlannedStart" } ]"""), fields, "WorkOrderId"), e => e.Pointer == "/overlaps/0");
-        Assert.Contains(EntityGridColumns.Validate(P("""[ { "name": "c", "by": "AssignedTeamId", "start": "PlannedStart", "end": "PlannedFinish" } ]"""), fields, "WorkOrderId"), e => e.Pointer == "/overlaps/0/by");
-        Assert.Contains(EntityGridColumns.Validate(P("""[ { "name": "c", "by": "AssignedEmployeeId", "start": "PlannedStart", "end": "PlannedFinish", "except": { "Priority": ["Low"] } } ]"""), fields, "WorkOrderId"), e => e.Pointer == "/overlaps/0/except/Priority");
+        Assert.Empty(GridOverlaps.Validate(P(rule), fields, "WorkOrderId"));
+        Assert.Contains(GridOverlaps.Validate(P("""{ "name": "x" }"""), fields, "WorkOrderId"), e => e.Pointer == "/overlaps");
+        Assert.Contains(GridOverlaps.Validate(P("""[ { "name": "status", "by": "AssignedEmployeeId", "start": "PlannedStart", "end": "PlannedFinish" } ]"""), fields, "WorkOrderId"), e => e.Pointer == "/overlaps/0/name");
+        Assert.Contains(GridOverlaps.Validate(P("""[ { "name": "c", "by": "AssignedEmployeeId", "start": "PlannedStart" } ]"""), fields, "WorkOrderId"), e => e.Pointer == "/overlaps/0");
+        Assert.Contains(GridOverlaps.Validate(P("""[ { "name": "c", "by": "AssignedTeamId", "start": "PlannedStart", "end": "PlannedFinish" } ]"""), fields, "WorkOrderId"), e => e.Pointer == "/overlaps/0/by");
+        Assert.Contains(GridOverlaps.Validate(P("""[ { "name": "c", "by": "AssignedEmployeeId", "start": "PlannedStart", "end": "PlannedFinish", "except": { "Priority": ["Low"] } } ]"""), fields, "WorkOrderId"), e => e.Pointer == "/overlaps/0/except/Priority");
 
         Dictionary<string, object?> Row(int? employee, int from, int to, string status = "Open")
             => new() { ["assignedEmployeeId"] = employee, ["plannedStart"] = Today.AddHours(from), ["plannedFinish"] = Today.AddHours(to), ["status"] = status };
         var rows = new List<Dictionary<string, object?>> { Row(7, 8, 10), Row(7, 9, 11), Row(7, 11, 12), Row(8, 9, 10), Row(7, 8, 12, "Cancelled"), Row(null, 8, 12) };
-        EntityGridColumns.Overlaps(rule, rows);
+        GridOverlaps.Mark(rule, rows);
         Assert.Equal([true, true, false, false, false, false], rows.Select(r => (bool)r["inConflict"]!));
 
         Assert.Equal(["tag", "full", "n", "inConflict"], EntityGridColumns.Names(new JsonObject
@@ -96,9 +96,9 @@ public sealed class MaintenanceCalendarShippedTests
         Task<List<Dictionary<string, object?>>> Read(GridRequest request) { asked.Add(request); return Task.FromResult(new List<Dictionary<string, object?>> { Row(1, 7, 8, 10), Row(2, 8, 9, 11), Row(3, 7, 9, 12) }); }
         var grid = new GridRequest(2, 2, [new GridSort("plannedStart", false)], [new GridFilter("status", "eq", "Open")], null);
 
-        var others = await EntityGridOverlaps.OthersAsync(rule, page, 3, grid, "workOrderId", Read);
+        var others = await GridOverlaps.OthersAsync(rule, page, 3, grid, "workOrderId", Read);
         Assert.Equal(3, Assert.Single(others["inConflict"])["workOrderId"]);   // the rows of the page are not compared with themselves
-        EntityGridColumns.Overlaps(rule, page, others);
+        GridOverlaps.Mark(rule, page, others);
         Assert.Equal([true, false], page.Select(r => (bool)r["inConflict"]!));
         // the same list without paging: the filters of the user stay, the span of the page is added
         var request = Assert.Single(asked);
@@ -106,13 +106,13 @@ public sealed class MaintenanceCalendarShippedTests
         Assert.Equal(["status eq", "plannedStart lt", "plannedFinish gt"], request.Filters.Select(f => f.Field + " " + f.Op));
         Assert.Equal((Today.AddHours(11).ToString("s"), Today.AddHours(8).ToString("s")), (request.Filters[1].Value, request.Filters[2].Value));
 
-        Assert.Empty(await EntityGridOverlaps.OthersAsync(rule, page, 2, grid, "workOrderId", Read));   // the page is the whole list
-        Assert.Empty(await EntityGridOverlaps.OthersAsync(rule.Replace("all", "page"), page, 3, grid, "workOrderId", Read));
+        Assert.Empty(await GridOverlaps.OthersAsync(rule, page, 2, grid, "workOrderId", Read));   // the page is the whole list
+        Assert.Empty(await GridOverlaps.OthersAsync(rule.Replace("all", "page"), page, 3, grid, "workOrderId", Read));
         Assert.Single(asked);
 
         string[] fields = ["AssignedEmployeeId", "PlannedStart", "PlannedFinish"];
-        Assert.Empty(EntityGridColumns.Validate(new JsonObject { ["overlaps"] = JsonNode.Parse(rule) }, fields, "WorkOrderId"));
-        Assert.Contains(EntityGridColumns.Validate(new JsonObject { ["overlaps"] = JsonNode.Parse(rule.Replace("all", "some")) }, fields, "WorkOrderId"), e => e.Pointer == "/overlaps/0/over");
+        Assert.Empty(GridOverlaps.Validate(new JsonObject { ["overlaps"] = JsonNode.Parse(rule) }, fields, "WorkOrderId"));
+        Assert.Contains(GridOverlaps.Validate(new JsonObject { ["overlaps"] = JsonNode.Parse(rule.Replace("all", "some")) }, fields, "WorkOrderId"), e => e.Pointer == "/overlaps/0/over");
     }
 
     // ---- the shipped sources

@@ -42,7 +42,7 @@ public sealed partial class EntityGridProvider
             if (!IsNamed(label["name"])) errors.Add(Required($"{at}/name", "A label column needs a name (the column key)."));
             if (!EntityLabel.Reads(EntityJson.Str(label["template"]), fields.Contains)) errors.Add(NotExposed($"{at}/template", "The template names only fields of this data source ({FirstName} {LastName})."));
         }
-        errors.AddRange(EntityGridColumns.Validate(p, fields, entity.KeyProperty));   // SCRUM-1250 (ERP round 1): overlaps
+        errors.AddRange(GridOverlaps.Validate(p, fields, entity.KeyProperty));   // SCRUM-1250 (ERP round 1): overlaps
         // SCRUM-1146: text fields whose {{name}} tokens are filled from the definition's values (a template preview with sample values)
         if (p["template"] is { } template) TextTemplate.Validate(template, entity, fields, errors);
         return errors;

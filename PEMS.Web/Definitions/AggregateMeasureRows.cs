@@ -8,14 +8,14 @@ using PEMS.Application.Grids;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (ERP round 1): the one row of totals of the entity aggregate (<see cref="EntityAggregateProvider"/>, no <c>groupBy</c>) as one row per measure, for a short list of counts
+/// SCRUM-1250 (ERP round 1): the one row of totals of an aggregate (no <c>groupBy</c>) as one row per measure, for a short list of counts
 /// whose rows the definition names (a fixed set of statuses in a fixed order, a row that is zero included, a row that is not a status at all):
 /// <c>"measures": [ { "name": "open", "fn": "count", "where": { "Status": "Open" }, "label": { "en": "Open", "fa": "..." } }, ... ],
 /// "measureRows": { "label": "name", "value": "count", "skipZero": true, "largestFirst": true }</c>.
 /// Each measure gives the row <c>{ name: its label, count: its value }</c>, in the order of the definition. The <c>label</c> of a measure is a text or a text per language (the reader's
 /// language, then English, then the first one); without it the row shows the measure's name. <c>skipZero</c> leaves out a measure that is zero or empty; <c>largestFirst</c> orders by the
 /// value, the largest first (equal values keep the order of the definition). The grid's sort, its quick search and its filters on the two columns apply to these rows; its other filters
-/// stay filters of the entity, as before.
+/// stay filters of what is counted.
 /// </summary>
 public static class AggregateMeasureRows
 {
@@ -38,7 +38,7 @@ public static class AggregateMeasureRows
                 if (measures[i] is JsonObject measure && measure["label"] is { } label && !IsText(label))
                     yield return new($"/measures/{i}/label", "wrong-type", "Def_Err_Type", "The label of a measure is a text, or a text per language ({ \"en\": ..., \"fa\": ... }).");
         if (parameters[Key] is not { } node) yield break;
-        if (node is not JsonObject shape || CatalogInputs.Of("entity-aggregate.measureRows").Unknown(shape).Any() || !IsColumnName(shape["label"]) || !IsColumnName(shape["value"])
+        if (node is not JsonObject shape || CatalogInputs.Of("aggregate.measureRows").Unknown(shape).Any() || !IsColumnName(shape["label"]) || !IsColumnName(shape["value"])
             || EntityJson.Str(shape["label"]) == EntityJson.Str(shape["value"]) || !IsFlag(shape["skipZero"]) || !IsFlag(shape["largestFirst"]))
             yield return new("/" + Key, "wrong-type", "Def_Err_Type", ShapeText);
         if (parameters["groupBy"] is not null)
