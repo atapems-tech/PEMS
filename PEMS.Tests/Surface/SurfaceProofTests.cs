@@ -93,7 +93,7 @@ public sealed class SurfaceProofTests(SurfaceFixture fixture)
 
     private const string Corp = "corp-strategy";
     private const string CostForm = "corp-strategy-action-cost";            // its amount field has a min; the proof adds a repeating-row field to it
-    private const string CostPage = "corp-strategy-action-cost";            // its details page part "record" gets a permission in the base
+    private const string CostPage = "corp-strategy-action-cost-details";    // its part "record" gets a permission in the base
     private const string CostDetails = "/p/corp-strategy-action-cost-details";
     private const string ActionPage = "corp-strategy-action";               // its grid's toggle row action gets a permission in the base
     private const string Access = "corp-strategy-access";

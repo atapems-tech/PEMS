@@ -349,12 +349,16 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
 
         // a conventional action of a record type: there while its record type is, and not when a draft takes the record type out (SCRUM-1425: the last record types of the package are the two of the staged import)
         const string recordType = "staged-import-batch", action = recordType + "-toggle";
-        Assert.Null(await e.Store.GetPublishedAsync("action", action));
-        Assert.True(await e.Derived.ExistsAsync("action", action, none));
+        Assert.False(await e.Derived.ExistsAsync("action", action, none));   // nobody uses it
+        var screen = world.Package.Single(p => p.Kind == "screen" && p.Key == "core.departments");
+        var asking = (JsonObject)JsonNode.Parse(screen.PayloadJson)!;
+        asking["forms"]!["departments"]!["payload"]!["actionKey"] = action;
+        var used = new DraftedRow("screen", screen.Key, "core", 2, null, screen.PayloadJson, asking.ToJsonString());
+        Assert.True(await e.Derived.ExistsAsync("action", action, new DraftedDefinitions([used])));
         var holder = world.Package.Single(p => p.Kind == "model" && (string?)JsonNode.Parse(p.PayloadJson)!["model"]?["origin"]?["key"] == recordType && (string?)JsonNode.Parse(p.PayloadJson)!["model"]?["origin"]?["kind"] == "record-type");
         var without = (JsonObject)JsonNode.Parse(holder.PayloadJson)!;
         without.Remove("model");
-        var gone = new DraftedDefinitions([new DraftedRow("model", holder.Key, "core", 2, null, holder.PayloadJson, without.ToJsonString())]);
+        var gone = new DraftedDefinitions([used, new DraftedRow("model", holder.Key, "core", 2, null, holder.PayloadJson, without.ToJsonString())]);
         Assert.True(gone.Removes("record-type", recordType));
         Assert.False(await e.Derived.ExistsAsync("action", action, gone));
     }
