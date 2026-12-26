@@ -6,7 +6,6 @@
 
 - the part names in `table`, `grid` or `record` the address it shows, in place of its component; the settings, inputs and bindings such a part always has are the default;
 - what else the component is given (columns, fields, title) stands on the part itself, and its id is `inputId`, or the id of the part;
-- a part that is `like` another part of the page takes everything but the id, title and tab that it does not write itself (PartLikes.cs), as a source does;
 - the fields of the filters stand in `filters`; a field shows the value of the page of its own name, and names in `source` the address its choices are read from;
 - the buttons of the rows stand in `buttons`, as in a list; one that names no method posts to an action (/a/) and opens anything else.
 
@@ -17,7 +16,6 @@ from __future__ import annotations
 import sys
 
 import model_sections as ms
-import source_likes as sl
 from model_sections import size
 
 SHOWN = "$"   # stands for the address the part names
@@ -32,7 +30,6 @@ CHOICE = ("source", "valueField", "labelField", "searched")
 BUTTONS, WIDTH, WIDE = "buttons", "buttonsWidth", 260   # as in a list
 INPUT_ID = "inputId"   # the id the component is given when it is not the id of the part
 ACTIONS = {"key": "_actions", "type": "actions", "sortable": False, "filterable": False}
-NAMED = ("id", "title", "tab")   # what a part says of itself, never taken from another
 HELD = ("settings", "inputs", "bindings")
 OWN = ms.PART | {*KINDS, FILTERS, "list", "blocks", "tiles", "source", BUTTONS, WIDTH, INPUT_ID}   # what a part says itself; the rest is what its component is given
 
@@ -79,32 +76,7 @@ def button(written):
 
 def whole_regions(regions):
     """The regions of a page with every part written out."""
-    return change_parts(whole_likes(regions), whole_part)
-
-
-def whole_likes(regions):
-    """The regions of a page with what each part takes from the one it is like."""
-    others = {p["id"]: p for p in reversed(ms.parts_of(regions)) if sl.LIKE not in p and isinstance(p.get("id"), str)}
-
-    def taken(part):
-        if not isinstance(part, dict) or sl.LIKE not in part:
-            return part
-        if part[sl.LIKE] not in others:
-            raise ValueError(f"like: '{part[sl.LIKE]}' is no part of this page, or is like another one itself.")
-        return sl.taking(part, others[part[sl.LIKE]], NAMED)
-    return change_parts(regions, taken)
-
-
-def short_likes(regions):
-    """The regions of a page with every part that is like one before it written so."""
-    before = {}
-
-    def like(part):
-        new = sl.short_like(part, before, NAMED) if isinstance(part, dict) else part
-        if new is part and isinstance(part, dict) and isinstance(part.get("id"), str):
-            before.setdefault(part["id"], part)
-        return new
-    return change_parts(regions, like)
+    return change_parts(regions, whole_part)
 
 
 def change_parts(regions, change):
@@ -162,7 +134,7 @@ def short(doc: dict) -> dict:
     def go(node):
         if isinstance(node, list):
             return [go(x) for x in node]
-        return {k: short_likes(change_parts(whole_likes(v), short_part)) if k == "parts" else go(v) for k, v in node.items()} if isinstance(node, dict) else node
+        return {k: change_parts(v, short_part) if k == "parts" else go(v) for k, v in node.items()} if isinstance(node, dict) else node
     return {**doc, "payload": go(doc["payload"])}
 
 

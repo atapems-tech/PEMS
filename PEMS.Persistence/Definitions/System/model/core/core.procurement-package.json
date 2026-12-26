@@ -137,11 +137,28 @@
           ]
         },
         "rows": {
+          "permission": "ProcurementPackage.View",
+          "fields": ["package-number", "project", "discipline", "title", "stage", "package-status", "created-at", "is-active"],
+          "as": {
+            "project": "projectText",
+            "discipline": "disciplineText",
+            "packageNumber": "package-number",
+            "projectId": "project",
+            "disciplineId": "discipline",
+            "status": "package-status",
+            "createdDate": "created-at",
+            "isActive": "is-active",
+            "procurementPackageId": "id"
+          },
+          "lookups": { "projectText": "project.ProjectName", "disciplineText": "discipline.Name" },
+          "counts": [
+            { "name": "mrs", "recordType": "supply.material-requisition", "parent": "package", "on": "id" },
+            { "name": "mrqs", "recordType": "supply.mr-quotation", "parent": "package", "on": "id" },
+            { "name": "openCommunications", "recordType": "core.procurement-communication", "parent": "package", "where": { "action-status": { "ne": "Closed" } } }
+          ],
           "title": { "fa": "بسته‌های تدارکات", "en": "Procurement packages" },
-          "like": "procurement-package-detail",
           "sort": ["-created-at"],
-          "where": { "is-active": true },
-          "computed": null
+          "where": { "is-active": true }
         }
       }
     },

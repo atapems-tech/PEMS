@@ -189,11 +189,19 @@
               "row": "new"
             },
             {
+              "component": "kpi-tile",
+              "bindings": {
+                "record": {
+                  "source": "/d/report-operations-totals?f.periodType={{params.periodType|url}}&f.anchorOrFrom={{params.anchorOrFrom|url}}&f.toDate={{params.toDate|url}}&f.productionWorkCenterId={{params.productionWorkCenterId|url}}&f.materialItemId={{params.materialItemId|url}}",
+                  "first": true,
+                  "map": { "value": "TotalOutputQuantity" },
+                  "numbers": { "value": 1 }
+                }
+              },
+              "col": { "sm": 6, "md": 2 },
               "id": "ta-TotalOutputQuantity",
-              "like": "kpi-TotalOutputQuantity",
               "settings": { "compact": true },
-              "inputs": { "label": { "en": "Actual", "fa": "واقعی" } },
-              "row": null
+              "inputs": { "label": { "en": "Actual", "fa": "واقعی" } }
             },
             {
               "id": "ta-VarianceQuantity",

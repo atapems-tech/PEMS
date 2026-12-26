@@ -423,8 +423,15 @@
           },
           "tq-attachments": { "title": { "en": "TQ attachments", "fa": "پیوست‌های TQ" }, "provider": "record-attachments" },
           "tq-record": {
+            "computed": [
+              {
+                "name": "isOverdue",
+                "expression": "(row.status == 'Open' or row.status == 'Reopened') and !isEmpty(row['required-response-date']) and row['required-response-date'] < now()"
+              },
+              { "name": "statusText", "expression": "row.status", "texts": "documents.technical-query.status" },
+              { "name": "priorityText", "expression": "row.priority", "texts": "documents.technical-query.priority" }
+            ],
             "title": { "en": "One technical query", "fa": "یک پرسش فنی" },
-            "like": "tq-list",
             "fields": [
               "id",
               "query-number",
@@ -463,8 +470,7 @@
               "requiredResponseDate": "required-response-date",
               "responseText": "response-text",
               "respondedDate": "responded-date"
-            },
-            "sort": null
+            }
           },
           "tq-workflow": {
             "title": { "en": "Response workflow of a technical query", "fa": "گردش پاسخ یک پرسش فنی" },

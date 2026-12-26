@@ -72,9 +72,10 @@
         "measures": [{ "name": "rows", "fn": "count" }, { "name": "total", "fn": "sum", "field": "amount" }]
       },
       "services.travel-cost-line.travel-cost-claim-total": {
+        "permission": "services.travel-cost-line.read",
+        "measures": [{ "name": "rows", "fn": "count" }, { "name": "total", "fn": "sum", "field": "amount" }],
         "title": { "fa": "جمع هزینه‌ی ایاب‌وذهاب", "en": "Travel cost claim total" },
         "description": null,
-        "like": "services.travel-cost-line.travel-cost-by-kind",
         "groupBy": "claim",
         "filterable": ["claim"]
       }

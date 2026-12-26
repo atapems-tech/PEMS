@@ -394,9 +394,68 @@
             ]
           },
           "permit-waiting-rows": {
+            "permission": "Permit.View",
+            "fields": [
+              "id",
+              "permit-number",
+              "permit-type",
+              "title",
+              "priority",
+              "valid-from",
+              "valid-to",
+              "created-at",
+              { "name": "state", "hidden": true },
+              { "name": "equipment", "hidden": true },
+              { "name": "work-order", "hidden": true },
+              { "name": "issuer", "hidden": true },
+              { "name": "receiver", "hidden": true }
+            ],
+            "where": {
+              "is-active": true,
+              "state": {
+                "byParam": "status",
+                "map": {
+                  "Draft": "draft",
+                  "Submitted": "submitted",
+                  "UnderReview": "under-review",
+                  "Approved": "approved",
+                  "Issued": "issued",
+                  "Active": "active",
+                  "Suspended": "suspended",
+                  "Closed": "closed",
+                  "Cancelled": "cancelled",
+                  "Rejected": "rejected",
+                  "Revoked": "revoked"
+                }
+              }
+            },
+            "lookups": [
+              { "name": "equipmentTag", "field": "equipment", "label": "TagNumber", "labelAccess": "grid" },
+              { "name": "workOrderNumber", "field": "work-order", "label": "work-order-number", "labelAccess": "grid" },
+              { "name": "issuerName", "field": "issuer", "label": "{FirstName} {LastName}", "labelAccess": "grid" },
+              { "name": "receiverName", "field": "receiver", "label": "{FirstName} {LastName}", "labelAccess": "grid" }
+            ],
+            "computed": [
+              { "name": "statusWord", "expression": "row.state", "texts": "permits.permit.state.stored" },
+              { "name": "statusText", "expression": "row.state", "texts": "permits.permit.state" },
+              { "name": "permitTypeText", "expression": "row['permit-type']", "texts": "permits.permit.permit-type" },
+              { "name": "priorityText", "expression": "row.priority", "texts": "permits.permit.priority" }
+            ],
+            "as": {
+              "permitId": "id",
+              "permitNumber": "permit-number",
+              "permitType": "permit-type",
+              "status": "statusWord",
+              "equipment": "equipmentTag",
+              "workOrder": "workOrderNumber",
+              "issuer": "issuerName",
+              "receiver": "receiverName",
+              "validFrom": "valid-from",
+              "validTo": "valid-to",
+              "createdDate": "created-at"
+            },
             "title": { "fa": "همه‌ی مجوزهای فعال", "en": "All active permits" },
             "description": { "fa": "مجوزها برای یافتن آن‌هایی که منتظر کاربرند", "en": "The permits the ones waiting for the user are found in" },
-            "like": "permit-rows",
             "sort": ["id"]
           },
           "permit-tasks": {

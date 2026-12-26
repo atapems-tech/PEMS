@@ -1725,12 +1725,19 @@
             "measures": [{ "name": "TotalSubmissions", "fn": "count" }]
           },
           "report-vdr-chart-submissions-by-month": {
+            "permission": "VDR.View",
+            "recordType": "vdr.submission",
+            "where": {
+              "vdr-item.is-active": true,
+              "vdr-item.project": "param:projectId?",
+              "vdr-item.discipline": "param:disciplineId?",
+              "vdr-item.created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" }
+            },
             "title": { "en": "Vdr chart: Submissions by month", "fa": "نمودار vdr: ارسال‌ها به تفکیک ماه" },
             "description": {
               "en": "The submissions issued in each of the last 12 months, a month without any counting 0",
               "fa": "ارسال‌های صادرشده در هر یک از ۱۲ ماه اخیر؛ ماه بدون ارسال صفر شمرده می‌شود"
             },
-            "like": "report-vdr-submission-totals",
             "groupBy": "vendor-issued-date",
             "bucket": "month",
             "months": 12,
@@ -1761,9 +1768,12 @@
             "sort": ["-number"]
           },
           "report-vdr-top-vendors": {
+            "permission": "VDR.View",
+            "where": { "is-active": true, "project": "param:projectId?", "discipline": "param:disciplineId?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
+            "measures": [{ "name": "number", "fn": "count" }],
+            "sort": ["-number"],
             "title": { "en": "Top Vendors", "fa": "فروشندگان برتر" },
             "description": { "en": "The ten vendors with the most active documents", "fa": "ده فروشنده با بیشترین مدارک فعال" },
-            "like": "report-vdr-chart-by-workflow-status",
             "groupBy": "vendor",
             "lookups": { "name": "vendor.Name" },
             "limit": 10

@@ -297,22 +297,25 @@
         "where": { "is-active": true }
       },
       "erm-by-strategy": {
+        "measures": [{ "name": "count", "fn": "count" }, { "name": "avgRpn", "fn": "avg", "field": "rpn" }],
+        "where": { "is-active": true },
         "title": { "fa": "ریسک‌ها به تفکیک راهبرد تیمار", "en": "Risks by treatment strategy" },
         "description": { "fa": "شمارش‌ها برای داشبورد ریسک سازمانی.", "en": "Counts for the enterprise risk dashboard." },
-        "like": "erm-by-level",
         "groupBy": "strategy"
       },
       "erm-by-type": {
+        "measures": [{ "name": "count", "fn": "count" }, { "name": "avgRpn", "fn": "avg", "field": "rpn" }],
+        "where": { "is-active": true },
         "title": { "fa": "ریسک‌ها و فرصت‌ها", "en": "Risks and opportunities" },
         "description": { "fa": "شمارش‌ها برای داشبورد ریسک سازمانی.", "en": "Counts for the enterprise risk dashboard." },
-        "like": "erm-by-level",
         "groupBy": "entry-type",
         "as": { "entryType": "entry-type" }
       },
       "erm-by-unit": {
+        "measures": [{ "name": "count", "fn": "count" }, { "name": "avgRpn", "fn": "avg", "field": "rpn" }],
+        "where": { "is-active": true },
         "title": { "fa": "ریسک‌ها به تفکیک واحد", "en": "Risks by unit" },
         "description": { "fa": "شمارش‌ها برای داشبورد ریسک سازمانی.", "en": "Counts for the enterprise risk dashboard." },
-        "like": "erm-by-level",
         "groupBy": "unit",
         "lookups": { "unitName": "unit.title" },
         "as": { "unitId": "unit" }
@@ -325,9 +328,10 @@
         "where": { "is-active": true, "entry-type": "RISK" }
       },
       "erm-matrix-opportunity": {
+        "groupBy": ["severity", "probability"],
+        "measures": [{ "name": "count", "fn": "count" }, { "name": "share", "fn": "share", "of": "count" }],
         "title": { "fa": "فرصت‌ها به تفکیک منفعت و احتمال", "en": "Opportunities by benefit and probability" },
         "description": { "fa": "یک ردیف برای هر جفت شدت و احتمال با تعداد، برای نقشه‌ی حرارتی.", "en": "One row per severity and probability pair with the count, for the heat map." },
-        "like": "erm-matrix",
         "where": { "is-active": true, "entry-type": "OPPORTUNITY" }
       },
       "erm-total-entries": {

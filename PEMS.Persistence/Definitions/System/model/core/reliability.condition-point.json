@@ -951,7 +951,75 @@
               }
             ]
           },
-          "condition-point-row": { "title": { "en": "One monitoring point", "fa": "یک نقطه‌ی پایش" }, "like": "condition-point-rows", "where": { "id": "param:id" } }
+          "condition-point-row": {
+            "permission": "Reliability.View",
+            "fields": ["variable-type", "tag", "unit", "alarm-low", "alarm-high", { "name": "equipment", "hidden": true }, { "name": "evaluation-profile", "hidden": true }],
+            "lookups": { "equipmentTagNumber": "equipment.TagNumber", "evaluationProfileCode": "evaluation-profile.Code" },
+            "counts": [
+              { "name": "readingCount", "recordType": "reliability.condition-reading", "parent": "point", "on": "id" },
+              {
+                "name": "lastReadingDate",
+                "recordType": "reliability.condition-reading",
+                "parent": "point",
+                "on": "id",
+                "measure": "latest",
+                "field": "reading-date",
+                "order": "reading-date"
+              },
+              {
+                "name": "lastValue",
+                "recordType": "reliability.condition-reading",
+                "parent": "point",
+                "on": "id",
+                "measure": "latest",
+                "field": "value",
+                "order": "reading-date"
+              },
+              {
+                "name": "lastIsAlarm",
+                "recordType": "reliability.condition-reading",
+                "parent": "point",
+                "on": "id",
+                "measure": "latest",
+                "field": "is-alarm",
+                "order": "reading-date"
+              },
+              {
+                "name": "lastStatus",
+                "recordType": "reliability.condition-reading",
+                "parent": "point",
+                "on": "id",
+                "measure": "latest",
+                "field": "evaluation-status",
+                "order": "reading-date"
+              },
+              {
+                "name": "lastReadingId",
+                "recordType": "reliability.condition-reading",
+                "parent": "point",
+                "on": "id",
+                "measure": "latest",
+                "field": "id",
+                "order": "reading-date"
+              },
+              {
+                "name": "cbmStrategyCount",
+                "recordType": "maintenance.strategy",
+                "parent": "condition-point",
+                "where": { "is-active": true },
+                "permission": "Reliability.View"
+              }
+            ],
+            "as": {
+              "equipmentId": "equipment",
+              "evaluationProfileId": "evaluation-profile",
+              "variableType": "variable-type",
+              "alarmThresholdLow": "alarm-low",
+              "alarmThresholdHigh": "alarm-high"
+            },
+            "title": { "en": "One monitoring point", "fa": "یک نقطه‌ی پایش" },
+            "where": { "id": "param:id" }
+          }
         },
         "actions": {
           "reliability-trend-export": {

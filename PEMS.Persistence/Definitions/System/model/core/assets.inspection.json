@@ -212,8 +212,20 @@
         "buttonsWidth": 170,
         "args": { "id": "inspections", "idField": "inspectionRecordId" },
         "rows": {
+          "as": {
+            "equipmentId": "equipment",
+            "inspectionType": "inspection-type",
+            "inspectionDate": "inspection-date",
+            "measurementValue": "measurement-value",
+            "measurementUnit": "measurement-unit",
+            "lowerLimit": "lower-limit",
+            "upperLimit": "upper-limit",
+            "nextInspectionDate": "next-inspection-date",
+            "inspectionRecordId": "id"
+          },
+          "sort": ["-inspection-date"],
+          "lookups": { "tagNumber": "equipment.TagNumber" },
           "title": { "en": "equipment inspections", "fa": "equipment inspections" },
-          "like": "inspection-fleet",
           "fields": [
             "id",
             "equipment",
@@ -238,9 +250,7 @@
               "name": "dueStatus",
               "expression": "isEmpty(row['next-inspection-date']) ? 'Unknown' : (diffDays(today(), row['next-inspection-date']) > 0 ? 'Overdue' : (diffDays(addDays(today(), settings['assets.settings']['inspection-soon-days'] + 1), row['next-inspection-date']) > 0 ? 'DueSoon' : 'OK'))"
             }
-          ],
-          "byGrant": null,
-          "orderBy": null
+          ]
         }
       }
     },

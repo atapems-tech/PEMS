@@ -139,7 +139,20 @@
         "buttons": [{ "key": "open", "url": "/p/qc-itp-details?id={id}" }],
         "buttonsWidth": 100,
         "args": { "id": "recent-itps" },
-        "rows": { "description": { "fa": "ده برنامه‌ی فعال تازه.", "en": "The ten newest active plans." }, "like": "qc-itp-list", "limit": 10 }
+        "rows": {
+          "permission": "Inspection.View",
+          "fields": ["itp-number", "title", "discipline", "equipment", "status", "revision", "created-at"],
+          "where": { "is-active": true },
+          "sort": ["-created-at"],
+          "lookups": [
+            { "name": "disciplineName", "field": "discipline", "label": "Name" },
+            { "name": "equipmentName", "field": "equipment", "label": "TagNumber" },
+            { "name": "statusName", "field": "status" }
+          ],
+          "as": { "itpNumber": "itp-number", "discipline": "disciplineName", "equipment": "equipmentName", "status": "statusName", "createdDate": "created-at" },
+          "description": { "fa": "ده برنامه‌ی فعال تازه.", "en": "The ten newest active plans." },
+          "limit": 10
+        }
       }
     },
     "form": {

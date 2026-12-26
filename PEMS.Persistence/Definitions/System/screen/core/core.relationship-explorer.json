@@ -10,7 +10,6 @@
     "menu": { "in": "admin.sub.ai", "order": 50, "key": "admin.relationship", "title": { "en": "Relationship Explorer", "fa": "کاوشگر روابط" }, "icon": "bi-diagram-3" },
     "pages": {
       "relationship-explorer": {
-        "title": { "en": "Engineering Relationship Explorer", "fa": "کاوشگر روابط مهندسی" },
         "parts": {
           "content": [
             {
@@ -61,176 +60,337 @@
             {
               "id": "pid",
               "table": "/d/relationship-pid?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
-              "title": { "en": "P&ID", "fa": "P&ID" },
               "idField": "nodeId",
+              "title": { "en": "P&ID", "fa": "P&ID" },
               "columns": [
                 { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
-                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 }
-              ],
-              "buttons": [{ "key": "open", "url": "/EngineeringDocuments/Details/{id}" }],
-              "buttonsWidth": 100
+                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
+                { "width": 100, "actions": [{ "key": "open", "url": "/EngineeringDocuments/Details/{id}" }] }
+              ]
             },
             {
               "id": "suggested",
               "table": "/d/relationship-suggested?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
-              "title": { "en": "Suggested links (unconfirmed)", "fa": "پیشنهادهای اتصال (تاییدنشده)" },
               "idField": "link",
+              "title": { "en": "Suggested links (unconfirmed)", "fa": "پیشنهادهای اتصال (تاییدنشده)" },
               "columns": [
                 { "key": "label", "header": { "en": "Suggestion", "fa": "پیشنهاد" }, "width": 260 },
                 { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                { "key": "nodeType", "header": { "en": "Type", "fa": "نوع" }, "width": 80 }
-              ],
-              "buttons": [
+                { "key": "nodeType", "header": { "en": "Type", "fa": "نوع" }, "width": 80 },
                 {
-                  "key": "confirm",
-                  "label": { "en": "Confirm link", "fa": "تأیید اتصال" },
-                  "url": "/a/relationship-confirm-suggestion",
-                  "confirm": { "en": "Confirm this link?", "fa": "این اتصال تأیید شود؟" }
+                  "width": 160,
+                  "actions": [
+                    {
+                      "key": "confirm",
+                      "label": { "en": "Confirm link", "fa": "تأیید اتصال" },
+                      "url": "/a/relationship-confirm-suggestion",
+                      "confirm": { "en": "Confirm this link?", "fa": "این اتصال تأیید شود؟" },
+                      "method": "post"
+                    }
+                  ]
                 }
-              ],
-              "buttonsWidth": 160
+              ]
             },
             {
               "id": "documents",
               "table": "/d/relationship-documents?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
+              "idField": "nodeId",
               "title": { "en": "Engineering documents", "fa": "مدارک مهندسی" },
+              "columns": [
+                { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
+                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
+                { "field": "relationshipText", "width": 130 },
+                { "key": "priority", "width": 90 },
+                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
+                { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
+                { "key": "isConfirmed", "width": 100, "type": "bool" },
+                { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
+                { "width": 100, "actions": [{ "key": "open", "url": "/EngineeringDocuments/Details/{id}" }] }
+              ]
+            },
+            {
+              "id": "vendor-documents",
+              "table": "/d/relationship-vendor-documents?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
               "idField": "nodeId",
               "columns": [
                 { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
                 { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                { "key": "relationshipText", "header": { "en": "Relationship", "fa": "رابطه" }, "width": 130 },
+                { "field": "relationshipText", "width": 130 },
+                { "key": "priority", "width": 90 },
+                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
+                { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
+                { "key": "isConfirmed", "width": 100, "type": "bool" },
+                { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
+                { "width": 100, "actions": [{ "key": "open", "url": "/VDR/Details/{id}" }] }
+              ],
+              "title": { "en": "Vendor documents (VDR)", "fa": "مدارک فروشنده (VDR)" }
+            },
+            {
+              "id": "equipment",
+              "table": "/d/relationship-equipment?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
+              "idField": "nodeId",
+              "columns": [
+                { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
+                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
+                { "field": "relationshipText", "width": 130 },
+                { "key": "priority", "width": 90 },
+                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
+                { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
+                { "key": "isConfirmed", "width": 100, "type": "bool" },
+                { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
+                { "width": 100, "actions": [{ "key": "open", "url": "/p/equipment-passport?id={id}" }] }
+              ],
+              "title": { "en": "Related equipment", "fa": "تجهیزات مرتبط" }
+            },
+            {
+              "id": "vendors",
+              "table": "/d/relationship-vendors?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
+              "idField": "nodeId",
+              "columns": [
+                { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
+                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
+                { "field": "relationshipText", "width": 130 },
+                { "key": "priority", "width": 90 },
+                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
+                { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
+                { "key": "isConfirmed", "width": 100, "type": "bool" },
+                { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
+                { "width": 100, "actions": [{ "key": "open", "url": "/Vendor/Details/{id}" }] }
+              ],
+              "title": { "en": "Vendors", "fa": "فروشندگان" }
+            },
+            {
+              "id": "contracts",
+              "table": "/d/relationship-contracts?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
+              "idField": "nodeId",
+              "columns": [
+                { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
+                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
+                { "field": "relationshipText", "width": 130 },
+                { "key": "priority", "width": 90 },
+                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
+                { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
+                { "key": "isConfirmed", "width": 100, "type": "bool" },
+                { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
+                { "width": 100, "actions": [{ "key": "open", "url": "/Contract/Details/{id}" }] }
+              ],
+              "title": { "en": "Contracts", "fa": "قراردادها" }
+            },
+            {
+              "id": "packages",
+              "table": "/d/relationship-packages?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
+              "idField": "nodeId",
+              "columns": [
+                { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
+                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
+                { "field": "relationshipText", "width": 130 },
+                { "key": "priority", "width": 90 },
+                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
+                { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
+                { "key": "isConfirmed", "width": 100, "type": "bool" },
+                { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
+                { "width": 100, "actions": [{ "key": "open", "url": "/ProcurementPackage/Details/{id}" }] }
+              ],
+              "title": { "en": "Procurement packages", "fa": "بسته‌های تدارکات" }
+            },
+            {
+              "id": "purchase-orders",
+              "table": "/d/relationship-purchase-orders?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
+              "idField": "nodeId",
+              "columns": [
+                { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
+                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
+                { "field": "relationshipText", "width": 130 },
                 { "key": "priority", "width": 90 },
                 { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
                 { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
                 { "key": "isConfirmed", "width": 100, "type": "bool" },
                 { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" }
               ],
-              "buttons": [{ "key": "open", "url": "/EngineeringDocuments/Details/{id}" }],
-              "buttonsWidth": 100
-            },
-            {
-              "id": "vendor-documents",
-              "title": { "en": "Vendor documents (VDR)", "fa": "مدارک فروشنده (VDR)" },
-              "like": "documents",
-              "table": "/d/relationship-vendor-documents?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
-              "buttons": [{ "key": "open", "url": "/VDR/Details/{id}" }]
-            },
-            {
-              "id": "equipment",
-              "title": { "en": "Related equipment", "fa": "تجهیزات مرتبط" },
-              "like": "documents",
-              "table": "/d/relationship-equipment?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
-              "buttons": [{ "key": "open", "url": "/p/equipment-passport?id={id}" }]
-            },
-            {
-              "id": "vendors",
-              "title": { "en": "Vendors", "fa": "فروشندگان" },
-              "like": "documents",
-              "table": "/d/relationship-vendors?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
-              "buttons": [{ "key": "open", "url": "/Vendor/Details/{id}" }]
-            },
-            {
-              "id": "contracts",
-              "title": { "en": "Contracts", "fa": "قراردادها" },
-              "like": "documents",
-              "table": "/d/relationship-contracts?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
-              "buttons": [{ "key": "open", "url": "/Contract/Details/{id}" }]
-            },
-            {
-              "id": "packages",
-              "title": { "en": "Procurement packages", "fa": "بسته‌های تدارکات" },
-              "like": "documents",
-              "table": "/d/relationship-packages?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
-              "buttons": [{ "key": "open", "url": "/ProcurementPackage/Details/{id}" }]
-            },
-            {
-              "id": "purchase-orders",
-              "title": { "en": "Purchase orders", "fa": "سفارش‌های خرید" },
-              "like": "documents",
-              "table": "/d/relationship-purchase-orders?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
-              "buttons": null,
-              "buttonsWidth": null
+              "title": { "en": "Purchase orders", "fa": "سفارش‌های خرید" }
             },
             {
               "id": "tenders",
-              "title": { "en": "Tenders", "fa": "مناقصه‌ها" },
-              "like": "documents",
               "table": "/d/relationship-tenders?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
-              "buttons": [{ "key": "open", "url": "/Tender/Details/{id}" }]
+              "idField": "nodeId",
+              "columns": [
+                { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
+                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
+                { "field": "relationshipText", "width": 130 },
+                { "key": "priority", "width": 90 },
+                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
+                { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
+                { "key": "isConfirmed", "width": 100, "type": "bool" },
+                { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
+                { "width": 100, "actions": [{ "key": "open", "url": "/Tender/Details/{id}" }] }
+              ],
+              "title": { "en": "Tenders", "fa": "مناقصه‌ها" }
             },
             {
               "id": "bids",
-              "title": { "en": "Bids", "fa": "پیشنهادها" },
-              "like": "documents",
               "table": "/d/relationship-bids?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
-              "buttons": null,
-              "buttonsWidth": null
+              "idField": "nodeId",
+              "columns": [
+                { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
+                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
+                { "field": "relationshipText", "width": 130 },
+                { "key": "priority", "width": 90 },
+                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
+                { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
+                { "key": "isConfirmed", "width": 100, "type": "bool" },
+                { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" }
+              ],
+              "title": { "en": "Bids", "fa": "پیشنهادها" }
             },
             {
               "id": "ntps",
-              "title": { "en": "Notice to proceed (NTP)", "fa": "ابلاغ شروع کار (NTP)" },
-              "like": "documents",
               "table": "/d/relationship-ntps?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
-              "buttons": null,
-              "buttonsWidth": null
+              "idField": "nodeId",
+              "columns": [
+                { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
+                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
+                { "field": "relationshipText", "width": 130 },
+                { "key": "priority", "width": 90 },
+                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
+                { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
+                { "key": "isConfirmed", "width": 100, "type": "bool" },
+                { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" }
+              ],
+              "title": { "en": "Notice to proceed (NTP)", "fa": "ابلاغ شروع کار (NTP)" }
             },
             {
               "id": "kickoffs",
-              "title": { "en": "Kick-off meetings", "fa": "جلسات شروع" },
-              "like": "documents",
               "table": "/d/relationship-kickoffs?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
-              "buttons": [{ "key": "open", "url": "/Meeting/Details/{id}" }]
+              "idField": "nodeId",
+              "columns": [
+                { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
+                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
+                { "field": "relationshipText", "width": 130 },
+                { "key": "priority", "width": 90 },
+                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
+                { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
+                { "key": "isConfirmed", "width": 100, "type": "bool" },
+                { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
+                { "width": 100, "actions": [{ "key": "open", "url": "/Meeting/Details/{id}" }] }
+              ],
+              "title": { "en": "Kick-off meetings", "fa": "جلسات شروع" }
             },
             {
               "id": "itps",
-              "title": { "en": "Inspection / ITP", "fa": "بازرسی / ITP" },
-              "like": "documents",
               "table": "/d/relationship-itps?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
-              "buttons": [{ "key": "open", "url": "/p/qc-itp-details?id={id}", "permission": "Inspection.View" }]
+              "idField": "nodeId",
+              "columns": [
+                { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
+                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
+                { "field": "relationshipText", "width": 130 },
+                { "key": "priority", "width": 90 },
+                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
+                { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
+                { "key": "isConfirmed", "width": 100, "type": "bool" },
+                { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
+                { "width": 100, "actions": [{ "key": "open", "url": "/p/qc-itp-details?id={id}", "permission": "Inspection.View" }] }
+              ],
+              "title": { "en": "Inspection / ITP", "fa": "بازرسی / ITP" }
             },
             {
               "id": "mrs",
-              "title": { "en": "Material requisitions", "fa": "درخواست‌های مواد" },
-              "like": "documents",
               "table": "/d/relationship-mrs?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
-              "buttons": [{ "key": "open", "url": "/MaterialRequisition/Details/{id}" }]
+              "idField": "nodeId",
+              "columns": [
+                { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
+                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
+                { "field": "relationshipText", "width": 130 },
+                { "key": "priority", "width": 90 },
+                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
+                { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
+                { "key": "isConfirmed", "width": 100, "type": "bool" },
+                { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
+                { "width": 100, "actions": [{ "key": "open", "url": "/MaterialRequisition/Details/{id}" }] }
+              ],
+              "title": { "en": "Material requisitions", "fa": "درخواست‌های مواد" }
             },
             {
               "id": "quotations",
-              "title": { "en": "Quotations (MRQ)", "fa": "استعلام‌ها (MRQ)" },
-              "like": "documents",
               "table": "/d/relationship-quotations?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
-              "buttons": null,
-              "buttonsWidth": null
+              "idField": "nodeId",
+              "columns": [
+                { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
+                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
+                { "field": "relationshipText", "width": 130 },
+                { "key": "priority", "width": 90 },
+                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
+                { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
+                { "key": "isConfirmed", "width": 100, "type": "bool" },
+                { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" }
+              ],
+              "title": { "en": "Quotations (MRQ)", "fa": "استعلام‌ها (MRQ)" }
             },
             {
               "id": "work-orders",
-              "title": { "en": "Maintenance / work orders", "fa": "نگهداری / دستورهای کار" },
-              "like": "documents",
               "table": "/d/relationship-work-orders?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
-              "buttons": null,
-              "buttonsWidth": null
+              "idField": "nodeId",
+              "columns": [
+                { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
+                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
+                { "field": "relationshipText", "width": 130 },
+                { "key": "priority", "width": 90 },
+                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
+                { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
+                { "key": "isConfirmed", "width": 100, "type": "bool" },
+                { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" }
+              ],
+              "title": { "en": "Maintenance / work orders", "fa": "نگهداری / دستورهای کار" }
             },
             {
               "id": "ncrs",
-              "title": { "en": "NCR", "fa": "NCR" },
-              "like": "documents",
               "table": "/d/relationship-ncrs?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
-              "buttons": [{ "key": "open", "url": "/p/qc-ncr-details?id={id}", "permission": "Inspection.View" }]
+              "idField": "nodeId",
+              "columns": [
+                { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
+                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
+                { "field": "relationshipText", "width": 130 },
+                { "key": "priority", "width": 90 },
+                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
+                { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
+                { "key": "isConfirmed", "width": 100, "type": "bool" },
+                { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
+                { "width": 100, "actions": [{ "key": "open", "url": "/p/qc-ncr-details?id={id}", "permission": "Inspection.View" }] }
+              ],
+              "title": { "en": "NCR", "fa": "NCR" }
             },
             {
               "id": "mocs",
-              "title": { "en": "MOC", "fa": "MOC" },
-              "like": "documents",
               "table": "/d/relationship-mocs?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
-              "buttons": [{ "key": "open", "url": "/moc/change/{id}" }]
+              "idField": "nodeId",
+              "columns": [
+                { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
+                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
+                { "field": "relationshipText", "width": 130 },
+                { "key": "priority", "width": 90 },
+                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
+                { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
+                { "key": "isConfirmed", "width": 100, "type": "bool" },
+                { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
+                { "width": 100, "actions": [{ "key": "open", "url": "/moc/change/{id}" }] }
+              ],
+              "title": { "en": "MOC", "fa": "MOC" }
             },
             {
               "id": "tqs",
-              "title": { "en": "TQ / TSR / RFI", "fa": "TQ / TSR / RFI" },
-              "like": "documents",
               "table": "/d/relationship-tqs?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
-              "buttons": [{ "key": "open", "url": "/TechnicalQuery/Details/{id}" }]
+              "idField": "nodeId",
+              "columns": [
+                { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
+                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
+                { "field": "relationshipText", "width": 130 },
+                { "key": "priority", "width": 90 },
+                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
+                { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
+                { "key": "isConfirmed", "width": 100, "type": "bool" },
+                { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
+                { "width": 100, "actions": [{ "key": "open", "url": "/TechnicalQuery/Details/{id}" }] }
+              ],
+              "title": { "en": "TQ / TSR / RFI", "fa": "TQ / TSR / RFI" }
             }
           ]
         },
@@ -1260,7 +1420,24 @@
       },
       "relationship-equipment-orders": {
         "title": { "en": "The orders of the active vendor documents of an equipment", "fa": "سفارش‌های مدارک فعال یک تجهیز" },
-        "like": "relationship-order-nodes",
+        "recordType": "core.purchase-order",
+        "fields": ["id", "po-number", "contract-id", "state"],
+        "sort": ["id"],
+        "asStored": true,
+        "computed": [
+          {
+            "name": "statusText",
+            "expression": "row.state",
+            "texts": {
+              "draft": { "en": "Draft", "fa": "Draft" },
+              "submitted": { "en": "Submitted", "fa": "Submitted" },
+              "approved": { "en": "Approved", "fa": "Approved" },
+              "issued": { "en": "Issued", "fa": "Issued" },
+              "closed": { "en": "Closed", "fa": "Closed" },
+              "cancelled": { "en": "Cancelled", "fa": "Cancelled" }
+            }
+          }
+        ],
         "where": { "exists": { "model": "vdr.item", "match": { "po": "id" }, "where": { "equipment": "param:equipment", "is-active": true } } }
       },
       "relationship-requisition-nodes": {
@@ -1353,7 +1530,11 @@
       },
       "relationship-vendor-kickoffs": {
         "title": { "en": "The kick-off meetings of the contracts of a vendor", "fa": "جلسه‌های آغاز به کار قراردادهای یک فروشنده" },
-        "like": "relationship-kickoff-nodes",
+        "permission": "Relationship.View",
+        "recordType": "tasks.meeting",
+        "fields": ["id", "title", "status"],
+        "sort": ["id"],
+        "asStored": true,
         "where": { "meeting-type": "KickOff", "exists": { "model": "supply.contract", "match": { "id": "contract" }, "where": { "vendor": "param:vendor" } } }
       },
       "relationship-itp-nodes": {

@@ -164,8 +164,13 @@
         "label": "choice"
       },
       "rcm-approved-fmea-options": {
+        "permission": "RCMFMEA.View",
+        "fields": ["title", "revision"],
+        "sort": ["-revision"],
+        "labels": [{ "name": "choice", "template": "{title} (Rev. {revision})" }],
+        "value": "id",
+        "label": "choice",
         "title": { "fa": "تحلیل‌های FMEA تأییدشده (گزینه‌ها)", "en": "Approved FMEA analyses (choices)" },
-        "like": "rcm-draft-fmea-options",
         "where": { "equipment-class": "param:equipmentClassId", "is-active": true, "state": "approved" }
       },
       "rcm-fmea-analysis-rows": {

@@ -112,33 +112,46 @@ public sealed class PartSchemaReader
     }
 
     private IReadOnlyList<SchemaProperty> PropertiesAt(string pointer)
-        => ComponentOptions(_catalog, _current, pointer) is { } options ? DefinitionSchemas.Merge(options.Declared, DefinitionSchemas.Infer([options.Value], options.Under))
-            : DefinitionSchemas.Merge(DefinitionSchemas.FromSchema(_root, _declared, pointer, _culture),
-                DefinitionSchemas.Infer(_examples, pointer, new InferOptions(_declared, _root, _current, DefinitionCatalog.Discriminators)));
+    {
+        if (ComponentOptions(_catalog, _current, pointer) is { } options) return DefinitionSchemas.Merge(options.Declared, DefinitionSchemas.Infer([options.Value], options.Under));
+        var own = DefinitionSchemas.Merge(DefinitionSchemas.FromSchema(_root, _declared, pointer, _culture),
+            DefinitionSchemas.Infer(_examples, pointer, new InferOptions(_declared, _root, _current, DefinitionCatalog.Discriminators)));
+        // SCRUM-1446: on a short part of a page stand also the inputs of its component
+        return ManifestOf(_catalog, _current, JsonPointer.Segments(pointer)) is { Short: true, Manifest: var manifest }
+            ? DefinitionSchemas.Merge(own, [.. DefinitionSchemas.FromSchema(ManifestGroups.Of(manifest, ComponentSettings.InputsKey), "/").Where(p => PartShapes.IsInput(p.Name))])
+            : own;
+    }
 
     /// <summary>
-    /// When the pointer is at or under the <c>options</c> of a component instance (an object whose <c>component</c> names a registered component), the manifest's properties at the rest of the pointer,
-    /// the options value, and the rest of the pointer under the options. A component definition (<c>def:</c>) or an unknown key has no manifest here (null: the kind's schema is used).
+    /// When the pointer is at or under what a component is given (the <c>settings</c> or <c>inputs</c> of an instance, or an input that stands on a short part, SCRUM-1446), the manifest's properties at
+    /// the rest of the pointer, the value they describe, and the rest of the pointer. A component definition (<c>def:</c>) or an unknown key has no manifest here (null: the kind's schema is used).
     /// </summary>
     public static (IReadOnlyList<SchemaProperty> Declared, JsonNode? Value, string Under)? ComponentOptions(ComponentManifestCatalog? catalog, JsonNode? payload, string pointer)
     {
-        if (catalog is null) return null;
         var segments = JsonPointer.Segments(pointer);
-        var node = payload;
         for (var i = 0; i < segments.Count; i++)
         {
-            if (segments[i] is ComponentSettings.SettingsKey or ComponentSettings.InputsKey && node is JsonObject instance && instance["component"] is JsonValue c && c.GetValueKind() == JsonValueKind.String
-                && c.GetValue<string>() is { Length: > 0 } key && !ComponentTemplate.IsDefinitionRef(key))
-            {
-                ComponentManifest manifest;
-                try { manifest = catalog.Get(key); }
-                catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException or ArgumentException) { return null; }
-                var rest = JsonPointer.Of(segments.Skip(i + 1));
-                // SCRUM-1217: the settings and the inputs are two groups, each with the part of the manifest schema it holds
-                return (DefinitionSchemas.FromSchema(ManifestGroups.Of(manifest, segments[i]), rest), instance[segments[i]], rest);
-            }
-            node = JsonPointer.Resolve(node, JsonPointer.Of([segments[i]]));
+            var held = segments[i] is ComponentSettings.SettingsKey or ComponentSettings.InputsKey;
+            if (ManifestOf(catalog, payload, segments.Take(i).ToList()) is not { } found || !held && !(found.Short && PartShapes.IsInput(segments[i]))) continue;
+            // SCRUM-1217: the settings and the inputs are two groups, each with the part of the manifest schema it holds
+            var rest = JsonPointer.Of(segments.Skip(held ? i + 1 : i));
+            return (DefinitionSchemas.FromSchema(ManifestGroups.Of(found.Manifest, held ? segments[i] : ComponentSettings.InputsKey), rest), held ? found.Instance[segments[i]] : found.Instance, rest);
         }
         return null;
+    }
+
+    // the registered component of the instance at this place, by its name or, for a short part of a page, by what the part shows
+    private static (ComponentManifest Manifest, JsonObject Instance, bool Short)? ManifestOf(ComponentManifestCatalog? catalog, JsonNode? payload, IReadOnlyList<string> at)
+    {
+        if (catalog is null || JsonPointer.Resolve(payload, JsonPointer.Of(at)) is not JsonObject instance) return null;
+        try
+        {
+            var written = instance.ContainsKey("component");
+            var key = written ? EntityJson.Str(instance["component"])
+                : at.Count > 2 && at[^3] == "parts" && int.TryParse(at[^1], out var index) && JsonPointer.Resolve(payload, JsonPointer.Of(at.SkipLast(2))) is JsonObject regions
+                    ? PartShapes.ComponentAt(regions, at[^2], index) : null;
+            return string.IsNullOrEmpty(key) || ComponentTemplate.IsDefinitionRef(key) ? null : (catalog.Get(key), instance, !written);
+        }
+        catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException or ArgumentException or FormatException) { return null; }
     }
 }

@@ -1,7 +1,9 @@
 """SCRUM-1446: the short parts (the same cases as PEMS.Tests/Definitions/PartShapesTests.cs)."""
 import unittest
 
+import model_sections as ms
 import part_shapes as ps
+import shorten
 
 
 class PartShapes(unittest.TestCase):
@@ -34,15 +36,12 @@ class PartShapes(unittest.TestCase):
                 self.assertEqual(written, ps.short_part(expected))
                 self.assertEqual(written, ps.short_part(written))
 
-    def test_a_part_like_another_takes_what_it_does_not_write_itself(self):
-        open_ = {"id": "open", "table": "/d/open", "title": "Open", "columns": [{"key": "code", "width": 90}, {"key": "name", "width": 90}, "state", "shop", "note"], "tab": {"key": "a"}}
-        closed = {"id": "closed", "table": "/d/closed", "columns": open_["columns"]}
-        short = {"content": [open_, {"id": "closed", "like": "open", "table": "/d/closed"}]}
-        self.assertEqual({"content": [open_, closed]}, ps.whole_likes(short))
-        self.assertEqual(short, ps.short_likes({"content": [open_, closed]}))
-        for like in ("gone", "closed"):
-            with self.assertRaises(ValueError):
-                ps.whole_likes({"content": [open_, {"id": "closed", "like": like}]})
+    def test_what_a_source_says_names_its_provider(self):
+        for written, provider in (({"stages": []}, "rows-pipeline"), ({"measures": []}, "record-aggregate"), ({"parameters": {"measures": []}}, "record-aggregate"),
+                                  ({"stages": [], "provider": "rows-union"}, "rows-union"), ({"fields": ["id"]}, "record")):
+            self.assertEqual(provider, ms.provider_of(written))
+        doc = {"kind": "model", "key": "shop.order", "payload": {"sources": {"a": {"provider": "record-aggregate", "measures": []}, "b": {"provider": "rows-union", "stages": []}}}}
+        self.assertEqual({"a": {"measures": []}, "b": {"provider": "rows-union", "stages": []}}, shorten.without_provider(doc)["payload"]["sources"])
 
     def test_null_takes_a_default_away(self):
         self.assertEqual({"id": "a", "component": "def:related-table", "inputs": {"id": "a", "url": "/d/a", "idField": "id"}}, ps.whole_part({"id": "a", "table": "/d/a", "density": None}))

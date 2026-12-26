@@ -209,26 +209,32 @@
         "measures": [{ "name": "cost", "fn": "sum", "field": "total-cost" }, { "name": "TotalSpareCost", "fn": "expr", "expr": "coalesce(measures.cost, 0)" }]
       },
       "report-cmms-chart-volume-by-month": {
+        "permission": "WorkOrder.View",
+        "recordType": "work.work-order",
+        "where": { "is-active": true, "status": "param:status?", "priority": "param:priority?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
         "title": { "en": "Work orders by month", "fa": "دستورکارها در هر ماه" },
         "description": { "en": "The active work orders created in each of the last 12 months", "fa": "دستورکارهای فعال ایجادشده در هر یک از ۱۲ ماه اخیر" },
-        "like": "report-cmms-totals",
         "groupBy": "created-at",
         "bucket": "month",
         "months": 12,
         "measures": [{ "name": "number", "fn": "count" }]
       },
       "report-cmms-chart-by-type": {
+        "permission": "WorkOrder.View",
+        "recordType": "work.work-order",
+        "where": { "is-active": true, "status": "param:status?", "priority": "param:priority?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
         "title": { "en": "Work orders by type", "fa": "دستورکارها به تفکیک نوع" },
         "description": { "en": "The active work orders by type", "fa": "دستورکارهای فعال به تفکیک نوع" },
-        "like": "report-cmms-totals",
         "groupBy": "work-order-type",
         "measures": [{ "name": "number", "fn": "count" }],
         "sort": ["-number"]
       },
       "report-cmms-chart-by-priority": {
+        "permission": "WorkOrder.View",
+        "recordType": "work.work-order",
+        "where": { "is-active": true, "status": "param:status?", "priority": "param:priority?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
         "title": { "en": "Work orders by priority", "fa": "دستورکارها به تفکیک اولویت" },
         "description": { "en": "The active work orders by priority", "fa": "دستورکارهای فعال به تفکیک اولویت" },
-        "like": "report-cmms-totals",
         "groupBy": "priority",
         "measures": [{ "name": "number", "fn": "count" }],
         "sort": ["-number"]

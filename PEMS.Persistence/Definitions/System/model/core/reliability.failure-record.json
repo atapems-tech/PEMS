@@ -1026,7 +1026,19 @@
                 { "key": "cumulativePercent", "header": { "en": "Cumulative (%)", "fa": "تجمعی (٪)" }, "width": 120, "type": "number" }
               ]
             },
-            { "id": "causes", "tab": { "key": "pareto" }, "like": "modes", "grid": "/d/rel-failure-cause-pareto?f.from={{params.from|url}}&f.to={{params.to|url}}" },
+            {
+              "settings": { "pageSize": 20, "height": 320 },
+              "idField": "key",
+              "columns": [
+                { "key": "key", "width": 240 },
+                { "key": "count", "width": 90, "type": "number" },
+                { "key": "downtimeHours", "header": { "en": "Downtime (h)", "fa": "توقف (ساعت)" }, "width": 120, "type": "number" },
+                { "key": "cumulativePercent", "header": { "en": "Cumulative (%)", "fa": "تجمعی (٪)" }, "width": 120, "type": "number" }
+              ],
+              "id": "causes",
+              "tab": { "key": "pareto" },
+              "grid": "/d/rel-failure-cause-pareto?f.from={{params.from|url}}&f.to={{params.to|url}}"
+            },
             {
               "id": "bad-actors",
               "grid": "/d/rel-bad-actors?f.from={{params.from|url}}&f.to={{params.to|url}}",
@@ -1808,8 +1820,11 @@
         "stages": [{ "group": { "by": [], "measures": { "equipmentWithMaintenanceStrategy": { "calc": "countDistinct", "of": "equipmentId" } } } }]
       },
       "equipment-plan-links": {
+        "fields": ["id", { "name": "equipment", "hidden": true }],
+        "where": { "is-active": true, "equipment": { "null": false } },
+        "sort": ["id"],
+        "as": { "equipmentId": "equipment" },
         "title": { "en": "Equipment with a maintenance plan", "fa": "تجهیزهای دارای برنامه‌ی نگهداری" },
-        "like": "equipment-strategy-links",
         "recordType": "work.pm-plan"
       },
       "equipment-plan-total": {

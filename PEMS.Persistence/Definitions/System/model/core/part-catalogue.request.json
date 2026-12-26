@@ -988,8 +988,13 @@
             "where": { "is-active": true }
           },
           "pc-form-group2": {
+            "recordType": "part-catalogue.commodity-group",
+            "fields": ["code", "description"],
+            "labels": [{ "name": "label", "template": "{description}-{code}" }],
+            "value": "id",
+            "label": "label",
+            "sort": ["description"],
             "title": { "en": "Commodity groups 2", "fa": "گروه‌های کالا ۲" },
-            "like": "pc-form-group1",
             "where": {
               "is-active": true,
               "$or": [

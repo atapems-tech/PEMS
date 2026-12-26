@@ -367,9 +367,11 @@
         },
         "reads": {
           "corp-strategy-scorecard-by-unit": {
+            "measures": [{ "name": "achievement", "fn": "avg", "field": "achievement" }, { "name": "score", "fn": "avg", "field": "weighted-score" }],
+            "where": { "is-active": true },
+            "filterable": ["period-year", "quarter"],
             "title": { "fa": "کارت امتیازی واحدها به تفکیک سال", "en": "Unit scorecard by year" },
             "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
-            "like": "corp-strategy-scorecard-by-objective",
             "groupBy": ["unit", "period-year"],
             "lookups": { "unitName": "unit.Name" },
             "as": { "unitId": "unit", "periodYear": "period-year" }

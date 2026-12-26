@@ -771,13 +771,77 @@
             "computed": [{ "name": "sourceTypeText", "expression": "row['source-type']", "texts": "reliability.criticality-evidence.source-type" }]
           },
           "criticality-assessment-row": {
+            "permission": "CriticalityAssessment.View",
+            "fields": [
+              "state",
+              "framework-version",
+              "prepared-by",
+              "approved-by",
+              "reviewed-by",
+              "approved-at",
+              "assessment-date",
+              "reason-for-change",
+              "created-at",
+              "safety-score",
+              "production-score",
+              "environment-score",
+              "rationale",
+              { "name": "equipment", "hidden": true }
+            ],
+            "sort": ["-created-at"],
+            "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "TagNumber", "columns": { "equipmentClassId": "EquipmentClassId" } }],
+            "as": {
+              "frameworkVersion": "framework-version",
+              "preparedBy": "prepared-by",
+              "approvedBy": "approved-by",
+              "reviewedBy": "reviewed-by",
+              "approvedAt": "approved-at",
+              "assessmentDate": "assessment-date",
+              "reasonForChange": "reason-for-change",
+              "createdDate": "created-at",
+              "safetyScore": "safety-score",
+              "productionScore": "production-score",
+              "environmentScore": "environment-score",
+              "equipmentId": "equipment"
+            },
             "title": { "en": "One criticality assessment, as stored", "fa": "یک ارزیابی بحرانی‌بودن، چنان‌که ذخیره شده" },
-            "like": "criticality-assessment-rows",
             "where": { "id": "param:id" }
           },
           "criticality-assessment-all-rows": {
+            "permission": "CriticalityAssessment.View",
+            "fields": [
+              "state",
+              "framework-version",
+              "prepared-by",
+              "approved-by",
+              "reviewed-by",
+              "approved-at",
+              "assessment-date",
+              "reason-for-change",
+              "created-at",
+              "safety-score",
+              "production-score",
+              "environment-score",
+              "rationale",
+              { "name": "equipment", "hidden": true }
+            ],
+            "sort": ["-created-at"],
+            "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "TagNumber", "columns": { "equipmentClassId": "EquipmentClassId" } }],
+            "as": {
+              "frameworkVersion": "framework-version",
+              "preparedBy": "prepared-by",
+              "approvedBy": "approved-by",
+              "reviewedBy": "reviewed-by",
+              "approvedAt": "approved-at",
+              "assessmentDate": "assessment-date",
+              "reasonForChange": "reason-for-change",
+              "createdDate": "created-at",
+              "safetyScore": "safety-score",
+              "productionScore": "production-score",
+              "environmentScore": "environment-score",
+              "equipmentId": "equipment"
+            },
             "title": { "en": "Every criticality assessment, as stored", "fa": "همه‌ی ارزیابی‌های بحرانی‌بودن، چنان‌که ذخیره شده" },
-            "like": "criticality-assessment-rows",
             "where": {}
           }
         }

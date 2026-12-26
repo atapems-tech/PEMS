@@ -260,7 +260,6 @@ def provider_of(entry: dict) -> str:
 
 
 def source(m: Model, entry: dict) -> dict:
-    entry = source_likes.whole_source(entry, m.written) if "like" in entry else entry
     parameters = dict(entry["parameters"]) if "parameters" in entry else {k: v for k, v in entry.items() if k not in SOURCE_OWN}
     payload = over({"kind": "grid", "provider": provider_of({"parameters": parameters})}, {k: v for k, v in entry.items() if k in SOURCE})
     if isinstance(parameters.get("lookups"), dict):
@@ -381,7 +380,7 @@ def whole_parts(regions):
         all_of = {k: v for k, v in p.items() if k not in (TILES, "source")}
         return [{**all_of, **{k: v for k, v in tile.items() if k in PART}, "component": "kpi-tile", "inputs": {k: v for k, v in tile.items() if k not in PART and k != "value"},
                  "bindings": {"record": {"source": p["source"], "first": True, "map": {"value": tile["value"]}}}} for tile in p[TILES]]
-    return {name: [w for p in some for w in parts(p)] if isinstance(some, list) else some for name, some in part_shapes.whole_likes(regions).items()} if isinstance(regions, dict) else regions
+    return {name: [w for p in some for w in parts(p)] if isinstance(some, list) else some for name, some in regions.items()} if isinstance(regions, dict) else regions
 
 
 def list_part(regions) -> dict | None:
@@ -539,6 +538,5 @@ def own_page(kind: str, payload: dict) -> str | None:
     return own[0] if len(own) == 1 else None
 
 
-# the short parts and the sources that are like another; both read this file, so they come last
+# the short parts read this file, so they come last
 import part_shapes  # noqa: E402
-import source_likes  # noqa: E402

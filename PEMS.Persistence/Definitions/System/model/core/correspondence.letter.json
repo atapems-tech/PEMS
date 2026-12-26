@@ -3130,11 +3130,96 @@
             }
           },
           "letter-head-actions": {
+            "permission": "Correspondence.View",
+            "fields": [
+              "id",
+              "letter-number",
+              "subject",
+              "letter-type",
+              "status",
+              "priority",
+              "confidentiality",
+              "project",
+              "discipline",
+              "sender",
+              "receiver",
+              "letter-date",
+              "reference-number",
+              "category",
+              "response-required",
+              "response-due-date",
+              "signed-by",
+              "signed-date",
+              "body",
+              "registered-by",
+              "related-document",
+              "related-mr",
+              "returned-by",
+              "returned-date",
+              "return-reason",
+              "rejected-by",
+              "rejected-date",
+              "reject-reason"
+            ],
+            "where": { "id": "param:id", "is-active": true },
+            "lookups": {
+              "project": "project.{ProjectName}",
+              "discipline": "discipline.{Name}",
+              "relatedDocument": "related-document.{DocumentNo}",
+              "relatedMr": "related-mr.{MRNumber}",
+              "returnedBy": "returned-by.{FullName}",
+              "rejectedBy": "rejected-by.{FullName}"
+            },
+            "counts": [
+              {
+                "name": "answers",
+                "recordType": "correspondence.letter",
+                "parent": "parent-letter",
+                "everyRow": true,
+                "where": { "is-active": true, "status": { "in": ["Issued", "Sent", "Acknowledged", "Closed", "Registered", "UnderReview", "Referred"] } }
+              },
+              {
+                "name": "firstPending",
+                "recordType": "correspondence.letter-approval-step",
+                "parent": "letter",
+                "measure": "min",
+                "field": "step-order",
+                "where": { "status": "Pending" }
+              },
+              {
+                "name": "myStep",
+                "recordType": "correspondence.letter-approval-step",
+                "parent": "letter",
+                "measure": "min",
+                "field": "step-order",
+                "where": { "status": "Pending", "approver": "$userId" }
+              },
+              {
+                "name": "tags",
+                "recordType": "correspondence.letter-tag",
+                "parent": "letter",
+                "measure": "list",
+                "text": "{tag.name}",
+                "separator": ", ",
+                "where": { "tag.is-active": true, "$or": [{ "tag.owner": null }, { "tag.owner": "$userId" }] }
+              }
+            ],
+            "as": {
+              "number": "letter-number",
+              "type": "letter-type",
+              "date": "letter-date",
+              "reference": "reference-number",
+              "responseRequired": "response-required",
+              "responseDue": "response-due-date",
+              "signedBy": "signed-by",
+              "signedDate": "signed-date",
+              "relatedDocumentId": "related-document",
+              "relatedMrId": "related-mr"
+            },
             "description": {
               "fa": "کارهایی که خواننده روی نامه می‌تواند انجام دهد؛ باز کردن نامه ثبت نمی‌شود.",
               "en": "What the reader may do with a letter; it does not count as opening the letter."
             },
-            "like": "letter-head",
             "computed": [
               { "name": "author", "expression": "row['registered-by'] == user.id" },
               { "name": "mayAct", "expression": "row.author or hasPermission('Correspondence.Approve')" },
@@ -3166,8 +3251,7 @@
                 "name": "rejectReason",
                 "expression": "if(row.status == 'Rejected' and !isEmpty(row['reject-reason']), row.rejectedBy + ' · ' + left(row['rejected-date'], 10) + ' ' + left(after(row['rejected-date'], 'T'), 5) + ' · ' + row['reject-reason'], null)"
               }
-            ],
-            "opened": null
+            ]
           },
           "letter-conversation": {
             "title": { "fa": "رشته‌ی مکاتبه", "en": "Letter conversation" },
@@ -4029,11 +4113,28 @@
             "measures": [{ "name": "count", "fn": "count" }]
           },
           "letter-report-disciplines-counts": {
+            "permission": "Correspondence.View",
+            "where": {
+              "is-active": true,
+              "letter-date": { "range": { "from": "param:from", "to": "param:to", "days": 90, "max": 730 } },
+              "status": { "notIn": ["Draft", "PendingApproval", "ReturnedForRevision", "Approved", "Rejected"] },
+              "$or": [
+                { "receiver-employee": "$userEmployee" },
+                { "exists": { "model": "correspondence.letter-recipient", "match": { "letter": "id" }, "employee": "employee" } },
+                { "exists": { "model": "correspondence.letter-recipient", "match": { "letter": "id" }, "department": "department", "where": { "employee": null } } },
+                { "exists": { "model": "correspondence.letter-referral", "match": { "letter": "id" }, "employee": "employee" } }
+              ],
+              "notExists": {
+                "model": "correspondence.letter-user-state",
+                "match": { "letter": "id" },
+                "userId": "user",
+                "expr": "row.trashed == true or row.purged == true or row.archived == true"
+              }
+            },
+            "measures": [{ "name": "count", "fn": "count" }],
             "title": { "fa": "نامه‌های دریافتی به تفکیک دیسیپلین", "en": "Received letters by discipline" },
-            "like": "letter-report-months-counts",
             "groupBy": "discipline",
-            "lookups": { "disciplineName": "discipline.{Name}" },
-            "bucket": null
+            "lookups": { "disciplineName": "discipline.{Name}" }
           },
           "letter-subordinates": {
             "title": { "fa": "زیردستان من", "en": "My subordinates" },
@@ -5445,14 +5546,53 @@
         "versionAs": "rowVersion"
       },
       "letter-compose-parent": {
+        "permission": "Correspondence.Create",
+        "fields": [
+          "id",
+          "letter-number",
+          "status",
+          "letter-type",
+          "category",
+          "subject",
+          "body",
+          "priority",
+          "confidentiality",
+          "letter-date",
+          "reference-number",
+          "project",
+          "discipline",
+          "related-department",
+          "sender-department",
+          "related-document",
+          "related-mr",
+          "contract",
+          "party",
+          "sender",
+          "receiver",
+          "response-required",
+          "response-due-date",
+          "approval-required",
+          "is-referral",
+          "parent-letter",
+          "sender-employee",
+          "registered-by",
+          "to",
+          "cc",
+          "approvers"
+        ],
+        "lookups": {
+          "senderEmployeeName": "sender-employee.{FirstName} {LastName}",
+          "senderEmployeeActive": "sender-employee.{IsActive}",
+          "registrarEmployee": "registered-by.{EmployeeId}",
+          "projectName": "project.{ProjectName}",
+          "parentReference": "parent-letter.{letter-number} - {subject}"
+        },
         "title": { "fa": "نامه‌ی پاسخ‌داده‌شده یا ارجاع‌شده", "en": "Letter that is answered or referred" },
         "description": {
           "fa": "نامه‌ای که پاسخ یا ارجاع از روی آن نوشته می‌شود؛ فقط اگر کاربر آن را ببیند.",
           "en": "The letter a reply or a referral starts from; only when the user may see it."
         },
-        "like": "letter-compose-own",
-        "where": { "id": "param:of", "is-active": true },
-        "versionAs": null
+        "where": { "id": "param:of", "is-active": true }
       },
       "letter-compose-template": {
         "title": { "fa": "قالب انتخاب‌شده", "en": "Chosen template" },
@@ -5531,9 +5671,13 @@
         ]
       },
       "letter-compose-people": {
+        "permission": "Correspondence.Create",
+        "recordType": "correspondence.letter-recipient",
+        "fields": ["id", "employee"],
+        "sort": ["id"],
+        "computed": [{ "name": "mine", "expression": "row.employee == user.employee" }],
         "title": { "fa": "گیرندگان پیش‌نویس کاربر", "en": "Recipients of the user's draft" },
         "description": { "fa": "کارمندان گیرنده‌ی نامه‌ای که کاربر خودش نوشته است.", "en": "The employees who receive a letter the user wrote." },
-        "like": "letter-compose-other-people",
         "where": { "letter": "param:id", "letter.registered-by": "$userId", "employee": { "null": false } },
         "lookups": { "name": "employee.{FirstName} {LastName}", "active": "employee.{IsActive}" }
       },
@@ -5739,14 +5883,20 @@
         "measures": [{ "name": "unlinkedIncoming", "fn": "count" }]
       },
       "dcc-unlinked": {
+        "permission": "DCC.View",
+        "where": {
+          "is-active": true,
+          "letter-type": "Incoming",
+          "related-document": { "null": true },
+          "related-mr": { "null": true },
+          "notExists": { "entity": "LetterLink", "match": { "LetterId": "id" } }
+        },
         "title": { "fa": "مکاتبات وارده‌ی وصل‌نشده", "en": "Unlinked incoming letters" },
         "description": { "fa": "پانزده نامه‌ی وارده‌ی تازه‌تر بدون پیوند.", "en": "The fifteen newest incoming letters without a link." },
-        "like": "dcc-unlinked-count",
         "fields": ["id", "letter-number", "sender", "subject", "letter-date"],
         "sort": ["-letter-date"],
         "limit": 15,
-        "as": { "number": "letter-number", "date": "letter-date" },
-        "measures": null
+        "as": { "number": "letter-number", "date": "letter-date" }
       },
       "dcc-recent": {
         "title": { "fa": "آخرین مکاتبات وارده", "en": "Latest incoming letters" },
