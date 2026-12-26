@@ -104,7 +104,7 @@ public static class RecordAllocations
     /// <summary>The definition check of one effect of these kinds (shape only; the models and fields are checked when it runs: not set up refuses the step).</summary>
     public static void Validate(JsonObject effect, string at, List<DefinitionFieldError> errors)
     {
-        void Required(string message, string pointer) => errors.Add(new(at + pointer, "required", "Def_Err_Required", message));
+        void Required(string message, string pointer) => errors.Required(at + pointer, message);
         bool Model(JsonNode? node) => RecordSql.IsModelKey(EntityJson.Str(node) ?? "", out _, out _);
         void Expression(JsonNode? node, string pointer)
         {
@@ -115,10 +115,10 @@ public static class RecordAllocations
         void Values(JsonNode? node, string pointer)
         {
             if (node is null) return;
-            if (node is not JsonObject values) { errors.Add(new(at + pointer, "wrong-type", "Def_Err_Type", "An object: a field of the written row to an expression.")); return; }
+            if (node is not JsonObject values) { errors.WrongType(at + pointer, "An object: a field of the written row to an expression."); return; }
             foreach (var (slug, value) in values)
             {
-                if (!Slug.IsValid(slug)) errors.Add(new($"{at}{pointer}/{slug}", "invalid-name", "Def_Err_Key", "A value names a field by its slug."));
+                if (!Slug.IsValid(slug)) errors.InvalidName($"{at}{pointer}/{slug}", "A value names a field by its slug.");
                 Expression(value, $"{pointer}/{slug}");
             }
         }
@@ -126,7 +126,7 @@ public static class RecordAllocations
         {
             if (lines is null || !Model(lines["model"])) Required("The child model as module.model.", pointer + "/model");
             if (!Slug.IsValid(EntityJson.Str(lines?["parent"]))) Required("The child's lookup to this record (a slug).", pointer + "/parent");
-            if (lines?["where"] is not (null or JsonObject)) errors.Add(new(at + pointer + "/where", "wrong-type", "Def_Err_Type", "where is an object of fixed values."));
+            if (lines?["where"] is not (null or JsonObject)) errors.WrongType(at + pointer + "/where", "where is an object of fixed values.");
             if (quantity) Expression(lines?["quantity"], pointer + "/quantity");
         }
 
@@ -299,7 +299,7 @@ public static class RecordAllocations
         var reserved = Number(balance.GetValueOrDefault(reservedName));
         var changes = new Dictionary<string, object?>(StringComparer.Ordinal);
         var parameters = new List<object?> { Whole(balance["id"]) };
-        string P(object? value) { parameters.Add(value); return "@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture); }
+        string P(object? value) => RecordDb.Param(parameters, value);
         var onHandColumn = ModelAdoptions.WriteColumn(model, onHandName, onHand).Column;
         var reservedColumn = ModelAdoptions.WriteColumn(model, reservedName, reserved).Column;
         var set = new List<string>();

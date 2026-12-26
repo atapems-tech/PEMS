@@ -114,7 +114,7 @@ public sealed record RecordSearchTyped(string Type)
         }
         if (EntityJson.Str(search["type"]) is not { } typeName || !Name.IsMatch(typeName)) Wrong("type", "invalid-name", "search.type is a plain name: letters and digits.");
         foreach (var flag in Flags)
-            if (search[flag] is { } node && !(node is JsonValue v && v.TryGetValue<bool>(out _))) Wrong(flag, "wrong-type", $"search.{flag} is true or false.");
+            if (search[flag] is { } node && !IsYesNo(node)) Wrong(flag, "wrong-type", $"search.{flag} is true or false.");
         if (search["meaning"] is { } meaning && (EntityJson.Str(meaning) is not { } source || !Name.IsMatch(source))) Wrong("meaning", "invalid-name", "search.meaning is a source type of the knowledge base.");
         var fields = Names(search["fields"]);
         if (search["codes"] is { } codes && (codes is not JsonArray || Names(codes) is not { Count: > 0 } named || !named.All(fields.Contains))) Wrong("codes", "unknown-field", "search.codes lists fields of search.fields.");
@@ -134,7 +134,7 @@ public sealed record RecordSearchTyped(string Type)
     private static void CheckMark(JsonNode node, RecordType type, List<DefinitionFieldError> errors)
     {
         const string at = "/search/mark";
-        if (node is not JsonObject mark || CatalogInputs.Of("search.mark").Unknown(mark).Any() || EntityJson.Str(mark["when"]) is not { } when) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "search.mark is { when, text }: an expression over row and its word.")); return; }
+        if (node is not JsonObject mark || CatalogInputs.Of("search.mark").Unknown(mark).Any() || EntityJson.Str(mark["when"]) is not { } when) { errors.WrongType(at, "search.mark is { when, text }: an expression over row and its word."); return; }
         DataSourceDefinitionKind.CheckLabel(mark["text"], at + "/text", errors);
         try { RecordOrderBy.Check(type, when); }
         catch (Exception ex) when (ex is GridQueryException or PEMS.Application.Expressions.ExpressionException) { errors.Add(new(at + "/when", "invalid", "Def_Err_Expression", ex.Message)); }
@@ -142,8 +142,8 @@ public sealed record RecordSearchTyped(string Type)
 
     internal static void CheckWhere(JsonObject where, RecordType type, List<DefinitionFieldError> errors)
     {
-        if (!RecordWhere.IsWhere(where, requireEntry: true) || WhereWords.HasParam(where)) { errors.Add(new("/search/where", "wrong-type", "Def_Err_Type", "search.where of a typed search is the where of a record source, without request parameters.")); return; }
+        if (!RecordWhere.IsWhere(where, requireEntry: true) || WhereWords.HasParam(where)) { errors.WrongType("/search/where", "search.where of a typed search is the where of a record source, without request parameters."); return; }
         foreach (var name in RecordWhere.FieldNames(where).Distinct(StringComparer.Ordinal))
-            if (RecordFields.Of(type, name) is null) errors.Add(new($"/search/where/{name}", "unknown-field", "Def_Err_UnknownField", $"'{name}' is not a field of the record type."));
+            if (RecordFields.Of(type, name) is null) errors.UnknownField($"/search/where/{name}", $"'{name}' is not a field of the record type.");
     }
 }

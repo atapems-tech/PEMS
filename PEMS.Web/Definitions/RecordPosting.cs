@@ -42,57 +42,56 @@ public static class RecordPosting
     private static readonly CatalogInputs Properties = CatalogInputs.Of("posting");
     private static readonly CatalogInputs LegProperties = CatalogInputs.Of("posting.leg");
 
-    private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
     private static ActionOutcome NotSetUp() => ActionOutcome.Refused(Msg("The posting is not set up.", "ثبت مقدار درست تنظیم نشده است."));
 
     // ---- the check of the definition
 
     public static void Check(JsonNode? node, string at, List<DefinitionFieldError> errors, bool action)
     {
-        if (node is not JsonObject spec) { errors.Add(new(at, "required", "Def_Err_Required", "A posting is an object { refuse, each, legs }.")); return; }
-        foreach (var p in spec) if (!Properties.Contains(p.Key) || (p.Key == "recordType" && !action)) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a posting."));
-        if (action && spec["recordType"] is { } rt && !RecordSql.IsTypeKey(EntityJson.Str(rt))) errors.Add(new(at + "/recordType", "invalid-name", "Def_Err_Key", "recordType is the model of the record the posted id names."));
+        if (node is not JsonObject spec) { errors.Required(at, "A posting is an object { refuse, each, legs }."); return; }
+        foreach (var p in spec) if (!Properties.Contains(p.Key) || (p.Key == "recordType" && !action)) errors.Unknown($"{at}/{p.Key}", $"'{p.Key}' is not a property of a posting.");
+        if (action && spec["recordType"] is { } rt && !RecordSql.IsTypeKey(EntityJson.Str(rt))) errors.InvalidName(at + "/recordType", "recordType is the model of the record the posted id names.");
         var hasLine = spec["each"] is not null;
         if (spec["refuse"] is { } refuse) Refusals(refuse, at + "/refuse", HeadRoots, errors);
         if (spec["each"] is { } eachNode)
         {
             if (eachNode is not JsonObject each || !RecordSql.IsTypeKey(EntityJson.Str(each["model"])) || each["match"] is not JsonObject { Count: > 0 } match
                 || match.Any(m => !RecordSql.IsName(m.Key) || !RecordSql.IsName(EntityJson.Str(m.Value))) || each.Any(p => !CatalogInputs.Of("posting.each").Contains(p.Key)))
-                errors.Add(new(at + "/each", "wrong-type", "Def_Err_Type", "each is { model, match, where }: the rows of a model whose fields (match) hold the fields of the record (id for its id)."));
-            else if (each["where"] is { } where && !RecordFilter.IsWhere(where)) errors.Add(new(at + "/each/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape));
+                errors.WrongType(at + "/each", "each is { model, match, where }: the rows of a model whose fields (match) hold the fields of the record (id for its id).");
+            else if (each["where"] is { } where && !RecordFilter.IsWhere(where)) errors.WrongType(at + "/each/where", RecordFilter.WhereShape);
         }
-        if (spec["legs"] is not JsonArray legs || legs.Count is 0 or > MaxLegs) { errors.Add(new(at + "/legs", "required", "Def_Err_Required", $"legs is a list of 1 to {MaxLegs} legs.")); return; }
+        if (spec["legs"] is not JsonArray legs || legs.Count is 0 or > MaxLegs) { errors.Required(at + "/legs", $"legs is a list of 1 to {MaxLegs} legs."); return; }
         var roots = hasLine ? LineRoots : HeadRoots;
         for (var i = 0; i < legs.Count; i++)
         {
             var l = $"{at}/legs/{i}";
-            if (legs[i] is not JsonObject leg) { errors.Add(new(l, "wrong-type", "Def_Err_Type", "A leg is an object.")); continue; }
-            foreach (var p in leg) if (!LegProperties.Contains(p.Key)) errors.Add(new($"{l}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a leg."));
-            if (!RecordSql.IsTypeKey(EntityJson.Str(leg["balance"]))) errors.Add(new(l + "/balance", "required", "Def_Err_Required", "A leg names the model of its balance rows (balance)."));
+            if (legs[i] is not JsonObject leg) { errors.WrongType(l, "A leg is an object."); continue; }
+            errors.ExpectKnown(leg, LegProperties, l, "a property of a leg");
+            if (!RecordSql.IsTypeKey(EntityJson.Str(leg["balance"]))) errors.Required(l + "/balance", "A leg names the model of its balance rows (balance).");
             if (leg["when"] is { } when) Expression(when, l + "/when", roots, errors);
-            if (leg["key"] is not JsonObject key || key.Count is 0 or > MaxKey) errors.Add(new(l + "/key", "required", "Def_Err_Required", $"key is 1 to {MaxKey} fields of the balance model, each to an expression: the one balance row."));
+            if (leg["key"] is not JsonObject key || key.Count is 0 or > MaxKey) errors.Required(l + "/key", $"key is 1 to {MaxKey} fields of the balance model, each to an expression: the one balance row.");
             else Expressions(key, l + "/key", roots, errors);
-            if (leg["key"]?[RowId] is not null && leg["create"] is JsonValue made && made.TryGetValue<bool>(out var creating) && creating) errors.Add(new(l + "/create", "wrong-type", "Def_Err_Type", "A key that names the row by its id finds a row; it never creates one."));
+            if (leg["key"]?[RowId] is not null && On(leg["create"])) errors.WrongType(l + "/create", "A key that names the row by its id finds a row; it never creates one.");
             foreach (var flag in new[] { "activeOnly", "create" })
-                if (leg[flag] is { } f && !(f is JsonValue fv && fv.TryGetValue<bool>(out _))) errors.Add(new($"{l}/{flag}", "wrong-type", "Def_Err_Type", flag + " is true or false."));
+                errors.Expect(leg[flag], IsYesNo, $"{l}/{flag}", flag + " is true or false.");
             var legRoots = hasLine ? LegRoots : LegRoots.Where(r => r != "line").ToList();
             var changes = 0;
             foreach (var name in new[] { "add", "set" })
             {
                 if (leg[name] is null) continue;
-                if (leg[name] is not JsonObject { Count: > 0 } map) { errors.Add(new($"{l}/{name}", "wrong-type", "Def_Err_Type", name + " is an object: a field of the balance model to an expression.")); continue; }
+                if (leg[name] is not JsonObject { Count: > 0 } map) { errors.WrongType($"{l}/{name}", name + " is an object: a field of the balance model to an expression."); continue; }
                 changes += map.Count;
                 Expressions(map, $"{l}/{name}", roots.Append("balance").ToList(), errors);
             }
-            if (changes == 0) errors.Add(new(l + "/add", "required", "Def_Err_Required", "A leg changes its balance row: add or set."));
-            if (leg["add"] is JsonObject added && leg["set"] is JsonObject set && added.Any(a => set.ContainsKey(a.Key))) errors.Add(new(l + "/set", "wrong-type", "Def_Err_Type", "A field is in add or in set, not in both."));
-            if (leg["stamp"] is { } stamp && !RecordSql.IsName(EntityJson.Str(stamp))) errors.Add(new(l + "/stamp", "invalid-name", "Def_Err_Key", "stamp is a date field of the balance model."));
+            if (changes == 0) errors.Required(l + "/add", "A leg changes its balance row: add or set.");
+            if (leg["add"] is JsonObject added && leg["set"] is JsonObject set && added.Any(a => set.ContainsKey(a.Key))) errors.WrongType(l + "/set", "A field is in add or in set, not in both.");
+            if (leg["stamp"] is { } stamp && !RecordSql.IsName(EntityJson.Str(stamp))) errors.InvalidName(l + "/stamp", "stamp is a date field of the balance model.");
             if (leg["refuse"] is { } legRefuse) Refusals(legRefuse, l + "/refuse", legRoots, errors);
             if (leg["missing"] is { } missing) DataSourceDefinitionKind.CheckLabel(missing, l + "/missing", errors);
             if (leg["ledger"] is { } ledgerNode)
             {
                 if (ledgerNode is not JsonObject ledger || !RecordSql.IsTypeKey(EntityJson.Str(ledger["model"])) || ledger["values"] is not JsonObject { Count: > 0 } values || ledger.Any(p => !CatalogInputs.Of("posting.ledger").Contains(p.Key)))
-                    errors.Add(new(l + "/ledger", "wrong-type", "Def_Err_Type", "ledger is { model, values }: the row written for the change, a field of that model to an expression."));
+                    errors.WrongType(l + "/ledger", "ledger is { model, values }: the row written for the change, a field of that model to an expression.");
                 else Expressions(values, l + "/ledger/values", legRoots, errors);
             }
         }
@@ -100,7 +99,7 @@ public static class RecordPosting
 
     private static void Expression(JsonNode? node, string at, IReadOnlyCollection<string> roots, List<DefinitionFieldError> errors)
     {
-        if (EntityJson.Str(node) is not { Length: > 0 and <= 2000 } expression) errors.Add(new(at, "wrong-type", "Def_Err_Type", "An expression is a text of at most 2000 characters over " + string.Join(", ", roots) + "."));
+        if (EntityJson.Str(node) is not { Length: > 0 and <= 2000 } expression) errors.WrongType(at, "An expression is a text of at most 2000 characters over " + string.Join(", ", roots) + ".");
         else if (!ExpressionCompiler.TryCompile(expression, out _, out var error, roots)) errors.Add(new(at, error!.Code, "Def_Err_Expression", error.Message));
     }
 
@@ -108,17 +107,17 @@ public static class RecordPosting
     {
         foreach (var (field, node) in map)
         {
-            if (!RecordSql.IsName(field)) errors.Add(new($"{at}/{field}", "invalid-name", "Def_Err_Key", "A field is named by its slug."));
+            if (!RecordSql.IsName(field)) errors.InvalidName($"{at}/{field}", "A field is named by its slug.");
             else Expression(node, $"{at}/{field}", roots, errors);
         }
     }
 
     private static void Refusals(JsonNode node, string at, IReadOnlyCollection<string> roots, List<DefinitionFieldError> errors)
     {
-        if (node is not JsonArray list || list.Count is 0 or > MaxRefuse) { errors.Add(new(at, "wrong-type", "Def_Err_Type", $"refuse is a list of 1 to {MaxRefuse} {{ when, message }}.")); return; }
+        if (node is not JsonArray list || list.Count is 0 or > MaxRefuse) { errors.WrongType(at, $"refuse is a list of 1 to {MaxRefuse} {{ when, message }}."); return; }
         for (var i = 0; i < list.Count; i++)
         {
-            if (list[i] is not JsonObject rule || rule.Any(p => !CatalogInputs.Of("posting.refusal").Contains(p.Key)) || rule["message"] is null) { errors.Add(new($"{at}/{i}", "wrong-type", "Def_Err_Type", "A refusal is { when, message }: an expression and its text in fa and en.")); continue; }
+            if (list[i] is not JsonObject rule || rule.Any(p => !CatalogInputs.Of("posting.refusal").Contains(p.Key)) || rule["message"] is null) { errors.WrongType($"{at}/{i}", "A refusal is { when, message }: an expression and its text in fa and en."); continue; }
             Expression(rule["when"], $"{at}/{i}/when", roots, errors);
             RefusalTexts.Check(rule["message"], $"{at}/{i}/message", roots, errors);
         }
@@ -336,8 +335,8 @@ public static class RecordPosting
             if (value is EntityJson.NotConvertible) return ActionOutcome.Refused(Msg("The value is not valid.", "مقدار معتبر نیست."));
             key[slug] = value;
         }
-        var activeOnly = leg["activeOnly"] is JsonValue ao && ao.TryGetValue<bool>(out var only) && only;
-        var creates = leg["create"] is JsonValue cr && cr.TryGetValue<bool>(out var create) && create;
+        var activeOnly = On(leg["activeOnly"]);
+        var creates = On(leg["create"]);
         var (sql, parameters) = FindSql(type, key, activeOnly);
         var ids = (await RecordDb.RowsAsync(db, sql, parameters, ["id"], ct)).Select(r => Convert.ToInt32(r["id"], CultureInfo.InvariantCulture)).ToList();
         if (ids.Count > 1) return ActionOutcome.Refused(Ambiguous(type, ids));
@@ -403,7 +402,6 @@ public sealed class RecordPostAction(IServiceScopeFactory scopes) : IActionHandl
     public const string HandlerKey = "record.post";
     public string Key => HandlerKey;
     public IReadOnlyCollection<string>? AllowedRoles => null;
-    private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
 
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {

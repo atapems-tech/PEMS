@@ -19,10 +19,10 @@ public sealed class RecordSetsProvider(IServiceScopeFactory scopes) : IGridDataP
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
-        if (!RecordSql.IsTypeKey(EntityJson.Str(parameters?["recordType"]))) errors.Add(new("/recordType", "required", "Def_Err_Required", "recordType is the model whose read right opens this source."));
+        if (!RecordSql.IsTypeKey(EntityJson.Str(parameters?["recordType"]))) errors.Required("/recordType", "recordType is the model whose read right opens this source.");
         var known = RecordSets.Check(parameters?["sets"], "/sets", errors);
-        if (!known.Contains(EntityJson.Str(parameters?["rows"]) ?? "")) errors.Add(new("/rows", "required", "Def_Err_Required", "rows names the row set the source answers with."));
-        if (EntityJson.Names(parameters?["columns"]) is not { Count: > 0 } columns || !columns.All(RecordSets.IsColumn)) errors.Add(new("/columns", "required", "Def_Err_Required", "columns lists the columns that are sent."));
+        if (!known.Contains(EntityJson.Str(parameters?["rows"]) ?? "")) errors.Required("/rows", "rows names the row set the source answers with.");
+        if (EntityJson.Names(parameters?["columns"]) is not { Count: > 0 } columns || !columns.All(RecordSets.IsColumn)) errors.Required("/columns", "columns lists the columns that are sent.");
         return errors;
     }
 

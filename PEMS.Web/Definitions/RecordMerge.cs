@@ -46,7 +46,6 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : IActionHand
     /// <summary>The text a log row keeps: every language of it ("fa / en"), because whoever reads the row later may use another language than whoever ran it.</summary>
     public static string? EveryLanguage(TranslatableText? text) => text is null || text.IsEmpty ? null : string.Join(" / ", text.Texts.OrderByDescending(t => t.Key, StringComparer.Ordinal).Select(t => t.Value).Distinct());
 
-    private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
     private static ActionOutcome NotSetUp() => ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
 
     // ---- the check of the definition
@@ -54,23 +53,23 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : IActionHand
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
-        if (parameters is null) { errors.Add(new("", "required", "Def_Err_Required", "record.merge needs parameters.")); return errors; }
-        foreach (var key in CatalogInputs.Of("action:record.merge").Unknown(parameters)) errors.Add(new("/" + key, "unknown-property", "Def_Err_UnknownProperty", $"'{key}' is not a parameter of record.merge."));
-        if (!RecordSql.IsTypeKey(EntityJson.Str(parameters["recordType"]))) errors.Add(new("/recordType", "required", "Def_Err_Required", "recordType is the model that is written."));
+        if (parameters is null) { errors.Required("", "record.merge needs parameters."); return errors; }
+        errors.ExpectKnown(parameters, CatalogInputs.Of("action:record.merge"), "", "a parameter of record.merge");
+        if (!RecordSql.IsTypeKey(EntityJson.Str(parameters["recordType"]))) errors.Required("/recordType", "recordType is the model that is written.");
         var known = RecordSets.Check(parameters["sets"], "/sets", errors);
-        if (!known.Contains(EntityJson.Str(parameters["rows"]) ?? "")) errors.Add(new("/rows", "required", "Def_Err_Required", "rows names the row set that is merged."));
+        if (!known.Contains(EntityJson.Str(parameters["rows"]) ?? "")) errors.Required("/rows", "rows names the row set that is merged.");
         RecordSets.CheckExpression(parameters["lock"], "/lock", ["posted", "user"], errors);
         if (parameters["match"] is { } match && (match is not JsonObject m || m.Count == 0 || m.Any(p => !RecordSql.IsName(p.Key) || !RecordSets.IsColumn(EntityJson.Str(p.Value)))))
-            errors.Add(new("/match", "wrong-type", "Def_Err_Type", "match is an object: a field of the model to a column of the rows."));
-        if (parameters["current"] is { } current && !RecordFilter.IsWhere(current)) errors.Add(new("/current", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape));
+            errors.WrongType("/match", "match is an object: a field of the model to a column of the rows.");
+        errors.ExpectWhere(parameters["current"], "/current");
         if (parameters["refuse"] is { } refuse)
         {
-            if (refuse is not JsonArray rules) errors.Add(new("/refuse", "wrong-type", "Def_Err_Type", "refuse is a list of { when, message }."));
+            if (refuse is not JsonArray rules) errors.WrongType("/refuse", "refuse is a list of { when, message }.");
             else for (var i = 0; i < rules.Count; i++) CheckRefusal(rules[i], $"/refuse/{i}", HeadRoots, errors);
         }
         CheckCases(parameters["cases"], "/cases", known, errors, required: true);
         CheckCases(parameters["missing"], "/missing", known, errors, required: false);
-        if (parameters["missing"] is not null && parameters["match"] is null) errors.Add(new("/missing", "required", "Def_Err_Required", "missing needs match."));
+        if (parameters["missing"] is not null && parameters["match"] is null) errors.Required("/missing", "missing needs match.");
         if (parameters["log"] is { } log) CheckLog(log, errors);
         RecordSets.CheckColumns(parameters["returns"], "/returns", EndRoots, errors);
         return errors;
@@ -78,7 +77,7 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : IActionHand
 
     private static void CheckRefusal(JsonNode? node, string at, IReadOnlyCollection<string> roots, List<DefinitionFieldError> errors)
     {
-        if (node is not JsonObject rule || rule["message"] is not { } message) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A refusal is { when, message }.")); return; }
+        if (node is not JsonObject rule || rule["message"] is not { } message) { errors.WrongType(at, "A refusal is { when, message }."); return; }
         RecordSets.CheckExpression(rule["when"], at + "/when", roots, errors);
         RefusalTexts.Check(message, at + "/message", roots, errors);
     }
@@ -86,26 +85,26 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : IActionHand
     private static void CheckCases(JsonNode? node, string at, IReadOnlyList<string> known, List<DefinitionFieldError> errors, bool required)
     {
         if (node is null && !required) return;
-        if (node is not JsonArray { Count: > 0 and <= MaxCases } cases) { errors.Add(new(at, "required", "Def_Err_Required", $"A list of 1 to {MaxCases} cases.")); return; }
+        if (node is not JsonArray { Count: > 0 and <= MaxCases } cases) { errors.Required(at, $"A list of 1 to {MaxCases} cases."); return; }
         for (var i = 0; i < cases.Count; i++)
         {
             var c = $"{at}/{i}";
-            if (cases[i] is not JsonObject one) { errors.Add(new(c, "wrong-type", "Def_Err_Type", "A case is an object.")); continue; }
-            foreach (var key in CatalogInputs.Of("merge.case").Unknown(one)) errors.Add(new($"{c}/{key}", "unknown-property", "Def_Err_UnknownProperty", $"'{key}' is not a property of a case."));
+            if (cases[i] is not JsonObject one) { errors.WrongType(c, "A case is an object."); continue; }
+            errors.ExpectKnown(one, CatalogInputs.Of("merge.case"), c, "a property of a case");
             if (one["when"] is { } when) RecordSets.CheckExpression(when, c + "/when", CaseRoots, errors);
             if (one["note"] is { } note) RecordSets.CheckExpression(note, c + "/note", CaseRoots, errors);
-            if (one["write"] is { } write && !Writes.Contains(EntityJson.Str(write))) errors.Add(new(c + "/write", "wrong-type", "Def_Err_Type", "write is create, update or none."));
-            if (one["count"] is { } && Counts(one) is not { Count: > 0 } ) errors.Add(new(c + "/count", "wrong-type", "Def_Err_Type", "count is the name of a counter, or a list of them."));
-            if (one["step"] is { } step && !RecordSql.IsName(EntityJson.Str(step))) errors.Add(new(c + "/step", "invalid-name", "Def_Err_Key", "step is a transition of the model's flow."));
+            if (one["write"] is { } write && !Writes.Contains(EntityJson.Str(write))) errors.WrongType(c + "/write", "write is create, update or none.");
+            if (one["count"] is { } && Counts(one) is not { Count: > 0 } ) errors.WrongType(c + "/count", "count is the name of a counter, or a list of them.");
+            if (one["step"] is { } step && !RecordSql.IsName(EntityJson.Str(step))) errors.InvalidName(c + "/step", "step is a transition of the model's flow.");
             RecordSets.CheckColumns(one["set"], c + "/set", CaseRoots, errors);
             if (one["children"] is not { } childNode) continue;
-            if (childNode is not JsonArray children) { errors.Add(new(c + "/children", "wrong-type", "Def_Err_Type", "children is a list.")); continue; }
+            if (childNode is not JsonArray children) { errors.WrongType(c + "/children", "children is a list."); continue; }
             for (var j = 0; j < children.Count; j++)
             {
                 var h = $"{c}/children/{j}";
                 if (children[j] is not JsonObject child || CatalogInputs.Of("merge.child").Unknown(child).Any() || !RecordSql.IsTypeKey(EntityJson.Str(child["model"])) || !RecordSql.IsName(EntityJson.Str(child["link"]))
                     || child["from"] is { } from && !known.Contains(EntityJson.Str(from) ?? ""))
-                { errors.Add(new(h, "wrong-type", "Def_Err_Type", "A child is { model, link, from, match, values }.")); continue; }
+                { errors.WrongType(h, "A child is { model, link, from, match, values }."); continue; }
                 RecordSets.CheckColumns(child["match"], h + "/match", CaseRoots, errors);
                 RecordSets.CheckColumns(child["values"], h + "/values", ChildRoots, errors);
             }
@@ -114,8 +113,8 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : IActionHand
 
     private static void CheckLog(JsonNode node, List<DefinitionFieldError> errors)
     {
-        if (node is not JsonObject log || CatalogInputs.Of("merge.log").Unknown(log).Any() || !RecordSql.IsTypeKey(EntityJson.Str(log["model"]))) { errors.Add(new("/log", "wrong-type", "Def_Err_Type", "log is { model, key, start, done, failed, replayed, refused }.")); return; }
-        if (log["key"] is not JsonObject { Count: 1 }) errors.Add(new("/log/key", "required", "Def_Err_Required", "key is the one field that holds the key of the request, to an expression."));
+        if (node is not JsonObject log || CatalogInputs.Of("merge.log").Unknown(log).Any() || !RecordSql.IsTypeKey(EntityJson.Str(log["model"]))) { errors.WrongType("/log", "log is { model, key, start, done, failed, replayed, refused }."); return; }
+        if (log["key"] is not JsonObject { Count: 1 }) errors.Required("/log/key", "key is the one field that holds the key of the request, to an expression.");
         RecordSets.CheckColumns(log["key"], "/log/key", ["posted", "user"], errors);
         RecordSets.CheckColumns(log["start"], "/log/start", ["posted", "user"], errors);
         RecordSets.CheckColumns(log["done"], "/log/done", EndRoots, errors);

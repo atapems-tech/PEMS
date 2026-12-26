@@ -79,14 +79,14 @@ public static class RecordTreeWhere
         foreach (var (name, value) in where)
         {
             if (value is not JsonObject { Count: 1 } entry || entry[Key] is not JsonObject tree || tree[Ids] is not null) { resolved[name] = value?.DeepClone(); continue; }
-            var orEmpty = tree[OrEmpty] is JsonValue flag && flag.TryGetValue<bool>(out var keepEmpty) && keepEmpty;
+            var orEmpty = On(tree[OrEmpty]);
             JsonObject Answer(IEnumerable<int> ids, bool empty) => new() { [Key] = new JsonObject { [Ids] = new JsonArray(ids.Select(i => (JsonNode)JsonValue.Create(i)).ToArray()), [OrEmpty] = empty } };
             if (tree["of"] is JsonObject rowField)
             {
                 var held = await RowFieldAsync(services, rowField, parameter, ct);
                 if (held is null)
                 {
-                    if (!(rowField["optional"] is JsonValue may && may.TryGetValue<bool>(out var optionalRow) && optionalRow)) resolved[name] = Answer([], false);
+                    if (!On(rowField["optional"])) resolved[name] = Answer([], false);
                     continue;
                 }
                 tree = (JsonObject)tree.DeepClone();
@@ -122,8 +122,8 @@ public static class RecordTreeWhere
     public static string Sql(string column, JsonObject tree)
     {
         if (tree[Ids] is not JsonArray list) return "1 = 0";
-        var ids = list.Select(i => i is JsonValue v && v.TryGetValue<int>(out var id) ? id : (int?)null).OfType<int>().ToList();
-        var orEmpty = tree[OrEmpty] is JsonValue flag && flag.TryGetValue<bool>(out var keepEmpty) && keepEmpty;
+        var ids = list.Select(WholeNumber).OfType<int>().ToList();
+        var orEmpty = On(tree[OrEmpty]);
         var among = ids.Count == 0 ? null : $"{column} IN ({string.Join(", ", ids.Select(i => i.ToString(CultureInfo.InvariantCulture)))})";
         return (among, orEmpty) switch
         {

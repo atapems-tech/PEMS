@@ -47,7 +47,6 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : IGridDat
     {
         var errors = new List<DefinitionFieldError>();
         void Wrong(string at, string message, string code = "wrong-type") => errors.Add(new(at, code, "Def_Err_Type", message));
-        void Known(JsonObject node, CatalogInputs inputs, string at) { foreach (var name in inputs.Unknown(node)) errors.Add(new($"{at}/{name}", "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not an input here.")); }
         void Expression(JsonNode? node, string at)
         {
             if (EntityJson.Str(node) is not { Length: > 0 } source) Wrong(at, "An expression over record, facts, user and case is expected.");
@@ -64,28 +63,28 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : IGridDat
             var items = new List<(JsonObject, string)>();
             if (parameters![key] is not { } node) return items;
             if (node is not JsonArray { Count: > 0 and <= MaxParts } list || list.Any(i => i is not JsonObject)) { Wrong("/" + key, $"{key} is a list of 1 to {MaxParts} objects."); return items; }
-            for (var i = 0; i < list.Count; i++) { items.Add(((JsonObject)list[i]!, $"/{key}/{i}")); Known((JsonObject)list[i]!, inputs, $"/{key}/{i}"); }
+            for (var i = 0; i < list.Count; i++) { items.Add(((JsonObject)list[i]!, $"/{key}/{i}")); errors.ExpectKnown((JsonObject)list[i]!, inputs, $"/{key}/{i}", "an input here"); }
             return items;
         }
 
         if (parameters is null) return [new("/checks", "required", "Def_Err_Required", "checks is required.")];
-        Known(parameters, Parameters, "");
+        errors.ExpectKnown(parameters, Parameters, "", "an input here");
         RecordAccess.CheckPermission(parameters[RecordAccess.Permission], "/permission", errors);
         if (parameters["list"] is { } listed) { if (!Slug.IsValid(EntityJson.Str(listed))) Wrong("/list", "list is the key of a record-checks data source."); }
         else
         {
             RecordFields.CheckKey(parameters, errors);
-            if (parameters["checks"] is null) errors.Add(new("/checks", "required", "Def_Err_Required", "checks is a list of checks, or list names the source that has them."));
+            if (parameters["checks"] is null) errors.Required("/checks", "checks is a list of checks, or list names the source that has them.");
         }
         if (parameters["when"] is { } asked) Expression(asked, "/when");
         var names = new HashSet<string>(StringComparer.Ordinal);
         foreach (var (fact, at) in List("facts", FactInputs))
         {
             if (EntityJson.Str(fact["as"]) is not { } name || !Name.IsMatch(name) || !names.Add(name)) Wrong(at + "/as", "as is the name of the fact, each once.");
-            if (fact["count"] is { } count && !(count is JsonValue flag && flag.TryGetValue<bool>(out _))) Wrong(at + "/count", "count is true or false.");
+            if (fact["count"] is { } count && !IsYesNo(count)) Wrong(at + "/count", "count is true or false.");
             if (fact["source"] is not null) { RowsReadStep.CheckSource(fact, RowsReadStep.MaxRows, errors); if (fact["recordType"] is not null) Wrong(at + "/recordType", "A fact reads a record type or a source, not both."); continue; }
-            if (!RecordSql.IsTypeKey(EntityJson.Str(fact["recordType"]))) errors.Add(new(at + "/recordType", "required", "Def_Err_Required", "A fact names the record type or model it reads (recordType), or a source."));
-            if (fact["where"] is { } where && !RecordFilter.IsWhere(where)) Wrong(at + "/where", RecordFilter.WhereShape);
+            if (!RecordSql.IsTypeKey(EntityJson.Str(fact["recordType"]))) errors.Required(at + "/recordType", "A fact names the record type or model it reads (recordType), or a source.");
+            errors.ExpectWhere(fact["where"], at + "/where");
             if (fact["order"] is { } order && !RecordSql.IsName(EntityJson.Str(order))) Wrong(at + "/order", "order is a field of the record type.");
         }
         names.Clear();
@@ -110,7 +109,8 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : IGridDat
                     Text(reasons[i]?["text"], $"{at}/failed/{i}/text");
                 }
         }
-        if (parameters["summary"] is { } summary) { if (summary is JsonObject shape) Known(shape, SummaryInputs, "/summary"); else Wrong("/summary", "summary is { line, join, lines }."); }
+        errors.Expect(parameters["summary"], s => s is JsonObject, "/summary", "summary is { line, join, lines }.");
+        errors.ExpectKnown(parameters["summary"] as JsonObject, SummaryInputs, "/summary", "an input here");
         return errors;
     }
 
@@ -135,7 +135,7 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : IGridDat
             var passed = Holds(check["pass"], context, false);
             var reason = check["failed"] is JsonArray reasons ? reasons.FirstOrDefault(r => Holds(r?["when"], context, true))?["text"] : check["failed"];
             yield return new Answer(EntityJson.Str(one?["key"]), one?["title"] is null ? null : Text(one["title"]), Text(check["name"]), EntityJson.Str(check["category"]), passed, Text(passed ? check["passed"] : reason),
-                check["advisory"] is JsonValue flag && flag.TryGetValue<bool>(out var advisory) && advisory);
+                On(check["advisory"]));
         }
     }
 
@@ -212,7 +212,7 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : IGridDat
 
     private static async Task<object?> FactAsync(IServiceProvider services, JsonObject fact, IReadOnlyDictionary<string, object?> roots, GridDataRequest request, CancellationToken ct)
     {
-        var count = fact["count"] is JsonValue flag && flag.TryGetValue<bool>(out var number) && number;
+        var count = On(fact["count"]);
         string? Value(string name) => Param(roots, name);
         if (EntityJson.Str(fact["source"]) is { } source)
         {
@@ -228,7 +228,7 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : IGridDat
         filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, fact["where"] as JsonObject, Value, ct), request.UserName);
         var from = $" FROM {RecordSql.Quoted(type.Key)}{filter.Sql}";
         if (count) return Convert.ToInt32(await RecordDb.ScalarAsync(db, $"SELECT COUNT(*){from};", parameters, ct), CultureInfo.InvariantCulture);
-        var (id, desc) = (RecordSql.Sys(type, "id"), fact["desc"] is JsonValue down && down.TryGetValue<bool>(out var descending) && descending ? " DESC" : "");
+        var (id, desc) = (RecordSql.Sys(type, "id"), On(fact["desc"]) ? " DESC" : "");
         var order = EntityJson.Str(fact["order"]) is { } by && RecordFields.Of(type, by) is not null ? $"{RecordSql.Column(type, by)}{desc}, {id}{desc}" : id + desc;
         if (RecordLookups.Id(await RecordDb.ScalarAsync(db, $"SELECT TOP (1) {id}{from} ORDER BY {order};", parameters, ct)) is not { } first || await RecordFields.RowAsync(db, type, first, ct) is not { } row) return null;
         var shown = Shown(type, row);

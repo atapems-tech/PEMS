@@ -48,14 +48,14 @@ public static class RecordReadColumns
         {
             var name = EntityJson.Str(o["name"]);
             if (name is not null && RecordLookups.ColumnName.IsMatch(name) && names.Add(name)) return true;
-            errors.Add(new(at + "/name", "wrong-type", "Def_Err_Type", "name is a new column of the rows (letters and digits, a letter first), not a field, a lookup column or another added column."));
+            errors.WrongType(at + "/name", "name is a new column of the rows (letters and digits, a letter first), not a field, a lookup column or another added column.");
             return false;
         }
         IEnumerable<(JsonObject Item, string At)> List(string key)
         {
             if (parameters[key] is not { } node) yield break;
             if (node is not JsonArray list || list.Count is 0 or > MaxColumns || list.Any(x => x is not JsonObject))
-            { errors.Add(new("/" + key, "wrong-type", "Def_Err_Type", $"{key} is a list of 1 to {MaxColumns} objects.")); yield break; }
+            { errors.WrongType("/" + key, $"{key} is a list of 1 to {MaxColumns} objects."); yield break; }
             for (var i = 0; i < list.Count; i++) yield return ((JsonObject)list[i]!, $"/{key}/{i}");
         }
 
@@ -81,9 +81,9 @@ public static class RecordReadColumns
             var readable = names.ToHashSet(StringComparer.Ordinal);
             New(l, at);
             var template = EntityJson.Str(l["template"]);
-            if (!EntityLabel.IsTemplate(template) || !RecordLookups.IsLabel(template)) errors.Add(new(at + "/template", "wrong-type", "Def_Err_Type", "template is a text with {column} placeholders, such as \"{firstName} {lastName}\"."));
+            if (!EntityLabel.IsTemplate(template) || !RecordLookups.IsLabel(template)) errors.WrongType(at + "/template", "template is a text with {column} placeholders, such as \"{firstName} {lastName}\".");
             else if (RecordLookups.Names(template!).FirstOrDefault(n => !readable.Contains(n)) is { } unknown)
-                errors.Add(new(at + "/template", "not-exposed", "Def_Err_NotReadable", $"'{unknown}' of the template is not a column of the rows (a field, a lookup column or a count)."));
+                errors.NotExposed(at + "/template", $"'{unknown}' of the template is not a column of the rows (a field, a lookup column or a count).");
         }
         foreach (var (c, at) in List("computed"))
         {
@@ -91,39 +91,39 @@ public static class RecordReadColumns
             CheckComputed(c, at, names, errors);
         }
         if (parameters["limit"] is { } limit && !(limit is JsonValue lv && lv.TryGetValue<int>(out var cap) && cap is >= 1 and <= MaxLimit))
-            errors.Add(new("/limit", "wrong-type", "Def_Err_Type", $"limit is a whole number from 1 to {MaxLimit}: the most rows the grid can reach."));
+            errors.WrongType("/limit", $"limit is a whole number from 1 to {MaxLimit}: the most rows the grid can reach.");
     }
 
     private static void CheckCount(JsonObject c, string at, HashSet<string> own, List<DefinitionFieldError> errors)
     {
         if (c["on"] is { } on && !(EntityJson.Str(on) is { } onName && own.Contains(onName)))   // SCRUM-1250 (wave 2c)
-            errors.Add(new(at + "/on", "not-exposed", "Def_Err_NotReadable", "on is one of the fields of the rows: the count totals the child rows whose parent lookup holds that field's value (not the row's id)."));
-        foreach (var p in c) if (!CountProperties.Contains(p.Key)) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a count."));
+            errors.NotExposed(at + "/on", "on is one of the fields of the rows: the count totals the child rows whose parent lookup holds that field's value (not the row's id).");
+        errors.ExpectKnown(c, CountProperties, at, "a property of a count");
         RecordAccess.CheckPermission(c[RecordAccess.Permission], at + "/permission", errors);   // SCRUM-1364
-        if (!RecordSql.IsTypeKey(EntityJson.Str(c["recordType"]))) errors.Add(new(at + "/recordType", "required", "Def_Err_Required", "A count names the child record type or model it totals (recordType)."));
-        if (!RecordSql.IsName(EntityJson.Str(c["parent"])) && !(c["distinct"] is null && c["tree"] is null && RecordCountThrough.Fits(EntityJson.Str(c["parent"]), c["measure"] is null ? "count" : EntityJson.Str(c["measure"])))) errors.Add(new(at + "/parent", "required", "Def_Err_Required", "A count names the child's lookup field to this record (parent), or for count, sum, min and max without distinct and tree a lookup and the lookup of its record (order.customer)."));
+        if (!RecordSql.IsTypeKey(EntityJson.Str(c["recordType"]))) errors.Required(at + "/recordType", "A count names the child record type or model it totals (recordType).");
+        if (!RecordSql.IsName(EntityJson.Str(c["parent"])) && !(c["distinct"] is null && c["tree"] is null && RecordCountThrough.Fits(EntityJson.Str(c["parent"]), c["measure"] is null ? "count" : EntityJson.Str(c["measure"])))) errors.Required(at + "/parent", "A count names the child's lookup field to this record (parent), or for count, sum, min and max without distinct and tree a lookup and the lookup of its record (order.customer).");
         var measure = c["measure"] is null ? "count" : EntityJson.Str(c["measure"]);
-        if (measure is null || !Measures.Contains(measure)) errors.Add(new(at + "/measure", "wrong-type", "Def_Err_Type", $"measure is one of: {string.Join(", ", Measures)} (count when left out)."));
-        else if (measure == "count" && c["field"] is not null && !Distinct(c)) errors.Add(new(at + "/field", "wrong-type", "Def_Err_Type", "A count has no field."));
+        if (measure is null || !Measures.Contains(measure)) errors.WrongType(at + "/measure", $"measure is one of: {string.Join(", ", Measures)} (count when left out).");
+        else if (measure == "count" && c["field"] is not null && !Distinct(c)) errors.WrongType(at + "/field", "A count has no field.");
         else if (measure == "list" && c["text"] is not null) RecordListTexts.Check(c, at, errors);   // SCRUM-1250 (ERP round 1): a list of composed texts names no field
         // SCRUM-1350 (ERP round 1): a sum may total an expression over the child row instead of one field ("expr": "row.quantity * row['unit-price']", the words of record.measure)
-        else if (measure == "sum" && c["expr"] is not null) { if (c["field"] is not null || RecordMeasureAction.SumNames(EntityJson.Str(c["expr"])) is null) errors.Add(new(at + "/expr", "wrong-type", "Def_Err_Type", "expr is a number expression over row that the database can work out, on a sum without field.")); }
-        else if (c["expr"] is not null) errors.Add(new(at + "/expr", "wrong-type", "Def_Err_Type", "Only a sum has expr."));
-        else if (measure != "count" && !RecordSql.IsName(EntityJson.Str(c["field"]))) errors.Add(new(at + "/field", "required", "Def_Err_Required", $"A {measure} names the child's field (field)."));
+        else if (measure == "sum" && c["expr"] is not null) { if (c["field"] is not null || RecordMeasureAction.SumNames(EntityJson.Str(c["expr"])) is null) errors.WrongType(at + "/expr", "expr is a number expression over row that the database can work out, on a sum without field."); }
+        else if (c["expr"] is not null) errors.WrongType(at + "/expr", "Only a sum has expr.");
+        else if (measure != "count" && !RecordSql.IsName(EntityJson.Str(c["field"]))) errors.Required(at + "/field", $"A {measure} names the child's field (field).");
         if (measure == Running && EntityJson.Str(c["on"]) != EntityJson.Str(c["parent"]))
-            errors.Add(new(at + "/on", "required", "Def_Err_Required", "A running total is over the rows of the source itself: on and parent name the same field, whose value groups the rows."));
-        if (EntityJson.Str(c["parent"]) == Itself && c["on"] is null) errors.Add(new(at + "/on", "required", "Def_Err_Required", "parent id is the row a field points to: on names that field."));
-        if (c["distinct"] is { } distinct && (!(distinct is JsonValue dv && dv.TryGetValue<bool>(out _)) || measure != "count" || !RecordSql.IsName(EntityJson.Str(c["field"]))))   // SCRUM-1080
-            errors.Add(new(at + "/distinct", "wrong-type", "Def_Err_Type", "distinct is true or false, on a count that names the child's field: the number of its different values."));
+            errors.Required(at + "/on", "A running total is over the rows of the source itself: on and parent name the same field, whose value groups the rows.");
+        if (EntityJson.Str(c["parent"]) == Itself && c["on"] is null) errors.Required(at + "/on", "parent id is the row a field points to: on names that field.");
+        if (c["distinct"] is { } distinct && (!IsYesNo(distinct) || measure != "count" || !RecordSql.IsName(EntityJson.Str(c["field"]))))   // SCRUM-1080
+            errors.WrongType(at + "/distinct", "distinct is true or false, on a count that names the child's field: the number of its different values.");
         if (c["tree"] is { } tree && (measure != "count" || c["on"] is not null || !RecordSql.IsName(EntityJson.Str(tree))))   // SCRUM-1080
-            errors.Add(new(at + "/tree", "wrong-type", "Def_Err_Type", "tree is the lookup of the rows to their own type, on a count without on: the child rows of the row and of every row below it."));
-        if (c[RecordThreads.Key] is { } thread && (!(thread is JsonValue tv && tv.TryGetValue<bool>(out _)) || measure != "count" || CatalogInputs.Of("count.thread").Unknown(c).Any()))   // SCRUM-1082
-            errors.Add(new(at + "/thread", "wrong-type", "Def_Err_Type", "thread is true or false, on a count with only name, recordType (the type of the rows) and parent: the rows of the thread of the row the reader may see."));
+            errors.WrongType(at + "/tree", "tree is the lookup of the rows to their own type, on a count without on: the child rows of the row and of every row below it.");
+        if (c[RecordThreads.Key] is { } thread && (!IsYesNo(thread) || measure != "count" || CatalogInputs.Of("count.thread").Unknown(c).Any()))   // SCRUM-1082
+            errors.WrongType(at + "/thread", "thread is true or false, on a count with only name, recordType (the type of the rows) and parent: the rows of the thread of the row the reader may see.");
         if (c["order"] is { } order && (measure is not ("latest" or "list") || !RecordSql.IsName(EntityJson.Str(order))))
-            errors.Add(new(at + "/order", "wrong-type", "Def_Err_Type", "order names the child field that picks the newest row of a latest, or sorts a list."));
-        if (!(measure == "list" && c["text"] is not null) && (c["text"] is not null || c["separator"] is not null)) errors.Add(new(at + "/text", "wrong-type", "Def_Err_Type", "text and separator belong to a list."));
-        if (c["where"] is { } where && !RecordFilter.IsWhere(where)) errors.Add(new(at + "/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape));
-        if (c["everyRow"] is { } every && !(every is JsonValue ev && ev.TryGetValue<bool>(out _))) errors.Add(new(at + "/everyRow", "wrong-type", "Def_Err_Type", "everyRow is true or false: the total is of every child row, also of the rows the reader may not see (the reader still needs the child's read right)."));
+            errors.WrongType(at + "/order", "order names the child field that picks the newest row of a latest, or sorts a list.");
+        if (!(measure == "list" && c["text"] is not null) && (c["text"] is not null || c["separator"] is not null)) errors.WrongType(at + "/text", "text and separator belong to a list.");
+        errors.ExpectWhere(c["where"], at + "/where");
+        errors.Expect(c["everyRow"], IsYesNo, at + "/everyRow", "everyRow is true or false: the total is of every child row, also of the rows the reader may not see (the reader still needs the child's read right).");
     }
 
     // a computed column: the answer of a row gate, a request parameter, a relation to the reader or an expression
@@ -132,30 +132,30 @@ public static class RecordReadColumns
         // SCRUM-1250 (wave 2, P19): { name, gate }: the answer of the model's named row gate for the row (one query for the page)
         if (c["gate"] is { } gate)
         {
-            if (EntityJson.Str(gate) is not { Length: > 0 } || c["expression"] is not null) errors.Add(new(at + "/gate", "wrong-type", "Def_Err_Type", "gate is the name of a row gate of the model; a gate column has no expression."));
+            if (EntityJson.Str(gate) is not { Length: > 0 } || c["expression"] is not null) errors.WrongType(at + "/gate", "gate is the name of a row gate of the model; a gate column has no expression.");
         }
         else if (c["param"] is { } param)   // SCRUM-1082: { name, param }: the value the request gives for the parameter, for the columns after it
         {
-            if (EntityJson.Str(param) is not { } paramName || !RecordLookups.Label.IsMatch(paramName) || c["expression"] is not null) errors.Add(new(at + "/param", "wrong-type", "Def_Err_Type", "param is the name of a request parameter; a parameter column has no expression."));
+            if (EntityJson.Str(param) is not { } paramName || !RecordLookups.Label.IsMatch(paramName) || c["expression"] is not null) errors.WrongType(at + "/param", "param is the name of a request parameter; a parameter column has no expression.");
         }
         else if (c["relation"] is { } relation)   // SCRUM-1082: { name, relation }: who the employee of a column is to the reader, on the organization chart
         {
-            if (EntityJson.Str(relation) is not { Length: > 0 } employeeColumn || c["expression"] is not null || !names.Contains(employeeColumn)) errors.Add(new(at + "/relation", "wrong-type", "Def_Err_Type", "relation is a column of the rows that holds an employee; a relation column has no expression."));
+            if (EntityJson.Str(relation) is not { Length: > 0 } employeeColumn || c["expression"] is not null || !names.Contains(employeeColumn)) errors.WrongType(at + "/relation", "relation is a column of the rows that holds an employee; a relation column has no expression.");
         }
-        else if (EntityJson.Str(c["expression"]) is not { Length: > 0 } expression) errors.Add(new(at + "/expression", "required", "Def_Err_Required", "A computed column has an expression over row and user."));
+        else if (EntityJson.Str(c["expression"]) is not { Length: > 0 } expression) errors.Required(at + "/expression", "A computed column has an expression over row and user.");
         else if (!ExpressionCompiler.TryCompile(expression, out _, out var error, Roots)) errors.Add(new(at + "/expression", "expression", "Def_Err_Type", error!.Message));
         if (c["texts"] is { } texts && (texts is not JsonObject map || map.Count is 0 or > 40 || map.Any(t => t.Value is not JsonObject o || EntityJson.Str(o["fa"]) is null && EntityJson.Str(o["en"]) is null)))
-            errors.Add(new(at + "/texts", "wrong-type", "Def_Err_Type", "texts maps a value of the column to its text: { \"value\": { \"fa\": \"...\", \"en\": \"...\" } } (1 to 40 values)."));
+            errors.WrongType(at + "/texts", "texts maps a value of the column to its text: { \"value\": { \"fa\": \"...\", \"en\": \"...\" } } (1 to 40 values).");
         if (c["sortable"] is { } sortable && !(sortable is JsonValue sv && sv.TryGetValue<bool>(out var sorted) && !sorted))
-            errors.Add(new(at + "/sortable", "not-exposed", "Def_Err_NotReadable", "A computed column of a record source is worked out after the read, so it is not sortable (sortable is false or left out)."));
+            errors.NotExposed(at + "/sortable", "A computed column of a record source is worked out after the read, so it is not sortable (sortable is false or left out).");
     }
 
     /// <summary>SCRUM-1250 (wave 2): <c>"everyRow": true</c> on a count: the total is of every child row under its where, not only of the rows the reader may see (how many open tasks a space
     /// has, for who administers the spaces and sees none of the tasks). The child's read right is still asked; the number is all that is shown.</summary>
-    public static bool EveryRow(JsonObject count) => count["everyRow"] is JsonValue v && v.TryGetValue<bool>(out var every) && every;
+    public static bool EveryRow(JsonObject count) => On(count["everyRow"]);
 
     /// <summary>SCRUM-1080: <c>"distinct": true</c> on a count: the different values of its field, not the rows.</summary>
-    public static bool Distinct(JsonObject count) => count["distinct"] is JsonValue v && v.TryGetValue<bool>(out var distinct) && distinct;
+    public static bool Distinct(JsonObject count) => On(count["distinct"]);
 
     /// <summary>
     /// SCRUM-1250 (wave 2): <c>"texts": { "Lead": { "fa": "...", "en": "..." } }</c> on a computed column: the text shown for a value of the expression, in the reader's language

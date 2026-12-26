@@ -84,7 +84,7 @@ public static class RecordRules
     /// <summary>SCRUM-1350: the check of the parameter <see cref="SetParameter"/> of a write.</summary>
     public static void CheckSetParameter(JsonObject parameters, List<DefinitionFieldError> errors)
     {
-        if (parameters[SetParameter] is { } set && !IsSetName(EntityJson.Str(set))) errors.Add(new("/" + SetParameter, "invalid-name", "Def_Err_Key", "rules names a rule set of the model: small letters, digits and -."));
+        if (parameters[SetParameter] is { } set && !IsSetName(EntityJson.Str(set))) errors.InvalidName("/" + SetParameter, "rules names a rule set of the model: small letters, digits and -.");
     }
 
     /// <summary>SCRUM-1350: the rules a write asks: those without a set, then those of the set it names (null = names none). Null when no rule has the named set.</summary>
@@ -105,7 +105,7 @@ public static class RecordRules
                 { Lookups = (r["lookups"] as JsonObject ?? []).Where(l => EntityJson.Str(l.Value) is not null).ToDictionary(l => l.Key, l => EntityJson.Str(l.Value)!, StringComparer.Ordinal),
                   On = EntityJson.Str(r["on"]) is "create" or "update" or "delete" ? EntityJson.Str(r["on"]) : null,
                   Show = MessageValues.Parse(r[MessageValues.Property]),
-                  Missing = r["missing"] is JsonValue mv && mv.TryGetValue<bool>(out var missing) && missing,
+                  Missing = On(r["missing"]),
                   Holds = RecordRuleHolds.Parse(r[RecordRuleHolds.Root]), Set = EntityJson.Str(r[SetProperty]) }).ToList()
             : null;
 
@@ -113,77 +113,77 @@ public static class RecordRules
     public static void Validate(JsonNode? node, RecordType type, List<DefinitionFieldError> errors)
     {
         if (node is null) return;
-        if (node is not JsonArray rules || rules.Count == 0) { errors.Add(new("/rules", "wrong-type", "Def_Err_Type", "rules is a list of { when, message, field, settings, counts }.")); return; }
+        if (node is not JsonArray rules || rules.Count == 0) { errors.WrongType("/rules", "rules is a list of { when, message, field, settings, counts }."); return; }
         if (rules.Count > MaxRules) errors.Add(new("/rules", "too-many", "Def_Err_Range", $"A record type has at most {MaxRules} rules."));
         for (var i = 0; i < rules.Count; i++)
         {
             var at = $"/rules/{i}";
-            if (rules[i] is not JsonObject r) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A rule is { when, message, field, settings, counts }.")); continue; }
-            foreach (var p in r) if (!RuleProperties.Contains(p.Key)) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a rule."));
+            if (rules[i] is not JsonObject r) { errors.WrongType(at, "A rule is { when, message, field, settings, counts }."); continue; }
+            errors.ExpectKnown(r, RuleProperties, at, "a property of a rule");
             var when = EntityJson.Str(r["when"]);
-            if (string.IsNullOrWhiteSpace(when)) errors.Add(new($"{at}/when", "required", "Def_Err_Required", "A rule needs a condition (when) over values, settings and counts."));
+            if (string.IsNullOrWhiteSpace(when)) errors.Required($"{at}/when", "A rule needs a condition (when) over values, settings and counts.");
             else if (!ExpressionCompiler.TryCompile(when, out _, out var ex, Roots)) errors.Add(new($"{at}/when", ex!.Code, "Def_Err_Expression", ex.Message));
             MessageValues.Validate(r[MessageValues.Property], at, Roots, errors);   // SCRUM-1080
-            if (r["message"] is null) errors.Add(new($"{at}/message", "required", "Def_Err_Required", "A rule needs a message in fa and en."));
+            if (r["message"] is null) errors.Required($"{at}/message", "A rule needs a message in fa and en.");
             else RefusalTexts.Check(r["message"], $"{at}/message", Roots, errors);
-            if (r["missing"] is { } missingNode && !(missingNode is JsonValue missingValue && missingValue.TryGetValue<bool>(out _))) errors.Add(new($"{at}/missing", "wrong-type", "Def_Err_Type", "missing is true or false: the rule holds when a lookup it names has a value without a row."));   // SCRUM-1250
-            if (r["on"] is { } on && EntityJson.Str(on) is not ("create" or "update" or "delete")) errors.Add(new($"{at}/on", "wrong-type", "Def_Err_Type", "on is \"create\", \"update\" or \"delete\": the kind of write the rule is checked on."));   // SCRUM-1250 (wave 2, P13)
+            errors.Expect(r["missing"], IsYesNo, $"{at}/missing", "missing is true or false: the rule holds when a lookup it names has a value without a row.");   // SCRUM-1250
+            if (r["on"] is { } on && EntityJson.Str(on) is not ("create" or "update" or "delete")) errors.WrongType($"{at}/on", "on is \"create\", \"update\" or \"delete\": the kind of write the rule is checked on.");   // SCRUM-1250 (wave 2, P13)
             if (r[SetProperty] is { } set && (!IsSetName(EntityJson.Str(set)) || EntityJson.Str(r["on"]) == "delete"))
-                errors.Add(new($"{at}/{SetProperty}", "invalid-name", "Def_Err_Key", "set names the rule set a create or an update asks for: small letters, digits and -; a rule on delete has none."));   // SCRUM-1350
-            if (r["field"] is { } f && RecordFields.Of(type, EntityJson.Str(f)) is null) errors.Add(new($"{at}/field", "unknown-field", "Def_Err_UnknownField", "field is a field of the record type."));
-            if (r["settings"] is { } s && !RecordSql.IsTypeKey(EntityJson.Str(s))) errors.Add(new($"{at}/settings", "invalid-name", "Def_Err_Key", "settings is the key of the settings record type (or the address of a model, module.model)."));   // SCRUM-1260
-            if (ComputedSettings.Asked(when) && r["settings"] is null) errors.Add(new($"{at}/settings", "required", "Def_Err_Required", "The rule reads settings, so it names the settings record type."));
+                errors.InvalidName($"{at}/{SetProperty}", "set names the rule set a create or an update asks for: small letters, digits and -; a rule on delete has none.");   // SCRUM-1350
+            if (r["field"] is { } f && RecordFields.Of(type, EntityJson.Str(f)) is null) errors.UnknownField($"{at}/field", "field is a field of the record type.");
+            if (r["settings"] is { } s && !RecordSql.IsTypeKey(EntityJson.Str(s))) errors.InvalidName($"{at}/settings", "settings is the key of the settings record type (or the address of a model, module.model).");   // SCRUM-1260
+            if (ComputedSettings.Asked(when) && r["settings"] is null) errors.Required($"{at}/settings", "The rule reads settings, so it names the settings record type.");
             RecordRuleHolds.Validate(r[RecordRuleHolds.Root], type, when, at, errors);   // SCRUM-1250 (ERP round 1)
             // SCRUM-1027: lookups, name to a lookup field of this record type that points to a record type
             if (r["lookups"] is { } lookupsNode)
             {
-                if (lookupsNode is not JsonObject lookups || lookups.Count == 0 || lookups.Count > MaxCounts) errors.Add(new($"{at}/lookups", "wrong-type", "Def_Err_Type", $"lookups is an object of 1 to {MaxCounts} names, each naming a lookup field of this record type."));
+                if (lookupsNode is not JsonObject lookups || lookups.Count == 0 || lookups.Count > MaxCounts) errors.WrongType($"{at}/lookups", $"lookups is an object of 1 to {MaxCounts} names, each naming a lookup field of this record type.");
                 else
                     foreach (var (name, value) in lookups)
                     {
-                        if (!CountName.IsMatch(name)) errors.Add(new($"{at}/lookups/{name}", "invalid-name", "Def_Err_Key", "A lookup name starts with a small letter and has letters and digits only."));
+                        if (!CountName.IsMatch(name)) errors.InvalidName($"{at}/lookups/{name}", "A lookup name starts with a small letter and has letters and digits only.");
                         if (RecordFields.Of(type, EntityJson.Str(value)) is not { Type: "lookup" } lf || !RecordSql.IsTypeKey(lf.Target))   // SCRUM-1260: a lookup of a model points to a model
-                            errors.Add(new($"{at}/lookups/{name}", "unknown-field", "Def_Err_UnknownField", "A lookup names a lookup field of this record type that points to a record type."));
+                            errors.UnknownField($"{at}/lookups/{name}", "A lookup names a lookup field of this record type that points to a record type.");
                     }
             }
-            else if (when is not null && when.Contains("lookups.", StringComparison.Ordinal)) errors.Add(new($"{at}/lookups", "required", "Def_Err_Required", "The rule reads lookups, so it declares them."));
-            if (r["counts"] is null) { if (when is not null && when.Contains("counts.", StringComparison.Ordinal)) errors.Add(new($"{at}/counts", "required", "Def_Err_Required", "The rule reads counts, so it declares them.")); continue; }
-            if (r["counts"] is not JsonObject counts || counts.Count == 0 || counts.Count > MaxCounts) { errors.Add(new($"{at}/counts", "wrong-type", "Def_Err_Type", $"counts is an object of 1 to {MaxCounts} named counts {{ recordType, parent, match, where }}.")); continue; }
+            else if (when is not null && when.Contains("lookups.", StringComparison.Ordinal)) errors.Required($"{at}/lookups", "The rule reads lookups, so it declares them.");
+            if (r["counts"] is null) { if (when is not null && when.Contains("counts.", StringComparison.Ordinal)) errors.Required($"{at}/counts", "The rule reads counts, so it declares them."); continue; }
+            if (r["counts"] is not JsonObject counts || counts.Count == 0 || counts.Count > MaxCounts) { errors.WrongType($"{at}/counts", $"counts is an object of 1 to {MaxCounts} named counts {{ recordType, parent, match, where }}."); continue; }
             foreach (var (name, value) in counts)
             {
                 var cat = $"{at}/counts/{name}";
-                if (!CountName.IsMatch(name)) errors.Add(new(cat, "invalid-name", "Def_Err_Key", "A count name starts with a small letter and has letters and digits only."));
-                if (value is not JsonObject c) { errors.Add(new(cat, "wrong-type", "Def_Err_Type", "A count is { recordType, parent, match, where }.")); continue; }
-                foreach (var p in c) if (!CountProperties.Contains(p.Key)) errors.Add(new($"{cat}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a count."));
+                if (!CountName.IsMatch(name)) errors.InvalidName(cat, "A count name starts with a small letter and has letters and digits only.");
+                if (value is not JsonObject c) { errors.WrongType(cat, "A count is { recordType, parent, match, where }."); continue; }
+                errors.ExpectKnown(c, CountProperties, cat, "a property of a count");
                 if (c["subordinate"] is { } below)   // SCRUM-1080
                 {
-                    if (c.Count != 1) errors.Add(new(cat, "wrong-type", "Def_Err_Type", "A count of subordinates has only subordinate, a field of this record that holds an employee."));
-                    if (RecordFields.Of(type, EntityJson.Str(below)) is null) errors.Add(new($"{cat}/subordinate", "unknown-field", "Def_Err_UnknownField", "subordinate names a field of this record that holds an employee."));
+                    if (c.Count != 1) errors.WrongType(cat, "A count of subordinates has only subordinate, a field of this record that holds an employee.");
+                    if (RecordFields.Of(type, EntityJson.Str(below)) is null) errors.UnknownField($"{cat}/subordinate", "subordinate names a field of this record that holds an employee.");
                     continue;
                 }
                 if (c["holder"] is { } holder)   // SCRUM-1080
                 {
                     if (c.Count != 1 || holder is not JsonObject { Count: 2 } held || RecordFields.Of(type, EntityJson.Str(held["user"])) is null || EntityJson.Str(held["permission"])?.Split('.') is not [{ Length: > 0 }, { Length: > 0 }])
-                        errors.Add(new($"{cat}/holder", "wrong-type", "Def_Err_Type", "holder is { user: a field of this record that holds a user id, permission }, alone in its count."));
+                        errors.WrongType($"{cat}/holder", "holder is { user: a field of this record that holds a user id, permission }, alone in its count.");
                     continue;
                 }
                 if (c["measure"] is not null || c["of"] is not null)   // SCRUM-1080
                 {
                     if (EntityJson.Str(c["measure"]) is not ("min" or "max" or "list") || !RecordSql.IsName(EntityJson.Str(c["of"])) || c["entity"] is not null)
-                        errors.Add(new($"{cat}/measure", "wrong-type", "Def_Err_Type", "measure is min, max or list, with of (a field of the counted record type)."));
+                        errors.WrongType($"{cat}/measure", "measure is min, max or list, with of (a field of the counted record type).");
                 }
                 if (c["entity"] is not null)   // SCRUM-1250 (wave 2d): a mapped entity's table instead of a record type; the names are its property names
                 {
-                    if (c["recordType"] is not null || c["parent"] is not null) errors.Add(new(cat, "wrong-type", "Def_Err_Type", "A count of an entity names the entity and match / where: no recordType and no parent."));
-                    if (!EntityName.IsMatch(EntityJson.Str(c["entity"]) ?? "")) errors.Add(new($"{cat}/entity", "invalid-name", "Def_Err_Key", "entity is the class name of a mapped entity."));
+                    if (c["recordType"] is not null || c["parent"] is not null) errors.WrongType(cat, "A count of an entity names the entity and match / where: no recordType and no parent.");
+                    if (!EntityName.IsMatch(EntityJson.Str(c["entity"]) ?? "")) errors.InvalidName($"{cat}/entity", "entity is the class name of a mapped entity.");
                 }
-                else if (!RecordSql.IsTypeKey(EntityJson.Str(c["recordType"]))) errors.Add(new($"{cat}/recordType", "required", "Def_Err_Required", "A count names the record type (or the model, module.model) it counts."));   // SCRUM-1260
-                if (c["parent"] is { } parent && !RecordSql.IsName(EntityJson.Str(parent))) errors.Add(new($"{cat}/parent", "invalid-name", "Def_Err_Key", "parent is the counted record type's lookup to this record."));
+                else if (!RecordSql.IsTypeKey(EntityJson.Str(c["recordType"]))) errors.Required($"{cat}/recordType", "A count names the record type (or the model, module.model) it counts.");   // SCRUM-1260
+                if (c["parent"] is { } parent && !RecordSql.IsName(EntityJson.Str(parent))) errors.InvalidName($"{cat}/parent", "parent is the counted record type's lookup to this record.");
                 foreach (var o in new[] { "match", "where" })
-                    if (c[o] is { } obj && obj is not JsonObject) errors.Add(new($"{cat}/{o}", "wrong-type", "Def_Err_Type", $"{o} is an object: field to {(o == "match" ? "a field of this record" : "value")}."));
+                    if (c[o] is { } obj && obj is not JsonObject) errors.WrongType($"{cat}/{o}", $"{o} is an object: field to {(o == "match" ? "a field of this record" : "value")}.");
                 if (c["match"] is JsonObject match)
                     foreach (var (countField, own) in match)
-                        if (RecordFields.Of(type, EntityJson.Str(own)) is null) errors.Add(new($"{cat}/match/{countField}", "unknown-field", "Def_Err_UnknownField", "A match names a field of this record."));
+                        if (RecordFields.Of(type, EntityJson.Str(own)) is null) errors.UnknownField($"{cat}/match/{countField}", "A match names a field of this record.");
             }
         }
     }
@@ -414,7 +414,7 @@ public static class RecordRules
     {
         if (RecordRowAccess.EntityTable(db.Model, c.Entity!) is not { } table) return 0d;
         var parameters = new List<object?>();
-        string Param(object? v) { parameters.Add(v); return "@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture); }
+        string Param(object? v) => RecordDb.Param(parameters, v);
         var conditions = new List<string>();
         foreach (var (property, own) in c.Match ?? [])
         {
@@ -425,7 +425,7 @@ public static class RecordRules
         foreach (var (property, given) in c.Where ?? [])
         {
             if (table.Columns.GetValueOrDefault(property) is not { } column) return 0d;
-            object? value = given is JsonValue v ? (v.TryGetValue<bool>(out var b) ? b : v.TryGetValue<decimal>(out var d) ? d : EntityJson.Str(v)) : null;
+            object? value = ModelFlowRouting.Plain(given);
             if (value is string word && word.StartsWith("lookups.", StringComparison.Ordinal))
             {
                 var path = word.Split('.');

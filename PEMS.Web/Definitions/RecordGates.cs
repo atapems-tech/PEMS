@@ -65,17 +65,17 @@ public static class RecordGates
         var conditionNames = new HashSet<string>(StringComparer.Ordinal);
         if (conditions is not null) ValidateConditions(conditions, gates, type, conditionNames, errors);
         if (gates is null) return;
-        if (gates is not JsonObject g || g.Count is 0 or > MaxGates) { errors.Add(new("/gates", "wrong-type", "Def_Err_Type", $"gates is an object of 1 to {MaxGates} named gates {{ permission, roles, where, any, anyOf, message, values }}.")); return; }
+        if (gates is not JsonObject g || g.Count is 0 or > MaxGates) { errors.WrongType("/gates", $"gates is an object of 1 to {MaxGates} named gates {{ permission, roles, where, any, anyOf, message, values }}."); return; }
         foreach (var (name, node) in g) ValidateGate(name, node, g, conditionNames, type, errors);
     }
 
     private static void ValidateConditions(JsonNode conditions, JsonNode? gates, RecordType type, HashSet<string> conditionNames, List<DefinitionFieldError> errors)
     {
-        if (conditions is not JsonObject c || c.Count is 0 or > MaxGates) errors.Add(new("/conditions", "wrong-type", "Def_Err_Type", $"conditions is an object of 1 to {MaxGates} named wheres."));
+        if (conditions is not JsonObject c || c.Count is 0 or > MaxGates) errors.WrongType("/conditions", $"conditions is an object of 1 to {MaxGates} named wheres.");
         else
             foreach (var (name, where) in c)
             {
-                if (!IsName(name)) errors.Add(new($"/conditions/{name}", "invalid-name", "Def_Err_Key", "A condition name starts with a letter and has letters, digits and dashes (at most 40)."));
+                if (!IsName(name)) errors.InvalidName($"/conditions/{name}", "A condition name starts with a letter and has letters, digits and dashes (at most 40).");
                 conditionNames.Add(name);
                 RecordRowAccess.ValidateWhere(where, type, $"/conditions/{name}", errors);
             }
@@ -85,18 +85,18 @@ public static class RecordGates
     private static void ValidateGate(string name, JsonNode? node, JsonObject g, HashSet<string> conditionNames, RecordType type, List<DefinitionFieldError> errors)
     {
         var at = $"/gates/{name}";
-        if (!IsName(name)) errors.Add(new(at, "invalid-name", "Def_Err_Key", "A gate name starts with a letter and has letters, digits and dashes (at most 40)."));
-        if (node is not JsonObject o || o.Count == 0) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A gate is { permission, roles, where, any, anyOf, message, values }.")); return; }
-        foreach (var p in o) if (!GateProperties.Contains(p.Key)) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a gate."));
+        if (!IsName(name)) errors.InvalidName(at, "A gate name starts with a letter and has letters, digits and dashes (at most 40).");
+        if (node is not JsonObject o || o.Count == 0) { errors.WrongType(at, "A gate is { permission, roles, where, any, anyOf, message, values }."); return; }
+        errors.ExpectKnown(o, GateProperties, at, "a property of a gate");
         if (o["permission"] is { } permission && (EntityJson.Str(permission) is not { } pn || !RecordSql.Permission.IsMatch(pn)))
-            errors.Add(new($"{at}/permission", "wrong-type", "Def_Err_Type", "permission is a permission name (Module.Action)."));
+            errors.WrongType($"{at}/permission", "permission is a permission name (Module.Action).");
         if (o["roles"] is { } gateRoles && (gateRoles is not JsonArray roleList || roleList.Count is 0 or > MaxGates || roleList.Any(r => string.IsNullOrWhiteSpace(EntityJson.Str(r)))))
-            errors.Add(new($"{at}/roles", "wrong-type", "Def_Err_Type", "roles is a list of role names: the user is in one of them."));
+            errors.WrongType($"{at}/roles", "roles is a list of role names: the user is in one of them.");
         if (o["where"] is { } where) RecordRowAccess.ValidateWhere(where, type, $"{at}/where", errors);
         if (o["message"] is { } message) DataSourceDefinitionKind.CheckLabel(message, $"{at}/message", errors);
         if (o["any"] is { } any)
         {
-            if (any is not JsonArray list || list.Count is 0 or > MaxAny) errors.Add(new($"{at}/any", "wrong-type", "Def_Err_Type", $"any is a list of 1 to {MaxAny} names of conditions."));
+            if (any is not JsonArray list || list.Count is 0 or > MaxAny) errors.WrongType($"{at}/any", $"any is a list of 1 to {MaxAny} names of conditions.");
             else foreach (var n in list.Select(EntityJson.Str).Where(n => n is null || !conditionNames.Contains(n)))
                 errors.Add(new($"{at}/any", "unknown-condition", "Def_Err_UnknownField", $"'{n}' is not a condition of the model."));
         }
@@ -104,22 +104,22 @@ public static class RecordGates
         if (o["values"] is { } values)
         {
             // a create gate: memberships matched on the posted values (no row yet), so it takes exists and $or of exists only, and no row parts
-            if (values is not JsonObject v || !ValuesShape(v)) errors.Add(new($"{at}/values", "wrong-type", "Def_Err_Type", "values is { exists } or { \"$or\": [ { exists }, ... ] }: memberships matched on the posted values."));
+            if (values is not JsonObject v || !ValuesShape(v)) errors.WrongType($"{at}/values", "values is { exists } or { \"$or\": [ { exists }, ... ] }: memberships matched on the posted values.");
             else if (WithoutBlank(v) is { } checkedShape) RecordRowAccess.ValidateWhere(checkedShape, type, $"{at}/values", errors);
-            if (values is JsonObject vb) foreach (var blankName in BlankNames(vb).Where(n => RecordFields.Of(type, n) is null)) errors.Add(new($"{at}/values", "unknown-field", "Def_Err_UnknownField", $"blank '{blankName}' is not a field of the model."));
+            if (values is JsonObject vb) foreach (var blankName in BlankNames(vb).Where(n => RecordFields.Of(type, n) is null)) errors.UnknownField($"{at}/values", $"blank '{blankName}' is not a field of the model.");
             if (o["where"] is not null || o["any"] is not null || o["anyOf"] is JsonArray anyEntries && anyEntries.Any(a => a is not JsonObject)) errors.Add(new($"{at}/values", "overlap", "Def_Err_Type", "A gate with values is the gate of a create: it has no where or any (there is no row yet), and its anyOf entries are { on, gate } only."));
         }
     }
 
     private static void ValidateAnyOf(JsonNode anyOf, string name, JsonObject g, RecordType type, string at, List<DefinitionFieldError> errors)
     {
-        if (anyOf is not JsonArray list || list.Count is 0 or > MaxAny) { errors.Add(new(at, "wrong-type", "Def_Err_Type", $"anyOf is a list of 1 to {MaxAny} gates: a name, or {{ on, gate }}.")); return; }
+        if (anyOf is not JsonArray list || list.Count is 0 or > MaxAny) { errors.WrongType(at, $"anyOf is a list of 1 to {MaxAny} gates: a name, or {{ on, gate }}."); return; }
         for (var i = 0; i < list.Count; i++)
         {
             if (list[i] is JsonObject r)
             {
                 if (r.Count != 2 || !IsName(EntityJson.Str(r["gate"])) || RecordFields.Of(type, EntityJson.Str(r["on"])) is not { Type: "lookup", Target: { } target } || !Slug.TryParseKey(SlugKinds.Model, target, out _, out _, out _))
-                    errors.Add(new($"{at}/{i}", "wrong-type", "Def_Err_Type", "An entry is { on, gate }: a lookup of this record to a model, and a gate of that model."));
+                    errors.WrongType($"{at}/{i}", "An entry is { on, gate }: a lookup of this record to a model, and a gate of that model.");
             }
             else if (EntityJson.Str(list[i]) is not { } other || other == name || g[other] is not JsonObject)
                 errors.Add(new($"{at}/{i}", "unknown-gate", "Def_Err_UnknownField", "An entry names another gate of the model, or is { on, gate }."));
@@ -254,7 +254,7 @@ public static class RecordGates
         if (ids.Count == 0) return allowed;
         type = await BoundAsync(services, type, roles, ct);
         var parameters = new List<object?>();
-        string Param(object? v) { parameters.Add(v); return "@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture); }
+        string Param(object? v) => RecordDb.Param(parameters, v);
         var condition = Sql(type, gateName, userName, Param);
         if (condition == "1 = 0") return allowed;
         var key = RecordSql.Sys(type, "id");
@@ -270,7 +270,7 @@ public static class RecordGates
     {
         type = await BoundAsync(services, type, roles, ct);
         var parameters = new List<object?>();
-        string Param(object? v) { parameters.Add(v); return "@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture); }
+        string Param(object? v) => RecordDb.Param(parameters, v);
         var condition = ValuesSql(type, gateName, values, userName, Param);
         return condition != "1 = 0" && Convert.ToInt32(await RecordDb.ScalarAsync(db, $"SELECT CASE WHEN {condition} THEN 1 ELSE 0 END;", parameters, ct), CultureInfo.InvariantCulture) == 1;
     }
@@ -278,7 +278,7 @@ public static class RecordGates
     /// <summary>The definition check of an action's <c>gate</c> parameter (a name; the model is checked at the run: an unknown gate lets nothing through).</summary>
     public static void CheckParameter(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        if (parameters?["gate"] is { } gate && !IsName(EntityJson.Str(gate))) errors.Add(new("/gate", "wrong-type", "Def_Err_Type", "gate is the name of a gate of the model (access.gates)."));
+        if (parameters?["gate"] is { } gate && !IsName(EntityJson.Str(gate))) errors.WrongType("/gate", "gate is the name of a gate of the model (access.gates).");
     }
 
     /// <summary>The gate an action names (<c>"gate"</c>) for the row <paramref name="id"/>: null when it names none or the gate lets the row through, else the gate's refusal.</summary>

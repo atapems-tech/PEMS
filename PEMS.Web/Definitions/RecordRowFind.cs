@@ -24,7 +24,7 @@ public static class RecordRowFind
 
     private static bool Expression(JsonNode? node, IReadOnlyCollection<string> roots, string at, List<DefinitionFieldError> errors)
     {
-        if (EntityJson.Str(node) is not { Length: > 0 and <= 2000 } source) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "An expression is expected.")); return false; }
+        if (EntityJson.Str(node) is not { Length: > 0 and <= 2000 } source) { errors.WrongType(at, "An expression is expected."); return false; }
         if (ExpressionCompiler.TryCompile(source, out _, out var problem, roots)) return true;
         errors.Add(new(at, problem!.Code, "Def_Err_Expression", problem.Message));
         return false;
@@ -37,20 +37,20 @@ public static class RecordRowFind
         {
             if (findNode is not JsonObject find || find.Any(p => !CatalogInputs.Of("update-where.find").Contains(p.Key)) || !Slug.IsValid(EntityJson.Str(find["source"]))
                 || find["params"] is not JsonObject { Count: > 0 and <= MaxParams } asked || asked.Any(p => !RecordSql.IsName(p.Key)))
-                errors.Add(new("/" + Find, "wrong-type", "Def_Err_Type", $"find is {{ source: a grid data source key, params: 1 to {MaxParams} request parameters, each an expression over values and row }}."));
+                errors.WrongType("/" + Find, $"find is {{ source: a grid data source key, params: 1 to {MaxParams} request parameters, each an expression over values and row }}.");
             else foreach (var (name, node) in asked) Expression(node, ParamRoots, $"/{Find}/params/{name}", errors);
         }
         if (parameters[Refuse] is not { } refuseNode) return;
         if (refuseNode is not JsonArray { Count: > 0 and <= MaxRefusals } refuse || refuse.Any(r => r is not JsonObject))
         {
-            errors.Add(new("/" + Refuse, "wrong-type", "Def_Err_Type", $"refuse is a list of 1 to {MaxRefusals} objects with when and message."));
+            errors.WrongType("/" + Refuse, $"refuse is a list of 1 to {MaxRefusals} objects with when and message.");
             return;
         }
         for (var i = 0; i < refuse.Count; i++)
         {
             var rule = (JsonObject)refuse[i]!;
             Expression(rule["when"], Roots, $"/{Refuse}/{i}/when", errors);
-            if (rule["message"] is null) errors.Add(new($"/{Refuse}/{i}/message", "required", "Def_Err_Required", "A refusal has a message."));
+            if (rule["message"] is null) errors.Required($"/{Refuse}/{i}/message", "A refusal has a message.");
             else RefusalTexts.Check(rule["message"], $"/{Refuse}/{i}/message", Roots, errors);
         }
     }

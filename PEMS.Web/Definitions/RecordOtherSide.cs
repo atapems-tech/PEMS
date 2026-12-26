@@ -26,7 +26,7 @@ public static class RecordOtherSide
         var of = node is JsonObject o ? EntityJson.Names(o["of"]) : [];
         if (node is not JsonObject other || other.Count != 3 || EntityJson.Str(other["name"]) is not { } name || !RecordLookups.ColumnName.IsMatch(name) || fields.Contains(name) || name == Direction
             || of.Count != 2 || of[0] == of[1] || of.Any(f => !fields.Contains(f)) || EntityJson.Str(other["self"]) is not { } self || !self.StartsWith("param:", StringComparison.Ordinal) || self.Length <= 6)
-            errors.Add(new("/" + Parameter, "wrong-type", "Def_Err_Type", "other is { name (a new column), of (two lookup fields among the fields, to the same model), self (\"param:name\": the id of this side) }."));
+            errors.WrongType("/" + Parameter, "other is { name (a new column), of (two lookup fields among the fields, to the same model), self (\"param:name\": the id of this side) }.");
     }
 
     /// <summary>The side of a row that is not <paramref name="self"/> and its direction; (null, null) when neither side is self.</summary>

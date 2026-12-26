@@ -24,14 +24,14 @@ public static class RecordLookupPaths
     private const string Shape = "path is true, or { separator (1 to 8 characters), own }: the label of the row and of its ancestors, root first; the lookup names a plain label and no columns or visibleAs.";
 
     /// <summary>Whether the lookup (or the options source) asks for a path.</summary>
-    public static bool IsPath(JsonNode? node) => node is JsonObject || (node is JsonValue v && v.TryGetValue<bool>(out var on) && on);
+    public static bool IsPath(JsonNode? node) => node is JsonObject || (On(node));
 
     /// <summary>The separator the path is joined with.</summary>
     public static string Separator(JsonNode? node) => node is JsonObject o && EntityJson.Str(o["separator"]) is { Length: > 0 } s ? s : DefaultSeparator;
 
     /// <summary>The shown path of a row: with <c>own</c> its own label stands first.</summary>
     public static string? Shown(JsonNode? path, IReadOnlyDictionary<int, (int? Parent, string Text)> nodes, int id, int maxDepth)
-        => Path(nodes, id, Separator(path), maxDepth) is not { } text ? null : (path as JsonObject)?[Own] is JsonValue v && v.TryGetValue<bool>(out var own) && own ? $"{nodes[id].Text} {text}" : text;
+        => Path(nodes, id, Separator(path), maxDepth) is not { } text ? null : On((path as JsonObject)?[Own]) ? $"{nodes[id].Text} {text}" : text;
 
     private static bool IsShape(JsonNode node)
         => node is JsonValue v ? v.TryGetValue<bool>(out _) : node is JsonObject o && o.All(p => p.Key is "separator" or Own) && (o[Own] is null || o[Own] is JsonValue own && own.TryGetValue<bool>(out _)) && (o["separator"] is null || EntityJson.Str(o["separator"]) is { Length: > 0 and <= MaxSeparator });
@@ -49,7 +49,7 @@ public static class RecordLookupPaths
     {
         if (parameters?[Property] is not { } node) return;
         if (!IsShape(node) || EntityLabel.IsTemplate(EntityJson.Str(parameters["label"])) || EntityLabel.IsTemplate(EntityJson.Str(parameters["value"])) || parameters["distinct"] is not null)
-            errors.Add(new("/path", "wrong-type", "Def_Err_Type", "path is true, or { separator (1 to 8 characters), own }, on the options of a tree model: a plain value and label, no distinct."));
+            errors.WrongType("/path", "path is true, or { separator (1 to 8 characters), own }, on the options of a tree model: a plain value and label, no distinct.");
     }
 
     /// <summary>The tree lookup of a model to itself, or null when it has none.</summary>
@@ -98,7 +98,7 @@ public static class RecordLookupPaths
                 {
                     var p = chunk.Cast<object?>().ToList();
                     var inList = string.Join(", ", chunk.Select((_, n) => "@p" + n.ToString(CultureInfo.InvariantCulture)));
-                    var visible = RecordRowAccess.Condition(target, roles, userName, v => { p.Add(v); return "@p" + (p.Count - 1).ToString(CultureInfo.InvariantCulture); }) is { } rc ? " AND " + rc : "";
+                    var visible = RecordRowAccess.Condition(target, roles, userName, v => RecordDb.Param(p, v)) is { } rc ? " AND " + rc : "";
                     var id = RecordSql.Sys(target, "id");
                     var sql = $"SELECT {id}, {RecordFields.Shown(target, label, culture)}, {RecordSql.Column(target, parent.Name)} FROM {RecordSql.Quoted(target.Key)} WHERE {id} IN ({inList}){visible};";
                     foreach (var found in await RecordDb.RowsAsync(db, sql, p, ["id", "label", "parent"], ct))

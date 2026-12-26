@@ -31,7 +31,7 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSo
         OptionInputs.CheckOrder(parameters, errors);   // SCRUM-1009: order, the field that orders the options (for example sortOrder)
         foreach (var k in new[] { "value", "label" })
             if (parameters?[k] is { } n && !(RecordOptionLabels.IsLabel(EntityJson.Str(n)) && (k == "label" || RecordLookups.Names(EntityJson.Str(n)!).All(RecordSql.IsName))))   // SCRUM-1250 (wave 2, P7)
-                errors.Add(new("/" + k, "invalid-name", "Def_Err_Key", $"parameters.{k} is a field name, or a template of field names such as \"{{name}} ({{state}})\"."));
+                errors.InvalidName("/" + k, $"parameters.{k} is a field name, or a template of field names such as \"{{name}} ({{state}})\".");
         errors.Expect(parameters?["activeOnly"], IsYesNo, "/activeOnly", "activeOnly is true or false.");
         RecordFilter.CheckWhere(parameters, errors);
         if (parameters?["limit"] is { } limit && WholeNumber(limit) is not (>= 1 and <= MaxOptions)) errors.Add(new("/limit", "out-of-range", "Def_Err_Range", $"limit is a number from 1 to {MaxOptions}."));   // SCRUM-1069

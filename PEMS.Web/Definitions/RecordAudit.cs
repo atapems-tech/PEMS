@@ -287,15 +287,15 @@ public sealed class RecordAuditProvider(IServiceScopeFactory scopes) : IGridData
         var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
         if (parameters?["also"] is { } also && (also is not JsonArray names || names.Count is 0 or > MaxAlso || names.Any(n => !EntityName.IsMatch(EntityJson.Str(n) ?? ""))))
-            errors.Add(new("/also", "wrong-type", "Def_Err_Type", $"also is a list of 1 to {MaxAlso} entity names whose audit rows carry the same key (for example the rows of a side table)."));
+            errors.WrongType("/also", $"also is a list of 1 to {MaxAlso} entity names whose audit rows carry the same key (for example the rows of a side table).");
         if (parameters?["limit"] is { } limit && !(limit is JsonValue lv && lv.TryGetValue<int>(out var cap) && cap is >= 1 and <= MaxLimit))
-            errors.Add(new("/limit", "wrong-type", "Def_Err_Type", $"limit is a whole number from 1 to {MaxLimit} ({DefaultLimit} when left out)."));
+            errors.WrongType("/limit", $"limit is a whole number from 1 to {MaxLimit} ({DefaultLimit} when left out).");
         // SCRUM-1082: "fields": only the changes of these columns (a row without one of them is left out); "gate": a named row gate of the model the reader must pass, else there is no history
         if (parameters?["fields"] is { } only && (only is not JsonArray onlyNames || onlyNames.Count is 0 or > 20 || onlyNames.Any(n => !EntityName.IsMatch(EntityJson.Str(n) ?? ""))))
-            errors.Add(new("/fields", "wrong-type", "Def_Err_Type", "fields is a list of 1 to 20 column names as the audit log writes them."));
-        if (parameters?["gate"] is { } gate && EntityJson.Str(gate) is not { Length: > 0 }) errors.Add(new("/gate", "wrong-type", "Def_Err_Type", "gate is the name of a row gate of the model."));
+            errors.WrongType("/fields", "fields is a list of 1 to 20 column names as the audit log writes them.");
+        if (parameters?["gate"] is { } gate && EntityJson.Str(gate) is not { Length: > 0 }) errors.WrongType("/gate", "gate is the name of a row gate of the model.");
         if (parameters?["roles"] is { } roles && (roles is not JsonArray list || list.Count == 0 || list.Any(r => string.IsNullOrWhiteSpace(EntityJson.Str(r)))))
-            errors.Add(new("/roles", "wrong-type", "Def_Err_Type", "roles is a list of role names: who may read the history beside the read right of the record."));
+            errors.WrongType("/roles", "roles is a list of role names: who may read the history beside the read right of the record.");
         return errors;
     }
 
@@ -331,7 +331,7 @@ public sealed class RecordAuditProvider(IServiceScopeFactory scopes) : IGridData
     /// <summary>The read of the history of the record <paramref name="id"/>; the values go into <paramref name="parameters"/>.</summary>
     public static string Sql(IReadOnlyList<string> entities, int id, int limit, List<object?> parameters)
     {
-        string Param(object? value) { parameters.Add(value); return "@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture); }
+        string Param(object? value) => RecordDb.Param(parameters, value);
         var top = Param(limit);
         var names = string.Join(", ", entities.Select(e => Param(e)));
         return $"SELECT TOP ({top}) [Timestamp], [EntityName], [Action], [ChangedFieldsSummary], [UserName] FROM [dbo].[AuditLogs] WHERE [EntityName] IN ({names}) AND [EntityKeyValue] = {Param(id.ToString(CultureInfo.InvariantCulture))} ORDER BY [Timestamp] DESC, [AuditLogId] DESC;";

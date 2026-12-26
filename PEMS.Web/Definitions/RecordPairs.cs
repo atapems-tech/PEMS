@@ -37,15 +37,15 @@ public sealed class RecordPairsProvider(IServiceScopeFactory scopes) : IGridData
         var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
         if (parameters is null) return errors;
-        foreach (var p in parameters) if (!Properties.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of record-pairs."));
-        if (parameters["where"] is { } where && !RecordFilter.IsWhere(where)) errors.Add(new("/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape));
+        errors.ExpectKnown(parameters, Properties, "", "a parameter of record-pairs");
+        errors.ExpectWhere(parameters["where"], "/where");
         if (parameters["sort"] is { } sort && (sort is not JsonArray entries || entries.Count is 0 or > 5 || entries.Any(e => !(EntityJson.Str(e) is { } s && RecordSql.IsName(s.TrimStart('-'))))))
-            errors.Add(new("/sort", "wrong-type", "Def_Err_Type", "sort is a list of 1 to 5 field names (a leading - for descending)."));
-        if (!RecordSql.IsName(EntityJson.Str(parameters["label"]))) errors.Add(new("/label", "required", "Def_Err_Required", "label names the field that labels a row and a column."));
+            errors.WrongType("/sort", "sort is a list of 1 to 5 field names (a leading - for descending).");
+        if (!RecordSql.IsName(EntityJson.Str(parameters["label"]))) errors.Required("/label", "label names the field that labels a row and a column.");
         if (parameters["pair"] is not JsonObject pair || !RecordSql.IsTypeKey(EntityJson.Str(pair["recordType"])) || !RecordSql.IsName(EntityJson.Str(pair["from"])) || !RecordSql.IsName(EntityJson.Str(pair["to"]))
             || pair.Any(p => !CatalogInputs.Of("source:record-pairs.pair").Contains(p.Key)) || pair["where"] is { } pw && !RecordFilter.IsWhere(pw))
-            errors.Add(new("/pair", "required", "Def_Err_Required", "pair is { recordType, from, to, where }: the model whose rows join two rows, and its two lookups."));
-        if (parameters["id"] is { } id && !RecordSql.IsName(EntityJson.Str(id))) errors.Add(new("/id", "wrong-type", "Def_Err_Type", "id names the request parameter each cell carries as its id."));
+            errors.Required("/pair", "pair is { recordType, from, to, where }: the model whose rows join two rows, and its two lookups.");
+        if (parameters["id"] is { } id && !RecordSql.IsName(EntityJson.Str(id))) errors.WrongType("/id", "id names the request parameter each cell carries as its id.");
         return errors;
     }
 
@@ -123,21 +123,21 @@ public sealed class UserRowProvider(IServiceScopeFactory scopes) : IGridDataProv
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
-        foreach (var name in Inputs.Unknown(parameters ?? [])) errors.Add(new("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a parameter of user-row."));
+        errors.ExpectKnown(parameters, Inputs, "", "a parameter of user-row");
         if (parameters?["employee"] is { } own)
         {
             if (own is not JsonObject { Count: > 0 and <= 20 } texts || texts.Any(t => !RecordSql.IsName(t.Key) && !Column.IsMatch(t.Key) || EntityJson.Str(t.Value) is not { Length: > 0 and <= 300 }))
-                errors.Add(new("/employee", "wrong-type", "Def_Err_Type", "employee maps a column to a text with {Property} of the reader's employee record in it."));
+                errors.WrongType("/employee", "employee maps a column to a text with {Property} of the reader's employee record in it.");
             else foreach (var (name, text) in texts)
                 foreach (var asked in Slot.Matches(EntityJson.Str(text)!).Select(m => m.Groups[1].Value).Where(f => !EmployeeFields.Contains(f)))
-                    errors.Add(new("/employee/" + name, "unknown-field", "Def_Err_UnknownField", $"'{asked}' is not one of {string.Join(", ", EmployeeFields)}."));
+                    errors.UnknownField("/employee/" + name, $"'{asked}' is not one of {string.Join(", ", EmployeeFields)}.");
         }
         if (parameters?["computed"] is null && parameters?["employee"] is not null) return errors;
-        if (parameters?["computed"] is not JsonArray computed || computed.Count == 0) errors.Add(new("/computed", "required", "Def_Err_Required", "computed is the list of the row's columns: { name, expression over user, texts }."));
+        if (parameters?["computed"] is not JsonArray computed || computed.Count == 0) errors.Required("/computed", "computed is the list of the row's columns: { name, expression over user, texts }.");
         else
         {
             RecordReadColumns.Check(new JsonObject { ["computed"] = computed.DeepClone() }, [], errors);
-            if (computed.OfType<JsonObject>().Any(c => c["gate"] is not null)) errors.Add(new("/computed", "wrong-type", "Def_Err_Type", "A column of user-row is an expression; it has no row to ask a gate for."));
+            if (computed.OfType<JsonObject>().Any(c => c["gate"] is not null)) errors.WrongType("/computed", "A column of user-row is an expression; it has no row to ask a gate for.");
         }
         return errors;
     }

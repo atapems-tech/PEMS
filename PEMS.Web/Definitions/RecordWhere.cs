@@ -58,7 +58,7 @@ public static class RecordWhere
     public const int MaxOr = 10;
 
     /// <summary>SCRUM-1069: <c>"candidate": true</c>: the rows whose open flow task the user is a selected candidate of ("waiting for me"), as the row access says it (<see cref="RecordRowAccess.CandidateCondition"/>).</summary>
-    private static bool IsCandidate(string name, JsonNode? value) => name == RecordRowAccess.Candidate && value is JsonValue v && v.TryGetValue<bool>(out var on) && on;
+    private static bool IsCandidate(string name, JsonNode? value) => name == RecordRowAccess.Candidate && On(value);
 
     /// <summary>
     /// SCRUM-1250 (wave 2c): <c>"status": { "byParam": "statusCategory", "map": { "ToDo": "open", "Done": { "in": ["completed", "cancelled"] } }, "other": ..., "missing": ... }</c>: the condition on the
@@ -173,7 +173,7 @@ public static class RecordWhere
                 if (match.Any(m => !Member(m.Key) || !RecordSql.IsName(EntityJson.Str(m.Value)))) return false;
                 if (e.Any(p => !CatalogInputs.Of("where.exists").Contains(p.Key)) || !RecordWhereGroups.ExistsShape(e)) return false;
                 if (e["expr"] is { } memberExpr && !(EntityJson.Str(memberExpr) is { Length: > 0 and <= MaxExpr } memberText && ExpressionCompiler.TryCompile(memberText, out var memberCompiled, out _, ["row"]) && CanTranslate(memberCompiled))) return false;   // SCRUM-1250 (wave 2c)
-                if (e[RecordRowAccess.ActiveEmployee] is { } activeOnly && !(activeOnly is JsonValue av && av.TryGetValue<bool>(out _))) return false;   // SCRUM-1250 (wave 2)
+                if (e[RecordRowAccess.ActiveEmployee] is { } activeOnly && !IsYesNo(activeOnly)) return false;   // SCRUM-1250 (wave 2)
                 if (new[] { "user", "userId", "employee", RecordWhereGroups.Department }.Count(k => e[k] is not null) > 1 || new[] { "user", "userId", "employee", RecordWhereGroups.Department }.Any(k => e[k] is not null && !Member(EntityJson.Str(e[k])))) return false;
                 if (e["where"] is { } inner && (inner is not JsonObject w || w.Any(p => !Member(p.Key) || !RecordWhereGroups.MemberShape(p.Value)))) return false;
                 continue;
@@ -405,7 +405,7 @@ public static class RecordWhere
             if (memberColumn(member) is not { } whereCol || !RecordWhereGroups.MemberShape(value)) return "1 = 0";
             if (value is JsonObject operators) { conditions.Add(RecordWhereGroups.MemberCondition(Member(whereCol), operators, param)); continue; }   // SCRUM-1082
             if (value is JsonValue && EntityJson.Str(value) is { } userWord && IsUserWord(userWord)) { conditions.Add(UserWordSql(Member(whereCol), userWord, userName, param)); continue; }   // SCRUM-1133
-            object? plain = value is JsonValue v ? (v.TryGetValue<bool>(out var b) ? b : v.TryGetValue<decimal>(out var d) ? d : EntityJson.Str(v)) : null;
+            object? plain = ModelFlowRouting.Plain(value);
             conditions.Add(plain is null ? $"{Member(whereCol)} IS NULL" : $"{Member(whereCol)} = {param(plain)}");
         }
         if (exists[RecordWhereGroups.Under] is JsonObject under)   // SCRUM-1082
@@ -423,7 +423,7 @@ public static class RecordWhere
             conditions.Add("(" + sql + ")");
         }
         // SCRUM-1250 (wave 2): "activeEmployee": true, as in a row access rule: only while the user's employee is active
-        if (exists[RecordRowAccess.ActiveEmployee] is JsonValue aev && aev.TryGetValue<bool>(out var activeEmployee) && activeEmployee) conditions.Add(RecordRowAccess.ActiveEmployeeCondition(userName, param));
+        if (On(exists[RecordRowAccess.ActiveEmployee])) conditions.Add(RecordRowAccess.ActiveEmployeeCondition(userName, param));
         return $"EXISTS (SELECT 1 FROM {table} w_m WHERE {string.Join(" AND ", conditions)})";
     }
 

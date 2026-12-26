@@ -22,7 +22,7 @@ public static class RecordKeptOption
         if (parameters?[Key] is not { } node) return;
         if (node is not JsonObject keep || Known.Unknown(keep).Any() || Param(keep) is null || !KindChecks.IsText(keep["suffix"])
             || !RecordSql.IsModelKey(EntityJson.Str(keep["model"]) ?? "", out _, out _) || !RecordSql.IsName(EntityJson.Str(keep["field"])))
-            errors.Add(new("/" + Key, "wrong-type", "Def_Err_Type", "keepCurrent is { id: \"param:name\", model, field, suffix: a text in fa and en }: the field of the stored row whose value stays among the options."));
+            errors.WrongType("/" + Key, "keepCurrent is { id: \"param:name\", model, field, suffix: a text in fa and en }: the field of the stored row whose value stays among the options.");
     }
 
     /// <summary>The options with the kept one behind them; <paramref name="read"/> gives the option of a value, whatever the conditions of the source.</summary>

@@ -139,14 +139,12 @@ public sealed partial record RecordPhaseAccess(string Status, IReadOnlyList<Reco
     /// <summary>The word of an access level, as the definition writes it.</summary>
     public static string Word(PhaseLevel level) => level switch { PhaseLevel.Hidden => "hidden", PhaseLevel.Read => "read", PhaseLevel.Edit => "edit", _ => "correct" };
 
-    private static bool True(JsonNode? node) => node is JsonValue v && v.TryGetValue<bool>(out var on) && on;
-
     /// <summary>The phase access of a valid definition; null when the model has none or it cannot be used (a draft that does not validate is never published).</summary>
     public static RecordPhaseAccess? Parse(JsonNode? node)
     {
         if (node is not JsonObject o || KindChecks.Str(o["status"]) is not { } status) return null;
         var phases = (o["phases"] as JsonArray ?? []).OfType<JsonObject>().Where(p => IsName(KindChecks.Str(p["key"])))
-            .Select(p => new RecordPhase(KindChecks.Str(p["key"])!, PhaseText.Parse(p["title"]), KindChecks.Str(p["status"]), KindChecks.Str(p["stage"]), KindChecks.Str(p["stageStartsWith"]), True(p["final"]), True(p["default"])))
+            .Select(p => new RecordPhase(KindChecks.Str(p["key"])!, PhaseText.Parse(p["title"]), KindChecks.Str(p["status"]), KindChecks.Str(p["stage"]), KindChecks.Str(p["stageStartsWith"]), On(p["final"]), On(p["default"])))
             .ToList();
         if (phases.Count(p => p.Default) != 1) return null;
         var parts = new Dictionary<string, PhasePart>(StringComparer.Ordinal);
@@ -419,10 +417,8 @@ public static partial class PhaseGuard
             if ((name == "recordId" || guard[name] is not null) && !isSource(EntityJson.Str(guard[name]) ?? ""))
                 yield return new($"{at}/{name}", "wrong-source", "Def_Err_Type", "A source is field:name, literal:text or context:employeeId|roles|userName|culture.");
         foreach (var name in new[] { "recordRefFromResult", "beforeFromResult" })
-            if (guard[name] is { } flag && !(flag is JsonValue v && v.TryGetValue<bool>(out _))) yield return new($"{at}/{name}", "wrong-type", "Def_Err_Type", $"{name} is true or false.");
+            if (guard[name] is { } flag && !IsYesNo(flag)) yield return new($"{at}/{name}", "wrong-type", "Def_Err_Type", $"{name} is true or false.");
     }
-
-    private static bool True(JsonNode? node) => node is JsonValue v && v.TryGetValue<bool>(out var on) && on;
 
     /// <summary>Asks the phase access. Returns the refusal, or null with the plan to record after the change.</summary>
     public static async Task<(ActionOutcome? Refusal, PhaseGuardPlan? Plan)> AuthorizeAsync(IServiceProvider services, JsonObject guard, Func<string?, string?> resolve, PhaseCaller caller)
@@ -438,7 +434,7 @@ public static partial class PhaseGuard
             return (ActionOutcome.Refused(TranslatableText.Of(("en", RecordPhaseAccess.NotSetUp.En), ("fa", RecordPhaseAccess.NotSetUp.Fa))), null, null);
         var recordId = int.TryParse(resolve(EntityJson.Str(guard["recordId"])), NumberStyles.Integer, CultureInfo.InvariantCulture, out var id) ? id : (int?)null;
         var plan = new PhaseGuardPlan(EntityJson.Str(guard["recordType"])!, id, EntityJson.Str(guard["part"])!, LogWord(guard), resolve(EntityJson.Str(guard["reason"])),
-            resolve(EntityJson.Str(guard["recordRef"])), EntityJson.Str(guard["audit"]), True(guard["recordRefFromResult"]), True(guard["beforeFromResult"]));
+            resolve(EntityJson.Str(guard["recordRef"])), EntityJson.Str(guard["audit"]), On(guard["recordRefFromResult"]), On(guard["beforeFromResult"]));
         var decision = await phaseAccess.AuthorizeAsync(plan.RecordType, recordId, plan.Part, plan.Action, caller, plan.Reason, plan.RecordRef);
         return decision.Allowed ? (null, plan, decision) : (ActionOutcome.Refused(decision.Text), null, decision);
     }
@@ -489,17 +485,17 @@ public abstract class PhaseGuardStep(IServiceScopeFactory scopes) : IActionHandl
     {
         var errors = new List<DefinitionFieldError>();
         if (parameters is null) return [new("", "required", "Def_Err_Required", $"{Key} needs parameters: recordType, part and action.")];
-        foreach (var p in parameters) if (!Properties.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of {Key}."));
+        errors.ExpectKnown(parameters, Properties, "", $"a parameter of {Key}");
         errors.AddRange(PhaseGuard.CheckNames(parameters, ""));
-        if (parameters["optional"] is { } optional && !(optional is JsonValue ov && ov.TryGetValue<bool>(out _))) errors.Add(new("/optional", "wrong-type", "Def_Err_Type", "optional is true or false: a row that belongs to no record is not guarded."));
+        errors.Expect(parameters["optional"], IsYesNo, "/optional", "optional is true or false: a row that belongs to no record is not guarded.");
         foreach (var name in new[] { "audit", "before" })
-            if (parameters[name] is { } text && EntityJson.Str(text) is not { Length: > 0 and <= 500 }) errors.Add(new("/" + name, "wrong-type", "Def_Err_Type", $"{name} is a text with {{value}} placeholders of the step's values."));
+            if (parameters[name] is { } text && EntityJson.Str(text) is not { Length: > 0 and <= 500 }) errors.WrongType("/" + name, $"{name} is a text with {{value}} placeholders of the step's values.");
         return errors;
     }
 
     /// <summary>Whether the step has nothing to do: it is optional and the step was given no record.</summary>
     public static bool Skips(JsonObject? parameters, IReadOnlyDictionary<string, string?> values)
-        => parameters?["optional"] is JsonValue v && v.TryGetValue<bool>(out var optional) && optional && string.IsNullOrWhiteSpace(values.GetValueOrDefault("recordId"));
+        => On(parameters?["optional"]) && string.IsNullOrWhiteSpace(values.GetValueOrDefault("recordId"));
 
     protected static ActionOutcome Passed() => ActionOutcome.Done(null, null, new Dictionary<string, string?>(StringComparer.Ordinal));
 
@@ -589,18 +585,18 @@ public static class PhaseColumns
     {
         const string at = "/" + Property;
         if (node is null) return;
-        if (node is not JsonObject o) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "phase is { recordType, record, columns }.")); return; }
+        if (node is not JsonObject o) { errors.WrongType(at, "phase is { recordType, record, columns }."); return; }
         KindChecks.UnknownProperties(o, at, PhaseInputs.Columns, errors);
-        if (!RecordSql.IsModelKey(EntityJson.Str(o["recordType"]), out _, out _)) errors.Add(new(at + "/recordType", "required", "Def_Err_Required", "recordType is the address of the model with the phase access (module.model)."));
+        if (!RecordSql.IsModelKey(EntityJson.Str(o["recordType"]), out _, out _)) errors.Required(at + "/recordType", "recordType is the address of the model with the phase access (module.model).");
         if (EntityJson.Str(o["record"]) is not { } record || record != "id" && !fields.Contains(record, StringComparer.Ordinal))
-            errors.Add(new(at + "/record", "not-exposed", "Def_Err_NotReadable", "record is the field of this data source that holds the id of the record."));
-        if (o["columns"] is not JsonObject { Count: > 0 } columns) { errors.Add(new(at + "/columns", "required", "Def_Err_Required", "columns names the columns: { name: controls:Part }.")); return; }
+            errors.NotExposed(at + "/record", "record is the field of this data source that holds the id of the record.");
+        if (o["columns"] is not JsonObject { Count: > 0 } columns) { errors.Required(at + "/columns", "columns names the columns: { name: controls:Part }."); return; }
         foreach (var (name, spec) in columns)
         {
-            if (!RecordPhaseAccess.IsName(name)) errors.Add(new($"{at}/columns/{name}", "invalid-name", "Def_Err_Key", "A column has a name: letters, digits, - and _, starting with a letter."));
+            if (!RecordPhaseAccess.IsName(name)) errors.InvalidName($"{at}/columns/{name}", "A column has a name: letters, digits, - and _, starting with a letter.");
             else if (fields.Append("id").Any(f => string.Equals(f, name, StringComparison.OrdinalIgnoreCase)))
                 errors.Add(new($"{at}/columns/{name}", "duplicate", "Def_Err_Type", $"'{name}' is the key of a field; a phase column has a name of its own."));
-            if (!IsColumn(EntityJson.Str(spec))) errors.Add(new($"{at}/columns/{name}", "wrong-type", "Def_Err_Type", "A phase column is controls:Part, access:Part, flag:name, phase, phaseTitle, final or canCorrect."));
+            if (!IsColumn(EntityJson.Str(spec))) errors.WrongType($"{at}/columns/{name}", "A phase column is controls:Part, access:Part, flag:name, phase, phaseTitle, final or canCorrect.");
         }
     }
 

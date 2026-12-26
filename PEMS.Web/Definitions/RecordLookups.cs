@@ -91,7 +91,7 @@ public static class RecordLookups
     public static void Check(JsonObject? parameters, IEnumerable<string> fields, string among, List<DefinitionFieldError> errors)
     {
         if (parameters?["lookups"] is not { } node) return;
-        if (node is not JsonArray lookups) { errors.Add(new("/lookups", "wrong-type", "Def_Err_Type", "lookups is a list.")); return; }
+        if (node is not JsonArray lookups) { errors.WrongType("/lookups", "lookups is a list."); return; }
         for (var i = 0; i < lookups.Count; i++)
             // SCRUM-1203: label may be left out; a choice field then shows its option's title and a status field its stage name (a lookup field still needs it, checked when it runs)
             if (lookups[i] is not JsonObject l || string.IsNullOrWhiteSpace(EntityJson.Str(l["name"])) || (l["from"] is null && !(RecordLookupVia.Check(l, fields) ?? fields.Contains(EntityJson.Str(l["field"]) ?? "")))
@@ -99,19 +99,19 @@ public static class RecordLookups
                 errors.Add(new($"/lookups/{i}", "wrong-lookup", "Def_Err_Type", $"A lookup is {{ name, field (a lookup, choice or status field among the {among}), label (a field of the target, or a readable property of a platform entity, or a template of them such as \"{{FirstName}} {{LastName}}\", or {{ fa, en }} of these; optional for a choice or status field) }}."));
             else
             {
-                foreach (var name in LookupProperties.Unknown(l)) errors.Add(new($"/lookups/{i}/{name}", "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a property of a lookup."));
+                errors.ExpectKnown(l, LookupProperties, $"/lookups/{i}", "a property of a lookup");
                 // SCRUM-1250 (ERP round 1): a chained lookup, and the right a label is read with
                 if (l["from"] is { } fromNode)
                 {
                     var given = lookups.Take(i).OfType<JsonObject>().SelectMany(e => ((e["columns"] as JsonObject)?.Select(c => (string?)c.Key) ?? []).Append(EntityJson.Str(e["name"]))).Append("id");   // SCRUM-1120: or the id of the row itself (another model or entity over the same table)
                     if (l["field"] is not null || EntityJson.Str(fromNode) is not { } from || !given.Contains(from, StringComparer.Ordinal) && !fields.Contains(from))   // SCRUM-1374: or a plain id field
-                        errors.Add(new($"/lookups/{i}/from", "unknown-field", "Def_Err_UnknownField", "from names an earlier lookup of this list, one of its columns, id (the row itself), or a field among the fields, whose value is the id of the row to label; it is given in place of field."));
-                    if (l["label"] is null) errors.Add(new($"/lookups/{i}/label", "required", "Def_Err_Required", "A lookup with from names its label."));
+                        errors.UnknownField($"/lookups/{i}/from", "from names an earlier lookup of this list, one of its columns, id (the row itself), or a field among the fields, whose value is the id of the row to label; it is given in place of field.");
+                    if (l["label"] is null) errors.Required($"/lookups/{i}/label", "A lookup with from names its label.");
                 }
                 if (l["from"] is null ? l["target"] is not null && !RecordLookupTree.Names(l) : EntityJson.Str(l["target"]) is not { } target || !(RecordEntityLookups.EntityTarget.IsMatch(target) || RecordSql.IsTypeKey(target)))
-                    errors.Add(new($"/lookups/{i}/target", "wrong-type", "Def_Err_Type", "target is a model (module.model) or a platform entity (entity:Name), with from: what the value of from is the id of; with field only next to path: the model of the tree."));
+                    errors.WrongType($"/lookups/{i}/target", "target is a model (module.model) or a platform entity (entity:Name), with from: what the value of from is the id of; with field only next to path: the model of the tree.");
                 if (l["labelAccess"] is { } access && EntityJson.Str(access) != GridAccess)
-                    errors.Add(new($"/lookups/{i}/labelAccess", "wrong-type", "Def_Err_Type", "labelAccess is \"grid\": the label and the columns are read under the permission of the source."));
+                    errors.WrongType($"/lookups/{i}/labelAccess", "labelAccess is \"grid\": the label and the columns are read under the permission of the source.");
                 RecordAccess.CheckPermission(l[RecordAccess.Permission], $"/lookups/{i}/permission", errors);   // SCRUM-1364: the target model is read under this permission
                 // SCRUM-1250 (wave 2, P6): more columns of the target row, and the yes/no column of a target the reader may not see
                 var taken = lookups.OfType<JsonObject>().Select(x => EntityJson.Str(x["name"])).Concat(fields).ToList();
@@ -350,7 +350,7 @@ public static class RecordLookups
     {
         var p = ids.Cast<object?>().ToList();
         var inList = string.Join(", ", ids.Select((_, i) => "@p" + i.ToString(CultureInfo.InvariantCulture)));
-        var visible = RecordRowAccess.Condition(target, roles, userName, v => { p.Add(v); return "@p" + (p.Count - 1).ToString(CultureInfo.InvariantCulture); }) is { } rc ? " AND " + rc : "";
+        var visible = RecordRowAccess.Condition(target, roles, userName, v => RecordDb.Param(p, v)) is { } rc ? " AND " + rc : "";
         var id = RecordSql.Sys(target, "id");
         return ($"SELECT {string.Join(", ", names.Select(n => RecordFields.Shown(target, n, culture)).Prepend(id))} FROM {RecordSql.Quoted(target.Key)} WHERE {id} IN ({inList}){visible};", p);
     }
@@ -381,7 +381,7 @@ public static class RecordLookups
         var p = ids.Cast<object?>().ToList();
         var inList = string.Join(", ", ids.Select((_, i) => "@p" + i.ToString(CultureInfo.InvariantCulture)));
         // SCRUM-1005: a row of the target the user may not see gives no label
-        var visible = RecordRowAccess.Condition(target, roles, userName, v => { p.Add(v); return "@p" + (p.Count - 1).ToString(CultureInfo.InvariantCulture); }) is { } rc ? " AND " + rc : "";
+        var visible = RecordRowAccess.Condition(target, roles, userName, v => RecordDb.Param(p, v)) is { } rc ? " AND " + rc : "";
         var id = RecordSql.Sys(target, "id");   // SCRUM-1258: [id] in a model
         var found = await RecordDb.RowsAsync(db, $"SELECT {id}, {RecordFields.Shown(target, label, culture)} FROM {RecordSql.Quoted(target.Key)} WHERE {id} IN ({inList}){visible};", p, ["id", "label"], ct);
         foreach (var f in found) labels[(int)f["id"]!] = RecordValues.Shown(f["label"]);

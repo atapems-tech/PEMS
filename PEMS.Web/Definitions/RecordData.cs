@@ -47,7 +47,7 @@ public static class RecordAccess
     /// <summary>The definition check of <see cref="Permission"/>: Module.Action, or several with | between them, of which the reader holds one (SCRUM-1374).</summary>
     public static void CheckPermission(JsonNode? permission, string at, List<DefinitionFieldError> errors)
     {
-        if (permission is not null && !(EntityJson.Str(permission) is { } named && named.Split('|').All(p => RecordSql.Permission.IsMatch(p)))) errors.Add(new(at, "invalid-name", "Def_Err_Key", "permission is Module.Action, or several with | between them."));
+        if (permission is not null && !(EntityJson.Str(permission) is { } named && named.Split('|').All(p => RecordSql.Permission.IsMatch(p)))) errors.InvalidName(at, "permission is Module.Action, or several with | between them.");
     }
 
     /// <summary>The rows of the type as the part sees them: bound to the reader, or every row for a holder of the named <paramref name="permission"/>; null when the reader does not hold it. No read right is asked without one.</summary>
@@ -358,7 +358,7 @@ public static class RecordFields
     public static void CheckNames(IEnumerable<string> names, string at, List<DefinitionFieldError> errors)
     {
         foreach (var n in names)
-            if (!RecordSql.IsName(n)) errors.Add(new(at, "invalid-name", "Def_Err_Key", $"'{n}' is not a field name."));   // SCRUM-1258: a slug names a field of a model
+            if (!RecordSql.IsName(n)) errors.InvalidName(at, $"'{n}' is not a field name.");   // SCRUM-1258: a slug names a field of a model
     }
 }
 

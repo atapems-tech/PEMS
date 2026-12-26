@@ -27,19 +27,19 @@ public static class RecordFollows
     public static void Validate(JsonNode? node, RecordType? type, EntityCatalog catalog, List<DefinitionFieldError> errors)
     {
         if (node is null) return;
-        if (node is not JsonObject o) { errors.Add(new("/follows", "wrong-type", "Def_Err_Type", "follows is { entity, field, values }.")); return; }
-        foreach (var name in CatalogInputs.Of("model.follows").Unknown(o)) errors.Add(new("/follows/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not an input of follows."));
+        if (node is not JsonObject o) { errors.WrongType("/follows", "follows is { entity, field, values }."); return; }
+        errors.ExpectKnown(o, CatalogInputs.Of("model.follows"), "/follows", "an input of follows");
         var entity = EntityJson.Str(o["entity"]);
-        if (entity is null || catalog.Get(entity) is null) errors.Add(new("/follows/entity", "unknown-field", "Def_Err_UnknownField", "entity is a platform table of the catalog."));
+        if (entity is null || catalog.Get(entity) is null) errors.UnknownField("/follows/entity", "entity is a platform table of the catalog.");
         if (type is null) return;
         if (EntityJson.Str(o["field"]) is not { } field || type.Fields.FirstOrDefault(f => f.Name == field) is not { } lookup || RecordEntityLookups.EntityName(lookup.Target) != entity)
-            errors.Add(new("/follows/field", "unknown-field", "Def_Err_UnknownField", "field is a lookup of the model to that table (entity:Name)."));
-        if (o["values"] is not JsonObject { Count: > 0 } values) { errors.Add(new("/follows/values", "required", "Def_Err_Required", "values gives the other fields of a new row.")); return; }
+            errors.UnknownField("/follows/field", "field is a lookup of the model to that table (entity:Name).");
+        if (o["values"] is not JsonObject { Count: > 0 } values) { errors.Required("/follows/values", "values gives the other fields of a new row."); return; }
         foreach (var (name, value) in values)
         {
-            if (type.Fields.All(f => f.Name != name)) errors.Add(new("/follows/values/" + name, "unknown-field", "Def_Err_UnknownField", $"'{name}' is not a field of the model."));
+            if (type.Fields.All(f => f.Name != name)) errors.UnknownField("/follows/values/" + name, $"'{name}' is not a field of the model.");
             if (EntityJson.Str(value) is { } text && EntityLabel.IsTemplate(text) && (entity is null || RecordEntityLookups.Problem(catalog, entity, text) is not null))
-                errors.Add(new("/follows/values/" + name, "unknown-field", "Def_Err_UnknownField", "A value names readable properties of the table."));
+                errors.UnknownField("/follows/values/" + name, "A value names readable properties of the table.");
         }
     }
 

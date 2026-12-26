@@ -65,8 +65,6 @@ public static class RecordRanks
     private static readonly CatalogInputs TargetProperties = CatalogInputs.Of("rank.target");
     private static readonly HashSet<string> WhereOperators = new(StringComparer.Ordinal) { "in", "notIn", "ne", "not" };
 
-    private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
-
     private static RankOutcome Refused(string code, string key, TranslatableText message) => new(new RankRefusal(code, key, message), []);
 
     private static RankOutcome Refused(string code) => code switch
@@ -102,50 +100,50 @@ public static class RecordRanks
     public static void Validate(JsonNode? node, IReadOnlyCollection<string> fields, string at, List<DefinitionFieldError> errors)
     {
         if (node is null) return;
-        if (node is not JsonObject o) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "rank is { scope, active, gate, scopeTargets }.")); return; }
-        foreach (var p in o) if (!Properties.Contains(p.Key)) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of rank."));
+        if (node is not JsonObject o) { errors.WrongType(at, "rank is { scope, active, gate, scopeTargets }."); return; }
+        errors.ExpectKnown(o, Properties, at, "a property of rank");
 
         var scope = new List<string>();
         if (o["scope"] is { } scopeNode)
         {
-            if (scopeNode is not JsonArray list || list.Count is 0 or > MaxScopeFields) errors.Add(new($"{at}/scope", "wrong-type", "Def_Err_Type", $"scope is a list of 1 to {MaxScopeFields} field names."));
+            if (scopeNode is not JsonArray list || list.Count is 0 or > MaxScopeFields) errors.WrongType($"{at}/scope", $"scope is a list of 1 to {MaxScopeFields} field names.");
             else
                 for (var i = 0; i < list.Count; i++)
                 {
                     var name = EntityJson.Str(list[i]);
-                    if (name is null || !fields.Contains(name)) errors.Add(new($"{at}/scope/{i}", "unknown-field", "Def_Err_UnknownField", "A scope entry is a field of the model."));
+                    if (name is null || !fields.Contains(name)) errors.UnknownField($"{at}/scope/{i}", "A scope entry is a field of the model.");
                     else if (scope.Contains(name)) errors.Add(new($"{at}/scope/{i}", "duplicate", "Def_Err_Duplicate", "A scope field is named once."));
                     else scope.Add(name);
                 }
         }
         if (o["active"] is { } active && (EntityJson.Str(active) is not { } activeName || !fields.Contains(activeName)))
-            errors.Add(new($"{at}/active", "unknown-field", "Def_Err_UnknownField", "active is the field of the model that tells whether a row is active."));
+            errors.UnknownField($"{at}/active", "active is the field of the model that tells whether a row is active.");
         // SCRUM-1250 (wave 2, P19): or the name of a row gate of the model (access.gates)
         if (o["gate"] is { } gate && EntityJson.Str(gate) is not { Length: > 0 } && (gate is not JsonObject g || g.Count != 1 || g["exists"] is not JsonObject))
-            errors.Add(new($"{at}/gate", "wrong-type", "Def_Err_Type", "gate is { exists: { model, match, user, where } } or the name of a gate of the model."));
+            errors.WrongType($"{at}/gate", "gate is { exists: { model, match, user, where } } or the name of a gate of the model.");
 
         if (o["scopeTargets"] is not { } targetsNode) return;
-        if (targetsNode is not JsonObject targets || targets.Count == 0) { errors.Add(new($"{at}/scopeTargets", "wrong-type", "Def_Err_Type", "scopeTargets is an object of scope fields, each { where, same, message }.")); return; }
+        if (targetsNode is not JsonObject targets || targets.Count == 0) { errors.WrongType($"{at}/scopeTargets", "scopeTargets is an object of scope fields, each { where, same, message }."); return; }
         foreach (var (field, value) in targets)
         {
             var tat = $"{at}/scopeTargets/{field}";
-            if (!scope.Contains(field)) errors.Add(new(tat, "unknown-field", "Def_Err_UnknownField", "A scope target is one of the scope fields."));
-            if (value is not JsonObject t) { errors.Add(new(tat, "wrong-type", "Def_Err_Type", "A scope target is { where, same, message }.")); continue; }
-            foreach (var p in t) if (!TargetProperties.Contains(p.Key)) errors.Add(new($"{tat}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a scope target."));
+            if (!scope.Contains(field)) errors.UnknownField(tat, "A scope target is one of the scope fields.");
+            if (value is not JsonObject t) { errors.WrongType(tat, "A scope target is { where, same, message }."); continue; }
+            errors.ExpectKnown(t, TargetProperties, tat, "a property of a scope target");
             if (t["same"] is { } same && (EntityJson.Str(same) is not { } sameName || sameName == field || !scope.Contains(sameName)))
-                errors.Add(new($"{tat}/same", "unknown-field", "Def_Err_UnknownField", "same is another scope field, whose value the target row shares with the ranked row."));
+                errors.UnknownField($"{tat}/same", "same is another scope field, whose value the target row shares with the ranked row.");
             if (t["where"] is { } whereNode)
             {
-                if (whereNode is not JsonObject where) errors.Add(new($"{tat}/where", "wrong-type", "Def_Err_Type", "where is an object of field to value."));
+                if (whereNode is not JsonObject where) errors.WrongType($"{tat}/where", "where is an object of field to value.");
                 else
                     foreach (var (name, condition) in where)
                         if (condition is JsonArray || (condition is JsonObject ops && (ops.Count != 1 || !WhereOperators.Contains(ops.First().Key)
                             || (ops.First().Key is "in" or "notIn" ? ops.First().Value is not JsonArray : ops.First().Value is JsonObject or JsonArray))))
-                            errors.Add(new($"{tat}/where/{name}", "wrong-type", "Def_Err_Type", "A condition is a value, or one of { in: [...] }, { notIn: [...] }, { ne: value }, { not: value }."));
+                            errors.WrongType($"{tat}/where/{name}", "A condition is a value, or one of { in: [...] }, { notIn: [...] }, { ne: value }, { not: value }.");
             }
             if (t["message"] is { } message)
             {
-                if (message is not JsonObject) errors.Add(new($"{tat}/message", "wrong-type", "Def_Err_Type", "message is an object with fa and en."));
+                if (message is not JsonObject) errors.WrongType($"{tat}/message", "message is an object with fa and en.");
                 else DataSourceDefinitionKind.CheckLabel(message, $"{tat}/message", errors);
             }
         }
@@ -301,7 +299,7 @@ public abstract class RankAction(IServiceScopeFactory scopes, string key) : Reco
     public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = base.ValidateParameters(parameters).ToList();
-        if (!Slug.IsValid(EntityJson.Str(parameters?["field"]))) errors.Add(new("/field", "required", "Def_Err_Required", "field is the slug of the rank field (a decimal field with rank)."));
+        if (!Slug.IsValid(EntityJson.Str(parameters?["field"]))) errors.Required("/field", "field is the slug of the rank field (a decimal field with rank).");
         return errors;
     }
 
@@ -320,7 +318,7 @@ public abstract class RankAction(IServiceScopeFactory scopes, string key) : Reco
         IReadOnlyCollection<int> ids, CancellationToken ct)
     {
         var parameters = new List<object?>();
-        string Param(object? value) { parameters.Add(value); return "@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture); }
+        string Param(object? value) => RecordDb.Param(parameters, value);
         var any = new List<string>();
         foreach (var scope in scopeRows)
             any.Add(spec.Scope.Count == 0 ? "1 = 1" : "(" + string.Join(" AND ", spec.Scope.Select(s => scope.GetValueOrDefault(s) is null or "" ? Column(type, s) + " IS NULL" : $"{Column(type, s)} = {Param(scope[s])}")) + ")");
@@ -343,7 +341,7 @@ public abstract class RankAction(IServiceScopeFactory scopes, string key) : Reco
     {
         if (spec.Gate is null && spec.GateName is null) return true;
         var parameters = new List<object?> { id };
-        string Param(object? value) { parameters.Add(value); return "@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture); }
+        string Param(object? value) => RecordDb.Param(parameters, value);
         // SCRUM-1250 (wave 2, P19): a named gate is the model's own gate SQL (the type is bound to the user by the action's gate), the same the actions and the grid columns ask
         var condition = spec.GateName is { } named ? RecordGates.Sql(type, named, userName, Param) : RecordRowAccess.ExistsCondition(type, spec.Gate!["exists"] as JsonObject, userName, Param);
         var count = await RecordDb.ScalarAsync(db, $"SELECT COUNT(*) FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} = @p0 AND {condition};", parameters, ct);
@@ -384,7 +382,6 @@ public sealed class RankDownAction(IServiceScopeFactory scopes) : RankStepAction
 /// <summary>SCRUM-1294 (IB3b): the step of <see cref="RankUpAction"/> and <see cref="RankDownAction"/>.</summary>
 public abstract class RankStepAction(IServiceScopeFactory scopes, string key, bool up) : RankAction(scopes, key)
 {
-
     protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
         if (RankOf(type, p) is not { } rank) return NotSetUp();
@@ -446,7 +443,7 @@ public sealed class RankSetScopeAction(IServiceScopeFactory scopes) : RankAction
     public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = base.ValidateParameters(parameters).ToList();
-        if (!Slug.IsValid(EntityJson.Str(parameters?["scope"]))) errors.Add(new("/scope", "required", "Def_Err_Required", "scope is the slug of the scope field the row moves in (sprint)."));
+        if (!Slug.IsValid(EntityJson.Str(parameters?["scope"]))) errors.Required("/scope", "scope is the slug of the scope field the row moves in (sprint).");
         return errors;
     }
 

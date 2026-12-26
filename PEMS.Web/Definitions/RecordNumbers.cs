@@ -225,12 +225,12 @@ public sealed class RecordNumberAction(IServiceScopeFactory scopes) : RecordWrit
         if (parameters is null) return errors;
         var into = EntityJson.Names(parameters["into"]);
         if (parameters["into"] is not JsonArray || into.Count is 0 or > MaxInto || into.Any(n => !RecordSql.IsName(n)) || into.Distinct(StringComparer.Ordinal).Count() != into.Count)
-            errors.Add(new("/into", "required", "Def_Err_Required", $"into is the list of 1 to {MaxInto} text fields the number is written into."));
+            errors.Required("/into", $"into is the list of 1 to {MaxInto} text fields the number is written into.");
         if (NumberTokens.Check(EntityJson.Str(parameters["pattern"])) is { } problem) errors.Add(new("/pattern", "invalid-pattern", "Def_Err_Pattern", problem));
         else if (NumberTokens.Parse(EntityJson.Str(parameters["pattern"]), out _)!.Any(p => p.Kind == "seq")) errors.Add(new("/pattern", "invalid-pattern", "Def_Err_Pattern", "The pattern of record.number has no {seq:N}; use {counter:Type:scope} for a kept counter."));
-        if (parameters["scheme"] is { } scheme && !IsScheme(EntityJson.Str(scheme))) errors.Add(new("/scheme", "wrong-type", "Def_Err_Type", "scheme is the document type of the administrator's numbering scheme (letters, digits, '.', '-' and '_')."));
+        if (parameters["scheme"] is { } scheme && !IsScheme(EntityJson.Str(scheme))) errors.WrongType("/scheme", "scheme is the document type of the administrator's numbering scheme (letters, digits, '.', '-' and '_').");
         if (parameters["require"] is { } require && (require is not JsonObject map || map.Count is 0 or > MaxRequire || map.Any(r => !NumberTokens.IsPath(r.Key) || !KindChecks.IsText(r.Value))))
-            errors.Add(new("/require", "wrong-type", "Def_Err_Type", $"require maps 1 to {MaxRequire} paths (a field, or lookup.field) to the text shown when it is empty (fa and en)."));
+            errors.WrongType("/require", $"require maps 1 to {MaxRequire} paths (a field, or lookup.field) to the text shown when it is empty (fa and en).");
         return errors;
     }
 

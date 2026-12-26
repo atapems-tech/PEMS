@@ -200,17 +200,17 @@ public sealed class RecordTextMatchProvider(IServiceScopeFactory scopes) : IGrid
         var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
         if (parameters is null) return errors;
-        foreach (var p in parameters) if (!Properties.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of record-text-match."));
-        if (parameters["where"] is { } where && !RecordFilter.IsWhere(where)) errors.Add(new("/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape));
+        errors.ExpectKnown(parameters, Properties, "", "a parameter of record-text-match");
+        errors.ExpectWhere(parameters["where"], "/where");
         foreach (var k in new[] { "code", "name" })
-            if (!RecordSql.IsName(EntityJson.Str(parameters[k]))) errors.Add(new("/" + k, "required", "Def_Err_Required", $"{k} names the field that holds the {k} of a row."));
+            if (!RecordSql.IsName(EntityJson.Str(parameters[k]))) errors.Required("/" + k, $"{k} names the field that holds the {k} of a row.");
         if (parameters["text"] is { } text && !(EntityJson.Str(text) is { } textName && RecordLookups.ColumnName.IsMatch(textName)))
-            errors.Add(new("/text", "wrong-type", "Def_Err_Type", "text names the request parameter that carries the typed text (letters and digits)."));
+            errors.WrongType("/text", "text names the request parameter that carries the typed text (letters and digits).");
         if (parameters["codePattern"] is { } pattern && !TextRowMatcher.IsPattern(EntityJson.Str(pattern)))
-            errors.Add(new("/codePattern", "wrong-type", "Def_Err_Type", "codePattern is a regular expression of at most 200 characters: the form of a code that is read anywhere in the text."));
+            errors.WrongType("/codePattern", "codePattern is a regular expression of at most 200 characters: the form of a code that is read anywhere in the text.");
         if (parameters["label"] is { } label && EntityJson.Str(label) is not { Length: > 0 and <= 100 })
-            errors.Add(new("/label", "wrong-type", "Def_Err_Type", "label is a template over {code} and {name}."));
-        if (parameters["max"] is { } max && !(max is JsonValue mv && mv.TryGetValue<int>(out var n) && n is >= 1 and <= 50)) errors.Add(new("/max", "range", "Def_Err_Range", "max is a whole number from 1 to 50."));
+            errors.WrongType("/label", "label is a template over {code} and {name}.");
+        errors.ExpectRange(parameters["max"], 1, 50, "/max", "max is a whole number from 1 to 50.");
         return errors;
     }
 

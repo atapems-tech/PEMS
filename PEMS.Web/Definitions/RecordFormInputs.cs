@@ -11,8 +11,6 @@ namespace PEMS.Web.Definitions;
 //   query (?owner=m.x/5, the form pre-fills the field of the same name) cannot attach a record to a row the user may not change.
 public static class RecordFormInputs
 {
-    private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
-
     /// <summary>The upload parameters of a file field whose file comes in <paramref name="formField"/>; required only while creating (an edit keeps the stored file).</summary>
     public static JsonObject UploadParameters(RecordType type, RecordField field, string formField, bool update)
     {

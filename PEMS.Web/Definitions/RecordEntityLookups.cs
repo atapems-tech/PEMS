@@ -134,10 +134,10 @@ public sealed class UserOptionsProvider(IServiceScopeFactory scopes) : IDataSour
     {
         var errors = new List<DefinitionFieldError>();
         foreach (var flag in new[] { "activeOnly", "exceptSelf", "withEmployee", "byRelation" })
-            if (parameters?[flag] is { } a && !(a is System.Text.Json.Nodes.JsonValue av && av.TryGetValue<bool>(out _))) errors.Add(new("/" + flag, "wrong-type", "Def_Err_Type", flag + " is true or false."));
-        if (parameters?["firstWithPermission"] is { } right && !(EntityJson.Str(right) is { } name && name.Split('.') is [{ Length: > 0 }, { Length: > 0 }])) errors.Add(new("/firstWithPermission", "wrong-type", "Def_Err_Type", "firstWithPermission is a permission name, as in Module.Action."));
-        if (parameters?["readers"] is { } readers && (EntityJson.Names(readers).Count == 0 || EntityJson.Names(readers).Any(string.IsNullOrWhiteSpace))) errors.Add(new("/readers", "wrong-type", "Def_Err_Type", "readers is a list of role names: any other user gets no options."));
-        if (parameters?["value"] is { } value && EntityJson.Str(value) is not ("id" or "userName")) errors.Add(new("/value", "wrong-type", "Def_Err_Type", "value is userName (the default, what a user field stores) or id (what a field with a user id stores)."));
+            if (parameters?[flag] is { } a && !(a is System.Text.Json.Nodes.JsonValue av && av.TryGetValue<bool>(out _))) errors.WrongType("/" + flag, flag + " is true or false.");
+        if (parameters?["firstWithPermission"] is { } right && !(EntityJson.Str(right) is { } name && name.Split('.') is [{ Length: > 0 }, { Length: > 0 }])) errors.WrongType("/firstWithPermission", "firstWithPermission is a permission name, as in Module.Action.");
+        if (parameters?["readers"] is { } readers && (EntityJson.Names(readers).Count == 0 || EntityJson.Names(readers).Any(string.IsNullOrWhiteSpace))) errors.WrongType("/readers", "readers is a list of role names: any other user gets no options.");
+        if (parameters?["value"] is { } value && EntityJson.Str(value) is not ("id" or "userName")) errors.WrongType("/value", "value is userName (the default, what a user field stores) or id (what a field with a user id stores).");
         return errors;
     }
 

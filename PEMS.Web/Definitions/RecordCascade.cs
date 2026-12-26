@@ -26,10 +26,10 @@ public static class RecordCascade
     /// <summary>The definition check of <c>cascade</c> and <c>missing</c>.</summary>
     public static void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        if (parameters?["missing"] is { } missing && EntityJson.Str(missing) != "ok") errors.Add(new("/missing", "wrong-type", "Def_Err_Type", "missing is \"ok\": an id that does not exist answers success."));
+        if (parameters?["missing"] is { } missing && EntityJson.Str(missing) != "ok") errors.WrongType("/missing", "missing is \"ok\": an id that does not exist answers success.");
         if (parameters?["cascade"] is not { } node) return;
-        if (node is not JsonArray list || list.Count is 0 or > MaxParts) { errors.Add(new("/cascade", "wrong-type", "Def_Err_Type", $"cascade is a list of 1 to {MaxParts} parts.")); return; }
-        if (parameters["deactivate"] is JsonValue d && d.TryGetValue<bool>(out var deactivate) && deactivate) errors.Add(new("/cascade", "overlap", "Def_Err_Type", "A delete that deactivates removes no row, so it has no cascade."));
+        if (node is not JsonArray list || list.Count is 0 or > MaxParts) { errors.WrongType("/cascade", $"cascade is a list of 1 to {MaxParts} parts."); return; }
+        if (On(parameters["deactivate"])) errors.Add(new("/cascade", "overlap", "Def_Err_Type", "A delete that deactivates removes no row, so it has no cascade."));
         for (var i = 0; i < list.Count; i++)
         {
             var at = $"/cascade/{i}";
@@ -40,7 +40,7 @@ public static class RecordCascade
                 (2, _) => RecordSql.IsTypeKey(EntityJson.Str(part["recordType"])) && RecordSql.IsName(EntityJson.Str(part["parent"])),
                 _ => false,
             };
-            if (!ok) errors.Add(new(at, "wrong-type", "Def_Err_Type", "A part is { links: field }, { linksTo: field }, { children: entity }, { recordType, parent } or { lookup: field }."));
+            if (!ok) errors.WrongType(at, "A part is { links: field }, { linksTo: field }, { children: entity }, { recordType, parent } or { lookup: field }.");
         }
     }
 

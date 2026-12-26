@@ -31,7 +31,7 @@ public static class RecordResolve
         if (parameters?[Parameter] is not { } node) return;
         if (node is not JsonObject entries || entries.Count is 0 or > MaxEntries)
         {
-            errors.Add(new("/" + Parameter, "wrong-type", "Def_Err_Type", $"resolve is an object of 1 to {MaxEntries} entries: posted name to {{ from, field, by, prefer, message, create }}."));
+            errors.WrongType("/" + Parameter, $"resolve is an object of 1 to {MaxEntries} entries: posted name to {{ from, field, by, prefer, message, create }}.");
             return;
         }
         foreach (var (name, value) in entries)
@@ -41,7 +41,7 @@ public static class RecordResolve
                 || EntityJson.Str(o["by"]) is not { Length: > 0 } by || !RecordLookups.ColumnName.IsMatch(by)
                 || o["prefer"] is { } prefer && (prefer is not JsonObject pr || pr.Count != 1 || !RecordLookups.ColumnName.IsMatch(pr.First().Key) || !RecordSql.IsName(EntityJson.Str(pr.First().Value))))
             {
-                errors.Add(new(at, "wrong-type", "Def_Err_Type", "A resolve entry is { from: posted text, field: a lookup field to an entity, by: a property of that entity, prefer: { property: own field }, message }."));
+                errors.WrongType(at, "A resolve entry is { from: posted text, field: a lookup field to an entity, by: a property of that entity, prefer: { property: own field }, message }.");
                 continue;
             }
             if (o["message"] is { } message) DataSourceDefinitionKind.CheckLabel(message, at + "/message", errors);
@@ -53,9 +53,9 @@ public static class RecordResolve
     {
         if (create is not JsonObject c || c.Any(p => !CatalogInputs.Of("resolve.create").Contains(p.Key)) || c["values"] is not JsonObject { Count: > 0 } values || values.Count > MaxCreateValues
             || values.Any(v => !RecordLookups.ColumnName.IsMatch(v.Key) || v.Value is null or JsonObject or JsonArray))
-            errors.Add(new(at, "wrong-type", "Def_Err_Type", $"create is {{ values, permission }}: values (1 to {MaxCreateValues}) is a property of the row to a text with {{text}} or {{now}}, a number or true or false."));
+            errors.WrongType(at, $"create is {{ values, permission }}: values (1 to {MaxCreateValues}) is a property of the row to a text with {{text}} or {{now}}, a number or true or false.");
         else if (c["permission"] is { } permission && (EntityJson.Str(permission) is not { } name || !RecordSql.Permission.IsMatch(name)))
-            errors.Add(new(at + "/permission", "wrong-type", "Def_Err_Type", "permission is a permission name (Module.Action)."));
+            errors.WrongType(at + "/permission", "permission is a permission name (Module.Action).");
     }
 
     /// <summary>The select of the row a typed text names: the entity's rows whose <paramref name="by"/> equals the text without case, the preferred one first, then the lowest key. Null when a
@@ -124,7 +124,7 @@ public static class RecordAuditNote
         if (parameters?[Parameter] is not { } node) return;
         if (node is not JsonObject o || o.Any(p => !CatalogInputs.Of("note").Contains(p.Key)) || EntityJson.Str(o["action"]) is not { Length: > 0 and <= 50 } || EntityJson.Str(o["text"]) is not { Length: > 0 and <= 500 }
             || o["max"] is { } max && !(max is JsonValue mv && mv.TryGetValue<int>(out var n) && n is >= 1 and <= MaxText))
-            errors.Add(new("/" + Parameter, "wrong-type", "Def_Err_Type", $"note is {{ action, text, max }}: the action name and the text of one more audit row; {{name}} in the text is a posted value, cut to max (1 to {MaxText})."));
+            errors.WrongType("/" + Parameter, $"note is {{ action, text, max }}: the action name and the text of one more audit row; {{name}} in the text is a posted value, cut to max (1 to {MaxText}).");
     }
 
     /// <summary>The text of the note: every <c>{name}</c> slot filled with the posted value, trimmed and cut to <paramref name="max"/> characters; an unknown name reads empty.</summary>
@@ -138,7 +138,7 @@ public static class RecordAuditNote
     public static Task WriteAsync(PEMSDbContext db, RecordType type, JsonObject p, int id, ActionInvocation invocation, CancellationToken ct)
     {
         if (p[Parameter] is not JsonObject o || EntityJson.Str(o["action"]) is not { } action || EntityJson.Str(o["text"]) is not { } text) return Task.CompletedTask;
-        var max = o["max"] is JsonValue mv && mv.TryGetValue<int>(out var n) ? n : 1000;
+        var max = WholeNumber(o["max"]) ?? 1000;
         return RecordAudit.WriteAsync(db, [new RecordAuditRow(RecordAudit.EntityOf(type), id.ToString(CultureInfo.InvariantCulture), action, Text(text, invocation.Values, max))], invocation.UserName, ct);
     }
 }

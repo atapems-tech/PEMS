@@ -14,11 +14,11 @@ public static class RecordRootsOnly
     public static void Validate(JsonNode? node, IReadOnlyCollection<string> fields, List<DefinitionFieldError> errors)
     {
         if (node is null) return;
-        if (node is not JsonObject roots) { errors.Add(new("/rootsOnly", "wrong-type", "Def_Err_Type", "rootsOnly is an object: parent, param, equals.")); return; }
-        foreach (var p in roots) if (!CatalogInputs.Of("source:record.rootsOnly").Contains(p.Key)) errors.Add(new("/rootsOnly/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of rootsOnly."));
-        if (EntityJson.Str(roots["parent"]) is not { } parent || !fields.Contains(parent)) errors.Add(new("/rootsOnly/parent", "not-exposed", "Def_Err_NotReadable", "parent is one of the fields: the one that holds the id of the row above."));
-        if (EntityJson.Str(roots["param"]) is not { } param || !RecordLookups.Label.IsMatch(param)) errors.Add(new("/rootsOnly/param", "required", "Def_Err_Required", "param names the request parameter that asks for the first rows only."));
-        if (roots["equals"] is { } equals && EntityJson.Str(equals) is not { Length: > 0 }) errors.Add(new("/rootsOnly/equals", "wrong-type", "Def_Err_Type", "equals is the text the parameter must have (true when left out)."));
+        if (node is not JsonObject roots) { errors.WrongType("/rootsOnly", "rootsOnly is an object: parent, param, equals."); return; }
+        errors.ExpectKnown(roots, CatalogInputs.Of("source:record.rootsOnly"), "/rootsOnly", "a property of rootsOnly");
+        if (EntityJson.Str(roots["parent"]) is not { } parent || !fields.Contains(parent)) errors.NotExposed("/rootsOnly/parent", "parent is one of the fields: the one that holds the id of the row above.");
+        if (EntityJson.Str(roots["param"]) is not { } param || !RecordLookups.Label.IsMatch(param)) errors.Required("/rootsOnly/param", "param names the request parameter that asks for the first rows only.");
+        if (roots["equals"] is { } equals && EntityJson.Str(equals) is not { Length: > 0 }) errors.WrongType("/rootsOnly/equals", "equals is the text the parameter must have (true when left out).");
     }
 
     /// <summary>Adds the condition when the request asks for it; <paramref name="filter"/> holds the row access and the fixed where already.</summary>

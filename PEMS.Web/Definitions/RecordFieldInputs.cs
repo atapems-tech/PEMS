@@ -63,34 +63,34 @@ public static class FieldNormalize
     public static void Validate(JsonObject f, string? type, string at, JsonArray fields, List<DefinitionFieldError> errors)
     {
         if (f["normalize"] is { } normalize && (type != "text" || Parse(normalize) is null))
-            errors.Add(new(at + "/normalize", "wrong-type", "Def_Err_Type", $"normalize is a list of 1 to {MaxSteps} steps on a text field: {string.Join(", ", Kinds)} or {{ \"cut\": 1..{MaxCut} }} or {{ \"replace\": [from, to] }} or {{ \"list\": \",\" }}."));
+            errors.WrongType(at + "/normalize", $"normalize is a list of 1 to {MaxSteps} steps on a text field: {string.Join(", ", Kinds)} or {{ \"cut\": 1..{MaxCut} }} or {{ \"replace\": [from, to] }} or {{ \"list\": \",\" }}.");
         if (f["sanitize"] is { } sanitize && (type != "text" || EntityJson.Str(sanitize) != RichText))
-            errors.Add(new(at + "/sanitize", "wrong-type", "Def_Err_Type", $"sanitize is \"{RichText}\", on a text field."));
-        if (f["derived"] is { } derived && !(derived is JsonValue dv && dv.TryGetValue<bool>(out _)))   // SCRUM-1080
-            errors.Add(new(at + "/derived", "wrong-type", "Def_Err_Type", "derived is true or false: false leaves the field out of the model's derived pages, forms and exports."));
+            errors.WrongType(at + "/sanitize", $"sanitize is \"{RichText}\", on a text field.");
+        if (f["derived"] is { } derived && !IsYesNo(derived))   // SCRUM-1080
+            errors.WrongType(at + "/derived", "derived is true or false: false leaves the field out of the model's derived pages, forms and exports.");
         if (f["clampInsteadOfRefuse"] is { } clamp && (type is not ("number" or "decimal") || clamp is not JsonValue cv || !cv.TryGetValue<bool>(out _) || f["min"] is null && f["max"] is null))
-            errors.Add(new(at + "/clampInsteadOfRefuse", "wrong-type", "Def_Err_Type", "clampInsteadOfRefuse is true or false, on a number or decimal field with min or max."));
+            errors.WrongType(at + "/clampInsteadOfRefuse", "clampInsteadOfRefuse is true or false, on a number or decimal field with min or max.");
         if (f["defaultInsteadOfRefuse"] is { } fallback && (fallback is not JsonValue fv || !fv.TryGetValue<bool>(out _) || f["default"] is not JsonValue || f["clampInsteadOfRefuse"] is not null))
-            errors.Add(new(at + "/defaultInsteadOfRefuse", "wrong-type", "Def_Err_Type", "defaultInsteadOfRefuse is true or false, on a field with a default and without clampInsteadOfRefuse."));
+            errors.WrongType(at + "/defaultInsteadOfRefuse", "defaultInsteadOfRefuse is true or false, on a field with a default and without clampInsteadOfRefuse.");
         if (f["numberingWhen"] is { } cases && (type != "text" || f["numbering"] is null || NumberingCases(cases) is not { } read || read.Any(c => c.When.Keys.Any(k => !fields.OfType<JsonObject>().Any(o => EntityJson.Str(o["slug"]) == k))
             || RecordNumbers.Problem(c.Numbering, n => EntityJson.Str(fields.OfType<JsonObject>().FirstOrDefault(o => EntityJson.Str(o["slug"]) == n)?["type"]), withId: false) is not null)))   // SCRUM-1130
-            errors.Add(new(at + "/numberingWhen", "wrong-type", "Def_Err_Type", "numberingWhen is a list of 1 to 5 { when: { field: value }, numbering } on a numbered text field; a numbering there is a composed pattern over fields of the model."));
+            errors.WrongType(at + "/numberingWhen", "numberingWhen is a list of 1 to 5 { when: { field: value }, numbering } on a numbered text field; a numbering there is a composed pattern over fields of the model.");
         if (f["numberingScope"] is { } numberingScope)
         {
             if (type != "text" || EntityJson.Str(f["numbering"]) is not { } pattern || !RecordNumbering.ModelPattern.IsMatch(pattern) || NumberingScope(numberingScope) is not { } counted)
-                errors.Add(new(at + "/numberingScope", "wrong-type", "Def_Err_Type", "numberingScope is a list of 1 to 4 other fields of the model, on a text field whose numbering ends with {seq:N}."));
+                errors.WrongType(at + "/numberingScope", "numberingScope is a list of 1 to 4 other fields of the model, on a text field whose numbering ends with {seq:N}.");
             else
                 foreach (var name in counted.Where(s => !fields.OfType<JsonObject>().Any(o => EntityJson.Str(o["slug"]) == s) || s == EntityJson.Str(f["slug"])))
-                    errors.Add(new(at + "/numberingScope", "unknown-field", "Def_Err_UnknownField", $"'{name}' is not another field of the model."));
+                    errors.UnknownField(at + "/numberingScope", $"'{name}' is not another field of the model.");
         }
         if (f["default"] is JsonObject def)
         {
             var scope = NextScope(def);
             if (type is not ("number" or "decimal") || scope is null || def.Count != 1)
-                errors.Add(new(at + "/default", "wrong-type", "Def_Err_Type", "An object default is { \"next\": { \"scope\": [ fields ] } } on a number or decimal field: the next order number in the scope."));
+                errors.WrongType(at + "/default", "An object default is { \"next\": { \"scope\": [ fields ] } } on a number or decimal field: the next order number in the scope.");
             else
                 foreach (var name in scope.Where(s => !fields.OfType<JsonObject>().Any(o => EntityJson.Str(o["slug"]) == s) || s == EntityJson.Str(f["slug"])))
-                    errors.Add(new(at + "/default/next/scope", "unknown-field", "Def_Err_UnknownField", $"'{name}' is not another field of the model."));
+                    errors.UnknownField(at + "/default/next/scope", $"'{name}' is not another field of the model.");
         }
     }
 

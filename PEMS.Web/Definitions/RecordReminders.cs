@@ -79,43 +79,43 @@ public static class RecordReminders
     public static void Validate(JsonNode? node, RecordType type, List<DefinitionFieldError> errors)
     {
         if (node is null) return;
-        if (node is not JsonArray a || a.Count is 0 || a.Count > MaxReminders) { errors.Add(new("/reminders", "wrong-type", "Def_Err_Type", $"reminders is a list of 1 to {MaxReminders} reminders.")); return; }
+        if (node is not JsonArray a || a.Count is 0 || a.Count > MaxReminders) { errors.WrongType("/reminders", $"reminders is a list of 1 to {MaxReminders} reminders."); return; }
         var names = new HashSet<string>(StringComparer.Ordinal);
         for (var i = 0; i < a.Count; i++)
         {
             var at = $"/reminders/{i}";
-            if (a[i] is not JsonObject o) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A reminder is an object { name, when, to, title, message, url, where }.")); continue; }
-            foreach (var p in o) if (!Properties.Contains(p.Key)) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a reminder."));
-            if (EntityJson.Str(o["name"]) is not { } name || !RecordSql.IsName(name)) errors.Add(new($"{at}/name", "invalid-name", "Def_Err_Key", "A reminder name starts with a small letter and has letters and digits only (or is a slug)."));
+            if (a[i] is not JsonObject o) { errors.WrongType(at, "A reminder is an object { name, when, to, title, message, url, where }."); continue; }
+            errors.ExpectKnown(o, Properties, at, "a property of a reminder");
+            if (EntityJson.Str(o["name"]) is not { } name || !RecordSql.IsName(name)) errors.InvalidName($"{at}/name", "A reminder name starts with a small letter and has letters and digits only (or is a slug).");
             else if (!names.Add(name)) errors.Add(new($"{at}/name", "duplicate", "Def_Err_Duplicate", $"The reminder '{name}' is declared twice."));
             // SCRUM-1080: at and stamp come together, two date-time fields of the record type
             if (o["at"] is not null || o["stamp"] is not null)
                 foreach (var k in new[] { "at", "stamp" })
-                    if (type.Field(EntityJson.Str(o[k])) is not { Type: "datetime" }) errors.Add(new($"{at}/{k}", "unknown-field", "Def_Err_UnknownField", "at (the time to remind) and stamp (when it was sent) are date-time fields of the record type and come together."));
+                    if (type.Field(EntityJson.Str(o[k])) is not { Type: "datetime" }) errors.UnknownField($"{at}/{k}", "at (the time to remind) and stamp (when it was sent) are date-time fields of the record type and come together.");
             if (o["daily"] is { } daily && !(daily is JsonValue dv && (dv.TryGetValue<bool>(out _) || EntityJson.Str(dv) is { Length: > 0 and <= 100 } setting
-                    && setting.All(c => char.IsAsciiLetterOrDigit(c) || c is ':' or '_')))) errors.Add(new($"{at}/daily", "wrong-type", "Def_Err_Type", "daily is true, false or the name of an app setting."));
-            if (o["time"] is { } time && (ReminderSchedule.Time(EntityJson.Str(time)) is null || o["at"] is not null)) errors.Add(new($"{at}/time", "wrong-type", "Def_Err_Type", "time is the time of day of a daily reminder, for example \"07:30\"."));
+                    && setting.All(c => char.IsAsciiLetterOrDigit(c) || c is ':' or '_')))) errors.WrongType($"{at}/daily", "daily is true, false or the name of an app setting.");
+            if (o["time"] is { } time && (ReminderSchedule.Time(EntityJson.Str(time)) is null || o["at"] is not null)) errors.WrongType($"{at}/time", "time is the time of day of a daily reminder, for example \"07:30\".");
             if (o["when"] is null && (o["at"] is not null || o["where"] is JsonObject { Count: > 0 })) { }
             else if (EntityJson.Str(o["when"]) is not { } when || !ExpressionCompiler.TryCompile(when, out _, out _, Roots))
                 errors.Add(new($"{at}/when", "invalid-expression", "Def_Err_Type", "when is an expression over values, true for a row that needs the reminder."));
-            if (o["to"] is not JsonArray to || to.Count is 0 || to.Count > MaxRecipients) errors.Add(new($"{at}/to", "required", "Def_Err_Required", $"to lists 1 to {MaxRecipients} user fields of the record type."));
+            if (o["to"] is not JsonArray to || to.Count is 0 || to.Count > MaxRecipients) errors.Required($"{at}/to", $"to lists 1 to {MaxRecipients} user fields of the record type.");
             else
                 for (var j = 0; j < to.Count; j++)
-                    if (EntityJson.Str(to[j]) is not { } f || !IsPerson(type, f)) errors.Add(new($"{at}/to/{j}", "unknown-field", "Def_Err_UnknownField", "A reminder goes to the person of a user field of the record type, or of a number field that holds a user id."));
+                    if (EntityJson.Str(to[j]) is not { } f || !IsPerson(type, f)) errors.UnknownField($"{at}/to/{j}", "A reminder goes to the person of a user field of the record type, or of a number field that holds a user id.");
             foreach (var k in new[] { "title", "message" })
-                if (o[k] is null) errors.Add(new($"{at}/{k}", "required", "Def_Err_Required", $"A reminder has a {k} in fa and en."));
+                if (o[k] is null) errors.Required($"{at}/{k}", $"A reminder has a {k} in fa and en.");
                 else DataSourceDefinitionKind.CheckLabel(o[k], $"{at}/{k}", errors);
             if ((o["url"] is not null || !type.IsModel) && (EntityJson.Str(o["url"]) is not { } url || !url.StartsWith('/') || url.StartsWith("//", StringComparison.Ordinal) || url.Contains('\\') || url.Length > 300))   // SCRUM-1260: a model's reminder leads to /m/x/{id} by default
-                errors.Add(new($"{at}/url", "required", "Def_Err_Required", "url is a local address; {field} is the row's value, for example /p/x-details?id={id}."));
+                errors.Required($"{at}/url", "url is a local address; {field} is the row's value, for example /p/x-details?id={id}.");
             MessageValues.Validate(o[MessageValues.Property], at, Roots, errors);   // SCRUM-1080
             foreach (var k in new[] { "title", "message", "url" })
                 foreach (var n in Placeholders(o[k], type.IsModel).Where(x => k == "url" || (o[MessageValues.Property] as JsonObject)?.ContainsKey(x) != true))
-                    if (!(n.Split('.') is [var lookup, _] ? type.Field(lookup) is { Type: "lookup" } l && RecordSql.IsModelKey(l.Target ?? "", out _, out _) : type.Readable(n))) errors.Add(new($"{at}/{k}", "unknown-field", "Def_Err_UnknownField", $"'{{{n}}}' is not a field of the record type."));
+                    if (!(n.Split('.') is [var lookup, _] ? type.Field(lookup) is { Type: "lookup" } l && RecordSql.IsModelKey(l.Target ?? "", out _, out _) : type.Readable(n))) errors.UnknownField($"{at}/{k}", $"'{{{n}}}' is not a field of the record type.");
             if (o["where"] is null) continue;
-            if (o["where"] is not JsonObject where) { errors.Add(new($"{at}/where", "wrong-type", "Def_Err_Type", "where is an object: field to value.")); continue; }
-            if (!RecordFilter.IsWhere(where)) errors.Add(new($"{at}/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape));
+            if (o["where"] is not JsonObject where) { errors.WrongType($"{at}/where", "where is an object: field to value."); continue; }
+            if (!RecordFilter.IsWhere(where)) errors.WrongType($"{at}/where", RecordFilter.WhereShape);
             foreach (var n in RecordWhere.FieldNames(where))
-                if (!type.Readable(n)) errors.Add(new($"{at}/where/{n}", "unknown-field", "Def_Err_UnknownField", $"'{n}' is not a field of the record type."));
+                if (!type.Readable(n)) errors.UnknownField($"{at}/where/{n}", $"'{n}' is not a field of the record type.");
         }
     }
 

@@ -181,46 +181,44 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
         var groups = GroupNames(parameters?["groupBy"]);
         var groupNode = parameters?["groupBy"];
         if ((groupNode is not null && groups.Count == 0) || groups.Count > 2 || groups.Any(g => !RecordSql.IsName(g)) || groups.Distinct(StringComparer.Ordinal).Count() != groups.Count)
-            errors.Add(new("/groupBy", "invalid-name", "Def_Err_Key", "groupBy is a field name or a list of two different field names; left out, the result is one row of totals."));
+            errors.InvalidName("/groupBy", "groupBy is a field name or a list of two different field names; left out, the result is one row of totals.");
         if (parameters?["bucket"] is { } bucketNode && (EntityJson.Str(bucketNode) != "month" || groups.Count != 1))   // SCRUM-1250 (E6)
-            errors.Add(new("/bucket", "wrong-type", "Def_Err_Type", "bucket is \"month\" and groups the one date field of groupBy by month (yyyy-MM)."));
-        if (parameters?["emptyMonths"] is { } emptyNode && (parameters["bucket"] is null || parameters["months"] is not null || !(emptyNode is JsonValue ev && ev.TryGetValue<bool>(out _))))   // SCRUM-1087
-            errors.Add(new("/emptyMonths", "wrong-type", "Def_Err_Type", "emptyMonths is true or false, with bucket \"month\" and without months: a month without rows between the first and the last one counts 0."));
+            errors.WrongType("/bucket", "bucket is \"month\" and groups the one date field of groupBy by month (yyyy-MM).");
+        if (parameters?["emptyMonths"] is { } emptyNode && (parameters["bucket"] is null || parameters["months"] is not null || !IsYesNo(emptyNode)))   // SCRUM-1087
+            errors.WrongType("/emptyMonths", "emptyMonths is true or false, with bucket \"month\" and without months: a month without rows between the first and the last one counts 0.");
         if (parameters?["months"] is { } monthsNode && (parameters["bucket"] is null || !(monthsNode is JsonValue mo && mo.TryGetValue<int>(out var months) && months is >= 1 and <= AggregateGroups.MaxMonths)))
-            errors.Add(new("/months", "range", "Def_Err_Range", $"months is a whole number from 1 to {AggregateGroups.MaxMonths}, with bucket \"month\": the last months up to the current one, a month without rows counting 0."));
-        if (parameters?["maxRows"] is { } mr && !(mr is JsonValue mv && mv.TryGetValue<int>(out var max) && max is >= 1 and <= AggregateGroups.AbsoluteMost))
-            errors.Add(new("/maxRows", "range", "Def_Err_Range", $"maxRows is a whole number from 1 to {AggregateGroups.AbsoluteMost}."));
-        if (parameters?["measures"] is not JsonArray measures || measures.Count is 0 or > MaxMeasures) { errors.Add(new("/measures", "required", "Def_Err_Required", $"measures is a list of 1 to {MaxMeasures} aggregates.")); return errors; }
+            errors.OutOfRange("/months", $"months is a whole number from 1 to {AggregateGroups.MaxMonths}, with bucket \"month\": the last months up to the current one, a month without rows counting 0.");
+        errors.ExpectRange(parameters?["maxRows"], 1, AggregateGroups.AbsoluteMost, "/maxRows", $"maxRows is a whole number from 1 to {AggregateGroups.AbsoluteMost}.");
+        if (parameters?["measures"] is not JsonArray measures || measures.Count is 0 or > MaxMeasures) { errors.Required("/measures", $"measures is a list of 1 to {MaxMeasures} aggregates."); return errors; }
         var names = new HashSet<string>(groups, StringComparer.Ordinal);
         var measured = new HashSet<string>(StringComparer.Ordinal);   // the plain measures a share or ratio may name
         for (var i = 0; i < measures.Count; i++)
         {
-            if (measures[i] is not JsonObject m) { errors.Add(new($"/measures/{i}", "wrong-type", "Def_Err_Type", "A measure is an object.")); continue; }
+            if (measures[i] is not JsonObject m) { errors.WrongType($"/measures/{i}", "A measure is an object."); continue; }
             var name = EntityJson.Str(m["name"]);
             if (name is null || string.IsNullOrWhiteSpace(name) || !names.Add(name)) errors.Add(new($"/measures/{i}/name", "duplicate", "Def_Err_Duplicate", "A measure has a name of its own (the column key)."));
             var fn = EntityJson.Str(m["fn"]);
             if (fn is not null && Derived.Contains(fn)) { CheckDerived(m, fn, $"/measures/{i}", measured, errors); continue; }
             // SCRUM-1250 (E13): a plain measure may count or total only the rows that pass its own where (the record where grammar, with the operator form)
             if (m["where"] is { } measureWhere && !RecordFilter.IsWhere(measureWhere, requireEntry: true))
-                errors.Add(new($"/measures/{i}/where", "wrong-type", "Def_Err_Type", "A measure where is an object of at least one field: a value, or operators (eq, ne, gt, gte, lt, lte, in, notIn, null)."));
+                errors.WrongType($"/measures/{i}/where", "A measure where is an object of at least one field: a value, or operators (eq, ne, gt, gte, lt, lte, in, notIn, null).");
             if (fn is null || !Functions.Contains(fn)) errors.Add(new($"/measures/{i}/fn", "unknown-function", "Def_Err_Type", "fn is count, sum, avg, min, max, share, ratio or expr."));
             else if (m["days"] is { } daysNode)   // SCRUM-1250 (wave 2c)
             {
                 if (fn is "count" or "countDistinct" || daysNode is not JsonObject { Count: 2 } days || !RecordSql.IsName(EntityJson.Str(days["from"])) || !RecordSql.IsName(EntityJson.Str(days["to"])))
-                    errors.Add(new($"/measures/{i}/days", "wrong-type", "Def_Err_Type", "days is { from, to }: two date fields (or aliases of with) of a sum, avg, min or max measure; its value is the days from the first to the second."));
+                    errors.WrongType($"/measures/{i}/days", "days is { from, to }: two date fields (or aliases of with) of a sum, avg, min or max measure; its value is the days from the first to the second.");
                 else if (name is not null) measured.Add(name);
             }
-            else if (fn != "count" && !RecordSql.IsName(EntityJson.Str(m["field"]))) errors.Add(new($"/measures/{i}/field", "required", "Def_Err_Required", $"{fn} reads a number field (field)."));
+            else if (fn != "count" && !RecordSql.IsName(EntityJson.Str(m["field"]))) errors.Required($"/measures/{i}/field", $"{fn} reads a number field (field).");
             else if (name is not null) measured.Add(name);
         }
-        if (parameters["where"] is { } w && w is not JsonObject) errors.Add(new("/where", "wrong-type", "Def_Err_Type", "where is an object: field to value."));
-        foreach (var problem in RecordChildPick.Check(parameters["with"])) errors.Add(new("/with", "wrong-type", "Def_Err_Type", problem));   // SCRUM-1250 (wave 2c)
-        if (parameters["limit"] is { } lim && !(lim is JsonValue lv && lv.TryGetValue<int>(out var limit) && limit is >= 1 and <= 1000))
-            errors.Add(new("/limit", "range", "Def_Err_Range", "limit is a whole number from 1 to 1000: the groups kept after the sort."));
+        if (parameters["where"] is { } w && w is not JsonObject) errors.WrongType("/where", "where is an object: field to value.");
+        foreach (var problem in RecordChildPick.Check(parameters["with"])) errors.WrongType("/with", problem);   // SCRUM-1250 (wave 2c)
+        errors.ExpectRange(parameters["limit"], 1, 1000, "/limit", "limit is a whole number from 1 to 1000: the groups kept after the sort.");
         if (parameters["sort"] is { } srt && (srt is not JsonArray sa || sa.Count is 0 or > 3 || EntityJson.Names(sa).Any(n => !RecordSql.IsName(n.TrimStart('-')))))
-            errors.Add(new("/sort", "invalid-name", "Def_Err_Key", "sort is a list of up to 3 group or measure names, a leading - for descending: the order when the request asks for none."));
+            errors.InvalidName("/sort", "sort is a list of up to 3 group or measure names, a leading - for descending: the order when the request asks for none.");
         if (parameters["filterable"] is { } fl && (fl is not JsonArray || EntityJson.Names(fl).Any(n => !RecordSql.IsName(n))))   // SCRUM-1204
-            errors.Add(new("/filterable", "invalid-name", "Def_Err_Key", "filterable is a list of the field names a page may filter (f.{field})."));
+            errors.InvalidName("/filterable", "filterable is a list of the field names a page may filter (f.{field}).");
         errors.AddRange(AggregateMeasureRows.Validate(parameters));   // SCRUM-1398: the row of totals as a row per measure
         errors.Expect(parameters["as"], n => n is JsonObject second && second.All(x => RecordLookups.Label.IsMatch(x.Key) && groups.Contains(EntityJson.Str(x.Value) ?? "")), "/as", "as maps a second column name (letters and digits) to a field of groupBy.");   // SCRUM-1398
         RecordLookups.Check(parameters, groups, "groupBy fields", errors);   // SCRUM-1028: the label of a lookup group
@@ -243,7 +241,7 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
         if (EntityJson.Str(m["expr"]) is not { } source || !ExpressionCompiler.TryCompile(source, out _, out _, ExprRoots))
             errors.Add(new(at + "/expr", "invalid-expression", "Def_Err_Type", "expr is an expression over measures (the group values and the measures before it) and settings."));
         if (m["settings"] is { } st && (EntityJson.Str(st) is not { } sk || !RecordSql.IsTypeKey(sk)))
-            errors.Add(new(at + "/settings", "invalid-name", "Def_Err_Key", "settings names the record type or model whose newest active row the expression reads."));
+            errors.InvalidName(at + "/settings", "settings names the record type or model whose newest active row the expression reads.");
     }
 
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)

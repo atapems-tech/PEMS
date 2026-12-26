@@ -29,11 +29,11 @@ public sealed class RecordCreateManyAction(IServiceScopeFactory scopes) : Record
         var errors = base.ValidateParameters(parameters).ToList();
         if (parameters is null) return errors;
         if (parameters["limit"] is { } limit && DefinitionChecks.WholeNumber(limit) is not >= 1) errors.Add(new("/limit", "out-of-range", "Def_Err_Range", "limit is a whole number of 1 or more."));
-        if (parameters["sources"] is not JsonArray { Count: >= 1 and <= MaxSources } sources) errors.Add(new("/sources", "required", "Def_Err_Required", $"sources lists 1 to {MaxSources} sources {{ recordType, where, sort, limit, map }} or {{ lines, map }}."));
+        if (parameters["sources"] is not JsonArray { Count: >= 1 and <= MaxSources } sources) errors.Required("/sources", $"sources lists 1 to {MaxSources} sources {{ recordType, where, sort, limit, map }} or {{ lines, map }}.");
         else
             for (var i = 0; i < sources.Count; i++)
                 if (sources[i] is JsonObject source) errors.AddRange(RecordCreateManySources.Check(source, $"/sources/{i}"));
-                else errors.Add(new($"/sources/{i}", "wrong-type", "Def_Err_Type", "A source is an object { recordType, where, sort, limit, map } or { lines, map }."));
+                else errors.WrongType($"/sources/{i}", "A source is an object { recordType, where, sort, limit, map } or { lines, map }.");
         return errors;
     }
 

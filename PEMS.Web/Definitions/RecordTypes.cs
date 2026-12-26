@@ -316,7 +316,7 @@ public sealed class RecordTypeKind : IDefinitionKind
     {
         var errors = new List<DefinitionFieldError>();
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [new("", "wrong-type", "Def_Err_Type", "A record type is an object.")];
-        foreach (var name in CatalogInputs.Of("record-type").Unknown(root)) errors.Unknown("/" + name, $"'{name}' is not a property of a record type.");
+        errors.ExpectKnown(root, CatalogInputs.Of("record-type"), "", "a property of a record type");
         if (root["fields"] is not JsonArray { Count: > 0 } fields)
         {
             errors.Required("/fields", "A record type has at least one field.");
@@ -339,7 +339,7 @@ public sealed class RecordTypeKind : IDefinitionKind
         RecordRules.Validate(root["rules"], model, errors);   // SCRUM-1007
         RecordSearch.Validate(root["search"], model, errors);   // SCRUM-1014
         RecordReminders.Validate(root["reminders"], model, errors);   // SCRUM-1210
-        if (root["titleField"] is { } tf && (EntityJson.Str(tf) is not { } title || !names.Contains(title))) errors.Add(new("/titleField", "unknown-field", "Def_Err_UnknownField", "titleField is one of the fields."));
+        if (root["titleField"] is { } tf && (EntityJson.Str(tf) is not { } title || !names.Contains(title))) errors.UnknownField("/titleField", "titleField is one of the fields.");
         errors.Expect(root["permissions"], p => p is JsonObject, "/permissions", "permissions is an object { read, create, edit, delete }.");
         foreach (var (verb, permission) in root["permissions"] as JsonObject ?? [])
             if (!CatalogInputs.Of("record-type.permissions").Contains(verb) || EntityJson.Str(permission) is not { } named || !RecordSql.Permission.IsMatch(named))
@@ -353,9 +353,9 @@ public sealed class RecordTypeKind : IDefinitionKind
     /// <summary>One field: its name (it joins <paramref name="names"/>), its type and the properties of that type.</summary>
     private static void CheckField(JsonObject f, string at, HashSet<string> names, RecordType model, List<DefinitionFieldError> errors)
     {
-        foreach (var property in FieldProperties.Unknown(f)) errors.Unknown($"{at}/{property}", $"'{property}' is not a property of a field.");
+        errors.ExpectKnown(f, FieldProperties, at, "a property of a field");
         var name = EntityJson.Str(f["name"]);
-        if (name is null || !RecordSql.FieldName.IsMatch(name)) errors.Add(new($"{at}/name", "invalid-name", "Def_Err_Key", "A field name starts with a small letter and has letters and digits only (at most 64)."));
+        if (name is null || !RecordSql.FieldName.IsMatch(name)) errors.InvalidName($"{at}/name", "A field name starts with a small letter and has letters and digits only (at most 64).");
         else if (RecordSql.IsReserved(name)) errors.Add(new($"{at}/name", "reserved", "Def_Err_Key", $"'{name}' is a system column of every record type."));
         else if (!names.Add(name)) errors.Add(new($"{at}/name", "duplicate", "Def_Err_Duplicate", $"The field '{name}' is declared twice (names are compared without case)."));
         var type = EntityJson.Str(f["type"]);
@@ -451,7 +451,7 @@ public sealed class RecordTypeKind : IDefinitionKind
         ValidateListPage(root, errors);
         errors.Expect(root["defaults"], d => d is JsonObject, "/defaults", "defaults is an object: field to value.");
         foreach (var (name, _) in root["defaults"] as JsonObject ?? [])
-            if (RecordFields.Of(model, name) is null) errors.Add(new("/defaults", "unknown-field", "Def_Err_UnknownField", $"'{name}' is not a field of the record type."));
+            if (RecordFields.Of(model, name) is null) errors.UnknownField("/defaults", $"'{name}' is not a field of the record type.");
         ValidateUnique(root["unique"], model, errors);
     }
 
@@ -469,16 +469,16 @@ public sealed class RecordTypeKind : IDefinitionKind
     {
         if (node is null) return;
         var (en, fa) = type.IsModel ? ("model", "مدل") : ("record type", "نوع رکورد");
-        if (node is not JsonArray unique) { errors.Add(new("/unique", "wrong-type", "Def_Err_Type", Both("unique is a list of rules.", "unique فهرستی از قاعده‌هاست."))); return; }
+        if (node is not JsonArray unique) { errors.WrongType("/unique", Both("unique is a list of rules.", "unique فهرستی از قاعده‌هاست.")); return; }
         for (var i = 0; i < unique.Count; i++)
         {
             if (unique[i] is not JsonObject rule || EntityJson.Names(rule["fields"]).Count == 0)
             {
-                errors.Add(new($"/unique/{i}", "wrong-type", "Def_Err_Type", Both("A unique rule is { fields, message, ignoreEmpty, where }, with one field or more.", "قاعده‌ی یکتایی { fields, message, ignoreEmpty, where } است، با یک فیلد یا بیشتر.")));
+                errors.WrongType($"/unique/{i}", Both("A unique rule is { fields, message, ignoreEmpty, where }, with one field or more.", "قاعده‌ی یکتایی { fields, message, ignoreEmpty, where } است، با یک فیلد یا بیشتر."));
                 continue;
             }
             foreach (var n in EntityJson.Names(rule["fields"]))
-                if (RecordFields.Of(type, n) is null) errors.Add(new($"/unique/{i}/fields", "unknown-field", "Def_Err_UnknownField", Both($"'{n}' is not a field of the {en}.", $"«{n}» فیلدی از این {fa} نیست.")));
+                if (RecordFields.Of(type, n) is null) errors.UnknownField($"/unique/{i}/fields", Both($"'{n}' is not a field of the {en}.", $"«{n}» فیلدی از این {fa} نیست."));
             errors.Expect(rule["where"], w => w is JsonObject, $"/unique/{i}/where", Both("where is an object: field to value.", "where یک شیء است: فیلد به مقدار."));
             if (rule["message"] is { } msg) RefusalTexts.Check(msg, $"/unique/{i}/message", ["values"], errors);
             errors.Expect(rule["ignoreEmpty"], IsYesNo, $"/unique/{i}/ignoreEmpty", Both("ignoreEmpty is true or false.", "ignoreEmpty درست یا نادرست است."));

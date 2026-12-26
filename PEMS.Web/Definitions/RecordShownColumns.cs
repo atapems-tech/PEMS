@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text.Json.Nodes;
 using PEMS.Application.Grids;
 
@@ -86,7 +85,7 @@ public static class RecordShownColumns
             || RecordLookupPaths.ParentOf(target) is not { } parent || label is not { Length: > 0 } || RecordFields.Of(target, label) is not { } shown) return null;
         if (target.Field(label)?.CanRead(roles) == false || await RecordAccess.ReaderAsync(services, target, EntityJson.Str(lookup[RecordAccess.Permission]), roles, ct) is not { } seen) return new Column(NoValue, shown);
         target = seen;
-        string Param(object? value) { sqlParameters.Add(value); return "@p" + (sqlParameters.Count - 1).ToString(CultureInfo.InvariantCulture); }
+        string Param(object? value) => RecordDb.Param(sqlParameters, value);
         var visible = RecordRowAccess.Condition(target, roles, userName, Param);
         return new Column(PathValue(target, parent, label, culture, visible, Param(RecordLookupPaths.Separator(lookup[RecordLookupPaths.Property])), field == "id" ? RecordSql.Sys(type, "id") : RecordSql.Column(type, field)), shown);
     }

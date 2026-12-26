@@ -32,7 +32,6 @@ public static class RecordUpserts
 {
     public const int MaxKey = 4;
     public static readonly IReadOnlyCollection<string> Roots = ["values"];
-    private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
 
     public static bool Has(JsonObject? parameters) => parameters?["key"] is JsonArray { Count: > 0 };
 
@@ -41,16 +40,16 @@ public static class RecordUpserts
         var hasKey = parameters["key"] is not null;
         if (parameters["key"] is { } key)
         {
-            if (key is not JsonArray list || list.Count is 0 or > MaxKey || list.Any(k => !RecordSql.IsName(EntityJson.Str(k)))) errors.Add(new("/key", "wrong-type", "Def_Err_Type", $"key is a list of 1 to {MaxKey} fields: the row that holds the posted values of them is the row of the save."));
+            if (key is not JsonArray list || list.Count is 0 or > MaxKey || list.Any(k => !RecordSql.IsName(EntityJson.Str(k)))) errors.WrongType("/key", $"key is a list of 1 to {MaxKey} fields: the row that holds the posted values of them is the row of the save.");
             else foreach (var name in EntityJson.Names(key).Where(n => !MapOf(parameters).Any(m => EntityJson.Str(m.Value) == n)))
-                errors.Add(new("/key", "unknown-field", "Def_Err_UnknownField", $"'{name}' is not written by map: a key field takes its value from the form."));
+                errors.UnknownField("/key", $"'{name}' is not written by map: a key field takes its value from the form.");
         }
-        if (parameters["onExisting"] is { } on && (!hasKey || EntityJson.Str(on) is not ("update" or "keep" or "refuse"))) errors.Add(new("/onExisting", "wrong-type", "Def_Err_Type", "onExisting is update, keep or refuse, with key."));
-        if (parameters["keyWhere"] is { } keyWhere && (!hasKey || keyWhere is not JsonObject { Count: > 0 } kw || kw.Any(w => !RecordSql.IsName(w.Key) || w.Value is JsonObject or JsonArray))) errors.Add(new("/keyWhere", "wrong-type", "Def_Err_Type", "keyWhere is an object of field to value, with key: only the rows that hold them are the row of the save."));   // SCRUM-1080
-        if (parameters["existsMessage"] is { } message) { if (!hasKey) errors.Add(new("/existsMessage", "wrong-type", "Def_Err_Type", "existsMessage goes with key.")); else DataSourceDefinitionKind.CheckLabel(message, "/existsMessage", errors); }
+        if (parameters["onExisting"] is { } on && (!hasKey || EntityJson.Str(on) is not ("update" or "keep" or "refuse"))) errors.WrongType("/onExisting", "onExisting is update, keep or refuse, with key.");
+        if (parameters["keyWhere"] is { } keyWhere && (!hasKey || keyWhere is not JsonObject { Count: > 0 } kw || kw.Any(w => !RecordSql.IsName(w.Key) || w.Value is JsonObject or JsonArray))) errors.WrongType("/keyWhere", "keyWhere is an object of field to value, with key: only the rows that hold them are the row of the save.");   // SCRUM-1080
+        if (parameters["existsMessage"] is { } message) { if (!hasKey) errors.WrongType("/existsMessage", "existsMessage goes with key."); else DataSourceDefinitionKind.CheckLabel(message, "/existsMessage", errors); }
         if (parameters["remove"] is { } remove)
         {
-            if (!hasKey || EntityJson.Str(remove) is not { Length: > 0 and <= 2000 } expression) errors.Add(new("/remove", "wrong-type", "Def_Err_Type", "remove is an expression over the posted values, with key."));
+            if (!hasKey || EntityJson.Str(remove) is not { Length: > 0 and <= 2000 } expression) errors.WrongType("/remove", "remove is an expression over the posted values, with key.");
             else if (!ExpressionCompiler.TryCompile(expression, out _, out var error, Roots)) errors.Add(new("/remove", error!.Code, "Def_Err_Expression", error.Message));
         }
     }
@@ -61,7 +60,7 @@ public static class RecordUpserts
     public static (string Sql, List<object?> Parameters) FindSql(RecordType type, IReadOnlyList<string> key, IReadOnlyDictionary<string, object?> values, JsonObject? where = null)
     {
         var parameters = new List<object?>();
-        var fixedWhere = where is null ? null : RecordRowAccess.WhereCondition(type, where, null, v => { parameters.Add(v); return "@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture); });   // SCRUM-1080: keyWhere
+        var fixedWhere = where is null ? null : RecordRowAccess.WhereCondition(type, where, null, v => RecordDb.Param(parameters, v));   // SCRUM-1080: keyWhere
         var conditions = key.Select(k =>
         {
             if (values.GetValueOrDefault(k) is null or "") return RecordSql.Column(type, k) + " IS NULL";
@@ -141,17 +140,17 @@ public static class RecordSeeds
         var names = new HashSet<string>(StringComparer.Ordinal);
         if (parameters["seed"] is { } seed)
         {
-            if (seed is not JsonArray list || list.Count is 0 or > MaxSeeds) errors.Add(new("/seed", "wrong-type", "Def_Err_Type", $"seed is a list of 1 to {MaxSeeds} rows {{ recordType, parent, as, values }}."));
+            if (seed is not JsonArray list || list.Count is 0 or > MaxSeeds) errors.WrongType("/seed", $"seed is a list of 1 to {MaxSeeds} rows {{ recordType, parent, as, values }}.");
             else for (var i = 0; i < list.Count; i++)
             {
                 var at = $"/seed/{i}";
                 if (list[i] is not JsonObject row || !RecordSql.IsTypeKey(EntityJson.Str(row["recordType"])) || !RecordSql.IsName(EntityJson.Str(row["parent"])) || row["values"] is not JsonObject values
                     || row.Any(p => !CatalogInputs.Of("seed.row").Contains(p.Key)))
-                { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A seed row is { recordType, parent, as, values }: a model, its lookup to the new record, a name for later rows, and its values.")); continue; }
+                { errors.WrongType(at, "A seed row is { recordType, parent, as, values }: a model, its lookup to the new record, a name for later rows, and its values."); continue; }
                 foreach (var (field, value) in values)
                 {
-                    if (!RecordSql.IsName(field) || value is JsonObject or JsonArray) errors.Add(new($"{at}/values/{field}", "wrong-type", "Def_Err_Type", "A seed value is a field to a text, a number, true or false, seed:name or field:posted-name."));
-                    else if (EntityJson.Str(value) is { } posted && posted.StartsWith(Posted, StringComparison.Ordinal) && !RecordSql.IsName(posted[Posted.Length..])) errors.Add(new($"{at}/values/{field}", "wrong-type", "Def_Err_Type", "field: names a posted value (field:name)."));
+                    if (!RecordSql.IsName(field) || value is JsonObject or JsonArray) errors.WrongType($"{at}/values/{field}", "A seed value is a field to a text, a number, true or false, seed:name or field:posted-name.");
+                    else if (EntityJson.Str(value) is { } posted && posted.StartsWith(Posted, StringComparison.Ordinal) && !RecordSql.IsName(posted[Posted.Length..])) errors.WrongType($"{at}/values/{field}", "field: names a posted value (field:name).");
                     else if (EntityJson.Str(value) is { } text && text.StartsWith(Reference, StringComparison.Ordinal) && !names.Contains(text[Reference.Length..]))
                         errors.Add(new($"{at}/values/{field}", "unknown-step", "Def_Err_UnknownField", $"'{text[Reference.Length..]}' is not an earlier seed row (as)."));
                 }
@@ -162,7 +161,7 @@ public static class RecordSeeds
         {
             if (pairsNode is not JsonObject pairs || !RecordSql.IsTypeKey(EntityJson.Str(pairs["recordType"])) || !RecordSql.IsName(EntityJson.Str(pairs["parent"])) || !RecordSql.IsName(EntityJson.Str(pairs["from"]))
                 || !RecordSql.IsName(EntityJson.Str(pairs["to"])) || pairs["of"] is not JsonArray of || of.Count is < 2 or > MaxPairsOf || pairs.Any(p => !CatalogInputs.Of("seed.pairs").Contains(p.Key)))
-                errors.Add(new("/seedPairs", "wrong-type", "Def_Err_Type", $"seedPairs is {{ recordType, parent, of, from, to }}: every ordered pair of the 2 to {MaxPairsOf} seed rows named in of."));
+                errors.WrongType("/seedPairs", $"seedPairs is {{ recordType, parent, of, from, to }}: every ordered pair of the 2 to {MaxPairsOf} seed rows named in of.");
             else foreach (var name in EntityJson.Names(of).Where(n => !names.Contains(n)))
                 errors.Add(new("/seedPairs/of", "unknown-step", "Def_Err_UnknownField", $"'{name}' is not a seed row (as)."));
         }
@@ -226,34 +225,33 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
     /// <summary>SCRUM-1250 (ERP round 1): <c>"optional": true</c> - a match that finds no row is not a refusal: the step is done with <c>found</c> = false and no field (a later step's <c>when</c> reads it).</summary>
     public const string Optional = "optional", Found = "found";
     /// <summary>SCRUM-1069: <c>"allRows": true</c> - a match reads the rows its where keeps, whoever may see them (a check over records of other users), as <c>allRows</c> of a grid source; the read right of the model is still asked.</summary>
-    private static bool AllRows(JsonObject p) => p["allRows"] is JsonValue v && v.TryGetValue<bool>(out var all) && all;
-    private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
+    private static bool AllRows(JsonObject p) => On(p["allRows"]);
 
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
         if (parameters is null) return errors;
-        foreach (var p in parameters) if (!Properties.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of record.read."));
+        errors.ExpectKnown(parameters, Properties, "", "a parameter of record.read");
         RecordAccess.CheckPermission(parameters[RecordAccess.Permission], "/permission", errors);   // SCRUM-1364: the row is read under this permission, not under the model's read right and row access
         if (parameters["match"] is { } m)
         {
             if (m is not JsonObject match || match.Count == 0 || match.Any(x => !RecordSql.IsName(x.Key) || EntityJson.Str(x.Value) is not { Length: > 0 }))
-                errors.Add(new("/match", "wrong-type", "Def_Err_Type", "match is an object: a field of the record to the name of a value of the step."));
+                errors.WrongType("/match", "match is an object: a field of the record to the name of a value of the step.");
         }
-        else if (parameters["order"] is not null || parameters["desc"] is not null || parameters["where"] is not null) errors.Add(new("/match", "required", "Def_Err_Required", "where, order and desc pick among the rows of a match; without match the posted id names the row."));
-        if (parameters["where"] is { } w && !RecordFilter.IsWhere(w)) errors.Add(new("/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape));
-        if (parameters["order"] is { } o && !RecordSql.IsName(EntityJson.Str(o))) errors.Add(new("/order", "invalid-name", "Def_Err_Key", "order is a field of the record."));
-        if (parameters["desc"] is { } d && !(d is JsonValue dv && dv.TryGetValue<bool>(out _))) errors.Add(new("/desc", "wrong-type", "Def_Err_Type", "desc is true or false."));
+        else if (parameters["order"] is not null || parameters["desc"] is not null || parameters["where"] is not null) errors.Required("/match", "where, order and desc pick among the rows of a match; without match the posted id names the row.");
+        errors.ExpectWhere(parameters["where"], "/where");
+        if (parameters["order"] is { } o && !RecordSql.IsName(EntityJson.Str(o))) errors.InvalidName("/order", "order is a field of the record.");
+        errors.Expect(parameters["desc"], IsYesNo, "/desc", "desc is true or false.");
         RecordReadPick.Check(parameters, errors);   // SCRUM-1350: orderExpr, agree
         RecordGates.CheckParameter(parameters, errors);   // SCRUM-1250 (ERP round 1): "gate" names a row gate of the model; the row read must pass it (a read that is a right check)
         // SCRUM-1250 (wave 2): "missing": { fa, en } - what the step answers when no row of the match fits the where (a read that is a check: "a review is running")
         // SCRUM-1250 (ERP round 1): and without a match, what the step answers when the posted id names no row the user sees (in place of "The record no longer exists.")
         if (parameters["missing"] is { } missing) DataSourceDefinitionKind.CheckLabel(missing, "/missing", errors);
-        if (parameters["allRows"] is { } every && (parameters["match"] is null || parameters["where"] is null || !(every is JsonValue ev && ev.TryGetValue<bool>(out _))))
-            errors.Add(new("/allRows", "wrong-type", "Def_Err_Type", "allRows is true or false, on a read with match and a where that says which rows may be read."));
-        if (parameters[Optional] is { } optional && (parameters["match"] is null || parameters["missing"] is not null || !(optional is JsonValue ov && ov.TryGetValue<bool>(out _))))
-            errors.Add(new("/" + Optional, "wrong-type", "Def_Err_Type", "optional is true or false, on a read with match and without missing: no row is then not a refusal."));
+        if (parameters["allRows"] is { } every && (parameters["match"] is null || parameters["where"] is null || !IsYesNo(every)))
+            errors.WrongType("/allRows", "allRows is true or false, on a read with match and a where that says which rows may be read.");
+        if (parameters[Optional] is { } optional && (parameters["match"] is null || parameters["missing"] is not null || !IsYesNo(optional)))
+            errors.WrongType("/" + Optional, "optional is true or false, on a read with match and without missing: no row is then not a refusal.");
         return errors;
     }
 
@@ -295,7 +293,7 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
             filter.Add(value is null ? RecordSql.Column(type, name) + " IS NULL" : RecordSql.Column(type, name) + " = " + filter.Param(value));
         }
         var id = RecordSql.Sys(type, "id");
-        var desc = p["desc"] is JsonValue dv && dv.TryGetValue<bool>(out var down) && down ? " DESC" : "";
+        var desc = On(p["desc"]) ? " DESC" : "";
         var order = RecordReadPick.Order(type, p, desc.Length > 0) is { } byExpression ? byExpression : EntityJson.Str(p["order"]) is { } o && RecordFields.Of(type, o) is not null ? $"{RecordSql.Column(type, o)}{desc}, {id}{desc}" : id + desc;
         return ($"SELECT TOP (1) {id} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {order};", parameters);
     }
@@ -326,7 +324,7 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
             id = int.TryParse(invocation.Values.GetValueOrDefault("id"), NumberStyles.None, CultureInfo.InvariantCulture, out var posted) && posted > 0 ? posted : null;
             if (id is { } asked && !await RecordRowAccess.CanSeeAsync(db, type, asked, invocation.Roles, invocation.UserName, ct)) return notFound;
         }
-        if (id is null && p["match"] is JsonObject && p[Optional] is JsonValue optional && optional.TryGetValue<bool>(out var may) && may)
+        if (id is null && p["match"] is JsonObject && On(p[Optional]))
             return ActionOutcome.Done(null, null, new Dictionary<string, string?>(StringComparer.Ordinal) { [Found] = "false" });
         if (id is not { } found || await RecordFields.RowAsync(db, type, found, ct) is not { } row) return notFound;
         if (await RecordReadPick.RefusalAsync(db, type, invocation, row, ct) is { } differs) return differs;   // SCRUM-1350: agree

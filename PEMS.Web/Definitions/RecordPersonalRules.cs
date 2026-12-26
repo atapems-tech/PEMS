@@ -29,24 +29,24 @@ public static class RecordPersonalRules
 
     public static void Check(JsonObject effect, string at, List<DefinitionFieldError> errors, Action<JsonNode, string> effects)
     {
-        if (!Slug.TryParseKey(SlugKinds.Model, KindChecks.Str(effect["model"]), out _, out _, out _)) errors.Add(new(at + "/model", "required", "Def_Err_Required", "A personal-rules effect names the model of the rules as module.model (slugs)."));
-        if (effect["where"] is { } where && where is not JsonObject) errors.Add(new(at + "/where", "wrong-type", "Def_Err_Type", "where is an object: a field of the rules to a value."));
-        if (effect["rules"] is not JsonObject rules) { errors.Add(new(at + "/rules", "required", "Def_Err_Required", "rules is { owner, to, order, when, lookups, set, then }.")); return; }
+        if (!Slug.TryParseKey(SlugKinds.Model, KindChecks.Str(effect["model"]), out _, out _, out _)) errors.Required(at + "/model", "A personal-rules effect names the model of the rules as module.model (slugs).");
+        if (effect["where"] is { } where && where is not JsonObject) errors.WrongType(at + "/where", "where is an object: a field of the rules to a value.");
+        if (effect["rules"] is not JsonObject rules) { errors.Required(at + "/rules", "rules is { owner, to, order, when, lookups, set, then }."); return; }
         KindChecks.UnknownProperties(rules, at + "/rules", Properties, errors);
-        if (!Slug.IsValid(KindChecks.Str(rules["owner"]))) errors.Add(new(at + "/rules/owner", "required", "Def_Err_Required", "owner is the field of a rule that holds the user id of its owner."));
-        if (rules["order"] is { } order && !Slug.IsValid(KindChecks.Str(order))) errors.Add(new(at + "/rules/order", "invalid-name", "Def_Err_Key", "order is a field of a rule."));
-        if (rules["to"] is null) errors.Add(new(at + "/rules/to", "required", "Def_Err_Required", "to names whose rules run (the targets of a notify effect)."));
+        if (!Slug.IsValid(KindChecks.Str(rules["owner"]))) errors.Required(at + "/rules/owner", "owner is the field of a rule that holds the user id of its owner.");
+        if (rules["order"] is { } order && !Slug.IsValid(KindChecks.Str(order))) errors.InvalidName(at + "/rules/order", "order is a field of a rule.");
+        if (rules["to"] is null) errors.Required(at + "/rules/to", "to names whose rules run (the targets of a notify effect).");
         else RecordNotify.Check(new JsonObject { ["to"] = rules["to"]!.DeepClone() }, at + "/rules", errors);
         if (rules["when"] is { } when) CheckWhen(when, at + "/rules/when", errors);
         if (rules["lookups"] is { } lookups && !(lookups is JsonObject { Count: >= 1 and <= MaxLookups } named && named.All(l => RecordLookups.IsName(l.Key) && Slug.IsValid(KindChecks.Str(l.Value)))))
-            errors.Add(new(at + "/rules/lookups", "wrong-type", "Def_Err_Type", $"lookups is an object of 1 to {MaxLookups} names, each a lookup field of a rule."));
-        if (rules["set"] is { } set && set is not JsonObject { Count: > 0 }) errors.Add(new(at + "/rules/set", "wrong-type", "Def_Err_Type", "set is an object: a field of the rule to an expression."));
-        if (rules["then"] is not JsonArray { Count: >= 1 and <= MaxThen } then) { errors.Add(new(at + "/rules/then", "required", "Def_Err_Required", $"then is a list of 1 to {MaxThen} effects.")); return; }
+            errors.WrongType(at + "/rules/lookups", $"lookups is an object of 1 to {MaxLookups} names, each a lookup field of a rule.");
+        if (rules["set"] is { } set && set is not JsonObject { Count: > 0 }) errors.WrongType(at + "/rules/set", "set is an object: a field of the rule to an expression.");
+        if (rules["then"] is not JsonArray { Count: >= 1 and <= MaxThen } then) { errors.Required(at + "/rules/then", $"then is a list of 1 to {MaxThen} effects."); return; }
         for (var i = 0; i < then.Count; i++)
         {
             var e = $"{at}/rules/then/{i}";
             if (then[i] is not JsonObject one || !ThenKinds.Contains(KindChecks.Str(one["kind"]))) { errors.Add(new(e + "/kind", "unknown-kind", "Def_Err_Type", "kind is one of " + string.Join(", ", ThenKinds) + ".")); continue; }
-            if (one["subordinate"] is { } below && !Slug.IsValid(KindChecks.Str(below))) errors.Add(new(e + "/subordinate", "invalid-name", "Def_Err_Key", "subordinate is the field of the rule that holds an employee."));
+            if (one["subordinate"] is { } below && !Slug.IsValid(KindChecks.Str(below))) errors.InvalidName(e + "/subordinate", "subordinate is the field of the rule that holds an employee.");
             if (one["when"] is { } only && KindChecks.Str(one["kind"]) != "notify") CheckWhen(only, e + "/when", errors);
         }
         effects(new JsonArray(then.OfType<JsonObject>().Select(t => { var copy = (JsonObject)t.DeepClone(); copy.Remove("subordinate"); if (KindChecks.Str(copy["kind"]) != "notify") copy.Remove("when"); return (JsonNode)copy; }).ToArray()), at + "/rules/then");
@@ -54,7 +54,7 @@ public static class RecordPersonalRules
 
     private static void CheckWhen(JsonNode when, string at, List<DefinitionFieldError> errors)
     {
-        if (KindChecks.Str(when) is not { Length: > 0 and <= 4000 } source) errors.Add(new(at, "wrong-type", "Def_Err_Type", "when is an expression over row, record, user and lookups."));
+        if (KindChecks.Str(when) is not { Length: > 0 and <= 4000 } source) errors.WrongType(at, "when is an expression over row, record, user and lookups.");
         else if (!ExpressionCompiler.TryCompile(source, out _, out var error, Roots)) errors.Add(new(at, error!.Code, "Def_Err_Expression", error.Message));
     }
 

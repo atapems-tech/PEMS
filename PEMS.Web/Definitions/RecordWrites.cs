@@ -316,8 +316,8 @@ public static class RecordWrites
         var conditions = new List<string> { $"{e.Key} = {RecordDb.Param(parameters, id)}" };
         foreach (var (property, value) in mustExist["where"] as JsonObject ?? [])
         {
-            if (!e.Columns.TryGetValue(property, out var column) || value is not JsonValue v) return null;
-            conditions.Add($"{column} = {RecordDb.Param(parameters, v.TryGetValue<bool>(out var b) ? b : v.TryGetValue<decimal>(out var d) ? d : EntityJson.Str(v))}");
+            if (!e.Columns.TryGetValue(property, out var column) || value is not JsonValue) return null;
+            conditions.Add($"{column} = {RecordDb.Param(parameters, ModelFlowRouting.Plain(value))}");
         }
         return $"SELECT TOP (1) {e.Key} FROM {e.Table} WHERE {string.Join(" AND ", conditions)};";
     }
@@ -418,7 +418,7 @@ public static class RecordWrites
         foreach (var (fields, rule) in rules)
         {
             var values = fields.Select(f => row.GetValueOrDefault(f)).ToList();
-            var ignoreEmpty = rule is null || rule["ignoreEmpty"] is JsonValue ie && ie.TryGetValue<bool>(out var skip) && skip;
+            var ignoreEmpty = rule is null || On(rule["ignoreEmpty"]);
             if (ignoreEmpty && values.Any(v => v is null or "")) continue;
             var exists = RecordListUnique.Is(rule) && await RecordListUnique.TakenAsync(db, type, rule!, values[0], self, userName, ct);   // SCRUM-1398
             foreach (var compared in RecordListUnique.Is(rule) ? [] : UniqueOrders(rule, values))   // SCRUM-1250 (wave 2, P22): a symmetric rule also asks the pair the other way round

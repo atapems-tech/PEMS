@@ -15,7 +15,7 @@ public static class RecordEndlessWhere
     public const string Key = "endless";
 
     /// <summary>The operand of <see cref="Key"/> as a definition writes it: true.</summary>
-    public static bool IsShape(JsonNode? operand) => operand is JsonValue v && v.TryGetValue<bool>(out var on) && on;
+    public static bool IsShape(JsonNode? operand) => On(operand);
 
     /// <summary>Whether a where has an entry of this part at its top level.</summary>
     public static bool Has(JsonObject where) => where.Any(w => w.Value is JsonObject o && o.ContainsKey(Key));
@@ -56,7 +56,7 @@ public static class RecordEndlessWhere
     /// <summary>The condition of a resolved entry on the id column of the rows; "1 = 0" for no row, and for an entry that was not resolved.</summary>
     public static string Sql(string idColumn, JsonNode? operand)
     {
-        var ids = (operand as JsonArray ?? []).Select(i => i is JsonValue v && v.TryGetValue<int>(out var id) ? id : (int?)null).OfType<int>().ToList();
+        var ids = (operand as JsonArray ?? []).Select(WholeNumber).OfType<int>().ToList();
         return ids.Count == 0 ? "1 = 0" : $"{idColumn} IN ({string.Join(", ", ids.Select(i => i.ToString(CultureInfo.InvariantCulture)))})";
     }
 }

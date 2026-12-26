@@ -27,7 +27,6 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : IActio
     public static readonly IReadOnlyCollection<string> Roots = ["row", "values"];
     private static readonly CatalogInputs Properties = CatalogInputs.Of("action:record.create-rows"),
         StartProperties = CatalogInputs.Of("action:record.create-rows.start");
-    private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
     private static readonly TranslatableText Denied = Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید.");
 
     public string Key => HandlerKey;
@@ -37,30 +36,30 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : IActio
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
-        if (parameters is null || !RecordSql.IsTypeKey(EntityJson.Str(parameters["recordType"]))) { errors.Add(new("/recordType", "required", "Def_Err_Required", "recordType is the key of a record type or model.")); if (parameters is null) return errors; }
-        foreach (var name in Properties.Unknown(parameters)) errors.Add(new("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a parameter of record.create-rows."));
+        if (parameters is null || !RecordSql.IsTypeKey(EntityJson.Str(parameters["recordType"]))) { errors.Required("/recordType", "recordType is the key of a record type or model."); if (parameters is null) return errors; }
+        errors.ExpectKnown(parameters, Properties, "", "a parameter of record.create-rows");
         RecordGates.CheckParameter(parameters, errors);
         RowsReadStep.CheckSource(parameters, MaxRows, errors);
         RowsInBatches.Check(parameters, errors);
         void Expression(JsonNode? node, string at)
         {
-            if (EntityJson.Str(node) is not { Length: > 0 and <= 4000 } source) errors.Add(new(at, "wrong-type", "Def_Err_Type", "An expression over row and values is expected."));
+            if (EntityJson.Str(node) is not { Length: > 0 and <= 4000 } source) errors.WrongType(at, "An expression over row and values is expected.");
             else if (!ExpressionCompiler.TryCompile(source, out _, out var problem, Roots)) errors.Add(new(at, problem!.Code, "Def_Err_Expression", problem.Message));
         }
         if (parameters["where"] is { } where) Expression(where, "/where");
-        if (parameters["values"] is not JsonObject { Count: > 0 } values) errors.Add(new("/values", "required", "Def_Err_Required", "values maps a field of the record to an expression over row and values."));
+        if (parameters["values"] is not JsonObject { Count: > 0 } values) errors.Required("/values", "values maps a field of the record to an expression over row and values.");
         else foreach (var (field, node) in values)
         {
-            if (!RecordSql.IsName(field)) errors.Add(new("/values/" + field, "invalid-name", "Def_Err_Key", "values names fields of the record."));
+            if (!RecordSql.IsName(field)) errors.InvalidName("/values/" + field, "values names fields of the record.");
             Expression(node, "/values/" + field);
         }
         if (parameters["empty"] is { } empty) DataSourceDefinitionKind.CheckLabel(empty, "/empty", errors);
         if (parameters[Start] is JsonObject start)
         {
-            foreach (var name in StartProperties.Unknown(start)) errors.Add(new("/start/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a part of start."));
+            errors.ExpectKnown(start, StartProperties, "/start", "a part of start");
             errors.AddRange(new WorkflowStartAction(scopes).ValidateParameters(StartOf(parameters)).Select(e => e with { Pointer = "/" + Start + e.Pointer }));
         }
-        else if (parameters[Start] is not null) errors.Add(new("/start", "wrong-type", "Def_Err_Type", "start is the workflow each new record starts: the parameters of workflow.start without recordType."));
+        else if (parameters[Start] is not null) errors.WrongType("/start", "start is the workflow each new record starts: the parameters of workflow.start without recordType.");
         return errors;
     }
 

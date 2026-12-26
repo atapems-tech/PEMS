@@ -22,7 +22,7 @@ public static class RecordTakes
         if (parameters?[Parameter] is not { } node) return;
         if (node is not JsonObject entries || entries.Count is 0 or > MaxEntries)
         {
-            errors.Add(new("/" + Parameter, "wrong-type", "Def_Err_Type", $"takes is an object of 1 to {MaxEntries} entries: posted name to {{ when, permission }}."));
+            errors.WrongType("/" + Parameter, $"takes is an object of 1 to {MaxEntries} entries: posted name to {{ when, permission }}.");
             return;
         }
         foreach (var (name, value) in entries)
@@ -30,11 +30,11 @@ public static class RecordTakes
             var at = $"/{Parameter}/{name}";
             if (!RecordSql.IsName(name) || value is not JsonObject o || o.Any(p => !Properties.Contains(p.Key)) || o.Count == 0)
             {
-                errors.Add(new(at, "wrong-type", "Def_Err_Type", "A takes entry is { when, permission } for a posted name; it names at least one of them."));
+                errors.WrongType(at, "A takes entry is { when, permission } for a posted name; it names at least one of them.");
                 continue;
             }
             if (o["permission"] is { } permission && !(EntityJson.Str(permission) is { } text && PermissionName.IsMatch(text)))
-                errors.Add(new(at + "/permission", "invalid-name", "Def_Err_Key", "permission is Module.Action."));
+                errors.InvalidName(at + "/permission", "permission is Module.Action.");
             if (o["when"] is { } when && (EntityJson.Str(when) is not { Length: > 0 } expression || !ExpressionCompiler.TryCompile(expression, out _, out var ex, EntityJson.RuleRoots)))
                 errors.Add(new(at + "/when", "invalid-expression", "Def_Err_Expression", "when is an expression over values and user."));
         }

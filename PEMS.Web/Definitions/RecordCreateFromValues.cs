@@ -31,17 +31,17 @@ public static class RecordCreateFromValues
     {
         if (parameters[Values] is { } node)
         {
-            if (node is not JsonObject { Count: > 0 and <= MaxValues } values) errors.Add(new("/" + Values, "wrong-type", "Def_Err_Type", $"values is an object of 1 to {MaxValues} child fields, each with an expression over source and values."));
+            if (node is not JsonObject { Count: > 0 and <= MaxValues } values) errors.WrongType("/" + Values, $"values is an object of 1 to {MaxValues} child fields, each with an expression over source and values.");
             else foreach (var (name, expression) in values)
             {
-                if (!RecordSql.IsName(name)) errors.Add(new($"/{Values}/{name}", "invalid-name", "Def_Err_Key", "values names fields of the child record."));
-                if (EntityJson.Str(expression) is not { Length: > 0 and <= 2000 } text) errors.Add(new($"/{Values}/{name}", "wrong-type", "Def_Err_Type", "A value is an expression over source and values."));
+                if (!RecordSql.IsName(name)) errors.InvalidName($"/{Values}/{name}", "values names fields of the child record.");
+                if (EntityJson.Str(expression) is not { Length: > 0 and <= 2000 } text) errors.WrongType($"/{Values}/{name}", "A value is an expression over source and values.");
                 else if (!ExpressionCompiler.TryCompile(text, out _, out var problem, Roots)) errors.Add(new($"/{Values}/{name}", problem!.Code, "Def_Err_Expression", problem.Message));
             }
         }
         if (parameters[Empty] is { } empty) DataSourceDefinitionKind.CheckLabel(empty, "/" + Empty, errors);
         if (parameters["source"] is JsonObject source && source[Lookups] is { } lookups && lookups is not JsonArray { Count: > 0 and <= 10 })
-            errors.Add(new("/source/" + Lookups, "wrong-type", "Def_Err_Type", "source.lookups is a list of 1 to 10 lookups of the source rows, as a record grid has them."));
+            errors.WrongType("/source/" + Lookups, "source.lookups is a list of 1 to 10 lookups of the source rows, as a record grid has them.");
     }
 
     /// <summary>Whether the step works its rows out (then every field of the source is read, not only the mapped ones).</summary>
