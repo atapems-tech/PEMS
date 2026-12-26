@@ -180,7 +180,7 @@ def short_parts(regions):
         out, tiles = [], []
         for p in [*parts, None]:
             if tiles and (not isinstance(p, dict) or of_tile(p) != of_tile(tiles[0])):
-                out += [group(tiles)] if len(tiles) > 1 else tiles
+                out.append(group(tiles))
                 tiles = []
             if isinstance(p, dict) and of_tile(p):
                 tiles.append(p)
