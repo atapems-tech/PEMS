@@ -398,8 +398,8 @@ public static class RecordWrites
         return ActionOutcome.RefusedAll(missing);
     }
 
-    private static readonly TranslatableText NoColumnYet = Msg("This field cannot be saved yet: its column is not in the database. Ask the administrator.",
-        "این فیلد هنوز ذخیره نمی‌شود: ستون آن در پایگاه داده نیست. از مدیر سامانه بخواهید.");
+    private static readonly TranslatableText NoColumnYet =
+        Msg("This field cannot be saved yet: its column is not in the database. Ask the administrator.", "این فیلد هنوز ذخیره نمی‌شود: ستون آن در پایگاه داده نیست. از مدیر سامانه بخواهید.");
 
     /// <summary>SCRUM-35: works out the computed fields into <paramref name="row"/>; a refusal when one does not fit its field (a definition error, reported on the form).</summary>
     internal static async Task<ActionOutcome?> ComputeAsync(IServiceProvider services, PEMSDbContext db, RecordType type, Dictionary<string, object?> row, string? userName, CancellationToken ct)
