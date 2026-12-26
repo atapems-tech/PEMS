@@ -5,7 +5,7 @@
     python tools/unify/part_shapes.py --check [module ...]    # answers 1 when a part could be shorter
 
 - the part names in `table`, `grid` or `record` the address it shows, in place of its component; the settings, inputs and bindings such a part always has are the default;
-- what else the component is given (columns, fields, title) stands on the part itself, and its id is the id of the part;
+- what else the component is given (columns, fields, title) stands on the part itself, and its id is `inputId`, or the id of the part;
 - a part that is `like` another part of the page takes everything but the id, title and tab that it does not write itself (PartLikes.cs), as a source does;
 - the fields of the filters stand in `filters`; a field shows the value of the page of its own name, and names in `source` the address its choices are read from;
 - the buttons of the rows stand in `buttons`, as in a list; one that names no method posts to an action (/a/) and opens anything else.
@@ -30,10 +30,11 @@ FILTERS, PAGE_FILTERS = "filters", "page-filters"
 CHOICES = {"valueField": "value"}   # what the choices of a filter have when the field says nothing else
 CHOICE = ("source", "valueField", "labelField", "searched")
 BUTTONS, WIDTH, WIDE = "buttons", "buttonsWidth", 260   # as in a list
+INPUT_ID = "inputId"   # the id the component is given when it is not the id of the part
 ACTIONS = {"key": "_actions", "type": "actions", "sortable": False, "filterable": False}
 NAMED = ("id", "title", "tab")   # what a part says of itself, never taken from another
 HELD = ("settings", "inputs", "bindings")
-OWN = ms.PART | {*KINDS, FILTERS, "list", "blocks", "tiles", "source", BUTTONS, WIDTH}   # what a part says itself; the rest is what its component is given
+OWN = ms.PART | {*KINDS, FILTERS, "list", "blocks", "tiles", "source", BUTTONS, WIDTH, INPUT_ID}   # what a part says itself; the rest is what its component is given
 
 
 def whole_part(part):
@@ -41,7 +42,7 @@ def whole_part(part):
     kind = next((k for k in (*KINDS, FILTERS) if isinstance(part.get(k), list if k == FILTERS else str)), None) if isinstance(part, dict) and "component" not in part else None
     if kind is None or not all(isinstance(part.get(h) or {}, dict) for h in HELD):
         return part   # the list of the entry, the texts and the tiles are read by model_sections.py; the check of the page says what is wrong
-    given = {"id": part.get("id"), **(part.get("inputs") or {}), **{k: v for k, v in part.items() if k not in OWN}}
+    given = {"id": part.get(INPUT_ID, part.get("id")), **(part.get("inputs") or {}), **{k: v for k, v in part.items() if k not in OWN}}
     if isinstance(part.get(BUTTONS), list) and isinstance(given.get("columns"), list):
         given["columns"] = [*given["columns"], {**ACTIONS, "width": part.get(WIDTH, WIDE), "actions": [button(b) for b in part[BUTTONS]]}]
     out = {k: v for k, v in part.items() if k in ms.PART and k not in HELD} | {"component": component(kind)}
@@ -130,8 +131,8 @@ def short_as(full: dict, kind: str) -> dict | None:
     if not isinstance(shown, list if kind == FILTERS else str):
         return None
     out = {"id": full.get("id"), kind: shown} | {k: v for k, v in full.items() if k not in HELD and k != "component"}
-    if inputs.get("id") == full.get("id"):
-        inputs.pop("id", None)
+    if (own := inputs.pop("id", None)) != full.get("id"):
+        out[INPUT_ID] = own
     columns, buttons = inputs.get("columns"), {}
     if isinstance(columns, list) and columns and isinstance(last := columns[-1], dict) and {**last, **ACTIONS} == last and last.keys() - ACTIONS.keys() == {"width", "actions"} and isinstance(last["actions"], list):
         inputs["columns"] = columns[:-1]

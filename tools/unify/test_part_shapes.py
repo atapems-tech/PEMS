@@ -8,7 +8,7 @@ class PartShapes(unittest.TestCase):
     CASES = [
         ({"id": "lines", "table": "/d/lines", "columns": ["code"], "tab": {"key": "lines"}},
          {"id": "lines", "component": "def:related-table", "tab": {"key": "lines"}, "inputs": {"id": "lines", "url": "/d/lines", "idField": "id", "density": "compact", "columns": ["code"]}}),
-        ({"id": "lines", "table": "/d/lines", "inputs": {"id": "order-lines"}, "idField": "lineId", "columns": []},
+        ({"id": "lines", "table": "/d/lines", "inputId": "order-lines", "idField": "lineId", "columns": []},
          {"id": "lines", "component": "def:related-table", "inputs": {"id": "order-lines", "url": "/d/lines", "idField": "lineId", "density": "compact", "columns": []}}),
         ({"id": "open", "grid": "/d/open", "settings": {"height": 320}, "columns": ["code"]},
          {"id": "open", "component": "data-grid", "settings": {"variant": "embedded", "density": "compact", "height": 320}, "inputs": {"id": "open", "url": "/d/open", "columns": ["code"]}}),

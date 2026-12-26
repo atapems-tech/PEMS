@@ -16,8 +16,8 @@ public class PartShapesTests
         { "id": "lines", "component": "def:related-table", "tab": { "key": "lines" },
           "inputs": { "id": "lines", "url": "/d/order-lines?f.id={{params.id|url}}", "idField": "id", "density": "compact", "columns": [ "code" ] } }
         """)]
-    // what the part says wins over the default, null takes one away, and "inputs" holds a name the part has itself
-    [InlineData("""{ "id": "lines", "table": "/d/lines", "idField": "lineId", "density": null, "columns": [], "inputs": { "id": "order-lines" } }""",
+    // what the part says wins over the default, null takes one away, and "inputId" is the id the table is given
+    [InlineData("""{ "id": "lines", "table": "/d/lines", "idField": "lineId", "density": null, "columns": [], "inputId": "order-lines" }""",
         """{ "id": "lines", "component": "def:related-table", "inputs": { "id": "order-lines", "url": "/d/lines", "idField": "lineId", "columns": [] } }""")]
     [InlineData("""{ "id": "open", "grid": "/d/open", "settings": { "height": 320 }, "columns": [ "code" ] }""",
         """
@@ -30,7 +30,7 @@ public class PartShapesTests
         """)]
     // a field of the filters shows the value of the page of its name, and says itself where its choices are read
     [InlineData("""
-        { "id": "find", "inputs": { "id": "order-filters", "resetUrl": "/p/orders" }, "filters": [
+        { "id": "find", "inputId": "order-filters", "resetUrl": "/p/orders", "filters": [
           { "name": "q", "kind": "text" }, { "name": "state", "kind": "select", "source": "/d/order-states" }, { "name": "shop", "value": "1", "source": "/d/shops", "valueField": "id", "labelField": "name" } ] }
         """,
         """

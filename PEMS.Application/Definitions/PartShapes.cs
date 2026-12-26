@@ -7,7 +7,7 @@ namespace PEMS.Application.Definitions;
 /// SCRUM-1446: the short way to write a table, a grid, a record or the filters among the <c>parts</c> of a page, written out before the page is read, so the engine gets the same part as before:
 /// <list type="bullet">
 /// <item>the part names in <c>table</c>, <c>grid</c> or <c>record</c> the address it shows, in place of its component; the settings, inputs and bindings such a part always has are the default;</item>
-/// <item>what else the component is given (columns, fields, title) stands on the part itself, and its id is the id of the part;</item>
+/// <item>what else the component is given (columns, fields, title) stands on the part itself, and its id is <c>inputId</c>, or the id of the part;</item>
 /// <item>the fields of the filters stand in <c>filters</c>; a field shows the value of the page of its own name, and names in <c>source</c> the address its choices are read from;</item>
 /// <item>the buttons of the rows stand in <c>buttons</c>, as in a list; one that names no method posts to an action (<c>/a/</c>) and opens anything else.</item>
 /// </list>
@@ -16,7 +16,7 @@ namespace PEMS.Application.Definitions;
 public static class PartShapes
 {
     private const string Component = "component", Settings = "settings", Inputs = "inputs", Bindings = "bindings", Id = "id", Columns = "columns", Method = "method";
-    private const string Buttons = "buttons", ButtonsWidth = "buttonsWidth";
+    private const string Buttons = "buttons", ButtonsWidth = "buttonsWidth", InputId = "inputId";
     private const string Filters = "filters", Name = "name", Source = "source", ValueField = "valueField";
     private const int Wide = 260;   // the column of the buttons, as in a list
 
@@ -25,7 +25,7 @@ public static class PartShapes
 
     // what a part says itself; everything else is what its component is given
     private static readonly CatalogInputs PartOwn = CatalogInputs.Of("page.instance");
-    private static readonly HashSet<string> Own = [.. PartOwn, "table", "grid", "record", "list", "blocks", "tiles", Source, Filters, Buttons, ButtonsWidth];
+    private static readonly HashSet<string> Own = [.. PartOwn, "table", "grid", "record", "list", "blocks", "tiles", Source, Filters, Buttons, ButtonsWidth, InputId];
 
     /// <summary>The regions of a page with every part written out, also what it takes from another (<see cref="PartLikes"/>); <paramref name="regions"/> itself is not changed.</summary>
     public static JsonNode WholeRegions(JsonNode regions)
@@ -40,7 +40,7 @@ public static class PartShapes
         foreach (var held in Held)
         {
             IEnumerable<KeyValuePair<string, JsonNode?>> said = part[held] as JsonObject ?? [];
-            if (held == Inputs) said = said.Prepend(KeyValuePair.Create(Id, part[Id])).Concat(beside);
+            if (held == Inputs) said = said.Prepend(KeyValuePair.Create(Id, part[part.ContainsKey(InputId) ? InputId : Id])).Concat(beside);
             var full = Lines.Over(whole[held] as JsonObject ?? [], said);
             if (held == Inputs) AddButtons(part, full);
             whole.Remove(held);
