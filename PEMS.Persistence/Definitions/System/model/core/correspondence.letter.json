@@ -1392,28 +1392,27 @@
               {
                 "as": "letter",
                 "handler": "record.read",
-                "parameters": { "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." } },
-                "values": { "id": "field:id" }
+                "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." }
               },
               {
                 "as": "star",
                 "handler": "record.read",
-                "parameters": { "recordType": "correspondence.letter-star", "match": { "letter": "letterId" }, "where": { "user": "$userId" }, "optional": true },
+                "recordType": "correspondence.letter-star",
+                "match": { "letter": "letterId" },
+                "where": { "user": "$userId" },
+                "optional": true,
                 "values": { "letterId": "field:id" }
               },
-              {
-                "as": "off",
-                "handler": "record.delete",
-                "when": "steps.star.found == 'true'",
-                "parameters": { "recordType": "correspondence.letter-star" },
-                "values": { "id": "step:star.id" }
-              },
+              { "as": "off", "handler": "record.delete", "when": "steps.star.found == 'true'", "recordType": "correspondence.letter-star", "id": "step:star.id" },
               {
                 "as": "on",
                 "handler": "record.create",
                 "when": "steps.star.found != 'true'",
-                "parameters": { "recordType": "correspondence.letter-star", "map": { "letterId": "letter" }, "defaults": { "user": "$userId" } },
-                "values": { "id": "literal:", "letterId": "field:id" }
+                "recordType": "correspondence.letter-star",
+                "id": "literal:",
+                "map": { "letterId": "letter" },
+                "defaults": { "user": "$userId" },
+                "values": { "letterId": "field:id" }
               }
             ]
           },
@@ -1427,29 +1426,24 @@
               {
                 "as": "letter",
                 "handler": "record.read",
-                "parameters": { "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." } },
-                "values": { "id": "field:id" }
+                "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." }
               },
               {
                 "as": "state",
                 "handler": "record.save",
-                "parameters": {
-                  "recordType": "correspondence.letter-user-state",
-                  "key": ["letter", "user"],
-                  "onExisting": "keep",
-                  "map": { "letterId": "letter", "userId": "user" },
-                  "defaults": { "trashed": false, "purged": false, "archived": false, "changed-date": "$now" }
-                },
+                "recordType": "correspondence.letter-user-state",
+                "key": ["letter", "user"],
+                "onExisting": "keep",
+                "map": { "letterId": "letter", "userId": "user" },
+                "defaults": { "trashed": false, "purged": false, "archived": false, "changed-date": "$now" },
                 "values": { "letterId": "field:id", "userId": "context:userId" }
               },
               {
                 "as": "put",
                 "handler": "record.update-where",
-                "parameters": {
-                  "recordType": "correspondence.letter-user-state",
-                  "where": { "letter": "param:letterId", "user": "$userId", "purged": false },
-                  "set": { "trashed": "true", "trashed-date": "now()", "archived": "false", "archived-date": "null", "changed-date": "now()" }
-                },
+                "recordType": "correspondence.letter-user-state",
+                "where": { "letter": "param:letterId", "user": "$userId", "purged": false },
+                "set": { "trashed": "true", "trashed-date": "now()", "archived": "false", "archived-date": "null", "changed-date": "now()" },
                 "values": { "letterId": "field:id" }
               }
             ]
@@ -1464,29 +1458,24 @@
               {
                 "as": "letter",
                 "handler": "record.read",
-                "parameters": { "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." } },
-                "values": { "id": "field:id" }
+                "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." }
               },
               {
                 "as": "state",
                 "handler": "record.save",
-                "parameters": {
-                  "recordType": "correspondence.letter-user-state",
-                  "key": ["letter", "user"],
-                  "onExisting": "keep",
-                  "map": { "letterId": "letter", "userId": "user" },
-                  "defaults": { "trashed": false, "purged": false, "archived": false, "changed-date": "$now" }
-                },
+                "recordType": "correspondence.letter-user-state",
+                "key": ["letter", "user"],
+                "onExisting": "keep",
+                "map": { "letterId": "letter", "userId": "user" },
+                "defaults": { "trashed": false, "purged": false, "archived": false, "changed-date": "$now" },
                 "values": { "letterId": "field:id", "userId": "context:userId" }
               },
               {
                 "as": "put",
                 "handler": "record.update-where",
-                "parameters": {
-                  "recordType": "correspondence.letter-user-state",
-                  "where": { "letter": "param:letterId", "user": "$userId", "purged": false, "trashed": false },
-                  "set": { "archived": "true", "archived-date": "now()", "changed-date": "now()" }
-                },
+                "recordType": "correspondence.letter-user-state",
+                "where": { "letter": "param:letterId", "user": "$userId", "purged": false, "trashed": false },
+                "set": { "archived": "true", "archived-date": "now()", "changed-date": "now()" },
                 "values": { "letterId": "field:id" }
               }
             ]
@@ -1505,32 +1494,27 @@
               {
                 "as": "letter",
                 "handler": "record.read",
-                "parameters": { "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." } },
-                "values": { "id": "field:id" }
+                "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." }
               },
               {
                 "as": "mine",
                 "handler": "record.read",
-                "parameters": {
-                  "recordType": "correspondence.letter-recipient",
-                  "match": { "letter": "letterId" },
-                  "where": {
-                    "employee": "$userEmployee",
-                    "is-read": false,
-                    "letter.status": { "notIn": ["Draft", "PendingApproval", "ReturnedForRevision", "Approved", "Rejected"] }
-                  },
-                  "missing": { "fa": "برای نامه‌های انتخاب‌شده چیزی برای تغییر نیست.", "en": "Nothing to change for the selected letters." }
+                "recordType": "correspondence.letter-recipient",
+                "match": { "letter": "letterId" },
+                "where": {
+                  "employee": "$userEmployee",
+                  "is-read": false,
+                  "letter.status": { "notIn": ["Draft", "PendingApproval", "ReturnedForRevision", "Approved", "Rejected"] }
                 },
+                "missing": { "fa": "برای نامه‌های انتخاب‌شده چیزی برای تغییر نیست.", "en": "Nothing to change for the selected letters." },
                 "values": { "letterId": "field:id" }
               },
               {
                 "as": "put",
                 "handler": "record.update-where",
-                "parameters": {
-                  "recordType": "correspondence.letter-recipient",
-                  "where": { "letter": "param:letterId", "employee": "$userEmployee", "is-read": false },
-                  "set": { "is-read": "true", "read-date": "now()" }
-                },
+                "recordType": "correspondence.letter-recipient",
+                "where": { "letter": "param:letterId", "employee": "$userEmployee", "is-read": false },
+                "set": { "is-read": "true", "read-date": "now()" },
                 "values": { "letterId": "field:id" }
               }
             ]
@@ -1544,11 +1528,9 @@
               {
                 "as": "put",
                 "handler": "record.update-where",
-                "parameters": {
-                  "recordType": "correspondence.letter-user-state",
-                  "where": { "user": "$userId", "trashed": true, "purged": false },
-                  "set": { "purged": "true", "purged-date": "now()", "changed-date": "now()" }
-                },
+                "recordType": "correspondence.letter-user-state",
+                "where": { "user": "$userId", "trashed": true, "purged": false },
+                "set": { "purged": "true", "purged-date": "now()", "changed-date": "now()" },
                 "values": { "userId": "context:userId" }
               }
             ]
@@ -1636,13 +1618,15 @@
               {
                 "as": "letter",
                 "handler": "record.read",
-                "parameters": { "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." } },
-                "values": { "id": "field:id" }
+                "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." }
               },
               {
                 "as": "on",
                 "handler": "record.save",
-                "parameters": { "recordType": "correspondence.letter-star", "key": ["letter", "user"], "onExisting": "keep", "map": { "letterId": "letter", "userId": "user" } },
+                "recordType": "correspondence.letter-star",
+                "key": ["letter", "user"],
+                "onExisting": "keep",
+                "map": { "letterId": "letter", "userId": "user" },
                 "values": { "letterId": "field:id", "userId": "context:userId" }
               }
             ]
@@ -1655,22 +1639,18 @@
               {
                 "as": "letter",
                 "handler": "record.read",
-                "parameters": { "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." } },
-                "values": { "id": "field:id" }
+                "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." }
               },
               {
                 "as": "star",
                 "handler": "record.read",
-                "parameters": { "recordType": "correspondence.letter-star", "match": { "letter": "letterId" }, "where": { "user": "$userId" }, "optional": true },
+                "recordType": "correspondence.letter-star",
+                "match": { "letter": "letterId" },
+                "where": { "user": "$userId" },
+                "optional": true,
                 "values": { "letterId": "field:id" }
               },
-              {
-                "as": "off",
-                "handler": "record.delete",
-                "when": "steps.star.found == 'true'",
-                "parameters": { "recordType": "correspondence.letter-star" },
-                "values": { "id": "step:star.id" }
-              }
+              { "as": "off", "handler": "record.delete", "when": "steps.star.found == 'true'", "recordType": "correspondence.letter-star", "id": "step:star.id" }
             ]
           },
           "letter-one-discontinue": {
@@ -1681,23 +1661,20 @@
               {
                 "as": "gone",
                 "handler": "record.toggle",
-                "parameters": {
-                  "recordType": "correspondence.letter",
-                  "gate": "withdraw",
-                  "deny": [
-                    { "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل آرشیو الزامی است.", "en": "A reason is required to archive." } },
-                    {
-                      "when": "row['is-active'] != true",
-                      "message": { "fa": "نامه یافت نشد یا قبلاً آرشیو شده است.", "en": "The letter was not found or is already archived." }
-                    },
-                    {
-                      "when": "not (row.status in ['Draft', 'Rejected'])",
-                      "message": { "fa": "فقط نامه‌های «Draft» یا «Rejected» قابل آرشیو هستند.", "en": "Only draft or rejected letters can be archived." }
-                    }
-                  ],
-                  "note": { "action": "Archive", "text": "Reason: {reason}", "max": 500 }
-                },
-                "values": { "id": "field:id", "reason": "field:reason" }
+                "gate": "withdraw",
+                "deny": [
+                  { "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل آرشیو الزامی است.", "en": "A reason is required to archive." } },
+                  {
+                    "when": "row['is-active'] != true",
+                    "message": { "fa": "نامه یافت نشد یا قبلاً آرشیو شده است.", "en": "The letter was not found or is already archived." }
+                  },
+                  {
+                    "when": "not (row.status in ['Draft', 'Rejected'])",
+                    "message": { "fa": "فقط نامه‌های «Draft» یا «Rejected» قابل آرشیو هستند.", "en": "Only draft or rejected letters can be archived." }
+                  }
+                ],
+                "note": { "action": "Archive", "text": "Reason: {reason}", "max": 500 },
+                "values": { "reason": "field:reason" }
               }
             ]
           },
@@ -1709,29 +1686,24 @@
               {
                 "as": "letter",
                 "handler": "record.read",
-                "parameters": { "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." } },
-                "values": { "id": "field:id" }
+                "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." }
               },
               {
                 "as": "state",
                 "handler": "record.save",
-                "parameters": {
-                  "recordType": "correspondence.letter-user-state",
-                  "key": ["letter", "user"],
-                  "onExisting": "keep",
-                  "map": { "letterId": "letter", "userId": "user" },
-                  "defaults": { "trashed": false, "purged": false, "archived": false, "changed-date": "$now" }
-                },
+                "recordType": "correspondence.letter-user-state",
+                "key": ["letter", "user"],
+                "onExisting": "keep",
+                "map": { "letterId": "letter", "userId": "user" },
+                "defaults": { "trashed": false, "purged": false, "archived": false, "changed-date": "$now" },
                 "values": { "letterId": "field:id", "userId": "context:userId" }
               },
               {
                 "as": "put",
                 "handler": "record.update-where",
-                "parameters": {
-                  "recordType": "correspondence.letter-user-state",
-                  "where": { "letter": "param:letterId", "user": "$userId", "purged": false },
-                  "set": { "trashed": "true", "trashed-date": "now()", "archived": "false", "archived-date": "null", "changed-date": "now()" }
-                },
+                "recordType": "correspondence.letter-user-state",
+                "where": { "letter": "param:letterId", "user": "$userId", "purged": false },
+                "set": { "trashed": "true", "trashed-date": "now()", "archived": "false", "archived-date": "null", "changed-date": "now()" },
                 "values": { "letterId": "field:id" }
               }
             ]
@@ -1744,22 +1716,18 @@
               {
                 "as": "held",
                 "handler": "record.read",
-                "parameters": {
-                  "recordType": "correspondence.letter-user-state",
-                  "match": { "letter": "letterId" },
-                  "where": { "user": "$userId", "trashed": true, "purged": false },
-                  "missing": { "fa": "برای نامه‌های انتخاب‌شده چیزی برای تغییر نیست.", "en": "Nothing to change for the selected letters." }
-                },
+                "recordType": "correspondence.letter-user-state",
+                "match": { "letter": "letterId" },
+                "where": { "user": "$userId", "trashed": true, "purged": false },
+                "missing": { "fa": "برای نامه‌های انتخاب‌شده چیزی برای تغییر نیست.", "en": "Nothing to change for the selected letters." },
                 "values": { "letterId": "field:id" }
               },
               {
                 "as": "put",
                 "handler": "record.update-where",
-                "parameters": {
-                  "recordType": "correspondence.letter-user-state",
-                  "where": { "letter": "param:letterId", "user": "$userId", "trashed": true, "purged": false },
-                  "set": { "trashed": "false", "trashed-date": "null", "changed-date": "now()" }
-                },
+                "recordType": "correspondence.letter-user-state",
+                "where": { "letter": "param:letterId", "user": "$userId", "trashed": true, "purged": false },
+                "set": { "trashed": "false", "trashed-date": "null", "changed-date": "now()" },
                 "values": { "letterId": "field:id" }
               }
             ]
@@ -1772,22 +1740,18 @@
               {
                 "as": "held",
                 "handler": "record.read",
-                "parameters": {
-                  "recordType": "correspondence.letter-user-state",
-                  "match": { "letter": "letterId" },
-                  "where": { "user": "$userId", "trashed": true, "purged": false },
-                  "missing": { "fa": "برای نامه‌های انتخاب‌شده چیزی برای تغییر نیست.", "en": "Nothing to change for the selected letters." }
-                },
+                "recordType": "correspondence.letter-user-state",
+                "match": { "letter": "letterId" },
+                "where": { "user": "$userId", "trashed": true, "purged": false },
+                "missing": { "fa": "برای نامه‌های انتخاب‌شده چیزی برای تغییر نیست.", "en": "Nothing to change for the selected letters." },
                 "values": { "letterId": "field:id" }
               },
               {
                 "as": "put",
                 "handler": "record.update-where",
-                "parameters": {
-                  "recordType": "correspondence.letter-user-state",
-                  "where": { "letter": "param:letterId", "user": "$userId", "trashed": true, "purged": false },
-                  "set": { "purged": "true", "purged-date": "now()", "changed-date": "now()" }
-                },
+                "recordType": "correspondence.letter-user-state",
+                "where": { "letter": "param:letterId", "user": "$userId", "trashed": true, "purged": false },
+                "set": { "purged": "true", "purged-date": "now()", "changed-date": "now()" },
                 "values": { "letterId": "field:id" }
               }
             ]
@@ -1800,29 +1764,24 @@
               {
                 "as": "letter",
                 "handler": "record.read",
-                "parameters": { "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." } },
-                "values": { "id": "field:id" }
+                "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." }
               },
               {
                 "as": "state",
                 "handler": "record.save",
-                "parameters": {
-                  "recordType": "correspondence.letter-user-state",
-                  "key": ["letter", "user"],
-                  "onExisting": "keep",
-                  "map": { "letterId": "letter", "userId": "user" },
-                  "defaults": { "trashed": false, "purged": false, "archived": false, "changed-date": "$now" }
-                },
+                "recordType": "correspondence.letter-user-state",
+                "key": ["letter", "user"],
+                "onExisting": "keep",
+                "map": { "letterId": "letter", "userId": "user" },
+                "defaults": { "trashed": false, "purged": false, "archived": false, "changed-date": "$now" },
                 "values": { "letterId": "field:id", "userId": "context:userId" }
               },
               {
                 "as": "put",
                 "handler": "record.update-where",
-                "parameters": {
-                  "recordType": "correspondence.letter-user-state",
-                  "where": { "letter": "param:letterId", "user": "$userId", "purged": false, "trashed": false },
-                  "set": { "archived": "true", "archived-date": "now()", "changed-date": "now()" }
-                },
+                "recordType": "correspondence.letter-user-state",
+                "where": { "letter": "param:letterId", "user": "$userId", "purged": false, "trashed": false },
+                "set": { "archived": "true", "archived-date": "now()", "changed-date": "now()" },
                 "values": { "letterId": "field:id" }
               }
             ]
@@ -1835,22 +1794,18 @@
               {
                 "as": "held",
                 "handler": "record.read",
-                "parameters": {
-                  "recordType": "correspondence.letter-user-state",
-                  "match": { "letter": "letterId" },
-                  "where": { "user": "$userId", "archived": true },
-                  "missing": { "fa": "برای نامه‌های انتخاب‌شده چیزی برای تغییر نیست.", "en": "Nothing to change for the selected letters." }
-                },
+                "recordType": "correspondence.letter-user-state",
+                "match": { "letter": "letterId" },
+                "where": { "user": "$userId", "archived": true },
+                "missing": { "fa": "برای نامه‌های انتخاب‌شده چیزی برای تغییر نیست.", "en": "Nothing to change for the selected letters." },
                 "values": { "letterId": "field:id" }
               },
               {
                 "as": "put",
                 "handler": "record.update-where",
-                "parameters": {
-                  "recordType": "correspondence.letter-user-state",
-                  "where": { "letter": "param:letterId", "user": "$userId", "archived": true },
-                  "set": { "archived": "false", "archived-date": "null", "changed-date": "now()" }
-                },
+                "recordType": "correspondence.letter-user-state",
+                "where": { "letter": "param:letterId", "user": "$userId", "archived": true },
+                "set": { "archived": "false", "archived-date": "null", "changed-date": "now()" },
                 "values": { "letterId": "field:id" }
               }
             ]
@@ -1863,32 +1818,27 @@
               {
                 "as": "letter",
                 "handler": "record.read",
-                "parameters": { "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." } },
-                "values": { "id": "field:id" }
+                "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." }
               },
               {
                 "as": "mine",
                 "handler": "record.read",
-                "parameters": {
-                  "recordType": "correspondence.letter-recipient",
-                  "match": { "letter": "letterId" },
-                  "where": {
-                    "employee": "$userEmployee",
-                    "is-read": false,
-                    "letter.status": { "notIn": ["Draft", "PendingApproval", "ReturnedForRevision", "Approved", "Rejected"] }
-                  },
-                  "missing": { "fa": "برای نامه‌های انتخاب‌شده چیزی برای تغییر نیست.", "en": "Nothing to change for the selected letters." }
+                "recordType": "correspondence.letter-recipient",
+                "match": { "letter": "letterId" },
+                "where": {
+                  "employee": "$userEmployee",
+                  "is-read": false,
+                  "letter.status": { "notIn": ["Draft", "PendingApproval", "ReturnedForRevision", "Approved", "Rejected"] }
                 },
+                "missing": { "fa": "برای نامه‌های انتخاب‌شده چیزی برای تغییر نیست.", "en": "Nothing to change for the selected letters." },
                 "values": { "letterId": "field:id" }
               },
               {
                 "as": "put",
                 "handler": "record.update-where",
-                "parameters": {
-                  "recordType": "correspondence.letter-recipient",
-                  "where": { "letter": "param:letterId", "employee": "$userEmployee", "is-read": false },
-                  "set": { "is-read": "true", "read-date": "now()" }
-                },
+                "recordType": "correspondence.letter-recipient",
+                "where": { "letter": "param:letterId", "employee": "$userEmployee", "is-read": false },
+                "set": { "is-read": "true", "read-date": "now()" },
                 "values": { "letterId": "field:id" }
               }
             ]
@@ -1901,32 +1851,27 @@
               {
                 "as": "letter",
                 "handler": "record.read",
-                "parameters": { "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." } },
-                "values": { "id": "field:id" }
+                "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." }
               },
               {
                 "as": "mine",
                 "handler": "record.read",
-                "parameters": {
-                  "recordType": "correspondence.letter-recipient",
-                  "match": { "letter": "letterId" },
-                  "where": {
-                    "employee": "$userEmployee",
-                    "is-read": true,
-                    "letter.status": { "notIn": ["Draft", "PendingApproval", "ReturnedForRevision", "Approved", "Rejected"] }
-                  },
-                  "missing": { "fa": "برای نامه‌های انتخاب‌شده چیزی برای تغییر نیست.", "en": "Nothing to change for the selected letters." }
+                "recordType": "correspondence.letter-recipient",
+                "match": { "letter": "letterId" },
+                "where": {
+                  "employee": "$userEmployee",
+                  "is-read": true,
+                  "letter.status": { "notIn": ["Draft", "PendingApproval", "ReturnedForRevision", "Approved", "Rejected"] }
                 },
+                "missing": { "fa": "برای نامه‌های انتخاب‌شده چیزی برای تغییر نیست.", "en": "Nothing to change for the selected letters." },
                 "values": { "letterId": "field:id" }
               },
               {
                 "as": "put",
                 "handler": "record.update-where",
-                "parameters": {
-                  "recordType": "correspondence.letter-recipient",
-                  "where": { "letter": "param:letterId", "employee": "$userEmployee", "is-read": true },
-                  "set": { "is-read": "false", "read-date": "null" }
-                },
+                "recordType": "correspondence.letter-recipient",
+                "where": { "letter": "param:letterId", "employee": "$userEmployee", "is-read": true },
+                "set": { "is-read": "false", "read-date": "null" },
                 "values": { "letterId": "field:id" }
               }
             ]
@@ -1939,24 +1884,24 @@
               {
                 "as": "tag",
                 "handler": "record.read",
-                "parameters": {
-                  "recordType": "correspondence.tag",
-                  "match": { "id": "tagId" },
-                  "where": { "is-active": true },
-                  "missing": { "fa": "برچسب یافت نشد.", "en": "The tag was not found." }
-                },
+                "recordType": "correspondence.tag",
+                "match": { "id": "tagId" },
+                "where": { "is-active": true },
+                "missing": { "fa": "برچسب یافت نشد.", "en": "The tag was not found." },
                 "values": { "tagId": "field:tagId" }
               },
               {
                 "as": "letter",
                 "handler": "record.read",
-                "parameters": { "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." } },
-                "values": { "id": "field:id" }
+                "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." }
               },
               {
                 "as": "link",
                 "handler": "record.save",
-                "parameters": { "recordType": "correspondence.letter-tag", "key": ["letter", "tag"], "onExisting": "keep", "map": { "letterId": "letter", "tagId": "tag" } },
+                "recordType": "correspondence.letter-tag",
+                "key": ["letter", "tag"],
+                "onExisting": "keep",
+                "map": { "letterId": "letter", "tagId": "tag" },
                 "values": { "letterId": "field:id", "tagId": "field:tagId" }
               }
             ]
@@ -1969,31 +1914,26 @@
               {
                 "as": "tag",
                 "handler": "record.read",
-                "parameters": {
-                  "recordType": "correspondence.tag",
-                  "match": { "id": "tagId" },
-                  "where": { "is-active": true },
-                  "missing": { "fa": "برچسب یافت نشد.", "en": "The tag was not found." }
-                },
+                "recordType": "correspondence.tag",
+                "match": { "id": "tagId" },
+                "where": { "is-active": true },
+                "missing": { "fa": "برچسب یافت نشد.", "en": "The tag was not found." },
                 "values": { "tagId": "field:tagId" }
               },
               {
                 "as": "letter",
                 "handler": "record.read",
-                "parameters": { "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." } },
-                "values": { "id": "field:id" }
+                "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." }
               },
               {
                 "as": "link",
                 "handler": "record.read",
-                "parameters": {
-                  "recordType": "correspondence.letter-tag",
-                  "match": { "letter": "letterId", "tag": "tagId" },
-                  "missing": { "fa": "برای نامه‌های انتخاب‌شده چیزی برای تغییر نیست.", "en": "Nothing to change for the selected letters." }
-                },
+                "recordType": "correspondence.letter-tag",
+                "match": { "letter": "letterId", "tag": "tagId" },
+                "missing": { "fa": "برای نامه‌های انتخاب‌شده چیزی برای تغییر نیست.", "en": "Nothing to change for the selected letters." },
                 "values": { "letterId": "field:id", "tagId": "field:tagId" }
               },
-              { "as": "off", "handler": "record.delete", "parameters": { "recordType": "correspondence.letter-tag" }, "values": { "id": "step:link.id" } }
+              { "as": "off", "handler": "record.delete", "recordType": "correspondence.letter-tag", "id": "step:link.id" }
             ]
           }
         }
@@ -2160,12 +2100,7 @@
               },
               "values": { "id": "field:letterId", "rowVersion": "field:rowVersion" }
             },
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "parameters": { "recordType": "correspondence.letter" },
-              "values": { "id": "field:letterId", "transition": "literal:resubmit" }
-            }
+            { "as": "move", "handler": "workflow.transition", "id": "field:letterId", "values": { "transition": "literal:resubmit" } }
           ]
         },
         "columns": 1,
@@ -2206,8 +2141,8 @@
             {
               "as": "letter",
               "handler": "record.read",
-              "parameters": { "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." } },
-              "values": { "id": "field:letterId" }
+              "id": "field:letterId",
+              "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." }
             },
             {
               "as": "who",
@@ -2256,28 +2191,37 @@
             {
               "as": "letter",
               "handler": "record.read",
-              "parameters": { "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." } },
-              "values": { "id": "field:letterId" }
+              "id": "field:letterId",
+              "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." }
             },
             {
               "as": "chosen",
               "handler": "record.read",
               "when": "not isEmpty(values.tagId)",
-              "parameters": { "recordType": "correspondence.tag", "match": { "id": "tagId" }, "where": { "is-active": true }, "optional": true },
+              "recordType": "correspondence.tag",
+              "match": { "id": "tagId" },
+              "where": { "is-active": true },
+              "optional": true,
               "values": { "tagId": "field:tagId" }
             },
             {
               "as": "named",
               "handler": "record.read",
               "when": "isEmpty(values.tagId) and not isEmpty(trim(values.newTagName))",
-              "parameters": { "recordType": "correspondence.tag", "match": { "name": "name" }, "where": { "is-active": true }, "allRows": true, "optional": true },
+              "recordType": "correspondence.tag",
+              "match": { "name": "name" },
+              "where": { "is-active": true },
+              "allRows": true,
+              "optional": true,
               "values": { "name": "field:newTagName" }
             },
             {
               "as": "known",
               "handler": "record.read",
               "when": "isEmpty(values.tagId) and not isEmpty(trim(values.newTagName)) and steps.named.found == 'true'",
-              "parameters": { "recordType": "correspondence.tag", "match": { "id": "tagId" }, "optional": true },
+              "recordType": "correspondence.tag",
+              "match": { "id": "tagId" },
+              "optional": true,
               "values": { "tagId": "step:named.id" }
             },
             {
@@ -2349,8 +2293,9 @@
             {
               "as": "ref",
               "handler": "record.read",
-              "parameters": { "recordType": "correspondence.letter-referral", "missing": { "fa": "ارجاع یافت نشد.", "en": "The referral was not found." } },
-              "values": { "id": "field:referralId" }
+              "recordType": "correspondence.letter-referral",
+              "id": "field:referralId",
+              "missing": { "fa": "ارجاع یافت نشد.", "en": "The referral was not found." }
             },
             {
               "as": "done",
@@ -2363,21 +2308,21 @@
               "as": "open",
               "handler": "record.read",
               "when": "not isEmpty(steps.ref.employee)",
-              "parameters": {
-                "recordType": "correspondence.letter-referral",
-                "match": { "letter": "letterId", "employee": "employeeId" },
-                "where": { "status": { "ne": "Completed" } },
-                "allRows": true,
-                "optional": true
-              },
+              "recordType": "correspondence.letter-referral",
+              "match": { "letter": "letterId", "employee": "employeeId" },
+              "where": { "status": { "ne": "Completed" } },
+              "allRows": true,
+              "optional": true,
               "values": { "letterId": "step:ref.letter", "employeeId": "step:ref.employee" }
             },
             {
               "as": "told",
               "handler": "notification.read",
               "when": "not isEmpty(steps.ref.employee) and steps.open.found != 'true'",
-              "parameters": { "relatedType": ["Letter", "model:correspondence.letter"], "resolve": true },
-              "values": { "id": "step:ref.letter", "employee": "step:ref.employee" }
+              "id": "step:ref.letter",
+              "relatedType": ["Letter", "model:correspondence.letter"],
+              "resolve": true,
+              "values": { "employee": "step:ref.employee" }
             }
           ]
         },
@@ -2399,22 +2344,18 @@
             {
               "as": "letter",
               "handler": "record.read",
-              "parameters": { "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." } },
-              "values": { "id": "field:letterId" }
+              "id": "field:letterId",
+              "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." }
             },
             {
               "as": "link",
               "handler": "record.read",
-              "parameters": { "recordType": "correspondence.letter-tag", "match": { "letter": "letterId", "tag": "tagId" }, "optional": true },
+              "recordType": "correspondence.letter-tag",
+              "match": { "letter": "letterId", "tag": "tagId" },
+              "optional": true,
               "values": { "letterId": "field:letterId", "tagId": "field:tagId" }
             },
-            {
-              "as": "off",
-              "handler": "record.delete",
-              "when": "steps.link.found == 'true'",
-              "parameters": { "recordType": "correspondence.letter-tag" },
-              "values": { "id": "step:link.id" }
-            }
+            { "as": "off", "handler": "record.delete", "when": "steps.link.found == 'true'", "recordType": "correspondence.letter-tag", "id": "step:link.id" }
           ]
         },
         "fields": [
@@ -2434,23 +2375,19 @@
             {
               "as": "step",
               "handler": "record.read",
-              "parameters": {
-                "recordType": "correspondence.letter-approval-step",
-                "match": { "letter": "letterId", "step-order": "stepOrder" },
-                "missing": { "fa": "مرحله یافت نشد.", "en": "The step was not found." }
-              },
+              "recordType": "correspondence.letter-approval-step",
+              "match": { "letter": "letterId", "step-order": "stepOrder" },
+              "missing": { "fa": "مرحله یافت نشد.", "en": "The step was not found." },
               "values": { "letterId": "field:letterId", "stepOrder": "field:stepOrder" }
             },
             {
               "as": "current",
               "handler": "record.read",
-              "parameters": {
-                "recordType": "correspondence.letter-approval-step",
-                "match": { "letter": "letterId" },
-                "where": { "status": "Pending" },
-                "order": "step-order",
-                "optional": true
-              },
+              "recordType": "correspondence.letter-approval-step",
+              "match": { "letter": "letterId" },
+              "where": { "status": "Pending" },
+              "order": "step-order",
+              "optional": true,
               "values": { "letterId": "field:letterId" }
             },
             {
@@ -2516,14 +2453,7 @@
           "permission": "Correspondence.View",
           "success": { "en": "Letter rejected.", "fa": "نامه رد شد." },
           "redirect": "/p/letter-details?id={letterId}",
-          "steps": [
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "parameters": { "recordType": "correspondence.letter" },
-              "values": { "id": "field:letterId", "transition": "literal:reject", "comment": "field:reason" }
-            }
-          ]
+          "steps": [{ "as": "move", "handler": "workflow.transition", "id": "field:letterId", "values": { "transition": "literal:reject", "comment": "field:reason" } }]
         },
         "fields": [
           { "name": "letterId", "label": { "en": "Letter", "fa": "نامه" }, "kind": "number", "required": true, "hidden": true },
@@ -2604,14 +2534,7 @@
           "permission": "Correspondence.View",
           "success": { "en": "Letter returned for revision.", "fa": "نامه برای اصلاح بازگردانده شد." },
           "redirect": "/p/letter-details?id={letterId}",
-          "steps": [
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "parameters": { "recordType": "correspondence.letter" },
-              "values": { "id": "field:letterId", "transition": "literal:return", "comment": "field:reason" }
-            }
-          ]
+          "steps": [{ "as": "move", "handler": "workflow.transition", "id": "field:letterId", "values": { "transition": "literal:return", "comment": "field:reason" } }]
         },
         "fields": [
           { "name": "letterId", "label": { "en": "Letter", "fa": "نامه" }, "kind": "number", "required": true, "hidden": true },
@@ -2654,10 +2577,10 @@
             {
               "as": "letter",
               "handler": "record.read",
-              "parameters": { "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." } },
-              "values": { "id": "field:letterId" }
+              "id": "field:letterId",
+              "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." }
             },
-            { "as": "up", "handler": "file.upload", "parameters": { "field": "file", "profile": "attachment", "folder": "letters", "maxFileMb": 50 } },
+            { "as": "up", "handler": "file.upload", "field": "file", "profile": "attachment", "folder": "letters", "maxFileMb": 50 },
             {
               "as": "file",
               "handler": "record.create",
@@ -3768,43 +3691,37 @@
             },
             "permission": "Correspondence.View",
             "steps": [
-              { "as": "letter", "handler": "record.read", "parameters": { "match": { "id": "letterId" } }, "values": { "letterId": "field:id" } },
+              { "as": "letter", "handler": "record.read", "match": { "id": "letterId" }, "values": { "letterId": "field:id" } },
               {
                 "as": "first",
                 "handler": "record.save",
                 "when": "!(steps.letter.status in ['Draft', 'PendingApproval', 'ReturnedForRevision', 'Approved', 'Rejected'])",
-                "parameters": {
-                  "recordType": "correspondence.letter-view",
-                  "key": ["letter", "user"],
-                  "onExisting": "keep",
-                  "map": { "letterId": "letter", "userId": "user" },
-                  "defaults": { "user-name": "$user", "first-viewed": "$now", "last-viewed": "$now", "view-count": 0 }
-                },
+                "recordType": "correspondence.letter-view",
+                "key": ["letter", "user"],
+                "onExisting": "keep",
+                "map": { "letterId": "letter", "userId": "user" },
+                "defaults": { "user-name": "$user", "first-viewed": "$now", "last-viewed": "$now", "view-count": 0 },
                 "values": { "letterId": "field:id", "userId": "context:userId" }
               },
               {
                 "as": "again",
                 "handler": "record.update-where",
                 "when": "!(steps.letter.status in ['Draft', 'PendingApproval', 'ReturnedForRevision', 'Approved', 'Rejected'])",
-                "parameters": {
-                  "recordType": "correspondence.letter-view",
-                  "where": { "letter": "param:letterId", "user": "$userId" },
-                  "set": { "last-viewed": "now()", "view-count": "row['view-count'] + 1" }
-                },
+                "recordType": "correspondence.letter-view",
+                "where": { "letter": "param:letterId", "user": "$userId" },
+                "set": { "last-viewed": "now()", "view-count": "row['view-count'] + 1" },
                 "values": { "letterId": "field:id", "userId": "context:userId" }
               },
               {
                 "as": "read",
                 "handler": "record.update-where",
                 "when": "!(steps.letter.status in ['Draft', 'PendingApproval', 'ReturnedForRevision', 'Approved', 'Rejected'])",
-                "parameters": {
-                  "recordType": "correspondence.letter-recipient",
-                  "where": { "letter": "param:letterId", "employee": "$userEmployee", "is-read": false },
-                  "set": { "is-read": "true", "read-date": "now()" }
-                },
+                "recordType": "correspondence.letter-recipient",
+                "where": { "letter": "param:letterId", "employee": "$userEmployee", "is-read": false },
+                "set": { "is-read": "true", "read-date": "now()" },
                 "values": { "letterId": "field:id", "userId": "context:userId" }
               },
-              { "as": "told", "handler": "notification.read", "parameters": { "relatedType": ["Letter", "model:correspondence.letter"] }, "values": { "id": "field:id" } }
+              { "as": "told", "handler": "notification.read", "id": "field:id", "relatedType": ["Letter", "model:correspondence.letter"] }
             ]
           },
           "letter-submit-review": {
@@ -3812,84 +3729,42 @@
             "permission": "Correspondence.View",
             "success": { "en": "Submitted for review.", "fa": "برای بازبینی ارسال شد." },
             "redirect": "/p/letter-details?id={id}",
-            "steps": [
-              {
-                "as": "move",
-                "handler": "workflow.transition",
-                "parameters": { "recordType": "correspondence.letter" },
-                "values": { "id": "field:id", "transition": "literal:submit" }
-              }
-            ]
+            "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:submit" } }]
           },
           "letter-approve": {
             "title": { "en": "Approve the letter", "fa": "تأیید نامه" },
             "permission": "Correspondence.View",
             "success": { "en": "Letter approved.", "fa": "نامه تأیید شد." },
             "redirect": "/p/letter-details?id={id}",
-            "steps": [
-              {
-                "as": "move",
-                "handler": "workflow.transition",
-                "parameters": { "recordType": "correspondence.letter" },
-                "values": { "id": "field:id", "transition": "literal:approve-step,approve", "comment": "field:comment" }
-              }
-            ]
+            "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:approve-step,approve", "comment": "field:comment" } }]
           },
           "letter-issue": {
             "title": { "en": "Issue the letter", "fa": "صدور نامه" },
             "permission": "Correspondence.Approve",
             "success": { "en": "Letter issued.", "fa": "نامه صادر شد." },
             "redirect": "/p/letter-details?id={id}",
-            "steps": [
-              {
-                "as": "move",
-                "handler": "workflow.transition",
-                "parameters": { "recordType": "correspondence.letter" },
-                "values": { "id": "field:id", "transition": "literal:issue" }
-              }
-            ]
+            "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:issue" } }]
           },
           "letter-close": {
             "title": { "en": "Close the letter", "fa": "بستن نامه" },
             "permission": "Correspondence.Approve",
             "success": { "en": "Letter closed.", "fa": "نامه بسته شد." },
             "redirect": "/p/letter-details?id={id}",
-            "steps": [
-              {
-                "as": "move",
-                "handler": "workflow.transition",
-                "parameters": { "recordType": "correspondence.letter" },
-                "values": { "id": "field:id", "transition": "literal:close" }
-              }
-            ]
+            "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:close" } }]
           },
           "letter-send": {
             "title": { "en": "Send the letter", "fa": "ارسال نامه" },
             "permission": "Correspondence.View",
             "success": { "en": "Letter sent.", "fa": "نامه ارسال شد." },
             "redirect": "/p/letter-details?id={id}",
-            "steps": [
-              {
-                "as": "move",
-                "handler": "workflow.transition",
-                "parameters": { "recordType": "correspondence.letter" },
-                "values": { "id": "field:id", "transition": "literal:send" }
-              }
-            ]
+            "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:send" } }]
           },
           "letter-archive": {
             "title": { "en": "Archive the letter", "fa": "بایگانی نامه" },
             "permission": "Correspondence.View",
             "success": { "en": "Letter archived.", "fa": "نامه بایگانی شد." },
             "redirect": "/p/letter-details?id={id}",
-            "steps": [
-              {
-                "as": "move",
-                "handler": "workflow.transition",
-                "parameters": { "recordType": "correspondence.letter" },
-                "values": { "id": "field:id", "transition": "literal:archive" }
-              }
-            ]
+            "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:archive" } }]
           },
           "letter-discard": {
             "title": { "en": "Discard the draft", "fa": "حذف پیش‌نویس" },
@@ -3900,19 +3775,16 @@
               {
                 "as": "gone",
                 "handler": "record.toggle",
-                "parameters": {
-                  "recordType": "correspondence.letter",
-                  "gate": "discard",
-                  "deny": [
-                    { "when": "row['is-active'] != true", "message": { "fa": "نامه یافت نشد.", "en": "The letter was not found." } },
-                    {
-                      "when": "row.status != 'Draft'",
-                      "message": { "fa": "فقط پیش‌نویس (Draft) قابل دور انداختن است (وضعیت فعلی: {state}).", "en": "Only a draft can be discarded (current status: {state})." }
-                    }
-                  ],
-                  "note": { "action": "Discard", "text": "Draft discarded", "max": 1000 }
-                },
-                "values": { "id": "field:letterId" }
+                "id": "field:letterId",
+                "gate": "discard",
+                "deny": [
+                  { "when": "row['is-active'] != true", "message": { "fa": "نامه یافت نشد.", "en": "The letter was not found." } },
+                  {
+                    "when": "row.status != 'Draft'",
+                    "message": { "fa": "فقط پیش‌نویس (Draft) قابل دور انداختن است (وضعیت فعلی: {state}).", "en": "Only a draft can be discarded (current status: {state})." }
+                  }
+                ],
+                "note": { "action": "Discard", "text": "Draft discarded", "max": 1000 }
               }
             ]
           },
@@ -3925,15 +3797,21 @@
               {
                 "as": "mine",
                 "handler": "record.read",
-                "parameters": { "recordType": "correspondence.letter-recipient", "match": { "id": "recipientId" }, "where": { "employee": "$userEmployee" }, "optional": true },
+                "recordType": "correspondence.letter-recipient",
+                "match": { "id": "recipientId" },
+                "where": { "employee": "$userEmployee" },
+                "optional": true,
                 "values": { "recipientId": "field:letterRecipientId" }
               },
               {
                 "as": "read",
                 "handler": "record.update",
                 "when": "steps.mine.found == 'true'",
-                "parameters": { "recordType": "correspondence.letter-recipient", "map": { "isRead": "is-read" }, "defaults": { "read-date": "$now" } },
-                "values": { "id": "step:mine.id", "isRead": "literal:true" }
+                "recordType": "correspondence.letter-recipient",
+                "id": "step:mine.id",
+                "map": { "isRead": "is-read" },
+                "defaults": { "read-date": "$now" },
+                "values": { "isRead": "literal:true" }
               }
             ]
           },
@@ -3946,28 +3824,29 @@
               {
                 "as": "ref",
                 "handler": "record.read",
-                "parameters": { "recordType": "correspondence.letter-referral", "missing": { "fa": "ارجاع یافت نشد.", "en": "The referral was not found." } },
-                "values": { "id": "field:referralId" }
+                "recordType": "correspondence.letter-referral",
+                "id": "field:referralId",
+                "missing": { "fa": "ارجاع یافت نشد.", "en": "The referral was not found." }
               },
               {
                 "as": "read",
                 "handler": "record.update",
-                "parameters": { "recordType": "correspondence.letter-referral", "map": { "isRead": "is-read" }, "defaults": { "read-date": "$now" } },
-                "values": { "id": "field:referralId", "isRead": "literal:true" }
+                "recordType": "correspondence.letter-referral",
+                "id": "field:referralId",
+                "map": { "isRead": "is-read" },
+                "defaults": { "read-date": "$now" },
+                "values": { "isRead": "literal:true" }
               },
               {
                 "as": "begun",
                 "handler": "record.update",
                 "when": "steps.ref.status == 'Pending'",
-                "parameters": { "recordType": "correspondence.letter-referral", "map": { "status": "status" } },
-                "values": { "id": "field:referralId", "status": "literal:InProgress" }
+                "recordType": "correspondence.letter-referral",
+                "id": "field:referralId",
+                "map": { "status": "status" },
+                "values": { "status": "literal:InProgress" }
               },
-              {
-                "as": "told",
-                "handler": "notification.read",
-                "parameters": { "relatedType": ["Letter", "model:correspondence.letter"] },
-                "values": { "id": "step:ref.letter" }
-              }
+              { "as": "told", "handler": "notification.read", "id": "step:ref.letter", "relatedType": ["Letter", "model:correspondence.letter"] }
             ]
           },
           "letter-remove-attachment": {
@@ -3980,19 +3859,19 @@
               {
                 "as": "file",
                 "handler": "record.read",
-                "parameters": {
-                  "recordType": "correspondence.letter-attachment",
-                  "match": { "id": "attachmentId", "letter": "letterId" },
-                  "where": { "is-active": true },
-                  "missing": { "fa": "پیوست یافت نشد.", "en": "The attachment was not found." }
-                },
+                "recordType": "correspondence.letter-attachment",
+                "match": { "id": "attachmentId", "letter": "letterId" },
+                "where": { "is-active": true },
+                "missing": { "fa": "پیوست یافت نشد.", "en": "The attachment was not found." },
                 "values": { "attachmentId": "field:attachmentId", "letterId": "field:letterId" }
               },
               {
                 "as": "off",
                 "handler": "record.delete",
-                "parameters": { "recordType": "correspondence.letter-attachment", "deactivate": true, "gate": "remove" },
-                "values": { "id": "field:attachmentId" }
+                "recordType": "correspondence.letter-attachment",
+                "id": "field:attachmentId",
+                "deactivate": true,
+                "gate": "remove"
               }
             ]
           }
@@ -6478,41 +6357,36 @@
           {
             "as": "letter",
             "handler": "record.read",
-            "parameters": { "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." } },
-            "values": { "id": "field:letterId" }
+            "id": "field:letterId",
+            "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." }
           },
           {
             "as": "ref",
             "handler": "record.create",
+            "recordType": "correspondence.letter-referral",
+            "id": "literal:",
             "writes": ["instructions", "due-date"],
-            "parameters": {
-              "recordType": "correspondence.letter-referral",
-              "defaults": { "status": "Pending", "is-read": false, "referred-by": "$userFullName" },
-              "after": [
-                {
-                  "kind": "notify",
-                  "to": [{ "employee": "employee" }],
-                  "about": "letter",
-                  "title": { "fa": "نامه‌ای به شما ارجاع شد", "en": "A letter was referred to you" },
-                  "text": { "fa": "{letter-number} - {subject}", "en": "{letter-number} - {subject}" },
-                  "link": "/Letter/Details/{id}"
-                }
-              ],
-              "map": { "letterId": "letter", "referredToEmployeeId": "employee", "referredToDepartmentId": "department" }
-            },
-            "values": {
-              "id": "literal:",
-              "letterId": "field:letterId",
-              "referredToEmployeeId": "field:referredToEmployeeId",
-              "referredToDepartmentId": "field:referredToDepartmentId"
-            }
+            "defaults": { "status": "Pending", "is-read": false, "referred-by": "$userFullName" },
+            "after": [
+              {
+                "kind": "notify",
+                "to": [{ "employee": "employee" }],
+                "about": "letter",
+                "title": { "fa": "نامه‌ای به شما ارجاع شد", "en": "A letter was referred to you" },
+                "text": { "fa": "{letter-number} - {subject}", "en": "{letter-number} - {subject}" },
+                "link": "/Letter/Details/{id}"
+              }
+            ],
+            "map": { "letterId": "letter", "referredToEmployeeId": "employee", "referredToDepartmentId": "department" },
+            "values": { "letterId": "field:letterId", "referredToEmployeeId": "field:referredToEmployeeId", "referredToDepartmentId": "field:referredToDepartmentId" }
           },
           {
             "as": "letterReferred",
             "handler": "record.update",
             "when": "steps.letter['letter-type'] == 'Incoming' and steps.letter.status == 'Registered'",
-            "parameters": { "map": { "status": "status" } },
-            "values": { "id": "field:letterId", "status": "literal:Referred" }
+            "id": "field:letterId",
+            "map": { "status": "status" },
+            "values": { "status": "literal:Referred" }
           }
         ]
       },
@@ -6529,192 +6403,171 @@
             "as": "group",
             "handler": "record.read",
             "when": "not isEmpty(values.contactGroupId)",
-            "parameters": {
-              "recordType": "correspondence.contact-group",
-              "match": { "id": "contactGroupId" },
-              "where": { "is-active": true },
-              "missing": { "fa": "گروه مخاطبین یافت نشد.", "en": "The contact group was not found." }
-            }
+            "recordType": "correspondence.contact-group",
+            "match": { "id": "contactGroupId" },
+            "where": { "is-active": true },
+            "missing": { "fa": "گروه مخاطبین یافت نشد.", "en": "The contact group was not found." }
           },
           {
             "as": "to",
             "handler": "values.ids",
-            "parameters": {
-              "target": "entity:Employee",
-              "targetLabel": "{FirstName} {LastName}",
-              "from": ["toEmployeeIds", "groupEmployeeIds"],
-              "max": 500,
-              "typed": {
-                "file": "recipientList",
-                "by": ["PersonnelCode", "Email", "{FirstName} {LastName}"],
-                "unmatched": { "fa": "{count} خط پیدا نشد: {names}", "en": "{count} line(s) could not be matched: {names}" }
-              },
-              "notIn": ["ccEmployeeIds", "bccEmployeeIds"],
-              "repeated": { "fa": "یک نفر بیش از یک بار در گیرندگان آمده است: {names}", "en": "The same person is listed more than once (To / Cc / Bcc): {names}" }
+            "target": "entity:Employee",
+            "targetLabel": "{FirstName} {LastName}",
+            "from": ["toEmployeeIds", "groupEmployeeIds"],
+            "max": 500,
+            "typed": {
+              "file": "recipientList",
+              "by": ["PersonnelCode", "Email", "{FirstName} {LastName}"],
+              "unmatched": { "fa": "{count} خط پیدا نشد: {names}", "en": "{count} line(s) could not be matched: {names}" }
             },
+            "notIn": ["ccEmployeeIds", "bccEmployeeIds"],
+            "repeated": { "fa": "یک نفر بیش از یک بار در گیرندگان آمده است: {names}", "en": "The same person is listed more than once (To / Cc / Bcc): {names}" },
             "values": { "groupEmployeeIds": "step:group.employees" }
           },
           {
             "as": "cc",
             "handler": "values.ids",
-            "parameters": {
-              "target": "entity:Employee",
-              "targetLabel": "{FirstName} {LastName}",
-              "from": ["ccEmployeeIds"],
-              "max": 500,
-              "notIn": ["bccEmployeeIds"],
-              "repeated": { "fa": "یک نفر بیش از یک بار در گیرندگان آمده است: {names}", "en": "The same person is listed more than once (To / Cc / Bcc): {names}" }
-            }
+            "target": "entity:Employee",
+            "targetLabel": "{FirstName} {LastName}",
+            "from": ["ccEmployeeIds"],
+            "max": 500,
+            "notIn": ["bccEmployeeIds"],
+            "repeated": { "fa": "یک نفر بیش از یک بار در گیرندگان آمده است: {names}", "en": "The same person is listed more than once (To / Cc / Bcc): {names}" }
           },
-          {
-            "as": "bcc",
-            "handler": "values.ids",
-            "parameters": { "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "from": ["bccEmployeeIds"], "max": 500 }
-          },
-          {
-            "as": "approvers",
-            "handler": "values.ids",
-            "parameters": { "target": "entity:ApplicationUser", "targetLabel": "FullName", "from": ["approverUserIds"], "max": 50 }
-          },
+          { "as": "bcc", "handler": "values.ids", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "from": ["bccEmployeeIds"], "max": 500 },
+          { "as": "approvers", "handler": "values.ids", "target": "entity:ApplicationUser", "targetLabel": "FullName", "from": ["approverUserIds"], "max": 50 },
           {
             "as": "old",
             "handler": "record.read",
             "when": "not isEmpty(values.letterId)",
-            "parameters": { "match": { "id": "letterId" }, "where": { "is-active": true }, "missing": { "fa": "نامه پیدا نشد.", "en": "The letter was not found." } }
+            "match": { "id": "letterId" },
+            "where": { "is-active": true },
+            "missing": { "fa": "نامه پیدا نشد.", "en": "The letter was not found." }
           },
           {
             "as": "at",
             "handler": "values.compute",
-            "parameters": { "values": { "parentId": "if(isEmpty(values.letterId), values.parentLetterId, values.oldParent)" } },
+            "compute": { "parentId": "if(isEmpty(values.letterId), values.parentLetterId, values.oldParent)" },
             "values": { "oldParent": "step:old.parent-letter" }
           },
           {
             "as": "parent",
             "handler": "record.read",
             "when": "not isEmpty(steps.at.parentId)",
-            "parameters": {
-              "match": { "id": "parentId" },
-              "where": { "is-active": true },
-              "allRows": true,
-              "missing": { "fa": "نامه‌ی اصلی پیدا نشد.", "en": "The original letter was not found." }
-            },
+            "match": { "id": "parentId" },
+            "where": { "is-active": true },
+            "allRows": true,
+            "missing": { "fa": "نامه‌ی اصلی پیدا نشد.", "en": "The original letter was not found." },
             "values": { "parentId": "step:at.parentId" }
           },
           {
             "as": "party",
             "handler": "record.read",
             "when": "values.letterType == 'Outgoing' and not isEmpty(values.correspondentPartyId)",
-            "parameters": {
-              "recordType": "correspondence.party",
-              "match": { "id": "correspondentPartyId" },
-              "where": { "is-active": true },
-              "missing": { "fa": "سازمان انتخاب‌شده پیدا نشد.", "en": "The selected organisation was not found." }
-            }
+            "recordType": "correspondence.party",
+            "match": { "id": "correspondentPartyId" },
+            "where": { "is-active": true },
+            "missing": { "fa": "سازمان انتخاب‌شده پیدا نشد.", "en": "The selected organisation was not found." }
           },
           {
             "as": "v",
             "handler": "values.compute",
-            "parameters": {
-              "refuse": [
-                {
-                  "when": "not isEmpty(values.letterType) and not (values.letterType in ['Internal', 'Outgoing'])",
-                  "message": { "fa": "این فرم فقط برای نامه‌ی داخلی و صادره است.", "en": "Only internal and outgoing letters use this form." }
-                },
-                {
-                  "when": "not isEmpty(values.category) and not (values.category in choices['correspondence.letter.category'])",
-                  "message": { "fa": "نوع نامه معتبر نیست.", "en": "The category is not valid." }
-                },
-                {
-                  "when": "not isEmpty(values.priority) and not (values.priority in choices['correspondence.letter.priority'])",
-                  "message": { "fa": "اولویت معتبر نیست.", "en": "The priority is not valid." }
-                },
-                {
-                  "when": "not isEmpty(values.confidentialityLevel) and not (values.confidentialityLevel in choices['correspondence.letter.confidentiality'])",
-                  "message": { "fa": "سطح محرمانگی معتبر نیست.", "en": "The confidentiality level is not valid." }
-                },
-                {
-                  "when": "values.isReferral != 'true' and len(trim(coalesce(values.subject, ''))) > settings['correspondence.settings']['subject-length-max']",
-                  "message": {
-                    "fa": "موضوع بیشتر از {=settings['correspondence.settings']['subject-length-max']} کاراکتر است.",
-                    "en": "Subject is longer than {=settings['correspondence.settings']['subject-length-max']} characters."
-                  }
-                },
-                {
-                  "when": "len(coalesce(values.referenceNumber, '')) > 100",
-                  "message": { "fa": "شماره‌ی ارجاع بیش از حد طولانی است.", "en": "The reference number is too long." }
-                },
-                {
-                  "when": "number(values.toCount) + number(values.ccCount) + number(values.bccCount) > settings['correspondence.settings']['recipients-max']",
-                  "message": {
-                    "fa": "هر نامه حداکثر {=settings['correspondence.settings']['recipients-max']} گیرنده می‌تواند داشته باشد.",
-                    "en": "A letter can have at most {=settings['correspondence.settings']['recipients-max']} recipients."
-                  }
-                },
-                {
-                  "when": "values.responseRequired == 'true' and isEmpty(values.responseDueDate)",
-                  "message": { "fa": "برای نامه‌ی نیازمند پاسخ، مهلت پاسخ الزامی است.", "en": "A letter that needs a response needs a response due date." }
-                },
-                {
-                  "when": "values.responseRequired == 'true' and not isEmpty(values.responseDueDate) and diffDays(if(isEmpty(values.letterDate), today(), values.letterDate), values.responseDueDate) >= 1",
-                  "message": { "fa": "مهلت پاسخ نمی‌تواند قبل از تاریخ نامه باشد.", "en": "The response due date cannot be before the letter date." }
-                },
-                {
-                  "when": "contains(',' + values.approverIds + ',', ',' + text(user.id) + ',')",
-                  "message": { "fa": "نویسنده نمی‌تواند تاییدکننده‌ی نامه‌ی خود باشد.", "en": "You cannot be an approver of your own letter." }
-                },
-                {
-                  "when": "values.isReferral == 'true' and isEmpty(values.parentId)",
-                  "message": { "fa": "ارجاع باید از روی یک نامه‌ی موجود انجام شود.", "en": "A referral must be made from an existing letter." }
-                },
-                {
-                  "when": "not isEmpty(values.parentId) and values.parentConfidentiality == 'Internal' and if(values.confidentialityLevel == 'Public', 0, if(values.confidentialityLevel == 'Confidential', 2, if(values.confidentialityLevel == 'Restricted', 3, if(values.confidentialityLevel == 'HighlyConfidential', 4, 1)))) < 1",
-                  "message": {
-                    "fa": "سطح محرمانگی پاسخ نمی‌تواند کمتر از نامه‌ی اصلی (داخلی) باشد.",
-                    "en": "A reply cannot be less restricted than the original letter (Internal)."
-                  }
-                },
-                {
-                  "when": "not isEmpty(values.parentId) and values.parentConfidentiality == 'Confidential' and if(values.confidentialityLevel == 'Public', 0, if(values.confidentialityLevel == 'Confidential', 2, if(values.confidentialityLevel == 'Restricted', 3, if(values.confidentialityLevel == 'HighlyConfidential', 4, 1)))) < 2",
-                  "message": {
-                    "fa": "سطح محرمانگی پاسخ نمی‌تواند کمتر از نامه‌ی اصلی (محرمانه) باشد.",
-                    "en": "A reply cannot be less restricted than the original letter (Confidential)."
-                  }
-                },
-                {
-                  "when": "not isEmpty(values.parentId) and values.parentConfidentiality == 'Restricted' and if(values.confidentialityLevel == 'Public', 0, if(values.confidentialityLevel == 'Confidential', 2, if(values.confidentialityLevel == 'Restricted', 3, if(values.confidentialityLevel == 'HighlyConfidential', 4, 1)))) < 3",
-                  "message": {
-                    "fa": "سطح محرمانگی پاسخ نمی‌تواند کمتر از نامه‌ی اصلی (محدود) باشد.",
-                    "en": "A reply cannot be less restricted than the original letter (Restricted)."
-                  }
-                },
-                {
-                  "when": "not isEmpty(values.parentId) and values.parentConfidentiality == 'HighlyConfidential' and if(values.confidentialityLevel == 'Public', 0, if(values.confidentialityLevel == 'Confidential', 2, if(values.confidentialityLevel == 'Restricted', 3, if(values.confidentialityLevel == 'HighlyConfidential', 4, 1)))) < 4",
-                  "message": {
-                    "fa": "سطح محرمانگی پاسخ نمی‌تواند کمتر از نامه‌ی اصلی (بسیار محرمانه) باشد.",
-                    "en": "A reply cannot be less restricted than the original letter (Highly confidential)."
-                  }
+            "refuse": [
+              {
+                "when": "not isEmpty(values.letterType) and not (values.letterType in ['Internal', 'Outgoing'])",
+                "message": { "fa": "این فرم فقط برای نامه‌ی داخلی و صادره است.", "en": "Only internal and outgoing letters use this form." }
+              },
+              {
+                "when": "not isEmpty(values.category) and not (values.category in choices['correspondence.letter.category'])",
+                "message": { "fa": "نوع نامه معتبر نیست.", "en": "The category is not valid." }
+              },
+              {
+                "when": "not isEmpty(values.priority) and not (values.priority in choices['correspondence.letter.priority'])",
+                "message": { "fa": "اولویت معتبر نیست.", "en": "The priority is not valid." }
+              },
+              {
+                "when": "not isEmpty(values.confidentialityLevel) and not (values.confidentialityLevel in choices['correspondence.letter.confidentiality'])",
+                "message": { "fa": "سطح محرمانگی معتبر نیست.", "en": "The confidentiality level is not valid." }
+              },
+              {
+                "when": "values.isReferral != 'true' and len(trim(coalesce(values.subject, ''))) > settings['correspondence.settings']['subject-length-max']",
+                "message": {
+                  "fa": "موضوع بیشتر از {=settings['correspondence.settings']['subject-length-max']} کاراکتر است.",
+                  "en": "Subject is longer than {=settings['correspondence.settings']['subject-length-max']} characters."
                 }
-              ],
-              "values": {
-                "letterType": "if(values.letterType == 'Outgoing', 'Outgoing', 'Internal')",
-                "isReferral": "if(values.isReferral == 'true' and values.letterType != 'Outgoing', 'true', 'false')",
-                "category": "if(values.isReferral == 'true' and values.letterType != 'Outgoing', 'Instruction', values.category)",
-                "subject": "if(values.isReferral == 'true' and values.letterType != 'Outgoing', values.parentSubject, trim(coalesce(values.subject, '')))",
-                "priority": "if(isEmpty(values.priority), 'Normal', values.priority)",
-                "confidentialityLevel": "if(isEmpty(values.confidentialityLevel), 'Internal', values.confidentialityLevel)",
-                "letterDate": "if(isEmpty(values.letterDate), today(), values.letterDate)",
-                "referenceNumber": "trim(coalesce(values.referenceNumber, ''))",
-                "responseRequired": "if(values.responseRequired == 'true', 'true', 'false')",
-                "responseDueDate": "if(values.responseRequired == 'true', left(values.responseDueDate, 10), '')",
-                "approvalRequired": "if(not (values.isReferral == 'true' and values.letterType != 'Outgoing') and (values.letterType == 'Outgoing' or values.approvalRequired == 'true'), 'true', 'false')",
-                "approverUserIds": "if(not (values.isReferral == 'true' and values.letterType != 'Outgoing') and (values.letterType == 'Outgoing' or values.approvalRequired == 'true'), values.approverIds, '')",
-                "receiver": "if(values.letterType == 'Outgoing', trim(coalesce(values.externalReceiver, '')), left(values.toNames, 200))",
-                "receiverEmployeeId": "if(values.letterType == 'Outgoing', '', values.toFirst)",
-                "correspondentPartyId": "if(values.letterType == 'Outgoing', values.correspondentPartyId, '')",
-                "senderName": "coalesce(user.employeeName, '')",
-                "senderTitle": "coalesce(user.position, '')",
-                "senderDepartmentId": "coalesce(if(isEmpty(values.senderDepartmentId), null, values.senderDepartmentId), if(isEmpty(values.oldDepartment), null, values.oldDepartment), user.department)"
+              },
+              {
+                "when": "len(coalesce(values.referenceNumber, '')) > 100",
+                "message": { "fa": "شماره‌ی ارجاع بیش از حد طولانی است.", "en": "The reference number is too long." }
+              },
+              {
+                "when": "number(values.toCount) + number(values.ccCount) + number(values.bccCount) > settings['correspondence.settings']['recipients-max']",
+                "message": {
+                  "fa": "هر نامه حداکثر {=settings['correspondence.settings']['recipients-max']} گیرنده می‌تواند داشته باشد.",
+                  "en": "A letter can have at most {=settings['correspondence.settings']['recipients-max']} recipients."
+                }
+              },
+              {
+                "when": "values.responseRequired == 'true' and isEmpty(values.responseDueDate)",
+                "message": { "fa": "برای نامه‌ی نیازمند پاسخ، مهلت پاسخ الزامی است.", "en": "A letter that needs a response needs a response due date." }
+              },
+              {
+                "when": "values.responseRequired == 'true' and not isEmpty(values.responseDueDate) and diffDays(if(isEmpty(values.letterDate), today(), values.letterDate), values.responseDueDate) >= 1",
+                "message": { "fa": "مهلت پاسخ نمی‌تواند قبل از تاریخ نامه باشد.", "en": "The response due date cannot be before the letter date." }
+              },
+              {
+                "when": "contains(',' + values.approverIds + ',', ',' + text(user.id) + ',')",
+                "message": { "fa": "نویسنده نمی‌تواند تاییدکننده‌ی نامه‌ی خود باشد.", "en": "You cannot be an approver of your own letter." }
+              },
+              {
+                "when": "values.isReferral == 'true' and isEmpty(values.parentId)",
+                "message": { "fa": "ارجاع باید از روی یک نامه‌ی موجود انجام شود.", "en": "A referral must be made from an existing letter." }
+              },
+              {
+                "when": "not isEmpty(values.parentId) and values.parentConfidentiality == 'Internal' and if(values.confidentialityLevel == 'Public', 0, if(values.confidentialityLevel == 'Confidential', 2, if(values.confidentialityLevel == 'Restricted', 3, if(values.confidentialityLevel == 'HighlyConfidential', 4, 1)))) < 1",
+                "message": { "fa": "سطح محرمانگی پاسخ نمی‌تواند کمتر از نامه‌ی اصلی (داخلی) باشد.", "en": "A reply cannot be less restricted than the original letter (Internal)." }
+              },
+              {
+                "when": "not isEmpty(values.parentId) and values.parentConfidentiality == 'Confidential' and if(values.confidentialityLevel == 'Public', 0, if(values.confidentialityLevel == 'Confidential', 2, if(values.confidentialityLevel == 'Restricted', 3, if(values.confidentialityLevel == 'HighlyConfidential', 4, 1)))) < 2",
+                "message": {
+                  "fa": "سطح محرمانگی پاسخ نمی‌تواند کمتر از نامه‌ی اصلی (محرمانه) باشد.",
+                  "en": "A reply cannot be less restricted than the original letter (Confidential)."
+                }
+              },
+              {
+                "when": "not isEmpty(values.parentId) and values.parentConfidentiality == 'Restricted' and if(values.confidentialityLevel == 'Public', 0, if(values.confidentialityLevel == 'Confidential', 2, if(values.confidentialityLevel == 'Restricted', 3, if(values.confidentialityLevel == 'HighlyConfidential', 4, 1)))) < 3",
+                "message": {
+                  "fa": "سطح محرمانگی پاسخ نمی‌تواند کمتر از نامه‌ی اصلی (محدود) باشد.",
+                  "en": "A reply cannot be less restricted than the original letter (Restricted)."
+                }
+              },
+              {
+                "when": "not isEmpty(values.parentId) and values.parentConfidentiality == 'HighlyConfidential' and if(values.confidentialityLevel == 'Public', 0, if(values.confidentialityLevel == 'Confidential', 2, if(values.confidentialityLevel == 'Restricted', 3, if(values.confidentialityLevel == 'HighlyConfidential', 4, 1)))) < 4",
+                "message": {
+                  "fa": "سطح محرمانگی پاسخ نمی‌تواند کمتر از نامه‌ی اصلی (بسیار محرمانه) باشد.",
+                  "en": "A reply cannot be less restricted than the original letter (Highly confidential)."
+                }
               }
+            ],
+            "compute": {
+              "letterType": "if(values.letterType == 'Outgoing', 'Outgoing', 'Internal')",
+              "isReferral": "if(values.isReferral == 'true' and values.letterType != 'Outgoing', 'true', 'false')",
+              "category": "if(values.isReferral == 'true' and values.letterType != 'Outgoing', 'Instruction', values.category)",
+              "subject": "if(values.isReferral == 'true' and values.letterType != 'Outgoing', values.parentSubject, trim(coalesce(values.subject, '')))",
+              "priority": "if(isEmpty(values.priority), 'Normal', values.priority)",
+              "confidentialityLevel": "if(isEmpty(values.confidentialityLevel), 'Internal', values.confidentialityLevel)",
+              "letterDate": "if(isEmpty(values.letterDate), today(), values.letterDate)",
+              "referenceNumber": "trim(coalesce(values.referenceNumber, ''))",
+              "responseRequired": "if(values.responseRequired == 'true', 'true', 'false')",
+              "responseDueDate": "if(values.responseRequired == 'true', left(values.responseDueDate, 10), '')",
+              "approvalRequired": "if(not (values.isReferral == 'true' and values.letterType != 'Outgoing') and (values.letterType == 'Outgoing' or values.approvalRequired == 'true'), 'true', 'false')",
+              "approverUserIds": "if(not (values.isReferral == 'true' and values.letterType != 'Outgoing') and (values.letterType == 'Outgoing' or values.approvalRequired == 'true'), values.approverIds, '')",
+              "receiver": "if(values.letterType == 'Outgoing', trim(coalesce(values.externalReceiver, '')), left(values.toNames, 200))",
+              "receiverEmployeeId": "if(values.letterType == 'Outgoing', '', values.toFirst)",
+              "correspondentPartyId": "if(values.letterType == 'Outgoing', values.correspondentPartyId, '')",
+              "senderName": "coalesce(user.employeeName, '')",
+              "senderTitle": "coalesce(user.position, '')",
+              "senderDepartmentId": "coalesce(if(isEmpty(values.senderDepartmentId), null, values.senderDepartmentId), if(isEmpty(values.oldDepartment), null, values.oldDepartment), user.department)"
             },
             "values": {
               "toCount": "step:to.count",
@@ -6744,157 +6597,164 @@
             "as": "made",
             "handler": "record.create",
             "when": "isEmpty(values.letterId)",
-            "parameters": {
-              "takes": { "manualNumber": { "when": "not isEmpty(trim(values.manualNumber))", "permission": "Correspondence.ManualNumber" } },
-              "defaults": { "state": "draft", "registered-by": "$userId", "sender-employee": "$employee" },
-              "map": {
-                "letterType": "letter-type",
-                "category": "category",
-                "subject": "subject",
-                "body": "body",
-                "priority": "priority",
-                "confidentialityLevel": "confidentiality",
-                "letterDate": "letter-date",
-                "referenceNumber": "reference-number",
-                "projectId": "project",
-                "disciplineId": "discipline",
-                "relatedDepartmentId": "related-department",
-                "senderDepartmentId": "sender-department",
-                "relatedDocumentId": "related-document",
-                "relatedMRId": "related-mr",
-                "contractId": "contract",
-                "correspondentPartyId": "party",
-                "receiver": "receiver",
-                "receiverEmployeeId": "receiver-employee",
-                "responseRequired": "response-required",
-                "responseDueDate": "response-due-date",
-                "approvalRequired": "approval-required",
-                "isReferral": "is-referral",
-                "toEmployeeIds": "to",
-                "ccEmployeeIds": "cc",
-                "bccEmployeeIds": "bcc",
-                "approverUserIds": "approvers",
-                "manualNumber": "letter-number",
-                "parentId": "parent-letter",
-                "senderName": "sender",
-                "senderTitle": "sender-title"
-              }
-            },
-            "values": { "id": "literal:" }
+            "id": "literal:",
+            "takes": { "manualNumber": { "when": "not isEmpty(trim(values.manualNumber))", "permission": "Correspondence.ManualNumber" } },
+            "defaults": { "state": "draft", "registered-by": "$userId", "sender-employee": "$employee" },
+            "map": {
+              "letterType": "letter-type",
+              "category": "category",
+              "subject": "subject",
+              "body": "body",
+              "priority": "priority",
+              "confidentialityLevel": "confidentiality",
+              "letterDate": "letter-date",
+              "referenceNumber": "reference-number",
+              "projectId": "project",
+              "disciplineId": "discipline",
+              "relatedDepartmentId": "related-department",
+              "senderDepartmentId": "sender-department",
+              "relatedDocumentId": "related-document",
+              "relatedMRId": "related-mr",
+              "contractId": "contract",
+              "correspondentPartyId": "party",
+              "receiver": "receiver",
+              "receiverEmployeeId": "receiver-employee",
+              "responseRequired": "response-required",
+              "responseDueDate": "response-due-date",
+              "approvalRequired": "approval-required",
+              "isReferral": "is-referral",
+              "toEmployeeIds": "to",
+              "ccEmployeeIds": "cc",
+              "bccEmployeeIds": "bcc",
+              "approverUserIds": "approvers",
+              "manualNumber": "letter-number",
+              "parentId": "parent-letter",
+              "senderName": "sender",
+              "senderTitle": "sender-title"
+            }
           },
           {
             "as": "saved",
             "handler": "record.update",
             "when": "not isEmpty(values.letterId)",
-            "parameters": {
-              "gate": "edit-text",
-              "version": "rowVersion",
-              "stale": { "fa": "این پیش‌نویس جای دیگری تغییر کرده است. صفحه را دوباره بارگذاری کنید.", "en": "This draft was changed elsewhere. Reload the page to continue." },
-              "deny": [
-                {
-                  "when": "not (row.status in ['Draft', 'ReturnedForRevision'])",
-                  "message": { "fa": "این نامه دیگر قابل ویرایش نیست.", "en": "This letter can no longer be edited." }
-                }
-              ],
-              "map": {
-                "letterType": "letter-type",
-                "category": "category",
-                "subject": "subject",
-                "body": "body",
-                "priority": "priority",
-                "confidentialityLevel": "confidentiality",
-                "letterDate": "letter-date",
-                "referenceNumber": "reference-number",
-                "projectId": "project",
-                "disciplineId": "discipline",
-                "relatedDepartmentId": "related-department",
-                "senderDepartmentId": "sender-department",
-                "relatedDocumentId": "related-document",
-                "relatedMRId": "related-mr",
-                "contractId": "contract",
-                "correspondentPartyId": "party",
-                "receiver": "receiver",
-                "receiverEmployeeId": "receiver-employee",
-                "responseRequired": "response-required",
-                "responseDueDate": "response-due-date",
-                "approvalRequired": "approval-required",
-                "isReferral": "is-referral",
-                "toEmployeeIds": "to",
-                "ccEmployeeIds": "cc",
-                "bccEmployeeIds": "bcc",
-                "approverUserIds": "approvers"
+            "id": "field:letterId",
+            "gate": "edit-text",
+            "version": "rowVersion",
+            "stale": { "fa": "این پیش‌نویس جای دیگری تغییر کرده است. صفحه را دوباره بارگذاری کنید.", "en": "This draft was changed elsewhere. Reload the page to continue." },
+            "deny": [
+              {
+                "when": "not (row.status in ['Draft', 'ReturnedForRevision'])",
+                "message": { "fa": "این نامه دیگر قابل ویرایش نیست.", "en": "This letter can no longer be edited." }
               }
-            },
-            "values": { "id": "field:letterId" }
+            ],
+            "map": {
+              "letterType": "letter-type",
+              "category": "category",
+              "subject": "subject",
+              "body": "body",
+              "priority": "priority",
+              "confidentialityLevel": "confidentiality",
+              "letterDate": "letter-date",
+              "referenceNumber": "reference-number",
+              "projectId": "project",
+              "disciplineId": "discipline",
+              "relatedDepartmentId": "related-department",
+              "senderDepartmentId": "sender-department",
+              "relatedDocumentId": "related-document",
+              "relatedMRId": "related-mr",
+              "contractId": "contract",
+              "correspondentPartyId": "party",
+              "receiver": "receiver",
+              "receiverEmployeeId": "receiver-employee",
+              "responseRequired": "response-required",
+              "responseDueDate": "response-due-date",
+              "approvalRequired": "approval-required",
+              "isReferral": "is-referral",
+              "toEmployeeIds": "to",
+              "ccEmployeeIds": "cc",
+              "bccEmployeeIds": "bcc",
+              "approverUserIds": "approvers"
+            }
           },
           {
             "as": "l",
             "handler": "values.compute",
-            "parameters": {
-              "values": { "id": "if(isEmpty(values.letterId), values.madeId, values.letterId)", "body": "if(isEmpty(values.letterId), values.madeBody, values.savedBody)" }
-            },
+            "compute": { "id": "if(isEmpty(values.letterId), values.madeId, values.letterId)", "body": "if(isEmpty(values.letterId), values.madeBody, values.savedBody)" },
             "values": { "madeId": "step:made.id", "madeBody": "step:made.body", "savedBody": "step:saved.body" }
           },
           {
             "as": "answered",
             "handler": "record.update-where",
             "when": "isEmpty(values.letterId) and not isEmpty(values.parentId)",
-            "parameters": { "recordType": "correspondence.letter", "where": { "id": "param:parentId", "status": "Registered" }, "set": { "status": "'Referred'" } }
+            "where": { "id": "param:parentId", "status": "Registered" },
+            "set": { "status": "'Referred'" }
           },
           {
             "as": "tag",
             "handler": "record.read",
             "when": "values.isReferral == 'true'",
-            "parameters": { "recordType": "correspondence.tag", "match": { "name": "tagName" }, "where": { "owner": null, "parent": null, "is-active": true }, "optional": true },
+            "recordType": "correspondence.tag",
+            "match": { "name": "tagName" },
+            "where": { "owner": null, "parent": null, "is-active": true },
+            "optional": true,
             "values": { "tagName": "literal:ارجاع" }
           },
           {
             "as": "tagOn",
             "handler": "record.update-where",
             "when": "values.isReferral == 'true' and steps.tag.found != 'true'",
-            "parameters": {
-              "recordType": "correspondence.tag",
-              "where": { "name": "param:tagName", "owner": null, "parent": null, "is-active": false },
-              "set": { "is-active": "true" },
-              "first": { "order": "id" }
-            },
+            "recordType": "correspondence.tag",
+            "where": { "name": "param:tagName", "owner": null, "parent": null, "is-active": false },
+            "set": { "is-active": "true" },
+            "first": { "order": "id" },
             "values": { "tagName": "literal:ارجاع" }
           },
           {
             "as": "tagMade",
             "handler": "record.create",
             "when": "values.isReferral == 'true' and steps.tag.found != 'true' and steps.tagOn.count == '0'",
-            "parameters": { "recordType": "correspondence.tag", "map": { "tagName": "name" }, "defaults": { "color": "warning", "creator": "$userId" } },
-            "values": { "id": "literal:", "tagName": "literal:ارجاع" }
+            "recordType": "correspondence.tag",
+            "id": "literal:",
+            "map": { "tagName": "name" },
+            "defaults": { "color": "warning", "creator": "$userId" },
+            "values": { "tagName": "literal:ارجاع" }
           },
           {
             "as": "referralTag",
             "handler": "record.read",
             "when": "values.isReferral == 'true'",
-            "parameters": { "recordType": "correspondence.tag", "match": { "name": "tagName" }, "where": { "owner": null, "parent": null, "is-active": true } },
+            "recordType": "correspondence.tag",
+            "match": { "name": "tagName" },
+            "where": { "owner": null, "parent": null, "is-active": true },
             "values": { "tagName": "literal:ارجاع" }
           },
           {
             "as": "tagged",
             "handler": "record.save",
             "when": "values.isReferral == 'true'",
-            "parameters": { "recordType": "correspondence.letter-tag", "key": ["letter", "tag"], "onExisting": "keep", "map": { "taggedId": "letter", "tagId": "tag" } },
-            "values": { "id": "literal:", "taggedId": "step:l.id", "tagId": "step:referralTag.id" }
+            "recordType": "correspondence.letter-tag",
+            "id": "literal:",
+            "key": ["letter", "tag"],
+            "onExisting": "keep",
+            "map": { "taggedId": "letter", "tagId": "tag" },
+            "values": { "taggedId": "step:l.id", "tagId": "step:referralTag.id" }
           },
           {
             "as": "last",
             "handler": "record.read",
-            "parameters": { "recordType": "correspondence.letter-version", "match": { "letter": "versionOf" }, "order": "version-no", "desc": true, "optional": true },
+            "recordType": "correspondence.letter-version",
+            "match": { "letter": "versionOf" },
+            "order": "version-no",
+            "desc": true,
+            "optional": true,
             "values": { "versionOf": "step:l.id" }
           },
           {
             "as": "how",
             "handler": "values.compute",
-            "parameters": {
-              "values": {
-                "version": "if(values.lastFound == 'true' and coalesce(values.lastSubject, '') == coalesce(values.subject, '') and coalesce(values.lastBody, '') == coalesce(values.savedBody, ''), 'same', if(values.autoSave == 'true' and values.lastReason == 'AutoSave' and values.lastBy == text(user.id) and addHours(values.lastDate, 5 / 60) > now(), 'merge', 'new'))",
-                "reason": "if(values.autoSave == 'true', 'AutoSave', 'Draft')"
-              }
+            "compute": {
+              "version": "if(values.lastFound == 'true' and coalesce(values.lastSubject, '') == coalesce(values.subject, '') and coalesce(values.lastBody, '') == coalesce(values.savedBody, ''), 'same', if(values.autoSave == 'true' and values.lastReason == 'AutoSave' and values.lastBy == text(user.id) and addHours(values.lastDate, 5 / 60) > now(), 'merge', 'new'))",
+              "reason": "if(values.autoSave == 'true', 'AutoSave', 'Draft')"
             },
             "values": {
               "savedBody": "step:l.body",
@@ -6910,28 +6770,29 @@
             "as": "merged",
             "handler": "record.update-where",
             "when": "steps.how.version == 'merge'",
-            "parameters": {
-              "recordType": "correspondence.letter-version",
-              "where": { "id": "param:lastId" },
-              "set": { "subject": "coalesce(values.subject, '')", "body": "values.savedBody", "saved-date": "now()" }
-            },
+            "recordType": "correspondence.letter-version",
+            "where": { "id": "param:lastId" },
+            "set": { "subject": "coalesce(values.subject, '')", "body": "values.savedBody", "saved-date": "now()" },
             "values": { "lastId": "step:last.id", "savedBody": "step:l.body" }
           },
           {
             "as": "version",
             "handler": "record.create",
             "when": "steps.how.version == 'new'",
-            "parameters": {
-              "recordType": "correspondence.letter-version",
-              "map": { "versionOf": "letter", "subject": "subject", "savedBody": "body", "reason": "reason" },
-              "defaults": { "saved-by": "$userId", "saved-date": "$now" }
-            },
-            "values": { "id": "literal:", "versionOf": "step:l.id", "savedBody": "step:l.body", "reason": "step:how.reason" }
+            "recordType": "correspondence.letter-version",
+            "id": "literal:",
+            "map": { "versionOf": "letter", "subject": "subject", "savedBody": "body", "reason": "reason" },
+            "defaults": { "saved-by": "$userId", "saved-date": "$now" },
+            "values": { "versionOf": "step:l.id", "savedBody": "step:l.body", "reason": "step:how.reason" }
           },
           {
             "as": "files",
             "handler": "record.attach",
-            "parameters": { "recordType": "correspondence.letter", "id": "attachTo", "file": "attachments", "multiple": true, "optional": true },
+            "recordType": "correspondence.letter",
+            "id": "attachTo",
+            "file": "attachments",
+            "multiple": true,
+            "optional": true,
             "values": { "attachTo": "step:l.id" }
           }
         ]
@@ -6942,11 +6803,11 @@
         "success": { "fa": "پیش‌نویس ذخیره شد.", "en": "The draft was saved." },
         "redirect": "/f/letter-compose/{store.l.id}",
         "steps": [
-          { "as": "check", "handler": "action.run", "parameters": { "action": "letter-compose-check" } },
+          { "as": "check", "handler": "action.run", "action": "letter-compose-check" },
           {
             "as": "store",
             "handler": "action.run",
-            "parameters": { "action": "letter-compose-store" },
+            "action": "letter-compose-store",
             "values": {
               "letterType": "step:check.v.letterType",
               "isReferral": "step:check.v.isReferral",
@@ -6980,11 +6841,11 @@
         "success": { "fa": "پیش‌نمایش آماده است.", "en": "The preview is ready." },
         "redirect": "/x/letter-pdf?id={store.l.id}",
         "steps": [
-          { "as": "check", "handler": "action.run", "parameters": { "action": "letter-compose-check" } },
+          { "as": "check", "handler": "action.run", "action": "letter-compose-check" },
           {
             "as": "store",
             "handler": "action.run",
-            "parameters": { "action": "letter-compose-store" },
+            "action": "letter-compose-store",
             "values": {
               "letterType": "step:check.v.letterType",
               "isReferral": "step:check.v.isReferral",
@@ -7019,20 +6880,18 @@
         "success": { "fa": "نامه ارسال شد.", "en": "The letter was submitted." },
         "redirect": "/p/letter-details?id={store.l.id}",
         "steps": [
-          { "as": "check", "handler": "action.run", "parameters": { "action": "letter-compose-check" } },
+          { "as": "check", "handler": "action.run", "action": "letter-compose-check" },
           {
             "as": "ready",
             "handler": "values.compute",
-            "parameters": {
-              "refuse": [{ "when": "isEmpty(values.category)", "message": { "fa": "نوع نامه را انتخاب کنید.", "en": "Choose a category." } }],
-              "values": { "ok": "'true'" }
-            },
+            "refuse": [{ "when": "isEmpty(values.category)", "message": { "fa": "نوع نامه را انتخاب کنید.", "en": "Choose a category." } }],
+            "compute": { "ok": "'true'" },
             "values": { "category": "step:check.v.category" }
           },
           {
             "as": "store",
             "handler": "action.run",
-            "parameters": { "action": "letter-compose-store" },
+            "action": "letter-compose-store",
             "values": {
               "letterType": "step:check.v.letterType",
               "isReferral": "step:check.v.isReferral",
@@ -7063,15 +6922,15 @@
             "as": "submitted",
             "handler": "workflow.transition",
             "when": "steps.check['v.approvalRequired'] == 'true'",
-            "parameters": { "recordType": "correspondence.letter" },
-            "values": { "id": "step:store.l.id", "transition": "literal:submit" }
+            "id": "step:store.l.id",
+            "values": { "transition": "literal:submit" }
           },
           {
             "as": "sent",
             "handler": "workflow.transition",
             "when": "steps.check['v.approvalRequired'] != 'true'",
-            "parameters": { "recordType": "correspondence.letter" },
-            "values": { "id": "step:store.l.id", "transition": "literal:send" }
+            "id": "step:store.l.id",
+            "values": { "transition": "literal:send" }
           }
         ]
       },

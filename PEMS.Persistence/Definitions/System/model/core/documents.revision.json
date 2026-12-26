@@ -238,41 +238,43 @@
             {
               "as": "d",
               "handler": "record.read",
-              "parameters": { "recordType": "documents.item", "gate": "create", "match": { "id": "id" }, "missing": { "en": "Document not found.", "fa": "مدرک یافت نشد." } },
-              "values": { "id": "field:id" }
+              "recordType": "documents.item",
+              "id": "field:id",
+              "gate": "create",
+              "match": { "id": "id" },
+              "missing": { "en": "Document not found.", "fa": "مدرک یافت نشد." }
             },
             {
               "as": "last",
               "handler": "record.read",
-              "parameters": { "match": { "document": "document" }, "order": "id", "desc": true, "optional": true },
+              "match": { "document": "document" },
+              "order": "id",
+              "desc": true,
+              "optional": true,
               "values": { "document": "field:id" }
             },
             {
               "as": "high",
               "handler": "record.read",
-              "parameters": {
-                "match": { "document": "document" },
-                "desc": true,
-                "optional": true,
-                "orderExpr": "contains(coalesce(row['revision-no'], ''), '.') ? -1 : coalesce(number(row['revision-no']), -1)"
-              },
+              "match": { "document": "document" },
+              "desc": true,
+              "optional": true,
+              "orderExpr": "contains(coalesce(row['revision-no'], ''), '.') ? -1 : coalesce(number(row['revision-no']), -1)",
               "values": { "document": "field:id" }
             },
             {
               "as": "n",
               "handler": "values.compute",
-              "parameters": {
-                "values": {
-                  "next": "padLeft(text((matches(coalesce(values.high, ''), '[0-9]+') ? number(values.high) : -1) + 1), 2, '0')",
-                  "comment": "isEmpty(trim(values.vendorComment)) ? 'New Revision Created' : values.vendorComment"
-                },
-                "refuse": [
-                  {
-                    "when": "values.frozen == 'true'",
-                    "message": { "en": "The document {number} is frozen and cannot get a new revision.", "fa": "مدرک {number} منجمد (Frozen) است و رویژن جدید نمی‌تواند بگیرد." }
-                  }
-                ]
+              "compute": {
+                "next": "padLeft(text((matches(coalesce(values.high, ''), '[0-9]+') ? number(values.high) : -1) + 1), 2, '0')",
+                "comment": "isEmpty(trim(values.vendorComment)) ? 'New Revision Created' : values.vendorComment"
               },
+              "refuse": [
+                {
+                  "when": "values.frozen == 'true'",
+                  "message": { "en": "The document {number} is frozen and cannot get a new revision.", "fa": "مدرک {number} منجمد (Frozen) است و رویژن جدید نمی‌تواند بگیرد." }
+                }
+              ],
               "values": { "high": "step:high.revision-no", "frozen": "step:d.frozen", "vendorComment": "field:vendorComment", "number": "step:d.document-no" }
             },
             {
@@ -314,19 +316,14 @@
                   "clientDate": "client-response-date"
                 }
               },
-              "values": {
-                "id": "field:id",
-                "revisionNo": "step:n.next",
-                "status": "literal:Draft",
-                "clientStatus": "literal:",
-                "clientComment": "literal:",
-                "clientDate": "literal:"
-              }
+              "values": { "revisionNo": "step:n.next", "status": "literal:Draft", "clientStatus": "literal:", "clientComment": "literal:", "clientDate": "literal:" }
             },
             {
               "handler": "record.update-where",
               "when": "!isEmpty(values.commentId)",
-              "parameters": { "recordType": "vdr.comment", "where": { "id": "param:commentId", "vdr-item": "param:document" }, "set": { "triggered-revision": "values.revision" } },
+              "recordType": "vdr.comment",
+              "where": { "id": "param:commentId", "vdr-item": "param:document" },
+              "set": { "triggered-revision": "values.revision" },
               "values": { "commentId": "field:triggeringCommentId", "document": "field:id", "revision": "step:r.id" }
             }
           ]

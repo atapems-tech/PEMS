@@ -45,10 +45,9 @@
             "redirect": "/services/accommodation-inspection",
             "steps": [
               {
-                "handler": "record.create",
                 "as": "head",
+                "handler": "record.create",
                 "parameters": {
-                  "recordType": "services.accommodation-inspection",
                   "map": { "inspection-date": "inspection-date", "block": "block", "note": "note" },
                   "required": ["inspection-date", "block"],
                   "defaults": { "inspector": "$user" }

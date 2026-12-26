@@ -73,16 +73,14 @@
           {
             "as": "pair",
             "handler": "record.save",
-            "parameters": {
-              "recordType": "tasks.transition",
-              "key": ["work-space", "from-status", "to-status"],
-              "onExisting": "keep",
-              "remove": "values.allowed != 'true' and values.allowed != 'True'",
-              "map": { "workSpaceId": "work-space", "fromStatusId": "from-status", "toStatusId": "to-status" },
-              "deny": [{ "when": "values.fromStatusId == values.toStatusId", "message": { "fa": "این تغییر وضعیت مجاز نیست.", "en": "This status change is not allowed." } }],
-              "missing": "ok"
-            },
-            "values": { "id": "literal:", "workSpaceId": "field:id", "fromStatusId": "field:row", "toStatusId": "field:column", "allowed": "field:value" }
+            "id": "literal:",
+            "key": ["work-space", "from-status", "to-status"],
+            "onExisting": "keep",
+            "remove": "values.allowed != 'true' and values.allowed != 'True'",
+            "map": { "workSpaceId": "work-space", "fromStatusId": "from-status", "toStatusId": "to-status" },
+            "deny": [{ "when": "values.fromStatusId == values.toStatusId", "message": { "fa": "این تغییر وضعیت مجاز نیست.", "en": "This status change is not allowed." } }],
+            "missing": "ok",
+            "values": { "workSpaceId": "field:id", "fromStatusId": "field:row", "toStatusId": "field:column", "allowed": "field:value" }
           }
         ]
       }

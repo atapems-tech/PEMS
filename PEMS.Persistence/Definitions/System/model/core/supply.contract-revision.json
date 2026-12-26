@@ -126,27 +126,20 @@
           "success": { "en": "The value change request was recorded (awaiting approval).", "fa": "درخواست تغییر ارزش ثبت شد (در انتظار تأیید)." },
           "redirect": "/Contract/Details/{contractId}",
           "steps": [
-            {
-              "as": "c",
-              "handler": "record.read",
-              "parameters": { "recordType": "supply.contract", "match": { "id": "contractId" } },
-              "values": { "contractId": "field:contractId" }
-            },
+            { "as": "c", "handler": "record.read", "recordType": "supply.contract", "match": { "id": "contractId" }, "values": { "contractId": "field:contractId" } },
             {
               "as": "state",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "!(values.state in ['signed', 'effective'])",
-                    "message": {
-                      "en": "A value change is only allowed for a signed or effective contract (current status: {state}).",
-                      "fa": "تغییر ارزش قرارداد فقط برای قرارداد امضاشده/فعال مجاز است (وضعیت فعلی: {state})."
-                    }
+              "refuse": [
+                {
+                  "when": "!(values.state in ['signed', 'effective'])",
+                  "message": {
+                    "en": "A value change is only allowed for a signed or effective contract (current status: {state}).",
+                    "fa": "تغییر ارزش قرارداد فقط برای قرارداد امضاشده/فعال مجاز است (وضعیت فعلی: {state})."
                   }
-                ],
-                "values": { "ok": "'true'" }
-              },
+                }
+              ],
+              "compute": { "ok": "'true'" },
               "values": { "state": "step:c.state" }
             },
             {
@@ -163,7 +156,9 @@
             {
               "as": "event",
               "handler": "access.record",
-              "parameters": { "resource": "Contracts", "action": "Edit", "reason": "Requested a contract revision" },
+              "resource": "Contracts",
+              "action": "Edit",
+              "reason": "Requested a contract revision",
               "values": { "resourceId": "field:contractId" }
             }
           ]

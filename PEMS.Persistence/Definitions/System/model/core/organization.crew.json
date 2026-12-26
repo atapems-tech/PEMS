@@ -118,7 +118,10 @@
           "steps": [
             {
               "handler": "phase.check",
-              "parameters": { "recordType": "work.work-order", "part": "Crew", "action": "Add", "optional": true },
+              "recordType": "work.work-order",
+              "part": "Crew",
+              "action": "Add",
+              "optional": true,
               "values": { "recordId": "field:workOrderId", "recordRef": "field:code" }
             },
             {
@@ -134,7 +137,11 @@
             },
             {
               "handler": "phase.record",
-              "parameters": { "recordType": "work.work-order", "part": "Crew", "action": "Add", "optional": true, "audit": "Code={code}; Name={name}" },
+              "recordType": "work.work-order",
+              "part": "Crew",
+              "action": "Add",
+              "optional": true,
+              "audit": "Code={code}; Name={name}",
               "values": { "recordId": "field:workOrderId", "recordRef": "step:crew.id" }
             }
           ]
@@ -168,21 +175,24 @@
         "steps": [
           {
             "handler": "phase.check",
-            "parameters": { "recordType": "work.work-order", "part": "Crew", "action": "Add" },
+            "recordType": "work.work-order",
+            "part": "Crew",
+            "action": "Add",
             "values": { "recordId": "field:workOrderId", "recordRef": "field:code" }
           },
           {
             "as": "crew",
             "handler": "record.create",
             "writes": ["code", "name", "work-order"],
-            "parameters": {
-              "deny": [{ "when": "isEmpty(values.code) or isEmpty(values.name)", "message": { "en": "Crew code and name are required.", "fa": "کد و نام Crew الزامی هستند." } }],
-              "unique": [{ "fields": ["code"], "message": { "en": "A crew with the code \"{code}\" already exists.", "fa": "Crew با کد «{code}» قبلاً وجود دارد." } }]
-            }
+            "deny": [{ "when": "isEmpty(values.code) or isEmpty(values.name)", "message": { "en": "Crew code and name are required.", "fa": "کد و نام Crew الزامی هستند." } }],
+            "unique": [{ "fields": ["code"], "message": { "en": "A crew with the code \"{code}\" already exists.", "fa": "Crew با کد «{code}» قبلاً وجود دارد." } }]
           },
           {
             "handler": "phase.record",
-            "parameters": { "recordType": "work.work-order", "part": "Crew", "action": "Add", "audit": "Code={code}; Name={name}" },
+            "recordType": "work.work-order",
+            "part": "Crew",
+            "action": "Add",
+            "audit": "Code={code}; Name={name}",
             "values": { "recordId": "field:workOrderId", "recordRef": "step:crew.id" }
           }
         ]

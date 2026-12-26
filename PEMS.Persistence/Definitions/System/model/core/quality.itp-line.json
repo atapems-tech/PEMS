@@ -140,19 +140,20 @@
             "redirect": "/p/qc-itps",
             "redirectBack": true,
             "steps": [
-              { "as": "line", "handler": "record.read", "values": { "id": "field:lineItemId" } },
+              { "as": "line", "handler": "record.read", "id": "field:lineItemId" },
               {
                 "as": "notice",
                 "handler": "record.update",
-                "parameters": { "map": { "notifiedDate": "notified-date", "notifiedBy": "notified-by" } },
-                "values": { "id": "field:lineItemId", "notifiedDate": "literal:$now", "notifiedBy": "context:employeeId" }
+                "id": "field:lineItemId",
+                "map": { "notifiedDate": "notified-date", "notifiedBy": "notified-by" },
+                "values": { "notifiedDate": "literal:$now", "notifiedBy": "context:employeeId" }
               },
               {
                 "as": "move",
                 "handler": "workflow.transition",
-                "parameters": { "recordType": "quality.itp-line" },
-                "values": { "id": "field:lineItemId", "transition": "literal:notify" },
-                "when": "steps.line.status == 'pending'"
+                "when": "steps.line.status == 'pending'",
+                "id": "field:lineItemId",
+                "values": { "transition": "literal:notify" }
               }
             ]
           }
@@ -173,6 +174,7 @@
             {
               "as": "new",
               "handler": "record.create",
+              "id": "literal:",
               "parameters": {
                 "map": {
                   "itpId": "itp",
@@ -183,8 +185,7 @@
                   "referenceCodeStandard": "reference-standard",
                   "responsibleParty": "responsible-party"
                 }
-              },
-              "values": { "id": "literal:" }
+              }
             }
           ]
         },

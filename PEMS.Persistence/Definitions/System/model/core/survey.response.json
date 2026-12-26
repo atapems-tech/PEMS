@@ -64,11 +64,7 @@
             "success": { "fa": "ثبت شد. از «پاسخ‌ها» به هر پرسش امتیاز دهید.", "en": "Saved. Open Answers to score each question." },
             "redirect": "/survey/response",
             "steps": [
-              {
-                "handler": "record.create",
-                "as": "head",
-                "parameters": { "recordType": "survey.response", "map": { "campaign": "campaign", "note": "note" }, "required": ["campaign"] }
-              },
+              { "as": "head", "handler": "record.create", "parameters": { "map": { "campaign": "campaign", "note": "note" }, "required": ["campaign"] } },
               {
                 "handler": "record.createFrom",
                 "as": "answers",

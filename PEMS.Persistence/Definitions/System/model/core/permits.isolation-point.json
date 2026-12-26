@@ -128,14 +128,7 @@
           "success": { "en": "The isolation point was cancelled.", "fa": "نقطه‌ی ایزوله‌سازی لغو شد." },
           "redirect": "/p/permit-details?id={permitId}",
           "permission": "LOTO.Cancel",
-          "steps": [
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "parameters": { "recordType": "permits.isolation-point", "permission": "LOTO.Cancel" },
-              "values": { "id": "field:id", "transition": "literal:cancel", "reason": "field:reason" }
-            }
-          ]
+          "steps": [{ "as": "move", "handler": "workflow.transition", "permission": "LOTO.Cancel", "values": { "transition": "literal:cancel", "reason": "field:reason" } }]
         },
         "fields": [
           { "name": "id", "label": { "en": "Isolation point id", "fa": "شناسه‌ی نقطه" }, "kind": "number", "required": true },
@@ -157,31 +150,27 @@
             {
               "as": "permit",
               "handler": "record.read",
-              "parameters": {
-                "recordType": "permits.permit",
-                "match": { "id": "rowId" },
-                "where": { "is-active": true },
-                "missing": { "fa": "Permit پیدا نشد.", "en": "The permit was not found." },
-                "permission": "LOTO.Create"
-              },
+              "recordType": "permits.permit",
+              "match": { "id": "rowId" },
+              "where": { "is-active": true },
+              "missing": { "fa": "Permit پیدا نشد.", "en": "The permit was not found." },
+              "permission": "LOTO.Create",
               "values": { "rowId": "field:permitId" }
             },
             {
               "as": "input",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "!(coalesce(values.energy, '') in choices['permits.isolation-point.energy-type'])",
-                    "message": { "fa": "نوع انرژی نامعتبره.", "en": "The energy type is not valid." }
-                  },
-                  {
-                    "when": "isEmpty(trim(coalesce(values.location, '')))",
-                    "message": { "fa": "محل نقطه‌ی ایزوله‌سازی الزامی است.", "en": "The location of the isolation point is required." }
-                  }
-                ],
-                "values": { "location": "trim(values.location)" }
-              },
+              "refuse": [
+                {
+                  "when": "!(coalesce(values.energy, '') in choices['permits.isolation-point.energy-type'])",
+                  "message": { "fa": "نوع انرژی نامعتبره.", "en": "The energy type is not valid." }
+                },
+                {
+                  "when": "isEmpty(trim(coalesce(values.location, '')))",
+                  "message": { "fa": "محل نقطه‌ی ایزوله‌سازی الزامی است.", "en": "The location of the isolation point is required." }
+                }
+              ],
+              "compute": { "location": "trim(values.location)" },
               "values": { "energy": "field:energyType", "location": "field:location" }
             },
             {
@@ -212,12 +201,7 @@
           "redirect": "/p/permit-details?id={permitId}",
           "permission": "LOTO.Deisolate",
           "steps": [
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "parameters": { "recordType": "permits.isolation-point", "permission": "LOTO.Deisolate" },
-              "values": { "id": "field:id", "transition": "literal:deisolate", "reason": "field:reason" }
-            }
+            { "as": "move", "handler": "workflow.transition", "permission": "LOTO.Deisolate", "values": { "transition": "literal:deisolate", "reason": "field:reason" } }
           ]
         },
         "fields": [
@@ -240,8 +224,8 @@
             {
               "as": "move",
               "handler": "workflow.transition",
-              "parameters": { "recordType": "permits.isolation-point", "permission": "LOTO.Isolate" },
-              "values": { "id": "field:id", "transition": "literal:isolate", "reason": "field:reason", "lock": "field:lockNumber", "tag": "field:tagNumber" }
+              "permission": "LOTO.Isolate",
+              "values": { "transition": "literal:isolate", "reason": "field:reason", "lock": "field:lockNumber", "tag": "field:tagNumber" }
             }
           ]
         },
@@ -267,30 +251,26 @@
             {
               "as": "authority",
               "handler": "rows.read",
-              "parameters": { "source": "permit-authority-check", "args": { "id": "param:id", "case": "param:case" }, "first": { "failed": "failed", "text": "text" } },
-              "values": { "id": "field:permitId", "case": "literal:verify" }
+              "id": "field:permitId",
+              "source": "permit-authority-check",
+              "args": { "id": "param:id", "case": "param:case" },
+              "first": { "failed": "failed", "text": "text" },
+              "values": { "case": "literal:verify" }
             },
             {
               "as": "allowed",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "isEmpty(values.failed)",
-                    "message": { "fa": "قواعد اختیار مجوز این اقدام را نمی‌پذیرد.", "en": "The permit authority rules do not allow this action." }
-                  },
-                  { "when": "values.failed != '0'", "message": { "fa": "{text}", "en": "{text}" } }
-                ],
-                "values": { "ok": "true" }
-              },
+              "refuse": [
+                {
+                  "when": "isEmpty(values.failed)",
+                  "message": { "fa": "قواعد اختیار مجوز این اقدام را نمی‌پذیرد.", "en": "The permit authority rules do not allow this action." }
+                },
+                { "when": "values.failed != '0'", "message": { "fa": "{text}", "en": "{text}" } }
+              ],
+              "compute": { "ok": "true" },
               "values": { "failed": "step:authority.failed", "text": "step:authority.text" }
             },
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "parameters": { "recordType": "permits.isolation-point", "permission": "LOTO.Verify" },
-              "values": { "id": "field:id", "transition": "literal:verify", "reason": "field:reason" }
-            }
+            { "as": "move", "handler": "workflow.transition", "permission": "LOTO.Verify", "values": { "transition": "literal:verify", "reason": "field:reason" } }
           ]
         },
         "fields": [

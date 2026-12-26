@@ -211,8 +211,10 @@
               "as": "doc",
               "handler": "record.read",
               "when": "!isEmpty(values.documentId)",
-              "parameters": { "recordType": "documents.item", "match": { "id": "id" }, "missing": { "fa": "مدرک پیوندشده یافت نشد.", "en": "The linked document was not found." } },
-              "values": { "id": "field:documentId" }
+              "recordType": "documents.item",
+              "id": "field:documentId",
+              "match": { "id": "id" },
+              "missing": { "fa": "مدرک پیوندشده یافت نشد.", "en": "The linked document was not found." }
             },
             {
               "as": "typed",
@@ -608,33 +610,15 @@
             "success": { "fa": "فهرست محتوا ارسال‌شده ثبت شد.", "en": "Index of Contents marked as submitted" },
             "redirect": "/p/mdb-details?id={id}",
             "steps": [
-              {
-                "as": "set",
-                "handler": "record.update",
-                "parameters": { "map": { "indexSubmittedDate": "index-submitted-date" } },
-                "values": { "id": "field:id", "indexSubmittedDate": "literal:$now" }
-              },
-              {
-                "as": "move",
-                "handler": "workflow.transition",
-                "when": "steps.set.state == 'planned'",
-                "parameters": { "recordType": "documents.mdb" },
-                "values": { "id": "field:id", "transition": "literal:submit-index" }
-              }
+              { "as": "set", "handler": "record.update", "map": { "indexSubmittedDate": "index-submitted-date" }, "values": { "indexSubmittedDate": "literal:$now" } },
+              { "as": "move", "handler": "workflow.transition", "when": "steps.set.state == 'planned'", "values": { "transition": "literal:submit-index" } }
             ]
           },
           "mdb-final-issued": {
             "title": { "fa": "صدور نهایی", "en": "Final issued" },
             "success": { "fa": "MDB به‌صورت صدور نهایی ثبت شد.", "en": "MDB marked as Final Issued" },
             "redirect": "/p/mdb-details?id={id}",
-            "steps": [
-              {
-                "as": "move",
-                "handler": "workflow.transition",
-                "parameters": { "recordType": "documents.mdb" },
-                "values": { "id": "field:id", "transition": "literal:issue-final" }
-              }
-            ]
+            "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:issue-final" } }]
           },
           "mdb-soft-copy-delivered": {
             "title": { "fa": "تحویل نسخه‌ی نرم", "en": "Soft copy delivered" },
@@ -644,23 +628,17 @@
               {
                 "as": "set",
                 "handler": "record.update",
-                "parameters": { "map": { "softCopyDeliveredDate": "soft-copy-delivered-date" } },
-                "values": { "id": "field:id", "softCopyDeliveredDate": "literal:$now" }
+                "map": { "softCopyDeliveredDate": "soft-copy-delivered-date" },
+                "values": { "softCopyDeliveredDate": "literal:$now" }
               },
-              {
-                "as": "move",
-                "handler": "workflow.transition",
-                "when": "!isEmpty(steps.set['hard-copy-shipped-date'])",
-                "parameters": { "recordType": "documents.mdb" },
-                "values": { "id": "field:id", "transition": "literal:deliver" }
-              }
+              { "as": "move", "handler": "workflow.transition", "when": "!isEmpty(steps.set['hard-copy-shipped-date'])", "values": { "transition": "literal:deliver" } }
             ]
           },
           "mdb-remove-document": {
             "title": { "fa": "حذف مدرک", "en": "Remove a document" },
             "success": { "fa": "مدرک از MDB حذف شد.", "en": "Document removed from the MDB." },
             "redirect": "/p/mdb",
-            "steps": [{ "as": "gone", "handler": "record.delete", "parameters": { "recordType": "documents.mdb-document" }, "values": { "id": "field:id" } }]
+            "steps": [{ "as": "gone", "handler": "record.delete", "recordType": "documents.mdb-document" }]
           }
         }
       }

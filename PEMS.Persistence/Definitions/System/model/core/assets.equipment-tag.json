@@ -40,30 +40,25 @@
             {
               "as": "t",
               "handler": "record.read",
-              "parameters": {
-                "recordType": "ai.extracted-tag",
-                "permission": "AIExtraction.Approve",
-                "match": { "id": "id" },
-                "missing": { "en": "The extracted record was not found.", "fa": "رکورد استخراج‌شده پیدا نشد." }
-              },
-              "values": { "id": "field:extractedTagId" }
+              "recordType": "ai.extracted-tag",
+              "id": "field:extractedTagId",
+              "permission": "AIExtraction.Approve",
+              "match": { "id": "id" },
+              "missing": { "en": "The extracted record was not found.", "fa": "رکورد استخراج‌شده پیدا نشد." }
             },
             {
               "as": "e",
               "handler": "record.read",
-              "parameters": {
-                "recordType": "assets.equipment",
-                "permission": "AIExtraction.Approve",
-                "match": { "id": "id" },
-                "missing": { "en": "The selected equipment was not found.", "fa": "تجهیز انتخاب‌شده پیدا نشد." }
-              },
-              "values": { "id": "field:equipmentId" }
+              "recordType": "assets.equipment",
+              "id": "field:equipmentId",
+              "permission": "AIExtraction.Approve",
+              "match": { "id": "id" },
+              "missing": { "en": "The selected equipment was not found.", "fa": "تجهیز انتخاب‌شده پیدا نشد." }
             },
             {
               "as": "tag",
               "handler": "record.save",
               "parameters": {
-                "recordType": "assets.equipment-tag",
                 "key": ["tag-number"],
                 "keyWhere": { "is-active": true },
                 "onExisting": "keep",
@@ -80,13 +75,12 @@
             },
             {
               "handler": "record.update-where",
-              "parameters": {
-                "recordType": "ai.extracted-tag",
-                "permission": "AIExtraction.Approve",
-                "where": { "id": "param:id" },
-                "set": { "review-status": "'Approved'", "equipment": "values.equipment", "created-tag": "values.tag", "reviewed-by": "values.actor", "reviewed-at": "now()" }
-              },
-              "values": { "id": "field:extractedTagId", "equipment": "field:equipmentId", "tag": "step:tag.id", "actor": "context:employeeId" }
+              "recordType": "ai.extracted-tag",
+              "id": "field:extractedTagId",
+              "permission": "AIExtraction.Approve",
+              "where": { "id": "param:id" },
+              "set": { "review-status": "'Approved'", "equipment": "values.equipment", "created-tag": "values.tag", "reviewed-by": "values.actor", "reviewed-at": "now()" },
+              "values": { "equipment": "field:equipmentId", "tag": "step:tag.id", "actor": "context:employeeId" }
             }
           ]
         },

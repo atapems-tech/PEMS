@@ -69,31 +69,27 @@
             {
               "as": "permit",
               "handler": "record.read",
-              "parameters": {
-                "recordType": "permits.permit",
-                "match": { "id": "rowId" },
-                "where": { "is-active": true },
-                "missing": { "fa": "Permit پیدا نشد.", "en": "The permit was not found." },
-                "permission": "GasTest.Create"
-              },
+              "recordType": "permits.permit",
+              "match": { "id": "rowId" },
+              "where": { "is-active": true },
+              "missing": { "fa": "Permit پیدا نشد.", "en": "The permit was not found." },
+              "permission": "GasTest.Create",
               "values": { "rowId": "field:permitId" }
             },
             {
               "as": "given",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  { "when": "isEmpty(values.employee)", "message": { "fa": "کارمند مرتبط با این کاربر پیدا نشد.", "en": "No employee belongs to this user." } },
-                  { "when": "isEmpty(trim(coalesce(values.location, '')))", "message": { "fa": "محل انجام تست الزامی است.", "en": "The place of the test is required." } },
-                  {
-                    "when": "isEmpty(values.o2) && isEmpty(values.lel) && isEmpty(values.h2s) && isEmpty(values.co) && isEmpty(values.other)",
-                    "message": { "fa": "حداقل یک قرائت گاز الزامی است.", "en": "At least one gas reading is required." }
-                  }
-                ],
-                "values": {
-                  "location": "trim(values.location)",
-                  "missing": "after((isEmpty(values.o2) ? ', O2' : '') + (isEmpty(values.lel) ? ', LEL' : '') + (isEmpty(values.h2s) ? ', H2S' : '') + (isEmpty(values.co) ? ', CO' : ''), ', ')"
+              "refuse": [
+                { "when": "isEmpty(values.employee)", "message": { "fa": "کارمند مرتبط با این کاربر پیدا نشد.", "en": "No employee belongs to this user." } },
+                { "when": "isEmpty(trim(coalesce(values.location, '')))", "message": { "fa": "محل انجام تست الزامی است.", "en": "The place of the test is required." } },
+                {
+                  "when": "isEmpty(values.o2) && isEmpty(values.lel) && isEmpty(values.h2s) && isEmpty(values.co) && isEmpty(values.other)",
+                  "message": { "fa": "حداقل یک قرائت گاز الزامی است.", "en": "At least one gas reading is required." }
                 }
+              ],
+              "compute": {
+                "location": "trim(values.location)",
+                "missing": "after((isEmpty(values.o2) ? ', O2' : '') + (isEmpty(values.lel) ? ', LEL' : '') + (isEmpty(values.h2s) ? ', H2S' : '') + (isEmpty(values.co) ? ', CO' : ''), ', ')"
               },
               "values": {
                 "employee": "context:employeeId",
@@ -108,91 +104,77 @@
             {
               "as": "rule",
               "handler": "record.read",
-              "parameters": {
-                "recordType": "permits.gas-validity",
-                "match": { "is-active": "active" },
-                "where": { "$or": [{ "permit-type": "param:type" }, { "permit-type": { "null": true } }] },
-                "order": "permit-type",
-                "desc": true,
-                "optional": true,
-                "permission": "GasTest.Create"
-              },
+              "recordType": "permits.gas-validity",
+              "match": { "is-active": "active" },
+              "where": { "$or": [{ "permit-type": "param:type" }, { "permit-type": { "null": true } }] },
+              "order": "permit-type",
+              "desc": true,
+              "optional": true,
+              "permission": "GasTest.Create",
               "values": { "active": "literal:true", "type": "step:permit.permit-type" }
             },
             {
               "as": "valid",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "!isEmpty(values.missing)",
-                    "message": { "fa": "پارامترهای الزامی ثبت نشده‌اند: {missing}.", "en": "Required parameters are missing: {missing}." }
-                  },
-                  {
-                    "when": "values.found != 'true'",
-                    "message": {
-                      "fa": "دوره‌ی اعتبار تست گاز برای این نوع Permit پیکربندی نشده - با مدیر سیستم تماس بگیرید.",
-                      "en": "The validity period of gas tests is not set for this permit type: contact the administrator."
-                    }
-                  },
-                  {
-                    "when": "isEmpty(addHours(replace(coalesce(values.tested, ''), ' ', 'T'), 0))",
-                    "message": { "fa": "زمان تست نامعتبره.", "en": "The time of the test is not valid." }
+              "refuse": [
+                {
+                  "when": "!isEmpty(values.missing)",
+                  "message": { "fa": "پارامترهای الزامی ثبت نشده‌اند: {missing}.", "en": "Required parameters are missing: {missing}." }
+                },
+                {
+                  "when": "values.found != 'true'",
+                  "message": {
+                    "fa": "دوره‌ی اعتبار تست گاز برای این نوع Permit پیکربندی نشده - با مدیر سیستم تماس بگیرید.",
+                    "en": "The validity period of gas tests is not set for this permit type: contact the administrator."
                   }
-                ],
-                "values": { "until": "addHours(replace(values.tested, ' ', 'T'), number(values.minutes) / 60)" }
-              },
+                },
+                {
+                  "when": "isEmpty(addHours(replace(coalesce(values.tested, ''), ' ', 'T'), 0))",
+                  "message": { "fa": "زمان تست نامعتبره.", "en": "The time of the test is not valid." }
+                }
+              ],
+              "compute": { "until": "addHours(replace(values.tested, ' ', 'T'), number(values.minutes) / 60)" },
               "values": { "missing": "step:given.missing", "found": "step:rule.found", "minutes": "step:rule.validity-minutes", "tested": "field:testedAt" }
             },
             {
               "as": "o2",
               "handler": "rows.read",
-              "parameters": {
-                "source": "gas-reading-result",
-                "args": { "parameter": "param:parameter", "type": "param:type", "value": "param:value" },
-                "first": { "result": "result" }
-              },
+              "source": "gas-reading-result",
+              "args": { "parameter": "param:parameter", "type": "param:type", "value": "param:value" },
+              "first": { "result": "result" },
               "values": { "parameter": "literal:O2", "type": "step:permit.permit-type", "value": "field:o2" }
             },
             {
               "as": "lel",
               "handler": "rows.read",
-              "parameters": {
-                "source": "gas-reading-result",
-                "args": { "parameter": "param:parameter", "type": "param:type", "value": "param:value" },
-                "first": { "result": "result" }
-              },
+              "source": "gas-reading-result",
+              "args": { "parameter": "param:parameter", "type": "param:type", "value": "param:value" },
+              "first": { "result": "result" },
               "values": { "parameter": "literal:LEL", "type": "step:permit.permit-type", "value": "field:lel" }
             },
             {
               "as": "h2s",
               "handler": "rows.read",
-              "parameters": {
-                "source": "gas-reading-result",
-                "args": { "parameter": "param:parameter", "type": "param:type", "value": "param:value" },
-                "first": { "result": "result" }
-              },
+              "source": "gas-reading-result",
+              "args": { "parameter": "param:parameter", "type": "param:type", "value": "param:value" },
+              "first": { "result": "result" },
               "values": { "parameter": "literal:H2S", "type": "step:permit.permit-type", "value": "field:h2s" }
             },
             {
               "as": "co",
               "handler": "rows.read",
-              "parameters": {
-                "source": "gas-reading-result",
-                "args": { "parameter": "param:parameter", "type": "param:type", "value": "param:value" },
-                "first": { "result": "result" }
-              },
+              "source": "gas-reading-result",
+              "args": { "parameter": "param:parameter", "type": "param:type", "value": "param:value" },
+              "first": { "result": "result" },
               "values": { "parameter": "literal:CO", "type": "step:permit.permit-type", "value": "field:co" }
             },
             {
               "as": "otherValue",
-              "when": "!isEmpty(values.otherValue) && !isEmpty(values.otherUnit)",
               "handler": "rows.read",
-              "parameters": {
-                "source": "gas-reading-result",
-                "args": { "parameter": "param:parameter", "type": "param:type", "value": "param:value" },
-                "first": { "result": "result" }
-              },
+              "when": "!isEmpty(values.otherValue) && !isEmpty(values.otherUnit)",
+              "source": "gas-reading-result",
+              "args": { "parameter": "param:parameter", "type": "param:type", "value": "param:value" },
+              "first": { "result": "result" },
               "values": { "parameter": "literal:Other", "type": "step:permit.permit-type", "value": "field:otherValue" }
             },
             {
@@ -260,17 +242,19 @@
             },
             {
               "as": "pass",
-              "when": "steps.o2.result == 'Pass' && steps.lel.result == 'Pass' && steps.h2s.result == 'Pass' && steps.co.result == 'Pass' && (isEmpty(values.otherValue) || isEmpty(values.otherUnit) || steps.otherValue.result == 'Pass')",
               "handler": "workflow.transition",
-              "parameters": { "recordType": "permits.gas-test", "permission": "GasTest.Create" },
-              "values": { "id": "step:made.id", "transition": "literal:pass" }
+              "when": "steps.o2.result == 'Pass' && steps.lel.result == 'Pass' && steps.h2s.result == 'Pass' && steps.co.result == 'Pass' && (isEmpty(values.otherValue) || isEmpty(values.otherUnit) || steps.otherValue.result == 'Pass')",
+              "id": "step:made.id",
+              "permission": "GasTest.Create",
+              "values": { "transition": "literal:pass" }
             },
             {
               "as": "fail",
-              "when": "not (steps.o2.result == 'Pass' && steps.lel.result == 'Pass' && steps.h2s.result == 'Pass' && steps.co.result == 'Pass' && (isEmpty(values.otherValue) || isEmpty(values.otherUnit) || steps.otherValue.result == 'Pass'))",
               "handler": "workflow.transition",
-              "parameters": { "recordType": "permits.gas-test", "permission": "GasTest.Create" },
-              "values": { "id": "step:made.id", "transition": "literal:fail" }
+              "when": "not (steps.o2.result == 'Pass' && steps.lel.result == 'Pass' && steps.h2s.result == 'Pass' && steps.co.result == 'Pass' && (isEmpty(values.otherValue) || isEmpty(values.otherUnit) || steps.otherValue.result == 'Pass'))",
+              "id": "step:made.id",
+              "permission": "GasTest.Create",
+              "values": { "transition": "literal:fail" }
             }
           ]
         },
@@ -332,42 +316,40 @@
             {
               "as": "given",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "isEmpty(trim(coalesce(values.reason, '')))",
-                    "message": { "fa": "دلیل ابطال الزامی است.", "en": "The reason of the invalidation is required." }
-                  }
-                ],
-                "values": { "ok": "true" }
-              },
+              "refuse": [
+                {
+                  "when": "isEmpty(trim(coalesce(values.reason, '')))",
+                  "message": { "fa": "دلیل ابطال الزامی است.", "en": "The reason of the invalidation is required." }
+                }
+              ],
+              "compute": { "ok": "true" },
               "values": { "reason": "field:reason" }
             },
             {
               "as": "test",
               "handler": "record.read",
-              "parameters": { "match": { "id": "rowId" }, "missing": { "fa": "تست گاز پیدا نشد.", "en": "The gas test was not found." }, "permission": "GasTest.Invalidate" },
+              "match": { "id": "rowId" },
+              "missing": { "fa": "تست گاز پیدا نشد.", "en": "The gas test was not found." },
+              "permission": "GasTest.Invalidate",
               "values": { "rowId": "field:id" }
             },
             {
               "as": "own",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "number(values.permit) != number(values.posted)",
-                    "message": { "fa": "این تست گاز متعلق به این Permit نیست.", "en": "This gas test does not belong to this permit." }
-                  }
-                ],
-                "values": { "ok": "true" }
-              },
+              "refuse": [
+                {
+                  "when": "number(values.permit) != number(values.posted)",
+                  "message": { "fa": "این تست گاز متعلق به این Permit نیست.", "en": "This gas test does not belong to this permit." }
+                }
+              ],
+              "compute": { "ok": "true" },
               "values": { "permit": "step:test.permit", "posted": "field:permitId" }
             },
             {
               "as": "move",
               "handler": "workflow.transition",
-              "parameters": { "recordType": "permits.gas-test", "permission": "GasTest.Invalidate" },
-              "values": { "id": "field:id", "transition": "literal:invalidate", "reason": "field:reason" }
+              "permission": "GasTest.Invalidate",
+              "values": { "transition": "literal:invalidate", "reason": "field:reason" }
             }
           ]
         },

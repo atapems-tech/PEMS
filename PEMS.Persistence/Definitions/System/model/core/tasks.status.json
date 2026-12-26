@@ -121,6 +121,7 @@
             {
               "as": "status",
               "handler": "record.update",
+              "id": "field:statusId",
               "writes": ["name", "name-fa", "category", "sort-order", "is-active"],
               "parameters": {
                 "deny": [
@@ -135,8 +136,7 @@
                   }
                 ],
                 "unique": [{ "fields": ["work-space", "name"], "message": { "fa": "این نام در فضا وجود دارد.", "en": "This name already exists in the space." } }]
-              },
-              "values": { "id": "field:statusId" }
+              }
             }
           ]
         },

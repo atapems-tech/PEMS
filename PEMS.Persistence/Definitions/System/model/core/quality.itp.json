@@ -208,6 +208,7 @@
             {
               "as": "new",
               "handler": "record.create",
+              "id": "literal:",
               "parameters": {
                 "map": {
                   "itpNumber": "itp-number",
@@ -220,8 +221,7 @@
                   "procurementPackageId": "package",
                   "contractId": "contract"
                 }
-              },
-              "values": { "id": "literal:" }
+              }
             }
           ]
         },
@@ -282,14 +282,7 @@
           "permission": "Inspection.Create|Inspection.Approve",
           "success": { "fa": "ITP تایید و فعال شد.", "en": "ITP approved and activated." },
           "redirect": "/p/qc-itp-details?id={id}",
-          "steps": [
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "parameters": { "recordType": "quality.itp" },
-              "values": { "id": "field:id", "transition": "literal:approve" }
-            }
-          ]
+          "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:approve" } }]
         },
         "fields": [{ "name": "id", "label": { "en": "Id", "fa": "شناسه" }, "kind": "number", "required": true }],
         "columns": 1

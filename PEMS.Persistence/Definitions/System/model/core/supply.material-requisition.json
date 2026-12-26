@@ -557,31 +557,26 @@
           "success": { "en": "The MR status was updated.", "fa": "وضعیت MR به‌روز شد." },
           "redirect": "/p/mr-details?id={mrId}",
           "steps": [
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "parameters": { "recordType": "supply.material-requisition" },
-              "values": { "id": "field:mrId", "transition": "field:status" }
-            },
+            { "as": "move", "handler": "workflow.transition", "id": "field:mrId", "values": { "transition": "field:status" } },
             {
               "as": "demand",
-              "when": "values.status == 'issue'",
               "handler": "record.read",
-              "parameters": {
-                "recordType": "supply.demand",
-                "match": { "source-requisition": "mrId" },
-                "where": { "source-type": "MaterialRequisition", "status": "Open" },
-                "order": "id",
-                "desc": true,
-                "permission": "MaterialRequisition.Edit"
-              },
+              "when": "values.status == 'issue'",
+              "recordType": "supply.demand",
+              "match": { "source-requisition": "mrId" },
+              "where": { "source-type": "MaterialRequisition", "status": "Open" },
+              "order": "id",
+              "desc": true,
+              "permission": "MaterialRequisition.Edit",
               "values": { "mrId": "field:mrId" }
             },
             {
               "as": "queue",
-              "when": "values.status == 'issue' && !isEmpty(steps.demand.id)",
               "handler": "workflow.start",
-              "parameters": { "recordType": "supply.demand", "flow": "supply.pre-procurement", "permission": "MaterialRequisition.Edit" },
+              "when": "values.status == 'issue' && !isEmpty(steps.demand.id)",
+              "recordType": "supply.demand",
+              "flow": "supply.pre-procurement",
+              "permission": "MaterialRequisition.Edit",
               "values": { "recordId": "step:demand.id" }
             }
           ]

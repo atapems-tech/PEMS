@@ -63,9 +63,9 @@
             {
               "as": "new",
               "handler": "record.create",
+              "id": "literal:",
               "writes": ["equipment-class", "fmea-analysis"],
-              "parameters": { "gate": "create", "defaults": { "prepared-by": "$user" } },
-              "values": { "id": "literal:" }
+              "parameters": { "gate": "create", "defaults": { "prepared-by": "$user" } }
             }
           ]
         },
@@ -91,12 +91,10 @@
             {
               "as": "move",
               "handler": "workflow.transition",
-              "parameters": {
-                "recordType": "reliability.rcm-analysis",
-                "deny": [{ "when": "row.state != 'draft'", "message": { "en": "This analysis is not in the DRAFT status.", "fa": "این تحلیل در وضعیت DRAFT نیست." } }],
-                "permission": "RCMFMEA.Edit"
-              },
-              "values": { "id": "field:rcmAnalysisId", "transition": "literal:submit" }
+              "id": "field:rcmAnalysisId",
+              "deny": [{ "when": "row.state != 'draft'", "message": { "en": "This analysis is not in the DRAFT status.", "fa": "این تحلیل در وضعیت DRAFT نیست." } }],
+              "permission": "RCMFMEA.Edit",
+              "values": { "transition": "literal:submit" }
             }
           ]
         },
@@ -117,12 +115,10 @@
             {
               "as": "move",
               "handler": "workflow.transition",
-              "parameters": {
-                "recordType": "reliability.rcm-analysis",
-                "deny": [{ "when": "row.state != 'under-review'", "message": { "en": "This analysis is not ready for approval.", "fa": "این تحلیل آماده‌ی تایید نیست." } }],
-                "permission": "RCMFMEA.Approve"
-              },
-              "values": { "id": "field:rcmAnalysisId", "transition": "literal:approve" }
+              "id": "field:rcmAnalysisId",
+              "deny": [{ "when": "row.state != 'under-review'", "message": { "en": "This analysis is not ready for approval.", "fa": "این تحلیل آماده‌ی تایید نیست." } }],
+              "permission": "RCMFMEA.Approve",
+              "values": { "transition": "literal:approve" }
             }
           ]
         },
@@ -143,12 +139,10 @@
             {
               "as": "move",
               "handler": "workflow.transition",
-              "parameters": {
-                "recordType": "reliability.rcm-analysis",
-                "deny": [{ "when": "row.state != 'under-review'", "message": { "en": "This analysis is not ready to be returned.", "fa": "این تحلیل آماده‌ی رد نیست." } }],
-                "permission": "RCMFMEA.Approve"
-              },
-              "values": { "id": "field:rcmAnalysisId", "transition": "literal:reject" }
+              "id": "field:rcmAnalysisId",
+              "deny": [{ "when": "row.state != 'under-review'", "message": { "en": "This analysis is not ready to be returned.", "fa": "این تحلیل آماده‌ی رد نیست." } }],
+              "permission": "RCMFMEA.Approve",
+              "values": { "transition": "literal:reject" }
             }
           ]
         },

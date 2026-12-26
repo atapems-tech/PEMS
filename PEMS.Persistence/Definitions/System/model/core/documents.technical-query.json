@@ -258,16 +258,14 @@
             {
               "as": "query",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "!(upper(trim(coalesce(values.type, ''))) in choices['documents.technical-query.query-type'])",
-                    "message": { "en": "The type is TQ, TSR or RFI.", "fa": "نوع نامعتبر است (باید TQ/TSR/RFI باشد)." }
-                  },
-                  { "when": "trim(coalesce(values.subject, '')) == ''", "message": { "en": "A subject is required.", "fa": "موضوع الزامی است." } }
-                ],
-                "values": { "type": "upper(trim(values.type))", "participants": "'Discipline:' + values.discipline" }
-              },
+              "refuse": [
+                {
+                  "when": "!(upper(trim(coalesce(values.type, ''))) in choices['documents.technical-query.query-type'])",
+                  "message": { "en": "The type is TQ, TSR or RFI.", "fa": "نوع نامعتبر است (باید TQ/TSR/RFI باشد)." }
+                },
+                { "when": "trim(coalesce(values.subject, '')) == ''", "message": { "en": "A subject is required.", "fa": "موضوع الزامی است." } }
+              ],
+              "compute": { "type": "upper(trim(values.type))", "participants": "'Discipline:' + values.discipline" },
               "values": { "type": "field:queryType", "subject": "field:subject", "discipline": "field:disciplineId" }
             },
             {
@@ -290,7 +288,7 @@
             },
             {
               "handler": "workflow.start",
-              "parameters": { "recordType": "documents.technical-query", "flow": "documents.technical-query-response" },
+              "flow": "documents.technical-query-response",
               "values": { "recordId": "step:made.id", "participants": "step:query.participants" }
             }
           ]
@@ -328,7 +326,7 @@
           "steps": [
             {
               "handler": "workflow.transition",
-              "parameters": { "recordType": "documents.technical-query", "flow": "documents.technical-query-response" },
+              "flow": "documents.technical-query-response",
               "values": { "recordId": "field:technicalQueryId", "actionType": "literal:Confirm" }
             },
             { "handler": "record.update", "parameters": { "map": { "status": "status" } }, "values": { "id": "field:technicalQueryId", "status": "literal:Closed" } }
@@ -348,7 +346,7 @@
           "steps": [
             {
               "handler": "workflow.transition",
-              "parameters": { "recordType": "documents.technical-query", "flow": "documents.technical-query-response" },
+              "flow": "documents.technical-query-response",
               "values": { "recordId": "field:technicalQueryId", "actionType": "literal:Reopen", "comment": "field:reason" }
             },
             { "handler": "record.update", "parameters": { "map": { "status": "status" } }, "values": { "id": "field:technicalQueryId", "status": "literal:Reopened" } }
@@ -371,22 +369,22 @@
             {
               "as": "query",
               "handler": "record.read",
-              "parameters": { "match": { "id": "rowId" }, "missing": { "en": "The query was not found.", "fa": "TQ/TSR/RFI یافت نشد." } },
+              "match": { "id": "rowId" },
+              "missing": { "en": "The query was not found.", "fa": "TQ/TSR/RFI یافت نشد." },
               "values": { "rowId": "field:technicalQueryId" }
             },
             { "as": "raiser", "handler": "person.read", "values": { "employee": "step:query.raised-by" } },
             {
               "as": "answer",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [{ "when": "trim(coalesce(values.text, '')) == ''", "message": { "en": "The response may not be empty.", "fa": "متن پاسخ نمی‌تواند خالی باشد." } }],
-                "values": { "now": "now()", "participants": "isEmpty(values.discipline) ? '' : 'Discipline:' + values.discipline" }
-              },
+              "refuse": [{ "when": "trim(coalesce(values.text, '')) == ''", "message": { "en": "The response may not be empty.", "fa": "متن پاسخ نمی‌تواند خالی باشد." } }],
+              "compute": { "now": "now()", "participants": "isEmpty(values.discipline) ? '' : 'Discipline:' + values.discipline" },
               "values": { "text": "field:responseText", "discipline": "step:raiser.discipline" }
             },
             {
               "handler": "workflow.transition",
-              "parameters": { "recordType": "documents.technical-query", "flow": "documents.technical-query-response", "actAs": "Discipline:{discipline}" },
+              "flow": "documents.technical-query-response",
+              "actAs": "Discipline:{discipline}",
               "values": { "recordId": "field:technicalQueryId", "actionType": "literal:Respond", "comment": "field:responseText", "participants": "step:answer.participants" }
             },
             {

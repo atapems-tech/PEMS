@@ -90,11 +90,8 @@
             {
               "as": "closed",
               "handler": "record.update-where",
-              "parameters": {
-                "recordType": "organization.employee-labor-rate",
-                "where": { "employee": "param:employeeId", "rate-type": "param:rateType", "is-active": true, "effective-to": null },
-                "set": { "effective-to": "addDays(values.effectiveFrom, -1)" }
-              },
+              "where": { "employee": "param:employeeId", "rate-type": "param:rateType", "is-active": true, "effective-to": null },
+              "set": { "effective-to": "addDays(values.effectiveFrom, -1)" },
               "values": { "employeeId": "field:employeeId", "rateType": "field:rateType", "effectiveFrom": "field:effectiveFrom" }
             },
             {

@@ -69,10 +69,9 @@
             "redirect": "/survey/campaign",
             "steps": [
               {
-                "handler": "record.create",
                 "as": "head",
+                "handler": "record.create",
                 "parameters": {
-                  "recordType": "survey.campaign",
                   "map": {
                     "questionnaire": "questionnaire",
                     "title": "title",

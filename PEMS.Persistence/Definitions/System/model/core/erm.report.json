@@ -76,7 +76,7 @@
             "success": { "fa": "ذخیره شد.", "en": "Saved." },
             "redirect": "/p/erm-report",
             "steps": [
-              { "handler": "file.upload", "as": "file", "parameters": { "field": "file", "profile": "attachment", "folder": "erm" } },
+              { "as": "file", "handler": "file.upload", "field": "file", "profile": "attachment", "folder": "erm" },
               {
                 "handler": "record.create",
                 "as": "row",

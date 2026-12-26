@@ -195,43 +195,39 @@
             {
               "as": "files",
               "handler": "file.upload-each",
-              "parameters": {
-                "field": "files",
-                "profile": "attachment",
-                "folder": "intake",
-                "maxFileMb": 50,
-                "required": true,
-                "steps": [
-                  {
-                    "as": "row",
-                    "handler": "record.create",
-                    "parameters": {
-                      "recordType": "ai.file",
-                      "map": {
-                        "project": "project",
-                        "key": "file-path",
-                        "fileName": "file-name",
-                        "extension": "file-extension",
-                        "size": "file-size",
-                        "contentType": "mime-type",
-                        "hash": "file-hash"
-                      },
-                      "defaults": { "intake-stage": "Uploaded", "ai-status": "Pending", "official": false, "uploaded-by": "$employee" }
+              "field": "files",
+              "profile": "attachment",
+              "folder": "intake",
+              "maxFileMb": 50,
+              "required": true,
+              "steps": [
+                {
+                  "as": "row",
+                  "handler": "record.create",
+                  "parameters": {
+                    "recordType": "ai.file",
+                    "map": {
+                      "project": "project",
+                      "key": "file-path",
+                      "fileName": "file-name",
+                      "extension": "file-extension",
+                      "size": "file-size",
+                      "contentType": "mime-type",
+                      "hash": "file-hash"
                     },
-                    "values": { "project": "field:projectId" }
+                    "defaults": { "intake-stage": "Uploaded", "ai-status": "Pending", "official": false, "uploaded-by": "$employee" }
                   },
-                  { "handler": "action.queue", "parameters": { "action": "intake-start", "pass": ["id"] }, "values": { "id": "step:row.id" } }
-                ]
-              }
+                  "values": { "project": "field:projectId" }
+                },
+                { "handler": "action.queue", "parameters": { "action": "intake-start", "pass": ["id"] }, "values": { "id": "step:row.id" } }
+              ]
             },
             {
               "handler": "values.compute",
-              "parameters": {
-                "values": { "count": "values.count" },
-                "message": {
-                  "en": "{count} file(s) uploaded to the AI Intake Queue and are being classified.",
-                  "fa": "{count} فایل در صف ورودی هوشمند بارگذاری شد و در حال طبقه‌بندی است."
-                }
+              "compute": { "count": "values.count" },
+              "message": {
+                "en": "{count} file(s) uploaded to the AI Intake Queue and are being classified.",
+                "fa": "{count} فایل در صف ورودی هوشمند بارگذاری شد و در حال طبقه‌بندی است."
               },
               "values": { "count": "step:files.count" }
             }
@@ -358,7 +354,7 @@
         "permission": "OCRProcessing.Create",
         "success": { "en": "Re-analysis started in the background.", "fa": "تحلیل مجدد در پس‌زمینه شروع شد." },
         "redirect": "/p/ocr-processing",
-        "steps": [{ "handler": "action.run", "parameters": { "action": "ai-file-analyse" }, "values": { "id": "field:id" } }]
+        "steps": [{ "handler": "action.run", "id": "field:id", "action": "ai-file-analyse" }]
       }
     },
     "settings": {

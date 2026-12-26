@@ -101,7 +101,9 @@
             {
               "as": "c",
               "handler": "record.read",
-              "parameters": { "recordType": "supply.contract", "match": { "id": "contractId" }, "missing": { "en": "The contract was not found.", "fa": "قرارداد پیدا نشد." } },
+              "recordType": "supply.contract",
+              "match": { "id": "contractId" },
+              "missing": { "en": "The contract was not found.", "fa": "قرارداد پیدا نشد." },
               "values": { "contractId": "field:contractId" }
             },
             {
@@ -119,7 +121,9 @@
             {
               "as": "event",
               "handler": "access.record",
-              "parameters": { "resource": "Contracts", "action": "Edit", "reason": "Added a contract document" },
+              "resource": "Contracts",
+              "action": "Edit",
+              "reason": "Added a contract document",
               "values": { "resourceId": "field:contractId" }
             }
           ]

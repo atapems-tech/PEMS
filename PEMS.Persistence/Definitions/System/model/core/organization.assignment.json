@@ -60,22 +60,20 @@
           "success": { "en": "Holder assigned.", "fa": "دارنده تعیین شد." },
           "redirect": "/p/organization-positions",
           "steps": [
-            { "as": "post", "handler": "record.read", "parameters": { "recordType": "organization.position" } },
-            { "as": "person", "handler": "record.read", "parameters": { "recordType": "organization.employee" }, "values": { "id": "field:employeeId" } },
+            { "as": "post", "handler": "record.read", "recordType": "organization.position" },
+            { "as": "person", "handler": "record.read", "recordType": "organization.employee", "id": "field:employeeId" },
             {
               "as": "m",
               "handler": "record.measure",
-              "parameters": {
-                "measures": [
-                  { "name": "holders", "recordType": "organization.assignment", "where": { "position": "param:id", "is-active": true } },
-                  { "name": "primaries", "recordType": "organization.assignment", "where": { "employee": "param:employeeId", "is-active": true, "is-primary": true } }
-                ]
-              }
+              "measures": [
+                { "name": "holders", "recordType": "organization.assignment", "where": { "position": "param:id", "is-active": true } },
+                { "name": "primaries", "recordType": "organization.assignment", "where": { "employee": "param:employeeId", "is-active": true, "is-primary": true } }
+              ]
             },
             {
               "as": "kind",
               "handler": "values.compute",
-              "parameters": { "values": { "primary": "values.isPrimary == 'true'", "type": "values.isPrimary == 'true' ? 'Primary' : 'Secondary'" } }
+              "compute": { "primary": "values.isPrimary == 'true'", "type": "values.isPrimary == 'true' ? 'Primary' : 'Secondary'" }
             },
             {
               "as": "assignment",
@@ -140,19 +138,19 @@
             {
               "as": "current",
               "handler": "record.read",
-              "parameters": { "match": { "position": "id" }, "where": { "is-active": true }, "missing": { "en": "The change was rejected.", "fa": "تغییر پذیرفته نشد." } }
+              "match": { "position": "id" },
+              "where": { "is-active": true },
+              "missing": { "en": "The change was rejected.", "fa": "تغییر پذیرفته نشد." }
             },
             {
               "as": "kind",
               "handler": "values.compute",
-              "parameters": { "values": { "primary": "values.isPrimary == 'true'", "type": "values.isPrimary == 'true' ? 'Primary' : 'Secondary'" } }
+              "compute": { "primary": "values.isPrimary == 'true'", "type": "values.isPrimary == 'true' ? 'Primary' : 'Secondary'" }
             },
             {
               "as": "m",
               "handler": "record.measure",
-              "parameters": {
-                "measures": [{ "name": "primaries", "recordType": "organization.assignment", "where": { "employee": "param:employeeId", "is-active": true, "is-primary": true } }]
-              },
+              "measures": [{ "name": "primaries", "recordType": "organization.assignment", "where": { "employee": "param:employeeId", "is-active": true, "is-primary": true } }],
               "values": { "employeeId": "step:current.employee" }
             },
             {
@@ -210,16 +208,15 @@
             {
               "as": "current",
               "handler": "record.read",
-              "parameters": { "match": { "position": "id" }, "where": { "is-active": true }, "missing": { "en": "The change was rejected.", "fa": "تغییر پذیرفته نشد." } }
+              "match": { "position": "id" },
+              "where": { "is-active": true },
+              "missing": { "en": "The change was rejected.", "fa": "تغییر پذیرفته نشد." }
             },
             {
               "as": "ended",
               "handler": "record.update-where",
-              "parameters": {
-                "recordType": "organization.assignment",
-                "where": { "id": "param:assignmentId" },
-                "set": { "is-active": "false", "end-date": "now()", "notes": "isEmpty(values.notes) ? row.notes : values.notes" }
-              },
+              "where": { "id": "param:assignmentId" },
+              "set": { "is-active": "false", "end-date": "now()", "notes": "isEmpty(values.notes) ? row.notes : values.notes" },
               "values": { "assignmentId": "step:current.id" }
             }
           ]
@@ -235,23 +232,21 @@
           "success": { "en": "Employee assigned.", "fa": "کارمند تخصیص یافت." },
           "redirect": "/p/team-details?teamId={returnTeamId}",
           "steps": [
-            { "as": "to", "handler": "record.read", "parameters": { "recordType": "organization.position", "gate": "scope" }, "values": { "id": "field:positionId" } },
-            { "as": "person", "handler": "record.read", "parameters": { "recordType": "organization.employee" }, "values": { "id": "field:employeeId" } },
+            { "as": "to", "handler": "record.read", "recordType": "organization.position", "id": "field:positionId", "gate": "scope" },
+            { "as": "person", "handler": "record.read", "recordType": "organization.employee", "id": "field:employeeId" },
             {
               "as": "m",
               "handler": "record.measure",
-              "parameters": {
-                "measures": [
-                  { "name": "holders", "recordType": "organization.assignment", "where": { "position": "param:toPosition", "is-active": true } },
-                  { "name": "primaries", "recordType": "organization.assignment", "where": { "employee": "param:toEmployee", "is-active": true, "is-primary": true } }
-                ]
-              },
+              "measures": [
+                { "name": "holders", "recordType": "organization.assignment", "where": { "position": "param:toPosition", "is-active": true } },
+                { "name": "primaries", "recordType": "organization.assignment", "where": { "employee": "param:toEmployee", "is-active": true, "is-primary": true } }
+              ],
               "values": { "toPosition": "field:positionId", "toEmployee": "field:employeeId" }
             },
             {
               "as": "kind",
               "handler": "values.compute",
-              "parameters": { "values": { "primary": "number(values.primaries) == 0", "type": "number(values.primaries) == 0 ? 'Primary' : 'Secondary'" } },
+              "compute": { "primary": "number(values.primaries) == 0", "type": "number(values.primaries) == 0 ? 'Primary' : 'Secondary'" },
               "values": { "primaries": "step:m.primaries" }
             },
             {
@@ -307,49 +302,37 @@
           "success": { "en": "Employee moved.", "fa": "کارمند منتقل شد." },
           "redirect": "/p/team-details?teamId={returnTeamId}",
           "steps": [
-            {
-              "as": "post",
-              "handler": "record.read",
-              "parameters": { "recordType": "organization.position", "gate": "scope" },
-              "values": { "id": "field:fromPositionId" }
-            },
+            { "as": "post", "handler": "record.read", "recordType": "organization.position", "id": "field:fromPositionId", "gate": "scope" },
             {
               "as": "current",
               "handler": "record.read",
-              "parameters": {
-                "match": { "position": "heldPosition" },
-                "where": { "is-active": true },
-                "missing": { "en": "The first position is vacant, so nobody can be moved.", "fa": "سمت مبدأ هم‌اکنون خالی است؛ جابه‌جایی ممکن نیست." }
-              },
+              "match": { "position": "heldPosition" },
+              "where": { "is-active": true },
+              "missing": { "en": "The first position is vacant, so nobody can be moved.", "fa": "سمت مبدأ هم‌اکنون خالی است؛ جابه‌جایی ممکن نیست." },
               "values": { "heldPosition": "field:fromPositionId" }
             },
             {
               "as": "ended",
               "handler": "record.update-where",
-              "parameters": {
-                "recordType": "organization.assignment",
-                "where": { "position": "param:heldPosition", "is-active": true },
-                "set": { "is-active": "false", "end-date": "now()", "notes": "isEmpty(values.notes) ? row.notes : values.notes" }
-              },
+              "where": { "position": "param:heldPosition", "is-active": true },
+              "set": { "is-active": "false", "end-date": "now()", "notes": "isEmpty(values.notes) ? row.notes : values.notes" },
               "values": { "heldPosition": "field:fromPositionId" }
             },
-            { "as": "to", "handler": "record.read", "parameters": { "recordType": "organization.position", "gate": "scope" }, "values": { "id": "field:toPositionId" } },
-            { "as": "person", "handler": "record.read", "parameters": { "recordType": "organization.employee" }, "values": { "id": "step:current.employee" } },
+            { "as": "to", "handler": "record.read", "recordType": "organization.position", "id": "field:toPositionId", "gate": "scope" },
+            { "as": "person", "handler": "record.read", "recordType": "organization.employee", "id": "step:current.employee" },
             {
               "as": "m",
               "handler": "record.measure",
-              "parameters": {
-                "measures": [
-                  { "name": "holders", "recordType": "organization.assignment", "where": { "position": "param:toPosition", "is-active": true } },
-                  { "name": "primaries", "recordType": "organization.assignment", "where": { "employee": "param:toEmployee", "is-active": true, "is-primary": true } }
-                ]
-              },
+              "measures": [
+                { "name": "holders", "recordType": "organization.assignment", "where": { "position": "param:toPosition", "is-active": true } },
+                { "name": "primaries", "recordType": "organization.assignment", "where": { "employee": "param:toEmployee", "is-active": true, "is-primary": true } }
+              ],
               "values": { "toPosition": "field:toPositionId", "toEmployee": "step:current.employee" }
             },
             {
               "as": "kind",
               "handler": "values.compute",
-              "parameters": { "values": { "primary": "number(values.primaries) == 0", "type": "number(values.primaries) == 0 ? 'Primary' : 'Secondary'" } },
+              "compute": { "primary": "number(values.primaries) == 0", "type": "number(values.primaries) == 0 ? 'Primary' : 'Secondary'" },
               "values": { "primaries": "step:m.primaries" }
             },
             {
@@ -505,25 +488,20 @@
         "permission": "Team.Edit",
         "success": { "en": "Position is vacant.", "fa": "سمت خالی شد." },
         "steps": [
-          { "as": "post", "handler": "record.read", "parameters": { "recordType": "organization.position", "gate": "scope" }, "values": { "id": "field:id" } },
+          { "as": "post", "handler": "record.read", "recordType": "organization.position", "gate": "scope" },
           {
             "as": "current",
             "handler": "record.read",
-            "parameters": {
-              "match": { "position": "heldPosition" },
-              "where": { "is-active": true },
-              "missing": { "en": "This position is already vacant.", "fa": "این سمت هم‌اکنون خالی (Vacant) است." }
-            },
+            "match": { "position": "heldPosition" },
+            "where": { "is-active": true },
+            "missing": { "en": "This position is already vacant.", "fa": "این سمت هم‌اکنون خالی (Vacant) است." },
             "values": { "heldPosition": "field:id" }
           },
           {
             "as": "ended",
             "handler": "record.update-where",
-            "parameters": {
-              "recordType": "organization.assignment",
-              "where": { "position": "param:heldPosition", "is-active": true },
-              "set": { "is-active": "false", "end-date": "now()" }
-            },
+            "where": { "position": "param:heldPosition", "is-active": true },
+            "set": { "is-active": "false", "end-date": "now()" },
             "values": { "heldPosition": "field:id" }
           }
         ]

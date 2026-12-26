@@ -103,7 +103,6 @@
             {
               "handler": "record.save",
               "parameters": {
-                "recordType": "correspondence.cartable-setting",
                 "key": ["owner"],
                 "onExisting": "update",
                 "map": {

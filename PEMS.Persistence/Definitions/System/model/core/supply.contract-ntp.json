@@ -84,27 +84,20 @@
           "success": { "en": "The NTP was issued.", "fa": "NTP صادر شد." },
           "redirect": "/Contract/Details/{contractId}",
           "steps": [
-            {
-              "as": "c",
-              "handler": "record.read",
-              "parameters": { "recordType": "supply.contract", "match": { "id": "contractId" } },
-              "values": { "contractId": "field:contractId" }
-            },
+            { "as": "c", "handler": "record.read", "recordType": "supply.contract", "match": { "id": "contractId" }, "values": { "contractId": "field:contractId" } },
             {
               "as": "state",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "!(values.state in ['signed', 'effective'])",
-                    "message": {
-                      "en": "An NTP is only issued after the contract is signed or effective (current status: {state}).",
-                      "fa": "صدور NTP فقط پس از امضا (Signed) یا اثربخشی (Effective) قرارداد مجاز است (وضعیت فعلی: {state})."
-                    }
+              "refuse": [
+                {
+                  "when": "!(values.state in ['signed', 'effective'])",
+                  "message": {
+                    "en": "An NTP is only issued after the contract is signed or effective (current status: {state}).",
+                    "fa": "صدور NTP فقط پس از امضا (Signed) یا اثربخشی (Effective) قرارداد مجاز است (وضعیت فعلی: {state})."
                   }
-                ],
-                "values": { "ok": "'true'" }
-              },
+                }
+              ],
+              "compute": { "ok": "'true'" },
               "values": { "state": "step:c.state" }
             },
             {

@@ -347,6 +347,7 @@
             {
               "as": "new",
               "handler": "record.create",
+              "id": "literal:",
               "parameters": {
                 "map": {
                   "ncrNumber": "ncr-number",
@@ -357,8 +358,7 @@
                   "equipmentId": "equipment",
                   "itpLineItemId": "itp-line"
                 }
-              },
-              "values": { "id": "literal:" }
+              }
             }
           ]
         },
@@ -392,16 +392,14 @@
             {
               "as": "approved",
               "handler": "workflow.transition",
-              "parameters": { "recordType": "quality.ncr" },
-              "values": { "id": "field:id", "transition": "literal:approve", "comment": "field:comment" },
-              "when": "values.decision == 'Approve'"
+              "when": "values.decision == 'Approve'",
+              "values": { "transition": "literal:approve", "comment": "field:comment" }
             },
             {
               "as": "rejected",
               "handler": "workflow.transition",
-              "parameters": { "recordType": "quality.ncr" },
-              "values": { "id": "field:id", "transition": "literal:reject", "comment": "field:comment" },
-              "when": "values.decision != 'Approve'"
+              "when": "values.decision != 'Approve'",
+              "values": { "transition": "literal:reject", "comment": "field:comment" }
             }
           ]
         },
@@ -427,14 +425,7 @@
           "permission": "Inspection.Create|Inspection.Approve",
           "success": { "fa": "NCR بسته شد.", "en": "NCR closed." },
           "redirect": "/p/qc-ncr-details?id={id}",
-          "steps": [
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "parameters": { "recordType": "quality.ncr" },
-              "values": { "id": "field:id", "transition": "literal:close" }
-            }
-          ]
+          "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:close" } }]
         },
         "fields": [{ "name": "id", "label": { "en": "Id", "fa": "شناسه" }, "kind": "number", "required": true }],
         "columns": 1
@@ -454,15 +445,9 @@
               "parameters": {
                 "required": ["disposition"],
                 "map": { "disposition": "disposition", "rootCause": "root-cause", "correctiveAction": "corrective-action", "preventiveAction": "preventive-action" }
-              },
-              "values": { "id": "field:id" }
+              }
             },
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "parameters": { "recordType": "quality.ncr" },
-              "values": { "id": "field:id", "transition": "literal:disposition,disposition-critical" }
-            }
+            { "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:disposition,disposition-critical" } }
           ]
         },
         "columns": 1,

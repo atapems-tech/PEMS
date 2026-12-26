@@ -155,8 +155,9 @@
               {
                 "as": "mode",
                 "handler": "record.update",
-                "parameters": { "permission": "MaintenanceMasterData.Edit", "map": { "active": "is-active" } },
-                "values": { "id": "field:id", "active": "literal:false" }
+                "permission": "MaintenanceMasterData.Edit",
+                "map": { "active": "is-active" },
+                "values": { "active": "literal:false" }
               }
             ]
           }

@@ -100,10 +100,9 @@
           "redirect": "/services/vehicle-request",
           "steps": [
             {
-              "handler": "record.create",
               "as": "row",
+              "handler": "record.create",
               "parameters": {
-                "recordType": "services.vehicle-request",
                 "map": {
                   "vehicle-type": "vehicle-type",
                   "unit": "unit",

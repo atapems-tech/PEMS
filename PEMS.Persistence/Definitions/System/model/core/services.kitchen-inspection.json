@@ -60,10 +60,9 @@
             "redirect": "/services/kitchen-inspection",
             "steps": [
               {
-                "handler": "record.create",
                 "as": "head",
+                "handler": "record.create",
                 "parameters": {
-                  "recordType": "services.kitchen-inspection",
                   "map": { "inspection-date": "inspection-date", "meal": "meal", "note": "note" },
                   "required": ["inspection-date", "meal"],
                   "defaults": { "inspector": "$user" }

@@ -99,7 +99,9 @@
           "steps": [
             {
               "handler": "phase.check",
-              "parameters": { "recordType": "work.work-order", "part": "JobPlanTasks", "action": "Edit" },
+              "recordType": "work.work-order",
+              "part": "JobPlanTasks",
+              "action": "Edit",
               "values": { "recordId": "field:workOrderId", "recordRef": "field:workOrderTaskId" }
             },
             {
@@ -119,7 +121,9 @@
             },
             {
               "handler": "phase.record",
-              "parameters": { "recordType": "work.work-order", "part": "JobPlanTasks", "action": "Edit" },
+              "recordType": "work.work-order",
+              "part": "JobPlanTasks",
+              "action": "Edit",
               "values": { "recordId": "field:workOrderId", "recordRef": "field:workOrderTaskId" }
             }
           ]
@@ -141,7 +145,9 @@
           "steps": [
             {
               "handler": "phase.check",
-              "parameters": { "recordType": "work.work-order", "part": "JobPlanTasks", "action": "Edit" },
+              "recordType": "work.work-order",
+              "part": "JobPlanTasks",
+              "action": "Edit",
               "values": { "recordId": "field:workOrderId", "recordRef": "field:workOrderTaskId" }
             },
             {
@@ -161,7 +167,9 @@
             },
             {
               "handler": "phase.record",
-              "parameters": { "recordType": "work.work-order", "part": "JobPlanTasks", "action": "Edit" },
+              "recordType": "work.work-order",
+              "part": "JobPlanTasks",
+              "action": "Edit",
               "values": { "recordId": "field:workOrderId", "recordRef": "field:workOrderTaskId" }
             }
           ]

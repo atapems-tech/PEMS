@@ -80,12 +80,12 @@
           "success": { "en": "Saved.", "fa": "ذخیره شد." },
           "redirect": "/p/letter-reminders",
           "steps": [
-            { "as": "letter", "handler": "record.read", "parameters": { "recordType": "correspondence.letter" }, "values": { "id": "field:letterId" } },
+            { "as": "letter", "handler": "record.read", "recordType": "correspondence.letter", "id": "field:letterId" },
             {
               "as": "reminder",
               "handler": "record.create",
-              "parameters": { "defaults": { "owner": "$userId", "is-done": false }, "map": { "letterId": "letter", "remindAt": "remind-at", "note": "note" } },
-              "values": { "id": "literal:" }
+              "id": "literal:",
+              "parameters": { "defaults": { "owner": "$userId", "is-done": false }, "map": { "letterId": "letter", "remindAt": "remind-at", "note": "note" } }
             }
           ]
         },
@@ -201,10 +201,8 @@
             "steps": [
               {
                 "handler": "record.update",
-                "parameters": {
-                  "deny": [{ "when": "row['is-done'] == true", "message": { "fa": "یادآور از قبل انجام شده است.", "en": "The reminder is already done." } }],
-                  "map": { "done": "is-done" }
-                },
+                "deny": [{ "when": "row['is-done'] == true", "message": { "fa": "یادآور از قبل انجام شده است.", "en": "The reminder is already done." } }],
+                "map": { "done": "is-done" },
                 "values": { "done": "literal:true" }
               }
             ]

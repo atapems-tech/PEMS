@@ -200,7 +200,9 @@
             },
             {
               "handler": "access.record",
-              "parameters": { "resource": "ProcurementPackage", "action": "Create", "reason": "Created the procurement package" },
+              "resource": "ProcurementPackage",
+              "action": "Create",
+              "reason": "Created the procurement package",
               "values": { "resourceId": "step:package.id" }
             }
           ]
@@ -242,7 +244,8 @@
             {
               "as": "package",
               "handler": "record.read",
-              "parameters": { "match": { "id": "packageId" }, "missing": { "fa": "Package یافت نشد.", "en": "The package was not found." } },
+              "match": { "id": "packageId" },
+              "missing": { "fa": "Package یافت نشد.", "en": "The package was not found." },
               "values": { "packageId": "field:packageId" }
             },
             {
@@ -338,15 +341,12 @@
           "success": { "fa": "تصمیم ثبت شد.", "en": "The decision was recorded." },
           "redirect": "/p/procurement-package-details?id={packageId}",
           "steps": [
-            {
-              "handler": "access.check",
-              "parameters": { "resource": "ProcurementPackage", "action": "Approve", "mode": "strict" },
-              "values": { "resourceId": "field:packageId" }
-            },
+            { "handler": "access.check", "resource": "ProcurementPackage", "action": "Approve", "mode": "strict", "values": { "resourceId": "field:packageId" } },
             {
               "as": "package",
               "handler": "record.read",
-              "parameters": { "match": { "id": "packageId" }, "missing": { "fa": "Package یافت نشد.", "en": "The package was not found." } },
+              "match": { "id": "packageId" },
+              "missing": { "fa": "Package یافت نشد.", "en": "The package was not found." },
               "values": { "packageId": "field:packageId" }
             },
             {
@@ -377,11 +377,7 @@
           "success": { "fa": "بسته بسته شد.", "en": "The package was closed out." },
           "redirect": "/p/procurement-package-details?id={packageId}",
           "steps": [
-            {
-              "handler": "access.check",
-              "parameters": { "resource": "ProcurementPackage", "action": "Approve", "mode": "strict" },
-              "values": { "resourceId": "field:packageId" }
-            },
+            { "handler": "access.check", "resource": "ProcurementPackage", "action": "Approve", "mode": "strict", "values": { "resourceId": "field:packageId" } },
             {
               "as": "package",
               "handler": "record.update",
@@ -418,7 +414,8 @@
             {
               "as": "package",
               "handler": "record.read",
-              "parameters": { "match": { "id": "packageId" }, "missing": { "fa": "Package یافت نشد.", "en": "The package was not found." } },
+              "match": { "id": "packageId" },
+              "missing": { "fa": "Package یافت نشد.", "en": "The package was not found." },
               "values": { "packageId": "field:packageId" }
             },
             {
@@ -548,28 +545,27 @@
           {
             "as": "communication",
             "handler": "record.read",
-            "parameters": {
-              "recordType": "core.procurement-communication",
-              "match": { "id": "communicationId", "package": "packageId" },
-              "missing": { "fa": "شفاف‌سازی در این بسته یافت نشد.", "en": "The clarification was not found in this package." }
-            },
+            "recordType": "core.procurement-communication",
+            "match": { "id": "communicationId", "package": "packageId" },
+            "missing": { "fa": "شفاف‌سازی در این بسته یافت نشد.", "en": "The clarification was not found in this package." },
             "values": { "communicationId": "field:communicationId", "packageId": "field:packageId" }
           },
           {
             "as": "response",
             "handler": "record.create",
-            "parameters": { "recordType": "core.procurement-communication-response", "gate": "edit", "map": { "communicationId": "communication", "responseText": "response-text" } },
+            "recordType": "core.procurement-communication-response",
+            "gate": "edit",
+            "map": { "communicationId": "communication", "responseText": "response-text" },
             "values": { "communicationId": "field:communicationId" }
           },
           {
             "as": "answered",
             "handler": "record.update",
-            "parameters": {
-              "recordType": "core.procurement-communication",
-              "gate": "edit",
-              "map": { "responseText": "response-text", "respondedBy": "responded-by-name", "responseDate": "response-date", "actionStatus": "action-status" }
-            },
-            "values": { "id": "field:communicationId", "respondedBy": "step:response.responded-by-name", "responseDate": "literal:$now", "actionStatus": "literal:Answered" }
+            "recordType": "core.procurement-communication",
+            "id": "field:communicationId",
+            "gate": "edit",
+            "map": { "responseText": "response-text", "respondedBy": "responded-by-name", "responseDate": "response-date", "actionStatus": "action-status" },
+            "values": { "respondedBy": "step:response.responded-by-name", "responseDate": "literal:$now", "actionStatus": "literal:Answered" }
           }
         ]
       },
@@ -582,17 +578,17 @@
           {
             "as": "communication",
             "handler": "record.read",
-            "parameters": {
-              "recordType": "core.procurement-communication",
-              "match": { "id": "communicationId", "package": "packageId" },
-              "missing": { "fa": "شفاف‌سازی در این بسته یافت نشد.", "en": "The clarification was not found in this package." }
-            },
+            "recordType": "core.procurement-communication",
+            "match": { "id": "communicationId", "package": "packageId" },
+            "missing": { "fa": "شفاف‌سازی در این بسته یافت نشد.", "en": "The clarification was not found in this package." },
             "values": { "communicationId": "field:communicationId", "packageId": "field:packageId" }
           },
           {
             "handler": "record.update",
-            "parameters": { "recordType": "core.procurement-communication", "gate": "edit", "map": { "actionStatus": "action-status" } },
-            "values": { "id": "field:communicationId" }
+            "recordType": "core.procurement-communication",
+            "id": "field:communicationId",
+            "gate": "edit",
+            "map": { "actionStatus": "action-status" }
           }
         ]
       }

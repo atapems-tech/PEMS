@@ -368,32 +368,29 @@
               {
                 "as": "r",
                 "handler": "record.read",
-                "parameters": { "missing": { "en": "The recommendation was not found.", "fa": "توصیه یافت نشد." }, "permission": "Reliability.Approve" },
-                "values": { "id": "field:id" }
+                "missing": { "en": "The recommendation was not found.", "fa": "توصیه یافت نشد." },
+                "permission": "Reliability.Approve"
               },
               {
                 "as": "c",
                 "handler": "values.compute",
-                "parameters": {
-                  "refuse": [
-                    {
-                      "when": "values.status != 'PENDING'",
-                      "message": { "en": "This recommendation was already reviewed (current status: {status}).", "fa": "این توصیه از قبل بازبینی شده (وضعیت فعلی: {status})." }
-                    }
-                  ],
-                  "values": { "status": "'ACCEPTED'", "now": "now()" }
-                },
+                "refuse": [
+                  {
+                    "when": "values.status != 'PENDING'",
+                    "message": { "en": "This recommendation was already reviewed (current status: {status}).", "fa": "این توصیه از قبل بازبینی شده (وضعیت فعلی: {status})." }
+                  }
+                ],
+                "compute": { "status": "'ACCEPTED'", "now": "now()" },
                 "values": { "status": "step:r.status" }
               },
               {
                 "as": "save",
                 "handler": "record.update",
-                "parameters": {
-                  "gate": "review",
-                  "permission": "Reliability.Approve",
-                  "map": { "status": "status", "by": "reviewed-by", "at": "reviewed-at", "notes": "review-notes" }
-                },
-                "values": { "id": "step:r.id", "status": "step:c.status", "by": "context:userName", "employee": "context:employeeId", "at": "step:c.now", "notes": "field:notes" }
+                "id": "step:r.id",
+                "gate": "review",
+                "permission": "Reliability.Approve",
+                "map": { "status": "status", "by": "reviewed-by", "at": "reviewed-at", "notes": "review-notes" },
+                "values": { "status": "step:c.status", "by": "context:userName", "employee": "context:employeeId", "at": "step:c.now", "notes": "field:notes" }
               }
             ]
           },
@@ -406,32 +403,29 @@
               {
                 "as": "r",
                 "handler": "record.read",
-                "parameters": { "missing": { "en": "The recommendation was not found.", "fa": "توصیه یافت نشد." }, "permission": "Reliability.Approve" },
-                "values": { "id": "field:id" }
+                "missing": { "en": "The recommendation was not found.", "fa": "توصیه یافت نشد." },
+                "permission": "Reliability.Approve"
               },
               {
                 "as": "c",
                 "handler": "values.compute",
-                "parameters": {
-                  "refuse": [
-                    {
-                      "when": "values.status != 'PENDING'",
-                      "message": { "en": "This recommendation was already reviewed (current status: {status}).", "fa": "این توصیه از قبل بازبینی شده (وضعیت فعلی: {status})." }
-                    }
-                  ],
-                  "values": { "status": "'REJECTED'", "now": "now()" }
-                },
+                "refuse": [
+                  {
+                    "when": "values.status != 'PENDING'",
+                    "message": { "en": "This recommendation was already reviewed (current status: {status}).", "fa": "این توصیه از قبل بازبینی شده (وضعیت فعلی: {status})." }
+                  }
+                ],
+                "compute": { "status": "'REJECTED'", "now": "now()" },
                 "values": { "status": "step:r.status" }
               },
               {
                 "as": "save",
                 "handler": "record.update",
-                "parameters": {
-                  "gate": "review",
-                  "permission": "Reliability.Approve",
-                  "map": { "status": "status", "by": "reviewed-by", "at": "reviewed-at", "notes": "review-notes" }
-                },
-                "values": { "id": "step:r.id", "status": "step:c.status", "by": "context:userName", "employee": "context:employeeId", "at": "step:c.now", "notes": "field:notes" }
+                "id": "step:r.id",
+                "gate": "review",
+                "permission": "Reliability.Approve",
+                "map": { "status": "status", "by": "reviewed-by", "at": "reviewed-at", "notes": "review-notes" },
+                "values": { "status": "step:c.status", "by": "context:userName", "employee": "context:employeeId", "at": "step:c.now", "notes": "field:notes" }
               }
             ]
           }

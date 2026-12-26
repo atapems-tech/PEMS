@@ -395,18 +395,19 @@
             {
               "as": "f",
               "handler": "record.read",
-              "parameters": {
-                "permission": "EngineeringDocuments.Edit",
-                "match": { "id": "id", "document": "document" },
-                "where": { "is-active": true },
-                "missing": { "en": "The file was not found.", "fa": "فایل یافت نشد." }
-              },
-              "values": { "id": "field:attachmentId", "document": "field:documentId" }
+              "id": "field:attachmentId",
+              "permission": "EngineeringDocuments.Edit",
+              "match": { "id": "id", "document": "document" },
+              "where": { "is-active": true },
+              "missing": { "en": "The file was not found.", "fa": "فایل یافت نشد." },
+              "values": { "document": "field:documentId" }
             },
             {
               "handler": "record.update-where",
-              "parameters": { "recordType": "ai.file", "permission": "EngineeringDocuments.Edit", "where": { "id": "param:id" }, "set": { "is-active": "false" } },
-              "values": { "id": "step:f.id" }
+              "id": "step:f.id",
+              "permission": "EngineeringDocuments.Edit",
+              "where": { "id": "param:id" },
+              "set": { "is-active": "false" }
             }
           ]
         },
@@ -580,23 +581,20 @@
               {
                 "as": "r",
                 "handler": "record.read",
-                "parameters": {
-                  "recordType": "ai.extracted-spec",
-                  "permission": "AIExtraction.Approve",
-                  "match": { "id": "id" },
-                  "missing": { "en": "The extracted record was not found.", "fa": "رکورد استخراج‌شده پیدا نشد." }
-                },
-                "values": { "id": "field:id" }
+                "recordType": "ai.extracted-spec",
+                "id": "field:id",
+                "permission": "AIExtraction.Approve",
+                "match": { "id": "id" },
+                "missing": { "en": "The extracted record was not found.", "fa": "رکورد استخراج‌شده پیدا نشد." }
               },
               {
                 "handler": "record.update-where",
-                "parameters": {
-                  "recordType": "ai.extracted-spec",
-                  "permission": "AIExtraction.Approve",
-                  "where": { "id": "param:id" },
-                  "set": { "review-status": "'Approved'", "reviewed-by": "values.actor", "reviewed-at": "now()" }
-                },
-                "values": { "id": "field:id", "actor": "context:employeeId" }
+                "recordType": "ai.extracted-spec",
+                "id": "field:id",
+                "permission": "AIExtraction.Approve",
+                "where": { "id": "param:id" },
+                "set": { "review-status": "'Approved'", "reviewed-by": "values.actor", "reviewed-at": "now()" },
+                "values": { "actor": "context:employeeId" }
               }
             ]
           },
@@ -608,23 +606,20 @@
               {
                 "as": "r",
                 "handler": "record.read",
-                "parameters": {
-                  "recordType": "ai.extracted-spec",
-                  "permission": "AIExtraction.Create",
-                  "match": { "id": "id" },
-                  "missing": { "en": "The extracted record was not found.", "fa": "رکورد استخراج‌شده پیدا نشد." }
-                },
-                "values": { "id": "field:id" }
+                "recordType": "ai.extracted-spec",
+                "id": "field:id",
+                "permission": "AIExtraction.Create",
+                "match": { "id": "id" },
+                "missing": { "en": "The extracted record was not found.", "fa": "رکورد استخراج‌شده پیدا نشد." }
               },
               {
                 "handler": "record.update-where",
-                "parameters": {
-                  "recordType": "ai.extracted-spec",
-                  "permission": "AIExtraction.Create",
-                  "where": { "id": "param:id" },
-                  "set": { "review-status": "'Rejected'", "reviewed-by": "values.actor", "reviewed-at": "now()" }
-                },
-                "values": { "id": "field:id", "actor": "context:employeeId" }
+                "recordType": "ai.extracted-spec",
+                "id": "field:id",
+                "permission": "AIExtraction.Create",
+                "where": { "id": "param:id" },
+                "set": { "review-status": "'Rejected'", "reviewed-by": "values.actor", "reviewed-at": "now()" },
+                "values": { "actor": "context:employeeId" }
               }
             ]
           },
@@ -636,23 +631,20 @@
               {
                 "as": "r",
                 "handler": "record.read",
-                "parameters": {
-                  "recordType": "ai.extracted-tag",
-                  "permission": "AIExtraction.Create",
-                  "match": { "id": "id" },
-                  "missing": { "en": "The extracted record was not found.", "fa": "رکورد استخراج‌شده پیدا نشد." }
-                },
-                "values": { "id": "field:id" }
+                "recordType": "ai.extracted-tag",
+                "id": "field:id",
+                "permission": "AIExtraction.Create",
+                "match": { "id": "id" },
+                "missing": { "en": "The extracted record was not found.", "fa": "رکورد استخراج‌شده پیدا نشد." }
               },
               {
                 "handler": "record.update-where",
-                "parameters": {
-                  "recordType": "ai.extracted-tag",
-                  "permission": "AIExtraction.Create",
-                  "where": { "id": "param:id" },
-                  "set": { "review-status": "'Rejected'", "reviewed-by": "values.actor", "reviewed-at": "now()" }
-                },
-                "values": { "id": "field:id", "actor": "context:employeeId" }
+                "recordType": "ai.extracted-tag",
+                "id": "field:id",
+                "permission": "AIExtraction.Create",
+                "where": { "id": "param:id" },
+                "set": { "review-status": "'Rejected'", "reviewed-by": "values.actor", "reviewed-at": "now()" },
+                "values": { "actor": "context:employeeId" }
               }
             ]
           }
@@ -1092,64 +1084,63 @@
               {
                 "as": "f",
                 "handler": "record.read",
-                "parameters": { "permission": "TableExtraction.Create", "match": { "id": "id" }, "missing": { "en": "The file was not found.", "fa": "فایل پیدا نشد." } },
-                "values": { "id": "field:attachmentId" }
+                "id": "field:attachmentId",
+                "permission": "TableExtraction.Create",
+                "match": { "id": "id" },
+                "missing": { "en": "The file was not found.", "fa": "فایل پیدا نشد." }
               },
               {
                 "as": "h",
                 "handler": "rows.read",
-                "parameters": {
-                  "source": "table-extraction-read-head",
-                  "args": { "id": "param:id", "mode": "param:mode" },
-                  "first": { "success": "success", "error": "error", "rows": "rowsCount" }
-                },
-                "values": { "id": "field:attachmentId", "mode": "literal:nai" }
+                "id": "field:attachmentId",
+                "source": "table-extraction-read-head",
+                "args": { "id": "param:id", "mode": "param:mode" },
+                "first": { "success": "success", "error": "error", "rows": "rowsCount" },
+                "values": { "mode": "literal:nai" }
               },
               {
                 "handler": "values.compute",
-                "parameters": {
-                  "refuse": [{ "when": "lower(values.success) != 'true'", "message": { "en": "The table could not be read: {error}", "fa": "جدول خوانده نشد: {error}" } }]
-                },
+                "refuse": [{ "when": "lower(values.success) != 'true'", "message": { "en": "The table could not be read: {error}", "fa": "جدول خوانده نشد: {error}" } }],
                 "values": { "success": "step:h.success", "error": "step:h.error" }
               },
               {
                 "as": "b",
                 "handler": "record.create",
-                "parameters": { "recordType": "ai.table-batch", "map": { "file": "file", "name": "file-name", "rows": "total-rows" } },
+                "recordType": "ai.table-batch",
+                "map": { "file": "file", "name": "file-name", "rows": "total-rows" },
                 "values": { "file": "field:attachmentId", "name": "step:f.file-name", "rows": "step:h.rows" }
               },
               {
                 "handler": "record.create-rows",
-                "parameters": {
-                  "recordType": "ai.table-row",
-                  "source": "table-extraction-staged-rows",
-                  "args": { "id": "param:id", "mode": "param:mode" },
-                  "maxRows": 5000,
-                  "values": {
-                    "batch": "number(values.batch)",
-                    "tag-number": "row.tagNumber",
-                    "description": "row.description",
-                    "junction-box": "row.junctionBox",
-                    "terminal": "row.terminal",
-                    "cable-no": "row.cableNo",
-                    "marshalling-cabinet": "row.marshallingCabinet",
-                    "marshalling-terminal": "row.marshallingTerminal",
-                    "system-cabinet": "row.systemCabinet",
-                    "io-card": "row.ioCard",
-                    "io-channel": "row.ioChannel",
-                    "io-address": "row.ioAddress",
-                    "dcs-tag-no": "row.dcsTagNo",
-                    "loop-no": "row.loopNo",
-                    "system": "row.system",
-                    "signal-class": "row.signalClass",
-                    "spare": "row.spareOrHotSpare",
-                    "remarks": "row.remarks",
-                    "raw-extra": "row.rawExtra",
-                    "equipment": "row.equipment",
-                    "match-status": "row.status"
-                  }
+                "recordType": "ai.table-row",
+                "id": "field:attachmentId",
+                "source": "table-extraction-staged-rows",
+                "args": { "id": "param:id", "mode": "param:mode" },
+                "maxRows": 5000,
+                "compute": {
+                  "batch": "number(values.batch)",
+                  "tag-number": "row.tagNumber",
+                  "description": "row.description",
+                  "junction-box": "row.junctionBox",
+                  "terminal": "row.terminal",
+                  "cable-no": "row.cableNo",
+                  "marshalling-cabinet": "row.marshallingCabinet",
+                  "marshalling-terminal": "row.marshallingTerminal",
+                  "system-cabinet": "row.systemCabinet",
+                  "io-card": "row.ioCard",
+                  "io-channel": "row.ioChannel",
+                  "io-address": "row.ioAddress",
+                  "dcs-tag-no": "row.dcsTagNo",
+                  "loop-no": "row.loopNo",
+                  "system": "row.system",
+                  "signal-class": "row.signalClass",
+                  "spare": "row.spareOrHotSpare",
+                  "remarks": "row.remarks",
+                  "raw-extra": "row.rawExtra",
+                  "equipment": "row.equipment",
+                  "match-status": "row.status"
                 },
-                "values": { "id": "field:attachmentId", "mode": "literal:nai", "batch": "step:b.id" }
+                "values": { "mode": "literal:nai", "batch": "step:b.id" }
               }
             ]
           }

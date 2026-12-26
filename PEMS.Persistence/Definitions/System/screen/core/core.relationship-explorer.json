@@ -618,13 +618,11 @@
           "steps": [
             {
               "handler": "record.bulk",
-              "parameters": {
-                "ids": "ids",
-                "max": 500,
-                "choose": "choice",
-                "actions": { "confirm": "relationship-confirm-suggestion" },
-                "result": { "en": "{done} suggestions were confirmed and linked, {failed} failed.", "fa": "{done} پیشنهاد تأیید و وصل شد، {failed} ناموفق بود." }
-              },
+              "ids": "ids",
+              "max": 500,
+              "choose": "choice",
+              "actions": { "confirm": "relationship-confirm-suggestion" },
+              "result": { "en": "{done} suggestions were confirmed and linked, {failed} failed.", "fa": "{done} پیشنهاد تأیید و وصل شد، {failed} ناموفق بود." },
               "values": { "ids": "field:selectedItems", "choice": "literal:confirm" }
             }
           ]
@@ -1837,14 +1835,13 @@
           {
             "as": "v",
             "handler": "values.compute",
-            "parameters": {
-              "values": {
-                "chosen": "if(lower(text(values.kind)) in ['equipment', 'document', 'vendor', 'package', 'contract'] and matches(text(values.id), '\\\\d{1,9}'), lower(text(values.kind)), '')",
-                "text": "if(lower(text(values.kind)) in ['equipment', 'document', 'vendor', 'package', 'contract'] and matches(text(values.id), '\\\\d{1,9}'), '', text(values.q))",
-                "tag": "if(lower(text(values.kind)) in ['equipment', 'document', 'vendor', 'package', 'contract'] and matches(text(values.id), '\\\\d{1,9}'), '', text(firstMatch(text(values.q), '\\\\b[A-Za-z0-9]{1,6}-[A-Za-z0-9]{1,6}(?:-[A-Za-z0-9]{1,6})?\\\\b')))"
-              }
+            "id": "field:id",
+            "compute": {
+              "chosen": "if(lower(text(values.kind)) in ['equipment', 'document', 'vendor', 'package', 'contract'] and matches(text(values.id), '\\\\d{1,9}'), lower(text(values.kind)), '')",
+              "text": "if(lower(text(values.kind)) in ['equipment', 'document', 'vendor', 'package', 'contract'] and matches(text(values.id), '\\\\d{1,9}'), '', text(values.q))",
+              "tag": "if(lower(text(values.kind)) in ['equipment', 'document', 'vendor', 'package', 'contract'] and matches(text(values.id), '\\\\d{1,9}'), '', text(firstMatch(text(values.q), '\\\\b[A-Za-z0-9]{1,6}-[A-Za-z0-9]{1,6}(?:-[A-Za-z0-9]{1,6})?\\\\b')))"
             },
-            "values": { "kind": "field:kind", "id": "field:id", "q": "field:q" }
+            "values": { "kind": "field:kind", "q": "field:q" }
           }
         ],
         "row": { "chosen": "step:v.chosen", "id": "field:id", "text": "step:v.text", "tag": "step:v.tag" }
@@ -2110,61 +2107,70 @@
           {
             "as": "found",
             "handler": "rows.read",
-            "parameters": { "source": "relationship-suggestions", "args": { "id": "param:id" }, "first": { "kind": "nodeType", "target": "targetId", "equipment": "equipmentId" } },
-            "values": { "id": "field:id" }
+            "id": "field:id",
+            "source": "relationship-suggestions",
+            "args": { "id": "param:id" },
+            "first": { "kind": "nodeType", "target": "targetId", "equipment": "equipmentId" }
           },
           {
             "as": "ref",
             "handler": "values.compute",
             "when": "steps.found.count == '0'",
-            "parameters": {
-              "values": { "unit": "matches(text(values.id), '[13579]$') ? (number(values.id) - 1) / 2 : number(values.id) / 2", "document": "matches(text(values.id), '[13579]$')" }
-            },
-            "values": { "id": "field:id" }
+            "id": "field:id",
+            "compute": { "unit": "matches(text(values.id), '[13579]$') ? (number(values.id) - 1) / 2 : number(values.id) / 2", "document": "matches(text(values.id), '[13579]$')" }
           },
           {
             "as": "unit",
             "handler": "record.read",
             "when": "steps.found.count == '0'",
-            "parameters": { "recordType": "assets.equipment", "match": { "id": "id" }, "optional": true, "permission": "Relationship.Approve" },
-            "values": { "id": "step:ref.unit" }
+            "recordType": "assets.equipment",
+            "id": "step:ref.unit",
+            "match": { "id": "id" },
+            "optional": true,
+            "permission": "Relationship.Approve"
           },
           {
             "as": "mr",
             "handler": "record.read",
             "when": "steps.found.count == '0' and not isEmpty(steps.unit['related-mr'])",
-            "parameters": { "optional": true, "permission": "Relationship.Approve", "recordType": "supply.material-requisition", "match": { "id": "id" } },
-            "values": { "id": "step:unit.related-mr" }
+            "recordType": "supply.material-requisition",
+            "id": "step:unit.related-mr",
+            "optional": true,
+            "permission": "Relationship.Approve",
+            "match": { "id": "id" }
           },
           {
             "as": "vdr",
             "handler": "record.read",
             "when": "steps.found.count == '0'",
-            "parameters": { "recordType": "vdr.item", "match": { "equipment": "id" }, "order": "id", "desc": true, "optional": true, "permission": "Relationship.Approve" },
-            "values": { "id": "step:ref.unit" }
+            "recordType": "vdr.item",
+            "id": "step:ref.unit",
+            "match": { "equipment": "id" },
+            "order": "id",
+            "desc": true,
+            "optional": true,
+            "permission": "Relationship.Approve"
           },
           {
             "handler": "values.compute",
-            "parameters": {
-              "values": { "suggested": "values.found" },
-              "refuse": [
-                {
-                  "when": "values.found == '0' and values.document == 'false' and not isEmpty(values.requisition)",
-                  "message": { "en": "Equipment {tag} is already linked to MR «{requisition}».", "fa": "تجهیز {tag} از قبل به MR «{requisition}» وصل است." }
-                },
-                {
-                  "when": "values.found == '0' and values.document == 'true' and not isEmpty(values.number)",
-                  "message": { "en": "The VDR item {number} is already linked to equipment «{tag}».", "fa": "مدرک VDR {number} از قبل به تجهیز «{tag}» وصل است." }
-                },
-                {
-                  "when": "values.found == '0' or isEmpty(values.found)",
-                  "message": {
-                    "en": "This link is no longer suggested: it was confirmed already, or the equipment or the document has another link.",
-                    "fa": "این اتصال دیگر پیشنهاد نمی‌شود: پیش‌تر تأیید شده یا تجهیز یا مدرک به مورد دیگری وصل است."
-                  }
+            "compute": { "suggested": "values.found" },
+            "refuse": [
+              {
+                "when": "values.found == '0' and values.document == 'false' and not isEmpty(values.requisition)",
+                "message": { "en": "Equipment {tag} is already linked to MR «{requisition}».", "fa": "تجهیز {tag} از قبل به MR «{requisition}» وصل است." }
+              },
+              {
+                "when": "values.found == '0' and values.document == 'true' and not isEmpty(values.number)",
+                "message": { "en": "The VDR item {number} is already linked to equipment «{tag}».", "fa": "مدرک VDR {number} از قبل به تجهیز «{tag}» وصل است." }
+              },
+              {
+                "when": "values.found == '0' or isEmpty(values.found)",
+                "message": {
+                  "en": "This link is no longer suggested: it was confirmed already, or the equipment or the document has another link.",
+                  "fa": "این اتصال دیگر پیشنهاد نمی‌شود: پیش‌تر تأیید شده یا تجهیز یا مدرک به مورد دیگری وصل است."
                 }
-              ]
-            },
+              }
+            ],
             "values": {
               "found": "step:found.count",
               "document": "step:ref.document",
@@ -2176,14 +2182,21 @@
           {
             "handler": "record.update",
             "when": "steps.found.kind == 'MR'",
-            "parameters": { "recordType": "assets.equipment", "map": { "requisition": "related-mr" }, "permission": "Relationship.Approve" },
-            "values": { "id": "step:found.equipment", "requisition": "step:found.target" }
+            "recordType": "assets.equipment",
+            "id": "step:found.equipment",
+            "map": { "requisition": "related-mr" },
+            "permission": "Relationship.Approve",
+            "values": { "requisition": "step:found.target" }
           },
           {
             "handler": "record.update",
             "when": "steps.found.kind == 'VDR'",
-            "parameters": { "recordType": "vdr.item", "gate": "link", "map": { "equipment": "equipment" }, "permission": "Relationship.Approve" },
-            "values": { "id": "step:found.target", "equipment": "step:found.equipment" }
+            "recordType": "vdr.item",
+            "id": "step:found.target",
+            "gate": "link",
+            "map": { "equipment": "equipment" },
+            "permission": "Relationship.Approve",
+            "values": { "equipment": "step:found.equipment" }
           }
         ]
       }

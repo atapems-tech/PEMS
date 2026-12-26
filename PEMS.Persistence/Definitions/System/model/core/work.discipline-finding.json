@@ -120,43 +120,41 @@
             {
               "as": "review",
               "handler": "record.measure",
-              "parameters": {
-                "measures": [
-                  { "name": "referred", "recordType": "work.discipline-referral", "where": { "work-order": "param:workOrderId" } },
-                  { "name": "answered", "recordType": "work.discipline-finding", "where": { "work-order": "param:workOrderId" } },
-                  { "name": "mine", "recordType": "work.discipline-referral", "where": { "work-order": "param:workOrderId", "discipline": "param:discipline" } }
-                ]
-              },
+              "measures": [
+                { "name": "referred", "recordType": "work.discipline-referral", "where": { "work-order": "param:workOrderId" } },
+                { "name": "answered", "recordType": "work.discipline-finding", "where": { "work-order": "param:workOrderId" } },
+                { "name": "mine", "recordType": "work.discipline-referral", "where": { "work-order": "param:workOrderId", "discipline": "param:discipline" } }
+              ],
               "values": { "workOrderId": "field:workOrderId", "discipline": "step:me.discipline" }
             },
             {
               "as": "answer",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "values.decision != 'Approve' and values.decision != 'Comment' and values.decision != 'Reject'",
-                    "message": { "en": "The decision is not valid.", "fa": "تصمیم نامعتبر است." }
-                  },
-                  {
-                    "when": "number(values.mine) == 0",
-                    "message": {
-                      "en": "Your discipline was not asked about this work order; you cannot record an opinion.",
-                      "fa": "دیسیپلین شما برای این WorkOrder ارجاع نشده - نمی‌تونی نظر ثبت کنی."
-                    }
-                  },
-                  {
-                    "when": "number(values.referred) <= number(values.answered)",
-                    "message": { "en": "This work order has no active multi-discipline review.", "fa": "این WorkOrder بازبینی چند-دیسیپلینه‌ی فعالی نداره." }
+              "refuse": [
+                {
+                  "when": "values.decision != 'Approve' and values.decision != 'Comment' and values.decision != 'Reject'",
+                  "message": { "en": "The decision is not valid.", "fa": "تصمیم نامعتبر است." }
+                },
+                {
+                  "when": "number(values.mine) == 0",
+                  "message": {
+                    "en": "Your discipline was not asked about this work order; you cannot record an opinion.",
+                    "fa": "دیسیپلین شما برای این WorkOrder ارجاع نشده - نمی‌تونی نظر ثبت کنی."
                   }
-                ],
-                "values": { "decision": "values.decision" }
-              },
+                },
+                {
+                  "when": "number(values.referred) <= number(values.answered)",
+                  "message": { "en": "This work order has no active multi-discipline review.", "fa": "این WorkOrder بازبینی چند-دیسیپلینه‌ی فعالی نداره." }
+                }
+              ],
+              "compute": { "decision": "values.decision" },
               "values": { "decision": "field:decision", "mine": "step:review.mine", "referred": "step:review.referred", "answered": "step:review.answered" }
             },
             {
               "handler": "workflow.transition",
-              "parameters": { "recordType": "work.work-order", "flow": "work.work-order-review", "actAs": "Discipline:{discipline}" },
+              "recordType": "work.work-order",
+              "flow": "work.work-order-review",
+              "actAs": "Discipline:{discipline}",
               "values": { "recordId": "field:workOrderId", "actionType": "step:answer.decision", "comment": "field:findings" }
             },
             {

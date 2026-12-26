@@ -165,7 +165,7 @@
           "redirect": "/ProductionRun/Details/{productionRunId}",
           "permission": "Production.Create",
           "steps": [
-            { "as": "run", "handler": "record.read", "parameters": { "recordType": "production.run" }, "values": { "id": "field:productionRunId" } },
+            { "as": "run", "handler": "record.read", "recordType": "production.run", "id": "field:productionRunId" },
             {
               "as": "new",
               "handler": "record.create",

@@ -114,10 +114,9 @@
             "redirect": "/services/sport-activity-plan",
             "steps": [
               {
-                "handler": "record.create",
                 "as": "row",
+                "handler": "record.create",
                 "parameters": {
-                  "recordType": "services.sport-activity-plan",
                   "map": {
                     "activity-date": "activity-date",
                     "activity": "activity",
