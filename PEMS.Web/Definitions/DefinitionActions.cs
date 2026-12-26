@@ -403,7 +403,7 @@ public sealed class DataSourceExecutor(IDefinitionStore store, IDefinitionAccess
     /// The parameters of the definition. SCRUM-1090: <paramref name="under"/> is the permission of the source that reads this one (a rows-pipeline, never a request): a provider that asks the
     /// permission itself reads under it when its own parameters name none. The permission of the definition is asked before, as always.
     /// </summary>
-    private static Dictionary<string, string?> ParametersOf(JsonNode? given, IGridDataProvider provider, string? under)
+    internal static Dictionary<string, string?> ParametersOf(JsonNode? given, IGridDataProvider? provider = null, string? under = null)
     {
         var parameters = (given as JsonObject)?.ToDictionary(p => p.Key, p => (string?)DataSourceDefinitionKind.Str(p.Value) ?? p.Value?.ToJsonString(), StringComparer.Ordinal) ?? new Dictionary<string, string?>();
         if (!string.IsNullOrEmpty(under) && provider is IReadsUnderPermission) parameters.TryAdd(RecordAccess.Permission, under);

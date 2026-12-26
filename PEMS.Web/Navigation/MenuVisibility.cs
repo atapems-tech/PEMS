@@ -64,19 +64,43 @@ public sealed class MenuVisibility(DefinitionPipeline pipeline, DataSourceExecut
         return opens.Kind != "page" || !await pipeline.MayOpenAsync(opens, ct) || await ReadsAsync(opens, roles, ct);
     }
 
-    /// <summary>For a page everyone may open: whether these roles may read one of the sources it shows; also true when none of its sources is guarded.</summary>
+    /// <summary>
+    /// For a page everyone may open: whether these roles find something on it. They do when they may read a source that not everyone reads; else no source may be guarded, and a list whose model gives
+    /// its rows to some roles only is no reason to come when nothing beside it is open.
+    /// </summary>
     private async Task<bool> ReadsAsync(PipelineRequest page, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
         if (await store.GetPublishedAsync(page.Kind, page.Key, page.AppKey, ct) is not { } published || JsonNode.Parse(published.PayloadJson) is not JsonObject payload) return false;
         payload.Remove(PageDetails.Property);   // the page of one record is another address
-        var guarded = false;
-        foreach (var source in PageDefinitionKind.ReferencesOf(payload.ToJsonString()).Where(r => r.ToKind == "data-source").Select(r => r.ToKey).Distinct(StringComparer.Ordinal))
+        var (guarded, open, empty) = (false, false, false);
+        foreach (var source in await SourcesAsync(payload, page.AppKey, ct))
         {
-            if (await sources.AccessAsync(source, page.Culture, Nobody, null, page.AppKey, ct) != DataStatus.Forbidden) continue;
-            if (await sources.AccessAsync(source, page.Culture, roles, null, page.AppKey, ct) == DataStatus.Ok) return true;
-            guarded = true;
+            var forbidden = await sources.AccessAsync(source, page.Culture, Nobody, null, page.AppKey, ct) == DataStatus.Forbidden;
+            if (!forbidden && await HasRowsForAsync(source, page.AppKey, Nobody, ct)) { open = true; continue; }
+            if (await sources.AccessAsync(source, page.Culture, roles, null, page.AppKey, ct) == DataStatus.Ok && await HasRowsForAsync(source, page.AppKey, roles, ct)) return true;
+            guarded |= forbidden;
+            empty = true;
         }
-        return !guarded;
+        return !guarded && (open || !empty);
+    }
+
+    /// <summary>False when the source lists the rows of a model whose row access has nothing for these roles, so it is always empty for them.</summary>
+    private async Task<bool> HasRowsForAsync(string source, string app, IReadOnlyCollection<string> roles, CancellationToken ct)
+    {
+        if (await store.GetPublishedAsync("data-source", source, app, ct) is not { } published) return true;
+        var parameters = DataSourceExecutor.ParametersOf(JsonNode.Parse(published.PayloadJson)?["parameters"]);
+        return !parameters.ContainsKey("recordType") || RecordAccess.AllRows(parameters)
+            || (await RecordFieldGrants.GateAsync(services, parameters, roles, ct)).Type is not { } type || RecordRowAccess.Opens(type, roles);
+    }
+
+    /// <summary>The sources a page shows: those of its parts, and those of the tables of the models that stand in it (<c>def:&lt;key&gt;</c>, SCRUM-1428).</summary>
+    private async Task<IEnumerable<string>> SourcesAsync(JsonObject page, string app, CancellationToken ct)
+    {
+        var (seen, left) = (new HashSet<DefinitionRef>(), new Queue<DefinitionRef>(PageDefinitionKind.ReferencesOf(page.ToJsonString())));
+        while (left.TryDequeue(out var used))
+            if (seen.Add(used) && used.ToKind == "component-definition" && await store.GetPublishedAsync("component", used.ToKey, app, ct) is { } table)
+                foreach (var its in ComponentDefinitionKind.ReferencesOf(table.PayloadJson)) left.Enqueue(its);
+        return seen.Where(r => r.ToKind == "data-source").Select(r => r.ToKey).Distinct(StringComparer.Ordinal);
     }
 
     /// <summary>What the address of a link opens, asked for nobody; null when it is no page or form of a definition.</summary>

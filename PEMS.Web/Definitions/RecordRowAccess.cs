@@ -546,9 +546,11 @@ public static class RecordRowAccess
     /// SCRUM-1310: whether the row access can show the user any row: false only for a bound type with a grant when no rule is for the user's roles, the type does not open every row, and
     /// nothing is granted. The read gate refuses then, so a data source over the type is closed, not empty.
     /// </summary>
-    public static bool Reaches(RecordType type, IReadOnlyCollection<string> roles)
-        => type.RowGrant is null || type.RowAccessDefaultAll || type.RowGranted is { Values.Count: > 0 }
-            || (type.RowAccess ?? []).Any(r => IsFor(type, r, roles));
+    public static bool Reaches(RecordType type, IReadOnlyCollection<string> roles) => type.RowGrant is null || Opens(type, roles);
+
+    /// <summary>Whether the row access of a bound type has anything for these roles: no rule at all, every row, a granted value, or a rule that is for them. Without it a list is always empty for them.</summary>
+    public static bool Opens(RecordType type, IReadOnlyCollection<string> roles)
+        => type is { RowAccess: null, RowGrant: null } || type.RowAccessDefaultAll || type.RowGranted is { Values.Count: > 0 } || (type.RowAccess ?? []).Any(r => IsFor(type, r, roles));
 
     /// <summary>
     /// SCRUM-1324 (G-RA): whether <paramref name="rule"/> is for a user with <paramref name="roles"/>: one of its roles, every signed-in user, or a holder of its permission as bound

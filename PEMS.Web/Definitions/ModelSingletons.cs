@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
 using PEMS.Persistence.Context;
 using PEMS.UI.Abstractions;
@@ -42,8 +43,10 @@ public static class ModelSingletons
     public static async Task<(bool Singleton, int? Row)> NewestAsync(IServiceProvider services, string key, CancellationToken ct)
     {
         if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(key, ct) is not { Singleton: true } type) return (false, null);
+        var db = services.GetRequiredService<PEMSDbContext>();
+        if (!db.Database.IsSqlServer()) return (true, null);   // no tables of models, so nobody has saved these settings
         var sql = $"SELECT TOP (1) {RecordSql.Sys(type, "id")} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "isActive")} = 1 ORDER BY {RecordSql.Sys(type, "createdAtUtc")} DESC, {RecordSql.Sys(type, "id")} DESC;";
-        var id = await RecordDb.ScalarAsync(services.GetRequiredService<PEMSDbContext>(), sql, [], ct);
+        var id = await RecordDb.ScalarAsync(db, sql, [], ct);
         return (true, id is null or DBNull ? null : Convert.ToInt32(id, CultureInfo.InvariantCulture));
     }
 }
