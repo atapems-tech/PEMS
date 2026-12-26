@@ -15,7 +15,7 @@
       "legacy": { "recordType": "supply-purchase-route" },
       "origin": { "kind": "record-type", "key": "supply-purchase-route", "props": ["titleField", "fields", "permissions", "listPage", "defaults"] }
     },
-    "menu": { "in": "supply", "order": 2 },
+    "menu": { "in": "sourcing", "order": 2 },
     "fields": [
       {
         "name": "code",
@@ -36,9 +36,16 @@
         "type": "text",
         "title": { "fa": "سطح معامله", "en": "Deal level" },
         "maxLength": 20,
-        "compute": "values.estimatedValue <= 50000 ? 'MINOR' : values.estimatedValue <= 500000 ? 'MEDIUM' : 'MAJOR'"
+        "compute": "settings.code",
+        "settings": { "recordType": "supply-deal-level", "upTo": "upperLimit", "of": "estimatedValue" }
       },
-      { "name": "sealedOpening", "type": "bool", "title": { "fa": "نیاز به بازگشایی پاکات", "en": "Sealed opening needed" }, "compute": "values.estimatedValue > 50000" },
+      {
+        "name": "sealedOpening",
+        "type": "bool",
+        "title": { "fa": "نیاز به بازگشایی پاکات", "en": "Sealed opening needed" },
+        "compute": "settings.sealedOpening",
+        "settings": { "recordType": "supply-deal-level", "upTo": "upperLimit", "of": "estimatedValue" }
+      },
       { "name": "splitSuspected", "type": "bool", "title": { "fa": "احتمال خرد کردن معامله", "en": "Possible split purchase" }, "default": false },
       { "name": "splitNote", "type": "text", "title": { "fa": "توضیح بررسی خرد کردن", "en": "Split check note" }, "multiline": true },
       { "name": "buyer", "type": "user", "title": { "fa": "کارشناس خرید", "en": "Buyer" } },

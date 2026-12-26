@@ -197,7 +197,7 @@ public static class SidebarMenuSync
     {
         var menus = new List<PublishedDefinition>();
         foreach (var menu in await store.ListPublishedAsync(MenuSection.Kind, ct: ct))
-            if (modules?.IsDisabled(menu.Key) != true)
+            if (modules?.IsDisabled(menu) != true)
                 menus.Add(await MenuDefinitions.WithTitlesAsync(menu, async (kind, key) => await TitleAsync(store, kind, key, ct)));
         return MenuDefinitions.From(menus);
     }

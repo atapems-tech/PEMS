@@ -76,7 +76,8 @@
         "action": "Approve",
         "roles": [
           "CorpStrategy.Committee"
-        ]
+        ],
+        "permission": "CorpStrategy.Approve"
       },
       {
         "slug": "reject-committee-review",
@@ -91,7 +92,8 @@
         "action": "Reject",
         "roles": [
           "CorpStrategy.Committee"
-        ]
+        ],
+        "permission": "CorpStrategy.Approve"
       },
       {
         "slug": "approve-council-approval",
@@ -106,7 +108,8 @@
         "action": "Approve",
         "roles": [
           "CorpStrategy.Council"
-        ]
+        ],
+        "permission": "CorpStrategy.Approve"
       },
       {
         "slug": "reject-council-approval",
@@ -121,7 +124,8 @@
         "action": "Reject",
         "roles": [
           "CorpStrategy.Council"
-        ]
+        ],
+        "permission": "CorpStrategy.Approve"
       }
     ],
     "legacy": {

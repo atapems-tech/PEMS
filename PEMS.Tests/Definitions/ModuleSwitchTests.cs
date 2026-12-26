@@ -160,6 +160,35 @@ public sealed class ModuleSwitchTests
         Assert.Equal(0, inner.ModuleReads);
     }
 
+    // SCRUM-1417: the module that holds or lists a definition decides, not how its key starts
+    [Fact]
+    public async Task A_definition_is_hidden_with_the_module_it_belongs_to()
+    {
+        PublishedDefinition Make(string kind, string key, string? module, string payload = "{}") => new(kind, key, "core", 1, payload, "h") { Module = module };
+        var modules = new ModuleSwitch();
+        var store = new ModuleSwitchDefinitionStore(new HeldStore(
+            Make("module", "letters", null, """{ "enabled": false }"""), Make("module", "core", null, """{ "enabled": true }"""),
+            Make("page", "inbox", "letters"), Make("screen", "core.outbox", "letters"), Make("model", "core.letter", "letters"),
+            Make("page", "letters-help", "core"), Make("model", "letters.stamp", "core"), Make("page", "letters-old", null)), modules);
+
+        Assert.Equal(["letters-help"], (await store.ListPublishedAsync("page")).Select(d => d.Key));
+        Assert.Null(await store.GetPublishedAsync("page", "inbox"));
+        Assert.NotNull(await store.GetPublishedAsync("model", "letters.stamp"));
+        foreach (var hidden in new[] { "/p/inbox", "/fa/p/inbox?tab=1", "/core/outbox", "/core/letter/7/edit", "/api/core/letter/7", "/d/core.letter.list", "/p/letters-old" })
+            Assert.True(modules.IsDisabledPath(hidden), hidden);
+        foreach (var open in new[] { "/p/letters-help", "/letters/stamp", "/letters/stamp/7", "/d/letters.stamp.list", "/core/other", "/Letters/Index" })
+            Assert.False(modules.IsDisabledPath(open), open);
+    }
+
+    private sealed class HeldStore(params PublishedDefinition[] held) : IDefinitionStore
+    {
+        public Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
+            => Task.FromResult(held.FirstOrDefault(d => d.Kind == kind && d.Key == key));
+
+        public Task<IReadOnlyList<PublishedDefinition>> ListPublishedAsync(string kind, string appKey = "core", CancellationToken ct = default)
+            => Task.FromResult<IReadOnlyList<PublishedDefinition>>(held.Where(d => d.Kind == kind).ToList());
+    }
+
     private sealed class ModuleStore(Dictionary<string, bool> modules, params string[] keys) : IDefinitionStore
     {
         public Dictionary<string, bool> Modules { get; } = modules;

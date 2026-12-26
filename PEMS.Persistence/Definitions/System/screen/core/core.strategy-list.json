@@ -269,7 +269,8 @@
                       "tones": {
                         "Active": "success",
                         "Approved": "info",
-                        "InReview": "warning"
+                        "InReview": "warning",
+                        "Draft": "info"
                       }
                     },
                     {

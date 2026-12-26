@@ -171,8 +171,8 @@
                 "fa": "در حال بارگذاری"
               },
               "empty": {
-                "en": "No storage routes configured: uploads fall back to the default storage provider.",
-                "fa": "مسیری تعریف نشده است؛ فایل‌ها در محل ذخیره‌سازی پیش‌فرض ذخیره می‌شوند."
+                "en": "No storage routes configured.",
+                "fa": "مسیری تعریف نشده است."
               },
               "error": {
                 "en": "Could not load",
@@ -216,11 +216,19 @@
                   "id": "storage-routing-intro",
                   "blocks": [
                     {
+                      "type": "alert",
+                      "tone": "warning",
+                      "text": {
+                        "en": "Uploads do not use these routes yet: every file is kept in the application's own file folder. What is saved here has no effect on files today.",
+                        "fa": "فایل‌های بارگذاری‌شده هنوز از این مسیرها استفاده نمی‌کنند: همه‌ی فایل‌ها در پوشه‌ی فایل خود برنامه نگه‌داری می‌شوند. آنچه این‌جا ذخیره شود امروز اثری روی فایل‌ها ندارد."
+                      }
+                    },
+                    {
                       "type": "text",
                       "css": "text-muted small",
                       "text": {
-                        "en": "Which module / document type is saved to which storage provider.",
-                        "fa": "هر ماژول یا نوع سند در کدام محل ذخیره‌سازی ذخیره می‌شود."
+                        "en": "Which module / document type is meant for which storage provider.",
+                        "fa": "هر ماژول یا نوع سند برای کدام محل ذخیره‌سازی در نظر گرفته شده است."
                       }
                     }
                   ]

@@ -809,10 +809,6 @@
   </data>
 <data name="No teams exist for the responsible discipline yet; assign an individual executor or create a team first." xml:space="preserve"><value>برای دیسیپلین مسئول هنوز هیچ تیمی تعریف نشده است؛ یک مجری فردی تخصیص دهید یا ابتدا یک تیم بسازید.</value></data>
 <data name="Go to Teams" xml:space="preserve"><value>رفتن به تیم‌ها</value></data>
-  <data name="Error_Title" xml:space="preserve"><value>خطایی رخ داد</value></data>
-  <data name="Error_Message" xml:space="preserve"><value>درخواست شما انجام نشد. لطفاً دوباره تلاش کنید؛ در صورت تکرار مشکل، با مدیر سامانه تماس بگیرید و شناسه‌ی درخواست زیر را اعلام کنید.</value></data>
-  <data name="Error_RequestId" xml:space="preserve"><value>شناسه‌ی درخواست</value></data>
-  <data name="Error_Home" xml:space="preserve"><value>صفحه‌ی اصلی</value></data>
   <data name="Rcm_Back" xml:space="preserve"><value>بازگشت</value></data>
   <data name="Failure Mode Catalog" xml:space="preserve"><value>کاتالوگ حالت‌های خرابی</value></data>
   <data name="New Maintenance Strategy (RCM)" xml:space="preserve"><value>استراتژی نگهداری جدید (RCM)</value></data>

@@ -23,6 +23,11 @@
         ]
       }
     },
+    "contents": {
+      "screens": [
+        "core.definition-studio"
+      ]
+    },
     "menu": { "title": {"en": "Definition studio", "fa": "استودیوی تعریف‌ها"}, "icon": "bi-sliders2", "order": 1010 },
     "permissions": {
       "definition-studio-access": {

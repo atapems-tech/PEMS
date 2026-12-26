@@ -61,6 +61,10 @@
     "contents": {
       "models": [
         "barcode.identity"
+      ],
+      "screens": [
+        "core.barcode-bulk",
+        "core.barcodes"
       ]
     },
     "forms": {

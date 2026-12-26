@@ -13,7 +13,8 @@ namespace PEMS.Web.Definitions;
 // SCRUM-1303 (redesign C3): the tasks of model flows in MyWork. A record is a row of the user's inbox when it has an open [admin].[workflow-task] (ruling 4: no open task, no row) and the user may
 // take one of the steps that leave its status, by the checks the move makes (ModelFlows.CheckAsync), split so that nothing runs per row against the database:
 // - the gate (the step's roles and the permission m.x.<t>, ModelFlows.RefusalAsync) once per transition of the model;
-// - the rows: one query per model (at most MaxPerModel): the records in a role status the gate leaves open, through row access, and the records of the user's selected candidate tasks, which
+// - the rows: one query per page of a model (MaxPerModel rows, the user's own tasks first, then the newest; SCRUM-1417: the next page is read while the rules below leave too few items, at most
+//   MaxPages): the records in a role status the gate leaves open, through row access, and the records of the user's selected candidate tasks, which
 //   row access does not hide (ruling 3); with each its open task and its initiator; plus one query for the user's candidate tasks across all models;
 // - in memory: on a responsible status the candidate and initiator rules (ModelFlowActors.MayAct, the old inbox's WorkflowRuntimeService.cs:812-817), separation of duties, then the condition.
 // The row key is minus the task id, so it never collides with a platform row; due and overdue are B3's, from the task's entry.
@@ -26,6 +27,9 @@ public static class ModelInbox
 {
     /// <summary>The most rows one model gives the inbox.</summary>
     public const int MaxPerModel = 200;
+
+    /// <summary>SCRUM-1417: the most pages of <see cref="MaxPerModel"/> rows read of one model to find what the user may act on.</summary>
+    public const int MaxPages = 10;
 
     public const string CandidateTasksSelect = """
         SELECT DISTINCT t.[id], t.[module], t.[model], t.[record] FROM [admin].[workflow-task] AS t JOIN [admin].[workflow-candidate] AS c ON c.[task] = t.[id]
@@ -47,7 +51,8 @@ public static class ModelInbox
     public static IReadOnlyDictionary<string, string> Voting(RecordType type, ModelFlow flow)
         => type.StepsByRole ? flow.Statuses.Where(s => s.Vote is not null && !s.Final && !s.Retired).ToDictionary(s => s.Slug, s => s.Vote!.Approve, StringComparer.Ordinal) : new Dictionary<string, string>();
 
-    /// <summary>The condition of a step over the record and the user, as the move works it out (ModelFlows.CheckAsync); a condition that cannot be worked out does not hold.</summary>
+    /// <summary>The condition of a step over the record and the user, as the move works it out (ModelFlows.CheckAsync); SCRUM-1417: a condition that cannot be worked out
+    /// leaves the task listed: the move refuses and says why, where a hidden task would wait unseen.</summary>
     public static bool Holds(FlowTransition transition, IReadOnlyDictionary<string, object?> record, IReadOnlyCollection<string> roles, string? userName)
         => Holds(transition, record, FlowUser.Of(userName, roles));
 
@@ -65,7 +70,7 @@ public static class ModelInbox
             }, DateTime.Now);
             return ExpressionCompiler.Compile(condition, SlugWorkflowShape.ConditionRoots).EvaluateCondition(context);
         }
-        catch (ExpressionException) { return false; }
+        catch (ExpressionException) { return true; }
     }
 
     /// <summary>
@@ -133,16 +138,31 @@ public static class ModelInbox
     }
 
     /// <summary>
-    /// The rows of one model for the inbox, in one query: the records in <paramref name="roleStatuses"/> the user may see (row access), and the records <paramref name="candidateRecords"/> (row
+    /// SCRUM-1417: the items of one model from its pages of rows: read until <see cref="MaxPerModel"/> items are found, the rows end, or <see cref="MaxPages"/> are read (<c>Cut</c>: there are more).
+    /// </summary>
+    public static async Task<(IReadOnlyList<MyApprovalItemDto> Items, bool Cut)> CollectAsync(Func<int, Task<IReadOnlyList<InboxRow>>> page, Func<IReadOnlyList<InboxRow>, IReadOnlyList<MyApprovalItemDto>> items)
+    {
+        var found = new List<MyApprovalItemDto>();
+        for (var number = 0; number < MaxPages; number++)
+        {
+            var rows = await page(number);
+            found.AddRange(items(rows).Take(MaxPerModel - found.Count));
+            if (found.Count == MaxPerModel || rows.Count < MaxPerModel) return (found, false);
+        }
+        return (found, true);
+    }
+
+    /// <summary>
+    /// The rows of page <paramref name="page"/> of one model for the inbox, in one query: the records in <paramref name="roleStatuses"/> the user may see (row access), and the records <paramref name="candidateRecords"/> (row
     /// access does not apply to a selected candidate, ruling 3); each with its open task (none: not read) and its initiator (the newest start row, as <see cref="ModelFlowActors.InitiatorAsync"/>).
     /// </summary>
     public static async Task<IReadOnlyList<InboxRow>> RowsAsync(PEMSDbContext db, RecordType type, ModelFlow flow, IReadOnlyList<string> roleStatuses, IReadOnlyList<int> candidateRecords,
-        IReadOnlySet<int> selectedTasks, IReadOnlyCollection<string> roles, string? userName, CancellationToken ct)
+        IReadOnlySet<int> selectedTasks, IReadOnlyCollection<string> roles, string? userName, int page, CancellationToken ct)
     {
         var voting = Voting(type, flow).Keys.ToList();
         if (ModelFlow.StatusField(type) is not { } statusField || (roleStatuses.Count == 0 && candidateRecords.Count == 0 && voting.Count == 0)) return [];
         RecordSql.IsModelKey(type.FlowKey, out var module, out var model);
-        var parameters = new List<object?> { module, model, MaxPerModel };
+        var parameters = new List<object?> { module, model, MaxPerModel, page * MaxPerModel };
         string Param(object? value) { parameters.Add(value); return "@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture); }
 
         var any = new List<string>();
@@ -157,21 +177,22 @@ public static class ModelInbox
             any.Add($"({place} {In(voting)} AND EXISTS (SELECT 1 FROM [admin].[workflow-vote] AS v WHERE v.[task] = t.[inbox:task] AND v.[decision] = N'Pending' AND v.[participant] {In(roles.Select(r => "role:" + r))}))");
         if (any.Count == 0 && candidateRecords.Count == 0) return [];
         var id = RecordSql.Sys(type, "id");
-        if (candidateRecords.Count > 0) any.Add($"{id} IN ({string.Join(", ", candidateRecords.Select(r => Param(r)))})");
+        var mine = candidateRecords.Count > 0 ? $"{id} IN ({string.Join(", ", candidateRecords.Select(r => Param(r)))})" : null;
+        if (mine is not null) any.Add(mine);
         var starts = string.Concat(flow.Transitions.Where(t => t.Start).Select((t, i) => (i == 0 ? " OR [transition] IN (" : ", ") + Param(t.Slug)));
         if (starts.Length > 0) starts += ")";
 
         var names = RecordFields.All(type);
         // SCRUM-1250: the columns without the alias r: an adopted model's column may be an expression (the CASE of its stored values), and t and h expose only [inbox:*] columns, so no name is ambiguous
         var sql = $"""
-            SELECT TOP (@p2) {string.Join(", ", names.Select(n => RecordSql.Column(type, n)))}, t.[inbox:task], t.[inbox:status], t.[inbox:entered], h.[inbox:initiator]
+            SELECT {string.Join(", ", names.Select(n => RecordSql.Column(type, n)))}, t.[inbox:task], t.[inbox:status], t.[inbox:entered], h.[inbox:initiator]
             FROM {RecordSql.Quoted(type.Key)} AS r
             CROSS APPLY (SELECT TOP (1) [id] AS [inbox:task], [status] AS [inbox:status], [entered-at] AS [inbox:entered] FROM [admin].[workflow-task]
                 WHERE [module] = @p0 AND [model] = @p1 AND [record] = r.{id} AND [closed-at] IS NULL ORDER BY [id] DESC) AS t
             OUTER APPLY (SELECT TOP (1) [employee] AS [inbox:initiator] FROM [admin].[workflow-history]
                 WHERE [module] = @p0 AND [model] = @p1 AND [record] = r.{id} AND ISNULL([legacy], 0) = 0 AND ([transition] IS NULL{starts}) ORDER BY [id] DESC) AS h
             WHERE {string.Join(" OR ", any)}
-            ORDER BY r.{id};
+            ORDER BY {(mine is null ? "" : $"CASE WHEN {mine} THEN 0 ELSE 1 END, ")}t.[inbox:task] DESC OFFSET @p3 ROWS FETCH NEXT @p2 ROWS ONLY;
             """;
         List<Dictionary<string, object?>> read;
         try { read = await RecordDb.RowsAsync(db, sql, parameters, [.. names, "inbox:task", "inbox:status", "inbox:entered", "inbox:initiator"], ct); }
@@ -207,8 +228,8 @@ public static class ModelInbox
             var open = (await GateAsync(services, type, flow, roles, ct)).Concat(Voting(type, flow).Values).ToHashSet(StringComparer.Ordinal);
             var roleStatuses = flow.Statuses.Where(s => !s.Responsible && !s.Final && !s.Retired && flow.Leaving(s.Slug).Any(t => t.Inbox && open.Contains(t.Slug))).Select(s => s.Slug).ToList();   // SCRUM-1250 (E4)
             var mine = tasks.Where(t => t.Module == module && t.Model == model).Select(t => t.Record).Distinct().ToList();
-            var rows = await RowsAsync(db, type, flow, roleStatuses, mine, selected, roles, userName, ct);
-            if (rows.Count == 0) continue;
+            var first = await RowsAsync(db, type, flow, roleStatuses, mine, selected, roles, userName, 0, ct);
+            if (first.Count == 0) continue;
             if (!titles.TryGetValue(module, out var title))
             {
                 var node = (await store.GetPublishedAsync(SlugKinds.Module, module, "core", ct))?.TitleJson is { } json ? JsonNode.Parse(json) : null;
@@ -219,9 +240,11 @@ public static class ModelInbox
             var conditionUser = flowUser ?? FlowUser.Of(userName, roles);
             // SCRUM-1350: the steps the actor already took, one read per flow whose rules name them
             var taken = actor is { } taker && flow.Transitions.Any(t => t.Inbox && FlowUser.Whens(t.Deny).Any(FlowUser.NeedsSteps)) ? await FlowUser.StepsAsync(db, type, taker, null, ct) : null;
-            items.AddRange(Items(type, flow, rows, open, actor,
+            var (listed, cut) = await CollectAsync(async page => page == 0 ? first : await RowsAsync(db, type, flow, roleStatuses, mine, selected, roles, userName, page, ct), rows => Items(type, flow, rows, open, actor,
                 (t, record) => Holds(t, record, taken is not null && ModelFlowActors.Employee(record.GetValueOrDefault("id")) is { } id && taken.TryGetValue(id, out var steps) ? conditionUser with { Steps = steps } : conditionUser),
                 title.En, title.Fa, DateTime.Now));
+            items.AddRange(listed);
+            if (cut) services.GetService<ILoggerFactory>()?.CreateLogger(typeof(ModelInbox)).LogWarning("The inbox of {Model} stopped after {Rows} open tasks; older ones are not listed.", type.Key, MaxPages * MaxPerModel);
         }
         return items;
     }

@@ -39,6 +39,40 @@ public sealed class ModelAttachmentsSqlTests
         public Task DeleteAsync(string key) => Task.CompletedTask;
     }
 
+    /// <summary>SCRUM-1417: a file no link column ties to a record opens for whoever may read a record that holds its number; a file nobody holds is closed.</summary>
+    [Fact]
+    public async Task A_file_a_field_holds_opens_for_the_readers_of_the_record()
+    {
+        const string payload = """
+            { "fields": [ { "slug": "paper", "type": "number", "title": { "en": "Paper", "fa": "برگه" } } ],
+              "rowAccess": [ { "roles": [ "Staff" ], "where": { "created-by": "$user" } } ],
+              "attachments": { "fields": [ "paper" ] } }
+            """;
+        await using var sql = await DisposableSqlDatabase.CreateAsync();
+        await using (var setup = sql.NewContext())
+            foreach (var statement in new[] { ModelSql.EnsureSchema("desk"), ModelSql.CreateTable(ModelTable.Parse("desk", "note", JsonNode.Parse(payload)!.AsObject())) })
+                await setup.Database.ExecuteSqlRawAsync(statement);
+        await using var services = new ServiceCollection()
+            .AddScoped<PEMSDbContext>(_ => sql.NewContext())
+            .AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition(SlugKinds.Model, "desk.note", "core", 1, payload, "m1")))
+            .AddSingleton<IDefinitionAccess>(new OpenDefinitionAccess())
+            .AddScoped<RecordTypeRegistry>()
+            .BuildServiceProvider();
+        using var scope = services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
+        PEMS.Domain.Entities.DocumentAttachment File(string name) => new() { FileName = name, FileExtension = ".pdf", FilePath = "desk/" + name, AIStatus = "NotApplicable" };
+        var (held, loose) = (File("held.pdf"), File("loose.pdf"));
+        db.DocumentAttachments.AddRange(held, loose);
+        await db.SaveChangesAsync();
+        var values = new Dictionary<string, object?>(StringComparer.Ordinal) { ["paper"] = (decimal)held.AttachmentId };
+        Assert.Null(await RecordWrites.CreateAsync(scope.ServiceProvider, db, ModelRecords.Parse("desk", "note", payload), values, "hamid", ["Staff"], null, default));
+
+        var access = new ModelAttachmentAccess(scope.ServiceProvider);
+        Assert.True(await access.MayOpenAsync(held, ["Staff"], "hamid", default));
+        Assert.False(await access.MayOpenAsync(held, ["Staff"], "sara", default));
+        Assert.False(await access.MayOpenAsync(loose, ["Staff"], "hamid", default));
+    }
+
     [Fact]
     public async Task A_file_is_written_listed_and_opened_by_the_records_row_access()
     {

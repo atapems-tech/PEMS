@@ -163,7 +163,11 @@ public interface IDefinitionService
 }
 
 /// <param name="TitleJson">The title as TranslatableText JSON ({"fa": "...", "en": "..."}); null when the owner does not carry one.</param>
-public sealed record PublishedDefinition(string Kind, string Key, string AppKey, int VersionNumber, string PayloadJson, string ContentHash, string? TitleJson = null);
+public sealed record PublishedDefinition(string Kind, string Key, string AppKey, int VersionNumber, string PayloadJson, string ContentHash, string? TitleJson = null)
+{
+    /// <summary>SCRUM-1417: the module the definition belongs to (<see cref="ModuleContents"/>); null when no container holds it.</summary>
+    public string? Module { get; init; }
+}
 
 /// <summary>Read side for the runtime (page host, renderers): the published version only, cached and refreshed by the per-kind stamp.</summary>
 public interface IDefinitionStore

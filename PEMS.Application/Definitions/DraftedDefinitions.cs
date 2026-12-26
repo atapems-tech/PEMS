@@ -59,12 +59,19 @@ public sealed class DraftedDefinitions
 public sealed class DraftedDefinitionStore(IDefinitionStore inner, DraftedDefinitions drafts) : IDefinitionStore
 {
     public async Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
-        => drafts.Find(kind, key, appKey) ?? (drafts.Removes(kind, key) ? null : await inner.GetPublishedAsync(kind, key, appKey, ct));
+    {
+        var stored = drafts.Removes(kind, key) ? null : await inner.GetPublishedAsync(kind, key, appKey, ct);
+        return drafts.Find(kind, key, appKey) is { } given ? Of(given, stored?.Module) : stored;
+    }
+
+    /// <summary>SCRUM-1417: a draft alone does not know which module lists its container: the published definition does.</summary>
+    private static PublishedDefinition Of(PublishedDefinition given, string? module) => module is null ? given : given with { Module = module };
 
     public async Task<IReadOnlyList<PublishedDefinition>> ListPublishedAsync(string kind, string appKey = "core", CancellationToken ct = default)
     {
-        var given = drafts.All.Where(d => d.Kind == kind && d.AppKey == appKey).ToList();
-        var stored = (await inner.ListPublishedAsync(kind, appKey, ct)).Where(d => drafts.Find(d.Kind, d.Key, d.AppKey) is null && !drafts.Removes(d.Kind, d.Key));
+        var published = await inner.ListPublishedAsync(kind, appKey, ct);
+        var given = drafts.All.Where(d => d.Kind == kind && d.AppKey == appKey).Select(d => Of(d, published.FirstOrDefault(p => p.Key == d.Key)?.Module)).ToList();
+        var stored = published.Where(d => drafts.Find(d.Kind, d.Key, d.AppKey) is null && !drafts.Removes(d.Kind, d.Key));
         return stored.Concat(given).OrderBy(d => d.Key, StringComparer.Ordinal).ToList();
     }
 }

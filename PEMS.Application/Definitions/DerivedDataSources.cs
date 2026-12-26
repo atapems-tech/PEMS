@@ -34,7 +34,7 @@ public static class DerivedDataSources
     {
         var payload = OptionsPayload(recordType.Key);
         var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes("derived:" + payload + ":" + recordType.ContentHash))).ToLowerInvariant();
-        return new PublishedDefinition(Kind, key, appKey, recordType.VersionNumber, payload, hash, recordType.TitleJson);
+        return new PublishedDefinition(Kind, key, appKey, recordType.VersionNumber, payload, hash, recordType.TitleJson) { Module = recordType.Module };
     }
 }
 

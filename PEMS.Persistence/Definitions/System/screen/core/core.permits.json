@@ -210,7 +210,8 @@
                         "Approved": "info",
                         "Issued": "info",
                         "Draft": "info",
-                        "Submitted": "info"
+                        "Submitted": "info",
+                        "UnderReview": "warning"
                       }
                     },
                     {

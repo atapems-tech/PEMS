@@ -106,7 +106,8 @@
         "action": "Approve",
         "roles": [
           "CorpStrategy.Committee"
-        ]
+        ],
+        "permission": "CorpStrategy.Approve"
       },
       {
         "slug": "reject-effectiveness-check",
@@ -121,7 +122,8 @@
         "action": "Reject",
         "roles": [
           "CorpStrategy.Committee"
-        ]
+        ],
+        "permission": "CorpStrategy.Approve"
       }
     ],
     "legacy": {

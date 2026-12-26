@@ -344,6 +344,7 @@ builder.Services
     // SCRUM-412: a new password must differ from the current one and the last N; PemsUserManager records the replaced hash
     .AddPasswordValidator<PEMS.Web.Security.PasswordHistoryValidator>()
     .AddUserManager<PEMS.Web.Security.PemsUserManager>()
+    .AddSignInManager<PEMS.Web.Security.PemsSignInManager>()   // SCRUM-1417: an account that is switched off does not stay signed in
     // SCRUM-540: password-policy and other Identity messages follow the page language (Id_* resource keys)
     .AddErrorDescriber<PEMS.Web.Security.LocalizedIdentityErrorDescriber>();
 
@@ -697,7 +698,7 @@ PEMS.Web.Diagnostics.PemsTrace.UsePemsTraceId(app);
 
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/p/status-page");   // SCRUM-841: the status page is a public page definition
+    app.UseExceptionHandler(PEMS.Web.Diagnostics.StatusPage.Address);
 
     app.UseHsts();
 }
@@ -706,7 +707,7 @@ if (!app.Environment.IsDevelopment())
 // (مثلاً BadRequest(new { error })) دست‌نخورده می‌مانند.
 // Not for /api: API errors are problem+json bodies (SCRUM-435).
 app.UseWhen(ctx => !PEMS.Web.Api.ApiServiceCollectionExtensions.IsApiRequest(ctx.Request.Path),
-    branch => branch.UseStatusCodePagesWithReExecute("/p/status-page", "?code={0}"));
+    branch => branch.UseStatusCodePagesWithReExecute(PEMS.Web.Diagnostics.StatusPage.Address, "?code={0}"));
 
 
 
@@ -781,6 +782,7 @@ localizationOptions.RequestCultureProviders.Insert(0,
     new Microsoft.AspNetCore.Localization.CookieRequestCultureProvider());
 
 app.UseRequestLocalization(localizationOptions);
+PEMS.Web.Diagnostics.StatusPage.UseStatusPage(app);   // SCRUM-1417: ends here, before anything that reads the database
 
 // SCRUM-540: older views still contain literal UI text.  Translate only exact, known resource
 // keys at the final HTML boundary so neither culture leaks legacy UI wording while those views

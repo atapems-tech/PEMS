@@ -34,7 +34,8 @@
           "response-date": "ResponseDate"
         },
         "system": { "is-active": null, "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
-      }
+      },
+      "attachments": { "fields": ["attachment"] }
     },
     "fields": [
       { "slug": "package", "type": "lookup", "title": { "fa": "بسته", "en": "Package" }, "target": "core.procurement-package", "required": true },

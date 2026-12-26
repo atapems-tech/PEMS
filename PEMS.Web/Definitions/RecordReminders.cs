@@ -138,17 +138,18 @@ public static class RecordReminders
     /// <summary>A {field} of a text: a record field name or a slug (SCRUM-1260).</summary>
     private const string Name = @"\{([a-zA-Z][a-zA-Z0-9]{0,63}(?:-[a-z0-9]+)*(?:\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*)?)\}";   // SCRUM-1080: or lookup.field
 
-    /// <summary>The rows <paramref name="reminder"/> is due for and the person of each (a user name, or # and a user id), on <paramref name="now"/>. A row whose when does not work out is skipped. Pure.</summary>
-    public static IReadOnlyList<(int Id, string User)> Due(RecordReminder reminder, IEnumerable<IReadOnlyDictionary<string, object?>> rows, DateTime now)
+    /// <summary>The rows <paramref name="reminder"/> is due for and the person of each (a user name, or # and a user id), on <paramref name="now"/>. SCRUM-1417: a row whose when cannot be worked out is given to
+    /// <paramref name="broken"/> and the others go on; without it the fault is thrown. Pure.</summary>
+    public static IReadOnlyList<(int Id, string User)> Due(RecordReminder reminder, IEnumerable<IReadOnlyDictionary<string, object?>> rows, DateTime now,
+        Action<ExpressionException, object?>? broken = null)
     {
         var compiled = ExpressionCompiler.Compile(reminder.When, Roots);
         var result = new List<(int, string)>();
         foreach (var row in rows)
         {
-            object? hit;
-            try { hit = compiled.Evaluate(Context(row, now)); }
-            catch (ExpressionException) { continue; }
-            if (hit is not true || row.GetValueOrDefault("id") is not { } rawId) continue;
+            try { if (!compiled.EvaluateCondition(Context(row, now))) continue; }
+            catch (ExpressionException e) when (broken is not null) { broken(e, row.GetValueOrDefault("id")); continue; }
+            if (row.GetValueOrDefault("id") is not { } rawId) continue;
             var id = System.Convert.ToInt32(rawId, CultureInfo.InvariantCulture);
             foreach (var user in reminder.To.SelectMany(t => People(row.GetValueOrDefault(t))).Where(s => s.Trim().Length > 0).Distinct(StringComparer.OrdinalIgnoreCase))
                 result.Add((id, user));
@@ -261,7 +262,7 @@ public static class RecordReminders
     {
         var db = services.GetRequiredService<PEMSDbContext>();
         await PeopleAsync(services, db, type, reminder, rows, ct);
-        var due = Due(reminder, rows, now).ToLookup(d => d.Id, d => d.User);
+        var due = Due(reminder, rows, now, (e, id) => BrokenConditions.Log(services, e, $"the reminder {reminder.Name} of {type.Key}", id)).ToLookup(d => d.Id, d => d.User);
         if (due.Count == 0) return 0;
         var users = await UsersAsync(db, due.SelectMany(d => d), ct);
         var byId = rows.Where(r => due.Contains(IdOf(r))).ToDictionary(IdOf);

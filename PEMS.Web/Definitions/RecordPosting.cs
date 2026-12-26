@@ -158,7 +158,7 @@ public static class RecordPosting
 
     /// <summary>
     /// The change of one leg: the fields of <c>add</c> (the stored number plus the value) and <c>set</c> (the value) that differ from <paramref name="balance"/> (the row before; empty when there
-    /// is none), and their numeric differences. Null with the name of the field whose value cannot be worked out or is no number where one is needed.
+    /// is none), and their numeric differences. Null with the name of the field whose value does not fit it or is no number where one is needed.
     /// </summary>
     public static (Dictionary<string, object?>? Changes, Dictionary<string, object?> Delta, string? Problem) Change(JsonObject leg, RecordType type, IReadOnlyDictionary<string, object?> balance,
         IReadOnlyDictionary<string, object?> roots, string? userName, DateTime now)
@@ -171,9 +171,7 @@ public static class RecordPosting
             foreach (var (slug, node) in leg[name] as JsonObject ?? [])
             {
                 if (type.Field(slug) is not { } field || field.Rollup is not null || EntityJson.Str(node) is not { } expression) return (null, delta, slug);
-                object? result;
-                try { result = ExpressionCompiler.Compile(expression, allowed).Evaluate(context); }
-                catch (ExpressionException) { return (null, delta, slug); }
+                var result = ExpressionCompiler.Compile(expression, allowed).Evaluate(context);
                 var before = balance.GetValueOrDefault(slug) is DBNull ? null : balance.GetValueOrDefault(slug);
                 if (adds)
                 {
@@ -194,15 +192,12 @@ public static class RecordPosting
         return (changes, delta, null);
     }
 
-    /// <summary>The first refusal of <paramref name="rules"/> that holds over <paramref name="roots"/>, its message filled; null when none holds (a when that cannot be worked out holds: the posting stops).</summary>
+    /// <summary>The first refusal of <paramref name="rules"/> that holds over <paramref name="roots"/>, its message filled; null when none holds (SCRUM-1417: a when that cannot be worked out throws: the posting stops and says so).</summary>
     public static TranslatableText? Refused(JsonNode? rules, IReadOnlyDictionary<string, object?> roots, DateTime now, IReadOnlyDictionary<string, IReadOnlySet<string>>? hidden = null)
     {
         foreach (var rule in (rules as JsonArray ?? []).OfType<JsonObject>())
         {
-            bool holds;
-            try { holds = ExpressionCompiler.Compile(EntityJson.Str(rule["when"]) ?? "", roots.Keys.ToList()).EvaluateCondition(new ExpressionContext(roots, now)); }
-            catch (ExpressionException) { holds = true; }
-            if (holds) return Message(rule["message"], roots, hidden);
+            if (ExpressionCompiler.Compile(EntityJson.Str(rule["when"]) ?? "", roots.Keys.ToList()).EvaluateCondition(new ExpressionContext(roots, now))) return Message(rule["message"], roots, hidden);
         }
         return null;
     }
@@ -246,6 +241,13 @@ public static class RecordPosting
     /// </summary>
     internal static async Task<ActionOutcome?> RunAsync(IServiceProvider services, PEMSDbContext db, JsonObject spec, RecordType? type, int? recordId, IReadOnlyDictionary<string, object?>? record,
         ActionInvocation invocation, CancellationToken ct, List<int>? ledgers = null)
+    {
+        try { return await PostAsync(services, db, spec, type, recordId, record, invocation, ledgers, ct); }
+        catch (ExpressionException e) { return BrokenConditions.Refused(services, e, $"a posting of {type?.Key ?? "an action"}", recordId); }   // SCRUM-1417
+    }
+
+    private static async Task<ActionOutcome?> PostAsync(IServiceProvider services, PEMSDbContext db, JsonObject spec, RecordType? type, int? recordId, IReadOnlyDictionary<string, object?>? record,
+        ActionInvocation invocation, List<int>? ledgers, CancellationToken ct)
     {
         var now = DateTime.Now;
         var registry = services.GetRequiredService<RecordTypeRegistry>();
@@ -322,11 +324,7 @@ public static class RecordPosting
     {
         var allowed = roots.Keys.ToList();
         var context = new ExpressionContext(roots, now);
-        if (EntityJson.Str(leg["when"]) is { } when)
-        {
-            try { if (!ExpressionCompiler.Compile(when, allowed).EvaluateCondition(context)) return null; }
-            catch (ExpressionException) { return NotSetUp(); }
-        }
+        if (EntityJson.Str(leg["when"]) is { } when && !ExpressionCompiler.Compile(when, allowed).EvaluateCondition(context)) return null;
         if (await registry.GetAsync(EntityJson.Str(leg["balance"]), ct) is not { IsModel: true } type) return NotSetUp();
 
         // the one balance row of the key
@@ -334,10 +332,7 @@ public static class RecordPosting
         foreach (var (slug, node) in leg["key"] as JsonObject ?? [])
         {
             if ((slug == RowId ? RecordFields.Of(type, slug) : type.Field(slug)) is not { } field || EntityJson.Str(node) is not { } expression) return NotSetUp();
-            object? result;
-            try { result = ExpressionCompiler.Compile(expression, allowed).Evaluate(context); }
-            catch (ExpressionException) { return NotSetUp(); }
-            var value = RecordValues.ConvertHeld(field, Text(result), invocation.UserName);
+            var value = RecordValues.ConvertHeld(field, Text(ExpressionCompiler.Compile(expression, allowed).Evaluate(context)), invocation.UserName);
             if (value is EntityJson.NotConvertible) return ActionOutcome.Refused(Msg("The value is not valid.", "مقدار معتبر نیست."));
             key[slug] = value;
         }
@@ -392,10 +387,7 @@ public static class RecordPosting
         foreach (var (slug, node) in ledger["values"] as JsonObject ?? [])
         {
             if (ledgerType.Field(slug) is not { } field || EntityJson.Str(node) is not { } expression) return NotSetUp();
-            object? result;
-            try { result = ExpressionCompiler.Compile(expression, legAllowed).Evaluate(legContext); }
-            catch (ExpressionException) { return ActionOutcome.Refused(Msg($"The value of '{slug}' could not be worked out.", $"مقدار «{slug}» قابل محاسبه نبود.")); }
-            var value = RecordValues.Convert(field, Text(result), invocation.UserName);
+            var value = RecordValues.Convert(field, Text(ExpressionCompiler.Compile(expression, legAllowed).Evaluate(legContext)), invocation.UserName);
             if (value is EntityJson.NotConvertible) return ActionOutcome.Refused(Msg($"The value of '{slug}' does not fit its field.", $"مقدار «{slug}» با فیلد خود جور نیست."));
             entry[slug] = value;
         }

@@ -89,7 +89,7 @@
                   { "key": "inquiryDate", "header": { "en": "Inquiry", "fa": "تاریخ استعلام" }, "width": 130, "type": "date" },
                   { "key": "quotedAmount", "header": { "en": "Amount", "fa": "مبلغ" }, "width": 120, "type": "number" },
                   { "key": "currency", "header": { "en": "Currency", "fa": "ارز" }, "width": 80 },
-                  { "key": "status", "width": 120, "type": "badge" },
+                  { "key": "status", "width": 120, "type": "badge", "tones": { "Not Sent": "neutral", "Sent": "info" } },
                   { "key": "technical", "header": { "en": "Technical", "fa": "فنی" }, "width": 120 },
                   { "key": "commercial", "header": { "en": "Commercial", "fa": "بازرگانی" }, "width": 120 },
                   { "key": "approval", "header": { "en": "Approval", "fa": "تأیید" }, "width": 120 },

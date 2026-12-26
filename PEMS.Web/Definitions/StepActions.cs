@@ -154,7 +154,7 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
     /// <summary>SCRUM-1250 (wave 2, P14): the roots of a step's <c>when</c>: the posted values, and what the earlier steps returned (<c>steps.name.key</c>).</summary>
     public static readonly IReadOnlyCollection<string> WhenRoots = ["values", "steps"];
 
-    /// <summary>SCRUM-1250 (wave 2, P14): whether a step with <paramref name="when"/> runs: no when = yes; a when that does not hold, or cannot be worked out, skips the step (never a refusal).</summary>
+    /// <summary>SCRUM-1250 (wave 2, P14): whether a step with <paramref name="when"/> runs: no when = yes; a when that does not hold skips the step. SCRUM-1417: one that cannot be worked out throws.</summary>
     public static bool Runs(string? when, IReadOnlyDictionary<string, string?> posted, IReadOnlyDictionary<string, string?> returned)
     {
         if (when is null) return true;
@@ -166,12 +166,8 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
             if (!steps.TryGetValue(key[..dot], out var of)) steps[key[..dot]] = of = new Dictionary<string, object?>(StringComparer.Ordinal);
             ((Dictionary<string, object?>)of!)[key[(dot + 1)..]] = value;
         }
-        try
-        {
-            return PEMS.Application.Expressions.ExpressionCompiler.Compile(when, WhenRoots).EvaluateCondition(new PEMS.Application.Expressions.ExpressionContext(
-                new Dictionary<string, object?> { ["values"] = posted.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal), ["steps"] = steps }, DateTime.Now));
-        }
-        catch (PEMS.Application.Expressions.ExpressionException) { return false; }
+        return PEMS.Application.Expressions.ExpressionCompiler.Compile(when, WhenRoots).EvaluateCondition(new PEMS.Application.Expressions.ExpressionContext(
+            new Dictionary<string, object?> { ["values"] = posted.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal), ["steps"] = steps }, DateTime.Now));
     }
 
     public string Key => HandlerKey;
@@ -293,7 +289,11 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
             foreach (var node in steps.OfType<JsonObject>())
             {
                 var handler = handlers[DataSourceDefinitionKind.Str(node["handler"])!];
-                if (!Runs(DataSourceDefinitionKind.Str(node["when"]), invocation.Values, returned)) continue;   // SCRUM-1250 (wave 2, P14): skipped, not refused
+                try { if (!Runs(DataSourceDefinitionKind.Str(node["when"]), invocation.Values, returned)) continue; }   // SCRUM-1250 (wave 2, P14): skipped, not refused
+                catch (PEMS.Application.Expressions.ExpressionException e)
+                {
+                    return BrokenConditions.Refused(services, e, $"the step {DataSourceDefinitionKind.Str(node["as"]) ?? handler.Key} of an action", invocation.Values.GetValueOrDefault("id"));
+                }
                 if (!StepAllowed(handler, invocation.Roles))
                     return ActionOutcome.Refused(TranslatableText.Of(("en", "You may not do this."), ("fa", "اجازه‌ی انجام این کار را ندارید.")));
 

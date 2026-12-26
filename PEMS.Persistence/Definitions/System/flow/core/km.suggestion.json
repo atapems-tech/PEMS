@@ -123,7 +123,8 @@
         "action": "Approve",
         "roles": [
           "Knowledge.SuggestionSecretary"
-        ]
+        ],
+        "permission": "Knowledge.SuggestionDecide"
       },
       {
         "slug": "reject-screening",
@@ -138,7 +139,8 @@
         "action": "Reject",
         "roles": [
           "Knowledge.SuggestionSecretary"
-        ]
+        ],
+        "permission": "Knowledge.SuggestionDecide"
       },
       {
         "slug": "approve-expert-review",
@@ -183,7 +185,8 @@
         "action": "Approve",
         "roles": [
           "Knowledge.SuggestionCommittee"
-        ]
+        ],
+        "permission": "Knowledge.SuggestionDecide"
       },
       {
         "slug": "return-committee",
@@ -198,7 +201,8 @@
         "action": "Return",
         "roles": [
           "Knowledge.SuggestionCommittee"
-        ]
+        ],
+        "permission": "Knowledge.SuggestionDecide"
       },
       {
         "slug": "reject-committee",
@@ -213,7 +217,8 @@
         "action": "Reject",
         "roles": [
           "Knowledge.SuggestionCommittee"
-        ]
+        ],
+        "permission": "Knowledge.SuggestionDecide"
       },
       {
         "slug": "approve-implementation",
@@ -243,7 +248,8 @@
         "action": "Approve",
         "roles": [
           "Knowledge.Hr"
-        ]
+        ],
+        "permission": "Knowledge.SuggestionDecide"
       }
     ],
     "legacy": {

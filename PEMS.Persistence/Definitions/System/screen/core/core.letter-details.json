@@ -904,6 +904,10 @@
                     {
                       "key": "status",
                       "type": "badge",
+                      "tones": {
+                        "Pending": "warning",
+                        "Completed": "success"
+                      },
                       "width": 115,
                       "header": {
                         "en": "Status",
@@ -1107,6 +1111,11 @@
                     {
                       "key": "status",
                       "type": "badge",
+                      "tones": {
+                        "Pending": "warning",
+                        "Approved": "success",
+                        "Rejected": "danger"
+                      },
                       "width": 115,
                       "header": {
                         "en": "Status",
@@ -1183,6 +1192,10 @@
                     {
                       "key": "decision",
                       "type": "badge",
+                      "tones": {
+                        "Approved": "success",
+                        "Rejected": "danger"
+                      },
                       "width": 120,
                       "header": {
                         "en": "Decision",
@@ -1377,6 +1390,9 @@
                     {
                       "key": "type",
                       "type": "badge",
+                      "tones": {
+                        "Completed": "success"
+                      },
                       "width": 140,
                       "header": {
                         "en": "Event",

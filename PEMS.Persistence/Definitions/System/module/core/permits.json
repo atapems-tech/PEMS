@@ -15,6 +15,36 @@
     "module": {
       "slug": "permits"
     },
+    "contents": {
+      "models": [
+        "permits.competency-requirement",
+        "permits.execution-requirement",
+        "permits.gas-limit",
+        "permits.gas-reading",
+        "permits.gas-test",
+        "permits.gas-test-history",
+        "permits.gas-validity",
+        "permits.gate-decision",
+        "permits.isolation-history",
+        "permits.isolation-point",
+        "permits.permit",
+        "permits.permit-history",
+        "permits.simops-conflict",
+        "permits.simops-history",
+        "permits.simops-rule"
+      ],
+      "flows": [
+        "permits.gas-test",
+        "permits.isolation-point",
+        "permits.permit",
+        "permits.permit-approval",
+        "permits.simops-conflict"
+      ],
+      "screens": [
+        "core.permit-details",
+        "core.permits"
+      ]
+    },
     "permissions": {
       "permits-defaults": {
         "version": 1,

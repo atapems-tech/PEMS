@@ -181,6 +181,12 @@
                 "type": "string"
               }
             },
+            "toneField": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
             "icons": {
               "type": [
                 "object",

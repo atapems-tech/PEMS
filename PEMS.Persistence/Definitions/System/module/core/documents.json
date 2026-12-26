@@ -16,6 +16,37 @@
       "slug": "documents",
       "enabled": true
     },
+    "contents": {
+      "models": [
+        "documents.document",
+        "documents.idc-referral",
+        "documents.import-step",
+        "documents.item",
+        "documents.mdb",
+        "documents.mdb-document",
+        "documents.revision",
+        "documents.tag-link",
+        "documents.technical-query",
+        "documents.transmittal",
+        "documents.transmittal-item",
+        "documents.transmittal-recipient"
+      ],
+      "flows": [
+        "documents.item",
+        "documents.mdb",
+        "documents.technical-query-response",
+        "documents.transmittal"
+      ],
+      "screens": [
+        "core.document-register",
+        "core.document-revisions",
+        "core.document-workflow",
+        "core.eng-doc-details",
+        "core.eng-docs",
+        "core.engineering-dashboard",
+        "core.report-engineering"
+      ]
+    },
     "permissions": {
       "documents-defaults": {
         "version": 1,

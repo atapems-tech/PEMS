@@ -87,7 +87,7 @@
         var stateKey = 'PemsGrid.state.' + root.id;
         var viewsKey = cfg.viewsKey ? 'PemsGrid.views.' + cfg.viewsKey : null;
 
-        var cols = cfg.columns.map(function (c) { return { key: c.key, actions: c.actions || [], header: c.header, type: c.type || 'text', width: c.width || 140, sortable: c.sortable !== false, filterable: c.filterable !== false, visible: !c.hidden, pinned: c.pinned || (c.type === 'actions' && cfg.pageSize !== 1 && (c.width || 140) <= 220 ? 'end' : null), align: c.align || null, href: c.href || null, icon: c.icon || null, iconOff: c.iconOff || null, subtitleKey: c.subtitleKey || null, tones: c.tones || null, icons: c.icons || null, labels: c.labels || null, showAvatar: !!c.showAvatar, action: c.action || null, hideZero: !!c.hideZero, inlineActions: c.inlineActions || 3, revealOnHover: !!c.revealOnHover, overdueField: c.overdueField || null }; });
+        var cols = cfg.columns.map(function (c) { return { key: c.key, actions: c.actions || [], header: c.header, type: c.type || 'text', width: c.width || 140, sortable: c.sortable !== false, filterable: c.filterable !== false, visible: !c.hidden, pinned: c.pinned || (c.type === 'actions' && cfg.pageSize !== 1 && (c.width || 140) <= 220 ? 'end' : null), align: c.align || null, href: c.href || null, icon: c.icon || null, iconOff: c.iconOff || null, subtitleKey: c.subtitleKey || null, tones: c.tones || null, toneField: c.toneField || null, icons: c.icons || null, labels: c.labels || null, showAvatar: !!c.showAvatar, action: c.action || null, hideZero: !!c.hideZero, inlineActions: c.inlineActions || 3, revealOnHover: !!c.revealOnHover, overdueField: c.overdueField || null }; });
         // SCRUM-947 (R4): a count button per row that opens a small table of the items of an array value of the row; its column is neither sorted nor filtered
         var detail = cfg.rowDetail && cfg.rowDetail.key && Array.isArray(cfg.rowDetail.columns) && cfg.rowDetail.columns.length ? cfg.rowDetail : null;
         if (detail) cols.forEach(function (c) { if (c.key === detail.column) { c.sortable = false; c.filterable = false; } });
@@ -1221,14 +1221,8 @@
             pinCell(cell, c);
             return cell;
         }
-        function badgeTone(text) {
-            var s = text.toLowerCase();
-            if (/approved|issued|released|completed|closed|active|done|تایید|تأیید|صادر|تکمیل|بسته|فعال/.test(s)) return 'success';
-            if (/rejected|overdue|failed|cancel|critical|emergency|رد|معوق|عقب|ناموفق|لغو|بحرانی|اضطراری/.test(s)) return 'danger';
-            if (/pending|submitted|review|idc|hold|waiting|انتظار|بازبینی|تعلیق|معلق/.test(s)) return 'warning';
-            if (/draft|open|new|progress|assigned|پیش‌نویس|پیشنویس|باز|جدید|در حال/.test(s)) return 'info';
-            return '';
-        }
+        /** SCRUM-1417: the tone the definition gives a badge: its own value, or the value of the row property <c>toneField</c>; nothing said = no colour. */
+        function toneOf(c, item, v) { var k = String(c.toneField ? item[c.toneField] : v); return c.tones && Object.prototype.hasOwnProperty.call(c.tones, k) ? c.tones[k] : ''; }
         function cellFor(c, item, at) {
             if (c.type === 'actions') return actionsCell(c, item);
             if (detail && item && c.key === detail.column) return detailCell(c, item, at);
@@ -1269,7 +1263,7 @@
                 } else {
                     cell = tpl('dg-cell-badge', { text: displayLabel });
                 }
-                var tone = c.tones && Object.prototype.hasOwnProperty.call(c.tones, String(v)) ? c.tones[String(v)] : badgeTone(String(v));
+                var tone = toneOf(c, item, v);
                 if (!/^(success|danger|warning|info|primary|accent|neutral)$/.test(tone || '')) tone = '';
                 if (tone) { var b = cell.querySelector('.badge'); if (b) b.classList.add('pems-grid__badge--' + tone); }
             }

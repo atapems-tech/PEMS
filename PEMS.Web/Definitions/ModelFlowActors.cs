@@ -207,8 +207,8 @@ public static class ModelFlowActors
     }
 
     /// <summary>
-    /// SCRUM-1304 (E1-B10): the owner of a status from its list: the first entry whose <c>when</c> holds over the record and the user (no <c>when</c> always holds; one that cannot be worked
-    /// out does not hold); null when none holds.
+    /// SCRUM-1304 (E1-B10): the owner of a status from its list: the first entry whose <c>when</c> holds over the record and the user (no <c>when</c> always holds; SCRUM-1417: one that cannot be
+    /// worked out throws, so the next entry never takes its place); null when none holds.
     /// </summary>
     public static FlowResponsible? Pick(IReadOnlyList<FlowResponsible> actors, IReadOnlyDictionary<string, object?> row, string? userName, IReadOnlyCollection<string> roles, FlowUser? user = null)
     {
@@ -220,8 +220,7 @@ public static class ModelFlowActors
         foreach (var actor in actors)
         {
             if (actor.When is not { Length: > 0 } when) return actor;
-            try { if (ExpressionCompiler.Compile(when, SlugWorkflowShape.ConditionRoots).EvaluateCondition(context)) return actor; }
-            catch (ExpressionException) { }
+            if (ExpressionCompiler.Compile(when, SlugWorkflowShape.ConditionRoots).EvaluateCondition(context)) return actor;
         }
         return null;
     }

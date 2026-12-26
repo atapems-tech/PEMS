@@ -830,6 +830,27 @@ def menus_of(files: dict[str, str]) -> dict[str, dict]:
     return out
 
 
+def contents_problems(files: dict[str, str]) -> list[str]:
+    """SCRUM-1417: the module of a container is the module that lists it in `contents` (the module switch goes by it), so every model, flow and
+    screen is listed by exactly one module, and a module lists only what there is."""
+    listed, there = defaultdict(list), set()
+    for path, text in sorted(files.items()):
+        kind, _, name = path.split("/", 2)
+        if kind != "module":
+            there.add((kind, name.removesuffix(".json")))
+            continue
+        try:
+            contents = json.loads(text)["payload"].get("contents") or {}
+            for of in ("model", "flow", "screen"):
+                for key in contents.get(of + "s") or []:
+                    listed[(of, key)].append(name.removesuffix(".json"))
+        except (json.JSONDecodeError, KeyError, TypeError, AttributeError):
+            continue   # named by the checks above
+    problems = [f"{of} {key}: {'in the contents of no module' if key_modules == [] else f'in the contents of {len(key_modules)} modules {key_modules}'}"
+                for (of, key) in sorted(there) if len(key_modules := listed.get((of, key), [])) != 1]
+    return problems + [f"module {', '.join(modules)}: lists the {of} {key}, which is not there" for (of, key), modules in sorted(listed.items()) if (of, key) not in there]
+
+
 def check_containers(files: dict[str, str], menus: dict[str, dict] | None = None) -> list[str]:
     """SCRUM-1318 (W0-3): the checks that hold however the containers are edited, on the container files (path relative to the definitions folder
     -> text): each file is a container of the four kinds at its path, with known sections; each old (kind, key) is held by exactly one container
@@ -869,6 +890,7 @@ def check_containers(files: dict[str, str], menus: dict[str, dict] | None = None
     for (kind, key), paths in sorted(held.items()):
         if len(paths) > 1:
             problems.append(f"{kind} {key}: held by {len(paths)} containers {paths}")
+    problems += contents_problems(files)
     pages = {key for (kind, key) in held if kind == "page"}
     placed = menus_of(files)
     submenus, used = set(), {}

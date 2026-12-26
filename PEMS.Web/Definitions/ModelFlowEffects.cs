@@ -23,7 +23,8 @@ public static partial class ModelFlows
         FlowTransition transition, string? from, FlowEffect effect, ActionInvocation invocation, CancellationToken ct, IReadOnlyDictionary<string, object?>? matched = null)
     {
         Dictionary<string, object?> Step() => StepRoot(type, statusField, transition, from, row, invocation);
-        if (effect.When is { } when && !await EffectHoldsAsync(db, when, row, Step(), invocation, ct)) return null;   // SCRUM-1080
+        try { if (effect.When is { } when && !await EffectHoldsAsync(db, when, row, Step(), invocation, ct)) return null; }   // SCRUM-1080
+        catch (ExpressionException e) { return BrokenConditions.Refused(services, e, $"the effect {effect.Kind} of the step {transition.Slug} of the flow {type.FlowKey}", id); }   // SCRUM-1417
         switch (effect.Kind)
         {
             case RecordPersonalRules.Kind:   // SCRUM-1080
@@ -46,8 +47,7 @@ public static partial class ModelFlows
                 await RecordNotify.ResolveAsync(services, id, effect.Types);
                 return null;
             case "notify":
-                await NotifyAsync(services, db, type, id, transition, effect, invocation, ct);
-                return null;
+                return await NotifyAsync(services, db, type, id, transition, effect, invocation, ct);
             default:
                 // SCRUM-1250 (ERP round 1): allocate, consume, release and settle (RecordAllocations)
                 return effect.Raw is { } raw ? await RecordAllocations.RunAsync(services, db, type, id, row, statusField, raw, invocation, ct) : NotSetUp();
@@ -87,22 +87,16 @@ public static partial class ModelFlows
         _ => text,
     };
 
-    /// <summary>SCRUM-1080: whether the condition of an effect holds over the record, the user, the posted values and the step; one that cannot be worked out does not hold.</summary>
+    /// <summary>SCRUM-1080: whether the condition of an effect holds over the record, the user, the posted values and the step. SCRUM-1417: one that cannot be worked out throws.</summary>
     private static async Task<bool> EffectHoldsAsync(PEMSDbContext db, string when, IReadOnlyDictionary<string, object?> row, IReadOnlyDictionary<string, object?> step, ActionInvocation invocation, CancellationToken ct)
         => EffectHolds(when, row, step, await FlowUser.ForAsync(db, invocation.UserName, invocation.Roles, [when], ct), invocation.Values, DateTime.Now);
 
     public static bool EffectHolds(string when, IReadOnlyDictionary<string, object?> row, IReadOnlyDictionary<string, object?> step, FlowUser user, IReadOnlyDictionary<string, string?> posted, DateTime now)
-    {
-        try
+        => ExpressionCompiler.Compile(when, SlugWorkflowShape.WhenRoots).EvaluateCondition(new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal)
         {
-            return ExpressionCompiler.Compile(when, SlugWorkflowShape.WhenRoots).EvaluateCondition(new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal)
-            {
-                ["record"] = row.ToDictionary(r => r.Key, r => RecordValues.Shown(r.Value), StringComparer.Ordinal), ["user"] = user.Root(),
-                ["posted"] = posted.ToDictionary(p => p.Key, p => (object?)p.Value, StringComparer.Ordinal), ["step"] = step.ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal),
-            }, now));
-        }
-        catch (ExpressionException) { return false; }
-    }
+            ["record"] = row.ToDictionary(r => r.Key, r => RecordValues.Shown(r.Value), StringComparer.Ordinal), ["user"] = user.Root(),
+            ["posted"] = posted.ToDictionary(p => p.Key, p => (object?)p.Value, StringComparer.Ordinal), ["step"] = step.ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal),
+        }, now));
 
     /// <summary>
     /// SCRUM-1250 (ERP round 1): the <c>step</c> root of an effect's values: the step (<c>slug</c>), where the record was (<c>from</c>) and where it is now (<c>to</c>: the step's target, or the
@@ -370,17 +364,16 @@ public static partial class ModelFlows
     }
 
     /// <summary>notify: an in-app notification to every active user in one of the effect's roles, with a link to the record, in the language of the request.</summary>
-    private static async Task NotifyAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, FlowTransition transition, FlowEffect effect, ActionInvocation invocation, CancellationToken ct)
+    private static async Task<ActionOutcome?> NotifyAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, FlowTransition transition, FlowEffect effect, ActionInvocation invocation, CancellationToken ct)
     {
         if (effect.Notify is { } extended)   // SCRUM-1250 (wave 2, P21): targets from the record's values, a title, a link; the record as it is after the step
         {
             var record = await RecordFields.RowAsync(db, type, id, ct) ?? new Dictionary<string, object?>();
-            await RecordNotify.SendAsync(services, db, type, id, record, record, extended, transition.Title(invocation.Culture), invocation, ct);
-            return;
+            return await RecordNotify.SendAsync(services, db, type, id, record, record, extended, transition.Title(invocation.Culture), invocation, ct);
         }
-        if (effect.Roles.Count == 0) return;
+        if (effect.Roles.Count == 0) return null;
         var users = await RecordNotify.InRolesAsync(db, effect.Roles, ct);
-        if (users.Count == 0) return;
+        if (users.Count == 0) return null;
         var fa = invocation.Culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase);
         RecordSql.IsModelKey(type.Key, out var module, out var model);
         var title = transition.Title(invocation.Culture);
@@ -388,5 +381,6 @@ public static partial class ModelFlows
             ?? (fa ? $"رکورد {id} از {type.Key}: {title}" : $"{type.Key} record {id}: {title}");
         var notifications = services.GetRequiredService<INotificationService>();
         await notifications.CreateManyAsync(users.Select(u => u.Id).ToList(), title, message, $"/{module}/{model}/{id.ToString(CultureInfo.InvariantCulture)}", "model:" + type.Key, id);
+        return null;
     }
 }

@@ -548,7 +548,7 @@
               "assignedTo": "assigneeName",
               "isOverdue": "overdue"
             },
-            "allRows": true
+            "permission": "Task.View"
           }
         }
       },

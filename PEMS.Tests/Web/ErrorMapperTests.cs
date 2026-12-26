@@ -83,7 +83,8 @@ public sealed class ErrorMapperTests
     [InlineData(503)]
     public void The_status_page_has_a_text_for_every_mapped_status(int status)   // SCRUM-841: the texts stand in the page definition
     {
-        var panel = ShippedDefinitions.Payload("page", "status-page")["regions"]!["content"]![0]!["inputs"]!;
+        var page = PEMS.Web.Definitions.CodeDefinitions.Instance.All.Single(d => d.Kind == "page" && d.Key == "status-page");
+        var panel = System.Text.Json.Nodes.JsonNode.Parse(page.PayloadJson)!["regions"]!["main"]![0]!["inputs"]!;
         var variant = panel["variants"]!.AsArray().Single(v => v!["codes"]!.AsArray().Any(c => (int)c! == status))!;
         foreach (var part in new[] { "title", "text" })
             foreach (var language in new[] { "en", "fa" }) Assert.False(string.IsNullOrWhiteSpace((string?)variant[part]![language]));

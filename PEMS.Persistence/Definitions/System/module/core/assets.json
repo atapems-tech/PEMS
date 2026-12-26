@@ -31,9 +31,28 @@
         "assets.functional-location",
         "assets.inspection",
         "assets.instrument",
+        "assets.io-point",
         "assets.mechanical-equipment",
         "assets.rotating-equipment",
         "assets.static-equipment"
+      ],
+      "screens": [
+        "core.asset-details",
+        "core.assets",
+        "core.classification-dashboard",
+        "core.criticality-assessment-dashboard",
+        "core.criticality-assessment-details",
+        "core.criticality-assessments",
+        "core.efla",
+        "core.equipment-criticalities",
+        "core.equipment-passport",
+        "core.equipments",
+        "core.functional-locations",
+        "core.inspections",
+        "core.instrument-passport",
+        "core.instruments",
+        "core.mechanical-equipment-passport",
+        "core.mechanical-equipments"
       ]
     },
     "permissions": {

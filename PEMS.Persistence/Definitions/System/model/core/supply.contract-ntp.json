@@ -42,7 +42,8 @@
           "updated-by": "ModifiedBy",
           "created-at": null
         }
-      }
+      },
+      "attachments": { "fields": ["attachment-id"] }
     },
     "fields": [
       {

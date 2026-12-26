@@ -15,7 +15,7 @@
       "legacy": { "recordType": "supply-award" },
       "origin": { "kind": "record-type", "key": "supply-award", "props": ["titleField", "fields", "permissions", "listPage"] }
     },
-    "menu": { "in": "supply", "order": 5 },
+    "menu": { "in": "sourcing", "order": 5 },
     "fields": [
       {
         "name": "code",

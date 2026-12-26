@@ -357,8 +357,7 @@ public static class RecordWrites
     /// <summary>SCRUM-35: works out the computed fields into <paramref name="row"/>; a refusal when one does not fit its field (a definition error, reported on the form).</summary>
     internal static async Task<ActionOutcome?> ComputeAsync(IServiceProvider services, PEMSDbContext db, RecordType type, Dictionary<string, object?> row, string? userName, CancellationToken ct)
     {
-        var keys = type.Fields.Select(f => f.Compute is null ? null : f.ComputeSettings).OfType<string>().ToList();
-        var settings = keys.Count == 0 ? null : await RecordRules.SettingsAsync(services, db, keys, ct);   // SCRUM-1027: computed fields that read settings
+        var settings = await ComputedSettings.ReadAsync(services, db, type, row, ct);   // SCRUM-1027: computed fields that read settings
         return RecordComputed.Apply(type, row, userName, DateTime.Today, settings) is { } field
             ? ActionOutcome.Refused(Msg($"The computed value '{field}' could not be worked out.", $"مقدار محاسبه‌ای «{field}» به دست نیامد."))
             : null;

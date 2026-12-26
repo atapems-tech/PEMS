@@ -191,8 +191,8 @@ public static class RecordRules
     /// <summary>The start check: the settings and counted record types exist and have the names the rules use.</summary>
     public static IEnumerable<string> Problems(RecordType type, IReadOnlyDictionary<string, RecordType> types)
     {
-        foreach (var f in type.Fields.Where(f => f.ComputeSettings is not null && !types.ContainsKey(f.ComputeSettings)))   // SCRUM-1027
-            yield return $"record-type {type.Key}: the settings record type '{f.ComputeSettings}' of the computed field '{f.Name}' does not exist.";
+        foreach (var f in type.Fields.Where(f => f.ComputeSettings is not null && !types.ContainsKey(f.ComputeSettings.RecordType)))   // SCRUM-1027
+            yield return $"record-type {type.Key}: the settings record type '{f.ComputeSettings!.RecordType}' of the computed field '{f.Name}' does not exist.";
         foreach (var rule in type.Rules ?? [])
         {
             if (rule.Settings is { } s && !types.ContainsKey(s)) yield return $"record-type {type.Key}: the settings record type '{s}' of a rule does not exist.";

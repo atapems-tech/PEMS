@@ -174,7 +174,7 @@ public sealed class MenuDefinitionsTests
     [InlineData("maturity")]
     [InlineData("productivity")]
     [InlineData("services")]
-    [InlineData("supply")]
+    [InlineData("sourcing")]
     public void The_module_menus_ship_with_their_root_section_hidden_until_the_owner_decides(string module)
     {
         // B12 (SCRUM-1142): the eight module menus keep today's look (not shown) until SCRUM-1143 is decided

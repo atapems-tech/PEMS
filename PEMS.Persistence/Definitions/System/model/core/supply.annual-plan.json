@@ -15,7 +15,7 @@
       "legacy": { "recordType": "supply-annual-plan" },
       "origin": { "kind": "record-type", "key": "supply-annual-plan", "props": ["titleField", "fields", "permissions", "listPage"] }
     },
-    "menu": { "in": "supply", "order": 13 },
+    "menu": { "in": "sourcing", "order": 13 },
     "fields": [
       {
         "name": "code",

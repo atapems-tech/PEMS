@@ -18,30 +18,50 @@
     },
     "contents": {
       "models": [
-        "work.work-request",
-        "work.maintenance-history",
-        "work.pm-plan",
-        "work.work-order",
-        "work.job-plan",
-        "work.spare-usage",
-        "work.work-order-status",
-        "work.work-request-status",
-        "work.discipline-referral",
         "work.discipline-finding",
-        "work.work-order-labor",
-        "work.order-workflow-start",
-        "work.order-failure",
-        "work.plan-strategy",
-        "work.order-task",
-        "work.order-skill",
-        "work.work-order-material",
-        "work.job-plan-task",
+        "work.discipline-referral",
+        "work.job-plan",
+        "work.job-plan-material",
         "work.job-plan-skill",
-        "work.job-plan-material"
+        "work.job-plan-task",
+        "work.maintenance-history",
+        "work.order-failure",
+        "work.order-skill",
+        "work.order-task",
+        "work.order-workflow-start",
+        "work.plan-strategy",
+        "work.pm-plan",
+        "work.shift-handover",
+        "work.shift-handover-history",
+        "work.shift-handover-item",
+        "work.spare-usage",
+        "work.work-order",
+        "work.work-order-labor",
+        "work.work-order-material",
+        "work.work-order-status",
+        "work.work-request",
+        "work.work-request-status"
       ],
       "flows": [
-        "work.work-request",
-        "work.work-order"
+        "work.work-order",
+        "work.work-order-review",
+        "work.work-request"
+      ],
+      "screens": [
+        "core.calendar-my-work",
+        "core.cmms-operations",
+        "core.cmms-readiness",
+        "core.job-plan-details",
+        "core.job-plans",
+        "core.kpi",
+        "core.report-cmms",
+        "core.shift-handover-details",
+        "core.shift-handovers",
+        "core.work-order-details",
+        "core.work-orders",
+        "core.work-orders-mine",
+        "core.work-request-details",
+        "core.work-requests"
       ]
     },
     "forms": {
@@ -2709,7 +2729,8 @@
               "role": "MNT.DisciplineHead",
               "module": "WorkOrder",
               "create": true,
-              "edit": true
+              "edit": true,
+              "hold": true
             },
             {
               "role": "MNT.SeniorExpert",

@@ -45,6 +45,10 @@
           "triggered-revision": "TriggeredRevisionId"
         },
         "system": { "is-active": null, "created-at": "RaisedDate", "created-by": null, "updated-at": null, "updated-by": null }
+      },
+      "attachments": {
+        "fields": ["attachment", "reply-attachment"],
+        "access": { "rules": [{ "permission": "VDR.View" }, { "permission": "EngineeringDocuments.View" }] }
       }
     },
     "fields": [

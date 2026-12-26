@@ -73,13 +73,12 @@ public static class RecordNotify
         if (effect["link"] is { } link && (EntityJson.Str(link) is not { } path || !path.StartsWith('/') || path.StartsWith("//"))) errors.Add(new(at + "/link", "invalid-redirect", "Def_Err_Redirect", "link is a path of this site (it takes {id} and {field})."));
     }
 
-    /// <summary>Whether the effect's <c>when</c> holds (no when: yes; a when that cannot be worked out: no).</summary>
+    /// <summary>Whether the effect's <c>when</c> holds (no when: yes; SCRUM-1417: a when that cannot be worked out throws).</summary>
     public static bool Holds(JsonObject effect, IReadOnlyDictionary<string, object?>? before, IReadOnlyDictionary<string, object?> after, DateTime now)
     {
         if (EntityJson.Str(effect["when"]) is not { } when) return true;
         static Dictionary<string, object?> Shown(IReadOnlyDictionary<string, object?>? row) => (row ?? new Dictionary<string, object?>()).ToDictionary(r => r.Key, r => RecordValues.Shown(r.Value), StringComparer.Ordinal);
-        try { return ExpressionCompiler.Compile(when, Roots).EvaluateCondition(new ExpressionContext(new Dictionary<string, object?> { ["row"] = Shown(before), ["values"] = Shown(after) }, now)); }
-        catch (ExpressionException) { return false; }
+        return ExpressionCompiler.Compile(when, Roots).EvaluateCondition(new ExpressionContext(new Dictionary<string, object?> { ["row"] = Shown(before), ["values"] = Shown(after) }, now));
     }
 
     /// <summary>A text of the effect with <c>{id}</c> and <c>{field}</c> of the record filled in.</summary>
@@ -189,19 +188,21 @@ public static class RecordNotify
         return found;
     }
 
-    /// <summary>Tells the targets of <paramref name="effect"/> about the record <paramref name="id"/>. <paramref name="defaultTitle"/> is the title when the effect names none.</summary>
-    internal static async Task SendAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?>? before, IReadOnlyDictionary<string, object?> after,
+    /// <summary>Tells the targets of <paramref name="effect"/> about the record <paramref name="id"/>. <paramref name="defaultTitle"/> is the title when the effect names none. SCRUM-1417: a refusal when
+    /// its condition cannot be worked out, else null.</summary>
+    public static async Task<ActionOutcome?> SendAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?>? before, IReadOnlyDictionary<string, object?> after,
         JsonObject effect, string defaultTitle, ActionInvocation invocation, CancellationToken ct)
     {
-        if (!Holds(effect, before, after, DateTime.Now)) return;
+        try { if (!Holds(effect, before, after, DateTime.Now)) return null; }
+        catch (ExpressionException e) { return BrokenConditions.Refused(services, e, $"a notification of {type.Key}", id); }
         var found = await FindAsync(services, db, type, id, after, (effect["to"] as JsonArray ?? []).OfType<JsonObject>(), ct, EntityJson.Names(effect["roles"]));   // roles: the old input, united with "to"
         var exceptActor = effect["exceptActor"] is JsonValue ea && ea.TryGetValue<bool>(out var except) && except;
         var users = Pick(found, invocation.UserName, exceptActor);
-        if (users.Count == 0) return;
+        if (users.Count == 0) return null;
         if (EntityJson.Str(effect["about"]) is { } about)   // SCRUM-1080: the notification is about the record a lookup points to (its texts, link, kind and id)
         {
             if (type.Field(about)?.Target is not { } aboutKey || RecordLookups.Id(after.GetValueOrDefault(about)) is not { } aboutId
-                || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(aboutKey, ct) is not { } aboutType || await RecordFields.RowAsync(db, aboutType, aboutId, ct) is not { } aboutRow) return;
+                || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(aboutKey, ct) is not { } aboutType || await RecordFields.RowAsync(db, aboutType, aboutId, ct) is not { } aboutRow) return null;
             (type, id, after) = (aboutType, aboutId, aboutRow);
         }
 
@@ -219,6 +220,7 @@ public static class RecordNotify
         var link = EntityJson.Str(effect["link"]) is { } l ? Fill(l, id, after, escape: true) : type.DetailOf(id) ?? $"/{module}/{model}/{id.ToString(CultureInfo.InvariantCulture)}";
         var notifications = services.GetRequiredService<INotificationService>();
         await notifications.CreateManyAsync(users, title, message, link, "model:" + type.Key, id);
+        return null;
     }
 }
 
@@ -248,13 +250,13 @@ public static class RecordEffects
         }
     }
 
-    /// <summary>Runs the effects after a write of the record <paramref name="id"/> (<paramref name="before"/>: the stored row before it, null on create). Never refuses (null).</summary>
+    /// <summary>Runs the effects after a write of the record <paramref name="id"/> (<paramref name="before"/>: the stored row before it, null on create); the refusal of the first that cannot run, else null.</summary>
     internal static async Task<ActionOutcome?> AfterAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject? parameters, int id, IReadOnlyDictionary<string, object?>? before,
         IReadOnlyDictionary<string, object?> after, ActionInvocation invocation, CancellationToken ct)
     {
         if (!Has(parameters) || id <= 0) return null;
         foreach (var effect in ((JsonArray)parameters!["after"]!).OfType<JsonObject>())
-            await RecordNotify.SendAsync(services, db, type, id, before, after, effect, type.Key, invocation, ct);
+            if (await RecordNotify.SendAsync(services, db, type, id, before, after, effect, type.Key, invocation, ct) is { } refused) return refused;
         return null;
     }
 }

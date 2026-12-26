@@ -327,7 +327,12 @@
                     {
                       "key": "status",
                       "width": 120,
-                      "type": "badge"
+                      "type": "badge",
+                      "tones": {
+                        "Open": "info",
+                        "InProgress": "info",
+                        "Completed": "success"
+                      }
                     },
                     {
                       "key": "overdue",
@@ -426,7 +431,16 @@
                     {
                       "key": "status",
                       "width": 140,
-                      "type": "badge"
+                      "type": "badge",
+                      "tones": {
+                        "Draft": "info",
+                        "Submitted": "warning",
+                        "IDC Review": "warning",
+                        "Approved": "success",
+                        "Issued": "success",
+                        "Client Approved": "success",
+                        "Rejected": "danger"
+                      }
                     },
                     {
                       "key": "_actions",
@@ -533,7 +547,13 @@
                     {
                       "key": "status",
                       "width": 140,
-                      "type": "badge"
+                      "type": "badge",
+                      "tones": {
+                        "UnderReview": "warning",
+                        "Submitted": "warning",
+                        "PendingResubmission": "warning",
+                        "Closed": "success"
+                      }
                     },
                     {
                       "key": "_actions",
@@ -586,7 +606,17 @@
                     {
                       "key": "status",
                       "width": 140,
-                      "type": "badge"
+                      "type": "badge",
+                      "toneField": "state",
+                      "tones": {
+                        "draft": "info",
+                        "submitted": "warning",
+                        "technical-review": "warning",
+                        "approved": "success",
+                        "issued": "success",
+                        "closed": "success",
+                        "cancelled": "danger"
+                      }
                     }
                   ],
                   "url": "/d/dw-mrs?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}"

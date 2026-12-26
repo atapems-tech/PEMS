@@ -384,6 +384,16 @@
                       "key": "statusText",
                       "width": 160,
                       "type": "badge",
+                      "toneField": "statusKey",
+                      "tones": {
+                        "Draft": "info",
+                        "Submitted": "warning",
+                        "IDC Review": "warning",
+                        "Approved": "success",
+                        "Issued": "success",
+                        "Client Approved": "success",
+                        "Rejected": "danger"
+                      },
                       "header": {
                         "en": "Status",
                         "fa": "وضعیت"

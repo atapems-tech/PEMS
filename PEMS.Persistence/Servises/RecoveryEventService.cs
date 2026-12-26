@@ -1,4 +1,6 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using PEMS.Application.Common;
@@ -7,6 +9,7 @@ using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
+using PEMS.UI.Abstractions;
 
 namespace PEMS.Persistence.Services;
 
@@ -14,7 +17,21 @@ namespace PEMS.Persistence.Services;
 public class RecoveryEventService : IRecoveryEventService
 {
     public const string SecurityEventsUrl = "/Admin/SecurityEvents";
+    public const string UsersUrl = "/p/users";
     public const string NotificationRelatedType = "SecurityEvent";
+
+    private static readonly Dictionary<string, TranslatableText> Labels = new(StringComparer.Ordinal)
+    {
+        [RecoveryMethods.SecondAdminReset] = TranslatableText.Of(("en", "reset by another administrator"), ("fa", "ریست توسط مدیر دیگر")),
+        [RecoveryMethods.RecoveryCode] = TranslatableText.Of(("en", "recovery code"), ("fa", "کد بازیابی")),
+        [RecoveryMethods.BreakGlass] = TranslatableText.Of(("en", "break-glass on the server"), ("fa", "break-glass روی سرور")),
+        [RecoveryMethods.VendorToken] = TranslatableText.Of(("en", "vendor token"), ("fa", "توکن فروشنده")),
+        [RecoveryMethods.AdminConsole] = TranslatableText.Of(("en", "edit of the user by an administrator"), ("fa", "ویرایش کاربر در پنل مدیریت")),
+        [RecoveryMethods.ForgotPassword] = TranslatableText.Of(("en", "request on the page of the forgotten password"), ("fa", "درخواست از صفحه‌ی فراموشی گذرواژه")),
+    };
+
+    /// <summary>The name of a method in both languages, for a notification; an unknown method is shown as it is.</summary>
+    public static TranslatableText Label(string method) => Labels.GetValueOrDefault(method) ?? TranslatableText.Literal(method);
 
     private readonly PEMSDbContext _ctx;
     private readonly UserManager<ApplicationUser> _users;
@@ -64,7 +81,10 @@ public class RecoveryEventService : IRecoveryEventService
         await _ctx.SaveChangesAsync(ct);
 
         // ۳) اعلان به همه‌ی مدیران فعال (بهترین‌تلاش)
-        var notified = await NotifyAdminsAsync(ev, ct);
+        string Method(string language) => Label(ev.Method).Resolve(CultureInfo.GetCultureInfo(language));
+        var notified = await NotifyAdminsAsync(ev, TranslatableText.Of(("en", "Recovery of an administrator account"), ("fa", "بازیابی حساب مدیر")),
+            TranslatableText.Of(("en", $"The administrator account \"{ev.TargetUserName}\" was recovered ({Method("en")}) and all its sessions were closed."),
+                ("fa", $"حساب مدیر «{ev.TargetUserName}» با روش «{Method("fa")}» بازیابی شد و همه‌ی نشست‌های آن بسته شد.")), SecurityEventsUrl, ct);
 
         // ۴) لاگ ساخت‌یافته (مبنای ارسال به SIEM در SCRUM-212)
         _log.LogInformation(
@@ -87,9 +107,25 @@ public class RecoveryEventService : IRecoveryEventService
         return ev.SecurityEventId;
     }
 
-    private static SecurityEvent NewEvent(RecoveryAttempt a, string result, string? reason) => new()
+    /// <summary>One account is told about once in this time, so the page cannot be used to flood the administrators.</summary>
+    public static readonly TimeSpan HelpAgainAfter = TimeSpan.FromHours(1);
+
+    public async Task<int> RequestPasswordHelpAsync(string? email, string? ipAddress, CancellationToken ct = default)
     {
-        EventType = RecoveryEventTypes.AdminRecovery,
+        if (string.IsNullOrWhiteSpace(email) || await _users.FindByEmailAsync(email.Trim()) is not { IsActive: true } user) return 0;
+        var since = DateTime.UtcNow - HelpAgainAfter;
+        if (await _ctx.SecurityEvents.AnyAsync(e => e.EventType == RecoveryEventTypes.PasswordHelp && e.TargetUserId == user.Id && e.OccurredAtUtc > since, ct)) return 0;
+
+        var ev = NewEvent(new RecoveryAttempt(RecoveryMethods.ForgotPassword, user.Id, user.UserName, null, null, ipAddress), RecoveryResults.Success, null, RecoveryEventTypes.PasswordHelp);
+        _ctx.SecurityEvents.Add(ev);
+        await _ctx.SaveChangesAsync(ct);
+        return await NotifyAdminsAsync(ev, TranslatableText.Of(("en", "Help with a forgotten password"), ("fa", "درخواست کمک برای گذرواژه")),
+            TranslatableText.Of(("en", $"The user \"{user.UserName}\" forgot the password and asks for help."), ("fa", $"کاربر «{user.UserName}» گذرواژه‌ی خود را فراموش کرده و کمک می‌خواهد.")), UsersUrl, ct);
+    }
+
+    private static SecurityEvent NewEvent(RecoveryAttempt a, string result, string? reason, string type = RecoveryEventTypes.AdminRecovery) => new()
+    {
+        EventType = type,
         Method = RecoveryMethods.IsKnown(a.Method) ? a.Method : "Unknown",
         Result = result,
         FailureReason = reason,
@@ -101,7 +137,7 @@ public class RecoveryEventService : IRecoveryEventService
         OccurredAtUtc = DateTime.UtcNow
     };
 
-    private async Task<int> NotifyAdminsAsync(SecurityEvent ev, CancellationToken ct)
+    private async Task<int> NotifyAdminsAsync(SecurityEvent ev, TranslatableText title, TranslatableText message, string url, CancellationToken ct)
     {
         if (_notifications == null) return 0;
 
@@ -113,15 +149,13 @@ public class RecoveryEventService : IRecoveryEventService
             return 0;
         }
 
-        var title = "بازیابی حساب مدیر";
-        var message = $"حساب مدیر «{ev.TargetUserName}» با روش «{RecoveryMethods.Label(ev.Method)}» بازیابی شد و همه‌ی نشست‌های آن بسته شد.";
-        var sent = 0;
+        var (sent, culture) = (0, CultureInfo.CurrentUICulture);   // a notification is stored in the language of the page that caused it
         foreach (var admin in admins.Where(a => a.IsActive).DistinctBy(a => a.Id))
         {
             ct.ThrowIfCancellationRequested();
             try
             {
-                await _notifications.CreateAsync(admin.Id, title, message, SecurityEventsUrl, NotificationRelatedType, ev.SecurityEventId);
+                await _notifications.CreateAsync(admin.Id, title.Resolve(culture), message.Resolve(culture), url, NotificationRelatedType, ev.SecurityEventId);
                 sent++;
             }
             catch (Exception ex)

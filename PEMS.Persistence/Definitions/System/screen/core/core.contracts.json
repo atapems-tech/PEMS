@@ -111,7 +111,8 @@
                         "Draft": "neutral",
                         "Approved": "neutral",
                         "Rejected": "neutral",
-                        "Pending": "neutral"
+                        "Pending": "neutral",
+                        "Active": "success"
                       }
                     },
                     {

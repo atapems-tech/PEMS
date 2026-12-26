@@ -158,8 +158,8 @@
                       "type": "badge",
                       "tones": {
                         "Unread": "primary",
-                        "Read": "secondary",
-                        "Dismissed": "muted"
+                        "Read": "neutral",
+                        "Dismissed": "neutral"
                       },
                       "width": 135
                     },

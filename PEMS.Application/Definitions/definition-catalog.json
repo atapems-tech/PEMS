@@ -104,7 +104,7 @@
           "properties": {
             "adopt": { "$ref": "#/inputs/model.adopt", "description": { "en": "An existing table the model reads and writes: entity or table { name, key, schema }, columns, system, write.", "fa": "جدول موجودی که مدل می‌خواند و می‌نویسد: entity یا table { name, key, schema }، columns، system، write." } },
             "indexes": { "type": "array", "description": { "en": "Indexes over the model's fields.", "fa": "نمایه‌ها روی فیلدهای مدل." } },
-            "attachments": { "$ref": "#/inputs/model.attachments", "description": { "en": "The files of a record: link, folder, profile, maxFileMb, access.", "fa": "فایل‌های رکورد: link، folder، profile، maxFileMb، access." } },
+            "attachments": { "$ref": "#/inputs/model.attachments", "description": { "en": "The files of a record: link, folder, profile, maxFileMb, access; or fields, or own.", "fa": "فایل‌های رکورد: link، folder، profile، maxFileMb، access؛ یا fields، یا own." } },
             "persons": { "$ref": "#/inputs/model.persons", "description": { "en": "The rows name responsible persons: of a kind of responsibility, or of a scope.", "fa": "ردیف‌ها اشخاص مسئول را نام می‌برند: برای یک نوع مسئولیت یا یک محدوده." } },
             "follows": {"$ref": "#/inputs/model.follows", "description": {"en": "A row of this model for every active row of a platform table, added at start: entity, field, values.", "fa": "یک ردیف از این مدل برای هر ردیف فعال یک جدول سکو که هنگام شروع افزوده می‌شود: entity، field، values."}}
           }
@@ -677,7 +677,9 @@
       "folder": { "type": "string", "description": { "en": "The logical folder files are kept in.", "fa": "پوشه منطقی که فایل‌ها در آن نگه داشته می‌شوند." } },
       "profile": { "type": "string", "description": { "en": "The named profile: an upload profile or an import profile.", "fa": "نمایه نام‌دار: نمایه بارگذاری یا نمایه ایمپورت." } },
       "maxFileMb": { "type": "number", "description": { "en": "The largest file, in megabytes.", "fa": "بیشترین اندازه فایل به مگابایت." } },
-      "access": { "type": "object", "description": { "en": "Who may open a file, in the words of rowAccess; without it, whoever may read the record.", "fa": "چه کسی می‌تواند فایل را باز کند، با واژه‌های rowAccess؛ بدون آن، هر کس که رکورد را می‌خواند." } }
+      "access": { "type": "object", "description": { "en": "Who may open a file, in the words of rowAccess; without it, whoever may read the record.", "fa": "چه کسی می‌تواند فایل را باز کند، با واژه‌های rowAccess؛ بدون آن، هر کس که رکورد را می‌خواند." } },
+      "fields": { "type": "array", "description": { "en": "The fields of the record that hold the number of a file; the file opens for whoever may read the record.", "fa": "فیلدهایی از رکورد که شماره‌ی یک فایل را نگه می‌دارند؛ فایل برای هر کس که رکورد را می‌خواند باز می‌شود." } },
+      "own": { "type": "array", "description": { "en": "For the model of the file table: a file no record holds is its own record. The link columns listed here are facts of the file, not its owner.", "fa": "برای مدلِ جدول فایل‌ها: فایلی که هیچ رکوردی آن را نگه نمی‌دارد خودش یک رکورد است. ستون‌های پیوند این فهرست ویژگی فایل‌اند، نه مالک آن." } }
     } },
     "action:record.attach": { "type": "object", "description": { "en": "The parameters of the action handler record.attach.", "fa": "پارامترهای هندلر کنش record.attach." }, "properties": {
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
@@ -827,7 +829,7 @@
       "derivedOff": { "type": "array", "items": { "type": "string" }, "description": { "en": "The derived screens and addresses this model does not give: create, edit, delete, export, toggle, transition, read.", "fa": "صفحه‌ها و نشانی‌های مشتق‌شده‌ای که این مدل نمی‌دهد." } },
       "fixed": { "$ref": "#/inputs/model.fixed", "description": { "en": "The access that comes with the product and that no stored change replaces.", "fa": "دسترسی‌ای که همراه محصول می‌آید و هیچ تغییرِ ذخیره‌شده‌ای جای آن را نمی‌گیرد." } },
       "grants": { "type": "array", "items": { "$ref": "#/inputs/model.grant" }, "description": { "en": "Who may read a few named fields without the read right, in lists, choices, totals, labels and counts that read nothing else.", "fa": "چه کسی بدون حق خواندن چند فیلد نام‌برده را در فهرست‌ها، گزینه‌ها، جمع‌ها، برچسب‌ها و شمارش‌هایی می‌خواند که چیز دیگری نمی‌خوانند." } },
-      "attachments": { "$ref": "#/inputs/model.attachments", "description": { "en": "The files of a record: link, folder, profile, maxFileMb, access.", "fa": "فایل‌های رکورد: link، folder، profile، maxFileMb، access." } },
+      "attachments": { "$ref": "#/inputs/model.attachments", "description": { "en": "The files of a record: link, folder, profile, maxFileMb, access; or fields, or own.", "fa": "فایل‌های رکورد: link، folder، profile، maxFileMb، access؛ یا fields، یا own." } },
       "link": { "description": { "en": "The link: the address opened, or the column that ties a file to its record.", "fa": "پیوند: نشانی‌ای که باز می‌شود، یا ستونی که فایل را به رکوردش می‌بندد." } },
       "palette": { "type": "array", "items": { "$ref": "#/inputs/model.palette.action" }, "description": { "en": "The command palette actions of the model.", "fa": "کنش‌های پالت فرمان مدل." } },
       "phaseAccess": { "$ref": "#/inputs/model.phaseAccess", "description": { "en": "What each phase of a record lets a user do with each part of it: hidden, read, edit or correct, by permission.", "fa": "در هر مرحله از رکورد، کاربر با هر بخش آن چه می‌تواند بکند: پنهان، خواندن، ویرایش یا اصلاح، بر پایه مجوز." } },
@@ -852,7 +854,7 @@
       "min": { "type": "number", "description": { "en": "The smallest value allowed.", "fa": "کمترین مقدار مجاز." } },
       "max": { "type": "number", "description": { "en": "The largest value or count allowed.", "fa": "بیشترین مقدار یا تعداد مجاز." } },
       "formula": { "type": "string", "description": { "en": "An expression over the record's fields that gives the value.", "fa": "عبارتی روی فیلدهای رکورد که مقدار را می‌دهد." } },
-      "settings": { "description": { "en": "The settings of the part: values fixed by the definition.", "fa": "تنظیمات این بخش: مقدارهایی که تعریف ثابت می‌کند." } },
+      "settings": { "description": { "en": "The row a computed field reads as settings: the key of a model, or { recordType, upTo, of } for the step of a table a value falls in.", "fa": "ردیفی که فیلد محاسبه‌ای به نام settings می‌خواند: کلید یک مدل، یا { recordType, upTo, of } برای پله‌ای از یک جدول که مقدار در آن است." } },
       "read": { "description": { "en": "Who, or which permission, may read.", "fa": "چه کسی یا کدام مجوز می‌تواند بخواند." } },
       "write": { "description": { "en": "Whether, or who, may write.", "fa": "اینکه نوشتن مجاز است یا چه کسی می‌تواند بنویسد." } },
       "rollup": { "$ref": "#/inputs/rollup", "description": { "en": "A value counted from child rows: recordType, parent, measure, where, field.", "fa": "مقداری که از ردیف‌های فرزند حساب می‌شود: recordType، parent، measure، where، field." } },
@@ -1694,7 +1696,7 @@
       "compute": { "description": { "en": "An expression that gives the value on save.", "fa": "عبارتی که هنگام ذخیره مقدار را می‌دهد." } },
       "numbering": { "description": { "en": "The number pattern of the field, for example C-{seq:3}; given on create.", "fa": "الگوی شماره فیلد، مانند C-{seq:3}؛ هنگام ایجاد داده می‌شود." } },
       "rollup": { "type": "object", "description": { "en": "A value counted from child rows: recordType, parent, measure, where, field.", "fa": "مقداری که از ردیف‌های فرزند حساب می‌شود: recordType، parent، measure، where، field." } },
-      "settings": { "description": { "en": "The settings of the part: values fixed by the definition.", "fa": "تنظیمات این بخش: مقدارهایی که تعریف ثابت می‌کند." } }
+      "settings": { "description": { "en": "The row a computed field reads as settings: the key of a model, or { recordType, upTo, of } for the step of a table a value falls in.", "fa": "ردیفی که فیلد محاسبه‌ای به نام settings می‌خواند: کلید یک مدل، یا { recordType, upTo, of } برای پله‌ای از یک جدول که مقدار در آن است." } }
     } },
     "record-type": { "type": "object", "description": { "en": "The inputs of record-type.", "fa": "ورودی‌های record-type." }, "properties": {
       "$schema": { "description": { "en": "The schema address of the file; not read by the engine.", "fa": "نشانی شِمای فایل؛ موتور آن را نمی‌خواند." } },
@@ -2983,6 +2985,11 @@
     } },
     "source:accounts": { "type": "object", "description": {"en": "The sign-in account of one person.", "fa": "حساب کاربری یک فرد."}, "properties": {
       "employeeId": {"type": "string", "description": {"en": "The request parameter that names the person (param:name).", "fa": "پارامتر درخواستی که فرد را نام می‌برد (param:name)."}}
+    } },
+    "field.settings": { "type": "object", "description": { "en": "The row of a table of steps a computed field reads: the smallest limit that is not under the value of the record.", "fa": "ردیفی از یک جدول پله‌ای که فیلد محاسبه‌ای می‌خواند: کوچک‌ترین سقفی که از مقدار رکورد کمتر نیست." }, "properties": {
+      "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) with the steps.", "fa": "مدل یا نوع رکوردی (module.slug) که پله‌ها را دارد." } },
+      "upTo": { "type": "string", "description": { "en": "Its field with the upper limit; a row without one is the last step.", "fa": "فیلد سقف در آن؛ ردیف بدون سقف پله‌ی آخر است." } },
+      "of": { "type": "string", "description": { "en": "The field of the record that is compared with the limits.", "fa": "فیلدی از رکورد که با سقف‌ها مقایسه می‌شود." } }
     } },
     "nearestColumn": { "type": "object", "description": {"en": "A column with the id of the record whose number is nearest to a text of the row.", "fa": "ستونی با شناسه رکوردی که شماره‌اش نزدیک‌ترین شماره به متنی از ردیف است."}, "properties": {
       "name": {"type": "string", "description": {"en": "The name of the new column.", "fa": "نام ستون جدید."}},

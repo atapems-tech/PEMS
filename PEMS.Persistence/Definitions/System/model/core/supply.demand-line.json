@@ -15,7 +15,7 @@
       "legacy": { "recordType": "supply-demand-line" },
       "origin": { "kind": "record-type", "key": "supply-demand-line", "props": ["titleField", "fields", "permissions", "listPage"] }
     },
-    "menu": { "in": "supply", "order": 15 },
+    "menu": { "in": "sourcing", "order": 15 },
     "fields": [
       { "name": "planId", "type": "lookup", "title": { "fa": "برنامه", "en": "Plan" }, "target": "supply-annual-plan", "required": true },
       { "name": "unitName", "type": "text", "title": { "fa": "واحد", "en": "Unit" }, "maxLength": 150, "required": true, "searchable": true },

@@ -56,7 +56,7 @@ public static class ReferenceDataCatalog
     public static async Task<IReadOnlyList<PublishedDefinition>> EffectiveAsync(PEMSDbContext db, IReadOnlyList<PublishedDefinition> published, List<string> problems, CancellationToken ct = default)
     {
         var bundled = published.Where(d => ReferenceDataKind.IsBundle(d.PayloadJson))
-            .SelectMany(d => ReferenceDataKind.Lists(d.Key, d.PayloadJson).Select(l => new PublishedDefinition(d.Kind, l.Key, d.AppKey, d.VersionNumber, l.PayloadJson, d.ContentHash, d.TitleJson))).ToList();
+            .SelectMany(d => ReferenceDataKind.Lists(d.Key, d.PayloadJson).Select(l => new PublishedDefinition(d.Kind, l.Key, d.AppKey, d.VersionNumber, l.PayloadJson, d.ContentHash, d.TitleJson) { Module = d.Module })).ToList();
         var bundledKeys = bundled.Select(l => l.Key).ToHashSet(StringComparer.Ordinal);
         var singles = published.Where(d => !ReferenceDataKind.IsBundle(d.PayloadJson)).ToList();
         var overlap = singles.Where(d => bundledKeys.Contains(d.Key)).Select(d => d.Key).ToList();

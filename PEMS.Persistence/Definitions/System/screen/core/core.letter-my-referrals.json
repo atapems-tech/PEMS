@@ -197,7 +197,8 @@
                         "Issued": "primary",
                         "Sent": "info",
                         "Closed": "neutral",
-                        "Rejected": "danger"
+                        "Rejected": "danger",
+                        "UnderReview": "warning"
                       },
                       "labels": {
                         "Draft": {

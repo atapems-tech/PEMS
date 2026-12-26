@@ -15,7 +15,7 @@
       "legacy": { "recordType": "supply-audit-finding" },
       "origin": { "kind": "record-type", "key": "supply-audit-finding", "props": ["titleField", "fields", "permissions", "listPage"] }
     },
-    "menu": { "in": "supply", "order": 12 },
+    "menu": { "in": "sourcing", "order": 12 },
     "fields": [
       { "name": "auditId", "type": "lookup", "title": { "fa": "ممیزی", "en": "Audit" }, "target": "supply-supplier-audit", "required": true },
       { "name": "finding", "type": "text", "title": { "fa": "یافته", "en": "Finding" }, "multiline": true, "required": true },

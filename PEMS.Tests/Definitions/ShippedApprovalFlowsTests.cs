@@ -8,15 +8,16 @@ namespace PEMS.Tests.Definitions;
 /// <summary>
 /// SCRUM-1399: the approvals that ran on the old workflow engine keep their stages, their people and their steps. Each line below was written from the old definition (main 42c6997c), not read from
 /// the flow: a stage [its roles, or the rule of the votes when the people are given at the start]: act&gt;the next stage or the end (its permission) (not the initiator).
+/// SCRUM-1417: the approvals of the strategy and knowledge modules ask their right besides the role; the old definition named the role only.
 /// </summary>
 public sealed class ShippedApprovalFlowsTests
 {
     public static TheoryData<string, string> Before => new()
     {
-        { "corp-strategy.corrective-action", "in-progress [CorpStrategy.UnitRep]: Approve>effectiveness-check, Reject>rejected; effectiveness-check [CorpStrategy.Committee]: Approve>completed, Reject>rejected" },
-        { "corp-strategy.macro-strategy", "committee-review [CorpStrategy.Committee]: Approve>council-approval, Reject>rejected; council-approval [CorpStrategy.Council]: Approve>completed, Reject>rejected" },
-        { "corp-strategy.objective", "committee-review [CorpStrategy.Committee]: Approve>council-approval, Reject>rejected; council-approval [CorpStrategy.Council]: Approve>completed, Reject>rejected" },
-        { "corp-strategy.unit-strategy", "unit-manager-approval [CorpStrategy.UnitManager]: Approve>alignment-check, Reject>rejected; alignment-check [CorpStrategy.Office]: Approve>council-approval, Reject>rejected; council-approval [CorpStrategy.Council]: Approve>completed, Reject>rejected" },
+        { "corp-strategy.corrective-action", "in-progress [CorpStrategy.UnitRep]: Approve>effectiveness-check, Reject>rejected; effectiveness-check [CorpStrategy.Committee]: Approve>completed (CorpStrategy.Approve), Reject>rejected (CorpStrategy.Approve)" },
+        { "corp-strategy.macro-strategy", "committee-review [CorpStrategy.Committee]: Approve>council-approval (CorpStrategy.Approve), Reject>rejected (CorpStrategy.Approve); council-approval [CorpStrategy.Council]: Approve>completed (CorpStrategy.Approve), Reject>rejected (CorpStrategy.Approve)" },
+        { "corp-strategy.objective", "committee-review [CorpStrategy.Committee]: Approve>council-approval (CorpStrategy.Approve), Reject>rejected (CorpStrategy.Approve); council-approval [CorpStrategy.Council]: Approve>completed (CorpStrategy.Approve), Reject>rejected (CorpStrategy.Approve)" },
+        { "corp-strategy.unit-strategy", "unit-manager-approval [CorpStrategy.UnitManager]: Approve>alignment-check (CorpStrategy.Approve), Reject>rejected (CorpStrategy.Approve); alignment-check [CorpStrategy.Office]: Approve>council-approval (CorpStrategy.Approve), Reject>rejected (CorpStrategy.Approve); council-approval [CorpStrategy.Council]: Approve>completed (CorpStrategy.Approve), Reject>rejected (CorpStrategy.Approve)" },
         { "documents.technical-query-response", "pending-response [votes last]: Respond>pending-confirmation; pending-confirmation [votes last]: Confirm>completed, Reopen>pending-response" },
         { "erm.appetite", "draft [Erm.RiskManager]: Approve>review (Erm.Manage); review [Erm.Committee]: Approve>completed (Erm.Approve) (not the initiator), Reject>draft (Erm.Approve)" },
         { "erm.audit", "planned [Erm.Auditor]: Approve>in-progress (Erm.Audit), Reject>rejected (Erm.Audit); in-progress [Erm.Auditor]: Approve>reported (Erm.Audit); reported [Erm.RiskManager]: Approve>completed (Erm.Manage)" },
@@ -24,10 +25,10 @@ public sealed class ShippedApprovalFlowsTests
         { "erm.entry", "submitted [Erm.RiskExpert]: Approve>active (Erm.Manage), Reject>rejected (Erm.Manage); active [Erm.RiskOwner]: Approve>completed (Erm.Manage)" },
         { "erm.event", "reported [Erm.RiskExpert]: Approve>completed (Erm.Manage), Reject>rejected (Erm.Manage)" },
         { "erm.quarterly", "draft [Erm.RiskManager]: Approve>review (Erm.Manage); review [Erm.Committee]: Approve>completed (Erm.Approve) (not the initiator), Reject>draft (Erm.Approve)" },
-        { "km.interview", "held [Knowledge.Specialist]: Approve>draft-approval; draft-approval [Knowledge.UnitManager]: Approve>completed, Return>held" },
+        { "km.interview", "held [Knowledge.Specialist]: Approve>draft-approval; draft-approval [Knowledge.UnitManager]: Approve>completed (Knowledge.Approve), Return>held (Knowledge.Approve)" },
         { "km.lesson", "completeness-check [Knowledge.Specialist]: Approve>expert-review, Reject>rejected; expert-review [Knowledge.ExpertReviewer]: Approve>publication, Reject>rejected, Return>completeness-check; publication [Knowledge.Specialist]: Approve>in-action; in-action [Knowledge.Specialist]: Approve>completed" },
-        { "km.round", "unit-review [Knowledge.UnitManager]: Approve>owner-approval; owner-approval [Knowledge.ProcessOwner]: Approve>completed, Return>unit-review" },
-        { "km.suggestion", "acknowledgement [Knowledge.SuggestionSecretary]: Approve>screening; screening [Knowledge.SuggestionSecretary]: Approve>expert-review, Reject>rejected; expert-review [Knowledge.ExpertReviewer]: Approve>committee, Return>screening; committee [Knowledge.SuggestionCommittee]: Approve>implementation, Reject>rejected, Return>expert-review; implementation [Knowledge.SuggestionSecretary]: Approve>reward; reward [Knowledge.Hr]: Approve>completed" },
+        { "km.round", "unit-review [Knowledge.UnitManager]: Approve>owner-approval (Knowledge.Approve); owner-approval [Knowledge.ProcessOwner]: Approve>completed (Knowledge.Approve), Return>unit-review (Knowledge.Approve)" },
+        { "km.suggestion", "acknowledgement [Knowledge.SuggestionSecretary]: Approve>screening; screening [Knowledge.SuggestionSecretary]: Approve>expert-review (Knowledge.SuggestionDecide), Reject>rejected (Knowledge.SuggestionDecide); expert-review [Knowledge.ExpertReviewer]: Approve>committee, Return>screening; committee [Knowledge.SuggestionCommittee]: Approve>implementation (Knowledge.SuggestionDecide), Reject>rejected (Knowledge.SuggestionDecide), Return>expert-review (Knowledge.SuggestionDecide); implementation [Knowledge.SuggestionSecretary]: Approve>reward; reward [Knowledge.Hr]: Approve>completed (Knowledge.SuggestionDecide)" },
         { "maintenance.strategy-approval", "strategyreview [SystemAdmin|EngineeringSupervisor|EngineeringManager]: Approve>completed, Reject>rejected" },
         { "permits.permit-approval", "hse-review [SystemAdmin|QAManager]: Approve>maintenance-approval, Reject>rejected; maintenance-approval [SystemAdmin|MaintenanceEngineer]: Approve>operations-approval, Reject>rejected; operations-approval [SystemAdmin|EngineeringManager]: Approve>completed, Reject>rejected" },
         { "supply.annual-plan", "draft [Supply.Manager]: Approve>approval, Reject>rejected; approval [Supply.ProcessOwner]: Approve>completed, Reject>rejected" },
@@ -58,6 +59,20 @@ public sealed class ShippedApprovalFlowsTests
         var flow = ModelFlow.Parse(key, ShippedFlows.Head(key).PayloadJson)!;
         Assert.Equal(before, Line(flow));
         Assert.All(flow.Statuses.Where(s => !s.Final), s => Assert.Single(flow.Leaving(s.Slug).Where(t => !t.ByRoute).Select(t => string.Join("|", t.Roles)).Distinct()));   // one group of people for each stage
+    }
+
+    /// <summary>SCRUM-1417: an approval right decides: the steps ask it, and it is granted to the roles of those steps, no other (the system administrator holds every right).</summary>
+    [Theory]
+    [InlineData("Knowledge.Approve", 5)]
+    [InlineData("Knowledge.SuggestionDecide", 6)]
+    [InlineData("CorpStrategy.Approve", 16)]
+    public void The_approval_right_is_asked_by_steps_and_granted_to_exactly_their_roles(string right, int count)
+    {
+        var steps = Before.Select(row => (string)row[0]).Select(key => ModelFlow.Parse(key, ShippedFlows.Head(key).PayloadJson)!).SelectMany(f => f.Transitions).Where(t => t.Permission == right).ToList();
+        var granted = ShippedDefinitions.All("permission-set").SelectMany(d => ((JsonObject)d.Envelope["payload"]!)["grants"] as JsonArray ?? []).Where(g => (string?)g!["permission"] == right)
+            .SelectMany(g => g!["roles"]!.AsArray().Select(r => (string)r!)).Where(r => r != "SystemAdmin").Distinct().Order(StringComparer.Ordinal);
+        Assert.Equal(count, steps.Count);
+        Assert.Equal(steps.SelectMany(t => t.Roles).Distinct().Order(StringComparer.Ordinal), granted);
     }
 
     /// <summary>Every flow whose approvals ran on the old engine: it is valid, all its texts are in both languages, and its <c>legacy</c> block says where a running approval goes on.</summary>

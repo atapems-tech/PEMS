@@ -98,6 +98,11 @@ public sealed class ModelAttachmentsTests
     [InlineData("""{ "link": "MOCId", "folder": "moc", "access": { "rules": [] } }""", "/attachments/access/rules")]
     [InlineData("""{ "link": "MOCId", "folder": "moc", "access": { "rules": [{ "everyone": true, "where": { "nope": 1 } }] } }""", "/attachments/access/rules/0/where/nope")]
     [InlineData("""{ "link": "MOCId", "folder": "moc", "access": { "rules": [{ "everyone": true, "where": { "noEmployee": false } }] } }""", "/attachments/access/rules/0/where/noEmployee")]
+    [InlineData("""{ "fields": ["title"] }""", "/attachments/fields/0")]                     // SCRUM-1417: a text holds no file number
+    [InlineData("""{ "fields": [] }""", "/attachments/fields")]
+    [InlineData("""{ "fields": ["title"], "folder": "moc" }""", "/attachments/folder")]
+    [InlineData("""{ "own": ["IntakeProjectId"] }""", null)]
+    [InlineData("""{ "own": ["FileName"] }""", "/attachments/own/0")]
     public void The_model_checks_its_attachments_at_their_pointer(string attachments, string? pointer)
     {
         var errors = new ModelDefinitionKind().Validate(Model(attachments), new DefinitionLimits());
@@ -252,7 +257,7 @@ public sealed class ModelAttachmentsTests
     // ---- the download decision
 
     [Fact]
-    public async Task A_file_of_a_model_is_closed_to_who_may_not_read_the_model_and_other_files_keep_their_rules()
+    public async Task A_file_of_a_model_is_closed_to_who_may_not_read_the_model_and_so_is_a_file_of_no_model()
     {
         await using var ctx = PemsDbContextFactory.CreateInMemory($"ModelFiles_{Guid.NewGuid():N}");
         var owned = new DocumentAttachment { MOCId = 7, FileName = "plan.pdf", FileExtension = ".pdf", FilePath = "moc/plan.pdf", IsActive = true };
@@ -271,12 +276,12 @@ public sealed class ModelAttachmentsTests
         };
         Assert.IsType<ForbidResult>(await Controller().Download(owned.AttachmentId));
         Assert.IsType<ForbidResult>(await Controller().Preview(owned.AttachmentId));
-        Assert.IsType<FileStreamResult>(await Controller().Download(loose.AttachmentId));
+        Assert.IsType<ForbidResult>(await Controller().Download(loose.AttachmentId));   // SCRUM-1417: a file no model opens is closed
 
         await using var noModel = Services(allow: false, Model(null), ctx);   // SCRUM-1402: no model declares the column: nobody can say who may read the record, so the file stays closed
         access = new ModelAttachmentAccess(noModel);
         Assert.Null(await access.MayReadAsync(owned, ["Staff"], "hamid", default));
         Assert.IsType<ForbidResult>(await Controller().Download(owned.AttachmentId));
-        Assert.IsType<FileStreamResult>(await Controller().Download(loose.AttachmentId));
+        Assert.IsType<ForbidResult>(await Controller().Download(loose.AttachmentId));   // SCRUM-1417: a file no model opens is closed
     }
 }

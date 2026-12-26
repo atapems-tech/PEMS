@@ -15,7 +15,7 @@
       "legacy": { "recordType": "supply-supplier-audit" },
       "origin": { "kind": "record-type", "key": "supply-supplier-audit", "props": ["titleField", "fields", "permissions", "listPage", "defaults"] }
     },
-    "menu": { "in": "supply", "order": 11 },
+    "menu": { "in": "sourcing", "order": 11 },
     "fields": [
       {
         "name": "code",

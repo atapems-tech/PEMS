@@ -1346,7 +1346,7 @@
           "permission": "Correspondence.View",
           "parameters": {
             "recordType": "correspondence.letter",
-            "allRows": true,
+            "permission": "Correspondence.View",
             "where": {
               "is-active": true,
               "project": "param:projectId?"
@@ -1414,7 +1414,7 @@
           "permission": "Correspondence.View",
           "parameters": {
             "recordType": "correspondence.letter-referral",
-            "allRows": true,
+            "permission": "Correspondence.View",
             "where": {
               "letter.is-active": true,
               "letter.project": "param:projectId?",

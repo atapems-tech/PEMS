@@ -137,8 +137,7 @@ public static class RecordRollups
     {
         var computed = type.Fields.Where(f => f.Compute is not null).ToList();
         if (computed.Count == 0) return;
-        var keys = computed.Select(f => f.ComputeSettings).OfType<string>().ToList();
-        var settings = keys.Count == 0 ? null : await RecordRules.SettingsAsync(services, db, keys, ct);
+        var settings = await ComputedSettings.ReadAsync(services, db, type, row, ct);
         if (RecordComputed.Apply(type, row, userName, DateTime.Today, settings) is not null) return;
         var parameters = new List<object?> { id };
         var sets = new List<string>();

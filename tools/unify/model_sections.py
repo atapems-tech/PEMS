@@ -29,7 +29,7 @@ def inputs(key: str) -> set[str]:
     return set(INPUTS[key]["properties"]).union(*(inputs(k) for k in INPUTS[key].get("include", [])))
 
 
-SOURCE_OWN, ACTION_OWN, FORM_OWN = inputs("model.rows"), inputs("model.action"), inputs("model.form")   # what an entry says itself
+SOURCE_OWN, ACTION_OWN, FORM_OWN = inputs("model.rows"), inputs("model.action"), inputs("model.form") - inputs("form")   # what an entry says itself
 PAGE_OWN = inputs("model.page") - inputs("page") | {"args"}
 SOURCE, ACTION = inputs("source") - {"parameters"}, inputs("action") - {"handler", "parameters"}   # the properties of the document itself
 

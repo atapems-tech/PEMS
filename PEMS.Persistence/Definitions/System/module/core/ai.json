@@ -129,6 +129,26 @@
         "ai.routing-rule",
         "ai.table-batch",
         "ai.table-row"
+      ],
+      "screens": [
+        "core.ai-extraction",
+        "core.ai-extraction-review",
+        "core.ai-insights",
+        "core.ai-search",
+        "core.chat-assistant",
+        "core.eng-intel",
+        "core.eng-intel-review",
+        "core.intake",
+        "core.intake-review",
+        "core.knowledge-base",
+        "core.ocr-processing",
+        "core.relationship-explorer",
+        "core.relationship-gap-report",
+        "core.routing-confidence",
+        "core.routing-rules",
+        "core.table-extraction",
+        "core.table-extraction-result",
+        "core.table-extraction-review"
       ]
     },
     "forms": {

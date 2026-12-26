@@ -83,7 +83,8 @@
         "action": "Approve",
         "roles": [
           "CorpStrategy.UnitManager"
-        ]
+        ],
+        "permission": "CorpStrategy.Approve"
       },
       {
         "slug": "reject-unit-manager-approval",
@@ -98,7 +99,8 @@
         "action": "Reject",
         "roles": [
           "CorpStrategy.UnitManager"
-        ]
+        ],
+        "permission": "CorpStrategy.Approve"
       },
       {
         "slug": "approve-alignment-check",
@@ -113,7 +115,8 @@
         "action": "Approve",
         "roles": [
           "CorpStrategy.Office"
-        ]
+        ],
+        "permission": "CorpStrategy.Approve"
       },
       {
         "slug": "reject-alignment-check",
@@ -128,7 +131,8 @@
         "action": "Reject",
         "roles": [
           "CorpStrategy.Office"
-        ]
+        ],
+        "permission": "CorpStrategy.Approve"
       },
       {
         "slug": "approve-council-approval",
@@ -143,7 +147,8 @@
         "action": "Approve",
         "roles": [
           "CorpStrategy.Council"
-        ]
+        ],
+        "permission": "CorpStrategy.Approve"
       },
       {
         "slug": "reject-council-approval",
@@ -158,7 +163,8 @@
         "action": "Reject",
         "roles": [
           "CorpStrategy.Council"
-        ]
+        ],
+        "permission": "CorpStrategy.Approve"
       }
     ],
     "legacy": {

@@ -63,7 +63,7 @@ public sealed class LetterTemplateShippedTests
         foreach (var (key, path) in parts)
         {
             var parameters = ShippedDefinitions.Payload("data-source", key)["parameters"]!;
-            Assert.True((bool)parameters["allRows"]!, key);
+            Assert.Equal((key, "Correspondence.View"), (key, (string?)parameters["permission"]));   // SCRUM-1417: every letter, for who reads letters
             var where = parameters["where"]!;
             Assert.Equal(("param:projectId?", "param:disciplineId?"), ((string?)where[path + "project"], (string?)where[path + "discipline"]));
             Assert.Equal("""{"gte":"param:fromDate?","lte":"param:toDate?"}""", where[path + "letter-date"]!.ToJsonString());

@@ -16,6 +16,20 @@
       "slug": "replenishment",
       "enabled": false,
       "enabledFrom": "Features:ReplenishmentRecommendations:Enabled"
+    },
+    "contents": {
+      "models": [
+        "warehouse.replenishment",
+        "warehouse.replenishment-history",
+        "warehouse.replenishment-run",
+        "warehouse.replenishment-source"
+      ],
+      "flows": [
+        "warehouse.replenishment"
+      ],
+      "screens": [
+        "core.replenishment"
+      ]
     }
   }
 }

@@ -175,7 +175,12 @@
                         "fa": "وضعیت"
                       },
                       "width": 140,
-                      "type": "badge"
+                      "type": "badge",
+                      "toneField": "status",
+                      "tones": {
+                        "open": "info",
+                        "draft": "info"
+                      }
                     },
                     {
                       "key": "items",

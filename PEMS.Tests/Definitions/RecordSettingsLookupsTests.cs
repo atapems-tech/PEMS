@@ -1,3 +1,4 @@
+using PEMS.Tests.TestSupport;
 using PEMS.Application.Definitions;
 using PEMS.Web.Definitions;
 
@@ -25,7 +26,7 @@ public sealed class RecordSettingsLookupsTests
     {
         Assert.Empty(Check(Quota));
         var type = Type();
-        Assert.Equal("svc-settings", type.Field("cost")!.ComputeSettings);
+        Assert.Equal("svc-settings", type.Field("cost")!.ComputeSettings!.Key);
         var settings = new Dictionary<string, IReadOnlyDictionary<string, object?>> { ["svc-settings"] = new Dictionary<string, object?> { ["hourRate"] = 120m } };
         var row = new Dictionary<string, object?>(StringComparer.Ordinal) { ["hours"] = 2.5m };
         Assert.Null(RecordComputed.Apply(type, row, "u", new DateTime(2026, 12, 3), settings));
@@ -43,6 +44,37 @@ public sealed class RecordSettingsLookupsTests
     [InlineData(", \"lookups\": { \"group\": \"groupId\" }", "", "/rules/0/lookups")]                // reads lookups without declaring them
     public void A_wrong_settings_or_lookups_is_refused_at_its_pointer(string from, string to, string pointer)
         => Assert.Contains(Check(Quota.Replace(from, to)), e => e.Pointer == pointer);
+
+    // SCRUM-1417: the row of a table of steps, so a limit an administrator changes counts
+    [Fact]
+    public void A_computed_field_reads_the_step_its_value_falls_in()
+    {
+        var route = RecordTypeKind.Parse("supply-purchase-route", ShippedDefinitions.Payload("record-type", "supply-purchase-route").ToJsonString());
+        var steps = RecordTypeKind.Parse("supply-deal-level", ShippedDefinitions.Payload("record-type", "supply-deal-level").ToJsonString());
+        var read = route.Field("dealLevel")!.ComputeSettings!;
+        Assert.Equal(new ComputedSettings("supply-deal-level", "upperLimit", "estimatedValue"), read);
+        Assert.Equal(read, route.Field("sealedOpening")!.ComputeSettings);
+        Assert.NotNull(route.Field(read.Of!));
+        var sql = ComputedSettings.StepSql(steps, read.UpTo!);
+        Assert.Contains("([upperLimit] IS NULL OR [upperLimit] >= @p0) ORDER BY CASE WHEN [upperLimit] IS NULL THEN 1 ELSE 0 END, [upperLimit]", sql, StringComparison.Ordinal);
+
+        var row = new Dictionary<string, object?>(StringComparer.Ordinal) { ["estimatedValue"] = 60000m };
+        var level = new Dictionary<string, object?> { ["code"] = "SMALL", ["upperLimit"] = 75000m, ["sealedOpening"] = false };   // the administrator raised the first limit
+        Assert.Null(RecordComputed.Apply(route, row, "u", new DateTime(2026, 12, 26), new Dictionary<string, IReadOnlyDictionary<string, object?>> { [read.Key] = level }));
+        Assert.Equal(("SMALL", (object?)false), (row["dealLevel"], row["sealedOpening"]));
+    }
+
+    [Theory]
+    [InlineData("""{ "recordType": "svc-settings", "upTo": "limit", "of": "nothing" }""", "/fields/2/settings/of")]
+    [InlineData("""{ "recordType": "svc-settings", "upTo": "limit" }""", "/fields/2/settings")]
+    [InlineData("""{ "recordType": "svc-settings", "upTo": "limit", "of": "hours", "more": 1 }""", "/fields/2/settings/more")]
+    [InlineData("""{ "recordType": "svc-settings", "upTo": "limit", "of": "hours" }""", null)]
+    public void The_step_settings_are_checked(string settings, string? pointer)
+    {
+        var errors = Check(Quota.Replace("\"svc-settings\"", settings, StringComparison.Ordinal));
+        if (pointer is null) Assert.Empty(errors);
+        else Assert.Contains(errors, e => e.Pointer == pointer);
+    }
 
     [Fact]
     public void The_start_check_names_a_missing_settings_record_type()

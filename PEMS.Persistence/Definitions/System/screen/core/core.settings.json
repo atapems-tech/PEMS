@@ -304,8 +304,8 @@
                             "fa": "ارائه‌دهندگان ذخیره‌سازی"
                           },
                           "text": {
-                            "en": "Local, Network Share, FTP & SFTP storage destinations.",
-                            "fa": "مقصدهای ذخیره‌سازی محلی، اشتراک شبکه، FTP و SFTP."
+                            "en": "Local, Network Share, FTP & SFTP storage destinations (uploads do not use them yet).",
+                            "fa": "مقصدهای ذخیره‌سازی محلی، اشتراک شبکه، FTP و SFTP (بارگذاری فایل هنوز از آن‌ها استفاده نمی‌کند)."
                           },
                           "links": [
                             {
@@ -324,8 +324,8 @@
                             "fa": "مسیریابی ذخیره‌سازی"
                           },
                           "text": {
-                            "en": "Which module/document type saves to which provider.",
-                            "fa": "هر ماژول یا نوع سند در کدام ارائه‌دهنده ذخیره می‌شود."
+                            "en": "Which module/document type is meant for which provider (uploads do not use it yet).",
+                            "fa": "هر ماژول یا نوع سند برای کدام ارائه‌دهنده در نظر گرفته شده است (بارگذاری فایل هنوز از آن استفاده نمی‌کند)."
                           },
                           "links": [
                             {

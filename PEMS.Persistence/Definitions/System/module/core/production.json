@@ -465,19 +465,37 @@
     },
     "contents": {
       "models": [
-        "production.order",
-        "production.run",
-        "production.input",
-        "production.output",
-        "production.loss",
         "production.batch",
+        "production.downtime",
         "production.event",
-        "production.target"
+        "production.input",
+        "production.loss",
+        "production.order",
+        "production.output",
+        "production.product",
+        "production.recipe",
+        "production.recipe-item",
+        "production.run",
+        "production.shift",
+        "production.target",
+        "production.work-center"
       ],
       "flows": [
+        "production.batch",
         "production.order",
-        "production.run",
-        "production.batch"
+        "production.run"
+      ],
+      "screens": [
+        "core.production-dashboard",
+        "core.production-order-details",
+        "core.production-orders",
+        "core.production-products",
+        "core.production-recipe-details",
+        "core.production-recipes",
+        "core.production-run-details",
+        "core.production-work-center-help",
+        "core.production-work-centers",
+        "core.report-operations"
       ]
     }
   }

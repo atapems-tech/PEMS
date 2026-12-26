@@ -111,7 +111,7 @@ internal static class SurfaceFacts
                 ["choices"] = codes is null ? null : new JsonArray(codes.Select(c => (JsonNode?)c).ToArray()),
                 ["default"] = value is null ? null : codes is not null && SurfaceExtractor.Str(value) is { } text ? Code(text) : value.DeepClone(),
                 ["formula"] = f.Compute,
-                ["formulaSettings"] = f.ComputeSettings,
+                ["formulaSettings"] = f.ComputeSettings?.Key,
                 ["rollup"] = Node(f.Rollup),
                 ["readRoles"] = f.ReadRoles is null ? null : Strings(f.ReadRoles),
                 ["writeRoles"] = f.WriteRoles is null ? null : Strings(f.WriteRoles),

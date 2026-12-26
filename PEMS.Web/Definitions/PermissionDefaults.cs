@@ -45,6 +45,11 @@ public static class PermissionDefaults
             var byFlag = Flags.ContainsKey(EntityJson.Str(row["flag"]) ?? "");
             if (byRoles == byFlag) Required($"{at}/roles", "An actions row names its roles or a flag of the matrix, not both.");
         }
+        // SCRUM-1417: a default row is the whole word on its flags, so a grant of a flag its row leaves out would be switched off at the next start
+        for (var i = 0; i < ((root["grants"] as JsonArray)?.Count ?? 0); i++)
+            if (root["grants"]![i] is JsonObject grant && EntityJson.Str(grant["permission"])?.Split('.') is [var module, { Length: > 1 } action] && char.ToLowerInvariant(action[0]) + action[1..] is var flag && flag != "view" && Flags.ContainsKey(flag))
+                foreach (var row in Section([root], "matrix").Where(r => EntityJson.Str(r["module"]) == module && EntityJson.Names(grant["roles"]).Contains(EntityJson.Str(r["role"]) ?? "") && !IsOn(r[flag])))
+                    errors.Add(new($"/grants/{i}/roles", "not-in-row", "Def_Err_Required", $"The default row of {EntityJson.Str(row["role"])} in {module} needs {flag}: true, else the grant is switched off."));
         if (root["viewWithAny"] is { } view && (EntityJson.Names(view) is not { Count: > 0 } modules || !modules.All(PermissionSetKind.ModuleName.IsMatch))) Type("/viewWithAny", "viewWithAny lists modules in PascalCase.");
     }
 
@@ -83,7 +88,7 @@ public static class PermissionDefaults
             var late = EntityJson.Str(row["only"]) switch { NewModule => oldModules.Contains(module), NewRole => oldRoles.Contains(role), _ => false };
             if (late || !known.Add(Key(role, module))) continue;
             var added = new RolePermission { RoleName = role, ModuleName = module, CanView = true, CreatedDate = DateTime.Now };
-            foreach (var (word, flag) in Flags) if (row[word] is JsonValue value && value.TryGetValue<bool>(out var on)) flag.SetValue(added, on);
+            foreach (var (word, flag) in Flags) if (row[word] is not null) flag.SetValue(added, IsOn(row[word]));
             db.RolePermissions.Add(added);
             matrix.Add(added);
         }
@@ -126,5 +131,6 @@ public static class PermissionDefaults
 
     private static IEnumerable<JsonObject> Section(IReadOnlyList<JsonObject> sets, string name) => sets.SelectMany(s => (s[name] as JsonArray ?? []).OfType<JsonObject>());
     private static string Key(params string[] parts) => string.Join('\u001f', parts);
+    private static bool IsOn(JsonNode? node) => node is JsonValue value && value.TryGetValue<bool>(out var on) && on;
     private static bool Same(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 }

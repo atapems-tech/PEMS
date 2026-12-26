@@ -15,7 +15,7 @@
       "legacy": { "recordType": "supply-supplier-level" },
       "origin": { "kind": "record-type", "key": "supply-supplier-level", "props": ["titleField", "fields", "permissions", "listPage", "defaults"] }
     },
-    "menu": { "in": "supply", "order": 9 },
+    "menu": { "in": "sourcing", "order": 9 },
     "fields": [
       { "name": "vendorId", "type": "number", "title": { "fa": "تأمین‌کننده", "en": "Supplier" }, "required": true },
       { "name": "levelId", "type": "lookup", "title": { "fa": "سطح", "en": "Level" }, "target": "supply-code", "required": true },

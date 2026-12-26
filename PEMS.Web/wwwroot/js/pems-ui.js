@@ -1,6 +1,6 @@
 /* PEMS shared UI enhancer (global, tiny, no dependencies). One place that fixes cross-page defects instead of patching pages:
    1) Status badges: prepend an icon so a status is never colour-only. The icon comes from the Bootstrap semantic class
-      (bg-* / text-bg-*) or from the PEMS status class (badge-status-*) - language independent. Numeric counters,
+      (bg-* / text-bg-*), never from the words of the status. Numeric counters,
       tab counters, notification bubbles and sidebar badges are skipped.
    2) Icon-only controls (links/buttons with only an icon): give them an accessible name + tooltip from title/data-bs-title,
       or from the icon meaning (bilingual map).
@@ -16,15 +16,6 @@
         var m = /(?:^|\s)(?:text-)?bg-(success|danger|warning|info|primary|secondary|light|dark)(?:-subtle)?(?:\s|$)/.exec(el.className)
             || /(?:^|\s)text-bg-(success|danger|warning|info|primary|secondary|light|dark)(?:\s|$)/.exec(el.className);
         if (m) return (m[1] === 'secondary' || m[1] === 'light' || m[1] === 'dark') ? 'neutral' : m[1];
-        var s = /badge-status-([A-Za-z]+)/.exec(el.className);
-        if (s) {
-            var n = s[1];
-            if (/^(Approved|Issued|Released|ClientApproved|Completed|Active)$/.test(n)) return 'success';
-            if (/^(Rejected|Overdue|Failed)$/.test(n)) return 'danger';
-            if (/^(DueSoon|ReviseResubmit|OnHold)$/.test(n)) return 'warning';
-            if (/^(Submitted|Checked|IDCReview|InProgress)$/.test(n)) return 'info';
-            return 'neutral';
-        }
         return null;
     }
 
