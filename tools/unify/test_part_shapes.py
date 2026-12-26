@@ -14,6 +14,11 @@ class PartShapes(unittest.TestCase):
          {"id": "open", "component": "data-grid", "settings": {"variant": "embedded", "density": "compact", "height": 320}, "inputs": {"id": "open", "url": "/d/open", "columns": ["code"]}}),
         ({"id": "head", "record": "/d/head", "fields": ["code"]},
          {"id": "head", "component": "record-view", "inputs": {"id": "head", "fields": ["code"]}, "bindings": {"record": {"source": "/d/head", "idField": "id", "id": "{{params.id}}"}}}),
+        ({"id": "find", "resetUrl": "/p/orders", "filters": [{"name": "q", "kind": "text"}, {"name": "state", "kind": "select", "source": "/d/order-states"},
+                                                             {"name": "shop", "value": "1", "source": "/d/shops", "valueField": "id", "labelField": "name"}]},
+         {"id": "find", "component": "page-filters", "inputs": {"id": "find", "resetUrl": "/p/orders", "fields": [
+             {"name": "q", "kind": "text", "value": "{{params.q}}"}, {"name": "state", "kind": "select", "value": "{{params.state}}"}, {"name": "shop", "value": "1"}]},
+          "bindings": {"filterOptions": [{"field": "state", "source": "/d/order-states", "valueField": "value"}, {"field": "shop", "source": "/d/shops", "valueField": "id", "labelField": "name"}]}}),
         ({"id": "lines", "table": "/d/lines", "columns": ["code"], "buttons": [{"key": "edit", "url": "/f/line/{id}"}, {"key": "close", "url": "/a/line-close"},
                                                                               {"key": "print", "url": "/a/line-print", "method": "get"}], "buttonsWidth": 140},
          {"id": "lines", "component": "def:related-table", "inputs": {"id": "lines", "url": "/d/lines", "idField": "id", "density": "compact", "columns": ["code", {

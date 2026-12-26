@@ -4,10 +4,11 @@ using Lines = PEMS.Application.Definitions.ModelFieldLines;
 namespace PEMS.Application.Definitions;
 
 /// <summary>
-/// SCRUM-1446: the short way to write a table, a grid or a record among the <c>parts</c> of a page, written out before the page is read, so the engine gets the same part as before:
+/// SCRUM-1446: the short way to write a table, a grid, a record or the filters among the <c>parts</c> of a page, written out before the page is read, so the engine gets the same part as before:
 /// <list type="bullet">
 /// <item>the part names in <c>table</c>, <c>grid</c> or <c>record</c> the address it shows, in place of its component; the settings, inputs and bindings such a part always has are the default;</item>
 /// <item>what else the component is given (columns, fields, title) stands on the part itself, and its id is the id of the part;</item>
+/// <item>the fields of the filters stand in <c>filters</c>; a field shows the value of the page of its own name, and names in <c>source</c> the address its choices are read from;</item>
 /// <item>the buttons of the rows stand in <c>buttons</c>, as in a list; one that names no method posts to an action (<c>/a/</c>) and opens anything else.</item>
 /// </list>
 /// A part that names its component stays as it is. tools/unify/part_shapes.py holds the same rules.
@@ -16,13 +17,15 @@ public static class PartShapes
 {
     private const string Component = "component", Settings = "settings", Inputs = "inputs", Bindings = "bindings", Id = "id", Columns = "columns", Method = "method";
     private const string Buttons = "buttons", ButtonsWidth = "buttonsWidth";
+    private const string Filters = "filters", Name = "name", Source = "source", ValueField = "valueField";
     private const int Wide = 260;   // the column of the buttons, as in a list
 
     private static readonly string[] Held = [Settings, Inputs, Bindings];
+    private static readonly string[] Choice = [Source, ValueField, "labelField", "searched"];   // what a field of the filters says of its choices
 
     // what a part says itself; everything else is what its component is given
     private static readonly CatalogInputs PartOwn = CatalogInputs.Of("page.instance");
-    private static readonly HashSet<string> Own = [.. PartOwn, "table", "grid", "record", "list", "blocks", "tiles", "source", Buttons, ButtonsWidth];
+    private static readonly HashSet<string> Own = [.. PartOwn, "table", "grid", "record", "list", "blocks", "tiles", Source, Filters, Buttons, ButtonsWidth];
 
     /// <summary>The regions of a page with every part written out; <paramref name="regions"/> itself is not changed.</summary>
     public static JsonNode WholeRegions(JsonNode regions)
@@ -57,8 +60,22 @@ public static class PartShapes
             return new() { [Component] = "data-grid", [Settings] = new JsonObject { ["variant"] = "embedded", ["density"] = "compact" }, [Inputs] = new JsonObject { ["url"] = grid } };
         if (Lines.Str(part["record"]) is { } record)
             return new() { [Component] = "record-view", [Bindings] = new JsonObject { ["record"] = new JsonObject { ["source"] = record, ["idField"] = "id", ["id"] = "{{params.id}}" } } };
+        if (part[Filters] is JsonArray fields)
+        {
+            var whole = new JsonObject { [Component] = "page-filters", [Inputs] = new JsonObject { ["fields"] = new JsonArray(fields.Select(Filter).ToArray()) } };
+            var choices = fields.OfType<JsonObject>().Where(f => f.ContainsKey(Source)).Select(ChoicesOf).ToArray();
+            if (choices.Length > 0) whole[Bindings] = new JsonObject { ["filterOptions"] = new JsonArray(choices) };
+            return whole;
+        }
         return null;
     }
+
+    // a field of the filters without its choices, with the value of the page of its name
+    private static JsonNode? Filter(JsonNode? written)
+        => written is JsonObject field ? Lines.Over(new JsonObject { ["value"] = $"{{{{params.{Lines.Str(field[Name])}}}}}" }, field.Where(p => !Choice.Contains(p.Key))) : written?.DeepClone();
+
+    private static JsonNode? ChoicesOf(JsonObject field)
+        => Lines.Over(new JsonObject { ["field"] = field[Name]?.DeepClone(), [ValueField] = "value" }, field.Where(p => Choice.Contains(p.Key)));
 
     private static void AddButtons(JsonObject part, JsonObject inputs)
     {

@@ -3,7 +3,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
-/// <summary>SCRUM-1446: a table, a grid and a record that are written short give the same part as before (tools/unify/test_part_shapes.py holds the same cases).</summary>
+/// <summary>SCRUM-1446: a table, a grid, a record and filters that are written short give the same part as before (tools/unify/test_part_shapes.py holds the same cases).</summary>
 public class PartShapesTests
 {
     private static JsonObject O(string json) => (JsonObject)JsonNode.Parse(json)!;
@@ -27,6 +27,16 @@ public class PartShapesTests
         """
         { "id": "head", "component": "record-view", "inputs": { "id": "head", "fields": [ "code" ] },
           "bindings": { "record": { "source": "/d/order-head", "idField": "id", "id": "{{params.id}}" } } }
+        """)]
+    // a field of the filters shows the value of the page of its name, and says itself where its choices are read
+    [InlineData("""
+        { "id": "find", "inputs": { "id": "order-filters", "resetUrl": "/p/orders" }, "filters": [
+          { "name": "q", "kind": "text" }, { "name": "state", "kind": "select", "source": "/d/order-states" }, { "name": "shop", "value": "1", "source": "/d/shops", "valueField": "id", "labelField": "name" } ] }
+        """,
+        """
+        { "id": "find", "component": "page-filters",
+          "inputs": { "id": "order-filters", "resetUrl": "/p/orders", "fields": [ { "name": "q", "kind": "text", "value": "{{params.q}}" }, { "name": "state", "kind": "select", "value": "{{params.state}}" }, { "name": "shop", "value": "1" } ] },
+          "bindings": { "filterOptions": [ { "field": "state", "source": "/d/order-states", "valueField": "value" }, { "field": "shop", "source": "/d/shops", "valueField": "id", "labelField": "name" } ] } }
         """)]
     // the buttons of the rows: an action is posted, anything else is opened, and a method that is written stays
     [InlineData("""
