@@ -15,26 +15,28 @@
     "model": {
       "module": "corp-strategy",
       "slug": "body-meeting",
-      "titleField": "meetingId",
-      "legacy": { "recordType": "corp-strategy-body-meeting" },
-      "origin": { "kind": "record-type", "key": "corp-strategy-body-meeting", "props": ["titleField", "fields", "permissions"] }
+      "titleField": "meeting",
+      "legacy": { "recordType": "corp-strategy-body-meeting", "columns": { "meetingId": "meeting", "decisionFa": "decision-fa" } },
+      "origin": { "kind": "model", "key": "corp-strategy.body-meeting", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff"] }
     },
     "menu": { "in": "corp-strategy", "order": 15, "key": "corp-strategy-body-meeting-link" },
     "fields": [
+      { "slug": "body", "type": "lookup", "title": { "fa": "نهاد", "en": "Body" }, "target": "corp-strategy.governance-body", "required": true },
+      { "slug": "meeting", "type": "lookup", "title": { "fa": "جلسه", "en": "Meeting" }, "target": "tasks.meeting", "required": true },
       {
-        "name": "body",
-        "type": "lookup",
-        "title": { "fa": "نهاد", "en": "Body" },
-        "target": "corp-strategy-governance-body",
-        "required": true,
-        "searchable": true,
-        "sortable": "asc"
+        "slug": "decision",
+        "type": "text",
+        "title": { "fa": "مصوبات (انگلیسی)", "en": "Decisions (English)" },
+        "multiline": true,
+        "maxLength": 2000,
+        "twin": "decision-fa"
       },
-      { "name": "meetingId", "type": "lookup", "title": { "fa": "جلسه", "en": "Meeting" }, "target": "tasks.meeting", "required": true },
-      { "name": "decision", "type": "text", "title": { "fa": "مصوبات (انگلیسی)", "en": "Decisions (English)" }, "multiline": true, "maxLength": 2000 },
-      { "name": "decisionFa", "type": "text", "title": { "fa": "مصوبات (فارسی)", "en": "Decisions (Persian)" }, "multiline": true, "maxLength": 2000 }
+      { "slug": "decision-fa", "type": "text", "title": { "fa": "مصوبات (فارسی)", "en": "Decisions (Persian)" }, "multiline": true, "maxLength": 2000 }
     ],
-    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" } },
+    "access": {
+      "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+    },
     "list": {
       "corp-strategy-body-meeting": {
         "title": { "fa": "جلسه‌ی نهاد", "en": "Body meeting" },
@@ -48,7 +50,8 @@
           "description": { "fa": "خواندن جدول جلسه‌ی نهاد", "en": "Reads the body meeting table" },
           "search": ["body"],
           "sort": ["body"],
-          "lookups": { "bodyName": "body.title", "meetingName": "meetingId.Title" }
+          "lookups": { "bodyName": "body.title", "meetingName": "meeting.Title" },
+          "as": { "meetingId": "meeting", "decisionFa": "decision-fa", "isActive": "is-active" }
         }
       }
     },
@@ -58,7 +61,12 @@
         "openIn": "dialog",
         "create": { "title": { "fa": "جلسه‌ی نهاد جدید", "en": "New body meeting" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: جلسه‌ی نهاد", "en": "Edit: Body meeting" }, "actionKey": "corp-strategy-body-meeting-update", "warnOnLeave": true },
-        "fields": ["body", { "name": "meetingId", "optionsFrom": "km-meeting-options" }, "decision", "decisionFa"]
+        "fields": [
+          { "name": "body", "optionsFrom": "corp-strategy-governance-body-options" },
+          { "name": "meeting", "optionsFrom": "km-meeting-options" },
+          "decision",
+          "decision-fa"
+        ]
       }
     },
     "detail": {

@@ -16,8 +16,22 @@
       "module": "corp-strategy",
       "slug": "factor",
       "titleField": "title",
-      "legacy": { "recordType": "corp-strategy-factor" },
-      "origin": { "kind": "record-type", "key": "corp-strategy-factor", "props": ["titleField", "fields", "permissions", "rules", "unique"] }
+      "legacy": {
+        "recordType": "corp-strategy-factor",
+        "columns": {
+          "swotType": "swot-type",
+          "cycleId": "cycle",
+          "factorGroup": "factor-group",
+          "factorGroupFa": "factor-group-fa",
+          "titleFa": "title-fa",
+          "evidenceFa": "evidence-fa",
+          "weightedBase": "weighted-base",
+          "surveyResponses": "survey-responses",
+          "surveyAgree": "survey-agree",
+          "surveyMean": "survey-mean"
+        }
+      },
+      "origin": { "kind": "model", "key": "corp-strategy.factor", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "rules", "unique"] }
     },
     "menu": {
       "links": [
@@ -27,27 +41,34 @@
       ]
     },
     "fields": [
-      { "name": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 10, "required": true, "unique": true, "searchable": true, "sortable": "asc" },
-      { "name": "swotType", "type": "lookup", "title": { "fa": "نوع", "en": "Type" }, "target": "corp-strategy-swot-type", "required": true },
+      { "slug": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 10, "required": true, "unique": true },
+      { "slug": "swot-type", "type": "lookup", "title": { "fa": "نوع", "en": "Type" }, "target": "corp-strategy.swot-type", "required": true },
       {
-        "name": "side",
+        "slug": "side",
         "type": "lookup",
         "title": { "fa": "سمت (داخلی یا خارجی)", "en": "Side (internal or external)" },
-        "target": "corp-strategy-factor-side",
+        "target": "corp-strategy.factor-side",
         "required": true
       },
-      { "name": "cycleId", "type": "lookup", "title": { "fa": "دوره‌ی برنامه‌ریزی", "en": "Planning cycle" }, "target": "corp-strategy-cycle" },
-      { "name": "perspective", "type": "lookup", "title": { "fa": "منظر", "en": "Perspective" }, "target": "corp-strategy-perspective", "required": true },
-      { "name": "factorGroup", "type": "text", "title": { "fa": "گروه عامل (انگلیسی)", "en": "Factor group (English)" }, "maxLength": 100 },
-      { "name": "factorGroupFa", "type": "text", "title": { "fa": "گروه عامل (فارسی)", "en": "Factor group (Persian)" }, "maxLength": 100 },
-      { "name": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 400, "required": true, "searchable": true },
-      { "name": "titleFa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" }, "maxLength": 400, "required": true, "searchable": true },
-      { "name": "source", "type": "text", "title": { "fa": "منبع شناسایی", "en": "Source" }, "maxLength": 400 },
-      { "name": "evidence", "type": "text", "title": { "fa": "شواهد (انگلیسی)", "en": "Evidence (English)" }, "multiline": true, "maxLength": 2000 },
-      { "name": "evidenceFa", "type": "text", "title": { "fa": "شواهد (فارسی)", "en": "Evidence (Persian)" }, "multiline": true, "maxLength": 2000 },
-      { "name": "confirmations", "type": "number", "title": { "fa": "تعداد تأیید (تأییدشده)", "en": "Confirmations (confirmed)" }, "min": 0 },
+      { "slug": "cycle", "type": "lookup", "title": { "fa": "دوره‌ی برنامه‌ریزی", "en": "Planning cycle" }, "target": "corp-strategy.cycle" },
+      { "slug": "perspective", "type": "lookup", "title": { "fa": "منظر", "en": "Perspective" }, "target": "corp-strategy.perspective", "required": true },
+      { "slug": "factor-group", "type": "text", "title": { "fa": "گروه عامل (انگلیسی)", "en": "Factor group (English)" }, "maxLength": 100, "twin": "factor-group-fa" },
+      { "slug": "factor-group-fa", "type": "text", "title": { "fa": "گروه عامل (فارسی)", "en": "Factor group (Persian)" }, "maxLength": 100 },
+      { "slug": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 400, "required": true, "twin": "title-fa" },
+      { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" }, "maxLength": 400, "required": true },
+      { "slug": "source", "type": "text", "title": { "fa": "منبع شناسایی", "en": "Source" }, "maxLength": 400 },
       {
-        "name": "rating",
+        "slug": "evidence",
+        "type": "text",
+        "title": { "fa": "شواهد (انگلیسی)", "en": "Evidence (English)" },
+        "multiline": true,
+        "maxLength": 2000,
+        "twin": "evidence-fa"
+      },
+      { "slug": "evidence-fa", "type": "text", "title": { "fa": "شواهد (فارسی)", "en": "Evidence (Persian)" }, "multiline": true, "maxLength": 2000 },
+      { "slug": "confirmations", "type": "number", "title": { "fa": "تعداد تأیید (تأییدشده)", "en": "Confirmations (confirmed)" }, "min": 0 },
+      {
+        "slug": "rating",
         "type": "decimal",
         "title": { "fa": "رتبه‌ی تأییدشده (۱ تا ۴)", "en": "Confirmed rating (1-4)" },
         "precision": 4,
@@ -56,40 +77,40 @@
         "max": 4
       },
       {
-        "name": "weightedBase",
+        "slug": "weighted-base",
         "type": "decimal",
         "title": { "fa": "تأیید × رتبه", "en": "Confirmations × rating" },
         "precision": 18,
         "scale": 4,
-        "compute": "values.confirmations == null or values.rating == null ? null : values.confirmations * values.rating"
+        "formula": "values.confirmations == null or values.rating == null ? null : values.confirmations * values.rating"
       },
       {
-        "name": "surveyResponses",
+        "slug": "survey-responses",
         "type": "number",
         "title": { "fa": "تعداد پاسخ نظرسنجی", "en": "Survey answers" },
-        "rollup": { "recordType": "corp-strategy-survey-response", "parent": "factorId", "measure": "count", "where": { "isActive": true } }
+        "rollup": { "recordType": "corp-strategy.survey-response", "parent": "factor", "measure": "count", "where": { "is-active": true } }
       },
       {
-        "name": "surveyAgree",
+        "slug": "survey-agree",
         "type": "number",
         "title": { "fa": "تأیید در نظرسنجی", "en": "Agreeing answers" },
-        "rollup": { "recordType": "corp-strategy-survey-response", "parent": "factorId", "measure": "count", "where": { "isActive": true, "agree": true } }
+        "rollup": { "recordType": "corp-strategy.survey-response", "parent": "factor", "measure": "count", "where": { "is-active": true, "agree": true } }
       },
       {
-        "name": "surveyMean",
+        "slug": "survey-mean",
         "type": "decimal",
         "title": { "fa": "میانگین رتبه‌ی نظرسنجی", "en": "Survey mean rating" },
         "precision": 6,
         "scale": 2,
-        "rollup": { "recordType": "corp-strategy-survey-response", "parent": "factorId", "measure": "avg", "field": "rating", "where": { "isActive": true } }
+        "rollup": { "recordType": "corp-strategy.survey-response", "parent": "factor", "measure": "avg", "field": "rating", "where": { "is-active": true } }
       }
     ],
     "rules": {
       "validation": [
         {
-          "when": "((lookups.type.recordKey == 'S' || lookups.type.recordKey == 'W') && lookups.side.recordKey != 'INTERNAL') || ((lookups.type.recordKey == 'O' || lookups.type.recordKey == 'T') && lookups.side.recordKey != 'EXTERNAL')",
+          "when": "((lookups.type['record-key'] == 'S' || lookups.type['record-key'] == 'W') && lookups.side['record-key'] != 'INTERNAL') || ((lookups.type['record-key'] == 'O' || lookups.type['record-key'] == 'T') && lookups.side['record-key'] != 'EXTERNAL')",
           "field": "side",
-          "lookups": { "type": "swotType", "side": "side" },
+          "lookups": { "type": "swot-type", "side": "side" },
           "message": {
             "fa": "سمت عامل با نوع آن نمی‌خواند: قوت و ضعف داخلی‌اند، فرصت و تهدید خارجی.",
             "en": "The side does not fit the type: strengths and weaknesses are internal, opportunities and threats external."
@@ -98,7 +119,10 @@
       ],
       "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }]
     },
-    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" } },
+    "access": {
+      "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+    },
     "list": {
       "corp-strategy-factor": {
         "title": { "fa": "عامل SWOT", "en": "SWOT factor" },
@@ -120,9 +144,22 @@
         "rows": {
           "title": { "fa": "ردیف‌های عامل SWOT", "en": "SWOT factor rows" },
           "description": { "fa": "خواندن جدول عامل SWOT", "en": "Reads the swot factor table" },
-          "search": ["code", "title", "titleFa"],
+          "search": ["code", "title", "title-fa"],
           "sort": ["code"],
-          "lookups": { "swotTypeName": "swotType.title", "sideName": "side.title", "cycleName": "cycleId.title", "perspectiveName": "perspective.title" }
+          "lookups": { "swotTypeName": "swot-type.title", "sideName": "side.title", "cycleName": "cycle.title", "perspectiveName": "perspective.title" },
+          "as": {
+            "swotType": "swot-type",
+            "cycleId": "cycle",
+            "factorGroup": "factor-group",
+            "factorGroupFa": "factor-group-fa",
+            "titleFa": "title-fa",
+            "evidenceFa": "evidence-fa",
+            "weightedBase": "weighted-base",
+            "surveyResponses": "survey-responses",
+            "surveyAgree": "survey-agree",
+            "surveyMean": "survey-mean",
+            "isActive": "is-active"
+          }
         }
       }
     },
@@ -134,17 +171,17 @@
         "edit": { "title": { "fa": "ویرایش: عامل SWOT", "en": "Edit: SWOT factor" }, "actionKey": "corp-strategy-factor-update", "warnOnLeave": true },
         "fields": [
           "code",
-          "swotType",
-          "side",
-          "cycleId",
-          "perspective",
-          "factorGroup",
-          "factorGroupFa",
+          { "name": "swot-type", "optionsFrom": "corp-strategy-swot-type-options" },
+          { "name": "side", "optionsFrom": "corp-strategy-factor-side-options" },
+          "cycle",
+          { "name": "perspective", "optionsFrom": "corp-strategy-perspective-options" },
+          "factor-group",
+          "factor-group-fa",
           "title",
-          "titleFa",
+          "title-fa",
           "source",
           "evidence",
-          "evidenceFa",
+          "evidence-fa",
           "confirmations",
           "rating"
         ]
@@ -455,7 +492,7 @@
               { "name": "rating", "fn": "avg", "field": "rating" },
               { "name": "score", "fn": "expr", "expr": "measures.weight == null or measures.rating == null ? null : round(measures.weight * measures.rating, 4)" }
             ],
-            "where": { "isActive": true, "side": "EXTERNAL" },
+            "where": { "is-active": true, "side": "EXTERNAL" },
             "groupBy": ["code"]
           },
           "corp-strategy-efe-total": {
@@ -463,11 +500,11 @@
             "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
             "provider": "record-aggregate",
             "measures": [
-              { "name": "score", "fn": "sum", "field": "weightedBase" },
+              { "name": "score", "fn": "sum", "field": "weighted-base" },
               { "name": "confirmations", "fn": "sum", "field": "confirmations" },
               { "name": "value", "fn": "ratio", "of": "score", "by": "confirmations" }
             ],
-            "where": { "isActive": true, "side": "EXTERNAL" }
+            "where": { "is-active": true, "side": "EXTERNAL" }
           },
           "corp-strategy-ife-factors": {
             "title": { "fa": "وزن عوامل IFE", "en": "IFE factor weights" },
@@ -479,7 +516,7 @@
               { "name": "rating", "fn": "avg", "field": "rating" },
               { "name": "score", "fn": "expr", "expr": "measures.weight == null or measures.rating == null ? null : round(measures.weight * measures.rating, 4)" }
             ],
-            "where": { "isActive": true, "side": "INTERNAL" },
+            "where": { "is-active": true, "side": "INTERNAL" },
             "groupBy": ["code"]
           },
           "corp-strategy-ife-total": {
@@ -487,11 +524,11 @@
             "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
             "provider": "record-aggregate",
             "measures": [
-              { "name": "score", "fn": "sum", "field": "weightedBase" },
+              { "name": "score", "fn": "sum", "field": "weighted-base" },
               { "name": "confirmations", "fn": "sum", "field": "confirmations" },
               { "name": "value", "fn": "ratio", "of": "score", "by": "confirmations" }
             ],
-            "where": { "isActive": true, "side": "INTERNAL" }
+            "where": { "is-active": true, "side": "INTERNAL" }
           }
         }
       },
@@ -586,34 +623,86 @@
           "corp-strategy-swot-o": {
             "title": { "fa": "عوامل SWOT: فرصت‌ها", "en": "SWOT factors: Opportunities" },
             "description": { "fa": "عوامل فعال از نوع فرصت‌ها", "en": "Active factors of type opportunities" },
-            "search": ["code", "title", "titleFa"],
+            "search": ["code", "title", "title-fa"],
             "sort": ["code"],
-            "where": { "isActive": true, "swotType": "O" },
-            "lookups": { "sideName": "side.title", "cycleName": "cycleId.title", "perspectiveName": "perspective.title" }
+            "where": { "is-active": true, "swot-type": "O" },
+            "lookups": { "sideName": "side.title", "cycleName": "cycle.title", "perspectiveName": "perspective.title" },
+            "as": {
+              "swotType": "swot-type",
+              "cycleId": "cycle",
+              "factorGroup": "factor-group",
+              "factorGroupFa": "factor-group-fa",
+              "titleFa": "title-fa",
+              "evidenceFa": "evidence-fa",
+              "weightedBase": "weighted-base",
+              "surveyResponses": "survey-responses",
+              "surveyAgree": "survey-agree",
+              "surveyMean": "survey-mean",
+              "isActive": "is-active"
+            }
           },
           "corp-strategy-swot-s": {
             "title": { "fa": "عوامل SWOT: نقاط قوت", "en": "SWOT factors: Strengths" },
             "description": { "fa": "عوامل فعال از نوع نقاط قوت", "en": "Active factors of type strengths" },
-            "search": ["code", "title", "titleFa"],
+            "search": ["code", "title", "title-fa"],
             "sort": ["code"],
-            "where": { "isActive": true, "swotType": "S" },
-            "lookups": { "sideName": "side.title", "cycleName": "cycleId.title", "perspectiveName": "perspective.title" }
+            "where": { "is-active": true, "swot-type": "S" },
+            "lookups": { "sideName": "side.title", "cycleName": "cycle.title", "perspectiveName": "perspective.title" },
+            "as": {
+              "swotType": "swot-type",
+              "cycleId": "cycle",
+              "factorGroup": "factor-group",
+              "factorGroupFa": "factor-group-fa",
+              "titleFa": "title-fa",
+              "evidenceFa": "evidence-fa",
+              "weightedBase": "weighted-base",
+              "surveyResponses": "survey-responses",
+              "surveyAgree": "survey-agree",
+              "surveyMean": "survey-mean",
+              "isActive": "is-active"
+            }
           },
           "corp-strategy-swot-t": {
             "title": { "fa": "عوامل SWOT: تهدیدها", "en": "SWOT factors: Threats" },
             "description": { "fa": "عوامل فعال از نوع تهدیدها", "en": "Active factors of type threats" },
-            "search": ["code", "title", "titleFa"],
+            "search": ["code", "title", "title-fa"],
             "sort": ["code"],
-            "where": { "isActive": true, "swotType": "T" },
-            "lookups": { "sideName": "side.title", "cycleName": "cycleId.title", "perspectiveName": "perspective.title" }
+            "where": { "is-active": true, "swot-type": "T" },
+            "lookups": { "sideName": "side.title", "cycleName": "cycle.title", "perspectiveName": "perspective.title" },
+            "as": {
+              "swotType": "swot-type",
+              "cycleId": "cycle",
+              "factorGroup": "factor-group",
+              "factorGroupFa": "factor-group-fa",
+              "titleFa": "title-fa",
+              "evidenceFa": "evidence-fa",
+              "weightedBase": "weighted-base",
+              "surveyResponses": "survey-responses",
+              "surveyAgree": "survey-agree",
+              "surveyMean": "survey-mean",
+              "isActive": "is-active"
+            }
           },
           "corp-strategy-swot-w": {
             "title": { "fa": "عوامل SWOT: نقاط ضعف", "en": "SWOT factors: Weaknesses" },
             "description": { "fa": "عوامل فعال از نوع نقاط ضعف", "en": "Active factors of type weaknesses" },
-            "search": ["code", "title", "titleFa"],
+            "search": ["code", "title", "title-fa"],
             "sort": ["code"],
-            "where": { "isActive": true, "swotType": "W" },
-            "lookups": { "sideName": "side.title", "cycleName": "cycleId.title", "perspectiveName": "perspective.title" }
+            "where": { "is-active": true, "swot-type": "W" },
+            "lookups": { "sideName": "side.title", "cycleName": "cycle.title", "perspectiveName": "perspective.title" },
+            "as": {
+              "swotType": "swot-type",
+              "cycleId": "cycle",
+              "factorGroup": "factor-group",
+              "factorGroupFa": "factor-group-fa",
+              "titleFa": "title-fa",
+              "evidenceFa": "evidence-fa",
+              "weightedBase": "weighted-base",
+              "surveyResponses": "survey-responses",
+              "surveyAgree": "survey-agree",
+              "surveyMean": "survey-mean",
+              "isActive": "is-active"
+            }
           }
         }
       }

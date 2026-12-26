@@ -16,28 +16,30 @@
       "module": "corp-strategy",
       "slug": "body-member",
       "titleField": "post",
-      "legacy": { "recordType": "corp-strategy-body-member" },
-      "origin": { "kind": "record-type", "key": "corp-strategy-body-member", "props": ["titleField", "fields", "permissions"] }
+      "legacy": { "recordType": "corp-strategy-body-member", "columns": { "postFa": "post-fa", "bodyRole": "body-role", "bodyRoleFa": "body-role-fa", "basisFa": "basis-fa" } },
+      "origin": { "kind": "model", "key": "corp-strategy.body-member", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff"] }
     },
     "menu": { "in": "corp-strategy", "order": 14, "key": "corp-strategy-body-member-link" },
     "fields": [
+      { "slug": "body", "type": "lookup", "title": { "fa": "نهاد", "en": "Body" }, "target": "corp-strategy.governance-body", "required": true },
+      { "slug": "post", "type": "text", "title": { "fa": "سمت (انگلیسی)", "en": "Post (English)" }, "maxLength": 200, "required": true, "twin": "post-fa" },
+      { "slug": "post-fa", "type": "text", "title": { "fa": "سمت (فارسی)", "en": "Post (Persian)" }, "maxLength": 200, "required": true },
+      { "slug": "body-role", "type": "text", "title": { "fa": "نقش (انگلیسی)", "en": "Role (English)" }, "maxLength": 100, "twin": "body-role-fa" },
+      { "slug": "body-role-fa", "type": "text", "title": { "fa": "نقش (فارسی)", "en": "Role (Persian)" }, "maxLength": 100 },
       {
-        "name": "body",
-        "type": "lookup",
-        "title": { "fa": "نهاد", "en": "Body" },
-        "target": "corp-strategy-governance-body",
-        "required": true,
-        "searchable": true,
-        "sortable": "asc"
+        "slug": "basis",
+        "type": "text",
+        "title": { "fa": "مبنای عضویت (انگلیسی)", "en": "Basis of membership (English)" },
+        "multiline": true,
+        "maxLength": 2000,
+        "twin": "basis-fa"
       },
-      { "name": "post", "type": "text", "title": { "fa": "سمت (انگلیسی)", "en": "Post (English)" }, "maxLength": 200, "required": true },
-      { "name": "postFa", "type": "text", "title": { "fa": "سمت (فارسی)", "en": "Post (Persian)" }, "maxLength": 200, "required": true },
-      { "name": "bodyRole", "type": "text", "title": { "fa": "نقش (انگلیسی)", "en": "Role (English)" }, "maxLength": 100 },
-      { "name": "bodyRoleFa", "type": "text", "title": { "fa": "نقش (فارسی)", "en": "Role (Persian)" }, "maxLength": 100 },
-      { "name": "basis", "type": "text", "title": { "fa": "مبنای عضویت (انگلیسی)", "en": "Basis of membership (English)" }, "multiline": true, "maxLength": 2000 },
-      { "name": "basisFa", "type": "text", "title": { "fa": "مبنای عضویت (فارسی)", "en": "Basis of membership (Persian)" }, "multiline": true, "maxLength": 2000 }
+      { "slug": "basis-fa", "type": "text", "title": { "fa": "مبنای عضویت (فارسی)", "en": "Basis of membership (Persian)" }, "multiline": true, "maxLength": 2000 }
     ],
-    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" } },
+    "access": {
+      "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+    },
     "list": {
       "corp-strategy-body-member": {
         "title": { "fa": "عضو نهاد", "en": "Body member" },
@@ -51,7 +53,8 @@
           "description": { "fa": "خواندن جدول عضو نهاد", "en": "Reads the body member table" },
           "search": ["body"],
           "sort": ["body"],
-          "lookups": { "bodyName": "body.title" }
+          "lookups": { "bodyName": "body.title" },
+          "as": { "postFa": "post-fa", "bodyRole": "body-role", "bodyRoleFa": "body-role-fa", "basisFa": "basis-fa", "isActive": "is-active" }
         }
       }
     },
@@ -61,7 +64,7 @@
         "openIn": "dialog",
         "create": { "title": { "fa": "عضو نهاد جدید", "en": "New body member" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: عضو نهاد", "en": "Edit: Body member" }, "actionKey": "corp-strategy-body-member-update", "warnOnLeave": true },
-        "fields": ["body", "post", "postFa", "bodyRole", "bodyRoleFa", "basis", "basisFa"]
+        "fields": [{ "name": "body", "optionsFrom": "corp-strategy-governance-body-options" }, "post", "post-fa", "body-role", "body-role-fa", "basis", "basis-fa"]
       }
     },
     "detail": {

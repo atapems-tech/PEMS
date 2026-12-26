@@ -16,22 +16,35 @@
       "module": "corp-strategy",
       "slug": "trend",
       "titleField": "title",
-      "legacy": { "recordType": "corp-strategy-trend" },
-      "origin": { "kind": "record-type", "key": "corp-strategy-trend", "props": ["titleField", "fields", "permissions"] }
+      "legacy": { "recordType": "corp-strategy-trend", "columns": { "titleFa": "title-fa", "displayOrder": "display-order" } },
+      "origin": { "kind": "model", "key": "corp-strategy.trend", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff"] }
     },
     "fields": [
-      { "name": "code", "type": "text", "maxLength": 30, "required": true, "unique": true, "title": { "fa": "کد", "en": "Code" } },
-      { "name": "title", "type": "text", "maxLength": 200, "required": true, "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" } },
-      { "name": "titleFa", "type": "text", "maxLength": 200, "required": true, "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" } },
-      { "name": "displayOrder", "type": "number", "title": { "fa": "ترتیب نمایش", "en": "Display order" } }
+      { "slug": "code", "type": "text", "maxLength": 30, "required": true, "unique": true, "title": { "fa": "کد", "en": "Code" } },
+      { "slug": "title", "type": "text", "maxLength": 200, "required": true, "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "twin": "title-fa" },
+      { "slug": "title-fa", "type": "text", "maxLength": 200, "required": true, "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" } },
+      { "slug": "display-order", "type": "number", "title": { "fa": "ترتیب نمایش", "en": "Display order" } }
     ],
-    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" } },
+    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }] },
+    "access": {
+      "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" },
+      "derivedOff": ["delete", "export", "toggle", "transition"]
+    },
     "sources": {
       "corp-strategy-trend-options": {
         "version": 1,
         "title": { "fa": "گزینه‌های روند", "en": "Trend options" },
         "description": { "fa": "گزینه‌های فهرست مقادیر", "en": "Choices of a value list" },
-        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "corp-strategy-trend", "label": "title", "order": "displayOrder" } }
+        "payload": {
+          "kind": "provider",
+          "provider": "record-options",
+          "parameters": {
+            "recordType": "corp-strategy.trend",
+            "label": "title",
+            "order": "display-order",
+            "as": { "titleFa": "title-fa", "displayOrder": "display-order", "isActive": "is-active" }
+          }
+        }
       }
     }
   }

@@ -15,25 +15,39 @@
     "model": {
       "module": "corp-strategy",
       "slug": "statement",
-      "titleField": "unitCode",
-      "legacy": { "recordType": "corp-strategy-statement" },
-      "origin": { "kind": "record-type", "key": "corp-strategy-statement", "props": ["titleField", "fields", "permissions"] }
+      "titleField": "unit-code",
+      "legacy": {
+        "recordType": "corp-strategy-statement",
+        "columns": {
+          "unitCode": "unit-code",
+          "unitId": "unit",
+          "kpiPrefix": "kpi-prefix",
+          "visionFa": "vision-fa",
+          "missionFa": "mission-fa",
+          "valuesFa": "values-fa",
+          "policyFa": "policy-fa"
+        }
+      },
+      "origin": { "kind": "model", "key": "corp-strategy.statement", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff"] }
     },
     "menu": { "in": "corp-strategy", "order": 11, "key": "corp-strategy-statement-link" },
     "fields": [
-      { "name": "unitCode", "type": "text", "title": { "fa": "کد واحد", "en": "Unit code" }, "maxLength": 30, "searchable": true, "sortable": "asc" },
-      { "name": "unitId", "type": "lookup", "title": { "fa": "واحد سازمانی", "en": "Organisation unit" }, "target": "entity:Department" },
-      { "name": "kpiPrefix", "type": "text", "title": { "fa": "پیشوند بانک شاخص واحد", "en": "Indicator bank prefix of the unit" }, "maxLength": 20 },
-      { "name": "vision", "type": "text", "title": { "fa": "چشم‌انداز (انگلیسی)", "en": "Vision (English)" }, "multiline": true, "maxLength": 2000 },
-      { "name": "visionFa", "type": "text", "title": { "fa": "چشم‌انداز (فارسی)", "en": "Vision (Persian)" }, "multiline": true, "maxLength": 2000 },
-      { "name": "mission", "type": "text", "title": { "fa": "مأموریت (انگلیسی)", "en": "Mission (English)" }, "multiline": true, "maxLength": 2000 },
-      { "name": "missionFa", "type": "text", "title": { "fa": "مأموریت (فارسی)", "en": "Mission (Persian)" }, "multiline": true, "maxLength": 2000 },
-      { "name": "values", "type": "text", "title": { "fa": "ارزش‌ها (انگلیسی)", "en": "Values (English)" }, "multiline": true, "maxLength": 2000 },
-      { "name": "valuesFa", "type": "text", "title": { "fa": "ارزش‌ها (فارسی)", "en": "Values (Persian)" }, "multiline": true, "maxLength": 2000 },
-      { "name": "policy", "type": "text", "title": { "fa": "خط‌مشی (انگلیسی)", "en": "Policy (English)" }, "multiline": true, "maxLength": 2000 },
-      { "name": "policyFa", "type": "text", "title": { "fa": "خط‌مشی (فارسی)", "en": "Policy (Persian)" }, "multiline": true, "maxLength": 2000 }
+      { "slug": "unit-code", "type": "text", "title": { "fa": "کد واحد", "en": "Unit code" }, "maxLength": 30 },
+      { "slug": "unit", "type": "lookup", "title": { "fa": "واحد سازمانی", "en": "Organisation unit" }, "target": "entity:Department" },
+      { "slug": "kpi-prefix", "type": "text", "title": { "fa": "پیشوند بانک شاخص واحد", "en": "Indicator bank prefix of the unit" }, "maxLength": 20 },
+      { "slug": "vision", "type": "text", "title": { "fa": "چشم‌انداز (انگلیسی)", "en": "Vision (English)" }, "multiline": true, "maxLength": 2000, "twin": "vision-fa" },
+      { "slug": "vision-fa", "type": "text", "title": { "fa": "چشم‌انداز (فارسی)", "en": "Vision (Persian)" }, "multiline": true, "maxLength": 2000 },
+      { "slug": "mission", "type": "text", "title": { "fa": "مأموریت (انگلیسی)", "en": "Mission (English)" }, "multiline": true, "maxLength": 2000, "twin": "mission-fa" },
+      { "slug": "mission-fa", "type": "text", "title": { "fa": "مأموریت (فارسی)", "en": "Mission (Persian)" }, "multiline": true, "maxLength": 2000 },
+      { "slug": "values", "type": "text", "title": { "fa": "ارزش‌ها (انگلیسی)", "en": "Values (English)" }, "multiline": true, "maxLength": 2000, "twin": "values-fa" },
+      { "slug": "values-fa", "type": "text", "title": { "fa": "ارزش‌ها (فارسی)", "en": "Values (Persian)" }, "multiline": true, "maxLength": 2000 },
+      { "slug": "policy", "type": "text", "title": { "fa": "خط‌مشی (انگلیسی)", "en": "Policy (English)" }, "multiline": true, "maxLength": 2000, "twin": "policy-fa" },
+      { "slug": "policy-fa", "type": "text", "title": { "fa": "خط‌مشی (فارسی)", "en": "Policy (Persian)" }, "multiline": true, "maxLength": 2000 }
     ],
-    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" } },
+    "access": {
+      "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+    },
     "list": {
       "corp-strategy-statement": {
         "title": { "fa": "ارکان جهت‌ساز", "en": "Direction statement" },
@@ -45,9 +59,19 @@
         "rows": {
           "title": { "fa": "ردیف‌های ارکان جهت‌ساز", "en": "Direction statement rows" },
           "description": { "fa": "خواندن جدول ارکان جهت‌ساز", "en": "Reads the direction statement table" },
-          "search": ["unitCode"],
-          "sort": ["unitCode"],
-          "lookups": { "unitName": "unitId.Name" }
+          "search": ["unit-code"],
+          "sort": ["unit-code"],
+          "lookups": { "unitName": "unit.Name" },
+          "as": {
+            "unitCode": "unit-code",
+            "unitId": "unit",
+            "kpiPrefix": "kpi-prefix",
+            "visionFa": "vision-fa",
+            "missionFa": "mission-fa",
+            "valuesFa": "values-fa",
+            "policyFa": "policy-fa",
+            "isActive": "is-active"
+          }
         }
       }
     },
@@ -61,17 +85,17 @@
         "create": { "title": { "fa": "ارکان جهت‌ساز جدید", "en": "New direction statement" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: ارکان جهت‌ساز", "en": "Edit: Direction statement" }, "actionKey": "corp-strategy-statement-update", "warnOnLeave": true },
         "fields": [
-          "unitCode",
-          { "name": "unitId", "optionsFrom": "corp-strategy-department-options" },
-          "kpiPrefix",
+          "unit-code",
+          { "name": "unit", "optionsFrom": "corp-strategy-department-options" },
+          "kpi-prefix",
           "vision",
-          "visionFa",
+          "vision-fa",
           "mission",
-          "missionFa",
+          "mission-fa",
           "values",
-          "valuesFa",
+          "values-fa",
           "policy",
-          "policyFa"
+          "policy-fa"
         ]
       }
     },

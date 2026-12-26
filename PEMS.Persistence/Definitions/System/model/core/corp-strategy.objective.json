@@ -16,8 +16,21 @@
       "module": "corp-strategy",
       "slug": "objective",
       "titleField": "title",
-      "legacy": { "recordType": "corp-strategy-objective" },
-      "origin": { "kind": "record-type", "key": "corp-strategy-objective", "props": ["titleField", "fields", "permissions", "unique"] }
+      "workflow": "approval",
+      "legacy": {
+        "recordType": "corp-strategy-objective",
+        "columns": {
+          "titleFa": "title-fa",
+          "macroStrategyId": "macro-strategy",
+          "indicatorCode": "indicator-code",
+          "indicatorId": "indicator",
+          "unitOfMeasure": "unit-of-measure",
+          "approvedWeight": "approved-weight",
+          "swotImportance": "swot-importance",
+          "unitImportance": "unit-importance"
+        }
+      },
+      "origin": { "kind": "model", "key": "corp-strategy.objective", "props": ["titleField", "fields", "workflow", "legacy", "permissions", "derivedOff", "unique"] }
     },
     "menu": {
       "links": [
@@ -26,19 +39,19 @@
       ]
     },
     "fields": [
-      { "name": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 10, "required": true, "unique": true, "searchable": true, "sortable": "asc" },
-      { "name": "perspective", "type": "lookup", "title": { "fa": "منظر", "en": "Perspective" }, "target": "corp-strategy-perspective", "required": true },
-      { "name": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 400, "required": true, "searchable": true },
-      { "name": "titleFa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" }, "maxLength": 400, "required": true, "searchable": true },
-      { "name": "macroStrategyId", "type": "lookup", "title": { "fa": "استراتژی کلان", "en": "Macro strategy" }, "target": "corp-strategy-macro-strategy" },
-      { "name": "indicatorCode", "type": "text", "title": { "fa": "کد شاخص", "en": "Indicator code" }, "maxLength": 40, "searchable": true },
-      { "name": "indicatorId", "type": "lookup", "title": { "fa": "شاخص (بانک شاخص‌ها)", "en": "Indicator (indicator bank)" }, "target": "indicators.indicator" },
-      { "name": "unitOfMeasure", "type": "text", "title": { "fa": "واحد اندازه‌گیری", "en": "Unit of measure" }, "maxLength": 20 },
-      { "name": "direction", "type": "lookup", "title": { "fa": "جهت", "en": "Direction" }, "target": "corp-strategy-direction", "required": true },
-      { "name": "baseline", "type": "decimal", "title": { "fa": "مبنا", "en": "Baseline" }, "precision": 18, "scale": 4 },
-      { "name": "approvedWeight", "type": "number", "title": { "fa": "وزن مصوب", "en": "Approved weight" }, "min": 0, "max": 100 },
+      { "slug": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 10, "required": true, "unique": true },
+      { "slug": "perspective", "type": "lookup", "title": { "fa": "منظر", "en": "Perspective" }, "target": "corp-strategy.perspective", "required": true },
+      { "slug": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 400, "required": true, "twin": "title-fa" },
+      { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" }, "maxLength": 400, "required": true },
+      { "slug": "macro-strategy", "type": "lookup", "title": { "fa": "استراتژی کلان", "en": "Macro strategy" }, "target": "corp-strategy.macro-strategy" },
+      { "slug": "indicator-code", "type": "text", "title": { "fa": "کد شاخص", "en": "Indicator code" }, "maxLength": 40 },
+      { "slug": "indicator", "type": "lookup", "title": { "fa": "شاخص (بانک شاخص‌ها)", "en": "Indicator (indicator bank)" }, "target": "indicators.indicator" },
+      { "slug": "unit-of-measure", "type": "text", "title": { "fa": "واحد اندازه‌گیری", "en": "Unit of measure" }, "maxLength": 20 },
+      { "slug": "direction", "type": "lookup", "title": { "fa": "جهت", "en": "Direction" }, "target": "corp-strategy.direction", "required": true },
+      { "slug": "baseline", "type": "decimal", "title": { "fa": "مبنا", "en": "Baseline" }, "precision": 18, "scale": 4 },
+      { "slug": "approved-weight", "type": "number", "title": { "fa": "وزن مصوب", "en": "Approved weight" }, "min": 0, "max": 100 },
       {
-        "name": "swotImportance",
+        "slug": "swot-importance",
         "type": "decimal",
         "title": { "fa": "اهمیت SWOT (جمع وزن عوامل پوشش‌داده‌شده)", "en": "SWOT importance (sum of the weights of the factors addressed)" },
         "precision": 9,
@@ -46,17 +59,20 @@
         "min": 0
       },
       {
-        "name": "unitImportance",
+        "slug": "unit-importance",
         "type": "decimal",
         "title": { "fa": "میانگین اهمیت از دید واحدها", "en": "Mean importance by the units" },
         "precision": 6,
         "scale": 2,
-        "rollup": { "recordType": "corp-strategy-unit-importance", "parent": "objectiveId", "measure": "avg", "field": "score", "where": { "isActive": true } }
+        "rollup": { "recordType": "corp-strategy.unit-importance", "parent": "objective", "measure": "avg", "field": "score", "where": { "is-active": true } }
       },
-      { "name": "status", "type": "status", "title": { "fa": "وضعیت تصویب", "en": "Approval status" }, "workflow": "corp-strategy.objective" }
+      { "slug": "status", "type": "status", "title": { "fa": "وضعیت تصویب", "en": "Approval status" } }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }] },
-    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" } },
+    "access": {
+      "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+    },
     "list": {
       "corp-strategy-objective": {
         "title": { "fa": "هدف راهبردی", "en": "Strategic objective" },
@@ -78,13 +94,19 @@
         "rows": {
           "title": { "fa": "ردیف‌های هدف راهبردی", "en": "Strategic objective rows" },
           "description": { "fa": "خواندن جدول هدف راهبردی", "en": "Reads the strategic objective table" },
-          "search": ["code", "title", "titleFa", "indicatorCode"],
+          "search": ["code", "title", "title-fa", "indicator-code"],
           "sort": ["code"],
-          "lookups": {
-            "perspectiveName": "perspective.title",
-            "macroStrategyName": "macroStrategyId.title",
-            "indicatorName": "indicatorId.name",
-            "directionName": "direction.title"
+          "lookups": { "perspectiveName": "perspective.title", "macroStrategyName": "macro-strategy.title", "indicatorName": "indicator.name", "directionName": "direction.title" },
+          "as": {
+            "titleFa": "title-fa",
+            "macroStrategyId": "macro-strategy",
+            "indicatorCode": "indicator-code",
+            "indicatorId": "indicator",
+            "unitOfMeasure": "unit-of-measure",
+            "approvedWeight": "approved-weight",
+            "swotImportance": "swot-importance",
+            "unitImportance": "unit-importance",
+            "isActive": "is-active"
           }
         }
       }
@@ -102,49 +124,23 @@
           "save": {
             "title": { "fa": "ثبت هدف راهبردی", "en": "Add strategic objective" },
             "description": { "fa": "ذخیره‌ی هدف راهبردی جدید", "en": "Saves a new strategic objective" },
-            "success": { "fa": "هدف راهبردی ثبت شد.", "en": "Strategic objective saved." },
-            "redirect": "/p/corp-strategy-objective",
-            "steps": [
-              {
-                "handler": "record.create",
-                "as": "rec",
-                "parameters": {
-                  "recordType": "corp-strategy-objective",
-                  "map": {
-                    "code": "code",
-                    "perspective": "perspective",
-                    "title": "title",
-                    "titleFa": "titleFa",
-                    "macroStrategyId": "macroStrategyId",
-                    "indicatorCode": "indicatorCode",
-                    "indicatorId": "indicatorId",
-                    "unitOfMeasure": "unitOfMeasure",
-                    "direction": "direction",
-                    "baseline": "baseline",
-                    "approvedWeight": "approvedWeight",
-                    "swotImportance": "swotImportance"
-                  },
-                  "required": ["code", "perspective", "title", "titleFa", "direction"],
-                  "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }]
-                }
-              }
-            ]
+            "redirect": "/p/corp-strategy-objective"
           }
         },
         "edit": { "title": { "fa": "ویرایش: هدف راهبردی", "en": "Edit: Strategic objective" }, "actionKey": "corp-strategy-objective-update", "warnOnLeave": true },
         "fields": [
           "code",
-          "perspective",
+          { "name": "perspective", "optionsFrom": "corp-strategy-perspective-options" },
           "title",
-          "titleFa",
-          "macroStrategyId",
-          "indicatorCode",
-          "indicatorId",
-          "unitOfMeasure",
-          "direction",
+          "title-fa",
+          "macro-strategy",
+          "indicator-code",
+          "indicator",
+          "unit-of-measure",
+          { "name": "direction", "optionsFrom": "corp-strategy-direction-options" },
           "baseline",
-          "approvedWeight",
-          "swotImportance"
+          "approved-weight",
+          "swot-importance"
         ]
       }
     },
@@ -441,7 +437,7 @@
             "title": { "fa": "گردش کار هدف راهبردی", "en": "Strategic objective workflow" },
             "description": { "fa": "مراحل، اقدام‌ها و تاریخچه‌ی گردش کار یک رکورد", "en": "A record's workflow stages, actions and history" },
             "provider": "model-workflow",
-            "recordType": "corp-strategy-objective"
+            "recordType": "corp-strategy.objective"
           }
         },
         "actions": {
@@ -450,7 +446,7 @@
             "description": { "fa": "تأیید یا رد در گردش کار رکورد", "en": "Approve or reject in the record's workflow" },
             "success": { "fa": "اقدام ثبت شد.", "en": "Action recorded." },
             "handler": "workflow.transition",
-            "recordType": "corp-strategy-objective"
+            "recordType": "corp-strategy.objective"
           }
         }
       }
@@ -507,19 +503,19 @@
             "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
             "provider": "record-aggregate",
             "measures": [
-              { "name": "swot", "fn": "sum", "field": "swotImportance" },
+              { "name": "swot", "fn": "sum", "field": "swot-importance" },
               { "name": "swotShare", "fn": "share", "of": "swot" },
-              { "name": "unit", "fn": "sum", "field": "unitImportance" },
+              { "name": "unit", "fn": "sum", "field": "unit-importance" },
               { "name": "unitShare", "fn": "share", "of": "unit" },
-              { "name": "approved", "fn": "sum", "field": "approvedWeight" },
+              { "name": "approved", "fn": "sum", "field": "approved-weight" },
               {
                 "name": "computed",
                 "fn": "expr",
-                "settings": "corp-strategy-settings",
-                "expr": "settings.swotAlpha == null ? null : round((settings.swotAlpha / 100 * coalesce(measures.swotShare, 0) + (1 - settings.swotAlpha / 100) * coalesce(measures.unitShare, 0)) * 100, 2)"
+                "settings": "corp-strategy.settings",
+                "expr": "settings['swot-alpha'] == null ? null : round((settings['swot-alpha'] / 100 * coalesce(measures.swotShare, 0) + (1 - settings['swot-alpha'] / 100) * coalesce(measures.unitShare, 0)) * 100, 2)"
               }
             ],
-            "where": { "isActive": true },
+            "where": { "is-active": true },
             "groupBy": ["code"]
           }
         }
@@ -534,12 +530,13 @@
           "kind": "grid",
           "provider": "record",
           "parameters": {
-            "recordType": "corp-strategy-objective",
-            "fields": ["code", "title", "titleFa", "perspective", "isActive"],
-            "search": ["code", "title", "titleFa"],
+            "recordType": "corp-strategy.objective",
+            "fields": ["code", "title", "title-fa", "perspective", "is-active"],
+            "search": ["code", "title", "title-fa"],
             "sort": ["code"],
-            "where": { "isActive": true },
-            "lookups": [{ "name": "perspectiveCode", "field": "perspective", "label": "code" }]
+            "where": { "is-active": true },
+            "lookups": [{ "name": "perspectiveCode", "field": "perspective", "label": "code" }],
+            "as": { "titleFa": "title-fa", "isActive": "is-active" }
           }
         }
       },
@@ -550,7 +547,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
-          "parameters": { "recordType": "corp-strategy-objective", "measures": [{ "name": "value", "fn": "count" }], "where": { "isActive": true } }
+          "parameters": { "recordType": "corp-strategy.objective", "measures": [{ "name": "value", "fn": "count" }], "where": { "is-active": true } }
         }
       },
       "corp-strategy-weight-by-objective": {
@@ -561,9 +558,9 @@
           "kind": "grid",
           "provider": "record-aggregate",
           "parameters": {
-            "recordType": "corp-strategy-objective",
-            "measures": [{ "name": "weight", "fn": "sum", "field": "approvedWeight" }, { "name": "share", "fn": "share", "of": "weight" }],
-            "where": { "isActive": true },
+            "recordType": "corp-strategy.objective",
+            "measures": [{ "name": "weight", "fn": "sum", "field": "approved-weight" }, { "name": "share", "fn": "share", "of": "weight" }],
+            "where": { "is-active": true },
             "groupBy": ["code"]
           }
         }

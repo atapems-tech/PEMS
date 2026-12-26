@@ -16,25 +16,27 @@
       "module": "corp-strategy",
       "slug": "stakeholder",
       "titleField": "title",
-      "legacy": { "recordType": "corp-strategy-stakeholder" },
-      "origin": { "kind": "record-type", "key": "corp-strategy-stakeholder", "props": ["titleField", "fields", "permissions"] }
+      "legacy": { "recordType": "corp-strategy-stakeholder", "columns": { "stakeholderGroup": "stakeholder-group", "titleFa": "title-fa", "isKey": "is-key" } },
+      "origin": { "kind": "model", "key": "corp-strategy.stakeholder", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff"] }
     },
     "menu": { "in": "corp-strategy", "order": 21, "key": "corp-strategy-stakeholder-link" },
     "fields": [
       {
-        "name": "stakeholderGroup",
+        "slug": "stakeholder-group",
         "type": "lookup",
         "title": { "fa": "گروه ذی‌نفع", "en": "Stakeholder group" },
-        "target": "corp-strategy-stakeholder-group",
-        "required": true,
-        "sortable": "asc"
+        "target": "corp-strategy.stakeholder-group",
+        "required": true
       },
-      { "name": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 400, "required": true, "searchable": true },
-      { "name": "titleFa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" }, "maxLength": 400, "required": true, "searchable": true },
-      { "name": "isKey", "type": "bool", "title": { "fa": "ذی‌نفع کلیدی", "en": "Key stakeholder" }, "default": false },
-      { "name": "priority", "type": "number", "title": { "fa": "اولویت", "en": "Priority" }, "min": 1, "max": 5 }
+      { "slug": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 400, "required": true, "twin": "title-fa" },
+      { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" }, "maxLength": 400, "required": true },
+      { "slug": "is-key", "type": "bool", "title": { "fa": "ذی‌نفع کلیدی", "en": "Key stakeholder" }, "default": false },
+      { "slug": "priority", "type": "number", "title": { "fa": "اولویت", "en": "Priority" }, "min": 1, "max": 5 }
     ],
-    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" } },
+    "access": {
+      "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+    },
     "list": {
       "corp-strategy-stakeholder": {
         "title": { "fa": "ذی‌نفع", "en": "Stakeholder" },
@@ -56,9 +58,10 @@
         "rows": {
           "title": { "fa": "ردیف‌های ذی‌نفع", "en": "Stakeholder rows" },
           "description": { "fa": "خواندن جدول ذی‌نفع", "en": "Reads the stakeholder table" },
-          "search": ["title", "titleFa"],
-          "sort": ["stakeholderGroup"],
-          "lookups": { "stakeholderGroupName": "stakeholderGroup.title" }
+          "search": ["title", "title-fa"],
+          "sort": ["stakeholder-group"],
+          "lookups": { "stakeholderGroupName": "stakeholder-group.title" },
+          "as": { "stakeholderGroup": "stakeholder-group", "titleFa": "title-fa", "isKey": "is-key", "isActive": "is-active" }
         },
         "actions": {
           "corp-strategy-stakeholder-export": {
@@ -79,7 +82,7 @@
         "openIn": "dialog",
         "create": { "title": { "fa": "ذی‌نفع جدید", "en": "New stakeholder" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: ذی‌نفع", "en": "Edit: Stakeholder" }, "actionKey": "corp-strategy-stakeholder-update", "warnOnLeave": true },
-        "fields": ["stakeholderGroup", "title", "titleFa", "isKey", "priority"]
+        "fields": [{ "name": "stakeholder-group", "optionsFrom": "corp-strategy-stakeholder-group-options" }, "title", "title-fa", "is-key", "priority"]
       }
     },
     "detail": {
