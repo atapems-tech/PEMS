@@ -119,7 +119,8 @@ public sealed class DefinitionStudioTests
           "form": { "order": { "fields": [ "code", { "name": "supplierId", "label": { "en": "Bought from", "fa": "خرید از" }, "span": 2 } ], "save": { "map": { "code": "code" } } },
                       "order-both": { "fields": [ "code" ], "create": { "save": { "handler": "record.create", "map": { "code": "code" } } }, "edit": { "save": { "handler": "record.update", "map": { "code": "code" } } } },
                       "order-raise": { "fields": [ "code" ], "actionKey": "order-raise" },
-                      "order-note": { "fields": [ "code" ], "save": { "steps": [ { "handler": "record.create", "parameters": { "recordType": "shop.order-note", "map": { "code": "code" } } } ] } } } }
+                      "order-note": { "fields": [ "code" ], "save": { "steps": [ { "handler": "record.create", "parameters": { "recordType": "shop.order-note", "map": { "code": "code" } } } ] } },
+                      "order-steps": { "fields": [ { "field": "code" } ], "save": { "steps": [ { "handler": "record.create", "writes": [ "code" ] }, { "handler": "record.create", "parameters": { "recordType": "shop.order-note", "map": { "note": "code" } } } ] } } } }
         """;
 
     private const string Stored = Model + "@stored";
@@ -137,6 +138,12 @@ public sealed class DefinitionStudioTests
         Done(await world.Studio.AddLineAsync(Stored, "/form/order-both/fields", "amount", User));
         var both = (await world.DraftAsync("model"))["form"]!["order-both"]!;
         Assert.All(["create", "edit"], mode => Assert.Equal("amount", (string?)both[mode]!["save"]!["map"]!["amount"]));   // a new record and one that is there
+        Done(await world.Studio.AddLineAsync(Stored, "/form/order-steps/fields", "amount", User));   // SCRUM-1429: the step that writes the model itself gets the field, the step of another model stays
+        var steps = (await world.DraftAsync("model"))["form"]!["order-steps"]!;
+        Assert.Equal("amount", (string?)steps["fields"]![1]!["field"]);
+        Assert.Equal("""[{"handler":"record.create","writes":["code","amount"]},{"handler":"record.create","parameters":{"recordType":"shop.order-note","map":{"note":"code"}}}]""", steps["save"]!["steps"]!.ToJsonString());
+        Done(await world.Studio.RemoveLineAsync(Stored + "|/form/order-steps/fields|1", User));
+        Assert.Equal("""["code"]""", (await world.DraftAsync("model"))["form"]!["order-steps"]!["save"]!["steps"]![0]!["writes"]!.ToJsonString());
         Assert.False((await world.Studio.AddLineAsync(Stored, "/form/order-raise/fields", "amount", User)).Success);   // an action of its own
         Assert.False((await world.Studio.AddLineAsync(Stored, "/form/order-note/fields", "amount", User)).Success);    // it writes a record of another model
         Assert.False((await world.Studio.AddLineAsync(Stored, "/form/order/fields", "amount", User)).Success);      // twice

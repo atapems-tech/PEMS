@@ -108,14 +108,14 @@ public sealed class EveryModelEditedTests
         {
             var made = DefinitionSections.Expand(kind, key, await StoredAsync()).Definitions.Where(d => d.Kind is "form" or "action")
                 .Select(d => (d.Kind, d.Key, Payload: (JsonObject)JsonNode.Parse(d.PayloadJson)!)).ToList();
-            foreach (var form in made.Where(d => d.Kind == "form" && d.Payload["fields"] is JsonArray asked && asked.Any(f => (string?)f!["name"] == "trial-word")))
+            foreach (var form in made.Where(d => d.Kind == "form" && d.Payload["fields"] is JsonArray asked && asked.Any(f => (string?)f!["name"] is "trial-word" or "trialWord")))
                 foreach (var action in (form.Payload["modes"] as JsonObject ?? new JsonObject { ["own"] = form.Payload.DeepClone() }).Select(m => (string?)(m.Value as JsonObject)?["actionKey"]).OfType<string>())
                 {
                     var written = made.FirstOrDefault(d => d.Kind == "action" && d.Key == action).Payload;
                     var parameters = written?["parameters"]?.ToJsonString() ?? "";
-                    var saved = parameters.Contains("\"map\"", StringComparison.Ordinal) ? parameters.Contains("\"trial-word\":\"trial-word\"", StringComparison.Ordinal)
+                    var saved = parameters.Contains("\"map\"", StringComparison.Ordinal) ? Regex.IsMatch(parameters, "\"trial-word\":\"(field:)?(trial-word|trialWord)\"")
                         : (written is null || (string?)written["kind"] == ActionConventions.Kind) && ActionConventions.TryParse(action, out var _, out var _);
-                    saved &= Regex.Matches(parameters, "\"recordType\":\"([^\"]+)\"[^{]*\"map\"").All(m => m.Groups[1].Value.Replace('-', '.') == key.Replace('-', '.'));   // the record it writes has the field
+                    saved &= Regex.Matches(parameters, "\"recordType\":\"([^\"]+)\"[^{]*\"map\":\\{[^{}]*\"trial-word\"").All(m => m.Groups[1].Value.Replace('-', '.') == key.Replace('-', '.'));   // the record it writes has the field
                     if (saved) Done.Add("form saves"); else Refused.Add($"{kind} {key}, form {form.Key}: {action} does not save the new field: {parameters}");
                 }
         }
