@@ -7,9 +7,10 @@ namespace PEMS.Web.Definitions;
 
 /// <summary>
 /// SCRUM-1419, <c>definition-lines</c>: the columns of a list or the fields of a form of a model, as cards with the labels its users see. Filters: <c>ref</c> (the stored model, <c>...@stored</c>),
-/// <c>section</c> (<c>list</c> or <c>form</c>), <c>view</c> (which one of them; the first one when it is empty) and <c>show</c>: <c>lines</c> (as they stand), <c>rest</c> (the fields of the model that are not
-/// shown), <c>views</c> (the lists or forms themselves, the tables of other pages last) or <c>page</c> (the page on which the users see the chosen list; none for a table that stands in other pages). Parameters: <c>url</c> (template with <c>{pointer}</c>, <c>{row}</c>, <c>{view}</c>) and <c>buttons</c> (their values also with <c>{lines}</c>, the
-/// pointer of the list, and <c>{field}</c>).
+/// <c>section</c> (<c>list</c> or <c>form</c>), <c>view</c> (which one of them; the first one when it is empty) and <c>show</c>: <c>lines</c> (as they stand), <c>rest</c> (the fields of the model
+/// that are not shown), <c>views</c> (the lists or forms themselves, the tables of other pages last) or <c>page</c> (the page on which the users see the chosen list; none for a table that stands in
+/// other pages). Parameters: <c>url</c> (template with <c>{pointer}</c>, <c>{row}</c>, <c>{view}</c>) and <c>buttons</c> (their values also with <c>{lines}</c>, the pointer of the list, and
+/// <c>{field}</c>).
 /// </summary>
 public sealed partial class DefinitionLinesProvider(IServiceScopeFactory scopes) : StudioProvider(scopes)
 {
@@ -22,7 +23,8 @@ public sealed partial class DefinitionLinesProvider(IServiceScopeFactory scopes)
     public static IReadOnlyList<JsonObject> Rows(StudioView view, string section, string open, string show, string? url, JsonNode? buttons)
     {
         var property = section == "form" ? "fields" : "columns";
-        var views = (view.Current[section] as JsonObject ?? []).Where(v => v.Value is JsonObject o && o[property] is JsonArray).OrderBy(v => ModelSections.IsTable(v.Value)).ToDictionary(v => v.Key, v => (JsonObject)v.Value!, StringComparer.Ordinal);
+        var views = (view.Current[section] as JsonObject ?? []).Where(v => v.Value is JsonObject o && o[property] is JsonArray).OrderBy(v => ModelSections.IsTable(v.Value))
+            .ToDictionary(v => v.Key, v => (JsonObject)v.Value!, StringComparer.Ordinal);
         if (views.Count == 0) return [];
         if (show == "views")
             return views.Select(v => new JsonObject { ["key"] = v.Key, ["title"] = view.TextOf(v.Value["title"]) ?? view.TextOf(v.Value["create"]?["title"]) ?? view.TextOf(v.Value["name"]) ?? v.Key, ["url"] = view.Address(url, ("view", v.Key)) }).ToList();

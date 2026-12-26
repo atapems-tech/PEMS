@@ -49,6 +49,14 @@ def fold_member(old: dict, title, description=None) -> dict:
     return out
 
 
+def short_lookups(given: dict) -> None:
+    """The lookups as name: field.label, when each says only that. Names of two letters alone stay a list: such an object reads as a text by language."""
+    rows = given.get("lookups")
+    if isinstance(rows, list) and rows and all(isinstance(x, dict) and set(x) == {"name", "field", "label"} and all(isinstance(v, str) for v in x.values()) and "." not in x["field"] for x in rows) \
+            and len({x["name"] for x in rows}) == len(rows) and any(len(x["name"]) != 2 for x in rows):
+        given["lookups"] = {x["name"]: x["field"] + "." + x["label"] for x in rows}
+
+
 def fold_source(m: ms.Model, p: dict) -> dict | None:
     out = {k: v for k, v in p.items() if k in ms.SOURCE - {"kind", "provider"}}
     if p.get("kind") != "grid":
@@ -57,10 +65,7 @@ def fold_source(m: ms.Model, p: dict) -> dict | None:
         out["provider"] = p.get("provider")
     given = dict(p.get("parameters") or {})
     given = without(m.asked(p.get("provider")), given)
-    rows = given.get("lookups")
-    if isinstance(rows, list) and rows and all(isinstance(x, dict) and set(x) == {"name", "field", "label"} and all(isinstance(v, str) for v in x.values()) and "." not in x["field"] for x in rows) \
-            and len({x["name"] for x in rows}) == len(rows):
-        given["lookups"] = {x["name"]: x["field"] + "." + x["label"] for x in rows}
+    short_lookups(given)
     out.update({"parameters": given} if set(given) & ms.SOURCE_OWN else given)
     return out if ms.same(ms.source(m, out), p) else None
 

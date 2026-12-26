@@ -76,7 +76,7 @@
           "fields": ["id", "changed-date", "from-status", "to-status", "reason", { "name": "changed-by", "hidden": true }],
           "where": { "store-requisition": "param:id" },
           "sort": ["-changed-date"],
-          "lookups": { "by": "changed-by.{FirstName} {LastName}" },
+          "lookups": [{ "name": "by", "field": "changed-by", "label": "{FirstName} {LastName}" }],
           "as": { "date": "changed-date", "from": "from-status", "to": "to-status" }
         }
       }

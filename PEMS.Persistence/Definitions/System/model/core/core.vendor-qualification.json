@@ -109,7 +109,7 @@
           ],
           "where": { "vendor": "param:id" },
           "sort": ["-change-date", "-id"],
-          "lookups": { "by": "changed-by.{FirstName} {LastName}" },
+          "lookups": [{ "name": "by", "field": "changed-by", "label": "{FirstName} {LastName}" }],
           "as": {
             "index": "id",
             "date": "change-date",
