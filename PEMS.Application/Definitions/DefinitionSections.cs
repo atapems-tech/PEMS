@@ -151,7 +151,7 @@ public static class DefinitionSections
         var problems = new List<DefinitionFieldError>();
         var found = new List<SectionedDefinition>();
         if (!IsContainerKind(kind)) { problems.Add(new("", "unknown-kind", "Def_Err_Type", $"'{kind}' is not a container kind (model, flow, screen, module).")); return new(kind, key, found, problems); }
-        payload = StepShapes.Whole(payload);   // SCRUM-1444: the steps that are written short
+        payload = GrantShapes.Whole(StepShapes.Whole(payload));   // SCRUM-1444, SCRUM-1446: the steps and the grants that are written short
         foreach (var (name, _) in payload)
             if (name != "$schema" && !Sections[kind].Contains(name))
                 problems.Add(new("/" + name, "unknown-section", "Def_Err_UnknownProperty", $"'{name}' is not a section of a {kind}."));

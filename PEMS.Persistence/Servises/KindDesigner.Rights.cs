@@ -20,7 +20,7 @@ public sealed partial class KindDesigner
     public async Task<List<RightRow>> ModuleRightsAsync(string module, string? permission = null, string? culture = null)
     {
         if (Clean(module) is not { } m || await ReadAsync(Stored(m)) is not { Current: { } root }) return [];
-        var given = Sets(root).SelectMany(GrantsOf).ToLookup(g => Str(g["permission"]) ?? "", g => Join(g["roles"]));
+        var given = Sets(GrantShapes.Whole(root)).SelectMany(GrantsOf).ToLookup(g => Str(g["permission"]) ?? "", g => Join(g["roles"]));
         var rows = new List<RightRow>();
         void Add(string key, string owner, string verb, string text)
         {
@@ -72,6 +72,7 @@ public sealed partial class KindDesigner
     /// <summary>The roles of a right: written where the module gives it already, else in its first set of model rights, else in a new set; no role takes the right out of the module.</summary>
     private static string? SetGrant(string module, JsonObject root, string permission, string? roles)
     {
+        GrantShapes.WriteOut(root);   // a right is changed on its own
         var name = Slug.PascalName(module);
         var grant = Sets(root).SelectMany(GrantsOf).FirstOrDefault(g => Str(g["permission"]) == permission);
         foreach (var other in Sets(root).SelectMany(GrantsOf).Where(g => g != grant && Str(g["permission"]) == permission).ToList()) (other.Parent as JsonArray)?.Remove(other);

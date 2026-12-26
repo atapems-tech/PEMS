@@ -1163,6 +1163,7 @@
     "permission-set.grant": { "type": "object", "description": { "en": "The inputs of permission-set.grant.", "fa": "ورودی‌های permission-set.grant." }, "properties": {
       "permission": { "of": "permissions", "description": { "en": "The permission a user needs for this part.", "fa": "مجوزی که کاربر برای این بخش لازم دارد." } },
       "roles": { "description": { "en": "The roles: declared, or allowed for this part.", "fa": "نقش‌ها: اعلام‌شده، یا مجاز برای این بخش." } },
+      "permissions": { "type": "array", "items": { "type": "string" }, "description": { "en": "Several permissions the same roles get, in place of permission.", "fa": "چند مجوز که همین نقش‌ها می‌گیرند، به جای permission." } },
       "keepActive": { "description": { "en": "Keeps a grant that an administrator turned on.", "fa": "اعطایی را که مدیر روشن کرده نگه می‌دارد." } }
     } },
     "permission-set.matrix": { "type": "object", "description": { "en": "The inputs of permission-set.matrix.", "fa": "ورودی‌های permission-set.matrix." }, "properties": {

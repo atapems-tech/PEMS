@@ -57,6 +57,20 @@ public sealed class KindDesignerRightsTests
     }
 
     [Fact]
+    public async Task A_right_that_is_given_together_with_others_is_shown_and_changed_alone()   // SCRUM-1446
+    {
+        var (designer, _) = await WorldAsync("""
+            { "module": { "slug": "help-desk", "enabled": true }, "permissions": { "help-desk-rights": { "version": 1, "title": { "en": "Rights", "fa": "دسترسی‌ها" }, "payload": { "module": "HelpDesk",
+              "grants": [ { "roles": [ "Agent" ], "permissions": [ "help-desk.ticket.read", "help-desk.ticket.approve" ] } ] } } } }
+            """);
+        Assert.Equal("Agent", Assert.Single(await designer.ModuleRightsAsync("help-desk", "help-desk.ticket.read")).Roles);
+        var (saved, error) = await designer.SaveRightAsync("help-desk", "help-desk.ticket.read", "Lead", User);
+        Assert.True(saved, error);
+        Assert.Equal("Lead", Assert.Single(await designer.ModuleRightsAsync("help-desk", "help-desk.ticket.read")).Roles);
+        Assert.Equal("Agent", Assert.Single(await designer.ModuleRightsAsync("help-desk", "help-desk.ticket.approve")).Roles);
+    }
+
+    [Fact]
     public async Task A_module_that_is_its_settings_alone_keeps_every_one_of_them_when_it_gets_a_right()   // SCRUM-1412
     {
         var (designer, service) = await WorldAsync("""{ "enabled": false, "enabledFrom": "Features:HelpDesk:Enabled", "order": 7, "license": "desk" }""");

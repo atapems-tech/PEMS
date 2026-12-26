@@ -16,6 +16,7 @@ from pathlib import Path
 
 import arrangements as ar
 import convert as cv
+import grant_shapes
 import model_sections as ms
 import part_shapes
 import readable as rd
@@ -288,8 +289,8 @@ def modules(docs: dict) -> dict[str, str]:
 
 
 def shapes(doc: dict) -> dict:
-    """The container with its steps, its parts and its sources in their short shapes."""
-    return source_likes.short(part_shapes.short(step_shapes.short(doc)))
+    """The container with its steps, parts, sources and grants in their short shapes."""
+    return grant_shapes.short(source_likes.short(part_shapes.short(step_shapes.short(doc))))
 
 
 def shape_files(short, what: str, about: str) -> int:
