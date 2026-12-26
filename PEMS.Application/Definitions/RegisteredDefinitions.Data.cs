@@ -949,7 +949,8 @@ public static partial class RegisteredDefinitions
                 "idField": {
                   "type": "string",
                   "required": true,
-                  "description": "The row property that holds the id of a child record"
+                  "default": "id",
+                  "description": "The row property that holds the id of a child record; id when not given"
                 },
                 "columns": {
                   "type": "array",
