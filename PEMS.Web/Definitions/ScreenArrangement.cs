@@ -46,7 +46,7 @@ public sealed record ScreenArrangement(IReadOnlyList<string>? Fields, string? So
         var args = made["args"] as JsonObject ?? made;
         foreach (var shown in new[] { args["columns"], args["fields"] }.OfType<JsonArray>().SelectMany(a => a).OfType<JsonObject>())
         {
-            var key = EntityJson.Str(shown["key"] ?? shown["name"]);
+            var key = Str(shown["key"] ?? shown["name"]);
             if (Lines.FirstOrDefault(l => l.Key == key || ModelDefaults.LabelColumn(l.Key) == key).Value is JsonObject line) ModelFieldLines.Over(shown, line);
         }
         return made;
@@ -89,11 +89,11 @@ public sealed record ScreenArrangement(IReadOnlyList<string>? Fields, string? So
         if (screen is null) return None;
         var fields = screen["fields"] is JsonArray list ? list.Select(EntityJson.Str).OfType<string>().ToList() : null;
         var columns = screen["columns"] is JsonValue c && c.TryGetValue<int>(out var n) && n is >= 1 and <= 4 ? n : (int?)null;
-        return new ScreenArrangement(fields, EntityJson.Str(screen["sort"]), screen["sections"] as JsonArray, columns, screen["page"] as JsonObject, screen["form"] as JsonObject)
+        return new ScreenArrangement(fields, Str(screen["sort"]), screen["sections"] as JsonArray, columns, screen["page"] as JsonObject, screen["form"] as JsonObject)
         {
             NewLabel = screen["newLabel"] as JsonObject, OpenLabel = screen["openLabel"] as JsonObject, Titles = screen["titles"] as JsonObject,
-            OpenIn = EntityJson.Str(screen["openIn"]) is { } openIn && OpenIns.Contains(openIn) ? openIn : null,
-            AfterSave = EntityJson.Str(screen["afterSave"]) is { } afterSave && AfterSaves.Contains(afterSave) ? afterSave : null,
+            OpenIn = Str(screen["openIn"]) is { } openIn && OpenIns.Contains(openIn) ? openIn : null,
+            AfterSave = Str(screen["afterSave"]) is { } afterSave && AfterSaves.Contains(afterSave) ? afterSave : null,
             Buttons = screen["buttons"] is JsonArray buttons ? buttons.Select(EntityJson.Str).OfType<string>().Where(ButtonNames.Contains).ToList() : null,
             Modes = screen["modes"] is JsonArray modes ? modes.Select(EntityJson.Str).OfType<string>().Where(ModeNames.Contains).ToList() : null,
             View = screen["view"] as JsonObject, Lines = screen["lines"] as JsonObject,

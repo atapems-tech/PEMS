@@ -41,7 +41,7 @@ public static class StagedImportFiles
                 case JsonValue v when v.TryGetValue<int>(out var index) && index >= 1:
                     list.Add(new TemplateColumn(key, key, index));
                     break;
-                case JsonArray aliases when aliases.Select(a => EntityJson.Str(a)).FirstOrDefault(a => !string.IsNullOrWhiteSpace(a)) is { } first:
+                case JsonArray aliases when aliases.Select(a => Str(a)).FirstOrDefault(a => !string.IsNullOrWhiteSpace(a)) is { } first:
                     list.Add(new TemplateColumn(first.Trim(), key, null));
                     break;
             }
@@ -63,7 +63,7 @@ public static class StagedImportFiles
         foreach (var c in columns.Where(c => c.Position is not null)) placed.TryAdd(c.Position!.Value, c);
         var next = 1;
         // SCRUM-1250 (use train 1): template.order names the fields (or headers) in the order of the template's columns; a stored definition does not keep the order of the keys of columns
-        var order = ((parameters["template"] as JsonObject)?["order"] as JsonArray)?.Select(o => EntityJson.Str(o)).Where(o => !string.IsNullOrWhiteSpace(o)).Select(o => o!.Trim()).ToList() ?? [];
+        var order = ((parameters["template"] as JsonObject)?["order"] as JsonArray)?.Select(o => Str(o)).Where(o => !string.IsNullOrWhiteSpace(o)).Select(o => o!.Trim()).ToList() ?? [];
         int Rank(TemplateColumn c) { var at = order.FindIndex(o => string.Equals(o, c.Field, StringComparison.Ordinal) || string.Equals(o, c.Header, StringComparison.Ordinal)); return at < 0 ? int.MaxValue : at; }
         foreach (var c in columns.Where(c => c.Position is null).OrderBy(Rank))
         {
@@ -75,7 +75,7 @@ public static class StagedImportFiles
         var example = (parameters["template"] as JsonObject)?["example"] as JsonObject;
 
         using var wb = new XLWorkbook();
-        var ws = wb.AddWorksheet(SheetName(EntityJson.Str((parameters["sheets"] as JsonObject)?["name"])) ?? "Import");
+        var ws = wb.AddWorksheet(SheetName(Str((parameters["sheets"] as JsonObject)?["name"])) ?? "Import");
         foreach (var (at, c) in placed)
         {
             ws.Cell(headerRow, at).Value = c.Header;
@@ -136,7 +136,7 @@ public static class StagedImportFiles
         var ws = wb.AddWorksheet(TranslatableText.Of(("en", "Errors"), ("fa", "خطاها")).Resolve(culture));
         ws.RightToLeft = culture.TextInfo.IsRightToLeft || culture.TwoLetterISOLanguageName is "fa" or "ar";
 
-        var headers = new List<TranslatableText> { TranslatableText.Of(("en", "Row"), ("fa", "ردیف")) };
+        var headers = new List<TranslatableText> { Msg("Row", "ردیف") };
         if (withSheet) headers.Add(TranslatableText.Of(("en", "Sheet"), ("fa", "برگه")));
         headers.AddRange([TranslatableText.Of(("en", "Reference"), ("fa", "مرجع")), TranslatableText.Of(("en", "Status"), ("fa", "وضعیت")), TranslatableText.Of(("en", "Message"), ("fa", "پیام"))]);
         for (var i = 0; i < headers.Count; i++) ws.Cell(1, i + 1).Value = headers[i].Resolve(culture);
@@ -165,8 +165,8 @@ public static class StagedImportFiles
     {
         ["Valid"] = TranslatableText.Of(("en", "Valid"), ("fa", "معتبر")),
         ["Invalid"] = TranslatableText.Of(("en", "Invalid"), ("fa", "نامعتبر")),
-        ["DuplicateInFile"] = TranslatableText.Of(("en", "Duplicate in the file"), ("fa", "تکراری در فایل")),
-        ["DuplicateExisting"] = TranslatableText.Of(("en", "Already exists"), ("fa", "از قبل موجود")),
+        ["DuplicateInFile"] = Msg("Duplicate in the file", "تکراری در فایل"),
+        ["DuplicateExisting"] = Msg("Already exists", "از قبل موجود"),
         ["Committed"] = TranslatableText.Of(("en", "Committed"), ("fa", "ثبت‌شده")),
     };
 
@@ -234,7 +234,7 @@ public sealed class StagedImportTemplateAction(IServiceScopeFactory scopes) : St
         StagedImportProfile.CheckProfileKey(parameters, errors);
         FileExportAction.CheckGet(parameters, errors);
         if (parameters["profile"] is null) StagedImportProfile.CheckColumns(parameters["columns"], errors);   // its own columns are the profile
-        if (parameters["fileName"] is { } fn && (EntityJson.Str(fn) is not { } name || !FileName.IsMatch(name)))
+        if (parameters["fileName"] is { } fn && (Str(fn) is not { } name || !FileName.IsMatch(name)))
             errors.Add(new("/fileName", "invalid-name", "Def_Err_Type", "fileName is letters, digits, space . _ - (no extension, no path)."));
     }
 
@@ -256,7 +256,7 @@ public sealed class StagedImportTemplateAction(IServiceScopeFactory scopes) : St
     {
         if (StagedImportFiles.Template(profile, references) is not { } bytes)
             return ActionOutcome.Refused(Msg("The import has no columns for a template.", "ایمپورت ستونی برای قالب ندارد."));
-        var name = EntityJson.Str(p["fileName"]) is { } fileName ? fileName + ".xlsx" : (EntityJson.Str(p["profile"]) ?? targetKey ?? "import") + "-template.xlsx";
+        var name = Str(p["fileName"]) is { } fileName ? fileName + ".xlsx" : (Str(p["profile"]) ?? targetKey ?? "import") + "-template.xlsx";
         return ActionOutcome.Download(new FileResult(bytes, name, XlsxType));
     }
 }

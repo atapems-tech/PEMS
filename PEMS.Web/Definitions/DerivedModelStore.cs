@@ -167,7 +167,7 @@ public sealed partial class DerivedModelStore(IDefinitionStore inner, Func<strin
         if ((kind == "page" ? arrangement.Page : arrangement.Form) is not null) return Whole(kind, key, screen, model);
         string? formHash = null;
         JsonObject? derived = null;
-        switch (kind, EntityJson.Str(payload?["purpose"]))
+        switch (kind, Str(payload?["purpose"]))
         {
             case ("page", "list"):
             {
@@ -332,7 +332,7 @@ public sealed partial class DerivedModelStore(IDefinitionStore inner, Func<strin
         var prefix = model.Key + ".";
         var screens = new List<(PublishedDefinition, JsonObject, string?)>();
         foreach (var s in await inner.ListPublishedAsync(SlugKinds.Screen, appKey, ct))
-            if (s.Key.StartsWith(prefix, StringComparison.Ordinal) && s.Key.IndexOf('.', prefix.Length) < 0 && PayloadOf(s) is { } payload) screens.Add((s, payload, EntityJson.Str(payload["purpose"])));
+            if (s.Key.StartsWith(prefix, StringComparison.Ordinal) && s.Key.IndexOf('.', prefix.Length) < 0 && PayloadOf(s) is { } payload) screens.Add((s, payload, Str(payload["purpose"])));
         return screens;
     }
 
@@ -360,12 +360,12 @@ public sealed partial class DerivedModelStore(IDefinitionStore inner, Func<strin
             foreach (var mode in new[] { FormModes.Create, FormModes.Edit })
             {
                 if (modes is not null && !modes.Contains(mode, StringComparer.Ordinal) || !FormModes.Offers(form, mode)) continue;   // SCRUM-1270: a form screen's modes or the form leave a mode out
-                if (FormModes.Apply(form, mode) is not JsonObject effective || EntityJson.Str(effective["actionKey"]) != saveKey) continue;   // a form without modes is the same in both
+                if (FormModes.Apply(form, mode) is not JsonObject effective || Str(effective["actionKey"]) != saveKey) continue;   // a form without modes is the same in both
                 List<string> names;
                 if (mode == FormModes.Create) names = create ??= [];
                 else names = edit ??= [];
-                foreach (var field in (effective["fields"] as JsonArray ?? []).OfType<JsonObject>())
-                    if (EntityJson.Str(field["name"]) is { } name && !names.Contains(name)) names.Add(name);
+                foreach (var field in Objects(effective["fields"]))
+                    if (Str(field["name"]) is { } name && !names.Contains(name)) names.Add(name);
             }
         }
         var written = false;

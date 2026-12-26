@@ -34,20 +34,20 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
     public override async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
     {
         using var scope = ActionScope.Open(Scopes);
-        return invocation.Parameters is not { } p || await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(p["recordType"]), ct) is not { } target
+        return invocation.Parameters is not { } p || await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(p["recordType"]), ct) is not { } target
             || await StagedImportGate.MayAsync(scope.ServiceProvider, target, p, StagedImportGate.Stage, invocation.Roles, ct);
     }
 
     protected override void Check(JsonObject parameters, List<DefinitionFieldError> errors)
     {
         RecordFields.CheckKey(parameters, errors);
-        if (string.IsNullOrWhiteSpace(EntityJson.Str(parameters["mappingVersion"]))) errors.Required("/mappingVersion", "mappingVersion is required (e.g. npc-rev-08-v1).");
+        if (string.IsNullOrWhiteSpace(Str(parameters["mappingVersion"]))) errors.Required("/mappingVersion", "mappingVersion is required (e.g. npc-rev-08-v1).");
         if (parameters["textRows"] is null || parameters["columns"] is not null) StagedImportProfile.CheckColumns(parameters["columns"], errors);   // SCRUM-1086: rows read from a text have no columns; SCRUM-1305: source to field (AVL), or field to aliases or to a 1-based number
         RecordFields.CheckNames(EntityJson.Names(parameters["required"]), "/required", errors);
         StagedImportProfile.CheckIdentityKey(parameters["identityKey"], errors);   // SCRUM-1305: names, { date } or { coalesce }
-        if (parameters["contextMap"] is JsonObject context) RecordFields.CheckNames(context.Select(c => EntityJson.Str(c.Value) ?? ""), "/contextMap", errors);
+        if (parameters["contextMap"] is JsonObject context) RecordFields.CheckNames(context.Select(c => Str(c.Value) ?? ""), "/contextMap", errors);
         if (parameters["defaults"] is JsonObject defaults) RecordFields.CheckNames(defaults.Select(d => d.Key), "/defaults", errors);
-        if (parameters["folder"] is { } folder && (EntityJson.Str(folder) is not { } name || !FolderRegex.IsMatch(name)))
+        if (parameters["folder"] is { } folder && (Str(folder) is not { } name || !FolderRegex.IsMatch(name)))
             errors.Add(new("/folder", "invalid-folder", "Def_Err_Type", "folder must contain lower-case letters, digits, /, _ or -."));
         errors.ExpectRange(parameters["skipRows"], 0, 10, "/skipRows", "skipRows must be between 0 and 10.");
         errors.ExpectRange(parameters["maxRows"], 1, AbsoluteMaxRows, "/maxRows", $"maxRows must be between 1 and {AbsoluteMaxRows}.");
@@ -58,7 +58,7 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
     public override async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         if (invocation.Parameters is not { } p) return ActionOutcome.Refused(NotSetUp);
-        var fileField = EntityJson.Str(p["file"]) ?? "file";
+        var fileField = Str(p["file"]) ?? "file";
         ActionOutcome Refused(string en, string fa) => ActionOutcome.Refused(fileField, Msg(en, fa));
 
         var file = invocation.Files?.FirstOrDefault(f => f.Field == fileField);
@@ -75,7 +75,7 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
         using var scope = ActionScope.Open(Scopes);
         var services = scope.ServiceProvider;
         var registry = services.GetRequiredService<RecordTypeRegistry>();
-        if (await registry.GetAsync(EntityJson.Str(p["recordType"]), ct) is not { } target || !await HasTypesAsync(registry, ct, BatchRecordType, RowRecordType)) return ActionOutcome.Refused(NoTypes);
+        if (await registry.GetAsync(Str(p["recordType"]), ct) is not { } target || !await HasTypesAsync(registry, ct, BatchRecordType, RowRecordType)) return ActionOutcome.Refused(NoTypes);
         if (!await StagedImportGate.MayAsync(services, target, p, StagedImportGate.Stage, invocation.Roles, ct)) return ActionOutcome.Refused(MayNotImport);   // SCRUM-1283: the gate MayAsync asks
         // SCRUM-1305: a profile that commits at once (commit.auto) needs the commit right as well
         if (StagedImportCommit.Options.From(p).Auto && !await StagedImportGate.MayAsync(services, target, p, StagedImportGate.Commit, invocation.Roles, ct)) return ActionOutcome.Refused(MayNotCommit);
@@ -84,7 +84,7 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
         var reading = StagedImportReader.Options.From(p, target.Fields.Where(f => f.Type is "date" or "datetime").Select(f => f.Name).Concat(StagedImportRelations.DateCells(p, groupTypes)));
         if (StagedImportUse.SheetFrom(p, invocation.Values) is { } namedSheet) reading = reading with { SheetMode = "named", SheetName = namedSheet };   // SCRUM-1250 (ERP round 1): sheets.nameFrom
         // SCRUM-1263, SCRUM-1260: a column or form value may not fill a field the user may not write (its read and write roles)
-        if (Locked(target, reading.Columns.Select(c => (string?)c.Field).Concat((p["contextMap"] as JsonObject ?? []).Select(c => EntityJson.Str(c.Value))), invocation.Roles)) return ActionOutcome.Refused(LockedFields);
+        if (Locked(target, reading.Columns.Select(c => (string?)c.Field).Concat((p["contextMap"] as JsonObject ?? []).Select(c => Str(c.Value))), invocation.Roles)) return ActionOutcome.Refused(LockedFields);
 
         using var content = new MemoryStream();   // read once: the checksum, the stored copy and the rows are of the same bytes
         await using (var raw = file.Open()) await raw.CopyToAsync(content, ct);
@@ -99,8 +99,8 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
         return row with
         {
             Outcome = StagedImportClassifier.Outcomes.Invalid,
-            Status = EntityJson.Str((p["statuses"] as JsonObject)?["invalid"]) ?? StagedImportClassifier.Outcomes.Invalid,
-            Action = EntityJson.Str((p["actions"] as JsonObject)?["invalid"]) ?? "Reject",
+            Status = Str((p["statuses"] as JsonObject)?["invalid"]) ?? StagedImportClassifier.Outcomes.Invalid,
+            Action = Str((p["actions"] as JsonObject)?["invalid"]) ?? "Reject",
             Level = StagedImportClassifier.Levels.Error,
             Include = false,
             Messages = [.. row.Messages, .. added],
@@ -150,7 +150,7 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
     /// <summary>The rows of a list as the candidates of a lookup.</summary>
     private static async Task<List<StagedImportClassifier.LookupCandidate>> ListAsync(PEMSDbContext db, RecordType list, JsonObject spec, CancellationToken ct)
     {
-        string? Named(string key, string? fallback) => (EntityJson.Str(spec[key]) ?? fallback) is { } name && list.Field(name) is not null ? name : null;
+        string? Named(string key, string? fallback) => (Str(spec[key]) ?? fallback) is { } name && list.Field(name) is not null ? name : null;
         var (code, title, aliases, parent) = (Named("code", "code"), Named("name", list.TitleField), Named("aliases", null), Named("parent", null));
         var (id, active) = (RecordSql.SystemName(list, "id"), RecordSql.SystemName(list, "isActive"));
         var agree = StagedImportConfirm.AgreeNames(spec);
@@ -174,7 +174,7 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
         foreach (var (name, node) in groups)
         {
             if (node is not JsonObject g || g["recordType"] is null) continue;   // a group without a record type has no type to read
-            if (await registry.GetAsync(EntityJson.Str(g["recordType"]), ct) is not { } type)
+            if (await registry.GetAsync(Str(g["recordType"]), ct) is not { } type)
                 return (types, Msg($"The record type of the group {name} is not available.", $"نوع رکورد گروه {name} در دسترس نیست."));
             types[name] = type;
         }

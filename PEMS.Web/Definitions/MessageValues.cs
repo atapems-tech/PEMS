@@ -17,16 +17,16 @@ public static class MessageValues
     private static readonly System.Text.RegularExpressions.Regex Name = new("^[a-z][a-z0-9]{0,30}$", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
     public static IReadOnlyDictionary<string, string> Parse(JsonNode? node)
-        => (node as JsonObject ?? []).Where(p => EntityJson.Str(p.Value) is not null).ToDictionary(p => p.Key, p => EntityJson.Str(p.Value)!, StringComparer.Ordinal);
+        => (node as JsonObject ?? []).Where(p => Str(p.Value) is not null).ToDictionary(p => p.Key, p => Str(p.Value)!, StringComparer.Ordinal);
 
     public static void Validate(JsonNode? node, string at, IReadOnlyCollection<string> roots, List<DefinitionFieldError> errors)
     {
         if (node is null) return;
-        if (node is not JsonObject { Count: > 0 and <= Max } show) { errors.Add(new($"{at}/{Property}", "wrong-type", "Def_Err_Type", $"show is an object of 1 to {Max} names, each with an expression.")); return; }
+        if (node is not JsonObject { Count: > 0 and <= Max } show) { errors.WrongType($"{at}/{Property}", $"show is an object of 1 to {Max} names, each with an expression."); return; }
         foreach (var (name, value) in show)
-            if (!Name.IsMatch(name)) errors.Add(new($"{at}/{Property}/{name}", "invalid-name", "Def_Err_Key", "A name has small letters and digits only."));
-            else if (EntityJson.Str(value) is not { Length: > 0 } text) errors.Add(new($"{at}/{Property}/{name}", "wrong-type", "Def_Err_Type", "An expression is expected."));
-            else if (!ExpressionCompiler.TryCompile(text, out _, out var problem, roots)) errors.Add(new($"{at}/{Property}/{name}", problem!.Code, "Def_Err_Expression", problem.Message));
+            if (!Name.IsMatch(name)) errors.InvalidName($"{at}/{Property}/{name}", "A name has small letters and digits only.");
+            else if (Str(value) is not { Length: > 0 } text) errors.WrongType($"{at}/{Property}/{name}", "An expression is expected.");
+            else errors.CheckExpression(text, roots, $"{at}/{Property}/{name}");
     }
 
     /// <summary>The value of each name as text, nothing for one that reads what <paramref name="hidden"/> names (<see cref="RefusalTexts.Worked"/>).</summary>

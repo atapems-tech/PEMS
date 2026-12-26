@@ -70,14 +70,14 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
 
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
-        if (catalog.Get(EntityJson.Str(parameters?["entity"])) is not { } entity) return [NoEntity(catalog)];
+        if (catalog.Get(Str(parameters?["entity"])) is not { } entity) return [NoEntity(catalog)];
         var errors = new List<DefinitionFieldError>();
         var (fields, search) = (EntityJson.Names(parameters!["fields"]), EntityJson.Names(parameters["search"]));
-        if (fields.Count == 0) errors.Add(Required("/fields", "A grid needs the list of fields it exposes."));
-        foreach (var f in fields.Concat(search).Distinct().Where(f => !entity.Readable.Contains(f))) errors.Add(NotReadable("/fields", $"'{f}' is not a readable property of {entity.Name}."));
+        if (fields.Count == 0) errors.Required("/fields", "A grid needs the list of fields it exposes.");
+        foreach (var f in fields.Concat(search).Distinct().Where(f => !entity.Readable.Contains(f))) errors.NotReadable("/fields", $"'{f}' is not a readable property of {entity.Name}.");
         foreach (var s in search.Where(s => entity.ClrType.GetProperty(s)?.PropertyType != typeof(string)))
             errors.Add(new("/search", "not-text", "Def_Err_Type", $"'{s}' is not a text property; only text properties are searched."));
-        foreach (var s in EntityJson.Names(parameters["sort"]).Where(s => !fields.Contains(s.TrimStart('-')))) errors.Add(NotExposed("/sort", $"The default sort '{s}' must be one of the fields."));
+        foreach (var s in EntityJson.Names(parameters["sort"]).Where(s => !fields.Contains(s.TrimStart('-')))) errors.NotExposed("/sort", $"The default sort '{s}' must be one of the fields.");
         return errors;
     }
 }

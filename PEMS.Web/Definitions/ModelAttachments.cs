@@ -72,8 +72,8 @@ public static class ModelAttachments
     /// <summary>The spec of a valid <c>attachments</c> node; null when the model has none (or it is not valid: the start check refuses that).</summary>
     public static ModelAttachmentSpec? Parse(JsonNode? node)
     {
-        if (node is not JsonObject o || LinkProperty(EntityJson.Str(o["link"])) is not { } link || EntityJson.Str(o["folder"]) is not { } folder || !FolderName.IsMatch(folder)) return null;
-        var profile = EntityJson.Str(o["profile"]) ?? DefaultProfile;
+        if (node is not JsonObject o || LinkProperty(Str(o["link"])) is not { } link || Str(o["folder"]) is not { } folder || !FolderName.IsMatch(folder)) return null;
+        var profile = Str(o["profile"]) ?? DefaultProfile;
         if (!FileUploadAction.ProfileNames.Contains(profile, StringComparer.Ordinal)) return null;
         int? limit = o["maxFileMb"] is JsonValue v && v.TryGetValue<int>(out var mb) && mb is >= 1 and <= MaxFileMb ? mb : null;
         return new ModelAttachmentSpec(link.Name, folder, profile, limit, o[AccessProperty] as JsonObject);
@@ -102,30 +102,37 @@ public static class ModelAttachments
     {
         const string at = "/" + Property;
         if (node is null) return;
-        if (node is not JsonObject o) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "attachments is { link, folder, profile, maxFileMb, access }, { fields, access } or { own, access }.")); return; }
-        foreach (var (name, _) in o)
-            if (!Allowed.Contains(name)) errors.Add(new(at + "/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a property of attachments (link, folder, profile, maxFileMb, access, fields, own)."));
+        if (node is not JsonObject o) { errors.WrongType(at, "attachments is { link, folder, profile, maxFileMb, access }, { fields, access } or { own, access }."); return; }
+        errors.ExpectOnly(o, Allowed, at, "a property of attachments (link, folder, profile, maxFileMb, access, fields, own)");
         RecordRowAccess.Validate(o[AccessProperty], type, errors, $"{at}/{AccessProperty}");
         if (o[FieldsProperty] is not null || o[OwnProperty] is not null)
         {
-            var name = o[FieldsProperty] is not null ? FieldsProperty : OwnProperty;
-            foreach (var (other, _) in o)
-                if (other != name && other != AccessProperty && Allowed.Contains(other)) errors.Add(new($"{at}/{other}", "unknown-property", "Def_Err_UnknownProperty", $"attachments with {name} has only access besides."));
-            if (o[name] is not JsonArray list || name == FieldsProperty && list.Count == 0) { errors.Add(new($"{at}/{name}", "wrong-type", "Def_Err_Type", $"{name} is a list of names.")); return; }
-            for (var i = 0; i < list.Count; i++)
-                if (name == FieldsProperty ? type.Field(EntityJson.Str(list[i]) ?? "") is not { Type: "number" or "lookup" } : LinkProperty(EntityJson.Str(list[i])) is null)
-                    errors.Add(new($"{at}/{name}/{i}", "unknown-field", "Def_Err_UnknownField", name == FieldsProperty ? "fields names number or lookup fields of the model that hold the number of a file."
-                        : "own names columns of the attachment table that hold a record's id (nullable whole-number columns such as IntakeProjectId)."));
+            ValidateHolder(o, o[FieldsProperty] is not null, type, errors, at);
             return;
         }
-        if (LinkProperty(EntityJson.Str(o["link"])) is null)
-            errors.Add(new(at + "/link", "unknown-field", "Def_Err_UnknownField", "link is the column of the attachment table that holds the record's id (a nullable whole-number column such as DocumentId)."));
-        if (EntityJson.Str(o["folder"]) is not { } folder || !FolderName.IsMatch(folder))
+        if (LinkProperty(Str(o["link"])) is null)
+            errors.UnknownField(at + "/link", "link is the column of the attachment table that holds the record's id (a nullable whole-number column such as DocumentId).");
+        if (Str(o["folder"]) is not { } folder || !FolderName.IsMatch(folder))
             errors.Add(new(at + "/folder", "invalid-folder", "Def_Err_Type", "folder is a logical folder of lower-case letters, digits, / _ - (for example docs/files)."));
-        if (o["profile"] is { } profile && (EntityJson.Str(profile) is not { } p || !FileUploadAction.ProfileNames.Contains(p, StringComparer.Ordinal)))
+        if (o["profile"] is { } profile && !IsOneOf(profile, FileUploadAction.ProfileNames))
             errors.Add(new(at + "/profile", "unknown-profile", "Def_Err_Type", $"profile is one of: {string.Join(", ", FileUploadAction.ProfileNames)}."));
-        if (o["maxFileMb"] is { } max && !(max is JsonValue v && v.TryGetValue<int>(out var mb) && mb is >= 1 and <= MaxFileMb))
-            errors.Add(new(at + "/maxFileMb", "range", "Def_Err_Range", $"maxFileMb is a whole number from 1 to {MaxFileMb}."));
+        errors.ExpectRange(o["maxFileMb"], 1, MaxFileMb, at + "/maxFileMb", $"maxFileMb is a whole number from 1 to {MaxFileMb}.");
+    }
+
+    /// <summary>SCRUM-1417: a model whose records hold files in <paramref name="fields"/> of their own, or a file model that names the link columns that own nothing.</summary>
+    private static void ValidateHolder(JsonObject o, bool fields, RecordType type, List<DefinitionFieldError> errors, string at)
+    {
+        var name = fields ? FieldsProperty : OwnProperty;
+        foreach (var other in o.Select(p => p.Key).Where(p => p != name && p != AccessProperty && Allowed.Contains(p))) errors.Unknown($"{at}/{other}", $"attachments with {name} has only access besides.");
+        if (o[name] is not JsonArray list || fields && list.Count == 0) { errors.WrongType($"{at}/{name}", $"{name} is a list of names."); return; }
+        for (var i = 0; i < list.Count; i++)
+        {
+            var column = Str(list[i]);
+            if (fields && type.Field(column ?? "") is not { Type: "number" or "lookup" })
+                errors.UnknownField($"{at}/{name}/{i}", "fields names number or lookup fields of the model that hold the number of a file.");
+            if (!fields && LinkProperty(column) is null)
+                errors.UnknownField($"{at}/{name}/{i}", "own names columns of the attachment table that hold a record's id (nullable whole-number columns such as IntakeProjectId).");
+        }
     }
 
     /// <summary>The record id the file holds in the link column <paramref name="link"/>; null when the column is empty or not a link.</summary>
@@ -227,7 +234,7 @@ public static class ModelAttachments
     public static UploadProfile? ProfileOf(string profile)
         => FileUploadAction.ProfileNames.Contains(profile, StringComparer.Ordinal) && Enum.TryParse<UploadProfile>(profile, ignoreCase: true, out var p) ? p : null;
 
-    private static TranslatableText Text(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
+    private static TranslatableText Text(string en, string fa) => Msg(en, fa);
 
     // the refusals of the old upload path (operation.invoke with "upload"), word for word
     public static readonly TranslatableText NotSetUp = Text("The action is not set up.", "کنش درست تنظیم نشده است.");
@@ -263,9 +270,9 @@ public sealed class RecordAttachmentsProvider(IServiceScopeFactory scopes) : IGr
     {
         var errors = new List<DefinitionFieldError>();
         foreach (var (name, _) in parameters ?? [])
-            if (name != "recordType") errors.Add(new("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a setting of {ProviderKey}; it takes recordType."));
-        if (!RecordSql.IsModelKey(EntityJson.Str(parameters?["recordType"]), out _, out _))
-            errors.Add(new("/recordType", "required", "Def_Err_Required", "recordType is the address of the model (m.x) whose attachments are listed."));
+            if (name != "recordType") errors.Unknown("/" + name, $"'{name}' is not a setting of {ProviderKey}; it takes recordType.");
+        if (!RecordSql.IsModelKey(Str(parameters?["recordType"]), out _, out _))
+            errors.Required("/recordType", "recordType is the address of the model (m.x) whose attachments are listed.");
         return errors;
     }
 
@@ -307,30 +314,30 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
     {
         var errors = new List<DefinitionFieldError>();
         foreach (var (name, _) in parameters ?? [])
-            if (!Allowed.Contains(name)) errors.Add(new("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a setting of {HandlerKey}; it takes recordType, id, file, nameField, multiple, optional, maxFiles, role, official and hash."));
+            if (!Allowed.Contains(name)) errors.Unknown("/" + name, $"'{name}' is not a setting of {HandlerKey}; it takes recordType, id, file, nameField, multiple, optional, maxFiles, role, official and hash.");
         foreach (var name in new[] { "multiple", "optional", "official", "hash" })   // SCRUM-1080
-            if (parameters?[name] is { } on && !(on is JsonValue onValue && onValue.TryGetValue<bool>(out _))) errors.Add(new("/" + name, "wrong-type", "Def_Err_Type", $"{name} is true or false."));
-        if (parameters?["role"] is { } role && EntityJson.Str(role) is not { Length: > 0 and <= 30 }) errors.Add(new("/role", "wrong-type", "Def_Err_Type", "role is a text of 1 to 30 characters: what the file is of the record."));   // SCRUM-1130
-        if (parameters?["maxFiles"] is { } most && !(most is JsonValue mv && mv.TryGetValue<int>(out var n) && n is >= 1 and <= 100)) errors.Add(new("/maxFiles", "range", "Def_Err_Range", "maxFiles is a whole number from 1 to 100."));
-        if (!RecordSql.IsModelKey(EntityJson.Str(parameters?["recordType"]), out _, out _))
-            errors.Add(new("/recordType", "required", "Def_Err_Required", "recordType is the address of the model (m.x) whose record gets the file."));
+            errors.Expect(parameters?[name], IsYesNo, "/" + name, $"{name} is true or false.");
+        if (parameters?["role"] is { } role && Str(role) is not { Length: > 0 and <= 30 }) errors.WrongType("/role", "role is a text of 1 to 30 characters: what the file is of the record.");   // SCRUM-1130
+        errors.ExpectRange(parameters?["maxFiles"], 1, 100, "/maxFiles", "maxFiles is a whole number from 1 to 100.");
+        if (!RecordSql.IsModelKey(Str(parameters?["recordType"]), out _, out _))
+            errors.Required("/recordType", "recordType is the address of the model (m.x) whose record gets the file.");
         foreach (var name in new[] { "id", "file", "nameField" })
-            if (parameters?[name] is { } node && (EntityJson.Str(node) is not { } text || !FieldName.IsMatch(text)))
+            if (parameters?[name] is { } node && (Str(node) is not { } text || !FieldName.IsMatch(text)))
                 errors.Add(new("/" + name, "invalid-field", "Def_Err_Type", $"{name} is the name of a posted form field."));
         return errors;
     }
 
     /// <summary>The run's first check, asked by the executor too: the model's read right (its row access is asked for the record itself).</summary>
     public Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
-        => RecordAccess.MayReadAsync(scopes, new Dictionary<string, string?> { ["recordType"] = EntityJson.Str(invocation.Parameters?["recordType"]) }, invocation.Roles, ct);
+        => RecordAccess.MayReadAsync(scopes, new Dictionary<string, string?> { ["recordType"] = Str(invocation.Parameters?["recordType"]) }, invocation.Roles, ct);
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         var p = invocation.Parameters;
         if (ValidateParameters(p).Count > 0) return ActionOutcome.Refused(ModelAttachments.NotSetUp);
         if (!await MayAsync(invocation, ct)) return ActionOutcome.Refused(ModelAttachments.NotAllowed);
-        var modelKey = EntityJson.Str(p!["recordType"])!;
-        var fileField = EntityJson.Str(p["file"]) ?? "file";
+        var modelKey = Str(p!["recordType"])!;
+        var fileField = Str(p["file"]) ?? "file";
 
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
@@ -338,11 +345,10 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
             return ActionOutcome.Refused(ModelAttachments.NotSetUp);
 
         // SCRUM-1080: "multiple": true stores every file of the field, "optional": true does nothing without one; all are checked before the first is stored
-        static bool On(JsonNode? node) => node is JsonValue v && v.TryGetValue<bool>(out var on) && on;
         var files = (invocation.Files ?? []).Where(f => f.Field == fileField && f.Length > 0).Take(On(p["multiple"]) ? int.MaxValue : 1).ToList();
-        if (files.Count == 0) return On(p["optional"]) ? ActionOutcome.Done(returned: new Dictionary<string, string?> { ["attachmentId"] = "" }) : ActionOutcome.Refused(fileField, ModelAttachments.ChooseFile);
+        if (files.Count == 0) return On(p["optional"]) ? Stored("") : ActionOutcome.Refused(fileField, ModelAttachments.ChooseFile);
         if (p["maxFiles"] is JsonValue limit && limit.TryGetValue<int>(out var most) && files.Count > most)   // SCRUM-1130
-            return ActionOutcome.Refused(fileField, TranslatableText.Of(("en", $"At most {most} files are allowed."), ("fa", $"حداکثر {most} فایل مجاز است.")));
+            return ActionOutcome.Refused(fileField, Msg($"At most {most} files are allowed.", $"حداکثر {most} فایل مجاز است."));
         var names = new List<string>();
         foreach (var file in files)
         {
@@ -352,7 +358,7 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
             names.Add(check.FileName ?? file.FileName);
         }
 
-        var posted = invocation.Values.GetValueOrDefault(EntityJson.Str(p["id"]) ?? "id");
+        var posted = invocation.Values.GetValueOrDefault(Str(p["id"]) ?? "id");
         if (RecordLookups.Id(posted is null ? null : FormEngine.NormalizeDigits(posted.Trim())) is not { } id
             || !await ModelAttachments.MayReadRecordAsync(services, modelKey, id, invocation.Roles, invocation.UserName, ct))
             return ActionOutcome.Refused(ModelAttachments.RecordGone);
@@ -362,23 +368,26 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
         var stored = 0;
         foreach (var (file, checkedName) in files.Zip(names))
         {
-            var name = ModelAttachments.NameOf(files.Count == 1 && EntityJson.Str(p["nameField"]) is { } nameField ? invocation.Values.GetValueOrDefault(nameField) : null, checkedName, file.FileName);
+            var name = ModelAttachments.NameOf(files.Count == 1 && Str(p["nameField"]) is { } nameField ? invocation.Values.GetValueOrDefault(nameField) : null, checkedName, file.FileName);
             string key;
             string? hash = null;
-            if (On(p["hash"])) await using (var content = file.Open()) hash = Convert.ToHexString(await System.Security.Cryptography.SHA256.HashDataAsync(content, ct));   // SCRUM-1130
+            if (On(p["hash"]))   // SCRUM-1130
+                await using (var content = file.Open()) hash = Convert.ToHexString(await System.Security.Cryptography.SHA256.HashDataAsync(content, ct));
             await using (var stream = file.Open()) key = await services.GetRequiredService<IFileStorageService>().SaveAsync(spec.Folder, name, stream);
 
             var row = ModelAttachments.NewFile();
             (row.FileName, row.FileExtension, row.FilePath, row.FileSize, row.MimeType) = (name, Path.GetExtension(name), key, file.Length, "application/octet-stream");
             (row.UploadedById, row.UploadDate, row.IsActive, row.AIStatus) = (by, DateTime.Now, true, "NotApplicable");
-            (row.FileRole, row.IsOfficial, row.FileHash) = (EntityJson.Str(p["role"]), On(p["official"]), hash);
+            (row.FileRole, row.IsOfficial, row.FileHash) = (Str(p["role"]), On(p["official"]), hash);
             ModelAttachments.LinkProperty(spec.Link)!.SetValue(row, (int?)id);
             db.Add(row);
             await db.SaveChangesAsync(ct);
             stored = row.AttachmentId;
         }
-        return ActionOutcome.Done(returned: new Dictionary<string, string?> { ["attachmentId"] = stored.ToString(CultureInfo.InvariantCulture) });
+        return Stored(stored.ToString(CultureInfo.InvariantCulture));
     }
+
+    private static ActionOutcome Stored(string id) => ActionOutcome.Done(returned: new Dictionary<string, string?> { ["attachmentId"] = id });
 }
 
 /// <summary>

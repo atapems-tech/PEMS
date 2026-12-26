@@ -23,11 +23,11 @@ public sealed class SemanticSearchProvider(IServiceScopeFactory scopes) : IGridD
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
-        foreach (var name in Properties.Unknown(parameters ?? [])) errors.Add(new("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a parameter of semantic-search."));
-        if (EntityJson.Str(parameters?["text"]) is not { Length: > 0 and <= 64 }) errors.Add(new("/text", "required", "Def_Err_Required", "text is the name of the filter with the text."));
+        errors.ExpectOnly(parameters, Properties, "", "a parameter of semantic-search");
+        if (Str(parameters?["text"]) is not { Length: > 0 and <= 64 }) errors.Required("/text", "text is the name of the filter with the text.");
         if (parameters?["top"] is { } top && !(top is JsonValue number && number.TryGetValue<int>(out var most) && most is >= 1 and <= MaxTop)) errors.Add(new("/top", "out-of-range", "Def_Err_Range", $"top is a whole number from 1 to {MaxTop}."));
         if (parameters?["least"] is { } least && !(least is JsonValue share && share.TryGetValue<double>(out var part) && part is >= 0 and <= 1)) errors.Add(new("/least", "out-of-range", "Def_Err_Range", "least is a number from 0 to 1."));
-        if (parameters?["types"] is { } types && (types is not JsonArray { Count: > 0 } list || list.Any(t => EntityJson.Str(t) is not { Length: > 0 }))) errors.Add(new("/types", "wrong-type", "Def_Err_Type", "types is a list of entry types."));
+        if (parameters?["types"] is { } types && (types is not JsonArray { Count: > 0 } list || list.Any(t => Str(t) is not { Length: > 0 }))) errors.WrongType("/types", "types is a list of entry types.");
         return errors;
     }
 

@@ -30,8 +30,6 @@ public static class ScreenViews
 
     private static readonly string[] ShownNames = ["title", "subtitle", "badge", "image"];
 
-    private static string? Str(JsonNode? node) => EntityJson.Str(node);
-
     private static bool HasLabel(ModelFieldInfo? f) => f?.Type is "lookup" or "choice" or "status";
 
     private static string Kind(JsonObject view) => Str(view["kind"]) ?? "cards";
@@ -388,13 +386,11 @@ public static class ScreenViews
 
     // ---- SCRUM-1294 (IB6b): the preview of a record's file with its comment pins
 
-    private static TranslatableText T(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
-
     /// <summary>A pin posted for a file that is not the previewed file of its record (a pin on another file than the previewed one is refused).</summary>
-    public static readonly TranslatableText PinOffPreview = T("A pin is placed only on the previewed file of the record.", "نشانه فقط روی فایلِ در حال پیش‌نمایشِ رکورد گذاشته می‌شود.");
+    public static readonly TranslatableText PinOffPreview = Msg("A pin is placed only on the previewed file of the record.", "نشانه فقط روی فایلِ در حال پیش‌نمایشِ رکورد گذاشته می‌شود.");
 
     /// <summary>A pin save by a user without the write right of the record the file belongs to (<c>save.permission: owner-edit</c>).</summary>
-    public static readonly TranslatableText PinNotAllowed = T("You may not change this record.", "اجازه‌ی تغییر این رکورد را ندارید.");
+    public static readonly TranslatableText PinNotAllowed = Msg("You may not change this record.", "اجازه‌ی تغییر این رکورد را ندارید.");
 
     /// <summary>The component template a preview expands to (reused as it is: no new template).</summary>
     public const string PreviewTemplate = "def:entity-file-preview";

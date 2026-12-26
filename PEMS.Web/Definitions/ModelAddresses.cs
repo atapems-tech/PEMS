@@ -108,7 +108,7 @@ public static class ModelAddresses
         try
         {
             return JsonNode.Parse(payloadJson ?? "") is JsonObject o
-                && (EntityJson.Str(o["purpose"]) == "form" || o["form"] is JsonObject && o["page"] is null);
+                && (Str(o["purpose"]) == "form" || o["form"] is JsonObject && o["page"] is null);
         }
         catch (System.Text.Json.JsonException) { return false; }
     }
@@ -116,7 +116,7 @@ public static class ModelAddresses
     /// <summary>SCRUM-1250: the detail page a model payload names (<c>detailPage</c>), or null.</summary>
     public static string? DetailPageOf(string? payloadJson)
     {
-        try { return JsonNode.Parse(payloadJson ?? "") is JsonObject o ? EntityJson.Str(o["detailPage"]) : null; }
+        try { return JsonNode.Parse(payloadJson ?? "") is JsonObject o ? Str(o["detailPage"]) : null; }
         catch (System.Text.Json.JsonException) { return null; }
     }
 

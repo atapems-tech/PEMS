@@ -25,9 +25,9 @@ public static class StagedImportRelations
     public const string File = "file";
     // ---- a lookup to another line of the file
 
-    public static bool InFile(JsonNode? lookup) => EntityJson.Str((lookup as JsonObject)?["missing"]) == File;
+    public static bool InFile(JsonNode? lookup) => Str((lookup as JsonObject)?["missing"]) == File;
 
-    private static string CodeOf(JsonNode? lookup) => EntityJson.Str((lookup as JsonObject)?["code"]) ?? "code";
+    private static string CodeOf(JsonNode? lookup) => Str((lookup as JsonObject)?["code"]) ?? "code";
 
     /// <summary>The texts of a staged row the commit creates a row for, without the ones that name a line of the file; those come second.</summary>
     public static (IReadOnlyDictionary<string, string>? Creates, IReadOnlyDictionary<string, string> Lines) Split(JsonObject? lookups, IReadOnlyDictionary<string, string>? creates)
@@ -101,7 +101,7 @@ public static class StagedImportRelations
     {
         var values = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var (field, cell) in group["cells"] as JsonObject ?? [])
-            values[field] = line.GetValueOrDefault(EntityJson.Str(cell) ?? "")?.Trim() ?? "";
+            values[field] = line.GetValueOrDefault(Str(cell) ?? "")?.Trim() ?? "";
         var needs = EntityJson.Names(group["emptyWhen"]);
         return values.Values.All(v => v.Length == 0) || needs.Count > 0 && needs.All(n => string.IsNullOrEmpty(values.GetValueOrDefault(n))) ? [] : [values];
     }
@@ -109,7 +109,7 @@ public static class StagedImportRelations
     /// <summary>The cells that fill a date of a child, so the reader reads them as dates.</summary>
     public static IEnumerable<string> DateCells(JsonObject profile, IReadOnlyDictionary<string, RecordType> types)
         => (profile["groups"] as JsonObject ?? []).Where(g => types.ContainsKey(g.Key)).SelectMany(g => (g.Value?["cells"] as JsonObject ?? [])
-            .Where(c => types[g.Key].Field(c.Key)?.Type is "date" or "datetime").Select(c => EntityJson.Str(c.Value)).OfType<string>());
+            .Where(c => types[g.Key].Field(c.Key)?.Type is "date" or "datetime").Select(c => Str(c.Value)).OfType<string>());
 
     // ---- the saved child of a line
 
@@ -160,14 +160,14 @@ public static class StagedImportRelations
     internal static async Task<(IReadOnlyList<Sheet> Sheets, TranslatableText? Refused)> ReferencesAsync(IServiceProvider services, JsonObject profile, ActionInvocation invocation, CancellationToken ct)
     {
         var sheets = new List<Sheet>();
-        var specs = ((profile["template"] as JsonObject)?["references"] as JsonArray ?? []).OfType<JsonObject>().ToList();
+        var specs = Objects((profile["template"] as JsonObject)?["references"]).ToList();
         if (specs.Count == 0) return (sheets, null);
         var executor = services.GetRequiredService<DataSourceExecutor>();
         foreach (var spec in specs)
         {
-            var columns = (spec["columns"] as JsonArray ?? []).OfType<JsonObject>().Select(c => (Field: EntityJson.Str(c["field"]) ?? "", Header: EntityJson.Str(c["header"]) ?? "")).ToList();
-            var name = EntityJson.Str(spec["name"]) ?? "";
-            var (status, items) = await GridRows.EveryAsync(executor, EntityJson.Str(spec["source"])!, invocation.Culture, invocation.Roles, invocation.UserName, "core", ct, ExportFiles.SheetRows);
+            var columns = Objects(spec["columns"]).Select(c => (Field: Str(c["field"]) ?? "", Header: Str(c["header"]) ?? "")).ToList();
+            var name = Str(spec["name"]) ?? "";
+            var (status, items) = await GridRows.EveryAsync(executor, Str(spec["source"])!, invocation.Culture, invocation.Roles, invocation.UserName, "core", ct, ExportFiles.SheetRows);
             if (status is not (DataStatus.Ok or DataStatus.Forbidden)) return ([], Msg($"The sheet \"{name}\" of the template cannot be written whole.", $"برگه «{name}» قالب را نمی‌توان کامل نوشت."));
             var rows = items.Select(GridRows.Of).Select(r => (IReadOnlyList<string>)columns.Select(c => r.GetValueOrDefault(c.Field) switch { true => "Yes", false => "No", var v => EntityJson.Show(v) }).ToList()).ToList();
             sheets.Add(new Sheet(name, columns.Select(c => c.Header).ToList(), rows));
@@ -185,8 +185,8 @@ public static class StagedImportRelations
         if (node is not JsonArray { Count: > 0 } rules) { errors.WrongType(at, "refuse is a list of { when, message }."); return; }
         for (var i = 0; i < rules.Count; i++)
         {
-            if (rules[i] is not JsonObject rule || EntityJson.Str(rule["when"]) is not { } when) { errors.Required($"{at}/{i}/when", "A refusal needs a condition."); continue; }
-            if (!PEMS.Application.Expressions.ExpressionCompiler.TryCompile(when, out _, out var problem, roots)) errors.Add(new($"{at}/{i}/when", problem!.Code, "Def_Err_Expression", problem.Message));
+            if (rules[i] is not JsonObject rule || Str(rule["when"]) is not { } when) { errors.Required($"{at}/{i}/when", "A refusal needs a condition."); continue; }
+            errors.CheckExpression(when, roots, $"{at}/{i}/when");
             RefusalTexts.Check(rule["message"], $"{at}/{i}/message", roots.Where(r => r != "existing").ToList(), errors);   // SCRUM-1383: a text shows no value of the saved row
         }
     }
@@ -199,7 +199,7 @@ public static class StagedImportRelations
             if (node is not JsonObject g) continue;
             var at = "/groups/" + name;
             Rules(g["refuse"], at + "/refuse", errors, "values", "cells");
-            if (g["cells"] is { } cells && (cells is not JsonObject { Count: > 0 } map || map.Any(c => string.IsNullOrWhiteSpace(EntityJson.Str(c.Value))))) errors.WrongType(at + "/cells", "cells maps a field of the child to a cell of the line (a name of columns).");
+            if (g["cells"] is { } cells && (cells is not JsonObject { Count: > 0 } map || map.Any(c => string.IsNullOrWhiteSpace(Str(c.Value))))) errors.WrongType(at + "/cells", "cells maps a field of the child to a cell of the line (a name of columns).");
             if (g["cells"] is not null && g["recordType"] is null) errors.Required(at + "/recordType", "A child made of the line's cells names its record type.");
             errors.Expect(g["onCreate"], x => x is JsonObject, at + "/onCreate", "onCreate maps a field of the child to its value.");
             if (g["uniqueRows"] is { } unique && (unique is not JsonArray list || list.Any(u => u is not JsonObject rule || EntityJson.Names(rule["fields"]).Count == 0))) errors.WrongType(at + "/uniqueRows", "uniqueRows is a list of { fields, where, message }.");
@@ -215,8 +215,8 @@ public static class StagedImportRelations
         if (references is not JsonArray sheets) { errors.WrongType("/template/references", "references is a list of { name, source, columns }."); return; }
         for (var i = 0; i < sheets.Count; i++)
         {
-            if (sheets[i] is not JsonObject sheet || EntityJson.Str(sheet["name"]) is not { Length: > 0 } || EntityJson.Str(sheet["source"]) is not { Length: > 0 }
-                || sheet["columns"] is not JsonArray { Count: > 0 } columns || columns.Any(c => c is not JsonObject column || EntityJson.Str(column["field"]) is null || EntityJson.Str(column["header"]) is null))
+            if (sheets[i] is not JsonObject sheet || Str(sheet["name"]) is not { Length: > 0 } || Str(sheet["source"]) is not { Length: > 0 }
+                || sheet["columns"] is not JsonArray { Count: > 0 } columns || columns.Any(c => c is not JsonObject column || Str(column["field"]) is null || Str(column["header"]) is null))
             { errors.WrongType($"/template/references/{i}", "A reference is { name, source, columns: [{ field, header }] }."); continue; }
             foreach (var extra in ReferenceProperties.Unknown(sheet)) errors.Unknown($"/template/references/{i}/{extra}", $"'{extra}' is not a part of a reference.");
         }

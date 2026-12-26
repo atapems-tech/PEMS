@@ -20,7 +20,7 @@ public sealed class ActorFindingsProvider(IServiceScopeFactory scopes) : IGridDa
     public IReadOnlyCollection<string>? AllowedRoles => null;
 
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
-        => (parameters ?? []).Select(p => new DefinitionFieldError("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of actor-findings (it has none).")).ToList();
+        => NoParameters(parameters, "actor-findings (it has none)");
 
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
@@ -37,16 +37,16 @@ public sealed class ActorResolutionProvider(IServiceScopeFactory scopes) : IGrid
     public IReadOnlyCollection<string>? AllowedRoles => null;
     private static readonly CatalogInputs Properties = CatalogInputs.Of("source:actor-resolution");
 
-    private static bool IsParameter(JsonNode? node) => EntityJson.Str(node) is { } name && RecordLookups.ColumnName.IsMatch(name);
+    private static bool IsParameter(JsonNode? node) => Str(node) is { } name && RecordLookups.ColumnName.IsMatch(name);
 
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
-        foreach (var p in parameters ?? []) if (!Properties.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of actor-resolution."));
+        errors.ExpectOnly(parameters, Properties, "", "a parameter of actor-resolution");
         foreach (var name in new[] { "key", "requester" })
-            if (!IsParameter(parameters?[name])) errors.Add(new("/" + name, "required", "Def_Err_Required", $"{name} names the request parameter that carries it."));
+            if (!IsParameter(parameters?[name])) errors.Required("/" + name, $"{name} names the request parameter that carries it.");
         if (parameters?["context"] is { } context && !(context is JsonObject { Count: <= 10 } facts && facts.All(f => RecordLookups.ColumnName.IsMatch(f.Key) && IsParameter(f.Value))))
-            errors.Add(new("/context", "wrong-type", "Def_Err_Type", "context is { fact of the resolver: the request parameter with its value }, at most 10."));
+            errors.WrongType("/context", "context is { fact of the resolver: the request parameter with its value }, at most 10.");
         return errors;
     }
 
@@ -68,7 +68,7 @@ public sealed class ActorResolutionProvider(IServiceScopeFactory scopes) : IGrid
         var context = (request.Parameters.GetValueOrDefault("context") is { Length: > 0 } text ? JsonNode.Parse(text) as JsonObject : null) ?? [];
         using var scope = ActionScope.Open(scopes);
         var result = await scope.ServiceProvider.GetRequiredService<IEnterpriseActorResolver>().ResolveAsync(
-            new ActorResolutionRequest(key, requester, context.ToDictionary(c => c.Key, c => Asked(EntityJson.Str(c.Value)), StringComparer.Ordinal)), ct);
+            new ActorResolutionRequest(key, requester, context.ToDictionary(c => c.Key, c => Asked(Str(c.Value)), StringComparer.Ordinal)), ct);
         var rows = Lines(result).Select(l => (object)new Dictionary<string, object?>(StringComparer.Ordinal) { ["kind"] = l.Kind, ["name"] = l.Name, ["detail"] = l.Detail }).ToList();
         return (rows, rows.Count);
     }

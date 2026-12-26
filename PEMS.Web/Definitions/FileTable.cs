@@ -22,7 +22,7 @@ public static class FileTable
         if (!ending.Equals(".pdf", StringComparison.OrdinalIgnoreCase)) return FileReading.Failed($"A table is read without AI only from a PDF (this file: {ending}).", $"استخراج بدون AI فقط برای PDF پشتیبانی می‌شود (فایل فعلی: {ending}).");
         var heading = table["heading"]!;
         var found = PdfTableReader.Read(path, new PdfTableHeading(EntityJson.Names(heading["words"]), (int)heading["least"]!, EntityJson.Names(heading["counting"])));
-        var list = answer.List(EntityJson.Str(table["list"]))!;
+        var list = answer.List(Str(table["list"]))!;
         return new FileReading(true)
         {
             Pieces = found.Pages.Count,
@@ -36,15 +36,15 @@ public static class FileTable
     /// <summary>The lines of one page as rows of the list. Pure.</summary>
     public static List<Dictionary<string, object?>> Rows(IReadOnlyList<PdfTableLine> lines, JsonObject table, FileList list)
     {
-        var anchor = EntityJson.Str(table["anchor"]);
+        var anchor = Str(table["anchor"]);
         var found = lines.Select(l => new Line(l, table, list)).ToList();
         var rows = found.Where(l => anchor is null || l.Row[anchor] is not null).ToList();
         if (rows.Count == 0) rows = found;
         foreach (var part in found.Except(rows).ToList()) rows.MinBy(r => Math.Abs(r.Y - part.Y))!.Take(part);
         foreach (var row in rows)
         {
-            foreach (var move in (table["moves"] as JsonArray ?? []).OfType<JsonObject>()) Move(row.Row, EntityJson.Names(move["from"]), EntityJson.Str(move["pattern"])!, EntityJson.Str(move["to"])!);
-            foreach (var (field, next) in table["overlap"] as JsonObject ?? []) TakeOff(row.Row, field, EntityJson.Str(next)!);
+            foreach (var move in Objects(table["moves"])) Move(row.Row, EntityJson.Names(move["from"]), Str(move["pattern"])!, Str(move["to"])!);
+            foreach (var (field, next) in table["overlap"] as JsonObject ?? []) TakeOff(row.Row, field, Str(next)!);
             list.SetRest(row.Row, row.Rest);
         }
         return rows.Select(r => r.Row).ToList();
@@ -57,12 +57,12 @@ public static class FileTable
             (Y, Row) = (line.Y, list.Blank());
             foreach (var (heading, text) in line.Cells)
             {
-                var field = (table["columns"] as JsonObject ?? []).FirstOrDefault(c => Regex.IsMatch(heading, EntityJson.Str(c.Value)!, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, Limit)).Key;
+                var field = (table["columns"] as JsonObject ?? []).FirstOrDefault(c => Regex.IsMatch(heading, Str(c.Value)!, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, Limit)).Key;
                 if (field is not null && Row[field] is null) Row[field] = text;
                 else Keep(field ?? heading, text);
             }
             foreach (var (field, word) in table["flags"] as JsonObject ?? [])
-                if (line.Cells.Values.Any(v => v.Contains(EntityJson.Str(word)!, StringComparison.OrdinalIgnoreCase))) Row[field] = true;
+                if (line.Cells.Values.Any(v => v.Contains(Str(word)!, StringComparison.OrdinalIgnoreCase))) Row[field] = true;
         }
 
         public double Y { get; }

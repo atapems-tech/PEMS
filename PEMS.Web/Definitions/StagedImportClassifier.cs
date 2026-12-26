@@ -132,7 +132,7 @@ public static partial class StagedImportClassifier
     private static string Text(JsonObject? map, IReadOnlyDictionary<string, string> defaults, string outcome, string? field)
     {
         var key = char.ToLowerInvariant(outcome[0]) + outcome[1..];
-        var text = EntityJson.Str(map?[key]) ?? defaults.GetValueOrDefault(outcome) ?? outcome;
+        var text = Str(map?[key]) ?? defaults.GetValueOrDefault(outcome) ?? outcome;
         return text.Replace("{Field}", Pascal(field), StringComparison.Ordinal);
     }
 
@@ -141,14 +141,14 @@ public static partial class StagedImportClassifier
 
     /// <summary>SCRUM-1350: the text of a column of the file as the classifier reads it: after the profile's normalizer and value map of that name.</summary>
     public static string CellText(JsonObject parameters, string name, string? text)
-        => Legacy(parameters["values"] as JsonObject, name, StagedImportParser.Normalize(text ?? "", EntityJson.Str((parameters["normalizers"] as JsonObject)?[name])));
+        => Legacy(parameters["values"] as JsonObject, name, StagedImportParser.Normalize(text ?? "", Str((parameters["normalizers"] as JsonObject)?[name])));
 
     private static string Legacy(JsonObject? legacy, string field, string text)
     {
         if (text.Length == 0 || legacy?[field] is not JsonObject map) return text;
         foreach (var (from, to) in map)
-            if (string.Equals(from.Trim(), text, StringComparison.OrdinalIgnoreCase) && EntityJson.Str(to) is { } mappedText) return mappedText;
-        return EntityJson.Str(map["*"]) ?? text;   // SCRUM-1250 (wave 2, E1-a): "*" is the new text of every other text
+            if (string.Equals(from.Trim(), text, StringComparison.OrdinalIgnoreCase) && Str(to) is { } mappedText) return mappedText;
+        return Str(map["*"]) ?? text;   // SCRUM-1250 (wave 2, E1-a): "*" is the new text of every other text
     }
 
     private static bool Matches(LookupCandidate c, string how, string text) => how switch
@@ -223,7 +223,7 @@ public static partial class StagedImportClassifier
         var shown = source.Values.ToDictionary(x => x.Key, x => (object?)x.Value, StringComparer.Ordinal);
         var parent = new Dictionary<string, string?>(source.Values, StringComparer.Ordinal);
         foreach (var (field, template) in split.Parent ?? [])
-            parent[field] = StagedImportParser.FormatTemplate(EntityJson.Str(template), shown);
+            parent[field] = StagedImportParser.FormatTemplate(Str(template), shown);
         var parentKey = parent.GetValueOrDefault(split.Field);
         yield return new(parent, true, null);
         foreach (var code in codes)
@@ -244,12 +244,12 @@ public static partial class StagedImportClassifier
         {
             var spec = (JsonObject)x.Value!;
             var match = EntityJson.Names(spec["match"]);
-            var missing = EntityJson.Str(spec["missing"]);
-            return new LookupSpec(x.Key, match.Count > 0 ? match : ["code", "name"], missing is "warn" or "ignore", EntityJson.Str(spec["within"]),
-                missing is "create" or StagedImportRelations.File, EntityJson.Str(spec["whenBlank"]), EntityJson.Str(spec["else"]) == "first",
-                EntityJson.Str(spec["source"]), EntityJson.Str(spec["entity"]) is not null, missing == "ignore", On(spec["warnWhenBlank"]),
-                EntityJson.Str((spec["parentCode"] as JsonObject)?["source"]),   // SCRUM-1350: the column that holds the text of the parent row
-                (spec["agree"] as JsonObject)?.Where(a => EntityJson.Str(a.Value) is not null).ToDictionary(a => a.Key, a => EntityJson.Str(a.Value)!, StringComparer.Ordinal));
+            var missing = Str(spec["missing"]);
+            return new LookupSpec(x.Key, match.Count > 0 ? match : ["code", "name"], missing is "warn" or "ignore", Str(spec["within"]),
+                missing is "create" or StagedImportRelations.File, Str(spec["whenBlank"]), Str(spec["else"]) == "first",
+                Str(spec["source"]), Str(spec["entity"]) is not null, missing == "ignore", On(spec["warnWhenBlank"]),
+                Str((spec["parentCode"] as JsonObject)?["source"]),   // SCRUM-1350: the column that holds the text of the parent row
+                (spec["agree"] as JsonObject)?.Where(a => Str(a.Value) is not null).ToDictionary(a => a.Key, a => Str(a.Value)!, StringComparer.Ordinal));
         }).ToList();
     }
 
@@ -258,29 +258,27 @@ public static partial class StagedImportClassifier
             let type = types?.GetValueOrDefault(entry.Key)
             where entry.Value is JsonObject spec && (spec["recordType"] is null || type is not null)
             let g = (JsonObject)entry.Value!
-            select new GroupSpec(entry.Key, type, EntityJson.Str(g["link"]), On(g["replace"]), Lookups(g["lookups"]), EntityJson.Names(g["lenient"]).ToHashSet(StringComparer.Ordinal),
-                Objects(g["derive"]), g["recordType"] is null || g["key"] is not null || g["existing"] is not null, On(g["fromRepeat"]), g)).ToList();
-
-    private static List<JsonObject> Objects(JsonNode? list) => (list as JsonArray ?? []).OfType<JsonObject>().ToList();
+            select new GroupSpec(entry.Key, type, Str(g["link"]), On(g["replace"]), Lookups(g["lookups"]), EntityJson.Names(g["lenient"]).ToHashSet(StringComparer.Ordinal),
+                Objects(g["derive"]).ToList(), g["recordType"] is null || g["key"] is not null || g["existing"] is not null, On(g["fromRepeat"]), g)).ToList();
 
     private static List<KeyPart> KeyParts(JsonNode? node)
         => node is not JsonArray a ? [] : a.Select(x => x switch
         {
-            JsonObject o when EntityJson.Str(o["date"]) is { } d => new KeyPart(null, d, null),
+            JsonObject o when Str(o["date"]) is { } d => new KeyPart(null, d, null),
             JsonObject o when o["coalesce"] is JsonArray => new KeyPart(null, null, EntityJson.Names(o["coalesce"])),
-            _ => new KeyPart(EntityJson.Str(x) ?? "", null, null),
+            _ => new KeyPart(Str(x) ?? "", null, null),
         }).ToList();
 
     private static (string Mode, IReadOnlyCollection<string> KeepWhenBlank) Existing(JsonNode? node) => node switch
     {
-        JsonObject o => (EntityJson.Str(o["mode"]) ?? Modes.Never, EntityJson.Names(o["keepWhenBlank"]).ToHashSet(StringComparer.Ordinal)),
-        _ => (EntityJson.Str(node) ?? Modes.Never, new HashSet<string>(StringComparer.Ordinal)),
+        JsonObject o => (Str(o["mode"]) ?? Modes.Never, EntityJson.Names(o["keepWhenBlank"]).ToHashSet(StringComparer.Ordinal)),
+        _ => (Str(node) ?? Modes.Never, new HashSet<string>(StringComparer.Ordinal)),
     };
 
     private static SplitSpec? Split(JsonNode? node)
     {
-        if (node is not JsonObject o || EntityJson.Str(o["field"]) is not { } field) return null;
+        if (node is not JsonObject o || Str(o["field"]) is not { } field) return null;
         var separators = EntityJson.Names(o["separators"]).Where(s => s.Length > 0).ToList();
-        return new SplitSpec(field, separators.Count > 0 ? separators : [",", ";"], o["parent"] as JsonObject, EntityJson.Str(o["link"]));
+        return new SplitSpec(field, separators.Count > 0 ? separators : [",", ";"], o["parent"] as JsonObject, Str(o["link"]));
     }
 }

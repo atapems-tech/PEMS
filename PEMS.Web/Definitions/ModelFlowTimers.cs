@@ -73,7 +73,7 @@ public static class ModelFlowTimers
         var prefix = RelatedPrefix(type, index);
         var fa = culture.TwoLetterISOLanguageName == "fa";
         var title = fa ? $"زمان مرحله‌ی «{timer.Status}» گذشته است" : $"The time of the step '{timer.Status}' has passed";
-        var text = timer.Text is { } own ? KindChecks.Str(own[fa ? "fa" : "en"]) ?? KindChecks.Str(own[fa ? "en" : "fa"]) : null;
+        var text = timer.Text is { } own ? Str(own[fa ? "fa" : "en"]) ?? Str(own[fa ? "en" : "fa"]) : null;
         var notifications = services.GetRequiredService<INotificationService>();
         var sent = 0;
         foreach (var some in due.Keys.Chunk(ScheduledRuns.Batch))

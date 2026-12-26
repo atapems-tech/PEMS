@@ -46,12 +46,10 @@ public static class FileDatasets
 
     public static void Check(JsonObject spec, string at, List<DefinitionFieldError> errors)
     {
-        foreach (var p in spec) if (!Properties.Contains(p.Key)) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a setting of a source dataset."));
-        if (!Slug.IsValid(EntityJson.Str(spec["source"]))) errors.Add(new($"{at}/source", "required", "Def_Err_Required", "source is the key of a grid data source."));
-        if (spec["args"] is { } args && (args is not JsonObject given || given.Any(a => !RecordSql.IsName(a.Key) || EntityJson.Str(a.Value) is not { } text
-                || !(text.StartsWith("param:", StringComparison.Ordinal) && text.TrimEnd('?').Length > 6 || text.StartsWith("literal:", StringComparison.Ordinal)))))
-            errors.Add(new($"{at}/args", "wrong-type", "Def_Err_Type", "args maps a filter of the source to param:name, param:name? or literal:text."));
-        if (spec["required"] is { } required && !(required is JsonValue v && v.TryGetValue<bool>(out _))) errors.Add(new($"{at}/required", "wrong-type", "Def_Err_Type", "required is true or false."));
+        errors.ExpectOnly(spec, Properties, at, "a setting of a source dataset");
+        if (!IsSlug(spec["source"])) errors.Required($"{at}/source", "source is the key of a grid data source.");
+        errors.Expect(spec["args"], args => IsSourceArgs(args) && args.AsObject().All(a => RecordSql.IsName(a.Key)), $"{at}/args", "args maps a filter of the source to param:name, param:name? or literal:text.");
+        errors.Expect(spec["required"], IsYesNo, $"{at}/required", "required is true or false.");
     }
 
     /// <summary>The rows of the dataset as JSON; another status than ok when the user may not read it, a needed argument is missing, or a required dataset has no row.</summary>
@@ -59,7 +57,7 @@ public static class FileDatasets
         string? userName, CancellationToken ct)
     {
         var rows = new JsonArray();
-        if (EntityJson.Str(spec["source"]) is not { } source || RowsPipelineProvider.Filters(spec["args"] as JsonObject, query) is not { } filters) return (DataStatus.NotFound, rows);
+        if (Str(spec["source"]) is not { } source || RowsPipelineProvider.Filters(spec["args"] as JsonObject, query) is not { } filters) return (DataStatus.NotFound, rows);
         for (var page = 1; ; page++)
         {
             var asked = filters.Append(new("pageSize", PEMS.Application.Grids.GridRequest.MaxPageSize.ToString(CultureInfo.InvariantCulture))).Append(new("page", page.ToString(CultureInfo.InvariantCulture)));
@@ -69,7 +67,7 @@ public static class FileDatasets
             foreach (var item in items) rows.Add(JsonSerializer.SerializeToNode(item, Web));
             if (items.Count == 0 || rows.Count >= result.Total) break;
         }
-        return rows.Count == 0 && spec["required"] is JsonValue v && v.TryGetValue<bool>(out var required) && required ? (DataStatus.NotFound, rows) : (DataStatus.Ok, rows);
+        return rows.Count == 0 && On(spec["required"]) ? (DataStatus.NotFound, rows) : (DataStatus.Ok, rows);
     }
 }
 
@@ -93,36 +91,34 @@ public sealed class WorkbookProvider : IDataSourceProvider
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
-        void Known(JsonObject o, CatalogInputs inputs, string at) { foreach (var p in o) if (!inputs.Contains(p.Key)) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a setting of a workbook.")); }
-        if (parameters is null) { errors.Add(new("/datasets", "required", "Def_Err_Required", "datasets is required.")); return errors; }
+        void Known(JsonObject o, CatalogInputs inputs, string at) => errors.ExpectOnly(o, inputs, at, "a setting of a workbook");
+        if (parameters is null) { errors.Required("/datasets", "datasets is required."); return errors; }
         Known(parameters, Properties, "");
         var datasets = parameters["datasets"] as JsonObject ?? [];
-        if (datasets.Count == 0) errors.Add(new("/datasets", "required", "Def_Err_Required", "datasets names the grid data sources of the file."));
+        if (datasets.Count == 0) errors.Required("/datasets", "datasets names the grid data sources of the file.");
         foreach (var (name, spec) in datasets)
             if (spec is JsonObject o) FileDatasets.Check(o, "/datasets/" + name, errors);
-            else errors.Add(new("/datasets/" + name, "wrong-type", "Def_Err_Type", "A dataset is { source, args, required }."));
-        if (parameters["template"] is null == parameters["sheets"] is null) errors.Add(new("/sheets", "required", "Def_Err_Required", "A workbook has sheets, or a template with cells."));
+            else errors.WrongType("/datasets/" + name, "A dataset is { source, args, required }.");
+        if (parameters["template"] is null == parameters["sheets"] is null) errors.Required("/sheets", "A workbook has sheets, or a template with cells.");
         if (parameters["template"] is { } template)
         {
-            if (EntityJson.Str(template) is not { } file || !SeedFiles.Names().Contains(file, StringComparer.Ordinal)) errors.Add(new("/template", "unknown-file", "Def_Err_Type", "template is a file shipped in Definitions/Data."));
-            if (parameters["cells"] is not JsonObject cells || cells.Count is 0 or > MaxCells || cells.Any(c => !CellName.IsMatch(c.Key) || EntityJson.Str(c.Value) is null))
-                errors.Add(new("/cells", "wrong-type", "Def_Err_Type", $"cells maps 1 to {MaxCells} cells (B7) to a text with {{{{dataset.field}}}}."));
-            if (parameters["clear"] is { } clear && (clear is not JsonArray ranges || ranges.Any(r => EntityJson.Str(r) is not { } range || !RangeName.IsMatch(range)))) errors.Add(new("/clear", "wrong-type", "Def_Err_Type", "clear is a list of ranges (D10:F35)."));
+            if (Str(template) is not { } file || !SeedFiles.Names().Contains(file, StringComparer.Ordinal)) errors.Add(new("/template", "unknown-file", "Def_Err_Type", "template is a file shipped in Definitions/Data."));
+            if (parameters["cells"] is not JsonObject cells || cells.Count is 0 or > MaxCells || cells.Any(c => !CellName.IsMatch(c.Key) || Str(c.Value) is null))
+                errors.WrongType("/cells", $"cells maps 1 to {MaxCells} cells (B7) to a text with {{{{dataset.field}}}}.");
+            if (parameters["clear"] is { } clear && (clear is not JsonArray ranges || ranges.Any(r => Str(r) is not { } range || !RangeName.IsMatch(range)))) errors.WrongType("/clear", "clear is a list of ranges (D10:F35).");
         }
         if (parameters["sheets"] is { } sheetsNode)
         {
-            if (sheetsNode is not JsonArray { Count: > 0 and <= MaxSheets } sheets) { errors.Add(new("/sheets", "wrong-type", "Def_Err_Type", $"sheets is a list of 1 to {MaxSheets} sheets.")); return errors; }
-            for (var i = 0; i < sheets.Count; i++)
+            if (sheetsNode is not JsonArray { Count: > 0 and <= MaxSheets } sheets) { errors.WrongType("/sheets", $"sheets is a list of 1 to {MaxSheets} sheets."); return errors; }
+            foreach (var (sheet, at) in errors.EachObject(sheets, "/sheets", "A sheet is { key, name, dataset, columns }."))
             {
-                var at = $"/sheets/{i}";
-                if (sheets[i] is not JsonObject sheet) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A sheet is { key, name, dataset, columns }.")); continue; }
                 Known(sheet, SheetProperties, at);
-                if (sheet["name"] is null) errors.Add(new(at + "/name", "required", "Def_Err_Required", "A sheet has a name in fa and en.")); else DataSourceDefinitionKind.CheckLabel(sheet["name"], at + "/name", errors);
-                if (EntityJson.Str(sheet["dataset"]) is not { } dataset || !datasets.ContainsKey(dataset)) errors.Add(new(at + "/dataset", "unknown-dataset", "Def_Err_UnknownField", "A sheet names one of the datasets."));
-                if (sheet["columns"] is not JsonArray { Count: > 0 and <= MaxColumns } columns) { errors.Add(new(at + "/columns", "required", "Def_Err_Required", $"columns is a list of 1 to {MaxColumns} columns.")); continue; }
+                if (sheet["name"] is null) errors.Required(at + "/name", "A sheet has a name in fa and en."); else DataSourceDefinitionKind.CheckLabel(sheet["name"], at + "/name", errors);
+                if (Str(sheet["dataset"]) is not { } dataset || !datasets.ContainsKey(dataset)) errors.Add(new(at + "/dataset", "unknown-dataset", "Def_Err_UnknownField", "A sheet names one of the datasets."));
+                if (sheet["columns"] is not JsonArray { Count: > 0 and <= MaxColumns } columns) { errors.Required(at + "/columns", $"columns is a list of 1 to {MaxColumns} columns."); continue; }
                 for (var c = 0; c < columns.Count; c++)
                 {
-                    if (columns[c] is not JsonObject column || !RecordSql.IsName(EntityJson.Str(column["field"]))) { errors.Add(new($"{at}/columns/{c}/field", "required", "Def_Err_Required", "A column names its field.")); continue; }
+                    if (columns[c] is not JsonObject column || !RecordSql.IsName(Str(column["field"]))) { errors.Required($"{at}/columns/{c}/field", "A column names its field."); continue; }
                     Known(column, ColumnProperties, $"{at}/columns/{c}");
                     DataSourceDefinitionKind.CheckLabel(column["header"], $"{at}/columns/{c}/header", errors);
                 }
@@ -135,7 +131,7 @@ public sealed class WorkbookProvider : IDataSourceProvider
     public static IReadOnlyList<JsonObject> Chosen(JsonArray sheets, string? asked)
     {
         var all = sheets.OfType<JsonObject>().ToList();
-        var one = string.IsNullOrWhiteSpace(asked) ? [] : all.Where(s => string.Equals(EntityJson.Str(s["key"]), asked, StringComparison.OrdinalIgnoreCase)).ToList();
+        var one = string.IsNullOrWhiteSpace(asked) ? [] : all.Where(s => string.Equals(Str(s["key"]), asked, StringComparison.OrdinalIgnoreCase)).ToList();
         return one.Count > 0 ? one : all;
     }
 
@@ -143,8 +139,8 @@ public sealed class WorkbookProvider : IDataSourceProvider
     public static async Task<(DataStatus Status, byte[] Bytes, string FileName)> RunAsync(DataSourceExecutor executor, JsonObject parameters, IReadOnlyDictionary<string, string?> query, CultureInfo culture,
         IReadOnlyCollection<string> roles, string? userName, CancellationToken ct)
     {
-        var sheets = parameters["sheets"] is JsonArray list ? Chosen(list, EntityJson.Str(parameters["sheetParam"]) is { } name ? query.GetValueOrDefault(name) : null) : null;
-        var needed = sheets?.Select(s => EntityJson.Str(s["dataset"])).ToHashSet(StringComparer.Ordinal);
+        var sheets = parameters["sheets"] is JsonArray list ? Chosen(list, Str(parameters["sheetParam"]) is { } name ? query.GetValueOrDefault(name) : null) : null;
+        var needed = sheets?.Select(s => Str(s["dataset"])).ToHashSet(StringComparer.Ordinal);
         var data = new Dictionary<string, JsonArray>(StringComparer.Ordinal);
         foreach (var (key, spec) in parameters["datasets"] as JsonObject ?? [])
         {
@@ -154,7 +150,7 @@ public sealed class WorkbookProvider : IDataSourceProvider
             data[key] = rows;
         }
         var bytes = sheets is not null ? Sheets(sheets, data, culture) : Filled(parameters, data, culture);
-        var file = Regex.Replace(PdfLayoutRenderer.FillText(EntityJson.Str(parameters["fileName"]) ?? "", Named(data, parameters["sheets"] as JsonArray, sheets, DateTime.Now), culture), @"[^\w.\- ]", "_");
+        var file = Regex.Replace(PdfLayoutRenderer.FillText(Str(parameters["fileName"]) ?? "", Named(data, parameters["sheets"] as JsonArray, sheets, DateTime.Now), culture), @"[^\w.\- ]", "_");
         return (DataStatus.Ok, bytes, (string.IsNullOrWhiteSpace(file) ? "workbook" : file) + ".xlsx");
     }
 
@@ -165,7 +161,7 @@ public sealed class WorkbookProvider : IDataSourceProvider
     public static IReadOnlyDictionary<string, JsonArray> Named(IReadOnlyDictionary<string, JsonArray> data, JsonArray? all, IReadOnlyList<JsonObject>? chosen, DateTime now)
     {
         if (data.ContainsKey("file")) return data;
-        var one = chosen is { Count: 1 } && all is { Count: > 1 } ? EntityJson.Str(chosen[0]["key"]) : null;
+        var one = chosen is { Count: 1 } && all is { Count: > 1 } ? Str(chosen[0]["key"]) : null;
         return new Dictionary<string, JsonArray>(data, StringComparer.Ordinal)
             { ["file"] = new JsonArray(new JsonObject { ["sheet"] = one ?? "all", ["date"] = now.ToString("yyyyMMdd", CultureInfo.InvariantCulture) }) };
     }
@@ -176,13 +172,13 @@ public sealed class WorkbookProvider : IDataSourceProvider
         using var workbook = new XLWorkbook();
         foreach (var sheet in sheets)
         {
-            var columns = (sheet["columns"] as JsonArray ?? []).OfType<JsonObject>().ToList();
+            var columns = Objects(sheet["columns"]).ToList();
             var page = workbook.Worksheets.Add(SheetName(Text(sheet["name"], culture), workbook));
             page.AddStyledHeaderRow(columns.Select(c => Text(c["header"], culture)).ToArray());
             var line = 2;
-            foreach (var row in (data.GetValueOrDefault(EntityJson.Str(sheet["dataset"]) ?? "") ?? []).OfType<JsonObject>())
+            foreach (var row in (data.GetValueOrDefault(Str(sheet["dataset"]) ?? "") ?? []).OfType<JsonObject>())
             {
-                for (var c = 0; c < columns.Count; c++) Write(page.Cell(line, c + 1), row[EntityJson.Str(columns[c]["field"])!]);
+                for (var c = 0; c < columns.Count; c++) Write(page.Cell(line, c + 1), row[Str(columns[c]["field"])!]);
                 line++;
             }
             page.FinalizeExportSheet();
@@ -194,11 +190,11 @@ public sealed class WorkbookProvider : IDataSourceProvider
     /// <summary>The shipped template with the named cells written.</summary>
     public static byte[] Filled(JsonObject parameters, IReadOnlyDictionary<string, JsonArray> data, CultureInfo culture)
     {
-        using var stream = Shipped.GetManifestResourceStream(SeedFiles.Prefix + EntityJson.Str(parameters["template"])) ?? throw new InvalidOperationException("The template of the workbook is not shipped.");
+        using var stream = Shipped.GetManifestResourceStream(SeedFiles.Prefix + Str(parameters["template"])) ?? throw new InvalidOperationException("The template of the workbook is not shipped.");
         using var workbook = new XLWorkbook(stream);
         var sheet = workbook.Worksheets.First();
         foreach (var range in EntityJson.Names(parameters["clear"])) foreach (var cell in sheet.Range(range).Cells()) cell.Clear(XLClearOptions.Contents);
-        foreach (var (cell, text) in parameters["cells"] as JsonObject ?? []) sheet.Cell(cell).SetValue(PdfLayoutRenderer.FillText(EntityJson.Str(text) ?? "", data, culture));
+        foreach (var (cell, text) in parameters["cells"] as JsonObject ?? []) sheet.Cell(cell).SetValue(PdfLayoutRenderer.FillText(Str(text) ?? "", data, culture));
         return Saved(workbook);
     }
 
@@ -209,7 +205,7 @@ public sealed class WorkbookProvider : IDataSourceProvider
         return stream.ToArray();
     }
 
-    private static string Text(JsonNode? node, CultureInfo culture) => node is JsonObject o ? o.Deserialize<TranslatableText>(PemsJson.Options)?.Resolve(culture) ?? "" : EntityJson.Str(node) ?? "";
+    private static string Text(JsonNode? node, CultureInfo culture) => node is JsonObject o ? o.Deserialize<TranslatableText>(PemsJson.Options)?.Resolve(culture) ?? "" : Str(node) ?? "";
 
     /// <summary>A sheet name Excel takes: at most 31 characters, none of []:*?/\, once in the file.</summary>
     private static string SheetName(string text, XLWorkbook workbook)

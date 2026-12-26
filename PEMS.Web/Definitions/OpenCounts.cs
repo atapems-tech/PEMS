@@ -35,15 +35,15 @@ public static class OpenCounts
     public static void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (parameters?[Key] is not { } node) return;
-        if (!(node is JsonValue v && v.TryGetValue<bool>(out var on))) { errors.Add(new("/" + Key, "wrong-type", "Def_Err_Type", "openCounts is true or false.")); return; }
+        if (!(node is JsonValue v && v.TryGetValue<bool>(out var on))) { errors.WrongType("/" + Key, "openCounts is true or false."); return; }
         if (!on) return;
         if (!Allowed(parameters["measures"], parameters["where"]))
-            errors.Add(new("/" + Key, "wrong-type", "Def_Err_Type", "Open counts give counts of a fixed condition only: each measure is count (or expr over them), and no condition reads a parameter of the request."));
-        foreach (var name in Refused.Where(parameters.ContainsKey)) errors.Add(new("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' does not go with {Key}."));
+            errors.WrongType("/" + Key, "Open counts give counts of a fixed condition only: each measure is count (or expr over them), and no condition reads a parameter of the request.");
+        foreach (var name in Refused.Where(parameters.ContainsKey)) errors.Unknown("/" + name, $"'{name}' does not go with {Key}.");
     }
 
     private static bool Allowed(JsonNode? measures, JsonNode? where)
-        => measures is JsonArray { Count: > 0 } list && list.All(m => m is JsonObject measure && EntityJson.Str(measure["fn"]) is "count" or "expr" && !WhereWords.HasParam(measure["where"]) && !ReadsRequest(measure["where"]))
+        => measures is JsonArray { Count: > 0 } list && list.All(m => m is JsonObject measure && Str(measure["fn"]) is "count" or "expr" && !WhereWords.HasParam(measure["where"]) && !ReadsRequest(measure["where"]))
            && !WhereWords.HasParam(where) && !ReadsRequest(where);
 
     // the inputs of a where that read the request by a name of their own

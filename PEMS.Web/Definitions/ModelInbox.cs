@@ -233,7 +233,7 @@ public static class ModelInbox
             if (!titles.TryGetValue(module, out var title))
             {
                 var node = (await store.GetPublishedAsync(SlugKinds.Module, module, "core", ct))?.TitleJson is { } json ? JsonNode.Parse(json) : null;
-                title = titles[module] = node is JsonObject o ? (EntityJson.Str(o["en"]), EntityJson.Str(o["fa"])) : (EntityJson.Str(node), EntityJson.Str(node));
+                title = titles[module] = node is JsonObject o ? (Str(o["en"]), Str(o["fa"])) : (Str(node), Str(node));
             }
             // SCRUM-1250 (E5): the conditions read user.employee and user.discipline too; read once per request, and only when a condition names them
             if (flowUser is null && flow.Transitions.Any(t => t.Inbox && (FlowUser.Needs(t.Condition) || FlowUser.Needs(t.Deny)))) flowUser = await FlowUser.OfAsync(db, userName, roles, ct, actor, true);

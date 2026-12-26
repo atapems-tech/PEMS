@@ -14,25 +14,25 @@ public static partial class StagedImportClassifier
     private static void Derive(RecordType target, JsonObject rule, Dictionary<string, object?> mapped, IReadOnlyDictionary<string, IReadOnlyList<ChildRow>> groups, List<string> written,
         List<Message> messages, string? userName, string sheet)
     {
-        if (RecordFields.Of(target, EntityJson.Str(rule["field"])) is not { } field) return;
-        if (EntityJson.Str(rule["ifGroup"]) is { } onlyWith && (groups.GetValueOrDefault(onlyWith)?.Count ?? 0) == 0) return;   // the rule applies only to a row that has child rows
+        if (RecordFields.Of(target, Str(rule["field"])) is not { } field) return;
+        if (Str(rule["ifGroup"]) is { } onlyWith && (groups.GetValueOrDefault(onlyWith)?.Count ?? 0) == 0) return;   // the rule applies only to a row that has child rows
         // SCRUM-1250 (wave 2, MDR): conditions of any rule: the sheet name holds a word, another field has a value, this field has none yet
         if (rule["whenSheet"] is JsonObject whenSheet && !EntityJson.Names(whenSheet["contains"]).Any(w => w.Length > 0 && sheet.Contains(w, StringComparison.OrdinalIgnoreCase))) return;
-        if (EntityJson.Str(rule["whenField"]) is { } whenField && Blank(mapped.GetValueOrDefault(whenField))) return;
+        if (Str(rule["whenField"]) is { } whenField && Blank(mapped.GetValueOrDefault(whenField))) return;
         if (On(rule["whenBlank"]) && !Blank(mapped.GetValueOrDefault(field.Name))) return;
         object? value;
-        if (EntityJson.Str(rule["group"]) is { } groupName)
+        if (Str(rule["group"]) is { } groupName)
         {
-            var from = EntityJson.Str(rule["from"]) ?? "";
+            var from = Str(rule["from"]) ?? "";
             var children = (groups.GetValueOrDefault(groupName) ?? []).ToList();
-            if (EntityJson.Str(rule["order"]) is { } order) children = children.OrderBy(c => c.Values.GetValueOrDefault(order), Comparer<object?>.Create(CompareValues)).ToList();
-            value = EntityJson.Str(rule["pick"]) == "last-filled"
+            if (Str(rule["order"]) is { } order) children = children.OrderBy(c => c.Values.GetValueOrDefault(order), Comparer<object?>.Create(CompareValues)).ToList();
+            value = Str(rule["pick"]) == "last-filled"
                 ? children.Select(c => c.Values.GetValueOrDefault(from)).LastOrDefault(v => !Blank(v))
                 : children.LastOrDefault()?.Values.GetValueOrDefault(from);
         }
         else if (rule["fromSheet"] is JsonObject fromSheet)   // the sheet name, or what follows a word in it
         {
-            var after = EntityJson.Str(fromSheet["after"]);
+            var after = Str(fromSheet["after"]);
             var at = after is null ? -1 : sheet.IndexOf(after, StringComparison.OrdinalIgnoreCase);
             value = (at >= 0 ? sheet[(at + after!.Length)..] : sheet).Trim();
         }
@@ -55,12 +55,12 @@ public static partial class StagedImportClassifier
     /// </summary>
     private static void ChildDerive(JsonObject rule, Dictionary<string, object?> bag)
     {
-        if (EntityJson.Str(rule["field"]) is not { } field) return;
+        if (Str(rule["field"]) is not { } field) return;
         if (On(rule["whenBlank"]) && !Blank(bag.GetValueOrDefault(field))) return;
         object? Of(string name) => bag.GetValueOrDefault(name);
         object? value;
         if (rule["join"] is JsonArray parts && rule["cases"] is not JsonObject)
-            value = string.Join(EntityJson.Str(rule["separator"]) ?? " ", parts.Select(x => StagedImportTemplates.Text(EntityJson.Str(x) ?? "", Of)).Where(t => !string.IsNullOrEmpty(t)));
+            value = string.Join(Str(rule["separator"]) ?? " ", parts.Select(x => StagedImportTemplates.Text(Str(x) ?? "", Of)).Where(t => !string.IsNullOrEmpty(t)));
         else if (!Worked(rule, Of, out value)) return;
         if (!Blank(value)) bag[field] = value is DateTime ? EntityJson.Show(value) : value;
         else if (!On(rule["keep"])) bag.Remove(field);
@@ -72,12 +72,12 @@ public static partial class StagedImportClassifier
         value = null;
         if (rule["cases"] is JsonObject cases)
         {
-            var source = EntityJson.Show(of(EntityJson.Str(rule["from"]) ?? ""));
-            value = Blank(source) ? EntityJson.Str(rule["blank"])
-                : cases.Where(c => string.Equals(c.Key, source, StringComparison.OrdinalIgnoreCase)).Select(c => EntityJson.Str(c.Value)).DefaultIfEmpty(EntityJson.Str(rule["else"])).First();
+            var source = EntityJson.Show(of(Str(rule["from"]) ?? ""));
+            value = Blank(source) ? Str(rule["blank"])
+                : cases.Where(c => string.Equals(c.Key, source, StringComparison.OrdinalIgnoreCase)).Select(c => Str(c.Value)).DefaultIfEmpty(Str(rule["else"])).First();
         }
-        else if (EntityJson.Str(rule["copy"]) is { } copy) value = of(copy);
-        else if (EntityJson.Str(rule["set"]) is { } set) value = StagedImportTemplates.Expand(set, of);
+        else if (Str(rule["copy"]) is { } copy) value = of(copy);
+        else if (Str(rule["set"]) is { } set) value = StagedImportTemplates.Expand(set, of);
         else return false;
         return true;
     }

@@ -40,12 +40,12 @@ public static class SampleData
         => Enumerable.Range(1, Rows).Select(row =>
         {
             var values = new Dictionary<string, object?>(StringComparer.Ordinal) { ["id"] = row };
-            foreach (var field in (model?["fields"] as JsonArray ?? []).OfType<JsonObject>())
-                if (EntityJson.Str(field["slug"]) is { } slug) values[slug] = Value(EntityJson.Str(field["type"]), row, culture);
+            foreach (var field in Objects(model?["fields"]))
+                if (Str(field["slug"]) is { } slug) values[slug] = Value(Str(field["type"]), row, culture);
             return (object)values;
         }).ToList();
 
-    private static readonly TranslatableText Word = TranslatableText.Of(("en", "Sample"), ("fa", "نمونه"));
+    private static readonly TranslatableText Word = Msg("Sample", "نمونه");
 }
 
 /// <summary>SCRUM-1269: a source of rows as the preview answers it: sample rows of the model its parameters name, whatever is asked; the real provider is never called.</summary>
@@ -84,7 +84,7 @@ internal sealed class SampleOptionsProvider(string key) : IDataSourceProvider
 /// </summary>
 public sealed class SampleComponentRenderer(IPemsComponentRenderer inner) : IPemsComponentRenderer
 {
-    private static readonly TranslatableText Caption = TranslatableText.Of(("en", "Sample rows"), ("fa", "ردیف‌های نمونه"));
+    private static readonly TranslatableText Caption = Msg("Sample rows", "ردیف‌های نمونه");
 
     public Task<string> RenderAsync(string key, IDictionary<string, object?> parameters, CultureInfo? culture = null)
     {

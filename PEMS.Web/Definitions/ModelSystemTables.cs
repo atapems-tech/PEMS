@@ -10,19 +10,17 @@ public static class ModelSystemTables
 {
     public const string Property = "system";
 
-    private static readonly TranslatableText Refusal = TranslatableText.Of(("en", "These records are kept by the system; they can only be read."), ("fa", "این رکوردها را سامانه نگه می‌دارد و فقط خواندنی هستند."));
+    private static readonly TranslatableText Refusal = Msg("These records are kept by the system; they can only be read.", "این رکوردها را سامانه نگه می‌دارد و فقط خواندنی هستند.");
 
     /// <summary>Whether a model payload is kept by the engine.</summary>
-    public static bool IsSystem(JsonObject? root) => root?[Property] is JsonValue v && v.TryGetValue<bool>(out var on) && on;
+    public static bool IsSystem(JsonObject? root) => On(root?[Property]);
 
     /// <summary>The definition check: <c>system</c> is true or false, and a system model has no split rights (it has no user writes).</summary>
     public static void Validate(JsonObject root, List<DefinitionFieldError> errors)
     {
-        if (root[Property] is not { } node) return;
-        if (node is not JsonValue v || !v.TryGetValue<bool>(out var on))
-            errors.Add(new("/" + Property, "wrong-type", "Def_Err_Type", "system is true or false. | system مقدار true یا false است."));
-        else if (on && (root[ModelRights.Property] is not null || ModelSingletons.IsSingleton(root)))
-            errors.Add(new("/" + Property, "overlap", "Def_Err_Overlap", "A system model has no user writes: no rights and no singleton. | مدل سامانه‌ای نوشتن کاربر ندارد: نه rights و نه singleton."));
+        var on = errors.ExpectFlag(root[Property], "/" + Property, Both("system is true or false.", "system مقدار true یا false است."));
+        if (on && (root[ModelRights.Property] is not null || ModelSingletons.IsSingleton(root)))
+            errors.Overlap("/" + Property, Both("A system model has no user writes: no rights and no singleton.", "مدل سامانه‌ای نوشتن کاربر ندارد: نه rights و نه singleton."));
     }
 
     /// <summary>The refusal of a record action (create, update, delete, toggle) on a system model; null for any other.</summary>

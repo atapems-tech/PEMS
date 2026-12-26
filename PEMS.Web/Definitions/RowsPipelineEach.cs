@@ -18,7 +18,7 @@ public static class RowsPipelineEach
     private const string All = "rows:";
 
     /// <summary>Whether a stage's arguments take a value of the rows.</summary>
-    public static bool Asks(JsonObject? args) => args?.Any(a => IsRow(EntityJson.Str(a.Value))) == true;
+    public static bool Asks(JsonObject? args) => args?.Any(a => IsRow(Str(a.Value))) == true;
 
     public static bool IsRow(string? text) => text is not null && text.StartsWith(Prefix, StringComparison.Ordinal);
 
@@ -43,9 +43,9 @@ public static class RowsPipelineEach
         {
             var join = stage["join"] as JsonObject;
             if ((join ?? stage["union"] as JsonObject) is not { } other) { rows = One(stage, rows, null); continue; }
-            var source = EntityJson.Str(other["source"])!;
+            var source = Str(other["source"])!;
             var args = other["args"] as JsonObject;
-            if (args?.FirstOrDefault(a => AllOf(EntityJson.Str(a.Value)) is not null) is { Key: { } many }) { rows = One(stage, rows, await ManyAsync(source, args!, many, rows, given, maxRows, read)); continue; }
+            if (args?.FirstOrDefault(a => AllOf(Str(a.Value)) is not null) is { Key: { } many }) { rows = One(stage, rows, await ManyAsync(source, args!, many, rows, given, maxRows, read)); continue; }
             if (!Asks(args)) { rows = One(stage, rows, RowsPipelineProvider.Filters(args, given) is { } filters ? await read(source, filters) : []); continue; }
 
             var answers = new Dictionary<string, List<Dictionary<string, object?>>>(StringComparer.OrdinalIgnoreCase);
@@ -73,7 +73,7 @@ public static class RowsPipelineEach
     private static async Task<List<Dictionary<string, object?>>> ManyAsync(string source, JsonObject args, string name, List<Dictionary<string, object?>> rows, IReadOnlyDictionary<string, string?> given, int maxRows,
         Func<string, List<KeyValuePair<string, string?>>, Task<List<Dictionary<string, object?>>>> read)
     {
-        var column = AllOf(EntityJson.Str(args[name]))!;
+        var column = AllOf(Str(args[name]))!;
         if (RowsPipelineProvider.Filters(new JsonObject(args.Where(a => a.Key != name).Select(a => KeyValuePair.Create(a.Key, a.Value?.DeepClone()))), given) is not { } others) return [];
         var values = rows.Select(r => RowsPipelineStages.Text(r.GetValueOrDefault(column))).OfType<string>().Where(v => v.Trim().Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToLookup(v => v.Contains(','));
         var found = new List<Dictionary<string, object?>>();
@@ -91,7 +91,7 @@ public static class RowsPipelineEach
         var filters = new List<KeyValuePair<string, string?>>();
         foreach (var (name, node) in args)
         {
-            var text = EntityJson.Str(node)!;
+            var text = Str(node)!;
             if (!IsRow(text))
             {
                 if (RowsPipelineProvider.Filters(new JsonObject { [name] = text }, given) is not { } plain) return null;

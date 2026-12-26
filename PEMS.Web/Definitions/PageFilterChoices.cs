@@ -23,8 +23,8 @@ public static partial class PageFilterChoices
     /// <summary>The source of the searched filter <paramref name="field"/> anywhere in the regions of a page; null when there is none.</summary>
     public static string? SearchedSource(JsonNode? page, string field) => page switch
     {
-        JsonObject part => ((part["bindings"] as JsonObject)?["filterOptions"] as JsonArray)?.OfType<JsonObject>().FirstOrDefault(b => Searched(b) && EntityJson.Str(b["field"]) == field) is { } binding
-            ? KeyOf(EntityJson.Str(binding["source"])) : part.Select(p => SearchedSource(p.Value, field)).FirstOrDefault(found => found is not null),
+        JsonObject part => ((part["bindings"] as JsonObject)?["filterOptions"] as JsonArray)?.OfType<JsonObject>().FirstOrDefault(b => Searched(b) && Str(b["field"]) == field) is { } binding
+            ? KeyOf(Str(binding["source"])) : part.Select(p => SearchedSource(p.Value, field)).FirstOrDefault(found => found is not null),
         JsonArray parts => parts.Select(p => SearchedSource(p, field)).FirstOrDefault(found => found is not null),
         _ => null,
     };
@@ -36,10 +36,10 @@ public static partial class PageFilterChoices
         if (options["fields"] is not JsonArray fields) return null;
         foreach (var binding in bindings.OfType<JsonObject>())
         {
-            var (name, value) = (EntityJson.Str(binding["field"]), EntityJson.Str(binding["valueField"]));
-            if (KeyOf(EntityJson.Str(binding["source"])) is not { } key || name is null || value is null) return "a filter choice binding needs a /d/ source, a field and a valueField.";
-            var field = fields.OfType<JsonObject>().FirstOrDefault(f => EntityJson.Str(f["name"]) == name) ?? [];
-            var asked = searches && Searched(binding) ? new OptionSearch(null, Values: EntityJson.Str(field["value"]) is { Length: > 0 } chosen ? [chosen] : []) : null;
+            var (name, value) = (Str(binding["field"]), Str(binding["valueField"]));
+            if (KeyOf(Str(binding["source"])) is not { } key || name is null || value is null) return "a filter choice binding needs a /d/ source, a field and a valueField.";
+            var field = fields.OfType<JsonObject>().FirstOrDefault(f => Str(f["name"]) == name) ?? [];
+            var asked = searches && Searched(binding) ? new OptionSearch(null, Values: Str(field["value"]) is { Length: > 0 } chosen ? [chosen] : []) : null;
             var (decided, list) = lists is null ? (OptionsAccess.NotOptions, []) : await lists.OptionsAsync(key, request, ct, asked);
             if (decided == OptionsAccess.Allowed)
             {
@@ -50,7 +50,7 @@ public static partial class PageFilterChoices
             if (decided is not (OptionsAccess.NotOptions or OptionsAccess.Forbidden)) return $"the filter choices of \"{name}\" are not available ({decided}).";
             var (status, rows) = await GridRows.EveryAsync(data, key, request.Culture, request.Roles, request.UserName, request.AppKey, ct);
             if (status != DataStatus.Ok) return $"the filter choices of \"{name}\" are not available ({status}).";
-            field["options"] = Choices(rows, value, EntityJson.Str(binding["labelField"]));
+            field["options"] = Choices(rows, value, Str(binding["labelField"]));
         }
         return null;
     }

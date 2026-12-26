@@ -37,39 +37,32 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
-        void Wrong(string at, string message) => errors.Add(new(at, "wrong-type", "Def_Err_Type", message));
-        void Known(JsonObject node, CatalogInputs inputs, string at) { foreach (var name in inputs.Unknown(node)) errors.Add(new($"{at}/{name}", "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not an input here.")); }
-        void Expression(JsonNode? node, string at)
-        {
-            if (EntityJson.Str(node) is not { Length: > 0 } source) Wrong(at, "An expression over figures, param and user is expected.");
-            else if (!ExpressionCompiler.TryCompile(source, out _, out var problem, Roots)) errors.Add(new(at, problem!.Code, "Def_Err_Expression", problem.Message));
-        }
+        void Expression(JsonNode? node, string at) => errors.ExpectExpression(node, Roots, at, "An expression over figures, param and user is expected.");
 
         var names = new HashSet<string>(StringComparer.Ordinal);
 
-        if (parameters is null) { errors.Add(new("/figures", "required", "Def_Err_Required", "figures is required.")); return errors; }
-        Known(parameters, Parameters, "");
+        if (parameters is null) { errors.Required("/figures", "figures is required."); return errors; }
+        errors.ExpectOnly(parameters, Parameters, "", "an input here");
         IReadsUnderPermission.Check(parameters, errors);
         if (parameters["figures"] is null && parameters["rows"] is not null) { }   // a fixed list
-        else if (parameters["figures"] is not JsonObject { Count: > 0 and <= MaxFigures } figures) errors.Add(new("/figures", "required", "Def_Err_Required", $"figures is an object of 1 to {MaxFigures} named figures."));
+        else if (parameters["figures"] is not JsonObject { Count: > 0 and <= MaxFigures } figures) errors.Required("/figures", $"figures is an object of 1 to {MaxFigures} named figures.");
         else
             foreach (var (name, node) in figures)
             {
                 var at = "/figures/" + name;
                 names.Add(name);
-                if (!Name.IsMatch(name) || node is not JsonObject figure) { Wrong(at, "A figure is a name (letters, digits) and an object."); continue; }
-                Known(figure, FigureInputs, at);
+                if (!Name.IsMatch(name) || node is not JsonObject figure) { errors.WrongType(at, "A figure is a name (letters, digits) and an object."); continue; }
+                errors.ExpectOnly(figure, FigureInputs, at, "an input here");
                 if (figure["expr"] is { } expr)
                 {
                     Expression(expr, at + "/expr");
-                    if (figure["source"] is not null) Wrong(at, "A figure is read from a source or worked out with expr, not both.");
+                    if (figure["source"] is not null) errors.WrongType(at, "A figure is read from a source or worked out with expr, not both.");
                     continue;
                 }
-                if (!Slug.IsValid(EntityJson.Str(figure["source"]))) errors.Add(new(at + "/source", "required", "Def_Err_Required", "source is the key of a grid data source."));
-                if (EntityJson.Str(figure["column"]) is not { } column || !Name.IsMatch(column)) errors.Add(new(at + "/column", "required", "Def_Err_Required", "column is the column of the source the figure reads."));
-                if (figure["args"] is { } args && (args is not JsonObject map || map.Any(a => EntityJson.Str(a.Value) is not { } text || !(text.StartsWith("param:", StringComparison.Ordinal) && text.TrimEnd('?').Length > 6 || text.StartsWith("literal:", StringComparison.Ordinal)))))
-                    Wrong(at + "/args", "args maps a filter of the source to param:name, param:name? or literal:text.");
-                if (figure["join"] is { } join && EntityJson.Str(join) is not { Length: > 0 and <= 10 }) Wrong(at + "/join", "join is the text between the values, 1 to 10 characters.");
+                if (!IsSlug(figure["source"])) errors.Required(at + "/source", "source is the key of a grid data source.");
+                if (Str(figure["column"]) is not { } column || !Name.IsMatch(column)) errors.Required(at + "/column", "column is the column of the source the figure reads.");
+                errors.Expect(figure["args"], IsSourceArgs, at + "/args", "args maps a filter of the source to param:name, param:name? or literal:text.");
+                if (figure["join"] is { } join && Str(join) is not { Length: > 0 and <= 10 }) errors.WrongType(at + "/join", "join is the text between the values, 1 to 10 characters.");
             }
         if (parameters["rows"] is { } rows) errors.AddRange(CheckRows(rows, "/rows", names));
         return errors;
@@ -79,29 +72,21 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
     public static List<DefinitionFieldError> CheckRows(JsonNode node, string place, IReadOnlySet<string>? names)
     {
         var errors = new List<DefinitionFieldError>();
-        void Wrong(string at, string message) => errors.Add(new(at, "wrong-type", "Def_Err_Type", message));
-        void Known(JsonObject given, string at) { foreach (var name in RowInputs.Unknown(given)) errors.Add(new($"{at}/{name}", "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not an input here.")); }
-        void Expression(JsonNode? given, string at)
-        {
-            if (EntityJson.Str(given) is not { Length: > 0 } source) Wrong(at, "An expression over figures, param and user is expected.");
-            else if (!ExpressionCompiler.TryCompile(source, out _, out var problem, Roots)) errors.Add(new(at, problem!.Code, "Def_Err_Expression", problem.Message));
-        }
+        void Expression(JsonNode? given, string at) => errors.ExpectExpression(given, Roots, at, "An expression over figures, param and user is expected.");
         void Words(JsonObject text, string at)
         {
             DataSourceDefinitionKind.CheckLabel(text, at, errors);
             if (names is null) return;
-            foreach (var asked in text.SelectMany(t => Placeholder.Matches(EntityJson.Str(t.Value) ?? "")).Select(m => m.Groups[1].Value).Where(n => !names.Contains(n)).Distinct())
-                errors.Add(new(at, "unknown-field", "Def_Err_UnknownField", $"'{asked}' is not one of the figures."));
+            foreach (var asked in text.SelectMany(t => Placeholder.Matches(Str(t.Value) ?? "")).Select(m => m.Groups[1].Value).Where(n => !names.Contains(n)).Distinct())
+                errors.UnknownField(at, $"'{asked}' is not one of the figures.");
         }
 
-        if (node is not JsonArray { Count: > 0 and <= MaxRows } rows) { Wrong(place, $"rows is a list of 1 to {MaxRows} rows."); return errors; }
-        for (var i = 0; i < rows.Count; i++)
+        if (node is not JsonArray { Count: > 0 and <= MaxRows } rows) { errors.WrongType(place, $"rows is a list of 1 to {MaxRows} rows."); return errors; }
+        foreach (var (row, at) in errors.EachObject(rows, place, "A row is an object of columns and when."))
         {
-            var at = $"{place}/{i}";
-            if (rows[i] is not JsonObject row) { Wrong(at, "A row is an object of columns and when."); continue; }
-            Known(row, at);
+            errors.ExpectOnly(row, RowInputs, at, "an input here");
             if (row["when"] is { } when) Expression(when, at + "/when");
-            if (row["columns"] is not JsonObject { Count: > 0 and <= MaxColumns } columns || columns.Any(c => !Name.IsMatch(c.Key))) { Wrong(at + "/columns", $"columns is an object of 1 to {MaxColumns} columns."); continue; }
+            if (row["columns"] is not JsonObject { Count: > 0 and <= MaxColumns } columns || columns.Any(c => !Name.IsMatch(c.Key))) { errors.WrongType(at + "/columns", $"columns is an object of 1 to {MaxColumns} columns."); continue; }
             foreach (var (name, value) in columns)
             {
                 var column = $"{at}/columns/{name}";
@@ -109,7 +94,7 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
                 else if (value is JsonArray texts)
                     for (var t = 0; t < texts.Count; t++)
                     {
-                        if (texts[t] is not JsonObject part) { Wrong($"{column}/{t}", "A text of a list is { when, en, fa }."); continue; }
+                        if (texts[t] is not JsonObject part) { errors.WrongType($"{column}/{t}", "A text of a list is { when, en, fa }."); continue; }
                         if (part["when"] is { } stands) Expression(stands, $"{column}/{t}/when");
                         Words(Plain(part), $"{column}/{t}");
                     }
@@ -132,7 +117,7 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
             using var scope = ActionScope.Open(scopes);
             var executor = scope.ServiceProvider.GetRequiredService<DataSourceExecutor>();
             var under = IReadsUnderPermission.Of(request.Parameters);
-            var held = await HeldPermissions.OfAsync(scope.ServiceProvider, HeldPermissions.AskedBy(figures.Select(f => EntityJson.Str(f.Value?["expr"])).Concat(Expressions(rows))), request.Roles, ct);
+            var held = await HeldPermissions.OfAsync(scope.ServiceProvider, HeldPermissions.AskedBy(figures.Select(f => Str(f.Value?["expr"])).Concat(Expressions(rows))), request.Roles, ct);
             var param = given.ToDictionary(g => g.Key, g => (object?)g.Value, StringComparer.Ordinal);
             var user = new Dictionary<string, object?> { ["roles"] = request.Roles.ToList(), ["name"] = request.UserName };
 
@@ -142,7 +127,7 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
             var values = new Dictionary<string, object?>(StringComparer.Ordinal);
             foreach (var (name, node) in figures)
                 if (node is JsonObject figure)
-                    values[name] = (EntityJson.Str(figure["expr"]) is { } expr ? Value(expr, roots(values)) : await ReadAsync(executor, read, name, figure, given, request, under, ct)) ?? Else(figure["else"]);
+                    values[name] = (Str(figure["expr"]) is { } expr ? Value(expr, roots(values)) : await ReadAsync(executor, read, name, figure, given, request, under, ct)) ?? Else(figure["else"]);
 
             var finished = rows is null ? [values] : Rows(rows, values, roots(values), request.Culture);
             var taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -159,11 +144,11 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
             {
                 JsonObject text => Text(text, figures, culture),
                 JsonArray texts => string.Join("; ", texts.OfType<JsonObject>().Where(t => Stands(t, context)).Select(t => Text(Plain(t), figures, culture))),
-                _ => Value(EntityJson.Str(c.Value) ?? "null", context),
+                _ => Value(Str(c.Value) ?? "null", context),
             }, StringComparer.Ordinal))
             .ToList();
 
-    private static bool Stands(JsonObject node, ExpressionContext context) => EntityJson.Str(node["when"]) is not { } when || Holds(when, context);
+    private static bool Stands(JsonObject node, ExpressionContext context) => Str(node["when"]) is not { } when || Holds(when, context);
 
     // a text of a list without its condition
     private static JsonObject Plain(JsonObject part) => new(part.Where(p => p.Key != "when").Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone())));
@@ -175,9 +160,9 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
     private async Task<object?> ReadAsync(DataSourceExecutor executor, Dictionary<string, IReadOnlyList<Dictionary<string, object?>>> done, string name, JsonObject figure, IReadOnlyDictionary<string, string?> given, GridDataRequest request, string? under, CancellationToken ct)
     {
         if (RowsPipelineProvider.Filters(figure["args"] as JsonObject, given) is not { } filters) return null;
-        var join = EntityJson.Str(figure["join"]);
+        var join = Str(figure["join"]);
         filters.Add(new("pageSize", (join is null ? 1 : JoinedRows).ToString(CultureInfo.InvariantCulture)));
-        var source = EntityJson.Str(figure["source"])!;
+        var source = Str(figure["source"])!;
         var once = source + "|" + string.Join("|", filters.Select(f => f.Key + "=" + f.Value));
         try
         {
@@ -188,7 +173,7 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
                 done[once] = items = result.Status == DataStatus.Ok ? (result.Items ?? []).Select(GridRows.Of).ToList() : [];
             }
             if (items.Count == 0) return null;
-            var column = EntityJson.Str(figure["column"])!;
+            var column = Str(figure["column"])!;
             var read = items.Select(i => i.GetValueOrDefault(column));
             if (join is null) return read.First();
             var texts = read.Select(v => Convert.ToString(v, CultureInfo.InvariantCulture)).Where(t => !string.IsNullOrEmpty(t)).ToList();
@@ -228,5 +213,5 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
     // the texts of the rows that may ask hasPermission
     private static IEnumerable<string?> Expressions(JsonArray? rows)
         => (rows ?? []).OfType<JsonObject>().SelectMany(r => (r["columns"] as JsonObject ?? [])
-            .SelectMany(c => c.Value is JsonArray texts ? texts.OfType<JsonObject>().Select(t => EntityJson.Str(t["when"])) : [c.Value is JsonObject ? null : EntityJson.Str(c.Value)]).Append(EntityJson.Str(r["when"])));
+            .SelectMany(c => c.Value is JsonArray texts ? texts.OfType<JsonObject>().Select(t => Str(t["when"])) : [c.Value is JsonObject ? null : Str(c.Value)]).Append(Str(r["when"])));
 }

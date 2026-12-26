@@ -60,14 +60,14 @@ public sealed class ActionConventions(IDefinitionStore store, ActionConventions.
     public static bool IsRecordActionOfKey(string key, JsonObject root)
     {
         if (!TryParse(key, out var type, out var verb)) return false;
-        var handler = EntityJson.Str(root["handler"]);
+        var handler = Str(root["handler"]);
         var parameters = root["parameters"] as JsonObject;
         if (handler == "action.steps" && parameters?["steps"] is JsonArray { Count: 1 } steps && steps[0] is JsonObject step)
         {
-            handler = EntityJson.Str(step["handler"]);
+            handler = Str(step["handler"]);
             parameters = step["parameters"] as JsonObject;
         }
-        return handler == HandlerOf(verb) && EntityJson.Str(parameters?["recordType"]) == type;
+        return handler == HandlerOf(verb) && Str(parameters?["recordType"]) == type;
     }
 
     /// <summary>
@@ -75,7 +75,7 @@ public sealed class ActionConventions(IDefinitionStore store, ActionConventions.
     /// </summary>
     public async Task<JsonObject?> ResolveAsync(string key, JsonObject? stored, string appKey = "core", CancellationToken ct = default)
     {
-        if (stored is not null && EntityJson.Str(stored["kind"]) != Kind) return stored;
+        if (stored is not null && Str(stored["kind"]) != Kind) return stored;
         if (!TryParse(key, out var typeKey, out var verb)) return null;
         // only an action a screen uses exists by convention: a record type never gets a delete (or a toggle) that no form or page offers
         if (stored is null && !(await IndexAsync(appKey, ct)).Referenced.Contains(key)) return null;
@@ -129,11 +129,11 @@ public sealed class ActionConventions(IDefinitionStore store, ActionConventions.
         try
         {
             var title = recordTypeTitleJson is null ? null : JsonNode.Parse(recordTypeTitleJson);
-            if (title is JsonObject t) { en = EntityJson.Str(t["en"]); fa = EntityJson.Str(t["fa"]); }
+            if (title is JsonObject t) { en = Str(t["en"]); fa = Str(t["fa"]); }
             else if (title is JsonValue v && v.TryGetValue<string>(out var s)) en = fa = s;
         }
         catch (System.Text.Json.JsonException) { }
-        return string.IsNullOrWhiteSpace(en) || string.IsNullOrWhiteSpace(fa) ? Std("success.saved") : Std("success.created", TranslatableText.Of(("en", en), ("fa", fa)));
+        return string.IsNullOrWhiteSpace(en) || string.IsNullOrWhiteSpace(fa) ? Std("success.saved") : Std("success.created", Msg(en, fa));
     }
 
     /// <summary>SCRUM-1279: an engine text of default-texts.json (fa and en) as the JSON map of the action result.</summary>
@@ -184,10 +184,10 @@ public sealed class ActionConventions(IDefinitionStore store, ActionConventions.
             var effective = FormModes.HasModes(payload) ? FormModes.Offered(payload).Select(m => FormModes.Apply(payload, m)).ToArray() : new[] { payload };   // SCRUM-1270: the modes the form offers
             foreach (var f in effective.OfType<JsonObject>())
             {
-                if (EntityJson.Str(f["actionKey"]) is not { } action) continue;
+                if (Str(f["actionKey"]) is not { } action) continue;
                 if (!byAction.TryGetValue(action, out var names)) byAction[action] = names = [];
-                foreach (var field in (f["fields"] as JsonArray ?? []).OfType<JsonObject>())
-                    if (EntityJson.Str(field["name"]) is { } name && !names.Contains(name)) names.Add(name);
+                foreach (var field in Objects(f["fields"]))
+                    if (Str(field["name"]) is { } name && !names.Contains(name)) names.Add(name);
             }
         }
         return byAction.ToDictionary(p => p.Key, p => (IReadOnlyList<string>)p.Value, StringComparer.Ordinal);

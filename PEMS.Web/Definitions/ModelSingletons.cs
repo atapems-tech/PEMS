@@ -16,19 +16,17 @@ public static class ModelSingletons
     public const string Property = "singleton";
     private const string Count = "active";
 
-    private static readonly TranslatableText Second = TranslatableText.Of(("en", "These settings have one active row; edit it instead of adding another."), ("fa", "این تنظیمات یک ردیف فعال دارد؛ به‌جای افزودن ردیف دیگر، همان را ویرایش کنید."));
+    private static readonly TranslatableText Second = Msg("These settings have one active row; edit it instead of adding another.", "این تنظیمات یک ردیف فعال دارد؛ به‌جای افزودن ردیف دیگر، همان را ویرایش کنید.");
 
     /// <summary>Whether a model payload is a singleton.</summary>
-    public static bool IsSingleton(JsonObject root) => root[Property] is JsonValue v && v.TryGetValue<bool>(out var on) && on;
+    public static bool IsSingleton(JsonObject root) => On(root[Property]);
 
     /// <summary>The definition check: <c>singleton</c> is true or false, and a singleton has no workflow.</summary>
     public static void Validate(JsonObject root, List<DefinitionFieldError> errors)
     {
-        if (root[Property] is not { } node) return;
-        if (node is not JsonValue v || !v.TryGetValue<bool>(out var on))
-            errors.Add(new("/" + Property, "wrong-type", "Def_Err_Type", "singleton is true or false. | singleton مقدار true یا false است."));
-        else if (on && root["workflow"] is not null)
-            errors.Add(new("/" + Property, "overlap", "Def_Err_Overlap", "A singleton settings model has no workflow. | مدل تنظیماتِ تک‌ردیفی گردش کار ندارد."));
+        var on = errors.ExpectFlag(root[Property], "/" + Property, Both("singleton is true or false.", "singleton مقدار true یا false است."));
+        if (on && root["workflow"] is not null)
+            errors.Overlap("/" + Property, Both("A singleton settings model has no workflow.", "مدل تنظیماتِ تک‌ردیفی گردش کار ندارد."));
     }
 
     /// <summary>The counts rule the engine adds to a singleton <paramref name="key"/>: a save refused while another active row exists.</summary>

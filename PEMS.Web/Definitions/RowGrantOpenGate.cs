@@ -15,7 +15,7 @@ public sealed class RowGrantOpenGate(IServiceScopeFactory scopes) : IDefinitionO
     public async Task<bool> MayOpenAsync(string kind, string key, JsonNode payload, IReadOnlyCollection<string> roles, CancellationToken ct = default)
     {
         if (kind != "page" || payload is not JsonObject root || root[Property] is null) return true;
-        if (EntityJson.Str(root[Property]) is not { } name) return false;
+        if (Str(root[Property]) is not { } name) return false;
         using var scope = ActionScope.Open(scopes);
         var source = scope.ServiceProvider.GetServices<IRowGrantSource>().FirstOrDefault(s => string.Equals(s.Name, name, StringComparison.Ordinal));
         return source is not null && (await source.GrantedAsync(scope.ServiceProvider, roles, ct)).Count > 0;

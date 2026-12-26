@@ -19,7 +19,7 @@ public static class EntityJson
 
     /// <summary>SCRUM-1250 (G8): the entries of a field list written <c>{ "name": "x", "hidden": true }</c>: read for the source's own columns, never sent to the client.</summary>
     public static IReadOnlyList<string> HiddenNames(JsonNode? n)
-        => (n as JsonArray ?? []).OfType<JsonObject>().Where(o => On(o["hidden"])).Select(o => Str(o["name"]) ?? "").Where(x => x.Length > 0).ToList();
+        => Objects(n).Where(o => On(o["hidden"])).Select(o => Str(o["name"]) ?? "").Where(x => x.Length > 0).ToList();
 
     public static bool Supported(Type t)
     {
@@ -110,10 +110,10 @@ public static class EntityJson
         if (deny is not JsonArray rules) return [new("/deny", "wrong-type", "Def_Err_Type", "deny is a list of rules.")];
         for (var i = 0; i < rules.Count; i++)
         {
-            if (rules[i] is not JsonObject r) { errors.Add(new($"/deny/{i}", "wrong-type", "Def_Err_Type", "A deny rule is an object.")); continue; }
+            if (rules[i] is not JsonObject r) { errors.WrongType($"/deny/{i}", "A deny rule is an object."); continue; }
             var when = Str(r["when"]);
-            if (string.IsNullOrWhiteSpace(when)) errors.Add(new($"/deny/{i}/when", "required", "Def_Err_Required", "A deny rule needs a condition."));
-            else if (!ExpressionCompiler.TryCompile(when, out _, out var ex, RuleRoots)) errors.Add(new($"/deny/{i}/when", ex!.Code, "Def_Err_Expression", ex.Message));
+            if (string.IsNullOrWhiteSpace(when)) errors.Required($"/deny/{i}/when", "A deny rule needs a condition.");
+            else errors.CheckExpression(when, RuleRoots, $"/deny/{i}/when");
             RefusalTexts.Check(r["message"], $"/deny/{i}/message", textRoots ?? RuleRoots, errors);
         }
         return errors;
@@ -130,7 +130,7 @@ public static class EntityJson
         var ctx = RuleContext(row, values, user);
         foreach (var r in rules.OfType<JsonObject>())
             if (ExpressionCompiler.Compile(Str(r["when"])!, RuleRoots).EvaluateCondition(ctx))
-                return r["message"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? TranslatableText.Of(("en", "This is not allowed."), ("fa", "این کار مجاز نیست."));
+                return r["message"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? Msg("This is not allowed.", "این کار مجاز نیست.");
         return null;
     }
 }

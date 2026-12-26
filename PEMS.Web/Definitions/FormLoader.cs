@@ -12,7 +12,7 @@ public sealed class FormLoader(OperationReader? operations = null, RecordFormLoa
         // an operation-backed action (operation.invoke) names its source in "load" (SCRUM-645); a record action names it at the top
         var source = actionParameters?["load"] as JsonObject ?? actionParameters;
         if (source?["operation"] is JsonObject operation && operations is not null) return await ReadAsync(operations, operation, id, roles, ct);
-        return records is null || EntityJson.Str(source?["recordType"]) is null ? null : await records.LoadAsync(source!, id, roles, ct);
+        return records is null || Str(source?["recordType"]) is null ? null : await records.LoadAsync(source!, id, roles, ct);
     }
 
     /// <summary>SCRUM-1425: <see cref="RecordFormLoader.OldNamesAsync"/> of the action of a form; none when it saves no record.</summary>
@@ -24,8 +24,8 @@ public sealed class FormLoader(OperationReader? operations = null, RecordFormLoa
     {
         var read = new Dictionary<string, string?>
         {
-            ["model"] = EntityJson.Str(operation["model"]),
-            ["action"] = EntityJson.Str(operation["action"]),
+            ["model"] = Str(operation["model"]),
+            ["action"] = Str(operation["action"]),
             ["args"] = (operation["args"] as JsonObject)?.ToJsonString(),
         };
         var rows = await operations.ReadAsync(read, "en", roles, null, ct, new Dictionary<string, string?> { ["id"] = id });
