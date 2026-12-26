@@ -4,7 +4,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 
 | Tier | Files | Tests (Fact/Theory attributes) |
 |---|---|---|
-| free | 359 | 2597 |
+| free | 360 | 2599 |
 | source-scan | 98 | 734 |
 | in-memory | 125 | 994 |
 | host | 3 | 8 |
@@ -67,6 +67,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/DefinitionEditorRowsTests.cs | DefinitionEditorRowsTests | 4 |
 | free | Definitions/DefinitionGrantPagesTests.cs | DefinitionGrantPagesTests | 1 |
 | free | Definitions/DefinitionGuardTests.cs | DefinitionGuardTests | 3 |
+| free | Definitions/DefinitionHandlerTests.cs | DefinitionHandlerTests | 2 |
 | free | Definitions/DefinitionHistoryTests.cs | DefinitionHistoryTests | 5 |
 | free | Definitions/DefinitionKindHarnessTests.cs | DefinitionKindHarnessTests | 3 |
 | free | Definitions/DefinitionPartFormTests.cs | DefinitionPartFormTests | 9 |
