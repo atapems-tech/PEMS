@@ -4,8 +4,8 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 
 | Tier | Files | Tests (Fact/Theory attributes) |
 |---|---|---|
-| free | 345 | 2477 |
-| source-scan | 102 | 791 |
+| free | 346 | 2484 |
+| source-scan | 101 | 785 |
 | in-memory | 125 | 992 |
 | host | 3 | 9 |
 | sql | 39 | 188 |
@@ -52,7 +52,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/CodeListNearTests.cs | CodeListNearTests | 1 |
 | free | Definitions/CodePagesTests.cs | CodePagesTests | 9 |
 | free | Definitions/ComponentCatalogProviderTests.cs | ComponentCatalogProviderTests | 2 |
-| free | Definitions/ComponentDefinitionTests.cs | ComponentDefinitionTests | 13 |
+| free | Definitions/ComponentDefinitionTests.cs | ComponentDefinitionTests | 14 |
 | free | Definitions/ComputedColumnsInDatabaseTests.cs | ComputedColumnsInDatabaseTests | 4 |
 | free | Definitions/ConditionReadingImportShippedTests.cs | ConditionReadingImportShippedTests | 13 |
 | free | Definitions/ConditionRowsTests.cs | ConditionRowsTests | 9 |
@@ -214,6 +214,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/PmPlanCreateShippedTests.cs | PmPlanCreateShippedTests | 13 |
 | free | Definitions/PmPlanGenerationShippedTests.cs | PmPlanGenerationShippedTests | 16 |
 | free | Definitions/PmPlanShippedTests.cs | PmPlanShippedTests | 6 |
+| free | Definitions/PreProcurementDefinitionTests.cs | PreProcurementDefinitionTests | 6 |
 | free | Definitions/ProcurementPackageShippedTests.cs | ProcurementPackageShippedTests | 10 |
 | free | Definitions/ProductionPlanningShippedTests.cs | ProductionPlanningShippedTests | 10 |
 | free | Definitions/ProductionServicesGoneShippedTests.cs | ProductionServicesGoneShippedTests | 12 |
@@ -519,7 +520,6 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | source-scan | Definitions/PartCatalogueRequestShippedTests.cs |  | 13 |
 | source-scan | Definitions/PipelineDiagnosticsTests.cs | PipelineDiagnosticsTests | 7 |
 | source-scan | Definitions/PipelinePermissionTests.cs | PipelinePermissionTests | 5 |
-| source-scan | Definitions/PreProcurementDefinitionTests.cs | PreProcurementDefinitionTests | 6 |
 | source-scan | Definitions/PurchaseOrderShippedTests.cs | PurchaseOrderShippedTests | 10 |
 | source-scan | Definitions/RecordIndexQueueTests.cs | RecordIndexQueueTests | 3 |
 | source-scan | Definitions/RecordNumbersTests.cs | RecordNumbersTests, W2Owner | 12 |
