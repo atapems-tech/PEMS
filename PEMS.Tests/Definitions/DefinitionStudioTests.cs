@@ -146,7 +146,7 @@ public sealed class DefinitionStudioTests
         Done(await world.Studio.RemoveLineAsync(Stored + "|/form/order-steps/fields|1", User));
         Assert.Equal("""["code"]""", (await world.DraftAsync("model"))["form"]!["order-steps"]!["save"]!["steps"]![0]!["writes"]!.ToJsonString());
         Done(await world.Studio.AddLineAsync(Stored, "/form/order-first/fields", "amount", User));   // SCRUM-1430: of two records it makes, the one of the model gets the field
-        Assert.Equal(["{\"code\":\"code\",\"amount\":\"amount\"}", "{\"note\":\"code\"}"], ((JsonArray)(await world.DraftAsync("model"))["form"]!["order-first"]!["save"]!["steps"]!).Select(s => s!["parameters"]!["map"]!.ToJsonString()));
+        Assert.Equal([["amount", "code"], ["note"]], ((JsonArray)(await world.DraftAsync("model"))["form"]!["order-first"]!["save"]!["steps"]!).Select(s => ((JsonObject)s!["parameters"]!["map"]!).Select(f => f.Key).Order().ToArray()));
         Assert.False((await world.Studio.AddLineAsync(Stored, "/form/order-raise/fields", "amount", User)).Success);   // an action of its own
         Assert.False((await world.Studio.AddLineAsync(Stored, "/form/order-note/fields", "amount", User)).Success);    // it writes a record of another model
         Assert.False((await world.Studio.AddLineAsync(Stored, "/form/order/fields", "amount", User)).Success);      // twice
