@@ -1,11 +1,9 @@
-﻿using System.ComponentModel.DataAnnotations;
-using PEMS.Domain.Common;
+﻿using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
 public class Vendor : BaseEntity
 {
-    [Key]
     public int VendorId { get; set; }
 
     public string Name { get; set; } = string.Empty;

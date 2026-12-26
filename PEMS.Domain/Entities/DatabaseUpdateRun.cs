@@ -10,7 +10,6 @@ namespace PEMS.Domain.Entities;
 /// </summary>
 public class DatabaseUpdateRun
 {
-    [Key]
     public int DatabaseUpdateRunId { get; set; }
 
     public DateTime StartedAtUtc { get; set; }

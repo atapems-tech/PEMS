@@ -8,7 +8,6 @@ namespace PEMS.Domain.Entities;
 /// </summary>
 public class AppliedPackage
 {
-    [Key]
     public int AppliedPackageId { get; set; }
 
     /// <summary>SHA-256 (hex) of the package; of kind product, of what the application version installs.</summary>

@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
@@ -11,16 +10,13 @@ namespace PEMS.Persistence.Configurations;
 /// (رجوع کنید به ConditionMonitoringConfiguration/CriticalityAssessmentConfiguration/...). Cascade
 /// اینجا هرگز مناسب نیست چون Finding یک فرزند انحصاری هیچ‌کدام از این والدین نیست.
 /// </summary>
-public class FindingConfiguration : IEntityTypeConfiguration<Finding>
+public sealed class FindingConfiguration() : Mapping<Finding>(builder =>
 {
-    public void Configure(EntityTypeBuilder<Finding> builder)
-    {
-        builder.Restrict(x => x.Equipment, x => x.ConditionReading, x => x.InspectionRecord, x => x.FailureMode, x => x.FailureCause, x => x.WorkRequest);
+    builder.Restrict(x => x.Equipment, x => x.ConditionReading, x => x.InspectionRecord, x => x.FailureMode, x => x.FailureCause, x => x.WorkRequest);
 
-        builder.HasIndex(x => x.EquipmentId)
-            .HasDatabaseName("IX_Findings_EquipmentId");
+    builder.HasIndex(x => x.EquipmentId)
+        .HasDatabaseName("IX_Findings_EquipmentId");
 
-        builder.HasIndex(x => x.Status)
-            .HasDatabaseName("IX_Findings_Status");
-    }
-}
+    builder.HasIndex(x => x.Status)
+        .HasDatabaseName("IX_Findings_Status");
+});

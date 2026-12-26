@@ -15,7 +15,6 @@ namespace PEMS.Domain.Entities;
 /// </summary>
 public class MaintenanceStrategyAssignment : BaseEntity
 {
-    [Key]
     public int MaintenanceStrategyAssignmentId { get; set; }
 
     public int MaintenanceStrategyId { get; set; }

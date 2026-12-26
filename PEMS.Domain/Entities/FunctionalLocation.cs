@@ -1,10 +1,7 @@
-﻿using System.ComponentModel.DataAnnotations;
-
-namespace PEMS.Domain.Entities;
+﻿namespace PEMS.Domain.Entities;
 
 public class FunctionalLocation
 {
-    [Key]
     public int FunctionalLocationId { get; set; }
 
     // کد محل نصب

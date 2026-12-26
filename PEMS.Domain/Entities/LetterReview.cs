@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
@@ -15,7 +14,6 @@ namespace PEMS.Domain.Entities;
 /// </summary>
 public class LetterReview : BaseEntity
 {
-    [Key]
     public int LetterReviewId { get; set; }
 
     public int LetterId { get; set; }

@@ -14,7 +14,6 @@ namespace PEMS.Domain.Entities;
 /// </summary>
 public class Transmittal
 {
-    [Key]
     public int TransmittalId { get; set; }
 
     public string TransmittalNo { get; set; } = string.Empty;

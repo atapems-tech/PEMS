@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
@@ -11,31 +10,22 @@ namespace PEMS.Persistence.Configurations;
 /// هرگز نباید زنجیره‌ای به ConditionMonitoringPoint/ConditionReading برسد؛ چون آن دو Nullable FK
 /// دارند، Restrict به‌تنهایی کافی است - رکورد پایش وضعیت هرگز به‌خاطر حذف پروفایل ناپدید نمی‌شود.
 /// </summary>
-public class EvaluationProfileConfiguration : IEntityTypeConfiguration<EvaluationProfile>
+public sealed class EvaluationProfileConfiguration() : Mapping<EvaluationProfile>(builder =>
 {
-    public void Configure(EntityTypeBuilder<EvaluationProfile> builder)
-    {
-        builder.HasIndex(x => x.Code).IsUnique();
+    builder.HasIndex(x => x.Code).IsUnique();
 
-        builder.Restrict(x => x.StandardReference, x => x.EquipmentClass);
+    builder.Restrict(x => x.StandardReference, x => x.EquipmentClass);
 
-        builder.HasIndex(x => new { x.VariableType, x.EquipmentClassId, x.IsActive })
-            .HasDatabaseName("IX_EvaluationProfiles_VariableType_EquipmentClassId_IsActive");
-    }
-}
+    builder.HasIndex(x => new { x.VariableType, x.EquipmentClassId, x.IsActive })
+        .HasDatabaseName("IX_EvaluationProfiles_VariableType_EquipmentClassId_IsActive");
+});
 
-public class EvaluationLimitConfiguration : IEntityTypeConfiguration<EvaluationLimit>
+public sealed class EvaluationLimitConfiguration() : Mapping<EvaluationLimit>(builder =>
 {
-    public void Configure(EntityTypeBuilder<EvaluationLimit> builder)
-    {
-        // فرزند مستقیم پروفایل - بدون مسیر چندگانه به Equipment، پس Cascade امن است
-        // (همان الگوی ConditionReading -> ConditionMonitoringPoint).
-        builder.HasOne(x => x.EvaluationProfile)
-            .WithMany(x => x.Limits)
-            .HasForeignKey(x => x.EvaluationProfileId)
-            .OnDelete(DeleteBehavior.Cascade);
+    // فرزند مستقیم پروفایل - بدون مسیر چندگانه به Equipment، پس Cascade امن است
+    // (همان الگوی ConditionReading -> ConditionMonitoringPoint).
+    builder.PartOf(x => x.EvaluationProfile, x => x.Limits);
 
-        builder.HasIndex(x => new { x.EvaluationProfileId, x.Status })
-            .HasDatabaseName("IX_EvaluationLimits_EvaluationProfileId_Status");
-    }
-}
+    builder.HasIndex(x => new { x.EvaluationProfileId, x.Status })
+        .HasDatabaseName("IX_EvaluationLimits_EvaluationProfileId_Status");
+});

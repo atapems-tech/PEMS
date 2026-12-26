@@ -1,73 +1,48 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
 
-public class TenderConfiguration : IEntityTypeConfiguration<Tender>
+public sealed class TenderConfiguration() : Mapping<Tender>(builder =>
 {
-    public void Configure(EntityTypeBuilder<Tender> builder)
-    {
-        builder.Restrict(x => x.ProcurementPackage, x => x.AwardedBid, x => x.AwardedBy, x => x.Contract);
+    builder.Restrict(x => x.ProcurementPackage, x => x.AwardedBid, x => x.AwardedBy, x => x.Contract);
 
-        builder.HasIndex(x => x.TenderNumber).IsUnique();
-    }
-}
+    builder.HasIndex(x => x.TenderNumber).IsUnique();
+});
 
-public class TenderInvitedVendorConfiguration : IEntityTypeConfiguration<TenderInvitedVendor>
+public sealed class TenderInvitedVendorConfiguration() : Mapping<TenderInvitedVendor>(builder =>
 {
-    public void Configure(EntityTypeBuilder<TenderInvitedVendor> builder)
-    {
-        builder.HasOne(x => x.Tender)
-            .WithMany(x => x.InvitedVendors)
-            .HasForeignKey(x => x.TenderId)
-            .OnDelete(DeleteBehavior.Cascade);
+    builder.PartOf(x => x.Tender, x => x.InvitedVendors);
 
-        builder.Restrict(x => x.Vendor);
+    builder.Restrict(x => x.Vendor);
 
-        builder.HasIndex(x => new { x.TenderId, x.VendorId }).IsUnique();
-    }
-}
+    builder.HasIndex(x => new { x.TenderId, x.VendorId }).IsUnique();
+});
 
-public class BidConfiguration : IEntityTypeConfiguration<Bid>
+public sealed class BidConfiguration() : Mapping<Bid>(builder =>
 {
-    public void Configure(EntityTypeBuilder<Bid> builder)
-    {
-        builder.HasOne(x => x.Tender)
-            .WithMany(x => x.Bids)
-            .HasForeignKey(x => x.TenderId)
-            .OnDelete(DeleteBehavior.Restrict);
+    builder.RowOf(x => x.Tender, x => x.Bids);
 
-        builder.Restrict(x => x.Vendor);
+    builder.Restrict(x => x.Vendor);
 
-        builder.Property(x => x.OriginalValue).HasPrecision(18, 2);
-        builder.Property(x => x.NegotiatedValue).HasPrecision(18, 2);
-        builder.Property(x => x.FinalValue).HasPrecision(18, 2);
+    builder.Property(x => x.OriginalValue).HasPrecision(18, 2);
+    builder.Property(x => x.NegotiatedValue).HasPrecision(18, 2);
+    builder.Property(x => x.FinalValue).HasPrecision(18, 2);
 
-        builder.HasIndex(x => new { x.TenderId, x.VendorId }).IsUnique();
-        builder.HasIndex(x => x.BidNumber).IsUnique();
-    }
-}
+    builder.HasIndex(x => new { x.TenderId, x.VendorId }).IsUnique();
+    builder.HasIndex(x => x.BidNumber).IsUnique();
+});
 
-public class BidEvaluationConfiguration : IEntityTypeConfiguration<BidEvaluation>
+public sealed class BidEvaluationConfiguration() : Mapping<BidEvaluation>(builder =>
 {
-    public void Configure(EntityTypeBuilder<BidEvaluation> builder)
-    {
-        builder.HasOne(x => x.Bid)
-            .WithMany(x => x.Evaluations)
-            .HasForeignKey(x => x.BidId)
-            .OnDelete(DeleteBehavior.Cascade);
+    builder.PartOf(x => x.Bid, x => x.Evaluations);
 
-        builder.Restrict(x => x.Evaluator);
-    }
-}
+    builder.Restrict(x => x.Evaluator);
+});
 
-public class ContractNTPConfiguration : IEntityTypeConfiguration<ContractNTP>
+public sealed class ContractNTPConfiguration() : Mapping<ContractNTP>(builder =>
 {
-    public void Configure(EntityTypeBuilder<ContractNTP> builder)
-    {
-        builder.Restrict(x => x.Contract, x => x.IssuedBy, x => x.Attachment);
+    builder.Restrict(x => x.Contract, x => x.IssuedBy, x => x.Attachment);
 
-        builder.HasIndex(x => x.NTPNumber).IsUnique();
-    }
-}
+    builder.HasIndex(x => x.NTPNumber).IsUnique();
+});

@@ -1,5 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
-using PEMS.Domain.Common;
+﻿using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
@@ -16,7 +15,6 @@ namespace PEMS.Domain.Entities;
 /// </summary>
 public class Document : BaseEntity
 {
-    [Key]
     public int DocumentId { get; set; }
 
     // Engineering, Vendor, Contract, Maintenance, Construction

@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
@@ -22,14 +21,11 @@ namespace PEMS.Persistence.Configurations;
 /// که فرکانس واقعی استفاده از فیلتر UserName آن مشخص نیست. اگر بعداً با داده‌ی واقعی ثابت شد
 /// این فیلتر پرمصرف است، به‌صورت هدفمند اضافه شود - نه حدسی از پیش.
 /// </summary>
-public class AuditLogConfiguration : IEntityTypeConfiguration<AuditLog>
+public sealed class AuditLogConfiguration() : Mapping<AuditLog>(builder =>
 {
-    public void Configure(EntityTypeBuilder<AuditLog> builder)
-    {
-        builder.HasIndex(x => x.Timestamp)
-            .HasDatabaseName("IX_AuditLogs_Timestamp");
+    builder.HasIndex(x => x.Timestamp)
+        .HasDatabaseName("IX_AuditLogs_Timestamp");
 
-        builder.HasIndex(x => new { x.EntityName, x.Timestamp })
-            .HasDatabaseName("IX_AuditLogs_EntityName_Timestamp");
-    }
-}
+    builder.HasIndex(x => new { x.EntityName, x.Timestamp })
+        .HasDatabaseName("IX_AuditLogs_EntityName_Timestamp");
+});

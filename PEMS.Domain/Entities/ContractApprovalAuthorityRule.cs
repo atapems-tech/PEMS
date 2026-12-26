@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
@@ -14,7 +13,6 @@ namespace PEMS.Domain.Entities;
 /// </summary>
 public class ContractApprovalAuthorityRule : BaseEntity
 {
-    [Key]
     public int ContractApprovalAuthorityRuleId { get; set; }
 
     // null = بدون کف

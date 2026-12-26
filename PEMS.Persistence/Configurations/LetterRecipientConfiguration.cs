@@ -1,18 +1,11 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
 
-public class LetterRecipientConfiguration : IEntityTypeConfiguration<LetterRecipient>
+public sealed class LetterRecipientConfiguration() : Mapping<LetterRecipient>(builder =>
 {
-    public void Configure(EntityTypeBuilder<LetterRecipient> builder)
-    {
-        builder.HasOne(x => x.Letter)
-            .WithMany(x => x.Recipients)
-            .HasForeignKey(x => x.LetterId)
-            .OnDelete(DeleteBehavior.Cascade);
+    builder.PartOf(x => x.Letter, x => x.Recipients);
 
-        builder.Restrict(x => x.Employee, x => x.Department);
-    }
-}
+    builder.Restrict(x => x.Employee, x => x.Department);
+});

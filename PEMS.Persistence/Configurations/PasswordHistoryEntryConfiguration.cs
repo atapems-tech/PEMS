@@ -1,19 +1,14 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Identity;
 
 namespace PEMS.Persistence.Configurations;
 
-public class PasswordHistoryEntryConfiguration : IEntityTypeConfiguration<PasswordHistoryEntry>
+public sealed class PasswordHistoryEntryConfiguration() : Mapping<PasswordHistoryEntry>(builder =>
 {
-    public void Configure(EntityTypeBuilder<PasswordHistoryEntry> builder)
-    {
-        builder.ToTable("PasswordHistory");
-        builder.Property(x => x.PasswordHash).HasMaxLength(512).IsRequired();
+    builder.Length(512, x => x.PasswordHash);
 
-        // the history goes with the user
-        builder.HasOne<ApplicationUser>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
-        builder.HasIndex(x => new { x.UserId, x.ReplacedAtUtc });
-    }
-}
+    // the history goes with the user
+    builder.HasOne<ApplicationUser>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+    builder.HasIndex(x => new { x.UserId, x.ReplacedAtUtc });
+});

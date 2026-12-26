@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
@@ -16,7 +15,6 @@ namespace PEMS.Domain.Entities;
 /// </summary>
 public class StorageProvider : BaseEntity
 {
-    [Key]
     public int StorageProviderId { get; set; }
 
     public string Name { get; set; } = string.Empty;

@@ -1,10 +1,7 @@
-﻿using System.ComponentModel.DataAnnotations;
-
-namespace PEMS.Domain.Entities;
+﻿namespace PEMS.Domain.Entities;
 
 public class FailureRecord
 {
-    [Key]
     public int FailureRecordId { get; set; }
 
     // تجهیز خراب شده

@@ -9,7 +9,6 @@ namespace PEMS.Domain.Entities;
 /// </summary>
 public class LetterApprovalStep
 {
-    [Key]
     public int LetterApprovalStepId { get; set; }
 
     public int LetterId { get; set; }

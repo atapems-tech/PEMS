@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
@@ -9,13 +8,10 @@ namespace PEMS.Persistence.Configurations;
 /// Priority پیش‌فرض دارد - ایندکس Unique جلوگیری می‌کند از این‌که دو ردیف متناقض برای یک Condition
 /// ثبت شود.
 /// </summary>
-public class ConditionPriorityMappingConfiguration : IEntityTypeConfiguration<ConditionPriorityMapping>
+public sealed class ConditionPriorityMappingConfiguration() : Mapping<ConditionPriorityMapping>(builder =>
 {
-    public void Configure(EntityTypeBuilder<ConditionPriorityMapping> builder)
-    {
-        builder.Property(x => x.Condition).HasMaxLength(50).IsRequired();
-        builder.Property(x => x.Priority).HasMaxLength(20).IsRequired();
+    builder.Length(50, x => x.Condition);
+    builder.Length(20, x => x.Priority);
 
-        builder.HasIndex(x => x.Condition).IsUnique();
-    }
-}
+    builder.HasIndex(x => x.Condition).IsUnique();
+});

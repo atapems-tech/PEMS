@@ -1,6 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
-
-namespace PEMS.Domain.Entities;
+﻿namespace PEMS.Domain.Entities;
 
 /// <summary>
 /// Permission Matrix طبق سند Security Requirements: مجوزهای ریزدانه به‌ازای هر Role و هر ماژول،
@@ -9,7 +7,6 @@ namespace PEMS.Domain.Entities;
 /// </summary>
 public class RolePermission
 {
-    [Key]
     public int RolePermissionId { get; set; }
 
     // نام Role (باید با نام‌های تعریف‌شده در SystemRoles یکی باشد)

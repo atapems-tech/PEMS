@@ -1,77 +1,47 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
 
-public class MaterialReservationConfiguration : IEntityTypeConfiguration<MaterialReservation>
+public sealed class MaterialReservationConfiguration() : Mapping<MaterialReservation>(builder =>
 {
-    public void Configure(EntityTypeBuilder<MaterialReservation> builder)
-    {
-        builder.ToTable("MaterialReservations");
-        builder.HasKey(x => x.MaterialReservationId);
+    builder.Length(30, x => x.Status);
+    builder.Stored("decimal(18,3)", x => x.Quantity, x => x.IssuedQuantity);
+    builder.Restrict(x => x.StoreRequisitionLine);
 
-        builder.Property(x => x.Status).HasMaxLength(30).IsRequired();
-        builder.Property(x => x.Quantity).HasColumnType("decimal(18,3)");
-        builder.Property(x => x.IssuedQuantity).HasColumnType("decimal(18,3)");
-        builder.Restrict(x => x.StoreRequisitionLine);
-        builder.HasIndex(x => x.StoreRequisitionLineId);
+    builder.Restrict(x => x.MaterialItem, x => x.Warehouse, x => x.WorkOrder, x => x.MaintenancePlan, x => x.StoreRequisition, x => x.ReservedBy);
 
-        builder.Restrict(x => x.MaterialItem, x => x.Warehouse, x => x.WorkOrder, x => x.MaintenancePlan, x => x.StoreRequisition, x => x.ReservedBy);
+    builder.HasIndex(x => new { x.MaterialItemId, x.Status });
+});
 
-        builder.HasIndex(x => new { x.MaterialItemId, x.Status });
-    }
-}
-
-public class StoreRequisitionConfiguration : IEntityTypeConfiguration<StoreRequisition>
+public sealed class StoreRequisitionConfiguration() : Mapping<StoreRequisition>(builder =>
 {
-    public void Configure(EntityTypeBuilder<StoreRequisition> builder)
-    {
-        builder.ToTable("StoreRequisitions");
-        builder.HasKey(x => x.StoreRequisitionId);
+    builder.Length(50, x => x.RequisitionNumber);
+    builder.Length(30, x => x.Status);
 
-        builder.Property(x => x.RequisitionNumber).HasMaxLength(50).IsRequired();
-        builder.Property(x => x.Status).HasMaxLength(30).IsRequired();
+    builder.HasIndex(x => x.RequisitionNumber).IsUnique();
 
-        builder.HasIndex(x => x.RequisitionNumber).IsUnique();
+    builder.Restrict(x => x.Warehouse, x => x.WorkOrder, x => x.RequestedBy, x => x.ApprovedBy);
+});
 
-        builder.Restrict(x => x.Warehouse, x => x.WorkOrder, x => x.RequestedBy, x => x.ApprovedBy);
-    }
-}
-
-public class StoreRequisitionLineConfiguration : IEntityTypeConfiguration<StoreRequisitionLine>
+public sealed class StoreRequisitionLineConfiguration() : Mapping<StoreRequisitionLine>(builder =>
 {
-    public void Configure(EntityTypeBuilder<StoreRequisitionLine> builder)
-    {
-        builder.ToTable("StoreRequisitionLines");
-        builder.HasKey(x => x.StoreRequisitionLineId);
+    builder.Stored("decimal(18,3)", x => x.RequestedQuantity, x => x.ApprovedQuantity, x => x.IssuedQuantity);
 
-        builder.Property(x => x.RequestedQuantity).HasColumnType("decimal(18,3)");
-        builder.Property(x => x.ApprovedQuantity).HasColumnType("decimal(18,3)");
-        builder.Property(x => x.IssuedQuantity).HasColumnType("decimal(18,3)");
+    builder.PartOf(x => x.StoreRequisition, x => x.Lines);
+    builder.Restrict(x => x.MaterialItem, x => x.Uom);
+    // SCRUM-472: NoAction in the database (a cascade/set-null would give SQL Server two paths from WorkOrders);
+    // removing a work-order material line that a requisition already supplies is refused in WorkOrderChildService.
+    builder.HasOne(x => x.WorkOrderMaterial).WithMany().HasForeignKey(x => x.WorkOrderMaterialId).OnDelete(DeleteBehavior.ClientSetNull);
+});
 
-        builder.HasOne(x => x.StoreRequisition).WithMany(x => x.Lines).HasForeignKey(x => x.StoreRequisitionId).OnDelete(DeleteBehavior.Cascade);
-        builder.Restrict(x => x.MaterialItem, x => x.Uom);
-        // SCRUM-472: NoAction in the database (a cascade/set-null would give SQL Server two paths from WorkOrders);
-        // removing a work-order material line that a requisition already supplies is refused in WorkOrderChildService.
-        builder.HasOne(x => x.WorkOrderMaterial).WithMany().HasForeignKey(x => x.WorkOrderMaterialId).OnDelete(DeleteBehavior.ClientSetNull);
-        builder.HasIndex(x => x.WorkOrderMaterialId);
-    }
-}
-
-public class WorkOrderMaterialConfiguration : IEntityTypeConfiguration<WorkOrderMaterial>
+public sealed class WorkOrderMaterialConfiguration() : Mapping<WorkOrderMaterial>(builder =>
 {
-    public void Configure(EntityTypeBuilder<WorkOrderMaterial> builder)
-    {
-        builder.ToTable("WorkOrderMaterials");
-        builder.HasKey(x => x.WorkOrderMaterialId);
+    builder.Stored("decimal(18,3)", x => x.RequiredQuantity);
+    builder.Property(x => x.SupplyCode).HasMaxLength(20).IsRequired().HasDefaultValue(WorkOrderMaterialSupplyCodes.Stock);
 
-        builder.Property(x => x.RequiredQuantity).HasColumnType("decimal(18,3)");
-        builder.Property(x => x.SupplyCode).HasMaxLength(20).IsRequired().HasDefaultValue(WorkOrderMaterialSupplyCodes.Stock);
+    builder.PartOf(x => x.WorkOrder);
+    builder.Restrict(x => x.MaterialItem, x => x.Uom);
 
-        builder.HasOne(x => x.WorkOrder).WithMany().HasForeignKey(x => x.WorkOrderId).OnDelete(DeleteBehavior.Cascade);
-        builder.Restrict(x => x.MaterialItem, x => x.Uom);
-
-        builder.HasIndex(x => new { x.WorkOrderId, x.MaterialItemId }).IsUnique();
-    }
-}
+    builder.HasIndex(x => new { x.WorkOrderId, x.MaterialItemId }).IsUnique();
+});

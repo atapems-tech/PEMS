@@ -1,5 +1,4 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
@@ -9,39 +8,34 @@ namespace PEMS.Persistence.Configurations;
 /// طبق استاندارد جدید (Volume V): یک کلاس به‌ازای هر Entity، همه در یک فایل چون به‌شدت
 /// به‌هم مرتبط‌اند (خانواده‌ی Document).
 /// </summary>
-public class DocumentConfiguration : IEntityTypeConfiguration<Document>
+public sealed class DocumentConfiguration() : Mapping<Document>(builder =>
 {
-    public void Configure(EntityTypeBuilder<Document> builder)
-    {
-        builder.ToTable("Documents");
+    // فیلدهای مشترک (Project, Discipline) این‌جا تنظیم می‌شوند و خودکار برای همه‌ی
+    // زیرکلاس‌ها (the document kinds) اعمال می‌شوند
+    builder.Restrict(x => x.Project, x => x.Discipline);
 
-        // فیلدهای مشترک (Project, Discipline) این‌جا تنظیم می‌شوند و خودکار برای همه‌ی
-        // زیرکلاس‌ها (the document kinds) اعمال می‌شوند
-        builder.Restrict(x => x.Project, x => x.Discipline);
+    builder.HasOne(x => x.FrozenByEmployee)
+        .WithMany()
+        .HasForeignKey(x => x.FrozenById)
+        .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne(x => x.FrozenByEmployee)
-            .WithMany()
-            .HasForeignKey(x => x.FrozenById)
-            .OnDelete(DeleteBehavior.Restrict);
+    builder.HasOne(x => x.UnfrozenByEmployee)
+        .WithMany()
+        .HasForeignKey(x => x.UnfrozenById)
+        .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne(x => x.UnfrozenByEmployee)
-            .WithMany()
-            .HasForeignKey(x => x.UnfrozenById)
-            .OnDelete(DeleteBehavior.Restrict);
+    builder.HasIndex(x => new { x.IsActive, x.DisciplineId, x.CreatedDate });
+    builder.HasIndex(x => new { x.IsActive, x.ProjectId, x.CreatedDate });
+    builder.HasIndex(x => new { x.IsActive, x.Status });
 
-        builder.HasIndex(x => new { x.IsActive, x.DisciplineId, x.CreatedDate });
-        builder.HasIndex(x => new { x.IsActive, x.ProjectId, x.CreatedDate });
-        builder.HasIndex(x => new { x.IsActive, x.Status });
-
-        // طبق Phase E-01 (رفع P0 ممیزی): جلوگیری از تکرار شماره‌ی مدرک در سطح دیتابیس - چه از
-        // مسیر خودکار (NumberingService اتمیک) چه از مسیر شماره‌گذاری دستی (CanManualNumber).
-        // فیلتر روی مقادیر غیرخالی چون بعضی رکوردهای قدیمی/تست ممکن است DocumentNo خالی داشته
-        // باشند و SQL Server یک ایندکس Unique معمولی بیش از یک NULL/خالی را رد می‌کند.
-        builder.HasIndex(x => x.DocumentNo)
-            .IsUnique()
-            .HasFilter("[DocumentNo] IS NOT NULL AND [DocumentNo] <> ''");
-    }
-}
+    // طبق Phase E-01 (رفع P0 ممیزی): جلوگیری از تکرار شماره‌ی مدرک در سطح دیتابیس - چه از
+    // مسیر خودکار (NumberingService اتمیک) چه از مسیر شماره‌گذاری دستی (CanManualNumber).
+    // فیلتر روی مقادیر غیرخالی چون بعضی رکوردهای قدیمی/تست ممکن است DocumentNo خالی داشته
+    // باشند و SQL Server یک ایندکس Unique معمولی بیش از یک NULL/خالی را رد می‌کند.
+    builder.HasIndex(x => x.DocumentNo)
+        .IsUnique()
+        .HasFilter("[DocumentNo] IS NOT NULL AND [DocumentNo] <> ''");
+});
 
 /// <summary>
 /// طبق بخش G ممیزی (بند ۲۲ - Numbering Regression: «No duplicate formal transmittal numbers»):
@@ -50,128 +44,89 @@ public class DocumentConfiguration : IEntityTypeConfiguration<Document>
 /// از این‌که هیچ‌کدام Commit شود). دقیقاً هم‌الگو با DocumentNo بالا: یکتایی واقعی فقط با ایندکس
 /// Unique سطح دیتابیس تضمین می‌شود.
 /// </summary>
-public class TransmittalConfiguration : IEntityTypeConfiguration<Transmittal>
+public sealed class TransmittalConfiguration() : Mapping<Transmittal>(builder =>
 {
-    public void Configure(EntityTypeBuilder<Transmittal> builder)
-    {
-        builder.HasIndex(x => x.TransmittalNo)
-            .IsUnique()
-            .HasFilter("[TransmittalNo] IS NOT NULL AND [TransmittalNo] <> ''");
-    }
-}
+    builder.HasIndex(x => x.TransmittalNo)
+        .IsUnique()
+        .HasFilter("[TransmittalNo] IS NOT NULL AND [TransmittalNo] <> ''");
+});
 
 /// <summary>
 /// طبق «PEMS EDMS Phase 3 Transmittal Audit» یافته G-21/G-22: هر دو FK جدید Restrict هستند
 /// (نه Cascade) طبق قرارداد این نشست - حذف یک DocumentRevision/DocumentAttachment/Employee
 /// هرگز نباید تاریخچه‌ی یک Transmittal صادرشده را خودکار پاک کند.
 /// </summary>
-public class TransmittalItemConfiguration : IEntityTypeConfiguration<TransmittalItem>
+public sealed class TransmittalItemConfiguration() : Mapping<TransmittalItem>(builder =>
 {
-    public void Configure(EntityTypeBuilder<TransmittalItem> builder)
-    {
-        builder.Restrict(x => x.DocumentRevision, x => x.DocumentAttachment);
-    }
-}
+    builder.Restrict(x => x.DocumentRevision, x => x.DocumentAttachment);
+});
 
-public class TransmittalRecipientConfiguration : IEntityTypeConfiguration<TransmittalRecipient>
+public sealed class TransmittalRecipientConfiguration() : Mapping<TransmittalRecipient>(builder =>
 {
-    public void Configure(EntityTypeBuilder<TransmittalRecipient> builder)
-    {
-        builder.Restrict(x => x.AcknowledgedBy);
-    }
-}
+    builder.Restrict(x => x.AcknowledgedBy);
+});
 
-public class EngineeringDocumentConfiguration : IEntityTypeConfiguration<EngineeringDocument>
+public sealed class EngineeringDocumentConfiguration() : Mapping<EngineeringDocument>(builder =>
 {
-    public void Configure(EntityTypeBuilder<EngineeringDocument> builder)
-    {
-        builder.ToTable("EngineeringDocuments");
+    builder.ToTable("EngineeringDocuments");
 
-        // طبق Phase E-04 (رفع P1 ممیزی Reverse Traceability): چهار رابطه‌ی زیر از قبل روی
-        // دیتابیس نگاشت شده بودند (ستون FK از قبل وجود دارد) - فقط نام Navigation معکوس اضافه
-        // شده، بدون نیاز به Migration.
-        builder.HasOne(x => x.Vendor)
-            .WithMany(x => x.EngineeringDocuments)
-            .HasForeignKey(x => x.VendorId)
-            .OnDelete(DeleteBehavior.Restrict);
+    // طبق Phase E-04 (رفع P1 ممیزی Reverse Traceability): چهار رابطه‌ی زیر از قبل روی
+    // دیتابیس نگاشت شده بودند (ستون FK از قبل وجود دارد) - فقط نام Navigation معکوس اضافه
+    // شده، بدون نیاز به Migration.
+    builder.RowOf(x => x.Vendor, x => x.EngineeringDocuments);
 
-        builder.HasOne(x => x.RelatedMR)
-            .WithMany(x => x.EngineeringDocuments)
-            .HasForeignKey(x => x.RelatedMRId)
-            .OnDelete(DeleteBehavior.Restrict);
+    builder.RowOf(x => x.RelatedMR, x => x.EngineeringDocuments);
 
-        builder.HasOne(x => x.Equipment)
-            .WithMany(x => x.EngineeringDocuments)
-            .HasForeignKey(x => x.EquipmentId)
-            .OnDelete(DeleteBehavior.Restrict);
+    builder.RowOf(x => x.Equipment, x => x.EngineeringDocuments);
 
-        builder.HasOne(x => x.Contract)
-            .WithMany(x => x.EngineeringDocuments)
-            .HasForeignKey(x => x.ContractId)
-            .OnDelete(DeleteBehavior.Restrict);
+    builder.RowOf(x => x.Contract, x => x.EngineeringDocuments);
 
-        builder.HasOne(x => x.PreparedByEmployee)
-            .WithMany()
-            .HasForeignKey(x => x.PreparedById)
-            .OnDelete(DeleteBehavior.Restrict);
+    builder.HasOne(x => x.PreparedByEmployee)
+        .WithMany()
+        .HasForeignKey(x => x.PreparedById)
+        .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne(x => x.CheckedByEmployee)
-            .WithMany()
-            .HasForeignKey(x => x.CheckedById)
-            .OnDelete(DeleteBehavior.Restrict);
+    builder.HasOne(x => x.CheckedByEmployee)
+        .WithMany()
+        .HasForeignKey(x => x.CheckedById)
+        .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne(x => x.ApprovedByEmployee)
-            .WithMany()
-            .HasForeignKey(x => x.ApprovedById)
-            .OnDelete(DeleteBehavior.Restrict);
-    }
-}
+    builder.HasOne(x => x.ApprovedByEmployee)
+        .WithMany()
+        .HasForeignKey(x => x.ApprovedById)
+        .OnDelete(DeleteBehavior.Restrict);
+});
 
-public class ContractDocumentConfiguration : IEntityTypeConfiguration<ContractDocument>
+public sealed class ContractDocumentConfiguration() : Mapping<ContractDocument>(builder =>
 {
-    public void Configure(EntityTypeBuilder<ContractDocument> builder)
-    {
-        builder.ToTable("ContractDocuments");
+    builder.ToTable("ContractDocuments");
 
-        builder.Restrict(x => x.Contract);
-    }
-}
+    builder.Restrict(x => x.Contract);
+});
 
-public class MaintenanceDocumentConfiguration : IEntityTypeConfiguration<MaintenanceDocument>
+public sealed class MaintenanceDocumentConfiguration() : Mapping<MaintenanceDocument>(builder =>
 {
-    public void Configure(EntityTypeBuilder<MaintenanceDocument> builder)
-    {
-        builder.ToTable("MaintenanceDocuments");
+    builder.ToTable("MaintenanceDocuments");
 
-        builder.Restrict(x => x.Equipment, x => x.WorkOrder);
-    }
-}
+    builder.Restrict(x => x.Equipment, x => x.WorkOrder);
+});
 
 /// <summary>
 /// طبق «PEMS EDMS Deep Repository Audit» یافته F-06 (Revision-File Binding): پیوست یک مدرک اختیاراً
 /// می‌تواند به یک رویژن مشخص وصل شود. Restrict (نه Cascade) طبق قرارداد این نشست برای جلوگیری از
 /// ریسک چرخه‌ی Cascade چندگانه در SQL Server - حذف یک رویژن نباید پیوست‌هایش را خودکار حذف کند.
 /// </summary>
-public class DocumentAttachmentRevisionConfiguration : IEntityTypeConfiguration<DocumentAttachment>
+public sealed class DocumentAttachmentRevisionConfiguration() : Mapping<DocumentAttachment>(builder =>
 {
-    public void Configure(EntityTypeBuilder<DocumentAttachment> builder)
-    {
-        builder.HasOne(x => x.DocumentRevision)
-            .WithMany(x => x.Attachments)
-            .HasForeignKey(x => x.DocumentRevisionId)
-            .OnDelete(DeleteBehavior.Restrict);
-    }
-}
+    builder.RowOf(x => x.DocumentRevision, x => x.Attachments);
+});
 
 /// <summary>
 /// طبق «PEMS EDMS Phase 2 Lifecycle Design» بند ۳: پاسخ کارفرما مخصوص یک رویژن - Restrict (نه
 /// Cascade) طبق قرارداد این نشست، تا حذف یک نامه هرگز تاریخچه‌ی پاسخ کارفرمای یک رویژن را
 /// خودکار پاک نکند.
 /// </summary>
-public class DocumentRevisionClientReviewConfiguration : IEntityTypeConfiguration<DocumentRevision>
+public sealed class DocumentRevisionClientReviewConfiguration() : Mapping<DocumentRevision>(builder =>
 {
-    public void Configure(EntityTypeBuilder<DocumentRevision> builder)
-    {
-        builder.Restrict(x => x.ClientReviewLetter);
-    }
-}
+    builder.Restrict(x => x.ClientReviewLetter);
+});

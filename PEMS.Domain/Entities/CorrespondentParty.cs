@@ -10,7 +10,6 @@ namespace PEMS.Domain.Entities;
 /// </summary>
 public class CorrespondentParty : BaseEntity
 {
-    [Key]
     public int CorrespondentPartyId { get; set; }
 
     [Required, MaxLength(200)]

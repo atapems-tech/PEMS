@@ -10,7 +10,6 @@ namespace PEMS.Domain.Entities;
 /// </summary>
 public class Letter : BaseEntity
 {
-    [Key]
     public int LetterId { get; set; }
 
     // Incoming, Outgoing, Internal

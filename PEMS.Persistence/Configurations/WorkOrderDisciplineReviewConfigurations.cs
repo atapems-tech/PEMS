@@ -1,31 +1,18 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
 
-public class WorkOrderDisciplineReferralConfiguration : IEntityTypeConfiguration<WorkOrderDisciplineReferral>
+public sealed class WorkOrderDisciplineReferralConfiguration() : Mapping<WorkOrderDisciplineReferral>(builder =>
 {
-    public void Configure(EntityTypeBuilder<WorkOrderDisciplineReferral> builder)
-    {
-        builder.ToTable("WorkOrderDisciplineReferrals");
-        builder.HasKey(x => x.WorkOrderDisciplineReferralId);
+    builder.HasIndex(x => new { x.WorkOrderId, x.DisciplineId, x.CycleNumber }).IsUnique();
 
-        builder.HasIndex(x => new { x.WorkOrderId, x.DisciplineId, x.CycleNumber }).IsUnique();
+    builder.Restrict(x => x.WorkOrder, x => x.Discipline);
+});
 
-        builder.Restrict(x => x.WorkOrder, x => x.Discipline);
-    }
-}
-
-public class WorkOrderDisciplineFindingConfiguration : IEntityTypeConfiguration<WorkOrderDisciplineFinding>
+public sealed class WorkOrderDisciplineFindingConfiguration() : Mapping<WorkOrderDisciplineFinding>(builder =>
 {
-    public void Configure(EntityTypeBuilder<WorkOrderDisciplineFinding> builder)
-    {
-        builder.ToTable("WorkOrderDisciplineFindings");
-        builder.HasKey(x => x.WorkOrderDisciplineFindingId);
+    builder.Length(20, x => x.Decision);
 
-        builder.Property(x => x.Decision).HasMaxLength(20).IsRequired();
-
-        builder.Restrict(x => x.WorkOrder, x => x.Discipline);
-    }
-}
+    builder.Restrict(x => x.WorkOrder, x => x.Discipline);
+});

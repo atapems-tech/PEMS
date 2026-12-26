@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
@@ -17,7 +16,6 @@ namespace PEMS.Domain.Entities;
 /// </summary>
 public class MaintenanceStrategy : BaseEntity
 {
-    [Key]
     public int MaintenanceStrategyId { get; set; }
 
     // ==============================================================================
