@@ -23,8 +23,12 @@ public static class RecordWrites
 
     /// <summary>The steps of a create, in the engine's order; <see cref="History"/> (the start in the workflow history) only for a model with a workflow.</summary>
     public static IReadOnlyList<string> CreateSteps(RecordType type, bool hasFlow)
-        => [Defaults, .. Formats(type, Scheme), .. Formats(type, Next), InitialStatus, .. Formats(type, Html), .. Formats(type, Codec),
-            Compute, Required, Gate, .. Integrity(type), Rules, Unique, .. Formats(type, Rank), .. Formats(type, Numbering), Insert, .. (hasFlow ? new[] { History } : Array.Empty<string>()), Rollups, .. Formats(type, Index)];
+    {
+        string[] start = hasFlow ? [History] : [];
+        return [Defaults, .. Formats(type, Scheme), .. Formats(type, Next), InitialStatus, .. Formats(type, Html), .. Formats(type, Codec),
+            Compute, Required, Gate, .. Integrity(type), Rules, Unique, .. Formats(type, Rank), .. Formats(type, Numbering),
+            Insert, .. start, Rollups, .. Formats(type, Index)];
+    }
 
     /// <summary>The steps of an update, in the engine's order: required is checked for the changed fields only, and so are the lookups that require an active row.</summary>
     public static IReadOnlyList<string> UpdateSteps(RecordType type) => [StatusGuard, .. Formats(type, Html), .. Formats(type, Codec),
@@ -90,10 +94,8 @@ public static class RecordWrites
             if (step == Rules) broken = await RulesAsync(services, db, type, parameters, row, null, userName, ct);
             var refused = step switch
             {
-                Defaults => ApplyDefaults(type, parameters, row, userName, AsksEmployee(type, parameters) ? await ModelFlowActors.EmployeeOfAsync(db, userName, ct) : null,
-                    AsksUserId(parameters) && !string.IsNullOrEmpty(userName) ? await db.Users.Where(u => u.UserName == userName).Select(u => (int?)u.Id).FirstOrDefaultAsync(ct) : null,
-                    AsksFullName(parameters) ? (await FlowUser.WithNameAsync(db, FlowUser.Of(userName, []), ct)).FullName ?? userName : null),   // SCRUM-1250 (E5)
-                InitialStatus => SetInitial(flow, type, row) ?? (flow?.Rows is null ? null : await ModelFlowRows.SetInitialAsync(services, db, flow, type, row, userName, ct)),   // SCRUM-1250 (wave 2, P17)
+                Defaults => await ApplyDefaultsAsync(db, type, parameters, row, userName, ct),
+                InitialStatus => await SetInitialAsync(services, db, flow, type, row, userName, ct),
                 Compute => await ComputeAsync(services, db, type, row, userName, ct),
                 Required => CheckRequired(type, parameters, row, onlyMapped: false),
                 Html => CleanHtml(services, type, row),
@@ -165,11 +167,14 @@ public static class RecordWrites
             if (refused is not null) return refused;
             if (step == RequiredChangedOnly) foreach (var (k, v) in changes) merged[k] = v;
             if (step == Compute) foreach (var f in type.Fields.Where(f => f.Compute is not null)) changes[f.Name] = merged[f.Name];
-            if (step == Rank)
-                foreach (var f in type.Fields.Where(f => f.Rank is not null && !RecordWriteAction.Same(merged.GetValueOrDefault(f.Name), current.GetValueOrDefault(f.Name)))) changes[f.Name] = merged[f.Name];
+            if (step == Rank) foreach (var f in type.Fields.Where(f => f.Rank is not null && !Same(merged, current, f.Name))) changes[f.Name] = merged[f.Name];
         }
         return null;
     }
+
+    /// <summary>Whether two rows hold the same value in a field.</summary>
+    private static bool Same(IReadOnlyDictionary<string, object?> one, IReadOnlyDictionary<string, object?> other, string field)
+        => RecordWriteAction.Same(one.GetValueOrDefault(field), other.GetValueOrDefault(field));
 
     /// <summary>The write of an update: only the changed fields, and with an expected version only while the row still has it.</summary>
     private static async Task<ActionOutcome?> WriteChangesAsync(PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?> current, Dictionary<string, object?> changes, string? userName,
@@ -177,15 +182,25 @@ public static class RecordWrites
     {
         // SCRUM-1302 (A13): with an expected row version (hex text, as the board sends it) the row is written only while it still has that version
         var version = expectedVersion is null ? null : Version(expectedVersion);
-        // SCRUM-1080: a link list the save did not change keeps its rows, with what they hold besides the linked id (the decision of an approval step)
-        foreach (var (slug, links) in type.Adopt?.Links ?? new Dictionary<string, AdoptedLinks>())
-            if (links.Text is null && changes.Count > 1 && changes.TryGetValue(slug, out var listed)
-                && links.Ids(RecordValues.Shown(listed), id).SequenceEqual(links.Ids(RecordValues.Shown(current.GetValueOrDefault(slug)), id))) changes.Remove(slug);
-        var stale = parameters?["stale"] is JsonObject staleText && staleText.Deserialize<TranslatableText>(PemsJson.Options) is { } own ? own : Stale;   // SCRUM-1250 (Tasks): the action's own refusal text
+        KeepSameLinks(type, id, current, changes);
+        var stale = (parameters?["stale"] as JsonObject)?.Deserialize<TranslatableText>(PemsJson.Options) ?? Stale;   // SCRUM-1250 (Tasks): the action's own refusal text
         if (expectedVersion is not null && (version is null || ModelViews.VersionColumnOf(type) is null)) return ActionOutcome.Refused(stale);   // SCRUM-1311: no version column, nothing to check against
         var written = 0;
         var unlinked = await LinkedAsync(type, changes, async () => { written = await UpdateRowAsync(db, type, id, changes, userName, ct, version); return null; });
-        return unlinked ?? (written != 0 ? null : expectedVersion is null ? type.NotFound() : ActionOutcome.Refused(stale));
+        if (unlinked is not null || written != 0) return unlinked;
+        return expectedVersion is null ? type.NotFound() : ActionOutcome.Refused(stale);
+    }
+
+    /// <summary>SCRUM-1080: a link list the save did not change keeps its rows, with what they hold besides the linked id (the decision of an approval step).</summary>
+    private static void KeepSameLinks(RecordType type, int id, IReadOnlyDictionary<string, object?> current, Dictionary<string, object?> changes)
+    {
+        foreach (var (slug, links) in type.Adopt?.Links ?? new Dictionary<string, AdoptedLinks>())
+        {
+            if (links.Text is not null || changes.Count <= 1 || !changes.TryGetValue(slug, out var listed)) continue;
+            var asked = links.Ids(RecordValues.Shown(listed), id);
+            var held = links.Ids(RecordValues.Shown(current.GetValueOrDefault(slug)), id);
+            if (asked.SequenceEqual(held)) changes.Remove(slug);
+        }
     }
 
     /// <summary>
@@ -200,9 +215,10 @@ public static class RecordWrites
             ActionOutcome? refused = null;
             if (step == Compute && type.Fields.Any(f => f.Compute is not null))
             {
-                var held = type.Fields.Where(f => f.Compute is not null).ToDictionary(f => f.Name, f => after.GetValueOrDefault(f.Name), StringComparer.Ordinal);
+                var held = new Dictionary<string, object?>(after, StringComparer.Ordinal);
                 refused = await ComputeAsync(services, db, type, after, userName, ct);
-                var changed = held.Where(h => !RecordWriteAction.Same(h.Value, after.GetValueOrDefault(h.Key))).ToDictionary(h => h.Key, h => after.GetValueOrDefault(h.Key), StringComparer.Ordinal);
+                var changed = type.Fields.Where(f => f.Compute is not null && !Same(held, after, f.Name))
+                    .ToDictionary(f => f.Name, f => after.GetValueOrDefault(f.Name), StringComparer.Ordinal);
                 var id = Convert.ToInt32(after.GetValueOrDefault("id"), CultureInfo.InvariantCulture);
                 if (refused is null && changed.Count > 0 && id > 0) await UpdateRowAsync(db, type, id, changed, userName, ct);
             }
@@ -216,45 +232,60 @@ public static class RecordWrites
     /// <remarks>SCRUM-1250 (E5): <paramref name="employee"/> is the signed-in user's employee id, the value of the default <c>"$employee"</c> (<see cref="RecordValues.EmployeeDefault"/>).</remarks>
     internal static ActionOutcome? ApplyDefaults(RecordType type, JsonObject? parameters, Dictionary<string, object?> row, string? userName, int? employee = null, int? userId = null, string? fullName = null)
     {
-        foreach (var (name, v) in parameters?["defaults"] as JsonObject ?? [])
-            if (row.GetValueOrDefault(name) is null or "")
-                row[name] = FieldDefault(EntityJson.Str(v)) is { } others   // SCRUM-1250 (wave 2): "$field:a|b", the first of the row's own fields a, b that has a value
-                    ? others.Select(o => row.GetValueOrDefault(o)).FirstOrDefault(x => x is not (null or ""))
-                    : EntityJson.Str(v) == UserFullName ? fullName   // SCRUM-1080
-                    : Fitting(RecordValues.Default(RecordFields.Of(type, name)!, v, userName, employee, userId));
-        foreach (var (name, v) in type.Defaults ?? [])   // SCRUM-1233: the record type's defaults
-            if (!ModelAdoptions.Waits(type, name) && row.GetValueOrDefault(name) is null or "") row[name] = Fitting(RecordValues.Default(RecordFields.Of(type, name)!, v, userName, employee));
-        foreach (var f in type.Fields.Where(f => f.Default is not null && !ModelAdoptions.Waits(type, f.Name)))
-            if (row.GetValueOrDefault(f.Name) is null or "") row[f.Name] = Fitting(RecordValues.Default(f, f.Default, userName, employee));
+        bool Empty(string name) => row.GetValueOrDefault(name) is null or "";
+        foreach (var (name, v) in DefaultsOf(parameters).Where(d => Empty(d.Key)))
+        {
+            if (FieldDefault(EntityJson.Str(v)) is { } others) row[name] = others.Select(o => row.GetValueOrDefault(o)).FirstOrDefault(x => x is not (null or ""));
+            else if (EntityJson.Str(v) == UserFullName) row[name] = fullName;
+            else row[name] = Fitting(RecordValues.Default(RecordFields.Of(type, name)!, v, userName, employee, userId));
+        }
+        foreach (var (name, v) in (type.Defaults ?? []).Where(d => !ModelAdoptions.Waits(type, d.Key) && Empty(d.Key)))
+            row[name] = Fitting(RecordValues.Default(RecordFields.Of(type, name)!, v, userName, employee));
+        foreach (var f in type.Fields.Where(f => f.Default is not null && !ModelAdoptions.Waits(type, f.Name) && Empty(f.Name)))
+            row[f.Name] = Fitting(RecordValues.Default(f, f.Default, userName, employee));
         return null;
     }
+
+    /// <summary>The <see cref="Defaults"/> step: what the defaults ask about the signed-in user is read before, and only what they ask.</summary>
+    private static async Task<ActionOutcome?> ApplyDefaultsAsync(PEMSDbContext db, RecordType type, JsonObject? parameters, Dictionary<string, object?> row, string? userName, CancellationToken ct)
+    {
+        var employee = AsksEmployee(type, parameters) ? await ModelFlowActors.EmployeeOfAsync(db, userName, ct) : null;
+        var userId = Asks(DefaultsOf(parameters), RecordValues.UserIdDefault) && !string.IsNullOrEmpty(userName)
+            ? await db.Users.Where(u => u.UserName == userName).Select(u => (int?)u.Id).FirstOrDefaultAsync(ct)
+            : null;
+        var fullName = Asks(DefaultsOf(parameters), UserFullName) ? (await FlowUser.WithNameAsync(db, FlowUser.Of(userName, []), ct)).FullName ?? userName : null;
+        return ApplyDefaults(type, parameters, row, userName, employee, userId, fullName);
+    }
+
+    private static JsonObject DefaultsOf(JsonObject? parameters) => parameters?["defaults"] as JsonObject ?? [];
+
+    /// <summary>Whether one of the defaults is this token, so what it stands for is read once, and only then.</summary>
+    private static bool Asks(JsonObject? defaults, string token) => (defaults ?? []).Any(d => EntityJson.Str(d.Value) == token);
 
     /// <summary>SCRUM-1250 (wave 2): the field names of an action default <c>"$field:a|b"</c> (the value of another field of the new row: the first that is not empty, in the order of
     /// the action's defaults); null for any other default.</summary>
     public static string[]? FieldDefault(string? value)
-        => value is not null && value.StartsWith("$field:", StringComparison.Ordinal) && value.Length > 7 ? value[7..].Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) : null;
+        => value is { Length: > 7 } && value.StartsWith("$field:", StringComparison.Ordinal)
+            ? value[7..].Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            : null;
 
     /// <summary>SCRUM-1250 (E5): whether a default of the create (the action's, the record type's or a field's) is <c>"$employee"</c>, so the employee of the user is read once, and only then.</summary>
     public static bool AsksEmployee(RecordType type, JsonObject? parameters)
-        => (parameters?["defaults"] as JsonObject ?? []).Select(p => p.Value).Concat((type.Defaults ?? []).Select(p => p.Value)).Concat(type.Fields.Select(f => f.Default))
-            .Any(v => EntityJson.Str(v) == RecordValues.EmployeeDefault);
-
-    /// <summary>SCRUM-1250 (wave 2): whether an action default is <c>"$userId"</c>, so the user id is read once, and only then.</summary>
-    public static bool AsksUserId(JsonObject? parameters)
-        => (parameters?["defaults"] as JsonObject ?? []).Any(p => EntityJson.Str(p.Value) == RecordValues.UserIdDefault);
+        => Asks(DefaultsOf(parameters), RecordValues.EmployeeDefault) || Asks(type.Defaults, RecordValues.EmployeeDefault)
+            || type.Fields.Any(f => EntityJson.Str(f.Default) == RecordValues.EmployeeDefault);
 
     /// <summary>SCRUM-1080: the default <c>"$userFullName"</c> of an action: the full name of who does it (the user name when there is none), read only when a default asks it.</summary>
     public const string UserFullName = "$userFullName";
-    public static bool AsksFullName(JsonObject? parameters) => (parameters?["defaults"] as JsonObject ?? []).Any(p => EntityJson.Str(p.Value) == UserFullName);
 
     /// <summary>A converted default, or null when it does not fit (the definition check reports it).</summary>
     internal static object? Fitting(object? value) => value is EntityJson.NotConvertible ? null : value;
 
-    /// <summary>SCRUM-1264: a model with a workflow starts in its initial status, whatever was posted.</summary>
-    private static ActionOutcome? SetInitial(ModelFlow? flow, RecordType type, Dictionary<string, object?> row)
+    /// <summary>SCRUM-1264: a model with a workflow starts in its initial status, whatever was posted; SCRUM-1250 (wave 2, P17): and in the status row of a flow with rows.</summary>
+    private static async Task<ActionOutcome?> SetInitialAsync(IServiceProvider services, PEMSDbContext db, ModelFlow? flow, RecordType type, Dictionary<string, object?> row, string? userName, CancellationToken ct)
     {
-        if (flow is not null) ModelFlows.SetInitial(flow, type, row);
-        return null;
+        if (flow is null) return null;
+        ModelFlows.SetInitial(flow, type, row);
+        return flow.Rows is null ? null : await ModelFlowRows.SetInitialAsync(services, db, flow, type, row, userName, ct);
     }
 
     /// <summary>
@@ -267,12 +298,14 @@ public static class RecordWrites
 
     /// <summary>SCRUM-1264: the status a workflow drives changes only through its transitions (posting the same value back is fine).</summary>
     private static async Task<ActionOutcome?> StatusGuardAsync(IServiceProvider services, RecordType type, IReadOnlyDictionary<string, object?> current, Dictionary<string, object?> changes, CancellationToken ct)
-        => ModelFlow.StatusField(type) is { } statusField && await ModelFlows.ForAsync(services, type, ct) is { } flow
-           && (changes.TryGetValue(statusField.Name, out var newStatus) && !Equals(newStatus, current.GetValueOrDefault(statusField.Name))
-               // SCRUM-1250 (wave 2, P17): and the status row of a flow with rows
-               || EntityJson.Str(flow.Rows?["field"]) is { } rowField && changes.TryGetValue(rowField, out var newRow) && !Equals(RecordLookups.Id(newRow), RecordLookups.Id(current.GetValueOrDefault(rowField))))
-            ? ActionOutcome.Refused(Msg("The status changes only through the steps of the workflow.", "وضعیت فقط با گام‌های گردش‌کار تغییر می‌کند."))
-            : null;
+    {
+        if (ModelFlow.StatusField(type) is not { } statusField || await ModelFlows.ForAsync(services, type, ct) is not { } flow) return null;
+        var moved = changes.TryGetValue(statusField.Name, out var newStatus) && !Equals(newStatus, current.GetValueOrDefault(statusField.Name));
+        // SCRUM-1250 (wave 2, P17): and the status row of a flow with rows
+        var rowMoved = EntityJson.Str(flow.Rows?["field"]) is { } rowField && changes.TryGetValue(rowField, out var newRow)
+            && !Equals(RecordLookups.Id(newRow), RecordLookups.Id(current.GetValueOrDefault(rowField)));
+        return moved || rowMoved ? ActionOutcome.Refused(Msg("The status changes only through the steps of the workflow.", "وضعیت فقط با گام‌های گردش‌کار تغییر می‌کند.")) : null;
+    }
 
     /// <summary>
     /// SCRUM-1302 (E1-A1, "parent exists and is active"): what is wrong with the value <paramref name="newValue"/> of the lookup <paramref name="field"/>, whose stored value is
@@ -282,9 +315,11 @@ public static class RecordWrites
     public static TranslatableText? LookupProblem(RecordField field, object? newValue, object? oldValue, IReadOnlyDictionary<string, object?>? targetRow)
     {
         if (!field.RequireActive || newValue is null or "" || RecordWriteAction.Same(newValue, oldValue)) return null;
-        if (targetRow is null) return Msg($"The row chosen for '{field.Name}' does not exist.", $"ردیف انتخاب‌شده برای «{field.Name}» وجود ندارد.");
+        if (targetRow is null) return NoSuchRow(field);
         return targetRow.GetValueOrDefault("is-active") is false ? Msg($"The row chosen for '{field.Name}' is not active.", $"ردیف انتخاب‌شده برای «{field.Name}» فعال نیست.") : null;
     }
+
+    private static TranslatableText NoSuchRow(RecordField field) => Msg($"The row chosen for '{field.Name}' does not exist.", $"ردیف انتخاب‌شده برای «{field.Name}» وجود ندارد.");
 
     /// <summary>
     /// The <see cref="LookupsExist"/> step: each lookup of <paramref name="row"/> that requires an active row and changed from <paramref name="current"/> (null on create) is read from its target
@@ -326,7 +361,8 @@ public static class RecordWrites
     public static async Task<TranslatableText?> EntityLookupProblemAsync(PEMSDbContext db, RecordField field, object? newValue, object? oldValue, CancellationToken ct)
     {
         if (field.MustExist is not { } mustExist || newValue is null or "" || RecordWriteAction.Same(newValue, oldValue)) return null;
-        var message = mustExist["message"] is JsonObject text && EntityJson.Str(text["en"]) is { } en && EntityJson.Str(text["fa"]) is { } fa ? Msg(en, fa) : Msg($"The row chosen for '{field.Name}' does not exist.", $"ردیف انتخاب‌شده برای «{field.Name}» وجود ندارد.");
+        var own = mustExist["message"] as JsonObject;
+        var message = EntityJson.Str(own?["en"]) is { } en && EntityJson.Str(own?["fa"]) is { } fa ? Msg(en, fa) : NoSuchRow(field);
         if (RecordLookups.Id(newValue) is not { } id || RecordEntityLookups.EntityName(field.Target) is not { } entityName) return message;
         var parameters = new List<object?>();
         if (EntityLookupSql(RecordWhere.EntityKeyTable(entityName), mustExist, id, parameters) is not { } sql) return message;
@@ -344,8 +380,8 @@ public static class RecordWrites
         var required = type.Fields.Where(f => f.Required && f.Numbering is null && f.Rollup is null).Select(f => f.Name).Concat(named).Distinct(StringComparer.Ordinal);
         var missing = new List<(string? Field, TranslatableText Text)>();   // SCRUM-1383: every one of them
         // SCRUM-1418: a field whose column is not in the adopted table yet takes no value, so none is asked for and one that is given is refused, not lost
-        foreach (var f in type.Fields.Where(f => ModelAdoptions.Waits(type, f.Name) && f.Compute is null && f.Rollup is null && row.GetValueOrDefault(f.Name) is not (null or "" or false)))
-            missing.Add((FormField(parameters, f.Name), Msg("This field cannot be saved yet: its column is not in the database. Ask the administrator.", "این فیلد هنوز ذخیره نمی‌شود: ستون آن در پایگاه داده نیست. از مدیر سامانه بخواهید.")));
+        foreach (var f in type.Fields.Where(f => ModelAdoptions.Waits(type, f.Name) && f.Compute is null && f.Rollup is null))
+            if (row.GetValueOrDefault(f.Name) is not (null or "" or false)) missing.Add((FormField(parameters, f.Name), NoColumnYet));
         foreach (var name in required.Where(n => !ModelAdoptions.Waits(type, n)))
         {
             // SCRUM-1250: an update checks the record's required fields only when it changes them, but a field the action itself names in "required" must be given, sent or not
@@ -356,6 +392,9 @@ public static class RecordWrites
         }
         return ActionOutcome.RefusedAll(missing);
     }
+
+    private static readonly TranslatableText NoColumnYet = Msg("This field cannot be saved yet: its column is not in the database. Ask the administrator.",
+        "این فیلد هنوز ذخیره نمی‌شود: ستون آن در پایگاه داده نیست. از مدیر سامانه بخواهید.");
 
     /// <summary>SCRUM-35: works out the computed fields into <paramref name="row"/>; a refusal when one does not fit its field (a definition error, reported on the form).</summary>
     internal static async Task<ActionOutcome?> ComputeAsync(IServiceProvider services, PEMSDbContext db, RecordType type, Dictionary<string, object?> row, string? userName, CancellationToken ct)
@@ -412,27 +451,33 @@ public static class RecordWrites
     {
         var map = parameters?["map"] as JsonObject ?? [];
         var rules = type.Fields.Where(f => f.Unique).Select(f => (Fields: (IReadOnlyList<string>)new[] { f.Name }, Rule: (JsonObject?)null)).ToList();
-        if (type.UniqueRules is { } typeRules) rules.AddRange(typeRules.Select(u => (EntityJson.Names(u["fields"]), (JsonObject?)u)));   // SCRUM-1233: the record type's rules
-        if (parameters?["unique"] is JsonArray unique) rules.AddRange(unique.OfType<JsonObject>().Select(u => (EntityJson.Names(u["fields"]), (JsonObject?)u)));
+        var actionRules = (parameters?["unique"] as JsonArray ?? []).OfType<JsonObject>();
+        rules.AddRange((type.UniqueRules ?? []).Concat(actionRules).Select(u => (EntityJson.Names(u["fields"]), (JsonObject?)u)));   // SCRUM-1233: the record type's rules, then the action's
         var taken = new List<(string? Field, TranslatableText Text)>();   // SCRUM-1383: every one of them
         foreach (var (fields, rule) in rules)
         {
             var values = fields.Select(f => row.GetValueOrDefault(f)).ToList();
             var ignoreEmpty = rule is null || On(rule["ignoreEmpty"]);
             if (ignoreEmpty && values.Any(v => v is null or "")) continue;
-            var exists = RecordListUnique.Is(rule) && await RecordListUnique.TakenAsync(db, type, rule!, values[0], self, userName, ct);   // SCRUM-1398
-            foreach (var compared in RecordListUnique.Is(rule) ? [] : UniqueOrders(rule, values))   // SCRUM-1250 (wave 2, P22): a symmetric rule also asks the pair the other way round
-            {
-                var (sql, parameterValues) = UniqueSql(type, fields, compared, rule?["where"] as JsonObject, self, userName);
-                exists = await RecordDb.CountAsync(db, sql, parameterValues, ct) == 1;
-                if (exists) break;
-            }
-            if (!exists) continue;
+            if (!await TakenAsync(db, type, fields, values, rule, self, userName, ct)) continue;
             var message = rule?["message"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? Msg("This already exists.", "این مورد از قبل وجود دارد.");
-            taken.Add((map.FirstOrDefault(m => fields.Contains(EntityJson.Str(m.Value) ?? "")).Key,
-                await RefusalTexts.FillAsync(services, type, message, new Dictionary<string, object?>(StringComparer.Ordinal) { ["values"] = row }, "values", ct)));   // SCRUM-1250 (wave 2): {field}
+            var formField = map.FirstOrDefault(m => fields.Contains(EntityJson.Str(m.Value) ?? "")).Key;
+            var roots = new Dictionary<string, object?>(StringComparer.Ordinal) { ["values"] = row };
+            taken.Add((formField, await RefusalTexts.FillAsync(services, type, message, roots, "values", ct)));   // SCRUM-1250 (wave 2): {field}
         }
         return ActionOutcome.RefusedAll(taken);
+    }
+
+    /// <summary>Whether another row holds the values of a unique rule: in the lists of a list rule (SCRUM-1398), else in one of the rule's <see cref="UniqueOrders"/>.</summary>
+    private static async Task<bool> TakenAsync(PEMSDbContext db, RecordType type, IReadOnlyList<string> fields, IReadOnlyList<object?> values, JsonObject? rule, int? self, string? userName, CancellationToken ct)
+    {
+        if (RecordListUnique.Is(rule)) return await RecordListUnique.TakenAsync(db, type, rule!, values[0], self, userName, ct);
+        foreach (var compared in UniqueOrders(rule, values))
+        {
+            var (sql, parameters) = UniqueSql(type, fields, compared, rule?["where"] as JsonObject, self, userName);
+            if (await RecordDb.CountAsync(db, sql, parameters, ct) == 1) return true;
+        }
+        return false;
     }
 
     /// <summary>
@@ -454,33 +499,26 @@ public static class RecordWrites
         var writable = row.Where(r => r.Key != "id" && r.Key != numbered?.Name).OrderBy(r => r.Key == status ? 0 : 1).ToList();
         var named = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var parameters = new List<object?> { PEMS.Application.Common.ActorName.Resolve(userName) };
-        // SCRUM-1323 (G-WA): created-by only where the table has it (an adopted table may not)
-        var columns = ModelAdoptions.HasSystem(type, "createdBy") ? new List<string> { RecordSql.Sys(type, "createdBy") } : new List<string>();
-        var values = columns.Count > 0 ? new List<string> { "@p0" } : new List<string>();
+        var columns = new List<string>();
+        var values = new List<string>();
+        void Set(string column, string value) { columns.Add(column); values.Add(value); }
+        if (ModelAdoptions.HasSystem(type, "createdBy")) Set(RecordSql.Sys(type, "createdBy"), "@p0");   // SCRUM-1323 (G-WA): only where the table has it (an adopted table may not)
         foreach (var (name, value) in writable)
             foreach (var (column, stored) in ModelAdoptions.WriteColumns(type, name, value))   // SCRUM-1302 (A8): a reference on an adopted table fills two columns
-            {
-                if (!named.Add(column)) continue;
-                columns.Add(column);
-                values.Add(RecordDb.Param(parameters, stored));
-            }
+                if (named.Add(column)) Set(column, RecordDb.Param(parameters, stored));
         if (type.Adopt is { Write: true })   // SCRUM-1302 (A7): the entity's table has none of the engine's defaults: a new row is active (unless the save sets it) and stamped
         {
             // SCRUM-1250 (P2): only the columns the table has
-            if (ModelAdoptions.HasSystem(type, "isActive") && !row.ContainsKey(RecordSql.SystemName(type, "isActive"))) { columns.Add(RecordSql.Sys(type, "isActive")); values.Add("1"); }
-            if (ModelAdoptions.HasSystem(type, "createdAtUtc"))
-            {
-                columns.Add(RecordSql.Sys(type, "createdAtUtc"));
-                values.Add(ModelAdoptions.Now(type));   // SCRUM-1250: local time, as the entity's own services
-            }
+            if (ModelAdoptions.HasSystem(type, "isActive") && !row.ContainsKey(RecordSql.SystemName(type, "isActive"))) Set(RecordSql.Sys(type, "isActive"), "1");
+            if (ModelAdoptions.HasSystem(type, "createdAtUtc")) Set(RecordSql.Sys(type, "createdAtUtc"), ModelAdoptions.Now(type));   // SCRUM-1250: local time, as the entity's own services
         }
         var output = "INSERTED." + RecordSql.Sys(type, "id");
         if (numbered is not null)
         {
             var prefix = tokens is null ? RecordNumbering.Prefix(numbered.Numbering!, DateTime.Now) : RecordNumbering.Prefix(numbered.Numbering!, DateTime.Now, tokens);   // SCRUM-1302 (A9)
-            columns.Add(RecordSql.Column(type, numbered.Name));
             var prefixParam = RecordDb.Param(parameters, prefix);
-            values.Add(RecordNumbering.NextSql(type, numbered, prefixParam, prefix.Length, RecordNumbering.ScopeWhere(type, numbered, row, parameters)));   // SCRUM-1250: numberingScope, the sequence per document
+            var scope = RecordNumbering.ScopeWhere(type, numbered, row, parameters);   // SCRUM-1250: numberingScope, the sequence per document
+            Set(RecordSql.Column(type, numbered.Name), RecordNumbering.NextSql(type, numbered, prefixParam, prefix.Length, scope));
             output += ", INSERTED." + RecordSql.Column(type, numbered.Name);
         }
         var sql = $"INSERT INTO {RecordSql.Quoted(type.Key)} ({string.Join(", ", columns)}) OUTPUT {output} VALUES ({string.Join(", ", values)});";
@@ -539,24 +577,23 @@ public static class RecordWrites
         foreach (var path in paths)
         {
             var parts = path.Split('.');
-            var lookup = type.Field(parts[0]);
-            string value;
-            if (parts[1] == RecordNumbering.IdToken && lookup?.Type == "lookup")   // SCRUM-1250 (E10): the id of the looked-up row is the lookup's own value (a model or a platform entity)
-                value = RecordLookups.Id(row.GetValueOrDefault(parts[0])) is { } ownId ? ownId.ToString(CultureInfo.InvariantCulture) : "";
-            else
-            {
-                var target = lookup?.Target is { } targetKey ? await services.GetRequiredService<RecordTypeRegistry>().GetAsync(targetKey, ct) : null;
-                var targetRow = target is not null && RecordLookups.Id(row.GetValueOrDefault(parts[0])) is { } id && RecordFields.Of(target, parts[1]) is not null ? await RecordFields.RowAsync(db, target, id, ct) : null;
-                value = targetRow?.GetValueOrDefault(parts[1]) is { } v ? EntityJson.Show(v).Trim() : "";
-            }
-            if (value.Length == 0)
-            {
-                var text = Msg($"The number needs a value of '{path}', which is empty.", $"شماره به مقدارِ «{path}» نیاز دارد که خالی است.");
-                return (Refusal(parameters, parts[0], text), null);
-            }
-            values[path] = value;
+            values[path] = await TokenAsync(services, db, type, row, parts[0], parts[1], ct);
+            if (values[path].Length > 0) continue;
+            var text = Msg($"The number needs a value of '{path}', which is empty.", $"شماره به مقدارِ «{path}» نیاز دارد که خالی است.");
+            return (Refusal(parameters, parts[0], text), null);
         }
         return (null, values);
+    }
+
+    /// <summary>The value of one lookup token of a number: the field <paramref name="name"/> of the row the lookup points to; empty when there is none.</summary>
+    private static async Task<string> TokenAsync(IServiceProvider services, PEMSDbContext db, RecordType type, Dictionary<string, object?> row, string lookup, string name, CancellationToken ct)
+    {
+        var field = type.Field(lookup);
+        var id = RecordLookups.Id(row.GetValueOrDefault(lookup));
+        if (name == RecordNumbering.IdToken && field?.Type == "lookup") return id?.ToString(CultureInfo.InvariantCulture) ?? "";   // SCRUM-1250 (E10): the id is the lookup's own value
+        if (field?.Target is not { } key || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(key, ct) is not { } target) return "";
+        if (id is not { } targetId || RecordFields.Of(target, name) is null) return "";
+        return (await RecordFields.RowAsync(db, target, targetId, ct))?.GetValueOrDefault(name) is { } value ? EntityJson.Show(value).Trim() : "";
     }
 
     /// <summary>SCRUM-1302 (A7): the refusal of any write to a model that adopts a dbo table read only (<c>adopt.write</c> false) or, SCRUM-1398, with a fixed access the caller did not pass; null for every other type.</summary>
@@ -567,7 +604,11 @@ public static class RecordWrites
     public static byte[]? Version(string? hex)
     {
         if (string.IsNullOrEmpty(hex)) return null;
-        if (hex.Length % 2 == 0) { try { return Convert.FromHexString(hex); } catch (FormatException) { } }
+        if (hex.Length % 2 == 0)
+        {
+            try { return Convert.FromHexString(hex); }
+            catch (FormatException) { }
+        }
         try { return Convert.FromBase64String(hex); }   // SCRUM-1250 (Tasks): a version a page shows as base64 text
         catch (FormatException) { return null; }
     }
@@ -578,8 +619,9 @@ public static class RecordWrites
     /// </summary>
     private static ActionOutcome? CleanHtml(IServiceProvider services, RecordType type, Dictionary<string, object?> row)
     {
-        RecordHtml.Clean(services.GetRequiredService<PEMS.Application.Interfaces.IRichTextSanitizerService>(), type.Fields.Where(f => RecordHtml.IsHtml(f.Format)).Select(f => f.Name), row);
-        FieldNormalize.Sanitize(services.GetRequiredService<PEMS.Application.Interfaces.IRichTextSanitizerService>(), type, row);   // SCRUM-1250 (wave 2, P16)
+        var sanitizer = services.GetRequiredService<PEMS.Application.Interfaces.IRichTextSanitizerService>();
+        RecordHtml.Clean(sanitizer, type.Fields.Where(f => RecordHtml.IsHtml(f.Format)).Select(f => f.Name), row);
+        FieldNormalize.Sanitize(sanitizer, type, row);   // SCRUM-1250 (wave 2, P16)
         return null;
     }
 
@@ -592,16 +634,14 @@ public static class RecordWrites
         foreach (var field in type.Fields.Where(f => f.Rank is not null))
         {
             var spec = field.Rank!;
-            var posted = row.GetValueOrDefault(field.Name) is not (null or "");
-            if (current is null ? posted : !RecordWriteAction.Same(row.GetValueOrDefault(field.Name), current.GetValueOrDefault(field.Name))
-                || !spec.Scope.Any(s => !RecordWriteAction.Same(row.GetValueOrDefault(s), current.GetValueOrDefault(s)))) continue;
+            var place = current is null ? row.GetValueOrDefault(field.Name) is null or "" : Same(row, current, field.Name) && !spec.Scope.All(s => Same(row, current, s));
+            if (!place) continue;
             var scope = RecordRanks.ScopeOf(spec, row);
             var parameters = new List<object?>();
             var where = spec.Scope.Select(s => RecordDb.Holds(RecordSql.Column(type, s), row.GetValueOrDefault(s), parameters)).ToList();
-            var id = RecordSql.Sys(type, "id");
-            var rows = await RecordDb.RowsAsync(db, $"SELECT {id}, {RecordSql.Column(type, field.Name)} FROM {RecordSql.Quoted(type.Key)}{(where.Count == 0 ? "" : " WHERE " + string.Join(" AND ", where))};",
-                parameters, ["id", "rank"], ct);
-            var ranked = rows.Select(r => new RankedRow(RecordDb.IdOf(r), r["rank"] is null ? 0m : Convert.ToDecimal(r["rank"], CultureInfo.InvariantCulture), true, scope)).ToList();
+            var sql = $"SELECT {RecordSql.Sys(type, "id")}, {RecordSql.Column(type, field.Name)} FROM {RecordSql.Quoted(type.Key)}{(where.Count == 0 ? "" : " WHERE " + string.Join(" AND ", where))};";
+            var rows = await RecordDb.RowsAsync(db, sql, parameters, ["id", "rank"], ct);
+            var ranked = rows.Select(r => new RankedRow(RecordDb.IdOf(r), Convert.ToDecimal(r["rank"], CultureInfo.InvariantCulture), true, scope)).ToList();
             row[field.Name] = RecordRanks.Place(ranked, scope);
         }
         return null;
@@ -613,7 +653,8 @@ public static class RecordWrites
         if (!RecordSideRows.Any(type, changes)) return await UpdateOwnRowAsync(db, type, id, changes, userName, ct, version);
         return await RecordTransaction.RunAsync(db, async () =>
         {
-            var met = await UpdateOwnRowAsync(db, type, id, changes.Where(c => !type.Adopt!.IsSide(c.Key)).ToDictionary(c => c.Key, c => c.Value, StringComparer.Ordinal), userName, ct, version);
+            var own = changes.Where(c => !type.Adopt!.IsSide(c.Key)).ToDictionary(c => c.Key, c => c.Value, StringComparer.Ordinal);
+            var met = await UpdateOwnRowAsync(db, type, id, own, userName, ct, version);
             if (met > 0) await RecordSideRows.WriteAsync(db, type, id, changes, userName, ct);
             return met;
         }, _ => true, ct);
@@ -626,7 +667,8 @@ public static class RecordWrites
         if (ModelAdoptions.HasSystem(type, "updatedAtUtc")) sets.Add(RecordSql.Sys(type, "updatedAtUtc") + " = " + ModelAdoptions.Now(type));   // SCRUM-1250: local time on an adopted table
         if (ModelAdoptions.HasSystem(type, "updatedBy")) sets.Add(RecordSql.Sys(type, "updatedBy") + " = @p0");
         foreach (var (name, value) in changes.Where(c => c.Key != "id"))
-            foreach (var (column, stored) in ModelAdoptions.WriteColumns(type, name, value)) sets.Add($"{column} = {RecordDb.Param(parameters, stored)}");   // SCRUM-1302 (A8): a reference on an adopted table fills two columns
+            foreach (var (column, stored) in ModelAdoptions.WriteColumns(type, name, value))   // SCRUM-1302 (A8): a reference on an adopted table fills two columns
+                sets.Add($"{column} = {RecordDb.Param(parameters, stored)}");
         // SCRUM-1302 (A13): the model's [row-version], a record type's [RowVersion]; SCRUM-1311: an adopted table's mapped one
         var still = version is not null && ModelViews.VersionColumnOf(type) is { } versionColumn ? $" AND {versionColumn} = {RecordDb.Param(parameters, version)}" : "";
         if (sets.Count == 0)   // SCRUM-1323 (G-WA): nothing to write on a table without stamp columns: the row (at the expected version) is only counted, as the update would have counted it
