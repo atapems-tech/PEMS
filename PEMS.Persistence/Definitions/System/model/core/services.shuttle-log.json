@@ -8,8 +8,8 @@
     "en": "Shuttle log"
   },
   "description": {
-    "en": "Shuttle log. Converted from the record type services-shuttle-log (SCRUM-1308): its table [mod].[services_shuttle_log] moves to [services].[shuttle-log] once, with every row.",
-    "fa": "گزارش سرویس. برگردانده از نوع رکورد services-shuttle-log (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[shuttle-log] می‌رود."
+    "en": "Shuttle log.",
+    "fa": "گزارش سرویس."
   },
   "payload": {
     "model": {
@@ -43,11 +43,50 @@
       { "slug": "delay-minutes", "type": "number", "title": { "fa": "تأخیر (دقیقه)", "en": "Delay (minutes)" }, "min": 0 },
       { "slug": "problem", "type": "text", "title": { "fa": "مشکل یا علت تأخیر", "en": "Problem or delay reason" }, "multiline": true }
     ],
+    "list": {
+      "services.shuttle-log.list": {
+        "title": { "fa": "گزارش سرویس", "en": "Shuttle log" },
+        "new": { "fa": "گزارش سرویس جدید", "en": "New shuttle log" },
+        "buttons": ["edit"],
+        "buttonsWidth": 160,
+        "width": 140,
+        "columns": [
+          { "key": "log-date", "width": 120 },
+          { "key": "route", "width": 180 },
+          { "key": "shift_label", "width": 110 },
+          "vehicle",
+          "driver",
+          { "key": "planned-time", "header": { "fa": "برنامه", "en": "Planned" }, "width": 90 },
+          { "key": "departure-time", "header": { "fa": "حرکت", "en": "Departure" }, "width": 90 },
+          { "key": "passengers", "header": { "fa": "مسافر", "en": "Passengers" }, "width": 100 },
+          { "key": "delay-minutes", "header": { "fa": "تأخیر (دقیقه)", "en": "Delay (min)" }, "width": 110 }
+        ],
+        "page": {}
+      }
+    },
+    "form": {
+      "services.shuttle-log.form": {
+        "warnOnLeave": true,
+        "create": { "title": { "fa": "گزارش سرویس جدید", "en": "New shuttle log" }, "submitLabel": { "fa": "ثبت", "en": "Submit" }, "actionKey": "services.shuttle-log.create" },
+        "edit": { "title": { "fa": "ویرایش: گزارش سرویس", "en": "Edit: Shuttle log" }, "actionKey": "services.shuttle-log.edit" },
+        "fields": [
+          "log-date",
+          "route",
+          "shift",
+          "vehicle",
+          "driver",
+          { "name": "planned-time", "kind": "time", "maxLength": null },
+          { "name": "departure-time", "kind": "time", "maxLength": null },
+          "passengers",
+          "delay-minutes",
+          "problem"
+        ]
+      }
+    },
     "sources": {
       "services.shuttle-log.shuttle-by-route": {
         "version": 1,
         "title": { "fa": "سرویس‌ها و تأخیر به تفکیک مسیر", "en": "Shuttle runs and delays by route" },
-        "description": { "fa": "سرویس‌ها و تأخیر به تفکیک مسیر", "en": "Shuttle runs and delays by route" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -66,7 +105,6 @@
       "services.shuttle-log.total-shuttle": {
         "version": 1,
         "title": { "fa": "سرویس‌ها (کل)", "en": "Shuttle runs (total)" },
-        "description": { "fa": "سرویس‌ها (کل)", "en": "Shuttle runs (total)" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",

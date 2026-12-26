@@ -8,8 +8,8 @@
     "en": "Vehicle request"
   },
   "description": {
-    "en": "Vehicle request. Converted from the record type services-vehicle-request (SCRUM-1308): its table [mod].[services_vehicle_request] moves to [services].[vehicle-request] once, with every row.",
-    "fa": "درخواست خودرو. برگردانده از نوع رکورد services-vehicle-request (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[vehicle-request] می‌رود."
+    "en": "Vehicle request.",
+    "fa": "درخواست خودرو."
   },
   "payload": {
     "model": {
@@ -65,11 +65,73 @@
       { "slug": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } }
     ],
     "access": { "rowAccess": { "default": "all", "rules": [{ "roles": ["Services.Requester"], "where": { "$or": [{ "requester": "$user" }, { "candidate": true }] } }] } },
+    "list": {
+      "services.vehicle-request.list": {
+        "title": { "fa": "درخواست خودرو", "en": "Vehicle request" },
+        "buttons": [{ "key": "allocate", "label": { "fa": "تخصیص خودرو", "en": "Allocate a vehicle" } }],
+        "buttonsWidth": 160,
+        "width": 130,
+        "columns": [
+          { "key": "number", "width": 140 },
+          { "key": "request-date", "header": { "fa": "تاریخ", "en": "Date" }, "width": 120 },
+          "vehicle-type_label",
+          { "key": "unit", "width": 140 },
+          { "key": "requester", "width": 140 },
+          { "key": "use-from", "width": 150 },
+          { "key": "origin", "width": 160 },
+          { "key": "destination", "width": 160 },
+          "feasibility_label",
+          { "key": "plate", "width": 110 },
+          "status"
+        ],
+        "args": { "newUrl": "/f/services.vehicle-request.create", "newLabel": { "fa": "درخواست خودروی جدید", "en": "New vehicle request" } },
+        "page": {}
+      }
+    },
+    "form": {
+      "services.vehicle-request.allocate": {
+        "title": { "fa": "تخصیص خودرو", "en": "Allocate a vehicle" },
+        "warnOnLeave": true,
+        "actionKey": "services.vehicle-request.allocate",
+        "fields": [{ "name": "feasibility", "required": true }, "plate", "driver"]
+      },
+      "services.vehicle-request.create": {
+        "title": { "fa": "درخواست خودروی جدید", "en": "New vehicle request" },
+        "submitLabel": { "fa": "ثبت", "en": "Submit" },
+        "warnOnLeave": true,
+        "actionKey": "services.vehicle-request.create",
+        "save": {
+          "title": { "fa": "ثبت: درخواست خودرو", "en": "Create: Vehicle request" },
+          "success": { "fa": "ثبت شد.", "en": "Saved." },
+          "redirect": "/services/vehicle-request",
+          "steps": [
+            {
+              "handler": "record.create",
+              "as": "row",
+              "parameters": {
+                "recordType": "services.vehicle-request",
+                "map": {
+                  "vehicle-type": "vehicle-type",
+                  "unit": "unit",
+                  "use-from": "use-from",
+                  "return-by": "return-by",
+                  "origin": "origin",
+                  "destination": "destination",
+                  "notes": "notes"
+                },
+                "required": ["vehicle-type", "unit", "use-from", "origin", "destination"],
+                "defaults": { "request-date": "$now", "requester": "$user" }
+              }
+            }
+          ]
+        },
+        "fields": ["vehicle-type", "unit", "use-from", "return-by", "origin", "destination", "notes"]
+      }
+    },
     "sources": {
       "services.vehicle-request.total-vehicle-requests": {
         "version": 1,
         "title": { "fa": "درخواست‌های خودرو (کل)", "en": "Vehicle requests (total)" },
-        "description": { "fa": "درخواست‌های خودرو (کل)", "en": "Vehicle requests (total)" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -86,7 +148,6 @@
       "services.vehicle-request.vehicle-requests-by-answer": {
         "version": 1,
         "title": { "fa": "درخواست خودرو به تفکیک پاسخ", "en": "Vehicle requests by answer" },
-        "description": { "fa": "درخواست خودرو به تفکیک پاسخ", "en": "Vehicle requests by answer" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -97,7 +158,6 @@
       "services.vehicle-request.vehicle-requests-by-type": {
         "version": 1,
         "title": { "fa": "درخواست خودرو به تفکیک نوع", "en": "Vehicle requests by type" },
-        "description": { "fa": "درخواست خودرو به تفکیک نوع", "en": "Vehicle requests by type" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -110,7 +170,6 @@
       "services.vehicle-request.allocate": {
         "version": 1,
         "title": { "fa": "تخصیص خودرو", "en": "Allocate a vehicle" },
-        "description": { "fa": "تخصیص خودرو", "en": "Allocate a vehicle" },
         "payload": {
           "kind": "handler",
           "handler": "record.update",

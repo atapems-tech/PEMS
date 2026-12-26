@@ -8,8 +8,8 @@
     "en": "Accommodation inspection item"
   },
   "description": {
-    "en": "Accommodation inspection item. Converted from the record type services-accommodation-inspection-line (SCRUM-1308): its table [mod].[services_accommodation_inspection_line] moves to [services].[accommodation-inspection-line] once, with every row.",
-    "fa": "مورد بازرسی اسکان. برگردانده از نوع رکورد services-accommodation-inspection-line (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[accommodation-inspection-line] می‌رود."
+    "en": "Accommodation inspection item.",
+    "fa": "مورد بازرسی اسکان."
   },
   "payload": {
     "model": {
@@ -40,11 +40,31 @@
       { "slug": "note", "type": "text", "title": { "fa": "توضیح", "en": "Note" }, "maxLength": 400 },
       { "slug": "item-order", "type": "number", "title": { "fa": "ترتیب در فهرست", "en": "Order in the list" } }
     ],
+    "form": {
+      "services.accommodation-inspection-line.form": {
+        "warnOnLeave": true,
+        "create": {
+          "title": { "fa": "افزودن ردیف: مورد بازرسی اسکان", "en": "Add a row: Accommodation inspection item" },
+          "submitLabel": { "fa": "افزودن", "en": "Add" },
+          "actionKey": "services.accommodation-inspection-line.create"
+        },
+        "edit": {
+          "title": { "fa": "ویرایش ردیف: مورد بازرسی اسکان", "en": "Edit a row: Accommodation inspection item" },
+          "actionKey": "services.accommodation-inspection-line.edit",
+          "fields": { "inspection": null }
+        },
+        "fields": [
+          { "name": "inspection", "label": { "fa": "بازرسی اسکان", "en": "Accommodation inspection" }, "kind": "number", "hidden": true, "optionsFrom": null },
+          "item",
+          { "name": "result", "required": true },
+          { "name": "note", "span": 2 }
+        ]
+      }
+    },
     "sources": {
       "services.accommodation-inspection-line.accommodation-conformity": {
         "version": 1,
         "title": { "fa": "انطباق اسکان (همه‌ی بازرسی‌ها)", "en": "Accommodation conformity (all inspections)" },
-        "description": { "fa": "انطباق اسکان (همه‌ی بازرسی‌ها)", "en": "Accommodation conformity (all inspections)" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -59,7 +79,6 @@
       "services.accommodation-inspection-line.accommodation-inspection-results": {
         "version": 1,
         "title": { "fa": "نتایج بازرسی اسکان", "en": "Accommodation inspection results" },
-        "description": { "fa": "نتایج بازرسی اسکان", "en": "Accommodation inspection results" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -77,19 +96,16 @@
       "services.accommodation-inspection-line.create": {
         "version": 1,
         "title": { "fa": "افزودن ردیف: مورد بازرسی اسکان", "en": "Add a row: Accommodation inspection item" },
-        "description": { "fa": "افزودن ردیف: مورد بازرسی اسکان", "en": "Add a row: Accommodation inspection item" },
         "payload": { "kind": "convention", "redirectBack": true, "parameters": { "required": ["result"] } }
       },
       "services.accommodation-inspection-line.delete": {
         "version": 1,
         "title": { "fa": "حذف ردیف: مورد بازرسی اسکان", "en": "Delete a row: Accommodation inspection item" },
-        "description": { "fa": "حذف ردیف: مورد بازرسی اسکان", "en": "Delete a row: Accommodation inspection item" },
         "payload": { "kind": "convention", "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" }, "redirectBack": true }
       },
       "services.accommodation-inspection-line.edit": {
         "version": 1,
         "title": { "fa": "ویرایش ردیف: مورد بازرسی اسکان", "en": "Edit a row: Accommodation inspection item" },
-        "description": { "fa": "ویرایش ردیف: مورد بازرسی اسکان", "en": "Edit a row: Accommodation inspection item" },
         "payload": { "kind": "convention", "redirectBack": true, "parameters": { "required": ["result"] } }
       }
     }

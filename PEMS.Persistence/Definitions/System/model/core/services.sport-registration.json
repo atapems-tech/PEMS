@@ -8,8 +8,8 @@
     "en": "Contest and class registration"
   },
   "description": {
-    "en": "Contest and class registration. Converted from the record type services-sport-registration (SCRUM-1308): its table [mod].[services_sport_registration] moves to [services].[sport-registration] once, with every row.",
-    "fa": "ثبت‌نام مسابقات و کلاس‌ها. برگردانده از نوع رکورد services-sport-registration (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[sport-registration] می‌رود."
+    "en": "Contest and class registration.",
+    "fa": "ثبت‌نام مسابقات و کلاس‌ها."
   },
   "payload": {
     "model": {
@@ -50,11 +50,46 @@
       { "slug": "note", "type": "text", "title": { "fa": "توضیح", "en": "Note" }, "maxLength": 400 }
     ],
     "access": { "rights": ["create", "edit"], "rowAccess": { "default": "all", "rules": [{ "roles": ["Services.Requester"], "where": { "registered-by": "$user" } }] } },
+    "form": {
+      "services.sport-registration.accept": {
+        "title": { "fa": "پذیرش یا عدم پذیرش ثبت‌نام", "en": "Accept or decline a registration" },
+        "warnOnLeave": true,
+        "actionKey": "services.sport-registration.accept",
+        "fields": ["accepted", { "name": "note", "span": 2 }]
+      },
+      "services.sport-registration.form": {
+        "warnOnLeave": true,
+        "create": {
+          "title": { "fa": "افزودن ردیف: ثبت‌نام مسابقات و کلاس‌ها", "en": "Add a row: Contest and class registration" },
+          "submitLabel": { "fa": "افزودن", "en": "Add" },
+          "actionKey": "services.sport-registration.create"
+        },
+        "edit": {
+          "title": { "fa": "ویرایش ردیف: ثبت‌نام مسابقات و کلاس‌ها", "en": "Edit a row: Contest and class registration" },
+          "actionKey": "services.sport-registration.edit",
+          "fields": { "activity": null }
+        },
+        "fields": [
+          {
+            "name": "activity",
+            "label": { "fa": "برنامه و گزارش فعالیت ورزشی", "en": "Sport activity plan and log" },
+            "kind": "number",
+            "hidden": true,
+            "optionsFrom": null
+          },
+          "person-name",
+          "unit",
+          "discipline",
+          "contact",
+          "companions",
+          { "name": "note", "span": 2 }
+        ]
+      }
+    },
     "sources": {
       "services.sport-registration.sport-activity-plan-registrations": {
         "version": 1,
         "title": { "fa": "ثبت‌نام‌های فعالیت", "en": "Registrations of an activity" },
-        "description": { "fa": "ثبت‌نام‌های فعالیت", "en": "Registrations of an activity" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -70,7 +105,6 @@
       "services.sport-registration.sport-registrations-by-discipline": {
         "version": 1,
         "title": { "fa": "ثبت‌نام به تفکیک رشته", "en": "Registrations by discipline" },
-        "description": { "fa": "ثبت‌نام به تفکیک رشته", "en": "Registrations by discipline" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -81,7 +115,6 @@
       "services.sport-registration.total-sport-registrations": {
         "version": 1,
         "title": { "fa": "ثبت‌نام‌های ورزشی (کل)", "en": "Sport registrations (total)" },
-        "description": { "fa": "ثبت‌نام‌های ورزشی (کل)", "en": "Sport registrations (total)" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -99,7 +132,6 @@
       "services.sport-registration.accept": {
         "version": 1,
         "title": { "fa": "پذیرش یا عدم پذیرش ثبت‌نام", "en": "Accept or decline a registration" },
-        "description": { "fa": "پذیرش یا عدم پذیرش ثبت‌نام", "en": "Accept or decline a registration" },
         "payload": {
           "kind": "handler",
           "handler": "record.update",
@@ -113,19 +145,16 @@
       "services.sport-registration.create": {
         "version": 1,
         "title": { "fa": "افزودن ردیف: ثبت‌نام مسابقات و کلاس‌ها", "en": "Add a row: Contest and class registration" },
-        "description": { "fa": "افزودن ردیف: ثبت‌نام مسابقات و کلاس‌ها", "en": "Add a row: Contest and class registration" },
         "payload": { "kind": "convention", "redirectBack": true }
       },
       "services.sport-registration.delete": {
         "version": 1,
         "title": { "fa": "حذف ردیف: ثبت‌نام مسابقات و کلاس‌ها", "en": "Delete a row: Contest and class registration" },
-        "description": { "fa": "حذف ردیف: ثبت‌نام مسابقات و کلاس‌ها", "en": "Delete a row: Contest and class registration" },
         "payload": { "kind": "convention", "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" }, "redirectBack": true }
       },
       "services.sport-registration.edit": {
         "version": 1,
         "title": { "fa": "ویرایش ردیف: ثبت‌نام مسابقات و کلاس‌ها", "en": "Edit a row: Contest and class registration" },
-        "description": { "fa": "ویرایش ردیف: ثبت‌نام مسابقات و کلاس‌ها", "en": "Edit a row: Contest and class registration" },
         "payload": { "kind": "convention", "redirectBack": true }
       }
     }

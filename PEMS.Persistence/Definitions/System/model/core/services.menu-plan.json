@@ -8,8 +8,8 @@
     "en": "Menu plan"
   },
   "description": {
-    "en": "Menu plan. Converted from the record type services-menu-plan (SCRUM-1308): its table [mod].[services_menu_plan] moves to [services].[menu-plan] once, with every row.",
-    "fa": "برنامه‌ی غذایی. برگردانده از نوع رکورد services-menu-plan (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[menu-plan] می‌رود."
+    "en": "Menu plan.",
+    "fa": "برنامه‌ی غذایی."
   },
   "payload": {
     "model": {
@@ -56,11 +56,39 @@
       { "slug": "note", "type": "text", "title": { "fa": "توضیح", "en": "Note" }, "maxLength": 400 },
       { "slug": "prepared-by", "type": "user", "title": { "fa": "تهیه‌کننده", "en": "Prepared by" }, "default": "$user" }
     ],
+    "list": {
+      "services.menu-plan.list": {
+        "title": { "fa": "برنامه‌ی غذایی", "en": "Menu plan" },
+        "new": { "fa": "ردیف منوی جدید", "en": "New menu row" },
+        "buttons": [{ "key": "approve", "label": { "fa": "تأیید یا درخواست اصلاح", "en": "Approve or ask for a change" } }, "edit"],
+        "columns": [
+          { "key": "menu-date", "width": 120 },
+          { "key": "meal_label", "width": 110 },
+          { "key": "menu", "width": 300 },
+          { "key": "approval_label", "width": 130 },
+          { "key": "note", "width": 200 }
+        ],
+        "page": {}
+      }
+    },
+    "form": {
+      "services.menu-plan.approve": {
+        "title": { "fa": "تأیید ردیف منو", "en": "Approve a menu row" },
+        "warnOnLeave": true,
+        "actionKey": "services.menu-plan.approve",
+        "fields": [{ "name": "approval", "required": true }, { "name": "note", "span": 2 }]
+      },
+      "services.menu-plan.form": {
+        "warnOnLeave": true,
+        "create": { "title": { "fa": "ردیف منوی جدید", "en": "New menu row" }, "submitLabel": { "fa": "ثبت", "en": "Submit" }, "actionKey": "services.menu-plan.create" },
+        "edit": { "title": { "fa": "ویرایش: برنامه‌ی غذایی", "en": "Edit: Menu plan" }, "actionKey": "services.menu-plan.edit" },
+        "fields": ["menu-date", "meal", { "name": "menu", "span": 2 }, { "name": "note", "span": 2 }]
+      }
+    },
     "actions": {
       "services.menu-plan.approve": {
         "version": 1,
         "title": { "fa": "تأیید ردیف منو", "en": "Approve a menu row" },
-        "description": { "fa": "تأیید ردیف منو", "en": "Approve a menu row" },
         "payload": {
           "kind": "handler",
           "handler": "record.update",

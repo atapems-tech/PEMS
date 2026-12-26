@@ -8,8 +8,8 @@
     "en": "Taxi route leg"
   },
   "description": {
-    "en": "Taxi route leg. Converted from the record type services-taxi-leg (SCRUM-1308): its table [mod].[services_taxi_leg] moves to [services].[taxi-leg] once, with every row.",
-    "fa": "مسیر آژانس. برگردانده از نوع رکورد services-taxi-leg (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[taxi-leg] می‌رود."
+    "en": "Taxi route leg.",
+    "fa": "مسیر آژانس."
   },
   "payload": {
     "model": {
@@ -44,25 +44,30 @@
       { "slug": "time-to", "type": "text", "title": { "fa": "تا ساعت", "en": "Time to" }, "maxLength": 5 },
       { "slug": "note", "type": "text", "title": { "fa": "توضیح", "en": "Note" }, "maxLength": 400 }
     ],
+    "form": {
+      "services.taxi-leg.form": {
+        "warnOnLeave": true,
+        "create": { "title": { "fa": "افزودن مسیر", "en": "Add a route leg" }, "submitLabel": { "fa": "افزودن", "en": "Add" }, "actionKey": "services.taxi-leg.create" },
+        "edit": { "title": { "fa": "ویرایش مسیر", "en": "Edit a route leg" }, "actionKey": "services.taxi-leg.edit", "fields": { "taxi-request": null } },
+        "fields": [
+          { "name": "taxi-request", "kind": "number", "hidden": true, "optionsFrom": null },
+          "leg",
+          "origin",
+          "destination",
+          { "name": "time-from", "kind": "time", "maxLength": null },
+          { "name": "time-to", "kind": "time", "maxLength": null },
+          { "name": "note", "span": 2 }
+        ]
+      }
+    },
     "actions": {
-      "services.taxi-leg.create": {
-        "version": 1,
-        "title": { "fa": "افزودن مسیر", "en": "Add a route leg" },
-        "description": { "fa": "افزودن مسیر", "en": "Add a route leg" },
-        "payload": { "kind": "convention", "redirectBack": true }
-      },
+      "services.taxi-leg.create": { "version": 1, "title": { "fa": "افزودن مسیر", "en": "Add a route leg" }, "payload": { "kind": "convention", "redirectBack": true } },
       "services.taxi-leg.delete": {
         "version": 1,
         "title": { "fa": "حذف مسیر", "en": "Delete a route leg" },
-        "description": { "fa": "حذف مسیر", "en": "Delete a route leg" },
         "payload": { "kind": "convention", "confirm": { "fa": "این مسیر حذف شود؟", "en": "Delete this leg?" }, "redirectBack": true }
       },
-      "services.taxi-leg.edit": {
-        "version": 1,
-        "title": { "fa": "ویرایش مسیر", "en": "Edit a route leg" },
-        "description": { "fa": "ویرایش مسیر", "en": "Edit a route leg" },
-        "payload": { "kind": "convention", "redirectBack": true }
-      }
+      "services.taxi-leg.edit": { "version": 1, "title": { "fa": "ویرایش مسیر", "en": "Edit a route leg" }, "payload": { "kind": "convention", "redirectBack": true } }
     }
   }
 }

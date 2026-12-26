@@ -8,8 +8,8 @@
     "en": "Day labourer"
   },
   "description": {
-    "en": "Day labourer. Converted from the record type services-day-labour-worker (SCRUM-1308): its table [mod].[services_day_labour_worker] moves to [services].[day-labour-worker] once, with every row.",
-    "fa": "کارگر روزمزد. برگردانده از نوع رکورد services-day-labour-worker (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[day-labour-worker] می‌رود."
+    "en": "Day labourer.",
+    "fa": "کارگر روزمزد."
   },
   "payload": {
     "model": {
@@ -67,11 +67,33 @@
       { "slug": "note", "type": "text", "title": { "fa": "توضیح", "en": "Note" }, "maxLength": 400 }
     ],
     "access": { "rights": ["create", "edit"] },
+    "form": {
+      "services.day-labour-worker.form": {
+        "warnOnLeave": true,
+        "create": {
+          "title": { "fa": "افزودن ردیف: کارگر روزمزد", "en": "Add a row: Day labourer" },
+          "submitLabel": { "fa": "افزودن", "en": "Add" },
+          "actionKey": "services.day-labour-worker.create"
+        },
+        "edit": {
+          "title": { "fa": "ویرایش ردیف: کارگر روزمزد", "en": "Edit a row: Day labourer" },
+          "actionKey": "services.day-labour-worker.edit",
+          "fields": { "request": null }
+        },
+        "fields": [
+          { "name": "request", "kind": "number", "hidden": true, "optionsFrom": null },
+          "worker-name",
+          "days-worked",
+          { "name": "rate", "kind": "money" },
+          "attendance-confirmed",
+          { "name": "note", "span": 2 }
+        ]
+      }
+    },
     "sources": {
       "services.day-labour-worker.day-labour-request-totals": {
         "version": 1,
         "title": { "fa": "جمع درخواست نیروی روزمزد", "en": "Day-labour request totals" },
-        "description": { "fa": "جمع درخواست نیروی روزمزد", "en": "Day-labour request totals" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -87,7 +109,6 @@
       "services.day-labour-worker.total-day-labour-amount": {
         "version": 1,
         "title": { "fa": "مبلغ روزمزد (کل)", "en": "Day-labour amount (total)" },
-        "description": { "fa": "مبلغ روزمزد (کل)", "en": "Day-labour amount (total)" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -102,24 +123,13 @@
       }
     },
     "actions": {
-      "services.day-labour-worker.create": {
-        "version": 1,
-        "title": { "fa": "افزودن ردیف: کارگر روزمزد", "en": "Add a row: Day labourer" },
-        "description": { "fa": "افزودن ردیف: کارگر روزمزد", "en": "Add a row: Day labourer" },
-        "payload": { "kind": "convention", "redirectBack": true }
-      },
+      "services.day-labour-worker.create": { "version": 1, "title": { "fa": "افزودن ردیف: کارگر روزمزد", "en": "Add a row: Day labourer" }, "payload": { "kind": "convention", "redirectBack": true } },
       "services.day-labour-worker.delete": {
         "version": 1,
         "title": { "fa": "حذف ردیف: کارگر روزمزد", "en": "Delete a row: Day labourer" },
-        "description": { "fa": "حذف ردیف: کارگر روزمزد", "en": "Delete a row: Day labourer" },
         "payload": { "kind": "convention", "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" }, "redirectBack": true }
       },
-      "services.day-labour-worker.edit": {
-        "version": 1,
-        "title": { "fa": "ویرایش ردیف: کارگر روزمزد", "en": "Edit a row: Day labourer" },
-        "description": { "fa": "ویرایش ردیف: کارگر روزمزد", "en": "Edit a row: Day labourer" },
-        "payload": { "kind": "convention", "redirectBack": true }
-      }
+      "services.day-labour-worker.edit": { "version": 1, "title": { "fa": "ویرایش ردیف: کارگر روزمزد", "en": "Edit a row: Day labourer" }, "payload": { "kind": "convention", "redirectBack": true } }
     }
   }
 }

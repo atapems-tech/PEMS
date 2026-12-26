@@ -8,8 +8,8 @@
     "en": "Day-labour request"
   },
   "description": {
-    "en": "Day-labour request. Converted from the record type services-day-labour-request (SCRUM-1308): its table [mod].[services_day_labour_request] moves to [services].[day-labour-request] once, with every row.",
-    "fa": "درخواست نیروی روزمزد. برگردانده از نوع رکورد services-day-labour-request (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[day-labour-request] می‌رود."
+    "en": "Day-labour request.",
+    "fa": "درخواست نیروی روزمزد."
   },
   "payload": {
     "model": {
@@ -39,11 +39,139 @@
       { "slug": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } }
     ],
     "access": { "rowAccess": { "default": "all", "rules": [{ "roles": ["Services.Requester"], "where": { "requester": "$user" } }] } },
+    "list": {
+      "services.day-labour-request.list": {
+        "title": { "fa": "درخواست نیروی روزمزد", "en": "Day-labour request" },
+        "new": { "fa": "درخواست نیروی روزمزد جدید", "en": "New day-labour request" },
+        "buttons": [{ "key": "details", "label": { "fa": "ردیف‌ها و جمع", "en": "Rows and totals" } }, "edit"],
+        "width": 110,
+        "columns": [
+          { "key": "number", "width": 130 },
+          { "key": "request-date", "header": { "fa": "تاریخ", "en": "Date" } },
+          { "key": "unit", "width": 140, "header": { "en": "Unit", "fa": "واحد" } },
+          { "key": "worker-count", "header": { "fa": "نیرو", "en": "Workers" }, "width": 80 },
+          { "key": "from-date", "header": { "fa": "از", "en": "From" } },
+          { "key": "to-date", "header": { "fa": "تا", "en": "To" } },
+          { "key": "days", "header": { "fa": "روز", "en": "Days" }, "width": 70 },
+          { "key": "requester", "width": 130 },
+          { "key": "status", "width": 140 }
+        ],
+        "page": {}
+      }
+    },
+    "form": {
+      "services.day-labour-request.form": {
+        "warnOnLeave": true,
+        "create": {
+          "title": { "fa": "درخواست نیروی روزمزد جدید", "en": "New day-labour request" },
+          "submitLabel": { "fa": "ثبت", "en": "Submit" },
+          "save": {
+            "title": { "fa": "ثبت: درخواست نیروی روزمزد", "en": "Create: Day-labour request" },
+            "success": {
+              "fa": "برای تأیید خدمات ارسال شد. کارگران را از ردیف‌های آن اضافه کنید.",
+              "en": "Submitted for services approval. Add the workers from the request's rows."
+            },
+            "redirect": "/services/day-labour-request",
+            "steps": [
+              {
+                "handler": "record.create",
+                "as": "row",
+                "parameters": {
+                  "recordType": "services.day-labour-request",
+                  "map": {
+                    "unit": "unit",
+                    "worker-count": "worker-count",
+                    "from-date": "from-date",
+                    "to-date": "to-date",
+                    "work-time": "work-time",
+                    "description": "description"
+                  },
+                  "required": ["unit", "worker-count", "from-date", "to-date", "work-time", "description"],
+                  "defaults": { "request-date": "$now", "requester": "$user" }
+                }
+              }
+            ]
+          }
+        },
+        "edit": { "title": { "fa": "ویرایش: درخواست نیروی روزمزد", "en": "Edit: Day-labour request" }, "actionKey": "services.day-labour-request.edit" },
+        "fields": ["unit", "worker-count", "from-date", "to-date", "work-time", "description"]
+      }
+    },
+    "detail": {
+      "services.day-labour-request.detail": {
+        "title": { "fa": "درخواست نیروی روزمزد: ردیف‌ها و جمع", "en": "Day-labour request: rows and totals" },
+        "parts": {
+          "content": [
+            {
+              "id": "actions",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "actions",
+                "blocks": [
+                  { "type": "link", "href": "/services/day-labour-worker/new?request={{params.id}}", "text": { "fa": "افزودن ردیف", "en": "Add a row" } },
+                  { "type": "link", "href": "/services/day-labour-request", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+                ]
+              }
+            },
+            {
+              "id": "totals",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "totals",
+                "title": { "fa": "جمع", "en": "Totals" },
+                "url": "/d/services.day-labour-worker.day-labour-request-totals?f.request={{params.id|url}}",
+                "idField": "request",
+                "columns": [
+                  { "key": "workers", "header": { "fa": "کارگران", "en": "Workers" }, "width": 90, "type": "number" },
+                  { "key": "days-worked", "header": { "fa": "روزهای کارکرد", "en": "Days worked" }, "width": 120, "type": "number" },
+                  { "key": "amount", "header": { "fa": "مبلغ", "en": "Amount" }, "width": 140, "type": "number" }
+                ],
+                "density": "compact"
+              }
+            },
+            {
+              "id": "rows",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "rows",
+                "title": { "fa": "ردیف‌ها", "en": "Rows" },
+                "url": "/d/services.day-labour-worker?f.request={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "worker-name", "header": { "fa": "کارگر", "en": "Worker" }, "width": 180 },
+                  { "key": "days-worked", "header": { "fa": "کارکرد", "en": "Days worked" }, "width": 90, "type": "number" },
+                  { "key": "rate", "header": { "fa": "نرخ روزانه", "en": "Daily rate" }, "width": 120, "type": "number" },
+                  { "key": "amount", "header": { "fa": "مبلغ", "en": "Amount" }, "width": 130, "type": "number" },
+                  { "key": "attendance-confirmed", "header": { "fa": "حضور", "en": "Attendance" }, "width": 90, "type": "bool" },
+                  { "key": "note", "width": 180 },
+                  {
+                    "key": "_actions",
+                    "type": "actions",
+                    "width": 180,
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [
+                      { "key": "edit", "url": "/services/day-labour-worker/{id}/edit", "method": "get" },
+                      {
+                        "key": "delete",
+                        "url": "/a/services.day-labour-worker.delete",
+                        "method": "post",
+                        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" }
+                      }
+                    ]
+                  }
+                ],
+                "density": "compact"
+              }
+            }
+          ]
+        }
+      }
+    },
     "sources": {
       "services.day-labour-request.day-labour-by-status": {
         "version": 1,
         "title": { "fa": "درخواست‌های روزمزد به تفکیک وضعیت", "en": "Day-labour requests by status" },
-        "description": { "fa": "درخواست‌های روزمزد به تفکیک وضعیت", "en": "Day-labour requests by status" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -54,7 +182,6 @@
       "services.day-labour-request.total-day-labour": {
         "version": 1,
         "title": { "fa": "درخواست‌های روزمزد (کل)", "en": "Day-labour requests (total)" },
-        "description": { "fa": "درخواست‌های روزمزد (کل)", "en": "Day-labour requests (total)" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
