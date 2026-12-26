@@ -42,7 +42,6 @@
       {
         "slug": "department",
         "type": "lookup",
-        "title": { "en": "Department", "fa": "دپارتمان" },
         "target": "entity:Department",
         "targetLabel": "Name",
         "labelWith": "model",
@@ -72,14 +71,7 @@
         "read": ["SystemAdmin", "EngineeringManager"],
         "write": ["SystemAdmin", "EngineeringManager"]
       },
-      {
-        "slug": "email",
-        "type": "text",
-        "title": { "en": "Email", "fa": "ایمیل" },
-        "maxLength": 200,
-        "read": ["SystemAdmin", "EngineeringManager"],
-        "write": ["SystemAdmin", "EngineeringManager"]
-      },
+      { "slug": "email", "type": "text", "maxLength": 200, "read": ["SystemAdmin", "EngineeringManager"], "write": ["SystemAdmin", "EngineeringManager"] },
       {
         "slug": "phone",
         "type": "text",
@@ -120,22 +112,8 @@
         "read": ["SystemAdmin", "EngineeringManager"],
         "write": ["SystemAdmin", "EngineeringManager"]
       },
-      {
-        "slug": "location",
-        "type": "text",
-        "title": { "en": "Location", "fa": "مکان" },
-        "maxLength": 200,
-        "read": ["SystemAdmin", "EngineeringManager"],
-        "write": ["SystemAdmin", "EngineeringManager"]
-      },
-      {
-        "slug": "shift",
-        "type": "text",
-        "title": { "en": "Shift", "fa": "شیفت" },
-        "maxLength": 100,
-        "read": ["SystemAdmin", "EngineeringManager"],
-        "write": ["SystemAdmin", "EngineeringManager"]
-      },
+      { "slug": "location", "type": "text", "maxLength": 200, "read": ["SystemAdmin", "EngineeringManager"], "write": ["SystemAdmin", "EngineeringManager"] },
+      { "slug": "shift", "type": "text", "maxLength": 100, "read": ["SystemAdmin", "EngineeringManager"], "write": ["SystemAdmin", "EngineeringManager"] },
       {
         "slug": "home-address",
         "type": "text",
@@ -439,8 +417,8 @@
           { "field": "home-address", "span": 2 },
           {
             "name": "positionId",
-            "kind": "select",
             "label": { "en": "Organizational position (SystemAdmin only)", "fa": "سمت سازمانی (فقط SystemAdmin)" },
+            "kind": "select",
             "optionsFrom": "employee-vacant-positions",
             "searched": true,
             "span": 2
@@ -527,8 +505,8 @@
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
-          { "name": "employeeId", "kind": "number", "label": { "en": "Employee id", "fa": "شناسه کارمند" }, "required": true },
-          { "name": "positionId", "kind": "select", "label": { "en": "Position", "fa": "سمت" }, "optionsFrom": "employee-vacant-positions", "searched": true }
+          { "name": "employeeId", "label": { "en": "Employee id", "fa": "شناسه کارمند" }, "kind": "number", "required": true },
+          { "name": "positionId", "kind": "select", "optionsFrom": "employee-vacant-positions", "searched": true }
         ]
       },
       "employee-import": {

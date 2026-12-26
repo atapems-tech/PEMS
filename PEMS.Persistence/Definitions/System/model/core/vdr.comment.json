@@ -53,7 +53,7 @@
       { "slug": "comment-no", "type": "text", "title": { "fa": "شماره", "en": "No" }, "maxLength": 30, "numbering": "C-{seq:3}", "numberingScope": ["vdr-item"] },
       { "slug": "sheet", "type": "text", "title": { "fa": "شیت", "en": "Sheet" }, "maxLength": 100 },
       { "slug": "zone", "type": "text", "title": { "fa": "زون", "en": "Zone" }, "maxLength": 100 },
-      { "slug": "reference", "type": "text", "title": { "fa": "مرجع", "en": "Reference" }, "maxLength": 200 },
+      { "slug": "reference", "type": "text", "maxLength": 200 },
       {
         "slug": "comment-category",
         "type": "text",
@@ -84,7 +84,7 @@
       },
       { "slug": "required-action", "type": "text", "title": { "fa": "اقدام لازم", "en": "Required action" }, "maxLength": 1000 },
       { "slug": "due-date", "type": "datetime", "title": { "fa": "مهلت", "en": "Due" } },
-      { "slug": "comment-text", "type": "text", "title": { "fa": "نظر", "en": "Comment" }, "required": true, "maxLength": 4000 },
+      { "slug": "comment-text", "type": "text", "required": true, "maxLength": 4000 },
       { "slug": "raised-by", "type": "text", "title": { "fa": "مطرح‌کننده", "en": "Raised by" }, "maxLength": 200 },
       {
         "slug": "action-status",
@@ -107,7 +107,7 @@
         "targetLabel": "FileName",
         "labelWith": "model"
       },
-      { "slug": "response-text", "type": "text", "title": { "fa": "پاسخ", "en": "Response" }, "maxLength": 4000 },
+      { "slug": "response-text", "type": "text", "maxLength": 4000 },
       {
         "slug": "response-date",
         "type": "datetime",
@@ -224,7 +224,7 @@
           { "field": "pin-x", "kind": "text", "hidden": true },
           { "field": "pin-y", "kind": "text", "hidden": true },
           { "field": "submission", "name": "vdrSubmissionId", "optionsFrom": "vdr-submission-options-opts", "optionsArgs": { "id": "vdrItemId" } },
-          { "name": "raisedByName", "label": { "en": "Raised by", "fa": "ثبت‌کننده" } },
+          "raisedByName",
           { "field": "comment-category", "name": "category", "maxLength": null },
           { "field": "comment-severity", "name": "severity", "maxLength": null },
           { "field": "sheet", "label": { "en": "Sheet", "fa": "برگه" }, "maxLength": null },
@@ -285,8 +285,8 @@
           { "field": "comment-text", "name": "commentId", "kind": "number", "hidden": true, "maxLength": null },
           {
             "name": "responseText",
-            "kind": "textArea",
             "label": { "en": "Vendor reply (optional if a file is attached)", "fa": "پاسخ فروشنده (اختیاری اگر فایل پیوست شود)" },
+            "kind": "textArea",
             "span": 2
           },
           { "name": "replyAttachment", "kind": "file", "label": { "en": "Or attach the reply", "fa": "یا پیوست پاسخ" }, "span": 2 }

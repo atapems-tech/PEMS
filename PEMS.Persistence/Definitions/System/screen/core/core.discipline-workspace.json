@@ -9,8 +9,6 @@
     "screen": { "module": "core", "slug": "discipline-workspace", "origin": { "kind": "page", "key": "discipline-workspace" } },
     "pages": {
       "discipline-workspace": {
-        "title": { "en": "Discipline workspace", "fa": "فضای کاری دیسیپلین" },
-        "description": { "en": "One discipline: tasks, documents, equipment, VDR and MR/MRQ (page definition)", "fa": "یک دیسیپلین: وظایف، مدارک، تجهیزات، VDR و MR/MRQ (تعریف صفحه)" },
         "parts": {
           "header": [
             {

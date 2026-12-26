@@ -18,7 +18,7 @@
     },
     "menu": { "in": "corp-strategy", "order": 46, "key": "corp-strategy-action-component-link" },
     "fields": [
-      { "slug": "action", "type": "lookup", "title": { "fa": "اقدام", "en": "Action" }, "target": "corp-strategy.action", "required": true },
+      { "slug": "action", "type": "lookup", "target": "corp-strategy.action", "required": true },
       { "slug": "component-type", "type": "lookup", "title": { "fa": "نوع جزء", "en": "Component type" }, "target": "corp-strategy.component-type", "required": true },
       {
         "slug": "description",
@@ -59,7 +59,6 @@
     },
     "list": {
       "corp-strategy-action-component": {
-        "title": { "fa": "جزء اقدام", "en": "Action component" },
         "description": { "fa": "فهرست جزء اقدام (تعریف صفحه)", "en": "Action component list (page definition)" },
         "columns": ["actionName", "componentTypeName", { "key": "isActive", "width": 90 }],
         "width": 160,

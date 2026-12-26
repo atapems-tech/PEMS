@@ -18,7 +18,7 @@
       }
     },
     "fields": [
-      { "slug": "shift-label", "type": "text", "title": { "fa": "شیفت", "en": "Shift" }, "multiline": true },
+      { "slug": "shift-label", "type": "text", "multiline": true },
       { "slug": "handover-date", "type": "datetime", "title": { "fa": "تاریخ تحویل", "en": "Handover date" }, "required": true },
       {
         "slug": "status",
@@ -43,7 +43,7 @@
         "required": true,
         "requireActive": true
       },
-      { "slug": "notes", "type": "text", "title": { "en": "Notes", "fa": "یادداشت" }, "multiline": true },
+      { "slug": "notes", "type": "text", "multiline": true },
       {
         "slug": "outgoing-employee",
         "type": "lookup",

@@ -46,7 +46,6 @@
       {
         "slug": "department",
         "type": "lookup",
-        "title": { "en": "Department", "fa": "دپارتمان" },
         "target": "entity:Department",
         "targetLabel": "Name",
         "labelWith": "model",
@@ -61,7 +60,7 @@
         "maxDepth": 50,
         "requireActive": true
       },
-      { "slug": "team", "type": "lookup", "title": { "en": "Team", "fa": "تیم" }, "target": "organization.team" },
+      { "slug": "team", "type": "lookup", "target": "organization.team" },
       { "slug": "sort-order", "type": "number", "title": { "en": "Sort order", "fa": "ترتیب" }, "default": 0 }
     ],
     "access": {
@@ -641,7 +640,7 @@
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
-          { "name": "positionId", "kind": "number", "label": { "en": "Position id", "fa": "شناسه سمت" }, "required": true },
+          { "name": "positionId", "label": { "en": "Position id", "fa": "شناسه سمت" }, "kind": "number", "required": true },
           { "name": "returnTeamId", "kind": "number", "label": { "en": "Current team id", "fa": "شناسه تیم فعلی" }, "required": true },
           { "name": "newTeamId", "kind": "select", "label": { "en": "New team", "fa": "تیم جدید" }, "optionsFrom": "team-team-nodes", "required": true }
         ]
@@ -668,7 +667,7 @@
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
-          { "name": "positionId", "kind": "number", "label": { "en": "Position id", "fa": "شناسه سمت" }, "required": true },
+          { "name": "positionId", "label": { "en": "Position id", "fa": "شناسه سمت" }, "kind": "number", "required": true },
           { "name": "returnTeamId", "kind": "number", "label": { "en": "Team id", "fa": "شناسه تیم" }, "required": true },
           "title",
           { "field": "sort-order", "required": true },

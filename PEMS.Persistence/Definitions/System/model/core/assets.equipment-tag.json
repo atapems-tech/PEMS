@@ -20,7 +20,7 @@
       { "slug": "equipment", "type": "lookup", "target": "assets.equipment" },
       { "slug": "tag-number", "type": "text", "maxLength": 200 },
       { "slug": "tag-type", "type": "text", "title": { "en": "Type", "fa": "نوع" }, "maxLength": 100 },
-      { "slug": "area", "type": "text", "title": { "en": "Area", "fa": "ناحیه" } },
+      { "slug": "area", "type": "text" },
       { "slug": "service", "type": "text", "title": { "en": "Service", "fa": "سرویس" } },
       { "slug": "loop-number", "type": "text", "title": { "en": "Loop number", "fa": "شماره لوپ" } },
       { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" } }

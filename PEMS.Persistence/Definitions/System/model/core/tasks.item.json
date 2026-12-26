@@ -73,7 +73,7 @@
       },
       { "slug": "assigned-by-user", "type": "number", "title": { "fa": "محول‌کننده (کاربر)", "en": "Assigned by (user)" } },
       { "slug": "assigned-by-name", "type": "text", "title": { "fa": "محول‌کننده", "en": "Assigned by" }, "maxLength": 256 },
-      { "slug": "due-date", "type": "date", "title": { "fa": "سررسید", "en": "Due date" } },
+      { "slug": "due-date", "type": "date" },
       {
         "slug": "priority",
         "type": "text",
@@ -112,7 +112,7 @@
         "slug": "reporter",
         "title": { "fa": "گزارش‌دهنده", "en": "Reporter" }
       },
-      { "slug": "start-date", "type": "date", "title": { "fa": "تاریخ شروع", "en": "Start date" } },
+      { "slug": "start-date", "type": "date" },
       { "slug": "parent", "type": "lookup", "title": { "fa": "وظیفه‌ی والد", "en": "Parent task" }, "target": "tasks.item", "tree": true, "maxDepth": 50 },
       { "slug": "sprint", "type": "lookup", "title": { "fa": "اسپرینت", "en": "Sprint" }, "target": "tasks.sprint" },
       {
@@ -395,7 +395,7 @@
                 "fields": [
                   { "name": "text", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text", "value": "{{params.text}}" },
                   { "name": "spaceKey", "label": { "en": "Space", "fa": "فضا" }, "kind": "select", "value": "{{params.spaceKey}}" },
-                  { "name": "assignee", "label": { "en": "Assignee", "fa": "مسئول" }, "kind": "select", "value": "{{params.assignee}}" },
+                  { "name": "assignee", "kind": "select", "value": "{{params.assignee}}" },
                   {
                     "name": "statusCategory",
                     "label": { "en": "Status", "fa": "وضعیت" },
@@ -440,9 +440,9 @@
                   { "key": "type", "width": 110 },
                   { "key": "status", "width": 120 },
                   { "key": "priority", "width": 100 },
-                  { "key": "assignee", "width": 160, "header": { "en": "Assignee", "fa": "مسئول" } },
+                  { "field": "assignee", "width": 160 },
                   { "field": "dueDate", "width": 110, "header": { "en": "Due date", "fa": "مهلت" } },
-                  { "key": "overdue", "width": 90, "type": "bool", "header": { "en": "Overdue", "fa": "عقب‌افتاده" } },
+                  { "field": "overdue", "width": 90, "type": "bool" },
                   { "field": "points", "width": 80, "header": { "en": "Points", "fa": "امتیاز" } },
                   { "key": "archived", "width": 90, "type": "bool", "header": { "en": "Archived", "fa": "بایگانی‌شده" } },
                   {
@@ -1301,16 +1301,16 @@
                   { "key": "space", "label": { "en": "Space", "fa": "فضا" } },
                   "status",
                   "priority",
-                  { "key": "assignee", "label": { "en": "Assignee", "fa": "مسئول" } },
+                  "assignee",
                   "reporter",
                   { "key": "assignedBy", "label": { "en": "Assigned by", "fa": "ارجاع‌دهنده" } },
                   "sprint",
                   { "key": "points", "label": { "en": "Story points", "fa": "امتیاز" }, "type": "number" },
-                  { "key": "startDate", "label": { "en": "Start date", "fa": "تاریخ شروع" }, "type": "date" },
-                  { "key": "dueDate", "label": { "en": "Due date", "fa": "سررسید" }, "type": "date" },
-                  { "key": "overdue", "label": { "en": "Overdue", "fa": "عقب‌افتاده" }, "type": "bool" },
+                  { "key": "startDate", "type": "date" },
+                  { "key": "dueDate", "type": "date" },
+                  { "key": "overdue", "type": "bool" },
                   { "key": "archived", "label": { "en": "Archived", "fa": "بایگانی‌شده" }, "type": "bool" },
-                  { "key": "created", "label": { "en": "Created", "fa": "ایجاد" }, "type": "date" },
+                  { "key": "created", "type": "date" },
                   { "key": "completed", "label": { "en": "Completed", "fa": "تکمیل" }, "type": "date" },
                   { "key": "related", "label": { "en": "Related", "fa": "مرتبط" } },
                   { "key": "watchers", "label": { "en": "Watchers", "fa": "ناظران" }, "wide": true },
@@ -1413,7 +1413,7 @@
                   { "key": "type", "width": 110 },
                   { "key": "status", "width": 120 },
                   { "key": "priority", "width": 100 },
-                  { "key": "assignee", "width": 160, "header": { "en": "Assignee", "fa": "مسئول" } },
+                  { "field": "assignee", "width": 160 },
                   { "field": "dueDate", "width": 110, "header": { "en": "Due date", "fa": "مهلت" } },
                   { "field": "points", "width": 80, "header": { "en": "Points", "fa": "امتیاز" } },
                   {
@@ -1476,8 +1476,8 @@
                 "idField": "id",
                 "columns": [
                   { "key": "author", "width": 180, "header": { "en": "Author", "fa": "نویسنده" } },
-                  { "key": "created", "width": 150, "type": "datetime", "header": { "en": "Created", "fa": "ایجاد" } },
-                  { "key": "body", "width": 480, "header": { "en": "Body", "fa": "متن" } },
+                  { "field": "created", "width": 150, "type": "datetime" },
+                  { "field": "body", "width": 480 },
                   {
                     "key": "_actions",
                     "type": "actions",
@@ -1514,7 +1514,7 @@
                 "columns": [
                   { "key": "timestamp", "width": 160, "type": "datetime", "header": { "en": "When", "fa": "زمان" } },
                   { "key": "userName", "width": 160, "header": { "en": "Who", "fa": "چه کسی" } },
-                  { "key": "action", "width": 160, "header": { "en": "Action", "fa": "اقدام" } },
+                  { "field": "action", "width": 160 },
                   { "key": "changes", "width": 480, "header": { "en": "Changes", "fa": "تغییرات" } }
                 ],
                 "density": "compact"

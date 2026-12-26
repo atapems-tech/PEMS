@@ -37,7 +37,7 @@
         "targetLabel": "Title",
         "labelWith": "model"
       },
-      { "slug": "failure-mode", "type": "lookup", "title": { "en": "Failure mode", "fa": "حالت خرابی" }, "target": "maintenance.failure-mode", "required": true },
+      { "slug": "failure-mode", "type": "lookup", "target": "maintenance.failure-mode", "required": true },
       { "slug": "cause", "type": "lookup", "title": { "en": "Failure cause", "fa": "علت خرابی" }, "target": "maintenance.failure-cause" },
       { "slug": "mechanism", "type": "number", "title": { "en": "Failure mechanism", "fa": "مکانیزم خرابی" } },
       { "slug": "effect", "type": "lookup", "title": { "en": "Failure effect", "fa": "اثر خرابی" }, "target": "maintenance.failure-effect" },
@@ -45,7 +45,7 @@
       { "slug": "detection-method", "type": "text", "title": { "en": "Detection method", "fa": "روش کشف" }, "multiline": true, "maxLength": 4000 },
       { "slug": "existing-control", "type": "text", "title": { "en": "Existing control", "fa": "کنترل موجود" }, "multiline": true, "maxLength": 4000 },
       { "slug": "recommended-action", "type": "text", "title": { "en": "Recommended action", "fa": "اقدام پیشنهادی" }, "multiline": true, "maxLength": 4000 },
-      { "slug": "severity", "type": "number", "title": { "en": "Severity", "fa": "شدت" } },
+      { "slug": "severity", "type": "number" },
       { "slug": "occurrence", "type": "number", "title": { "en": "Occurrence", "fa": "وقوع" } },
       { "slug": "detectability", "type": "number", "title": { "en": "Detectability", "fa": "قابلیت کشف" } },
       { "slug": "strategy-type", "type": "lookup", "title": { "en": "Strategy type", "fa": "نوع استراتژی" }, "target": "maintenance.strategy-type" },
@@ -163,7 +163,7 @@
           ]
         },
         "fields": [
-          { "name": "equipmentClassId", "kind": "number", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "required": true },
+          { "name": "equipmentClassId", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "kind": "number", "required": true },
           {
             "name": "fmeaAnalysisId",
             "kind": "select",

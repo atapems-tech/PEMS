@@ -10,8 +10,6 @@
     "menu": { "in": "sec.admin", "order": 15, "key": "admin.numbering", "icon": "bi-123" },
     "pages": {
       "numbering": {
-        "title": { "en": "Document numbering", "fa": "شماره‌گذاری اسناد" },
-        "description": { "en": "Document numbering (page definition)", "fa": "شماره‌گذاری اسناد (تعریف صفحه)" },
         "parts": {
           "content": [
             {
@@ -38,7 +36,7 @@
                   { "key": "isActive", "width": 80, "type": "bool" },
                   { "key": "allowManualEntry", "header": { "en": "Manual entry", "fa": "ثبت دستی" }, "width": 110, "type": "bool" },
                   { "key": "preview", "header": { "en": "Preview", "fa": "پیش‌نمایش" }, "width": 200 },
-                  { "key": "version", "header": { "en": "Version", "fa": "نسخه" }, "width": 90, "type": "number" },
+                  { "field": "version", "width": 90, "type": "number" },
                   {
                     "key": "_actions",
                     "type": "actions",

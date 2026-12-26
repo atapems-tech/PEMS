@@ -10,8 +10,6 @@
     "menu": { "in": "definition-studio", "order": 20, "key": "definition-studio.workbench", "icon": "bi-tools" },
     "pages": {
       "definition-workbench": {
-        "title": { "en": "Definition workbench", "fa": "میز کار تعریف‌ها" },
-        "description": { "en": "Every definition of the store: create, edit as a draft, validate, publish", "fa": "همه تعریف‌ها" },
         "buttons": [
           { "key": "details", "url": "/p/definition-details?id={id}" },
           { "key": "edit", "url": "/p/definition-editor?ref={id}&pointer=%2F" },
@@ -88,7 +86,6 @@
         "fields": [
           {
             "name": "kind",
-            "label": { "en": "Kind", "fa": "نوع" },
             "required": true,
             "maxLength": 60,
             "placeholder": { "en": "page, form, action, data-source, component, route, layout, menu", "fa": "page, form, action, ..." }

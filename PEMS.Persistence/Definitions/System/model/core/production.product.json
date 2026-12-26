@@ -31,7 +31,7 @@
         "default": "FinishedGood"
       },
       { "slug": "default-unit", "type": "text", "title": { "en": "Default unit", "fa": "واحد پیش‌فرض" }, "maxLength": 24, "default": "EA" },
-      { "slug": "notes", "type": "text", "title": { "en": "Notes", "fa": "یادداشت" }, "maxLength": 1000 }
+      { "slug": "notes", "type": "text", "maxLength": 1000 }
     ],
     "access": {
       "everyone": ["read", "create"],
@@ -69,7 +69,7 @@
                 "resetUrl": "/p/production-products",
                 "fields": [
                   { "name": "category", "label": { "en": "Category", "fa": "دسته‌بندی" }, "kind": "select", "value": "{{params.category}}" },
-                  { "name": "search", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text", "value": "{{params.search}}" }
+                  { "name": "search", "kind": "text", "value": "{{params.search}}" }
                 ]
               },
               "bindings": { "filterOptions": [{ "field": "category", "source": "/d/production.product.category.options", "valueField": "value" }] }

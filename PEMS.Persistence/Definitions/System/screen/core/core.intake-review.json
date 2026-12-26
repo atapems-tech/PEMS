@@ -12,11 +12,6 @@
     "screen": { "module": "core", "slug": "intake-review", "origin": { "kind": "page", "key": "intake-review" } },
     "pages": {
       "intake-review": {
-        "title": { "en": "Review an intake file", "fa": "بررسی فایل دریافتی" },
-        "description": {
-          "en": "What the AI suggests for one file; confirm or correct it and route it, or reject it (page definition)",
-          "fa": "پیشنهاد هوش مصنوعی برای یک فایل؛ تأیید یا اصلاح و مسیریابی، یا رد (تعریف صفحه)"
-        },
         "parts": {
           "content": [
             {
@@ -25,13 +20,13 @@
               "inputs": {
                 "id": "intake-record",
                 "fields": [
-                  { "key": "fileName", "label": { "en": "File", "fa": "فایل" }, "wide": true },
+                  { "key": "fileName", "wide": true },
                   "project",
                   { "key": "aiStatusText", "label": { "en": "AI status", "fa": "وضعیت هوش مصنوعی" } },
                   { "key": "aiError", "label": { "en": "AI error", "fa": "خطای هوش مصنوعی" }, "wide": true },
-                  { "key": "stageText", "label": { "en": "Stage", "fa": "مرحله" } },
+                  "stageText",
                   { "key": "routedModuleText", "label": { "en": "Routed to", "fa": "مسیریابی به" } },
-                  { "key": "confidence", "label": { "en": "Confidence", "fa": "اطمینان" } },
+                  "confidence",
                   { "key": "confidenceLevelText", "label": { "en": "Confidence level", "fa": "سطح اطمینان" } },
                   { "key": "suggestedModuleText", "label": { "en": "Suggested module", "fa": "ماژول پیشنهادی" } },
                   { "key": "category", "label": { "en": "Predicted category", "fa": "دسته‌ی پیش‌بینی‌شده" } },
@@ -40,14 +35,14 @@
                   { "key": "projectHint", "label": { "en": "Project hint", "fa": "اشاره‌ی پروژه" } },
                   { "key": "area", "label": { "en": "Area", "fa": "منطقه" } },
                   { "key": "unit", "label": { "en": "Unit", "fa": "یونیت" } },
-                  { "key": "system", "label": { "en": "System", "fa": "سیستم" } },
+                  "system",
                   { "key": "subsystem", "label": { "en": "Subsystem", "fa": "زیرسیستم" } },
                   { "key": "equipmentTag", "label": { "en": "Equipment tag", "fa": "تگ تجهیز" } },
                   { "key": "revision", "label": { "en": "Revision", "fa": "بازنگری" } },
-                  { "key": "issuePurpose", "label": { "en": "Issue purpose", "fa": "هدف صدور" } },
+                  "issuePurpose",
                   "vendor",
                   { "key": "mrNumber", "label": { "en": "MR number", "fa": "شماره MR" } },
-                  { "key": "reviewStatusText", "label": { "en": "Review status", "fa": "وضعیت بررسی" } }
+                  "reviewStatusText"
                 ]
               },
               "bindings": { "record": { "source": "/d/intake-detail", "idField": "attachmentId", "id": "{{params.id}}" } }
@@ -123,13 +118,13 @@
             "required": true,
             "optionsFrom": "ai.routing-rule.target-module.options"
           },
-          { "name": "category", "label": { "en": "Category", "fa": "دسته" } },
+          "category",
           { "name": "documentType", "label": { "en": "Document type", "fa": "نوع مدرک" } },
           { "name": "projectId", "kind": "select", "optionsFrom": "report-projects" },
           { "name": "disciplineCode", "kind": "select", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "optionsFrom": "intake-disciplines" },
           { "name": "area", "label": { "en": "Area", "fa": "منطقه" } },
           { "name": "revisionNo", "label": { "en": "Revision", "fa": "بازنگری" } },
-          { "name": "issuePurpose", "label": { "en": "Issue purpose", "fa": "هدف صدور" } },
+          "issuePurpose",
           "vendorName",
           { "name": "mrNumber", "label": { "en": "MR number", "fa": "شماره MR" } }
         ]

@@ -9,8 +9,6 @@
     "screen": { "module": "core", "slug": "vendor-details", "origin": { "kind": "page", "key": "vendor-details" } },
     "pages": {
       "vendor-details": {
-        "title": { "en": "Vendor", "fa": "فروشنده" },
-        "description": { "en": "One vendor with risk and qualification history (page definition)", "fa": "یک فروشنده با ریسک و تاریخچه‌ی صلاحیت (تعریف صفحه)" },
         "version": 2,
         "parts": {
           "content": [
@@ -34,7 +32,7 @@
                   { "key": "contactName", "label": { "en": "Contact", "fa": "رابط" } },
                   { "key": "contactEmail", "label": { "en": "Email", "fa": "ایمیل" } },
                   { "key": "contactPhone", "label": { "en": "Phone", "fa": "تلفن" } },
-                  { "key": "riskLevel", "label": { "en": "Risk level", "fa": "سطح ریسک" } },
+                  "riskLevel",
                   { "key": "riskScore", "label": { "en": "Risk score", "fa": "امتیاز ریسک" }, "type": "number" },
                   { "key": "riskAssessedDate", "label": { "en": "Risk assessed", "fa": "ارزیابی ریسک" }, "type": "date" },
                   "isActive",
@@ -102,7 +100,6 @@
     },
     "sources": {
       "vendor-detail": {
-        "title": { "en": "Vendor", "fa": "فروشنده" },
         "version": 2,
         "permission": "Vendors.View",
         "recordType": "core.vendor",

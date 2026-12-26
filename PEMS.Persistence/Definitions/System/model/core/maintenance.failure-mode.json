@@ -27,12 +27,11 @@
     "fields": [
       { "slug": "code", "type": "text", "maxLength": 50, "normalize": ["trim", "upper", { "replace": [" ", "_"] }] },
       { "slug": "name", "type": "text", "maxLength": 200, "normalize": ["trim"] },
-      { "slug": "name-fa", "type": "text", "title": { "en": "Persian name", "fa": "نام فارسی" }, "maxLength": 200, "normalize": ["trim", "emptyNull"] },
+      { "slug": "name-fa", "type": "text", "maxLength": 200, "normalize": ["trim", "emptyNull"] },
       { "slug": "description", "type": "text", "multiline": true, "maxLength": 2000 },
       {
         "slug": "equipment-class",
         "type": "lookup",
-        "title": { "en": "Equipment class", "fa": "کلاس تجهیز" },
         "target": "entity:EquipmentClass",
         "targetLabel": "Name",
         "labelWith": "model",

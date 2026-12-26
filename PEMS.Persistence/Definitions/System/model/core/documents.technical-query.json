@@ -63,7 +63,7 @@
       },
       { "slug": "project", "type": "lookup", "target": "entity:Project", "targetLabel": "ProjectName", "labelWith": "model", "required": true },
       { "slug": "discipline", "type": "lookup", "target": "entity:Discipline", "targetLabel": "Name", "labelWith": "model", "required": true },
-      { "slug": "subject", "type": "text", "title": { "en": "Subject", "fa": "موضوع" }, "required": true },
+      { "slug": "subject", "type": "text", "required": true },
       { "slug": "related-equipment", "type": "lookup", "title": { "en": "Equipment", "fa": "تجهیز" }, "target": "assets.equipment" },
       { "slug": "raised-date", "type": "datetime", "title": { "en": "Raised on", "fa": "تاریخ ثبت" }, "default": "$now" },
       { "slug": "required-response-date", "type": "datetime", "title": { "en": "Answer due", "fa": "مهلت پاسخ" } },
@@ -94,24 +94,9 @@
         ]
       },
       { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
-      {
-        "slug": "related-document",
-        "type": "lookup",
-        "title": { "en": "Related document", "fa": "سند مرتبط" },
-        "target": "entity:Document",
-        "targetLabel": "DocumentNo",
-        "labelWith": "model"
-      },
-      {
-        "slug": "raised-by",
-        "type": "lookup",
-        "title": { "en": "Raised by", "fa": "ثبت‌کننده" },
-        "target": "entity:Employee",
-        "targetLabel": "LastName",
-        "labelWith": "model",
-        "default": "$employee"
-      },
-      { "slug": "response-text", "type": "text", "title": { "en": "Response", "fa": "پاسخ" }, "multiline": true },
+      { "slug": "related-document", "type": "lookup", "target": "entity:Document", "targetLabel": "DocumentNo", "labelWith": "model" },
+      { "slug": "raised-by", "type": "lookup", "target": "entity:Employee", "targetLabel": "LastName", "labelWith": "model", "default": "$employee" },
+      { "slug": "response-text", "type": "text", "multiline": true },
       {
         "slug": "responded-by",
         "type": "lookup",
@@ -389,12 +374,12 @@
           "file": "file",
           "nameField": "fileName"
         },
+        "columns": 1,
         "fields": [
-          { "name": "technicalQueryId", "label": { "en": "TQ id", "fa": "شناسه‌ی TQ" }, "kind": "number", "required": true },
-          { "name": "file", "label": { "en": "File", "fa": "فایل" }, "kind": "file", "required": true },
+          { "name": "technicalQueryId", "kind": "number", "label": { "en": "TQ id", "fa": "شناسه‌ی TQ" }, "required": true },
+          { "name": "file", "kind": "file", "required": true },
           { "name": "fileName", "label": { "en": "File name (with extension)", "fa": "نام فایل (با پسوند)" }, "maxLength": 200 }
-        ],
-        "columns": 1
+        ]
       }
     },
     "detail": {
@@ -417,13 +402,13 @@
                   "description",
                   "project",
                   "discipline",
-                  { "key": "relatedDocument", "label": { "en": "Related document", "fa": "سند مرتبط" } },
+                  "relatedDocument",
                   { "key": "relatedEquipment", "label": { "en": "Related equipment", "fa": "تجهیز مرتبط" } },
                   "priorityText",
                   { "key": "raisedDate", "label": { "en": "Raised", "fa": "ثبت" }, "type": "date" },
                   { "key": "requiredResponseDate", "label": { "en": "Required by", "fa": "مهلت" }, "type": "date" },
                   { "key": "isOverdue", "label": { "en": "Overdue", "fa": "دیرکرد" } },
-                  { "key": "responseText", "label": { "en": "Response", "fa": "پاسخ" }, "wide": true },
+                  { "key": "responseText", "wide": true },
                   { "key": "respondedDate", "label": { "en": "Responded", "fa": "تاریخ پاسخ" }, "type": "date" }
                 ]
               },
@@ -448,7 +433,7 @@
                 "url": "/d/tq-attachments?f.id={{params.id|url}}",
                 "idField": "attachmentId",
                 "columns": [
-                  { "key": "fileName", "header": { "en": "File", "fa": "فایل" }, "width": 320 },
+                  { "field": "fileName", "width": 320 },
                   { "key": "fileSize", "header": { "en": "Size", "fa": "اندازه" }, "width": 100, "type": "number" },
                   { "key": "uploadDate", "header": { "en": "Uploaded", "fa": "بارگذاری" }, "width": 140, "type": "date" },
                   {

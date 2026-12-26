@@ -52,23 +52,8 @@
         "numbering": "SR-{yyyy}-{counter:StoreRequisition:{yyyy}:4}"
       },
       { "slug": "state", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } },
-      {
-        "slug": "warehouse",
-        "type": "lookup",
-        "title": { "fa": "انبار", "en": "Warehouse" },
-        "required": true,
-        "target": "entity:Warehouse",
-        "targetLabel": "Code",
-        "labelWith": "model"
-      },
-      {
-        "slug": "work-order",
-        "type": "lookup",
-        "title": { "fa": "دستور کار", "en": "Work order" },
-        "target": "entity:WorkOrder",
-        "targetLabel": "WorkOrderNumber",
-        "labelWith": "model"
-      },
+      { "slug": "warehouse", "type": "lookup", "required": true, "target": "entity:Warehouse", "targetLabel": "Code", "labelWith": "model" },
+      { "slug": "work-order", "type": "lookup", "target": "entity:WorkOrder", "targetLabel": "WorkOrderNumber", "labelWith": "model" },
       {
         "slug": "requested-by",
         "type": "lookup",
@@ -80,15 +65,8 @@
         "labelWith": "model"
       },
       { "slug": "requested-date", "type": "datetime", "title": { "fa": "تاریخ درخواست", "en": "Requested date" }, "formula": "coalesce(values['requested-date'], now())" },
-      { "slug": "purpose", "type": "text", "title": { "fa": "هدف", "en": "Purpose" }, "maxLength": 500 },
-      {
-        "slug": "approved-by",
-        "type": "lookup",
-        "title": { "fa": "تأییدکننده", "en": "Approved by" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
-        "labelWith": "model"
-      },
+      { "slug": "purpose", "type": "text", "maxLength": 500 },
+      { "slug": "approved-by", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" },
       { "slug": "approved-date", "type": "datetime", "title": { "fa": "تاریخ تأیید", "en": "Approved date" } }
     ],
     "access": {

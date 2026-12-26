@@ -121,7 +121,6 @@
     },
     "list": {
       "corp-strategy-cycle": {
-        "title": { "fa": "دوره‌ی برنامه‌ریزی", "en": "Planning cycle" },
         "description": { "fa": "فهرست دوره‌ی برنامه‌ریزی (تعریف صفحه)", "en": "Planning cycle list (page definition)" },
         "columns": [
           { "key": "code", "header": null },
@@ -223,7 +222,7 @@
                   { "key": "code", "width": 160 },
                   { "key": "swotTypeName", "header": { "fa": "نوع", "en": "Type" }, "width": 160 },
                   { "key": "sideName", "header": { "fa": "سمت (داخلی یا خارجی)", "en": "Side (internal or external)" }, "width": 160 },
-                  { "key": "perspectiveName", "header": { "fa": "منظر", "en": "Perspective" }, "width": 160 },
+                  { "field": "perspectiveName", "width": 160 },
                   { "key": "title", "header": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "width": 160 },
                   { "key": "titleFa", "width": 160 },
                   { "key": "confirmations", "header": { "fa": "تعداد تأیید (تأییدشده)", "en": "Confirmations (confirmed)" }, "width": 160, "type": "number" },

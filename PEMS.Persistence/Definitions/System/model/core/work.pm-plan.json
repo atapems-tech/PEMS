@@ -52,7 +52,6 @@
       {
         "slug": "job-plan",
         "type": "lookup",
-        "title": { "fa": "طرح کار", "en": "Job plan" },
         "target": "entity:JobPlan",
         "targetLabel": "JobPlanNumber",
         "labelWith": "model",
@@ -631,9 +630,9 @@
           }
         },
         "fields": [
-          { "name": "tag", "label": { "en": "Tag", "fa": "تگ" }, "readOnly": true },
+          { "name": "tag", "readOnly": true },
           { "name": "strategy", "label": { "en": "Strategy", "fa": "استراتژی" }, "kind": "text", "readOnly": true, "optionsFrom": null, "required": null },
-          { "name": "failureMode", "label": { "en": "Failure mode", "fa": "حالت خرابی" }, "readOnly": true },
+          { "name": "failureMode", "readOnly": true },
           { "field": "title", "minLength": 5, "messages": { "required": { "en": "The title is required.", "fa": "عنوان الزامی است." } } },
           { "field": "trigger-type" },
           { "field": "interval-days", "min": 1, "visible": "values.triggerType in ['Calendar', 'Both']" },

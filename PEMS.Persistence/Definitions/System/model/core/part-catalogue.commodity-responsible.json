@@ -53,15 +53,8 @@
         "target": "part-catalogue.commodity-group",
         "required": true
       },
-      { "slug": "position", "type": "lookup", "title": { "fa": "سمت", "en": "Position" }, "target": "part-catalogue.position" },
-      {
-        "slug": "employee",
-        "type": "lookup",
-        "title": { "fa": "کارمند", "en": "Employee" },
-        "target": "entity:Employee",
-        "targetLabel": "LastName",
-        "labelWith": "model"
-      },
+      { "slug": "position", "type": "lookup", "target": "part-catalogue.position" },
+      { "slug": "employee", "type": "lookup", "target": "entity:Employee", "targetLabel": "LastName", "labelWith": "model" },
       { "slug": "priority", "type": "number", "default": 1 },
       { "slug": "valid-from", "type": "datetime", "title": { "fa": "معتبر از", "en": "Valid from" } },
       { "slug": "valid-to", "type": "datetime", "title": { "fa": "معتبر تا", "en": "Valid to" } }

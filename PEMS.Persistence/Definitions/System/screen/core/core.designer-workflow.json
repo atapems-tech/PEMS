@@ -12,11 +12,6 @@
     "screen": { "module": "core", "slug": "designer-workflow", "origin": { "kind": "page", "key": "designer-workflow" } },
     "pages": {
       "designer-workflow": {
-        "title": { "en": "Workflow designer", "fa": "طراح گردش‌کار" },
-        "description": {
-          "en": "The workflow of one model (open it with ?key=module.model): its statuses and transitions by slug, with roles, conditions and effects",
-          "fa": "گردش‌کار یک مدل (با ?key=module.model باز کنید): وضعیت‌ها و گذارهایش با شناسه، همراه با نقش‌ها، شرط‌ها و اثرها"
-        },
         "parts": {
           "header": [
             {
@@ -262,7 +257,7 @@
         },
         "fields": [
           { "name": "ref", "label": { "en": "Definition", "fa": "تعریف" }, "hidden": true, "maxLength": 300 },
-          { "name": "module", "label": { "en": "Module", "fa": "ماژول" }, "hidden": true, "maxLength": 60 },
+          { "name": "module", "hidden": true, "maxLength": 60 },
           { "name": "model", "label": { "en": "Model slug", "fa": "شناسه‌ی مدل" }, "hidden": true, "maxLength": 60 },
           { "name": "titleEn", "label": { "en": "Name (English)", "fa": "نام (انگلیسی)" }, "required": true, "maxLength": 200, "autoFocus": true },
           { "name": "titleFa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" }, "required": true, "maxLength": 200 },
@@ -300,10 +295,10 @@
         "edit": { "title": { "en": "Status", "fa": "وضعیت" }, "fields": { "slug": { "slugFrozenWhen": "values.published == 'true'" } }, "actionKey": null },
         "fields": [
           { "name": "ref", "label": { "en": "Definition", "fa": "تعریف" }, "hidden": true, "maxLength": 300 },
-          { "name": "module", "label": { "en": "Module", "fa": "ماژول" }, "hidden": true, "maxLength": 60 },
+          { "name": "module", "hidden": true, "maxLength": 60 },
           { "name": "model", "label": { "en": "Model slug", "fa": "شناسه‌ی مدل" }, "hidden": true, "maxLength": 60 },
           { "name": "self", "label": { "en": "Status being edited", "fa": "وضعیت در حال ویرایش" }, "hidden": true, "maxLength": 60 },
-          { "name": "published", "label": { "en": "Published", "fa": "منتشرشده" }, "hidden": true, "maxLength": 5 },
+          { "name": "published", "hidden": true, "maxLength": 5 },
           { "name": "taken", "label": { "en": "Slugs of the other statuses", "fa": "شناسه‌ی وضعیت‌های دیگر" }, "hidden": true, "maxLength": 4000 },
           { "name": "titleEn", "label": { "en": "Name (English)", "fa": "نام (انگلیسی)" }, "required": true, "maxLength": 200, "autoFocus": true },
           { "name": "titleFa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" }, "required": true, "maxLength": 200 },
@@ -366,10 +361,10 @@
         "edit": { "title": { "en": "Step", "fa": "گام" }, "fields": { "slug": { "slugFrozenWhen": "values.published == 'true'" } }, "actionKey": null },
         "fields": [
           { "name": "ref", "label": { "en": "Definition", "fa": "تعریف" }, "hidden": true, "maxLength": 300 },
-          { "name": "module", "label": { "en": "Module", "fa": "ماژول" }, "hidden": true, "maxLength": 60 },
+          { "name": "module", "hidden": true, "maxLength": 60 },
           { "name": "model", "label": { "en": "Model slug", "fa": "شناسه‌ی مدل" }, "hidden": true, "maxLength": 60 },
           { "name": "self", "label": { "en": "Transition being edited", "fa": "گذار در حال ویرایش" }, "hidden": true, "maxLength": 60 },
-          { "name": "published", "label": { "en": "Published", "fa": "منتشرشده" }, "hidden": true, "maxLength": 5 },
+          { "name": "published", "hidden": true, "maxLength": 5 },
           { "name": "taken", "label": { "en": "Slugs of the other transitions", "fa": "شناسه‌ی گذارهای دیگر" }, "hidden": true, "maxLength": 4000 },
           { "name": "titleEn", "label": { "en": "Name (English)", "fa": "نام (انگلیسی)" }, "required": true, "maxLength": 200, "autoFocus": true },
           { "name": "titleFa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" }, "required": true, "maxLength": 200 },
@@ -391,8 +386,8 @@
           },
           {
             "name": "roles",
-            "kind": "tags",
             "label": { "en": "Who may do it (roles)", "fa": "چه کسی انجام می‌دهد (نقش‌ها)" },
+            "kind": "tags",
             "maxLength": 4000,
             "helpText": { "en": "Empty: whoever has the right of this step.", "fa": "خالی: هر کس که حق این گام را دارد." }
           },
@@ -511,8 +506,8 @@
         },
         "fields": [
           { "name": "ref", "label": { "en": "Definition", "fa": "تعریف" }, "hidden": true, "maxLength": 300 },
-          { "name": "module", "label": { "en": "Module", "fa": "ماژول" }, "hidden": true, "maxLength": 60 },
-          { "name": "model", "label": { "en": "Model", "fa": "مدل" }, "hidden": true, "maxLength": 120 },
+          { "name": "module", "hidden": true, "maxLength": 60 },
+          { "name": "model", "hidden": true, "maxLength": 120 },
           { "name": "after", "label": { "en": "After the status", "fa": "پس از وضعیت" }, "hidden": true, "maxLength": 60 },
           { "name": "titleEn", "label": { "en": "Name (English)", "fa": "نام (انگلیسی)" }, "required": true, "maxLength": 200, "autoFocus": true },
           { "name": "titleFa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" }, "required": true, "maxLength": 200 },
@@ -547,8 +542,8 @@
           },
           {
             "name": "roles",
-            "kind": "tags",
             "label": { "en": "Who may do it (roles)", "fa": "چه کسی انجام می‌دهد (نقش‌ها)" },
+            "kind": "tags",
             "maxLength": 4000,
             "helpText": { "en": "Empty: whoever has the right of this step.", "fa": "خالی: هر کس که حق این گام را دارد." }
           }

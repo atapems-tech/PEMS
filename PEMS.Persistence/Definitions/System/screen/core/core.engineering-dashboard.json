@@ -10,11 +10,6 @@
     "menu": { "in": "sec.eng", "order": 10, "key": "eng.dashboard", "icon": "bi-speedometer2", "permission": "EngineeringDocuments.View" },
     "pages": {
       "engineering-dashboard": {
-        "title": { "en": "Engineering Dashboard", "fa": "داشبورد مهندسی" },
-        "description": {
-          "en": "Engineering documents: summary, quality, revision pressure and risk (page definition)",
-          "fa": "مدارک مهندسی: خلاصه، کیفیت، فشار بازنگری و ریسک (تعریف صفحه)"
-        },
         "parts": {
           "content": [
             {
@@ -209,7 +204,7 @@
                   { "key": "documentNo", "header": { "en": "Document", "fa": "مدرک" }, "width": 200 },
                   { "key": "discipline", "width": 160 },
                   { "key": "reason", "width": 200 },
-                  { "key": "severity", "header": { "en": "Severity", "fa": "شدت" }, "width": 110 },
+                  { "field": "severity", "width": 110 },
                   { "key": "revisions", "header": { "en": "Revisions", "fa": "بازنگری‌ها" }, "width": 110, "type": "number" },
                   { "key": "rejections", "header": { "en": "Rejections", "fa": "ردها" }, "width": 110, "type": "number" },
                   {

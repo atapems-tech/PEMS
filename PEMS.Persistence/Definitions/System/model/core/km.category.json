@@ -28,7 +28,6 @@
     "list": {
       "page": "/p/km-category-list",
       "km-category-list": {
-        "title": { "fa": "دسته‌های دانش", "en": "Knowledge categories" },
         "description": { "fa": "دسته‌های دانش (مدیریت دانش).", "en": "Knowledge categories (knowledge management)." },
         "columns": [
           { "key": "code", "width": 150, "header": null },

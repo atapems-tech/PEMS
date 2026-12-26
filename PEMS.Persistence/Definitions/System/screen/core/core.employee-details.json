@@ -12,11 +12,6 @@
     "screen": { "module": "core", "slug": "employee-details", "origin": { "kind": "page", "key": "employee-details" } },
     "pages": {
       "employee-details": {
-        "title": { "en": "Employee details", "fa": "جزئیات کارمند" },
-        "description": {
-          "en": "One employee: profile, account, skills, qualifications, certifications, labor rates and team history (page definition)",
-          "fa": "یک کارمند: پروفایل، حساب، مهارت‌ها، صلاحیت‌ها، گواهینامه‌ها، نرخ دستمزد و تاریخچه تیم (تعریف صفحه)"
-        },
         "parts": {
           "content": [
             {
@@ -98,8 +93,8 @@
                 "url": "/d/employee-team-history?f.id={{params.id|url}}",
                 "idField": "joinedDate",
                 "columns": [
-                  { "key": "team", "header": { "en": "Team", "fa": "تیم" }, "width": 200 },
-                  { "key": "role", "header": { "en": "Role", "fa": "نقش" }, "width": 160 },
+                  { "field": "team", "width": 200 },
+                  { "field": "role", "width": 160 },
                   { "key": "supervisor", "header": { "en": "Supervisor", "fa": "سرپرست" }, "width": 180 },
                   { "key": "joinedDate", "header": { "en": "Joined", "fa": "عضویت" }, "width": 120 },
                   { "key": "leftDate", "header": { "en": "Left", "fa": "خروج" }, "width": 120 },

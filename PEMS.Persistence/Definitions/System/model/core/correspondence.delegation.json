@@ -161,7 +161,6 @@
     },
     "views": {
       "letter-delegations": {
-        "title": { "en": "Cartable delegation", "fa": "تفویض کارتابل" },
         "description": { "en": "Give my cartable to a colleague for a period, and revoke it (SCRUM-845)", "fa": "سپردن کارتابل به همکار و لغو آن" },
         "layout": "mailbox-page",
         "permission": "Correspondence.View",

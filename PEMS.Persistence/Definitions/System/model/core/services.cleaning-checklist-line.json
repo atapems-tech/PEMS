@@ -41,7 +41,7 @@
         "scale": 1,
         "formula": "round((if(values.sat == true, 1, 0) + if(values.sun == true, 1, 0) + if(values.mon == true, 1, 0) + if(values.tue == true, 1, 0) + if(values.wed == true, 1, 0) + if(values.thu == true, 1, 0) + if(values.fri == true, 1, 0)) * 100 / 7, 1)"
       },
-      { "slug": "remarks", "type": "text", "title": { "fa": "ملاحظات", "en": "Remarks" }, "maxLength": 400 },
+      { "slug": "remarks", "type": "text", "maxLength": 400 },
       { "slug": "item-order", "type": "number", "title": { "fa": "ترتیب در فهرست", "en": "Order in the list" } }
     ],
     "form": {

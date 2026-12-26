@@ -184,7 +184,7 @@
     },
     "fields": [
       { "slug": "code", "type": "text", "maxLength": 150, "normalize": ["trim"], "unique": true },
-      { "slug": "category", "type": "lookup", "title": { "fa": "دسته", "en": "Category" }, "target": "help.category" },
+      { "slug": "category", "type": "lookup", "target": "help.category" },
       { "slug": "article-type", "type": "text", "title": { "fa": "نوع مقاله", "en": "Article type" }, "maxLength": 30 },
       { "slug": "help-key", "type": "text", "title": { "fa": "کلید راهنمای زمینه", "en": "Context help key" }, "maxLength": 200, "normalize": ["trim", "emptyNull"] },
       { "slug": "relevant-roles", "type": "text", "title": { "fa": "نقش‌های مرتبط", "en": "Relevant roles" }, "maxLength": 500 },
@@ -982,7 +982,7 @@
                 "resetUrl": "/p/help",
                 "fields": [
                   { "name": "q", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text", "value": "{{params.q}}" },
-                  { "name": "categoryId", "label": { "en": "Category", "fa": "دسته" }, "kind": "select", "value": "{{params.categoryId}}", "options": [] }
+                  { "name": "categoryId", "kind": "select", "value": "{{params.categoryId}}", "options": [] }
                 ]
               },
               "bindings": { "filterOptions": [{ "field": "categoryId", "source": "/d/help-categories", "valueField": "value", "labelField": "label" }] }
@@ -1063,7 +1063,6 @@
     },
     "sources": {
       "help-article-row": {
-        "title": { "en": "Help article", "fa": "مقاله‌ی راهنما" },
         "fields": ["code", "title", "summary", "content", "article-type", "category", "created-at", "updated-at"],
         "where": { "code": "param:code", "is-published": true },
         "lookups": { "categoryName": "category.name" },

@@ -23,7 +23,7 @@
     "fields": [
       { "slug": "key", "type": "text", "maxLength": 10, "normalize": ["trim", "upper"] },
       { "slug": "name", "type": "text", "maxLength": 150, "normalize": ["trim"], "twin": "name-fa" },
-      { "slug": "name-fa", "type": "text", "title": { "fa": "نام فارسی", "en": "Persian name" }, "maxLength": 150, "normalize": ["trim", "emptyNull"] },
+      { "slug": "name-fa", "type": "text", "maxLength": 150, "normalize": ["trim", "emptyNull"] },
       { "slug": "description", "type": "text", "title": { "fa": "شرح", "en": "Description" }, "maxLength": 1000, "normalize": ["trim", "emptyNull"] },
       {
         "slug": "owner-department",
@@ -137,9 +137,9 @@
                   { "key": "key", "width": 100 },
                   { "key": "name", "width": 260 },
                   { "key": "ownerDepartment", "width": 200, "header": { "en": "Owner Department", "fa": "واحد مالک" } },
-                  { "key": "role", "width": 100, "header": { "en": "Role", "fa": "نقش" } },
+                  { "field": "role", "width": 100 },
                   { "key": "openItems", "width": 110, "type": "number", "header": { "en": "Open Items", "fa": "اقلام باز" } },
-                  { "key": "members", "width": 100, "type": "number", "header": { "en": "Members", "fa": "اعضا" } },
+                  { "field": "members", "width": 100, "type": "number" },
                   {
                     "key": "_actions",
                     "type": "actions",
@@ -660,7 +660,7 @@
                 "idField": "id",
                 "columns": [
                   { "key": "name", "width": 240 },
-                  { "key": "role", "width": 140, "header": { "en": "Role", "fa": "نقش" } },
+                  { "field": "role", "width": 140 },
                   { "key": "active", "width": 90, "type": "bool", "header": { "en": "Active", "fa": "فعال" } },
                   {
                     "key": "_actions",
@@ -691,7 +691,7 @@
                 "idField": "id",
                 "columns": [
                   { "key": "name", "width": 240 },
-                  { "key": "icon", "width": 160, "header": { "en": "Icon", "fa": "نماد" } },
+                  { "field": "icon", "width": 160 },
                   { "key": "subtask", "width": 90, "type": "bool", "header": { "en": "Subtask", "fa": "زیروظیفه" } },
                   { "key": "active", "width": 90, "type": "bool", "header": { "en": "Active", "fa": "فعال" } },
                   {
@@ -736,7 +736,7 @@
                 "columns": [
                   { "key": "name", "width": 200 },
                   { "key": "nameFa", "width": 200, "header": { "en": "Name Persian", "fa": "نام فارسی" } },
-                  { "key": "category", "width": 140, "header": { "en": "Category", "fa": "دسته" } },
+                  { "field": "category", "width": 140 },
                   { "key": "sortOrder", "width": 90, "type": "number", "header": { "en": "Sort Order", "fa": "ترتیب نمایش" } },
                   { "key": "active", "width": 90, "type": "bool", "header": { "en": "Active", "fa": "فعال" } },
                   {
@@ -816,7 +816,7 @@
                 "fields": [
                   { "key": "name", "label": { "en": "Space", "fa": "فضا" } },
                   "key",
-                  { "key": "role", "label": { "en": "Role", "fa": "نقش" } },
+                  "role",
                   { "key": "description", "label": { "en": "Description", "fa": "توضیحات" }, "wide": true },
                   { "key": "hint", "label": { "en": "Hint", "fa": "راهنما" }, "wide": true }
                 ]
@@ -877,7 +877,7 @@
                 "columns": [
                   { "key": "name", "width": 200 },
                   { "key": "state", "width": 110, "header": { "en": "State", "fa": "حالت" } },
-                  { "key": "period", "width": 200, "header": { "en": "Period", "fa": "دوره" } },
+                  { "field": "period", "width": 200 },
                   { "key": "counts", "width": 220, "header": { "en": "Counts", "fa": "تعداد‌ها" } },
                   { "key": "goal", "width": 300, "header": { "en": "Goal", "fa": "هدف" } },
                   {
@@ -923,9 +923,9 @@
                   { "key": "type", "width": 110 },
                   { "key": "status", "width": 120 },
                   { "key": "priority", "width": 100 },
-                  { "key": "assignee", "width": 160, "header": { "en": "Assignee", "fa": "مسئول" } },
+                  { "field": "assignee", "width": 160 },
                   { "key": "dueDate", "width": 110, "type": "date", "header": { "en": "Due date", "fa": "مهلت" } },
-                  { "key": "overdue", "width": 90, "type": "bool", "header": { "en": "Overdue", "fa": "عقب‌افتاده" } },
+                  { "field": "overdue", "width": 90, "type": "bool" },
                   { "key": "points", "width": 80, "type": "number", "header": { "en": "Points", "fa": "امتیاز" } },
                   { "key": "sprint", "width": 160, "header": { "en": "Sprint", "fa": "اسپرینت" } },
                   { "key": "archived", "width": 90, "type": "bool", "header": { "en": "Archived", "fa": "بایگانی‌شده" } },
@@ -1076,7 +1076,7 @@
                 "fields": [
                   { "key": "name", "label": { "en": "Space", "fa": "فضا" } },
                   "key",
-                  { "key": "role", "label": { "en": "Role", "fa": "نقش" } },
+                  "role",
                   { "key": "description", "label": { "en": "Description", "fa": "توضیحات" }, "wide": true },
                   { "key": "sprint", "label": { "en": "Sprint", "fa": "اسپرینت" }, "wide": true },
                   { "key": "hint", "label": { "en": "Hint", "fa": "راهنما" }, "wide": true }

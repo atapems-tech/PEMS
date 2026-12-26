@@ -9,8 +9,6 @@
     "screen": { "module": "core", "slug": "security-events", "origin": { "kind": "page", "key": "security-events" } },
     "pages": {
       "security-events": {
-        "title": { "en": "Security events", "fa": "رویدادهای امنیتی" },
-        "description": { "en": "Security events list (page definition)", "fa": "فهرست رویدادهای امنیتی (تعریف صفحه)" },
         "width": 170,
         "columns": [
           { "key": "occurredAtUtc", "header": { "en": "When (UTC)", "fa": "زمان (UTC)" }, "type": "datetime" },
@@ -57,12 +55,12 @@
             "fields": [
               { "key": "occurredAtUtc", "label": { "en": "When (UTC)", "fa": "زمان (UTC)" }, "type": "datetime" },
               { "key": "eventType", "label": { "en": "Event", "fa": "رویداد" } },
-              { "key": "method", "label": { "en": "Method", "fa": "روش" } },
-              { "key": "result", "label": { "en": "Result", "fa": "نتیجه" } },
+              "method",
+              "result",
               { "key": "failureReason", "label": { "en": "Failure reason", "fa": "دلیل شکست" } },
               { "key": "actorUserName", "label": { "en": "Actor", "fa": "انجام‌دهنده" } },
               { "key": "targetUserName", "label": { "en": "Target account", "fa": "حساب هدف" } },
-              { "key": "ipAddress", "label": { "en": "IP address", "fa": "نشانی IP" } }
+              "ipAddress"
             ],
             "backUrl": "/p/security-events",
             "backLabel": { "en": "Back to the list", "fa": "بازگشت به فهرست" }

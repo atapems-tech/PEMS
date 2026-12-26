@@ -20,21 +20,12 @@
     },
     "pages": {
       "intake": {
-        "title": { "en": "AI Intake Queue", "fa": "صف دریافت هوشمند" },
-        "description": {
-          "en": "Uploaded files that are not classified or routed yet, or wait for a human decision (page definition)",
-          "fa": "فایل‌های بارگذاری‌شده‌ای که هنوز طبقه‌بندی یا مسیریابی نشده‌اند یا منتظر تأیید انسانی‌اند (تعریف صفحه)"
-        },
         "parts": {
           "content": [
             {
               "id": "filters",
               "component": "page-filters",
-              "inputs": {
-                "id": "intake-filters",
-                "resetUrl": "/p/intake",
-                "fields": [{ "name": "stage", "label": { "en": "Stage", "fa": "مرحله" }, "kind": "select", "value": "{{params.stage}}" }]
-              },
+              "inputs": { "id": "intake-filters", "resetUrl": "/p/intake", "fields": [{ "name": "stage", "kind": "select", "value": "{{params.stage}}" }] },
               "bindings": { "filterOptions": [{ "field": "stage", "source": "/d/ai.file.intake-stage.options", "valueField": "value" }] }
             },
             {
@@ -46,12 +37,12 @@
                 "url": "/d/intake-queue?f.stage={{params.stage|url}}",
                 "idField": "attachmentId",
                 "columns": [
-                  { "key": "fileName", "header": { "en": "File", "fa": "فایل" }, "width": 300 },
+                  { "field": "fileName", "width": 300 },
                   { "key": "project", "width": 180 },
                   { "key": "aiStatusText", "header": { "en": "AI status", "fa": "وضعیت هوش مصنوعی" }, "width": 140 },
-                  { "key": "stageText", "header": { "en": "Stage", "fa": "مرحله" }, "width": 200 },
+                  { "field": "stageText", "width": 200 },
                   { "key": "routedModuleText", "header": { "en": "Routed to", "fa": "مسیریابی به" }, "width": 130 },
-                  { "key": "confidence", "header": { "en": "Confidence", "fa": "اطمینان" }, "width": 110 },
+                  { "field": "confidence", "width": 110 },
                   { "key": "predictedCategory", "header": { "en": "Category", "fa": "دسته" }, "width": 160 },
                   { "key": "suggestedModuleText", "header": { "en": "Suggested module", "fa": "ماژول پیشنهادی" }, "width": 150 },
                   { "key": "uploadDate", "header": { "en": "Uploaded", "fa": "بارگذاری" }, "width": 150, "type": "date" },

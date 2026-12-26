@@ -58,7 +58,6 @@
     },
     "list": {
       "corp-strategy-risk-notice": {
-        "title": { "fa": "اعلام برنامه به ریسک", "en": "Programme risk notice" },
         "description": { "fa": "فهرست اعلام برنامه به ریسک (تعریف صفحه)", "en": "Programme risk notice list (page definition)" },
         "columns": ["unitStrategyName", "total", "scorecardShare", "mandatory", "watch", "sentOn", { "key": "isActive", "width": 90 }],
         "width": 160,

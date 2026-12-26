@@ -9,11 +9,6 @@
     "screen": { "module": "core", "slug": "designer-model-choices", "origin": { "kind": "page", "key": "designer-model-choices" } },
     "pages": {
       "designer-model-choices": {
-        "title": { "en": "Model designer: choices of a field", "fa": "طراح مدل: گزینه‌های یک فیلد" },
-        "description": {
-          "en": "The choices of one field of a model (open it with ?key=module.model&field=slug)",
-          "fa": "گزینه‌های یک فیلد مدل (با ?key=module.model&field=slug باز کنید)"
-        },
         "parts": {
           "header": [
             {
@@ -55,7 +50,7 @@
                   { "key": "slug", "header": { "en": "Slug", "fa": "شناسه" }, "width": 180, "sortable": false, "filterable": false },
                   { "key": "en", "header": { "en": "English", "fa": "انگلیسی" }, "width": 220, "sortable": false, "filterable": false },
                   { "key": "fa", "header": { "en": "Persian", "fa": "فارسی" }, "width": 220, "sortable": false, "filterable": false },
-                  { "key": "published", "header": { "en": "Published", "fa": "منتشرشده" }, "width": 90, "sortable": false, "filterable": false, "type": "bool" },
+                  { "field": "published", "width": 90, "sortable": false, "filterable": false, "type": "bool" },
                   {
                     "key": "_actions",
                     "type": "actions",
@@ -105,11 +100,11 @@
         "edit": { "title": { "en": "Rename a choice", "fa": "تغییر نام گزینه" }, "fields": { "slug": { "slugFrozenWhen": "values.published == 'true'" } }, "actionKey": null },
         "fields": [
           { "name": "ref", "label": { "en": "Model", "fa": "مدل" }, "hidden": true, "maxLength": 300 },
-          { "name": "module", "label": { "en": "Module", "fa": "ماژول" }, "hidden": true, "maxLength": 60 },
+          { "name": "module", "hidden": true, "maxLength": 60 },
           { "name": "model", "label": { "en": "Model slug", "fa": "شناسه‌ی مدل" }, "hidden": true, "maxLength": 60 },
           { "name": "item", "label": { "en": "Field", "fa": "فیلد" }, "hidden": true, "maxLength": 60 },
           { "name": "self", "label": { "en": "Choice being edited", "fa": "گزینه در حال ویرایش" }, "hidden": true, "maxLength": 60 },
-          { "name": "published", "label": { "en": "Published", "fa": "منتشرشده" }, "hidden": true, "maxLength": 5 },
+          { "name": "published", "hidden": true, "maxLength": 5 },
           { "name": "taken", "label": { "en": "Slugs of the other choices", "fa": "شناسه‌ی گزینه‌های دیگر" }, "hidden": true, "maxLength": 4000 },
           { "name": "titleEn", "label": { "en": "Name (English)", "fa": "نام (انگلیسی)" }, "required": true, "maxLength": 200, "autoFocus": true },
           { "name": "titleFa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" }, "required": true, "maxLength": 200 },

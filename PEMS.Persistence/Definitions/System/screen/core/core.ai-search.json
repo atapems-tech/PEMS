@@ -17,8 +17,6 @@
     },
     "pages": {
       "ai-search": {
-        "title": { "en": "AI search", "fa": "جستجوی هوشمند" },
-        "description": { "en": "Search the engineering documents with the help of the AI model (page definition)", "fa": "جستجوی مدارک مهندسی با کمک مدل هوش مصنوعی (تعریف صفحه)" },
         "parts": {
           "content": [
             {

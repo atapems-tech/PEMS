@@ -49,11 +49,6 @@
     },
     "list": {
       "erm-action": {
-        "title": { "fa": "اقدام‌های تیمار", "en": "Treatment actions" },
-        "description": {
-          "fa": "اقدام‌های برنامه‌ی تیمار با انجام‌دهنده، مسئول پیگیری، سررسید و پیشرفت.",
-          "en": "Actions of a treatment plan with doer, follow-up owner, due date and progress."
-        },
         "columns": [{ "key": "code", "header": null }, "entryCode", { "key": "description", "width": 280 }, "doer", "dueOn", "progress", "actionState"],
         "width": 140,
         "buttons": ["edit", "toggle"],

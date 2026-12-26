@@ -9,7 +9,6 @@
     "screen": { "module": "core", "slug": "designer-page", "origin": { "kind": "page", "key": "designer-page" } },
     "pages": {
       "designer-page": {
-        "title": { "en": "Page designer: regions (open it with ?ref=appKey:kind:key)", "fa": "طراح صفحه: نواحی" },
         "buttons": [
           { "key": "up", "method": "post", "url": "/a/designer-move-up" },
           { "key": "down", "method": "post", "url": "/a/designer-move-down" },
@@ -181,8 +180,8 @@
           },
           {
             "name": "position",
-            "kind": "number",
             "label": { "en": "Position in the region (0 = first)", "fa": "جایگاه (۰ = اول)" },
+            "kind": "number",
             "required": true,
             "min": 0,
             "max": 999

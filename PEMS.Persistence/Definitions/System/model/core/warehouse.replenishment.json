@@ -63,15 +63,7 @@
         "targetLabel": "{MaterialCode} - {Description}",
         "labelWith": "model"
       },
-      {
-        "slug": "warehouse",
-        "type": "lookup",
-        "title": { "fa": "انبار", "en": "Warehouse" },
-        "required": true,
-        "target": "entity:Warehouse",
-        "targetLabel": "Code",
-        "labelWith": "model"
-      },
+      { "slug": "warehouse", "type": "lookup", "required": true, "target": "entity:Warehouse", "targetLabel": "Code", "labelWith": "model" },
       { "slug": "state", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } },
       { "slug": "revision", "type": "number", "title": { "fa": "بازنگری", "en": "Revision" }, "default": 1 },
       { "slug": "uom", "type": "number", "title": { "fa": "واحد", "en": "Unit of measure" } },
@@ -1396,7 +1388,6 @@
         }
       },
       "replenishment-details": {
-        "title": { "en": "Replenishment recommendation", "fa": "توصیه‌ی تأمین" },
         "description": {
           "en": "One recommendation: figures, freshness, sources and history, with dismiss, reopen and send to procurement (page definition)",
           "fa": "یک توصیه: ارقام، تازگی، منابع و تاریخچه، با رد، بازگشایی و ارسال به خرید (تعریف صفحه)"
@@ -1410,7 +1401,7 @@
               "inputs": {
                 "id": "replenishment-record",
                 "fields": [
-                  { "key": "material", "label": { "en": "Material", "fa": "ماده" }, "wide": true },
+                  { "key": "material", "wide": true },
                   "warehouse",
                   { "key": "revision", "type": null },
                   "status",

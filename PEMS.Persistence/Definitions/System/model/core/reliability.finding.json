@@ -38,8 +38,8 @@
       { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "توضیح" }, "multiline": true, "required": true },
       { "slug": "recommended-action", "type": "text", "title": { "en": "Recommended action", "fa": "اقدام پیشنهادی" }, "multiline": true },
       { "slug": "condition", "type": "text", "title": { "en": "Condition", "fa": "وضعیت" }, "multiline": true, "required": true },
-      { "slug": "failure-mode", "type": "lookup", "title": { "en": "Failure mode", "fa": "حالت خرابی" }, "target": "maintenance.failure-mode" },
-      { "slug": "failure-cause", "type": "lookup", "title": { "en": "Failure cause", "fa": "علت خرابی" }, "target": "maintenance.failure-cause" },
+      { "slug": "failure-mode", "type": "lookup", "target": "maintenance.failure-mode" },
+      { "slug": "failure-cause", "type": "lookup", "target": "maintenance.failure-cause" },
       { "slug": "work-request", "type": "lookup", "title": { "en": "Work request", "fa": "درخواست کار" }, "target": "work.work-request" },
       {
         "slug": "status",
@@ -101,7 +101,7 @@
                   { "field": "statusText", "width": 90 },
                   { "field": "failureMode", "width": 150 },
                   { "key": "failureCause", "header": { "en": "Cause", "fa": "علت" }, "width": 150 },
-                  { "key": "source", "header": { "en": "Source", "fa": "منبع" }, "width": 130 },
+                  { "field": "source", "width": 130 },
                   { "field": "workRequestId", "width": 110, "type": "number" },
                   {
                     "key": "_actions",

@@ -84,7 +84,6 @@
     },
     "list": {
       "barcodes": {
-        "title": { "en": "Barcode", "fa": "بارکد" },
         "description": { "en": "Recent barcodes, scan and verify, bulk generation (page definition)", "fa": "بارکدهای اخیر، اسکن و تطبیق، ساخت گروهی (تعریف صفحه)" },
         "layout": "detail-page",
         "permission": "Barcode.View",

@@ -166,7 +166,7 @@
       { "slug": "commercial-expeditor-name", "type": "text", "title": { "fa": "مسئول پیگیری بازرگانی", "en": "Commercial expeditor" } },
       { "slug": "engineering-expeditor-name", "type": "text", "title": { "fa": "مسئول پیگیری مهندسی", "en": "Engineering expeditor" } },
       { "slug": "wrap-up-status-imported", "type": "text", "title": { "fa": "وضعیت جمع‌بندی (واردشده)", "en": "Wrap-up status (imported)" } },
-      { "slug": "area", "type": "text", "title": { "fa": "ناحیه", "en": "Area" } }
+      { "slug": "area", "type": "text" }
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
@@ -235,7 +235,7 @@
                 "id": "vdr-filters",
                 "resetUrl": "/p/vdr",
                 "fields": [
-                  { "name": "search", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text", "value": "{{params.search}}" },
+                  { "name": "search", "kind": "text", "value": "{{params.search}}" },
                   { "name": "projectId", "kind": "select", "value": "{{params.projectId}}" },
                   { "name": "vendorId", "kind": "select", "value": "{{params.vendorId}}" },
                   { "name": "status", "kind": "select", "value": "{{params.status}}" }
@@ -260,7 +260,7 @@
                 "idField": "id",
                 "columns": [
                   { "key": "total", "width": 110, "type": "number", "header": { "en": "Total", "fa": "جمع" } },
-                  { "key": "overdue", "width": 110, "type": "number", "header": { "en": "Overdue", "fa": "عقب‌افتاده" } },
+                  { "field": "overdue", "width": 110, "type": "number" },
                   { "key": "slaOverdue", "width": 130, "type": "number", "header": { "en": "SLA overdue", "fa": "عقب‌افتاده از SLA" } },
                   { "key": "onTimePercent", "width": 120, "type": "number", "header": { "en": "On time %", "fa": "درصد به‌موقع" } }
                 ]
@@ -711,7 +711,7 @@
         },
         "fields": [
           { "name": "vdrItemId", "kind": "number", "label": { "en": "Item", "fa": "مدرک" }, "required": true, "hidden": true },
-          { "name": "comment", "kind": "textArea", "label": { "en": "Comment", "fa": "نظر" }, "required": true }
+          { "name": "comment", "kind": "textArea", "required": true }
         ]
       },
       "vdr-discipline-reject": {
@@ -750,7 +750,7 @@
         },
         "fields": [
           { "name": "vdrItemId", "kind": "number", "label": { "en": "Item", "fa": "مدرک" }, "required": true, "hidden": true },
-          { "name": "comment", "kind": "textArea", "label": { "en": "Reason", "fa": "دلیل" }, "required": true }
+          { "name": "comment", "label": { "en": "Reason", "fa": "دلیل" }, "kind": "textArea", "required": true }
         ]
       },
       "vdr-hold": {
@@ -1294,7 +1294,7 @@
                 "columns": [
                   { "key": "title", "width": 240, "header": { "fa": "دیسیپلین", "en": "Discipline" } },
                   { "field": "status", "width": 120 },
-                  { "key": "by", "width": 180, "header": { "fa": "توسط", "en": "By" } },
+                  { "field": "by", "width": 180 },
                   { "key": "at", "width": 160, "type": "datetime", "header": { "fa": "زمان", "en": "When" } }
                 ],
                 "density": "compact"
@@ -1314,7 +1314,7 @@
                 "url": "/d/vdr-submissions?f.id={{params.id|url}}",
                 "idField": "id",
                 "columns": [
-                  { "key": "revision", "width": 70, "type": "number", "header": { "en": "Revision", "fa": "ویرایش" } },
+                  { "field": "revision", "width": 70, "type": "number" },
                   { "key": "vendorTransmittal", "width": 150, "header": { "en": "Vendor Transmittal", "fa": "ترنسمیتال فروشنده" } },
                   {
                     "key": "clientTransmittal",
@@ -1323,12 +1323,12 @@
                     "href": "/p/transmittal-details?id={raw.clientTransmittalId}"
                   },
                   { "key": "vendorIssued", "width": 120, "type": "date", "header": { "en": "Vendor Issued", "fa": "صادرشده‌ی فروشنده" } },
-                  { "key": "purpose", "width": 90, "header": { "en": "Purpose", "fa": "هدف" } },
-                  { "key": "due", "width": 220, "header": { "en": "Due", "fa": "سررسید" } },
+                  { "field": "purpose", "width": 90 },
+                  { "field": "due", "width": 220 },
                   { "key": "ftp", "width": 110, "header": { "en": "Ftp", "fa": "FTP" } },
                   { "key": "commentSheetNo", "width": 120, "header": { "en": "Comment Sheet No", "fa": "شماره برگه نظر" } },
                   { "key": "commentDate", "width": 120, "type": "date", "header": { "en": "Comment Date", "fa": "تاریخ نظر" } },
-                  { "key": "category", "width": 90, "header": { "en": "Category", "fa": "دسته" } },
+                  { "field": "category", "width": 90 },
                   { "key": "resubmission", "width": 110, "type": "bool", "header": { "en": "Resubmission", "fa": "ارسال مجدد" } },
                   {
                     "key": "_actions",
@@ -1398,8 +1398,8 @@
                 "idField": "value",
                 "columns": [
                   { "key": "fileName", "width": 300, "header": { "en": "File Name", "fa": "نام فایل" } },
-                  { "key": "revision", "width": 70, "type": "number", "header": { "en": "Revision", "fa": "ویرایش" } },
-                  { "key": "kind", "width": 150, "header": { "en": "Kind", "fa": "نوع" } },
+                  { "field": "revision", "width": 70, "type": "number" },
+                  { "field": "kind", "width": 150 },
                   {
                     "key": "_actions",
                     "type": "actions",
@@ -1451,16 +1451,16 @@
                 "idField": "id",
                 "columns": [
                   { "key": "no", "width": 90, "header": { "en": "No", "fa": "شماره" } },
-                  { "key": "revision", "width": 70, "type": "number", "header": { "en": "Revision", "fa": "ویرایش" } },
-                  { "key": "category", "width": 120, "header": { "en": "Category", "fa": "دسته" } },
-                  { "key": "severity", "width": 100, "header": { "en": "Severity", "fa": "شدت" } },
-                  { "key": "location", "width": 140, "header": { "en": "Location", "fa": "مکان" } },
-                  { "key": "comment", "width": 320, "header": { "en": "Comment", "fa": "نظر" } },
+                  { "field": "revision", "width": 70, "type": "number" },
+                  { "field": "category", "width": 120 },
+                  { "field": "severity", "width": 100 },
+                  { "field": "location", "width": 140 },
+                  { "field": "comment", "width": 320 },
                   { "key": "requiredAction", "width": 200, "header": { "en": "Required Action", "fa": "اقدام لازم" } },
                   { "key": "raisedBy", "width": 140, "header": { "en": "Raised By", "fa": "مطرح‌کننده" } },
                   { "key": "raised", "width": 110, "type": "date", "header": { "en": "Raised", "fa": "مطرح‌شده" } },
                   { "key": "status", "width": 160 },
-                  { "key": "response", "width": 260, "header": { "en": "Response", "fa": "پاسخ" } },
+                  { "field": "response", "width": 260 },
                   {
                     "key": "_actions",
                     "type": "actions",
@@ -1528,9 +1528,9 @@
                 "columns": [
                   { "key": "when", "width": 160, "type": "datetime", "header": { "fa": "زمان", "en": "When" } },
                   { "key": "title", "width": 180, "header": { "fa": "اقدام", "en": "Action" } },
-                  { "key": "detail", "width": 240, "header": { "fa": "جزئیات", "en": "Detail" } },
+                  { "field": "detail", "width": 240 },
                   { "key": "actor", "width": 160, "header": { "fa": "توسط", "en": "By" } },
-                  { "key": "comment", "width": 300, "header": { "fa": "نظر", "en": "Comment" } }
+                  { "field": "comment", "width": 300 }
                 ],
                 "density": "compact"
               },
@@ -1551,7 +1551,7 @@
                 "columns": [
                   { "field": "typeText", "width": 100 },
                   { "key": "letter-number", "width": 150, "header": { "en": "Number", "fa": "شماره" } },
-                  { "key": "subject", "width": 320, "header": { "en": "Subject", "fa": "موضوع" } },
+                  { "field": "subject", "width": 320 },
                   { "key": "letter-date", "width": 110, "header": { "en": "Date", "fa": "تاریخ" }, "type": "date" },
                   { "field": "statusText", "width": 110 },
                   {

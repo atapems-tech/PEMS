@@ -18,23 +18,9 @@
       }
     },
     "fields": [
-      { "slug": "letter", "type": "lookup", "title": { "fa": "نامه", "en": "Letter" }, "target": "correspondence.letter", "required": true },
-      {
-        "slug": "employee",
-        "type": "lookup",
-        "title": { "fa": "کارمند", "en": "Employee" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
-        "labelWith": "model"
-      },
-      {
-        "slug": "department",
-        "type": "lookup",
-        "title": { "fa": "دپارتمان", "en": "Department" },
-        "target": "entity:Department",
-        "targetLabel": "Name",
-        "labelWith": "model"
-      },
+      { "slug": "letter", "type": "lookup", "target": "correspondence.letter", "required": true },
+      { "slug": "employee", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" },
+      { "slug": "department", "type": "lookup", "target": "entity:Department", "targetLabel": "Name", "labelWith": "model" },
       { "slug": "instructions", "type": "text", "title": { "fa": "دستورالعمل", "en": "Instructions" } },
       { "slug": "due-date", "type": "datetime", "title": { "fa": "سررسید", "en": "Due" } },
       {

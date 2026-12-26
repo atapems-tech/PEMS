@@ -21,7 +21,7 @@
       }
     },
     "fields": [
-      { "slug": "letter", "type": "lookup", "title": { "fa": "نامه", "en": "Letter" }, "target": "correspondence.letter", "required": true },
+      { "slug": "letter", "type": "lookup", "target": "correspondence.letter", "required": true },
       { "slug": "owner", "type": "number", "title": { "fa": "صاحب (کاربر)", "en": "Owner (user)" }, "required": true },
       { "slug": "remind-at", "type": "datetime", "title": { "fa": "زمان یادآوری", "en": "Remind at" }, "required": true },
       { "slug": "note", "type": "text", "title": { "fa": "یادداشت", "en": "Note" }, "maxLength": 300 },

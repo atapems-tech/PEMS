@@ -21,12 +21,12 @@
       }
     },
     "fields": [
-      { "slug": "tender", "type": "lookup", "title": { "fa": "مناقصه", "en": "Tender" }, "target": "core.tender", "required": true },
+      { "slug": "tender", "type": "lookup", "target": "core.tender", "required": true },
       { "slug": "vendor", "type": "lookup", "required": true, "target": "entity:Vendor", "targetLabel": "Name", "labelWith": "model" },
       { "slug": "to-address", "type": "text", "title": { "fa": "به", "en": "To" }, "required": true, "maxLength": 256 },
       { "slug": "to-name", "type": "text", "title": { "fa": "نام گیرنده", "en": "Recipient name" }, "maxLength": 256 },
-      { "slug": "subject", "type": "text", "title": { "fa": "موضوع", "en": "Subject" }, "required": true, "maxLength": 400 },
-      { "slug": "body", "type": "text", "title": { "fa": "متن", "en": "Body" }, "required": true, "multiline": true },
+      { "slug": "subject", "type": "text", "required": true, "maxLength": 400 },
+      { "slug": "body", "type": "text", "required": true, "multiline": true },
       { "slug": "dispatch-status", "type": "text", "title": { "fa": "وضعیت", "en": "Status" }, "required": true, "maxLength": 20, "default": "Queued" },
       { "slug": "attempts", "type": "number", "title": { "fa": "تلاش‌ها", "en": "Attempts" }, "default": 0 },
       { "slug": "last-error", "type": "text", "title": { "fa": "آخرین خطا", "en": "Last error" }, "maxLength": 1000 },

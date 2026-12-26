@@ -21,7 +21,7 @@
     },
     "fields": [
       { "slug": "owner", "type": "number", "title": { "en": "User", "fa": "کاربر" }, "required": true },
-      { "slug": "role", "type": "text", "title": { "en": "Role", "fa": "نقش" }, "required": true, "maxLength": 20, "default": "User" },
+      { "slug": "role", "type": "text", "required": true, "maxLength": 20, "default": "User" },
       { "slug": "content", "type": "text", "title": { "en": "Text", "fa": "متن" }, "required": true }
     ],
     "access": {
@@ -248,8 +248,8 @@
         "fields": [
           {
             "name": "message",
-            "kind": "textArea",
             "label": { "en": "Question", "fa": "پرسش" },
+            "kind": "textArea",
             "maxLength": 2000,
             "required": true,
             "messages": { "required": { "en": "Type a question.", "fa": "یک پرسش بنویسید." } }

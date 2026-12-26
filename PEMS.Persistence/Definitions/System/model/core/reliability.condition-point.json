@@ -41,7 +41,7 @@
           { "slug": "process-deviation", "value": "ProcessDeviation", "title": { "fa": "انحراف فرایند", "en": "Process deviation" } }
         ]
       },
-      { "slug": "tag", "type": "text", "title": { "en": "Tag", "fa": "تگ" }, "maxLength": 200, "required": true },
+      { "slug": "tag", "type": "text", "maxLength": 200, "required": true },
       { "slug": "unit", "type": "text", "maxLength": 50 },
       { "slug": "alarm-low", "type": "decimal", "title": { "en": "Alarm low", "fa": "آلارم پایین" }, "precision": 18, "scale": 2 },
       { "slug": "alarm-high", "type": "decimal", "title": { "en": "Alarm high", "fa": "آلارم بالا" }, "precision": 18, "scale": 2 },
@@ -134,7 +134,7 @@
                 "columns": [
                   { "key": "conditionMonitoringPointId", "header": { "en": "Point id", "fa": "شناسه نقطه" }, "width": 100, "type": "number" },
                   { "key": "variableTypeText", "header": { "en": "Variable", "fa": "متغیر" }, "width": 120 },
-                  { "key": "tag", "header": { "en": "Tag", "fa": "تگ" }, "width": 130 },
+                  { "field": "tag", "width": 130 },
                   { "key": "unit", "width": 70 },
                   { "key": "alarmThresholdLow", "header": { "en": "Alarm low", "fa": "آلارم پایین" }, "width": 100, "type": "number" },
                   { "key": "alarmThresholdHigh", "header": { "en": "Alarm high", "fa": "آلارم بالا" }, "width": 100, "type": "number" },
@@ -385,15 +385,9 @@
           { "name": "pointId", "kind": "number", "label": { "en": "Point id (shown in the points table)", "fa": "شناسه نقطه (در جدول نقاط)" }, "required": true },
           { "name": "readingDate", "kind": "date", "label": { "en": "Reading date", "fa": "تاریخ قرائت" }, "required": true },
           { "name": "value", "kind": "number", "label": { "en": "Value", "fa": "مقدار" }, "required": true },
-          {
-            "name": "source",
-            "kind": "select",
-            "label": { "en": "Source", "fa": "منبع" },
-            "required": true,
-            "optionsFrom": "reliability.condition-reading.source.options"
-          },
-          { "name": "notes", "label": { "en": "Notes", "fa": "یادداشت" }, "maxLength": 500 },
-          { "name": "instrumentId", "kind": "number", "label": { "en": "Instrument id (optional)", "fa": "شناسه ابزار (اختیاری)" } }
+          { "name": "source", "kind": "select", "required": true, "optionsFrom": "reliability.condition-reading.source.options" },
+          { "name": "notes", "maxLength": 500 },
+          { "name": "instrumentId", "label": { "en": "Instrument id (optional)", "fa": "شناسه ابزار (اختیاری)" }, "kind": "number" }
         ]
       },
       "reliability-cm-reading-mark-review": {
@@ -563,7 +557,7 @@
         "fields": [
           { "field": "equipment", "optionsFrom": "condition-point-equipment-options", "searched": true },
           { "name": "conditionMonitoringPointId", "kind": "number", "label": { "en": "Monitoring point id", "fa": "شناسه نقطه پایش" }, "required": true },
-          { "name": "justification", "kind": "textArea", "label": { "en": "Justification", "fa": "توجیه" }, "maxLength": 2000 }
+          { "name": "justification", "kind": "textArea", "maxLength": 2000 }
         ]
       },
       "finding-create-from-reading": {
@@ -623,8 +617,8 @@
           { "name": "conditionReadingId", "kind": "number", "label": { "en": "Condition reading id", "fa": "شناسه‌ی قرائت" }, "required": true },
           { "field": "description", "label": { "en": "Description", "fa": "توضیح" }, "kind": "text", "maxLength": 2000, "required": true, "span": null },
           { "name": "recommendedAction", "label": { "en": "Recommended action", "fa": "اقدام پیشنهادی" }, "maxLength": 2000 },
-          { "name": "failureModeId", "kind": "select", "label": { "en": "Failure mode", "fa": "حالت خرابی" }, "optionsFrom": "finding-failure-modes", "searched": true },
-          { "name": "failureCauseId", "kind": "select", "label": { "en": "Failure cause", "fa": "علت خرابی" }, "optionsFrom": "finding-failure-causes" }
+          { "name": "failureModeId", "kind": "select", "optionsFrom": "finding-failure-modes", "searched": true },
+          { "name": "failureCauseId", "kind": "select", "optionsFrom": "finding-failure-causes" }
         ]
       }
     },
@@ -684,7 +678,7 @@
                 "columns": [
                   { "key": "equipmentTagNumber", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 140 },
                   { "key": "variableTypeText", "header": { "en": "Variable", "fa": "متغیر" }, "width": 120 },
-                  { "key": "tag", "header": { "en": "Tag", "fa": "تگ" }, "width": 130 },
+                  { "field": "tag", "width": 130 },
                   { "key": "evaluationStatusText", "header": { "en": "Status", "fa": "وضعیت" }, "width": 110 },
                   { "key": "lastReadingDate", "header": { "en": "Last reading", "fa": "آخرین قرائت" }, "width": 120, "type": "date" }
                 ]
@@ -701,7 +695,7 @@
                 "columns": [
                   { "key": "equipmentTagNumber", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 140 },
                   { "key": "variableTypeText", "header": { "en": "Variable", "fa": "متغیر" }, "width": 120 },
-                  { "key": "tag", "header": { "en": "Tag", "fa": "تگ" }, "width": 130 },
+                  { "field": "tag", "width": 130 },
                   { "key": "nextDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
                   { "key": "daysOverdue", "header": { "en": "Days overdue", "fa": "روز تأخیر" }, "width": 110, "type": "number" }
                 ]
@@ -891,7 +885,7 @@
                 "idField": "variableType",
                 "columns": [
                   { "key": "variableTypeText", "header": { "en": "Variable", "fa": "متغیر" }, "width": 120 },
-                  { "key": "tag", "header": { "en": "Tag", "fa": "تگ" }, "width": 130 },
+                  { "field": "tag", "width": 130 },
                   { "key": "unit", "width": 70 },
                   { "key": "fromDate", "header": { "en": "From", "fa": "از" }, "width": 120, "type": "date" },
                   { "key": "toDate", "header": { "en": "To", "fa": "تا" }, "width": 120, "type": "date" },

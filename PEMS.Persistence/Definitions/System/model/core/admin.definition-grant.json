@@ -21,10 +21,10 @@
           { "slug": "workflow", "title": { "fa": "گردش‌کار", "en": "Workflow" } }
         ]
       },
-      { "slug": "module", "type": "text", "title": { "fa": "ماژول", "en": "Module" }, "maxLength": 60, "required": true },
-      { "slug": "model", "type": "text", "title": { "fa": "مدل", "en": "Model" }, "maxLength": 60 },
+      { "slug": "module", "type": "text", "maxLength": 60, "required": true },
+      { "slug": "model", "type": "text", "maxLength": 60 },
       { "slug": "slug", "type": "text", "title": { "fa": "شناسه", "en": "Slug" }, "maxLength": 60, "required": true },
-      { "slug": "role", "type": "text", "title": { "fa": "نقش", "en": "Role" }, "maxLength": 256, "required": true },
+      { "slug": "role", "type": "text", "maxLength": 256, "required": true },
       {
         "slug": "effect",
         "type": "choice",

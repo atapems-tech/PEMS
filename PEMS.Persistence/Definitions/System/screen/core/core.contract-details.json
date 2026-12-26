@@ -12,11 +12,6 @@
     "screen": { "module": "core", "slug": "contract-details", "origin": { "kind": "page", "key": "contract-details" } },
     "pages": {
       "contract-details": {
-        "title": { "en": "Contract", "fa": "قرارداد" },
-        "description": {
-          "en": "One contract with its reviews, revisions, documents, NTPs and kick-off meetings, and the workflow commands (page definition)",
-          "fa": "یک قرارداد با بررسی‌ها، بازنگری‌ها، اسناد، NTP و جلسه‌ی Kick-off و دستورهای گردش کار (تعریف صفحه)"
-        },
         "version": 3,
         "parts": {
           "content": [
@@ -36,7 +31,7 @@
                   "project",
                   "vendor",
                   { "key": "contractValue", "label": { "en": "Value", "fa": "مبلغ" }, "type": "number" },
-                  { "key": "currency", "label": { "en": "Currency", "fa": "ارز" } },
+                  "currency",
                   { "key": "startDate", "label": { "en": "Start", "fa": "شروع" }, "type": "date" },
                   { "key": "endDate", "label": { "en": "End", "fa": "پایان" }, "type": "date" },
                   { "key": "status", "type": "badge" },

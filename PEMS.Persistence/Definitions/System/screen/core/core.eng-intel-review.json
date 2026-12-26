@@ -9,7 +9,6 @@
     "screen": { "module": "core", "slug": "eng-intel-review", "origin": { "kind": "page", "key": "eng-intel-review" } },
     "pages": {
       "eng-intel-review": {
-        "title": { "en": "Document intelligence review", "fa": "بازبینی هوشمندسازی مدرک" },
         "parts": {
           "content": [
             {
@@ -26,7 +25,7 @@
                 "fields": [
                   { "key": "documentNo", "label": { "en": "Document no.", "fa": "شماره مدرک" } },
                   "title",
-                  { "key": "stage", "label": { "en": "Stage", "fa": "مرحله" } },
+                  "stage",
                   "status",
                   { "key": "aiStatus", "label": { "en": "AI", "fa": "هوش مصنوعی" } }
                 ]
@@ -46,7 +45,7 @@
                 "url": "/d/eng-intel-review-stages?f.id={{params.id|url}}",
                 "idField": "id",
                 "columns": [
-                  { "key": "stage", "width": 220, "header": { "en": "Stage", "fa": "مرحله" } },
+                  { "field": "stage", "width": 220 },
                   { "key": "current", "width": 100, "type": "bool", "header": { "en": "Current", "fa": "جاری" } },
                   {
                     "key": "_actions",
@@ -77,13 +76,13 @@
                 "url": "/d/eng-intel-review-classifications?f.id={{params.id|url}}",
                 "idField": "id",
                 "columns": [
-                  { "key": "confidenceText", "width": 110, "header": { "en": "Confidence", "fa": "اطمینان" } },
+                  { "field": "confidenceText", "width": 110 },
                   { "field": "statusText", "width": 110 },
                   { "key": "discipline", "width": 120 },
                   { "key": "vendor", "width": 160 },
                   { "key": "mr", "width": 120, "header": { "en": "Mr", "fa": "MR" } },
-                  { "key": "revision", "width": 90, "header": { "en": "Revision", "fa": "ویرایش" } },
-                  { "key": "purpose", "width": 120, "header": { "en": "Purpose", "fa": "هدف" } },
+                  { "field": "revision", "width": 90 },
+                  { "field": "purpose", "width": 120 },
                   { "key": "type", "width": 140 },
                   {
                     "key": "_actions",
@@ -121,9 +120,9 @@
                 "idField": "id",
                 "columns": [
                   { "field": "tagNumber", "width": 160 },
-                  { "key": "source", "width": 120, "header": { "en": "Source", "fa": "منبع" } },
+                  { "field": "source", "width": 120 },
                   { "key": "status", "width": 110 },
-                  { "key": "confidenceText", "width": 100, "header": { "en": "Confidence", "fa": "اطمینان" } },
+                  { "field": "confidenceText", "width": 100 },
                   {
                     "key": "_actions",
                     "type": "actions",
@@ -159,11 +158,11 @@
                 "url": "/d/eng-intel-review-comments?f.id={{params.id|url}}",
                 "idField": "id",
                 "columns": [
-                  { "key": "comment", "width": 320, "header": { "en": "Comment", "fa": "نظر" } },
+                  { "field": "comment", "width": 320 },
                   { "key": "raisedBy", "width": 140, "header": { "en": "Raised By", "fa": "مطرح‌کننده" } },
                   { "key": "raised", "width": 140, "type": "date", "header": { "en": "Raised", "fa": "مطرح‌شده" } },
                   { "key": "status", "width": 140 },
-                  { "key": "response", "width": 260, "header": { "en": "Response", "fa": "پاسخ" } },
+                  { "field": "response", "width": 260 },
                   {
                     "key": "_actions",
                     "type": "actions",
@@ -232,7 +231,7 @@
           ]
         },
         "fields": [
-          { "name": "documentId", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true },
+          { "name": "documentId", "kind": "number", "required": true, "hidden": true },
           { "name": "commentText", "label": { "en": "New comment", "fa": "نظر جدید" }, "required": true }
         ]
       },
@@ -261,7 +260,7 @@
           ]
         },
         "fields": [
-          { "name": "documentId", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true },
+          { "name": "documentId", "kind": "number", "required": true, "hidden": true },
           { "name": "newStage", "label": { "en": "Stage", "fa": "مرحله" }, "required": true, "hidden": true }
         ]
       },
@@ -388,8 +387,8 @@
           ]
         },
         "fields": [
-          { "name": "documentId", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true },
-          { "name": "classificationId", "kind": "number", "label": { "en": "Classification", "fa": "طبقه‌بندی" }, "required": true, "hidden": true },
+          { "name": "documentId", "kind": "number", "required": true, "hidden": true },
+          { "name": "classificationId", "kind": "number", "required": true, "hidden": true },
           { "name": "applyDiscipline", "kind": "checkbox", "label": { "en": "Apply the discipline", "fa": "اعمال دیسیپلین" } },
           { "name": "applyVendor", "kind": "checkbox", "label": { "en": "Apply the vendor", "fa": "اعمال فروشنده" } },
           { "name": "applyMR", "kind": "checkbox", "label": { "en": "Apply the related MR", "fa": "اعمال MR مرتبط" } },
@@ -416,7 +415,7 @@
           ]
         },
         "fields": [
-          { "name": "documentId", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true },
+          { "name": "documentId", "kind": "number", "required": true, "hidden": true },
           { "name": "tagLinkId", "kind": "number", "label": { "en": "Tag link", "fa": "پیوند تگ" }, "required": true, "hidden": true }
         ]
       },
@@ -430,8 +429,8 @@
           "steps": [{ "handler": "record.update", "recordType": "vdr.comment", "id": "field:commentId", "writes": ["action-status"], "gate": "engCreate" }]
         },
         "fields": [
-          { "name": "documentId", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true },
-          { "name": "commentId", "kind": "number", "label": { "en": "Comment", "fa": "نظر" }, "required": true, "hidden": true },
+          { "name": "documentId", "kind": "number", "required": true, "hidden": true },
+          { "name": "commentId", "kind": "number", "required": true, "hidden": true },
           {
             "name": "actionStatus",
             "kind": "select",
@@ -469,9 +468,9 @@
           ]
         },
         "fields": [
-          { "name": "documentId", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true },
-          { "name": "commentId", "kind": "number", "label": { "en": "Comment", "fa": "نظر" }, "required": true, "hidden": true },
-          { "name": "responseText", "label": { "en": "Response", "fa": "پاسخ" }, "required": true }
+          { "name": "documentId", "kind": "number", "required": true, "hidden": true },
+          { "name": "commentId", "kind": "number", "required": true, "hidden": true },
+          { "name": "responseText", "required": true }
         ]
       },
       "eng-intel-reject-classification": {
@@ -495,8 +494,8 @@
           ]
         },
         "fields": [
-          { "name": "documentId", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true },
-          { "name": "classificationId", "kind": "number", "label": { "en": "Classification", "fa": "طبقه‌بندی" }, "required": true, "hidden": true }
+          { "name": "documentId", "kind": "number", "required": true, "hidden": true },
+          { "name": "classificationId", "kind": "number", "required": true, "hidden": true }
         ]
       },
       "eng-intel-reject-tag-link": {
@@ -518,7 +517,7 @@
           ]
         },
         "fields": [
-          { "name": "documentId", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true },
+          { "name": "documentId", "kind": "number", "required": true, "hidden": true },
           { "name": "tagLinkId", "kind": "number", "label": { "en": "Tag link", "fa": "پیوند تگ" }, "required": true, "hidden": true }
         ]
       }

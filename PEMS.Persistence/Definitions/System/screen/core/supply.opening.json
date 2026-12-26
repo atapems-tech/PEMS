@@ -8,8 +8,6 @@
     "screen": { "module": "supply", "slug": "opening", "origin": { "kind": "page", "key": "supply-opening" } },
     "pages": {
       "supply-opening": {
-        "title": { "fa": "صورتجلسه‌ی بازگشایی", "en": "Opening minutes" },
-        "description": null,
         "parts": {
           "content": [
             {

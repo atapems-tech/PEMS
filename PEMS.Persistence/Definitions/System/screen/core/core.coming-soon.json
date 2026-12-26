@@ -9,7 +9,6 @@
     "screen": { "module": "core", "slug": "coming-soon", "origin": { "kind": "page", "key": "coming-soon" } },
     "pages": {
       "coming-soon": {
-        "title": { "en": "Coming soon", "fa": "به‌زودی" },
         "parts": {
           "content": [
             {

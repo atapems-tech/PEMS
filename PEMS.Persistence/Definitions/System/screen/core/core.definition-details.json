@@ -9,18 +9,16 @@
     "screen": { "module": "core", "slug": "definition-details", "origin": { "kind": "page", "key": "definition-details" } },
     "pages": {
       "definition-details": {
-        "title": { "en": "Definition details", "fa": "جزئیات تعریف" },
-        "description": { "en": "One definition and where it is used", "fa": "یک تعریف و محل استفاده" },
         "args": {
           "id": "definition-record",
           "url": "/d/definitions-grid",
           "idField": "ref",
           "fields": [
             { "key": "key", "mono": true },
-            { "key": "kind", "label": { "en": "Kind", "fa": "نوع" }, "mono": true },
+            { "key": "kind", "mono": true },
             { "key": "appKey", "label": { "en": "App", "fa": "برنامه" }, "mono": true },
             "title",
-            { "key": "origin", "label": { "en": "Origin", "fa": "منشأ" } },
+            "origin",
             { "key": "publishedVersion", "label": { "en": "Published version", "fa": "نسخه منتشرشده" } },
             { "key": "hasDraft", "label": { "en": "Has a draft", "fa": "پیش‌نویس دارد" }, "type": "bool" },
             { "key": "isCustomized", "label": { "en": "Customised", "fa": "سفارشی" }, "type": "bool" },
@@ -43,7 +41,7 @@
                 "columns": [
                   { "key": "fromKind", "header": { "en": "Kind", "fa": "نوع" }, "width": 140 },
                   { "key": "fromKey", "header": { "en": "Key", "fa": "کلید" }, "width": 260 },
-                  { "key": "role", "header": { "en": "Role", "fa": "نقش" }, "width": 140 }
+                  { "field": "role", "width": 140 }
                 ],
                 "texts": {
                   "search": { "en": "Search", "fa": "جستجو" },

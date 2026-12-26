@@ -28,7 +28,7 @@
           { "slug": "undone", "title": { "fa": "برگشت‌خورده", "en": "Undone" } }
         ]
       },
-      { "slug": "published-by", "type": "user", "title": { "fa": "منتشرکننده", "en": "Published by" } },
+      { "slug": "published-by", "type": "user" },
       { "slug": "published-at", "type": "datetime", "title": { "fa": "زمان انتشار", "en": "Published at" } }
     ]
   }

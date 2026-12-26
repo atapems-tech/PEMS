@@ -46,7 +46,6 @@
       {
         "slug": "severity",
         "type": "text",
-        "title": { "fa": "شدت", "en": "Severity" },
         "required": true,
         "choices": [
           { "slug": "low", "value": "Low", "title": { "fa": "کم", "en": "Low" } },
@@ -59,7 +58,6 @@
       {
         "slug": "raised-by",
         "type": "lookup",
-        "title": { "fa": "ثبت‌کننده", "en": "Raised by" },
         "target": "entity:Employee",
         "targetLabel": "{FirstName} {LastName}",
         "labelWith": "model",
@@ -191,7 +189,7 @@
         "fields": [
           { "name": "id", "kind": "number", "label": { "en": "Conflict id", "fa": "شناسه‌ی تعارض" }, "required": true },
           { "name": "permitId", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "required": true },
-          { "name": "justification", "kind": "textArea", "label": { "en": "Justification", "fa": "توجیه" }, "maxLength": 2000, "required": true }
+          { "name": "justification", "kind": "textArea", "maxLength": 2000, "required": true }
         ]
       },
       "simops-confirm": {

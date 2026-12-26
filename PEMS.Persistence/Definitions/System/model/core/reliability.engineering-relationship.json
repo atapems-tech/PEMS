@@ -36,7 +36,7 @@
           { "slug": "references", "value": "References", "title": { "fa": "ارجاع می‌دهد به", "en": "References" } }
         ]
       },
-      { "slug": "confidence", "type": "decimal", "title": { "en": "Confidence", "fa": "اطمینان" }, "precision": 9, "scale": 6 },
+      { "slug": "confidence", "type": "decimal", "precision": 9, "scale": 6 },
       { "slug": "ai-proposed", "type": "bool", "title": { "en": "Found by AI", "fa": "یافته‌ی هوش مصنوعی" } },
       {
         "slug": "review-status",

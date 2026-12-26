@@ -10,8 +10,6 @@
     "menu": { "in": "erm", "order": 0, "key": "erm-dashboard-link", "title": { "en": "Dashboard", "fa": "داشبورد" } },
     "pages": {
       "erm-dashboard": {
-        "title": { "fa": "داشبورد ریسک سازمانی", "en": "Enterprise risk dashboard" },
-        "description": { "fa": "جمع‌ها و گروه‌بندی‌های ثبت ریسک، اقدام‌های تیمار و رخدادها.", "en": "Totals and groups of the risk register, treatment actions and events." },
         "parts": {
           "kpis": [
             {
@@ -104,7 +102,7 @@
                 "url": "/d/erm-by-level",
                 "idField": "level",
                 "columns": [
-                  { "key": "level", "header": { "fa": "سطح", "en": "Level" }, "width": 200 },
+                  { "field": "level", "width": 200 },
                   { "key": "count", "width": 90, "type": "number" },
                   { "key": "avgRpn", "header": { "fa": "میانگین عدد اولویت", "en": "Average RPN" }, "width": 120, "type": "number" }
                 ],
@@ -138,7 +136,7 @@
                 "url": "/d/erm-by-strategy",
                 "idField": "strategy",
                 "columns": [
-                  { "key": "strategy", "header": { "fa": "راهبرد", "en": "Strategy" }, "width": 200 },
+                  { "field": "strategy", "width": 200 },
                   { "key": "count", "width": 90, "type": "number" },
                   { "key": "avgRpn", "header": { "fa": "میانگین عدد اولویت", "en": "Average RPN" }, "width": 120, "type": "number" }
                 ],

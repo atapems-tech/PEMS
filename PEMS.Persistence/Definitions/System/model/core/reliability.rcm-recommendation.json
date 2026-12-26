@@ -57,7 +57,7 @@
         ]
       },
       { "slug": "generated-date", "type": "datetime", "title": { "en": "Generated", "fa": "تاریخ تولید" } },
-      { "slug": "reviewed-by", "type": "text", "title": { "en": "Reviewed by", "fa": "بازبین" }, "maxLength": 200 },
+      { "slug": "reviewed-by", "type": "text", "maxLength": 200 },
       { "slug": "reviewed-at", "type": "datetime", "title": { "en": "Reviewed at", "fa": "تاریخ بازبینی" } },
       { "slug": "review-notes", "type": "text", "title": { "en": "Review notes", "fa": "یادداشت بازبینی" }, "multiline": true, "maxLength": 4000 }
     ],

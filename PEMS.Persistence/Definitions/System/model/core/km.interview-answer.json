@@ -15,7 +15,7 @@
     },
     "fields": [
       { "slug": "interview", "type": "lookup", "title": { "fa": "مصاحبه", "en": "Interview" }, "required": true, "target": "km.interview" },
-      { "slug": "question", "type": "lookup", "title": { "fa": "پرسش", "en": "Question" }, "required": true, "target": "km.question" },
+      { "slug": "question", "type": "lookup", "required": true, "target": "km.question" },
       { "slug": "answer", "type": "text", "title": { "fa": "پاسخ", "en": "Answer" }, "multiline": true, "required": true }
     ],
     "access": {

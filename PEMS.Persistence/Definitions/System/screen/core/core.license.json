@@ -10,8 +10,6 @@
     "menu": { "in": "admin.sub.monitoring", "order": 26, "key": "admin.license", "icon": "bi-key" },
     "pages": {
       "license": {
-        "title": { "en": "Licence", "fa": "مجوز" },
-        "description": { "en": "Licence status, request file and licence upload (page definition)", "fa": "وضعیت مجوز، فایل درخواست و بارگذاری مجوز (تعریف صفحه)" },
         "buttons": [
           { "key": "request", "label": { "en": "Download a request file", "fa": "دریافت فایل درخواست" }, "url": "/f/license-request" },
           { "key": "upload", "label": { "en": "Upload a licence", "fa": "بارگذاری مجوز" }, "url": "/f/license-upload" }
@@ -84,7 +82,7 @@
           "args": { "file": "file:file" },
           "upload": { "profile": "licenceFile", "maxFileMb": 1 }
         },
-        "fields": [{ "name": "file", "kind": "file", "label": { "en": "Licence file", "fa": "فایل مجوز" }, "required": true }]
+        "fields": [{ "name": "file", "label": { "en": "Licence file", "fa": "فایل مجوز" }, "kind": "file", "required": true }]
       }
     },
     "sources": {

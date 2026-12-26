@@ -22,7 +22,7 @@
       { "slug": "round-year", "type": "number", "title": { "fa": "سال (شمسی)", "en": "Year (Jalali)" }, "required": true, "min": 1300, "max": 1600 },
       { "slug": "reviewer", "type": "user", "title": { "fa": "بررسی‌کننده (نام کاربری)", "en": "Reviewer (user name)" }, "required": true },
       { "slug": "review-date", "type": "date", "title": { "fa": "تاریخ بررسی", "en": "Review date" }, "required": true },
-      { "slug": "notes", "type": "text", "title": { "fa": "یادداشت", "en": "Notes" }, "multiline": true },
+      { "slug": "notes", "type": "text", "multiline": true },
       { "slug": "status", "type": "status" }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." }, "ignoreEmpty": true }] },

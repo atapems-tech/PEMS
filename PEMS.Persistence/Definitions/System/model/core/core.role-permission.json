@@ -15,10 +15,7 @@
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
-    "fields": [
-      { "slug": "role-name", "type": "text", "title": { "en": "Role", "fa": "نقش" }, "multiline": true, "required": true },
-      { "slug": "module-name", "type": "text", "title": { "en": "Module", "fa": "ماژول" }, "multiline": true, "required": true }
-    ],
+    "fields": [{ "slug": "role-name", "type": "text", "multiline": true, "required": true }, { "slug": "module-name", "type": "text", "multiline": true, "required": true }],
     "access": {
       "everyone": ["read"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],

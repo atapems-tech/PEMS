@@ -10,8 +10,6 @@
     "menu": { "in": "sec.cmms", "order": 210, "key": "cmms.kpi", "title": { "en": "KPI Dashboard", "fa": "داشبورد شاخص‌ها" }, "icon": "bi-speedometer2" },
     "pages": {
       "kpi": {
-        "title": { "en": "KPI dashboard", "fa": "داشبورد KPI" },
-        "description": { "en": "Cost, maintenance and reliability indicators (page definition)", "fa": "شاخص‌های هزینه، نگهداری و قابلیت اطمینان (تعریف صفحه)" },
         "parts": {
           "content": [
             {

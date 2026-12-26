@@ -35,7 +35,7 @@
       ]
     },
     "fields": [
-      { "slug": "indicator-code", "type": "text", "title": { "fa": "کد شاخص", "en": "Indicator code" }, "maxLength": 40, "required": true },
+      { "slug": "indicator-code", "type": "text", "maxLength": 40, "required": true },
       { "slug": "indicator", "type": "lookup", "title": { "fa": "شاخص (بانک شاخص‌ها)", "en": "Indicator (indicator bank)" }, "target": "indicators.indicator" },
       { "slug": "objective", "type": "lookup", "title": { "fa": "هدف راهبردی", "en": "Strategic objective" }, "target": "corp-strategy.objective" },
       { "slug": "micro-objective", "type": "lookup", "title": { "fa": "هدف خرد", "en": "Micro objective" }, "target": "corp-strategy.micro-objective" },
@@ -43,7 +43,6 @@
       {
         "slug": "quarter",
         "type": "number",
-        "title": { "fa": "فصل", "en": "Quarter" },
         "min": 1,
         "max": 4,
         "choices": [
@@ -120,7 +119,6 @@
     },
     "list": {
       "corp-strategy-measurement": {
-        "title": { "fa": "مقدار شاخص", "en": "Indicator value" },
         "description": { "fa": "فهرست مقدار شاخص (تعریف صفحه)", "en": "Indicator value list (page definition)" },
         "columns": ["indicatorCode", "objectiveName", "periodYear", "quarter", "achievement", "weightedScore", "result", { "key": "isActive", "width": 90 }],
         "width": 160,
@@ -224,9 +222,9 @@
                 "idField": "id",
                 "columns": [
                   { "key": "code", "width": 160 },
-                  { "key": "levelName", "header": { "fa": "سطح", "en": "Level" }, "width": 160 },
+                  { "field": "levelName", "width": 160 },
                   { "key": "objectiveName", "header": { "fa": "هدف راهبردی", "en": "Strategic objective" }, "width": 160 },
-                  { "key": "unitCode", "header": { "fa": "کد واحد", "en": "Unit code" }, "width": 160 },
+                  { "field": "unitCode", "width": 160 },
                   { "key": "caOwner", "header": { "fa": "مسئول", "en": "Owner" }, "width": 160 },
                   { "key": "dueDate", "header": { "fa": "موعد", "en": "Due date" }, "width": 160, "type": "date" },
                   { "key": "status", "width": 160 }
@@ -265,7 +263,7 @@
                 "resetUrl": "/p/corp-strategy-scorecard",
                 "fields": [
                   { "name": "periodYear", "label": { "fa": "سال", "en": "Year" }, "kind": "text", "value": "{{params.periodYear}}" },
-                  { "name": "quarter", "label": { "fa": "فصل", "en": "Quarter" }, "kind": "select", "value": "{{params.quarter}}" }
+                  { "name": "quarter", "kind": "select", "value": "{{params.quarter}}" }
                 ]
               },
               "bindings": { "filterOptions": [{ "field": "quarter", "source": "/d/corp-strategy.measurement.quarter.options", "valueField": "value" }] }
@@ -391,7 +389,7 @@
                 "resetUrl": "/p/corp-strategy-unit-scorecard",
                 "fields": [
                   { "name": "periodYear", "label": { "fa": "سال", "en": "Year" }, "kind": "text", "value": "{{params.periodYear}}" },
-                  { "name": "quarter", "label": { "fa": "فصل", "en": "Quarter" }, "kind": "select", "value": "{{params.quarter}}" }
+                  { "name": "quarter", "kind": "select", "value": "{{params.quarter}}" }
                 ]
               },
               "bindings": { "filterOptions": [{ "field": "quarter", "source": "/d/corp-strategy.measurement.quarter.options", "valueField": "value" }] }

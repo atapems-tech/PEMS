@@ -87,7 +87,6 @@
       {
         "slug": "risk-level",
         "type": "choice",
-        "title": { "fa": "سطح ریسک", "en": "Risk level" },
         "required": true,
         "choices": [
           { "slug": "low", "title": { "fa": "کم", "en": "Low" } },
@@ -97,14 +96,7 @@
       },
       { "slug": "project", "type": "lookup", "required": true, "target": "entity:Project", "targetLabel": "ProjectName", "labelWith": "model" },
       { "slug": "discipline", "type": "lookup", "required": true, "target": "entity:Discipline", "targetLabel": "Name", "labelWith": "model" },
-      {
-        "slug": "related-document",
-        "type": "lookup",
-        "title": { "fa": "سند مرتبط", "en": "Related document" },
-        "target": "entity:Document",
-        "targetLabel": "DocumentNo",
-        "labelWith": "model"
-      },
+      { "slug": "related-document", "type": "lookup", "target": "entity:Document", "targetLabel": "DocumentNo", "labelWith": "model" },
       {
         "slug": "related-equipment",
         "type": "lookup",
@@ -114,15 +106,7 @@
         "labelWith": "model"
       },
       { "slug": "temporary-expiry-date", "type": "date", "title": { "fa": "موقت تا", "en": "Temporary until" } },
-      {
-        "slug": "requested-by",
-        "type": "lookup",
-        "title": { "fa": "درخواست‌کننده", "en": "Requested by" },
-        "target": "entity:Employee",
-        "targetLabel": "LastName",
-        "labelWith": "model",
-        "default": "$employee"
-      },
+      { "slug": "requested-by", "type": "lookup", "target": "entity:Employee", "targetLabel": "LastName", "labelWith": "model", "default": "$employee" },
       { "slug": "requested-date", "type": "datetime", "title": { "fa": "درخواست", "en": "Requested" }, "default": "$now" },
       { "slug": "risk-assessment-text", "type": "text", "title": { "fa": "ارزیابی ریسک", "en": "Risk assessment" }, "multiline": true, "maxLength": 4000 },
       {
@@ -134,16 +118,9 @@
         "labelWith": "model"
       },
       { "slug": "risk-assessed-date", "type": "datetime", "title": { "fa": "تاریخ ارزیابی", "en": "Assessed" } },
-      {
-        "slug": "approved-by",
-        "type": "lookup",
-        "title": { "fa": "تأییدکننده", "en": "Approved by" },
-        "target": "entity:Employee",
-        "targetLabel": "LastName",
-        "labelWith": "model"
-      },
+      { "slug": "approved-by", "type": "lookup", "target": "entity:Employee", "targetLabel": "LastName", "labelWith": "model" },
       { "slug": "approved-date", "type": "datetime", "title": { "fa": "تأیید", "en": "Approved" } },
-      { "slug": "rejection-reason", "type": "text", "title": { "fa": "دلیل رد", "en": "Rejection reason" }, "multiline": true, "maxLength": 2000 },
+      { "slug": "rejection-reason", "type": "text", "multiline": true, "maxLength": 2000 },
       { "slug": "implementation-plan", "type": "text", "title": { "fa": "اجرا", "en": "Implementation" }, "multiline": true, "maxLength": 4000 },
       {
         "slug": "implemented-by",
@@ -172,7 +149,6 @@
     "access": { "everyone": ["read", "create", "edit", "steps"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
     "list": {
       "moc.change": {
-        "title": { "en": "Management of Change (MOC)", "fa": "مدیریت تغییر (MOC)" },
         "description": { "en": "Change requests with their counts and filters (page definition)", "fa": "درخواست‌های تغییر با شمارش و فیلتر (تعریف صفحه)" },
         "layout": "detail-page",
         "route": null,
@@ -429,12 +405,12 @@
           "file": "file",
           "nameField": "fileName"
         },
+        "columns": 1,
         "fields": [
-          { "name": "mocId", "label": { "en": "MOC id", "fa": "شناسه‌ی MOC" }, "kind": "number", "required": true },
-          { "name": "file", "label": { "en": "File", "fa": "فایل" }, "kind": "file", "required": true },
+          { "name": "mocId", "kind": "number", "label": { "en": "MOC id", "fa": "شناسه‌ی MOC" }, "required": true },
+          { "name": "file", "kind": "file", "required": true },
           { "name": "fileName", "label": { "en": "File name (with extension)", "fa": "نام فایل (با پسوند)" }, "maxLength": 200 }
-        ],
-        "columns": 1
+        ]
       },
       "moc.change": {
         "title": { "en": "New MOC", "fa": "MOC جدید" },
@@ -512,7 +488,7 @@
                   "reason",
                   "projectName",
                   "disciplineName",
-                  { "key": "relatedDocumentName", "label": { "en": "Related document", "fa": "سند مرتبط" } },
+                  "relatedDocumentName",
                   { "key": "relatedEquipmentName", "label": { "en": "Related equipment", "fa": "تجهیز مرتبط" } },
                   { "key": "requested-date", "type": "date" },
                   "temporary-expiry-date",
@@ -554,7 +530,7 @@
                 "url": "/d/moc-attachments?f.id={{params.id|url}}",
                 "idField": "attachmentId",
                 "columns": [
-                  { "key": "fileName", "header": { "en": "File", "fa": "فایل" }, "width": 320 },
+                  { "field": "fileName", "width": 320 },
                   { "key": "fileSize", "header": { "en": "Size", "fa": "اندازه" }, "width": 100, "type": "number" },
                   { "key": "uploadDate", "header": { "en": "Uploaded", "fa": "بارگذاری" }, "width": 140, "type": "date" },
                   {

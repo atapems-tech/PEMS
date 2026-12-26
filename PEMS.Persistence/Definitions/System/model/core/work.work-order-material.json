@@ -21,15 +21,7 @@
       }
     },
     "fields": [
-      {
-        "slug": "work-order",
-        "type": "lookup",
-        "title": { "fa": "دستور کار", "en": "Work order" },
-        "required": true,
-        "target": "entity:WorkOrder",
-        "targetLabel": "WorkOrderNumber",
-        "labelWith": "model"
-      },
+      { "slug": "work-order", "type": "lookup", "required": true, "target": "entity:WorkOrder", "targetLabel": "WorkOrderNumber", "labelWith": "model" },
       {
         "slug": "material-item",
         "type": "lookup",

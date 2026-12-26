@@ -30,9 +30,9 @@
       { "slug": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 200, "required": true, "twin": "title-fa" },
       { "slug": "title-fa", "type": "text", "maxLength": 200, "required": true },
       { "slug": "unit", "type": "lookup", "target": "erm.unit", "title": { "fa": "واحد مالک", "en": "Owner unit" } },
-      { "slug": "period", "type": "choice", "list": "erm-period", "title": { "fa": "دوره", "en": "Period" } },
+      { "slug": "period", "type": "choice", "list": "erm-period" },
       { "slug": "direction", "type": "choice", "list": "erm-direction", "title": { "fa": "جهت", "en": "Direction" } },
-      { "slug": "target", "type": "decimal", "precision": 18, "scale": 2, "title": { "fa": "هدف", "en": "Target" } },
+      { "slug": "target", "type": "decimal", "precision": 18, "scale": 2 },
       { "slug": "warning", "type": "decimal", "precision": 18, "scale": 2, "title": { "fa": "حد هشدار", "en": "Warning limit" } },
       { "slug": "tolerance", "type": "decimal", "precision": 18, "scale": 2, "title": { "fa": "حد تحمل", "en": "Tolerance limit" } },
       { "slug": "breach", "type": "decimal", "precision": 18, "scale": 2, "title": { "fa": "حد نقض", "en": "Breach limit" } },
@@ -62,8 +62,6 @@
     },
     "list": {
       "erm-kri": {
-        "title": { "fa": "شاخص‌های کلیدی ریسک", "en": "Key risk indicators" },
-        "description": { "fa": "شاخص‌های ریسک‌های بالا با هدف و حدود.", "en": "KRIs of high risks with target and limits." },
         "columns": [
           { "key": "code", "header": null },
           { "key": "title", "width": 280 },

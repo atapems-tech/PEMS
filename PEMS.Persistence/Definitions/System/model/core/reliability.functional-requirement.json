@@ -19,7 +19,7 @@
       }
     },
     "fields": [
-      { "slug": "equipment-class", "type": "lookup", "title": { "en": "Equipment class", "fa": "کلاس تجهیز" }, "target": "assets.equipment-class", "required": true },
+      { "slug": "equipment-class", "type": "lookup", "target": "assets.equipment-class", "required": true },
       { "slug": "code", "type": "text", "maxLength": 50, "required": true },
       { "slug": "title", "type": "text", "maxLength": 200, "required": true },
       { "slug": "description", "type": "text", "multiline": true },

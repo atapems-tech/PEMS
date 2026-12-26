@@ -28,17 +28,9 @@
     "fields": [
       { "slug": "code", "type": "text", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "RT-{jyyyy}-{seq:4}" },
       { "slug": "request-reference", "type": "text", "title": { "fa": "شماره‌ی درخواست", "en": "Request number" }, "maxLength": 60, "required": true },
-      { "slug": "subject", "type": "text", "title": { "fa": "موضوع", "en": "Subject" }, "maxLength": 200, "required": true },
+      { "slug": "subject", "type": "text", "maxLength": 200, "required": true },
       { "slug": "purchase-model", "type": "lookup", "title": { "fa": "مدل خرید", "en": "Purchase model" }, "target": "supply.purchase-model", "required": true },
-      {
-        "slug": "estimated-value",
-        "type": "decimal",
-        "title": { "fa": "مبلغ برآوردی", "en": "Estimated value" },
-        "precision": 18,
-        "scale": 2,
-        "required": true,
-        "min": 0
-      },
+      { "slug": "estimated-value", "type": "decimal", "precision": 18, "scale": 2, "required": true, "min": 0 },
       {
         "slug": "deal-level",
         "type": "text",

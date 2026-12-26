@@ -72,7 +72,6 @@
       {
         "slug": "kind",
         "type": "text",
-        "title": { "fa": "نوع", "en": "Kind" },
         "required": true,
         "maxLength": 40,
         "twin": "kind-fa",
@@ -292,7 +291,6 @@
     },
     "detail": {
       "km-lesson-view": {
-        "title": { "fa": "درس‌آموخته", "en": "Lesson learned" },
         "description": { "fa": "جزئیات درس‌آموخته همراه با ردیف‌های آن.", "en": "Details of a lesson learned with its rows." },
         "parts": {
           "content": [
@@ -344,7 +342,7 @@
                 "idField": "id",
                 "columns": [
                   { "key": "score", "header": { "fa": "امتیاز (۰ تا ۱۰)", "en": "Score (0-10)" }, "width": 120, "type": "number" },
-                  { "key": "comment", "header": { "fa": "نظر", "en": "Comment" }, "width": 150 },
+                  { "field": "comment", "width": 150 },
                   {
                     "key": "_actions",
                     "type": "actions",

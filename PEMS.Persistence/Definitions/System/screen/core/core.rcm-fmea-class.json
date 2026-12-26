@@ -9,7 +9,6 @@
     "screen": { "module": "core", "slug": "rcm-fmea-class", "origin": { "kind": "page", "key": "rcm-fmea-class" } },
     "pages": {
       "rcm-fmea-class": {
-        "title": { "en": "RCM / FMEA of an equipment class", "fa": "RCM / FMEA یک کلاس تجهیز" },
         "parts": {
           "content": [
             {
@@ -116,7 +115,7 @@
                   { "key": "title", "header": { "en": "FMEA", "fa": "FMEA" }, "width": 240 },
                   { "key": "revision", "header": { "en": "Rev", "fa": "ویرایش" }, "width": 70, "type": "number" },
                   { "field": "statusText", "width": 120 },
-                  { "key": "preparedBy", "header": { "en": "Prepared by", "fa": "تهیه‌کننده" }, "width": 130 },
+                  { "field": "preparedBy", "width": 130 },
                   { "key": "approvedBy", "header": { "en": "Approved by", "fa": "تاییدکننده" }, "width": 130 },
                   { "key": "approvedAt", "header": { "en": "Approved", "fa": "تایید" }, "width": 120, "type": "date" },
                   {
@@ -163,7 +162,7 @@
                 "idField": "fmeaItemId",
                 "columns": [
                   { "key": "analysisTitle", "header": { "en": "FMEA", "fa": "FMEA" }, "width": 180 },
-                  { "key": "failureModeName", "header": { "en": "Failure mode", "fa": "حالت خرابی" }, "width": 200 },
+                  { "field": "failureModeName", "width": 200 },
                   { "key": "failureCauseName", "header": { "en": "Cause", "fa": "علت" }, "width": 150 },
                   { "key": "failureEffectName", "header": { "en": "Effect", "fa": "اثر" }, "width": 150 },
                   { "key": "failureConsequenceName", "header": { "en": "Consequence", "fa": "پیامد" }, "width": 150 },
@@ -205,7 +204,7 @@
                   { "key": "rcmAnalysisId", "header": { "en": "RCM", "fa": "RCM" }, "width": 80, "type": "number" },
                   { "key": "revision", "header": { "en": "Rev", "fa": "ویرایش" }, "width": 70, "type": "number" },
                   { "field": "statusText", "width": 120 },
-                  { "key": "preparedBy", "header": { "en": "Prepared by", "fa": "تهیه‌کننده" }, "width": 130 },
+                  { "field": "preparedBy", "width": 130 },
                   { "key": "approvedBy", "header": { "en": "Approved by", "fa": "تاییدکننده" }, "width": 130 },
                   { "key": "approvedAt", "header": { "en": "Approved", "fa": "تایید" }, "width": 120, "type": "date" },
                   {
@@ -252,7 +251,7 @@
                 "idField": "rcmDecisionId",
                 "columns": [
                   { "key": "rcmRevision", "header": { "en": "RCM rev", "fa": "ویرایش RCM" }, "width": 90, "type": "number" },
-                  { "key": "failureModeName", "header": { "en": "Failure mode", "fa": "حالت خرابی" }, "width": 200 },
+                  { "field": "failureModeName", "width": 200 },
                   { "key": "decisionTypeText", "header": { "en": "Decision", "fa": "تصمیم" }, "width": 170 },
                   { "key": "strategyTypeName", "header": { "en": "Strategy type", "fa": "نوع استراتژی" }, "width": 150 },
                   { "key": "pmTemplateName", "header": { "en": "PM template", "fa": "الگوی PM" }, "width": 150 },
@@ -306,7 +305,7 @@
           "required": ["functional-requirement", "code", "title"]
         },
         "fields": [
-          { "name": "equipmentClassId", "kind": "number", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "required": true },
+          { "name": "equipmentClassId", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "kind": "number", "required": true },
           {
             "name": "functionalRequirementId",
             "kind": "select",
@@ -343,7 +342,7 @@
           ]
         },
         "fields": [
-          { "name": "equipmentClassId", "kind": "number", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "required": true },
+          { "name": "equipmentClassId", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "kind": "number", "required": true },
           { "name": "code", "required": true, "maxLength": 50 },
           { "name": "title", "required": true, "maxLength": 200 },
           { "name": "requiredFunction", "label": { "en": "Required function", "fa": "کارکرد الزامی" }, "maxLength": 500 },

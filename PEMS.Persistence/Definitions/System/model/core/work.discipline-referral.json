@@ -20,18 +20,10 @@
       }
     },
     "fields": [
-      { "slug": "work-order", "type": "lookup", "title": { "en": "Work order", "fa": "دستور کار" }, "target": "work.work-order", "required": true },
+      { "slug": "work-order", "type": "lookup", "target": "work.work-order", "required": true },
       { "slug": "discipline", "type": "lookup", "target": "entity:Discipline", "targetLabel": "Name", "labelWith": "model", "required": true },
       { "slug": "cycle", "type": "number", "title": { "en": "Cycle", "fa": "چرخه" }, "default": 1 },
-      {
-        "slug": "requested-by",
-        "type": "lookup",
-        "title": { "en": "Requested by", "fa": "درخواست‌کننده" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
-        "labelWith": "model",
-        "default": "$employee"
-      },
+      { "slug": "requested-by", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model", "default": "$employee" },
       { "slug": "requested-date", "type": "datetime", "title": { "en": "Requested on", "fa": "تاریخ درخواست" }, "default": "$now" }
     ],
     "rules": {

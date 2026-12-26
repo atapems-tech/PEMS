@@ -36,7 +36,7 @@
           { "slug": "c7", "title": { "en": "Strategic and operational performance", "fa": "عملکرد راهبردی و عملیاتی" } }
         ]
       },
-      { "slug": "question", "type": "text", "title": { "en": "Question", "fa": "پرسش" }, "maxLength": 500, "required": true },
+      { "slug": "question", "type": "text", "maxLength": 500, "required": true },
       { "slug": "question-fa", "type": "text", "title": { "en": "Question (Persian)", "fa": "پرسش (فارسی)" }, "maxLength": 500 },
       {
         "slug": "evidence-state",

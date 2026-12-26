@@ -13,11 +13,6 @@
     "menu": { "in": "definition-studio", "order": 74, "key": "definition-studio.publish-queue", "icon": "bi-inboxes" },
     "pages": {
       "change-set-queue": {
-        "title": { "en": "Publish queue", "fa": "صف انتشار" },
-        "description": {
-          "en": "Change sets that editors sent to publish, for an administrator to publish or send back",
-          "fa": "بسته‌هایی که ویرایشگران برای انتشار فرستاده‌اند، تا مدیر منتشر کند یا برگرداند"
-        },
         "parts": {
           "content": [
             {
@@ -48,7 +43,7 @@
                   { "field": "statusText", "width": 140, "type": "badge", "toneField": "status", "tones": { "open": "info", "draft": "info" } },
                   { "key": "items", "header": { "en": "Definitions", "fa": "تعریف‌ها" }, "width": 100, "type": "number" },
                   { "key": "createdAt", "header": { "en": "Created", "fa": "ایجاد" }, "width": 160, "type": "datetime" },
-                  { "key": "publishedBy", "header": { "en": "Published by", "fa": "منتشرکننده" }, "width": 140 },
+                  { "field": "publishedBy", "width": 140 },
                   { "key": "publishedAt", "header": { "en": "Published", "fa": "انتشار" }, "width": 160, "type": "datetime" },
                   {
                     "key": "_actions",

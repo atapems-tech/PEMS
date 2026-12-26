@@ -21,10 +21,10 @@
           { "slug": "workflow", "title": { "fa": "گردش‌کار", "en": "Workflow" } }
         ]
       },
-      { "slug": "module", "type": "text", "title": { "fa": "ماژول", "en": "Module" }, "maxLength": 60, "required": true },
-      { "slug": "model", "type": "text", "title": { "fa": "مدل", "en": "Model" }, "maxLength": 60 },
+      { "slug": "module", "type": "text", "maxLength": 60, "required": true },
+      { "slug": "model", "type": "text", "maxLength": 60 },
       { "slug": "slug", "type": "text", "title": { "fa": "شناسه", "en": "Slug" }, "maxLength": 60, "required": true },
-      { "slug": "version", "type": "number", "title": { "fa": "نسخه", "en": "Version" } },
+      { "slug": "version", "type": "number" },
       { "slug": "to-kind", "type": "text", "title": { "fa": "نوع مقصد", "en": "Target kind" }, "maxLength": 40, "required": true },
       { "slug": "to-key", "type": "text", "title": { "fa": "کلید مقصد", "en": "Target key" }, "maxLength": 200, "required": true },
       { "slug": "role", "type": "text", "title": { "fa": "نقش ارجاع", "en": "Reference role" }, "maxLength": 40 }

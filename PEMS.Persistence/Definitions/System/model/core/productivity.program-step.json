@@ -44,8 +44,8 @@
           { "slug": "k8", "title": { "en": "Institute change in culture", "fa": "نهادینه‌سازی در فرهنگ" } }
         ]
       },
-      { "slug": "activity", "type": "text", "title": { "en": "Activity", "fa": "فعالیت" }, "maxLength": 300, "required": true },
-      { "slug": "owner", "type": "user", "title": { "en": "Owner", "fa": "مسئول" } },
+      { "slug": "activity", "type": "text", "maxLength": 300, "required": true },
+      { "slug": "owner", "type": "user" },
       { "slug": "due-date", "type": "date", "title": { "en": "Time", "fa": "زمان" } },
       { "slug": "output", "type": "text", "title": { "en": "Output", "fa": "خروجی" }, "maxLength": 300 },
       {

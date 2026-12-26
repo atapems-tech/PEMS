@@ -10,7 +10,6 @@
     "menu": { "in": "sec.ai", "order": 10, "key": "ai.docintel", "title": { "en": "Document Intelligence", "fa": "هوشمندی مدرک" }, "icon": "bi-diagram-3-fill" },
     "pages": {
       "eng-intel": {
-        "title": { "en": "Document intelligence", "fa": "هوشمندسازی مدارک" },
         "parts": {
           "content": [
             {
@@ -37,7 +36,7 @@
                 "id": "stages",
                 "url": "/d/eng-intel-stages",
                 "idField": "id",
-                "columns": [{ "key": "stage", "width": 220, "header": { "en": "Stage", "fa": "مرحله" } }, { "key": "count", "width": 100, "type": "number" }],
+                "columns": [{ "field": "stage", "width": 220 }, { "key": "count", "width": 100, "type": "number" }],
                 "density": "compact"
               }
             },
@@ -60,7 +59,7 @@
                 "columns": [
                   { "key": "documentNo", "width": 160, "header": { "en": "Document No", "fa": "شماره مدرک" } },
                   { "key": "title", "width": 300 },
-                  { "key": "stage", "width": 160, "header": { "en": "Stage", "fa": "مرحله" } },
+                  { "field": "stage", "width": 160 },
                   { "key": "pendingClassifications", "width": 170, "type": "number", "header": { "en": "Pending Classifications", "fa": "طبقه‌بندی‌های در انتظار" } },
                   { "key": "pendingTags", "width": 140, "type": "number", "header": { "en": "Pending tags", "fa": "تگ‌های در انتظار" } },
                   {

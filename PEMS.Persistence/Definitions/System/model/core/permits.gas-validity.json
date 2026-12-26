@@ -17,7 +17,7 @@
       }
     },
     "fields": [
-      { "slug": "permit-type", "type": "text", "title": { "fa": "نوع مجوز", "en": "Permit type" } },
+      { "slug": "permit-type", "type": "text" },
       { "slug": "validity-minutes", "type": "number", "title": { "fa": "اعتبار (دقیقه)", "en": "Validity (minutes)" }, "required": true }
     ],
     "access": {

@@ -115,7 +115,6 @@
     },
     "detail": {
       "km-interview-view": {
-        "title": { "fa": "مصاحبه‌ی دانش ضمنی", "en": "Tacit knowledge interview" },
         "description": { "fa": "جزئیات مصاحبه‌ی دانش ضمنی همراه با ردیف‌های آن.", "en": "Details of a tacit knowledge interview with its rows." },
         "parts": {
           "content": [
@@ -159,7 +158,7 @@
                 "url": "/d/km-interview-answer-grid?f.interviewId=eq:{{params.id|url}}",
                 "idField": "id",
                 "columns": [
-                  { "key": "questionLabel", "header": { "fa": "پرسش", "en": "Question" }, "width": 200 },
+                  { "field": "questionLabel", "width": 200 },
                   {
                     "key": "_actions",
                     "type": "actions",

@@ -28,7 +28,7 @@
     },
     "fields": [
       { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model" },
-      { "slug": "equipment-class", "type": "lookup", "title": { "en": "Equipment class", "fa": "کلاس تجهیز" }, "target": "assets.equipment-class" },
+      { "slug": "equipment-class", "type": "lookup", "target": "assets.equipment-class" },
       {
         "slug": "type",
         "type": "text",
@@ -38,8 +38,8 @@
       },
       { "slug": "suggestion", "type": "text", "title": { "en": "Suggestion", "fa": "پیشنهاد" }, "multiline": true, "maxLength": 4000, "required": true },
       { "slug": "facts", "type": "text", "title": { "en": "Source data", "fa": "داده‌ی منبع" }, "multiline": true, "maxLength": 4000 },
-      { "slug": "model-name", "type": "text", "title": { "en": "Model", "fa": "مدل" }, "maxLength": 200 },
-      { "slug": "confidence", "type": "decimal", "title": { "en": "Confidence", "fa": "اطمینان" }, "precision": 9, "scale": 4 },
+      { "slug": "model-name", "type": "text", "maxLength": 200 },
+      { "slug": "confidence", "type": "decimal", "precision": 9, "scale": 4 },
       {
         "slug": "status",
         "type": "text",
@@ -52,14 +52,7 @@
           { "slug": "rejected", "value": "Rejected", "title": { "fa": "ردشده", "en": "Rejected" } }
         ]
       },
-      {
-        "slug": "reviewer",
-        "type": "lookup",
-        "title": { "en": "Reviewer", "fa": "بازبین" },
-        "target": "entity:Employee",
-        "targetLabel": "LastName",
-        "labelWith": "model"
-      },
+      { "slug": "reviewer", "type": "lookup", "target": "entity:Employee", "targetLabel": "LastName", "labelWith": "model" },
       { "slug": "reviewed-at", "type": "datetime", "title": { "en": "Reviewed at", "fa": "تاریخ بازبینی" } },
       { "slug": "review-comment", "type": "text", "title": { "en": "Review comment", "fa": "نظر بازبین" }, "multiline": true, "maxLength": 4000 },
       { "slug": "generated-date", "type": "datetime", "title": { "en": "Generated", "fa": "تاریخ تولید" } }
@@ -120,7 +113,7 @@
                   { "field": "modelName", "width": 120 },
                   { "field": "confidence", "width": 100 },
                   { "key": "reviewStatusText", "header": { "en": "Status", "fa": "وضعیت" }, "width": 100 },
-                  { "key": "reviewedByName", "header": { "en": "Reviewed by", "fa": "بازبین" }, "width": 130 },
+                  { "field": "reviewedByName", "width": 130 },
                   { "key": "reviewedDate", "header": { "en": "Reviewed", "fa": "بازبینی" }, "width": 120, "type": "date" },
                   { "key": "reviewComment", "header": { "en": "Comment", "fa": "یادداشت" }, "width": 200 },
                   { "key": "generatedDate", "header": { "en": "Generated", "fa": "تولید" }, "width": 120, "type": "date" },

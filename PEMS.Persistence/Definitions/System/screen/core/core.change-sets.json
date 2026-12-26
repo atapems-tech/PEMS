@@ -13,11 +13,6 @@
     "menu": { "in": "definition-studio", "order": 72, "key": "definition-studio.change-sets", "icon": "bi-stack" },
     "pages": {
       "change-sets": {
-        "title": { "en": "Change sets", "fa": "بسته‌های تغییر" },
-        "description": {
-          "en": "Every draft of a module, model, screen or workflow goes into its author's open change set; a set is checked, published and undone as a whole",
-          "fa": "هر پیش‌نویس ماژول، مدل، صفحه یا گردش کار در بستهٔ باز نویسنده‌اش می‌رود؛ بسته یک‌جا بررسی، منتشر و برگردانده می‌شود"
-        },
         "parts": {
           "content": [
             {
@@ -76,7 +71,7 @@
                   { "field": "statusText", "width": 140, "type": "badge", "toneField": "status", "tones": { "open": "info", "draft": "info" } },
                   { "key": "items", "header": { "en": "Definitions", "fa": "تعریف‌ها" }, "width": 100, "type": "number" },
                   { "key": "createdAt", "header": { "en": "Created", "fa": "ایجاد" }, "width": 160, "type": "datetime" },
-                  { "key": "publishedBy", "header": { "en": "Published by", "fa": "منتشرکننده" }, "width": 140 },
+                  { "field": "publishedBy", "width": 140 },
                   { "key": "publishedAt", "header": { "en": "Published", "fa": "انتشار" }, "width": 160, "type": "datetime" },
                   {
                     "key": "_actions",

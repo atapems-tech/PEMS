@@ -21,25 +21,9 @@
       "persons": { "scope": "Team", "group": "team", "employee": "employee", "where": { "is-active": true, "left-date": null } }
     },
     "fields": [
-      { "slug": "team", "type": "lookup", "title": { "en": "Team", "fa": "تیم" }, "target": "organization.team", "required": true },
-      {
-        "slug": "employee",
-        "type": "lookup",
-        "title": { "en": "Employee", "fa": "کارمند" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
-        "labelWith": "model",
-        "required": true
-      },
-      {
-        "slug": "role",
-        "type": "lookup",
-        "title": { "en": "Role", "fa": "نقش" },
-        "target": "entity:MaintenanceRole",
-        "targetLabel": "Name",
-        "labelWith": "model",
-        "required": true
-      },
+      { "slug": "team", "type": "lookup", "target": "organization.team", "required": true },
+      { "slug": "employee", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model", "required": true },
+      { "slug": "role", "type": "lookup", "target": "entity:MaintenanceRole", "targetLabel": "Name", "labelWith": "model", "required": true },
       { "slug": "joined-date", "type": "datetime", "title": { "en": "Joined", "fa": "عضویت" }, "required": true, "default": "$now" },
       { "slug": "left-date", "type": "datetime", "title": { "en": "Left", "fa": "خروج" } }
     ],

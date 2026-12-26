@@ -21,7 +21,7 @@
       }
     },
     "fields": [
-      { "slug": "document", "type": "lookup", "title": { "fa": "مدرک", "en": "Document" }, "target": "vdr.item" },
+      { "slug": "document", "type": "lookup", "target": "vdr.item" },
       { "slug": "file-name", "type": "text", "title": { "fa": "نام فایل", "en": "File name" }, "required": true, "maxLength": 260 },
       { "slug": "file-extension", "type": "text", "title": { "fa": "پسوند", "en": "Extension" }, "maxLength": 20 },
       { "slug": "file-path", "type": "text", "title": { "fa": "کلید ذخیره‌سازی", "en": "Storage key" }, "required": true, "maxLength": 500 },

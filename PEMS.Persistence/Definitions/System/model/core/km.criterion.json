@@ -28,7 +28,6 @@
     "list": {
       "page": "/p/km-criterion-list",
       "km-criterion-list": {
-        "title": { "fa": "معیارهای امتیازدهی پیشنهاد", "en": "Suggestion scoring criteria" },
         "description": { "fa": "معیارهای امتیازدهی پیشنهاد (مدیریت دانش).", "en": "Suggestion scoring criteria (knowledge management)." },
         "columns": [
           { "key": "code", "width": 150, "header": null },

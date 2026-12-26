@@ -20,19 +20,12 @@
       }
     },
     "fields": [
-      { "slug": "document", "type": "lookup", "title": { "fa": "مدرک", "en": "Document" }, "target": "documents.item" },
+      { "slug": "document", "type": "lookup", "target": "documents.item" },
       { "slug": "from-status", "type": "text", "title": { "fa": "از", "en": "From" }, "maxLength": 50 },
       { "slug": "to-status", "type": "text", "title": { "fa": "به", "en": "To" }, "maxLength": 50 },
-      { "slug": "action", "type": "text", "title": { "fa": "اقدام", "en": "Action" }, "maxLength": 50 },
+      { "slug": "action", "type": "text", "maxLength": 50 },
       { "slug": "comment", "type": "text", "title": { "fa": "توضیح", "en": "Comment" }, "maxLength": 2000 },
-      {
-        "slug": "by",
-        "type": "lookup",
-        "title": { "fa": "توسط", "en": "By" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
-        "labelWith": "model"
-      }
+      { "slug": "by", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" }
     ],
     "access": {
       "everyone": ["read"],
@@ -44,7 +37,6 @@
         "title": { "fa": "گام‌هایی که ایمپورت MDR ثبت کرده است", "en": "The steps the MDR import registered" },
         "permission": "EngineeringDocuments.View",
         "parameters": {
-          "permission": "EngineeringDocuments.View",
           "fields": [
             "id",
             "comment",
@@ -55,6 +47,7 @@
             { "name": "by", "hidden": true },
             { "name": "created-at", "hidden": true }
           ],
+          "permission": "EngineeringDocuments.View",
           "sort": ["-created-at", "-id"],
           "limit": 30,
           "lookups": [

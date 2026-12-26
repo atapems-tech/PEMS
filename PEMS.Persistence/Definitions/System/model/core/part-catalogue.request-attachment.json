@@ -21,7 +21,7 @@
       }
     },
     "fields": [
-      { "slug": "request", "type": "lookup", "title": { "fa": "درخواست", "en": "Request" }, "target": "part-catalogue.request", "required": true },
+      { "slug": "request", "type": "lookup", "target": "part-catalogue.request", "required": true },
       { "slug": "file-name", "type": "text", "title": { "fa": "نام فایل", "en": "File name" }, "maxLength": 260, "required": true },
       { "slug": "storage-key", "type": "text", "title": { "fa": "نشانی فایل", "en": "Stored file" }, "maxLength": 300, "required": true },
       { "slug": "content-type", "type": "text", "title": { "fa": "نوع فایل", "en": "Content type" }, "maxLength": 150 },
@@ -30,7 +30,6 @@
       {
         "slug": "kind",
         "type": "text",
-        "title": { "fa": "نوع", "en": "Kind" },
         "choices": [
           { "slug": "document", "value": "Document" },
           { "slug": "datasheet", "value": "Datasheet" },
@@ -192,7 +191,6 @@
           {
             "name": "file",
             "kind": "file",
-            "label": { "en": "File", "fa": "فایل" },
             "required": true,
             "helpText": { "en": "If Pos/Item is mentioned, attach the related drawing or document.", "fa": "در صورت ذکر Pos/Item، نقشه یا سند مربوطه را پیوست کنید." }
           },

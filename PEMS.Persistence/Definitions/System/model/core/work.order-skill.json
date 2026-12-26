@@ -21,7 +21,7 @@
       }
     },
     "fields": [
-      { "slug": "work-order", "type": "lookup", "title": { "en": "Work order", "fa": "دستور کار" }, "target": "work.work-order", "required": true },
+      { "slug": "work-order", "type": "lookup", "target": "work.work-order", "required": true },
       {
         "slug": "skill",
         "type": "lookup",

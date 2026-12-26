@@ -9,8 +9,6 @@
     "screen": { "module": "core", "slug": "sod-policies", "origin": { "kind": "page", "key": "sod-policies" } },
     "pages": {
       "sod-policies": {
-        "title": { "en": "Separation of duties", "fa": "تفکیک وظایف" },
-        "description": { "en": "Separation of duties list (page definition)", "fa": "فهرست تفکیک وظایف (تعریف صفحه)" },
         "buttons": ["toggle"],
         "buttonsWidth": 280,
         "width": 260,

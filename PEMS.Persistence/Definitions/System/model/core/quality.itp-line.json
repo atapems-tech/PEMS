@@ -29,7 +29,7 @@
     "fields": [
       { "slug": "itp", "type": "lookup", "title": { "fa": "ITP", "en": "ITP" }, "target": "quality.itp", "required": true },
       { "slug": "sequence-no", "type": "number", "title": { "fa": "ردیف", "en": "Sequence" }, "default": { "next": { "scope": ["itp"] } } },
-      { "slug": "activity", "type": "text", "title": { "fa": "فعالیت", "en": "Activity" }, "maxLength": 500, "required": true },
+      { "slug": "activity", "type": "text", "maxLength": 500, "required": true },
       { "slug": "discipline", "type": "lookup", "target": "entity:QCDiscipline", "targetLabel": "Name", "labelWith": "model", "required": true },
       {
         "slug": "inspection-category",

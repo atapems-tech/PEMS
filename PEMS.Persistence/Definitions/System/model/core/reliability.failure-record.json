@@ -36,7 +36,7 @@
       { "slug": "cause-text", "type": "text", "title": { "en": "Failure cause (text)", "fa": "علت خرابی (متن)" } },
       { "slug": "effect", "type": "text", "title": { "en": "Failure effect", "fa": "اثر خرابی" } },
       { "slug": "root-cause", "type": "text", "title": { "en": "Root cause", "fa": "علت ریشه‌ای" } },
-      { "slug": "corrective-action", "type": "text", "title": { "en": "Corrective action", "fa": "اقدام اصلاحی" } },
+      { "slug": "corrective-action", "type": "text" },
       { "slug": "downtime-hours", "type": "decimal", "title": { "en": "Downtime (hours)", "fa": "توقف (ساعت)" }, "precision": 18, "scale": 3 },
       { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true }
     ],
@@ -547,11 +547,11 @@
                 "columns": [
                   { "key": "failureRecordId", "header": { "en": "Id", "fa": "شناسه" }, "width": 80, "type": "number" },
                   { "key": "failureDate", "header": { "en": "Date", "fa": "تاریخ" }, "width": 120, "type": "date" },
-                  { "key": "failureMode", "header": { "en": "Failure mode", "fa": "حالت خرابی" }, "width": 170 },
+                  { "field": "failureMode", "width": 170 },
                   { "key": "failureCause", "header": { "en": "Cause", "fa": "علت" }, "width": 170 },
                   { "key": "failureEffect", "header": { "en": "Effect", "fa": "اثر" }, "width": 150 },
                   { "key": "rootCause", "header": { "en": "Root cause", "fa": "علت ریشه‌ای" }, "width": 170 },
-                  { "key": "correctiveAction", "header": { "en": "Corrective action", "fa": "اقدام اصلاحی" }, "width": 200 },
+                  { "field": "correctiveAction", "width": 200 },
                   { "key": "downtimeHours", "header": { "en": "Downtime (h)", "fa": "توقف" }, "width": 110, "type": "number" },
                   { "key": "workOrderNumber", "header": { "en": "Work order", "fa": "دستور کار" }, "width": 130 }
                 ],
@@ -733,7 +733,7 @@
                   { "key": "cancelledCount", "header": { "en": "Cancelled", "fa": "لغوشده" }, "width": 100, "type": "number" },
                   { "key": "insufficientDataCount", "header": { "en": "Insufficient data", "fa": "داده ناکافی" }, "width": 120, "type": "number" },
                   { "key": "compliancePercent", "header": { "en": "Compliance (%)", "fa": "انطباق (٪)" }, "width": 120, "type": "number" },
-                  { "key": "dataStatus", "header": { "en": "Data status", "fa": "وضعیت داده" }, "width": 120 },
+                  { "field": "dataStatus", "width": 120 },
                   { "key": "dataStatusReason", "header": { "en": "Reason", "fa": "دلیل" }, "width": 260 }
                 ]
               },
@@ -770,7 +770,7 @@
                   { "key": "totalWorkOrdersInPeriod", "header": { "en": "Work orders in the period", "fa": "دستور کار در دوره" }, "width": 170, "type": "number" },
                   { "key": "emergencyWorkRatioPercent", "header": { "en": "Emergency ratio (%)", "fa": "نسبت اضطراری (٪)" }, "width": 150, "type": "number" },
                   { "key": "emergencyWorkOrderCount", "header": { "en": "Emergency work orders", "fa": "دستور کار اضطراری" }, "width": 160, "type": "number" },
-                  { "key": "dataStatus", "header": { "en": "Data status", "fa": "وضعیت داده" }, "width": 120 }
+                  { "field": "dataStatus", "width": 120 }
                 ]
               },
               "tab": { "key": "type", "label": { "en": "Maintenance Type", "fa": "نوع نگهداری" }, "icon": "bi-tags" }
@@ -1163,7 +1163,7 @@
                 "url": "/d/rel-monthly-trend?f.from={{params.from|url}}&f.to={{params.to|url}}",
                 "idField": "periodLabel",
                 "columns": [
-                  { "key": "periodLabel", "header": { "en": "Period", "fa": "دوره" }, "width": 120 },
+                  { "field": "periodLabel", "width": 120 },
                   { "key": "periodStart", "header": { "en": "Start", "fa": "شروع" }, "width": 120, "type": "date" },
                   { "key": "failureCount", "header": { "en": "Failures", "fa": "خرابی" }, "width": 90, "type": "number" },
                   { "key": "totalDowntimeHours", "header": { "en": "Downtime (h)", "fa": "توقف (ساعت)" }, "width": 120, "type": "number" }
@@ -1267,7 +1267,7 @@
                   { "key": "tagNumber", "width": 130 },
                   { "key": "sampleSize", "header": { "en": "Sample", "fa": "نمونه" }, "width": 90, "type": "number" },
                   { "key": "requiredMinimumSample", "header": { "en": "Required sample", "fa": "نمونه لازم" }, "width": 120, "type": "number" },
-                  { "key": "dataStatus", "header": { "en": "Data status", "fa": "وضعیت داده" }, "width": 120 },
+                  { "field": "dataStatus", "width": 120 },
                   { "key": "reason", "width": 240 },
                   { "key": "beta", "header": { "en": "Beta", "fa": "بتا" }, "width": 90, "type": "number" },
                   { "key": "eta", "header": { "en": "Eta", "fa": "اتا" }, "width": 90, "type": "number" },
@@ -1420,7 +1420,7 @@
                 "idField": "equipmentId",
                 "columns": [
                   { "key": "equipmentId", "header": { "en": "Equipment id", "fa": "شناسه تجهیز" }, "width": 110, "type": "number" },
-                  { "key": "dataStatus", "header": { "en": "Data status", "fa": "وضعیت داده" }, "width": 120 },
+                  { "field": "dataStatus", "width": 120 },
                   { "key": "reason", "width": 240 },
                   { "key": "iterations", "header": { "en": "Iterations", "fa": "تکرار" }, "width": 100, "type": "number" },
                   { "key": "simulatedHorizonHours", "header": { "en": "Horizon (h)", "fa": "افق" }, "width": 100, "type": "number" },

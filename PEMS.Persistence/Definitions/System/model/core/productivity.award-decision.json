@@ -20,7 +20,7 @@
     },
     "menu": { "in": "productivity", "order": 7, "key": "productivity-awards", "title": { "en": "Award decisions", "fa": "تصمیم‌های جایزه" } },
     "fields": [
-      { "slug": "period", "type": "text", "title": { "en": "Period", "fa": "دوره" }, "maxLength": 20, "required": true },
+      { "slug": "period", "type": "text", "maxLength": 20, "required": true },
       { "slug": "target-level", "type": "text", "title": { "en": "Target level", "fa": "سطح هدف" }, "maxLength": 100 },
       { "slug": "basis", "type": "text", "title": { "en": "Basis (score, trend, maturity, resources)", "fa": "مبنا (امتیاز، روند، بلوغ، منابع)" }, "multiline": true },
       {

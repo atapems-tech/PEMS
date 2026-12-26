@@ -17,11 +17,6 @@
     },
     "pages": {
       "staged-import-review": {
-        "title": { "fa": "بازبینی و ثبت نهایی دسته‌ی ایمپورت", "en": "Review & commit an import batch" },
-        "description": {
-          "fa": "صفحه‌ی عمومی بازبینی هر ایمپورت مرحله‌ای: شمارنده‌ها، ردیف‌ها با سطح و وضعیت، پذیرش/حذف، ثبت نهایی، رد، گزارش خطا و لغو. پارامترها: batchId و import (پیشوند کنش‌های ایمپورت، مثلاً equipment-import برای equipment-import-commit).",
-          "en": "The generic review page of any staged import: counters, rows with level and status, include/exclude, commit, reject, error report and discard. Parameters: batchId and import (the prefix of the import's actions and forms, e.g. equipment-import for equipment-import-commit)."
-        },
         "parts": {
           "content": [
             {

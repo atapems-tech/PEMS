@@ -21,18 +21,11 @@
       }
     },
     "fields": [
-      { "slug": "contract", "type": "lookup", "title": { "en": "Contract", "fa": "قرارداد" }, "target": "supply.contract", "required": true },
+      { "slug": "contract", "type": "lookup", "target": "supply.contract", "required": true },
       { "slug": "discipline", "type": "text", "title": { "en": "Discipline", "fa": "رشته" }, "required": true, "maxLength": 100 },
       { "slug": "is-required", "type": "bool", "title": { "en": "Required", "fa": "الزامی" }, "default": true },
-      {
-        "slug": "reviewer",
-        "title": { "en": "Reviewer", "fa": "بازبین" },
-        "type": "lookup",
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
-        "labelWith": "model"
-      },
-      { "slug": "decision", "type": "text", "title": { "en": "Decision", "fa": "تصمیم" }, "maxLength": 30, "default": "Pending" },
+      { "slug": "reviewer", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" },
+      { "slug": "decision", "type": "text", "maxLength": 30, "default": "Pending" },
       { "slug": "comment", "type": "text", "title": { "en": "Comment", "fa": "توضیح" }, "multiline": true },
       { "slug": "review-date", "type": "datetime", "title": { "en": "Date", "fa": "تاریخ" } }
     ],

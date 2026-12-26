@@ -9,7 +9,6 @@
     "screen": { "module": "core", "slug": "asset-details", "origin": { "kind": "page", "key": "asset-details" } },
     "pages": {
       "asset-details": {
-        "title": { "en": "Asset details", "fa": "جزئیات دارایی" },
         "parts": {
           "content": [
             {
@@ -24,7 +23,7 @@
                   "status",
                   "isActive",
                   { "key": "criticalityClass", "label": { "en": "Criticality", "fa": "بحرانی‌بودن" } },
-                  { "key": "riskLevel", "label": { "en": "Risk level", "fa": "سطح ریسک" } },
+                  "riskLevel",
                   { "key": "openWorkOrders", "label": { "en": "Open work orders", "fa": "دستور کار باز" } },
                   { "key": "totalCost", "label": { "en": "Total cost", "fa": "هزینه کل" } },
                   { "key": "manufacturerModel", "label": { "en": "Manufacturer / model", "fa": "سازنده / مدل" } },
@@ -60,7 +59,7 @@
                 "idField": "id",
                 "columns": [
                   { "key": "failureDate", "header": { "en": "Date", "fa": "تاریخ" }, "width": 110, "type": "date" },
-                  { "key": "failureMode", "header": { "en": "Failure mode", "fa": "حالت خرابی" }, "width": 200 },
+                  { "field": "failureMode", "width": 200 },
                   { "key": "failureCause", "header": { "en": "Cause", "fa": "علت" }, "width": 200 },
                   { "key": "downtimeHours", "header": { "en": "Downtime (h)", "fa": "توقف (ساعت)" }, "width": 120, "sortable": false, "filterable": false }
                 ],

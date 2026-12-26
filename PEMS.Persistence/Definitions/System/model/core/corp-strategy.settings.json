@@ -91,7 +91,6 @@
     },
     "list": {
       "corp-strategy-settings": {
-        "title": { "fa": "تنظیمات استراتژی", "en": "Strategy settings" },
         "description": { "fa": "فهرست تنظیمات استراتژی (تعریف صفحه)", "en": "Strategy settings list (page definition)" },
         "columns": [
           "title",

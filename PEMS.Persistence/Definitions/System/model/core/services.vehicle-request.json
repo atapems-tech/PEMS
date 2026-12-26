@@ -43,7 +43,7 @@
       { "slug": "use-from", "type": "datetime", "title": { "fa": "زمان استفاده", "en": "Use from" }, "required": true },
       { "slug": "return-by", "type": "datetime", "title": { "fa": "زمان بازگشت", "en": "Return by" } },
       { "slug": "origin", "type": "text", "title": { "fa": "مبدأ", "en": "Origin" }, "maxLength": 200, "required": true },
-      { "slug": "destination", "type": "text", "title": { "fa": "مقصد", "en": "Destination" }, "maxLength": 200, "required": true },
+      { "slug": "destination", "type": "text", "maxLength": 200, "required": true },
       { "slug": "notes", "type": "text", "title": { "fa": "توضیحات", "en": "Notes" }, "multiline": true },
       {
         "slug": "feasibility",

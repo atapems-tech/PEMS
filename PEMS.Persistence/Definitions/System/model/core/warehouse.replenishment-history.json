@@ -23,7 +23,7 @@
     "fields": [
       { "slug": "replenishment", "type": "lookup", "title": { "fa": "توصیه", "en": "Recommendation" }, "target": "warehouse.replenishment", "required": true },
       { "slug": "revision", "type": "number", "title": { "fa": "بازنگری", "en": "Revision" } },
-      { "slug": "action", "type": "text", "title": { "fa": "اقدام", "en": "Action" }, "maxLength": 30, "required": true },
+      { "slug": "action", "type": "text", "maxLength": 30, "required": true },
       { "slug": "from-status", "type": "text", "title": { "fa": "از", "en": "From" }, "maxLength": 20 },
       { "slug": "to-status", "type": "text", "title": { "fa": "به", "en": "To" }, "maxLength": 20, "required": true },
       { "slug": "shortage-quantity", "type": "decimal", "title": { "fa": "کمبود", "en": "Shortage" }, "precision": 18, "scale": 3 },

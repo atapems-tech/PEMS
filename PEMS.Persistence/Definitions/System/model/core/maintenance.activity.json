@@ -43,7 +43,6 @@
       {
         "slug": "group",
         "type": "lookup",
-        "title": { "en": "Group", "fa": "گروه" },
         "target": "entity:MaintenanceGroup",
         "targetLabel": "Name",
         "labelWith": "model",
@@ -54,10 +53,10 @@
         }
       },
       { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
-      { "slug": "display-order", "type": "number", "title": { "en": "Order", "fa": "ترتیب" }, "default": 0 },
+      { "slug": "display-order", "type": "number", "default": 0 },
       { "slug": "is-system-default", "type": "bool", "title": { "en": "Shipped", "fa": "همراه سامانه" }, "default": false },
       { "slug": "maintenance-type", "type": "lookup", "title": { "en": "Maintenance type", "fa": "نوع تعمیرات" }, "target": "maintenance.type" },
-      { "slug": "name-fa", "type": "text", "title": { "en": "Persian name", "fa": "نام فارسی" }, "maxLength": 200 }
+      { "slug": "name-fa", "type": "text", "maxLength": 200 }
     ],
     "access": {
       "everyone": ["read", "create", "edit"],

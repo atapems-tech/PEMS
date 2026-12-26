@@ -10,8 +10,6 @@
     "menu": { "in": "definition-studio", "order": 30, "key": "definition-studio.kinds", "title": { "en": "Definition kinds", "fa": "انواع تعریف" }, "icon": "bi-collection" },
     "pages": {
       "definition-kinds": {
-        "title": { "en": "Definition kinds and storage", "fa": "انواع تعریف و حجم ذخیره" },
-        "description": { "en": "Every registered kind with its owner, counts and published size", "fa": "هر نوع ثبت‌شده با مالک، شمار و حجم" },
         "width": 120,
         "columns": [
           { "key": "kind", "width": 160, "header": { "en": "Kind", "fa": "نوع" } },

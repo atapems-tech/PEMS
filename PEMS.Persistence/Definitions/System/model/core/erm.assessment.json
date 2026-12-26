@@ -17,8 +17,8 @@
     "fields": [
       { "slug": "entry", "type": "lookup", "target": "erm.entry", "title": { "fa": "ریسک", "en": "Risk" }, "required": true },
       { "slug": "assessed-on", "type": "date", "title": { "fa": "تاریخ ارزیابی", "en": "Assessed on" }, "required": true },
-      { "slug": "kind", "type": "choice", "list": "erm-assessment-kind", "title": { "fa": "نوع", "en": "Kind" }, "required": true },
-      { "slug": "severity", "type": "number", "title": { "fa": "شدت", "en": "Severity" }, "required": true, "min": 1, "max": 5 },
+      { "slug": "kind", "type": "choice", "list": "erm-assessment-kind", "required": true },
+      { "slug": "severity", "type": "number", "required": true, "min": 1, "max": 5 },
       { "slug": "probability", "type": "number", "title": { "fa": "احتمال", "en": "Probability" }, "required": true, "min": 1, "max": 5 },
       {
         "slug": "rpn",
@@ -30,7 +30,6 @@
         "slug": "level",
         "type": "choice",
         "list": "erm-level",
-        "title": { "fa": "سطح", "en": "Level" },
         "formula": "values.rpn >= coalesce(settings['high-from'], 10) ? 'HIGH' : (values.rpn >= coalesce(settings['medium-from'], 6) ? 'MEDIUM' : 'LOW')",
         "settings": "erm.criteria"
       },
@@ -42,8 +41,6 @@
     },
     "list": {
       "erm-assessment": {
-        "title": { "fa": "ارزیابی‌ها", "en": "Assessments" },
-        "description": { "fa": "امتیازهای ذاتی و باقیمانده‌ی تاریخ‌دار یک ردیف.", "en": "Dated inherent and residual scores of a register row." },
         "columns": ["entryCode", "assessedOn", "kind", "severity", "probability", "rpn", "level"],
         "width": 140,
         "buttons": ["edit", "toggle"],
