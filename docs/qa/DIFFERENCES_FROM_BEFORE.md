@@ -564,3 +564,9 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | EM10 | Improvement | The status filters of store requisitions, work requests and production orders had their own words | They show the statuses of the flow | Warehouse, work, production |
 | EM11 | Limitation | The message about a low-value part wrote the limit as "250,000" | It writes "250000", the number of the settings page | Part catalogue |
 | EM12 | Improvement | The section filter of the part requests found nothing for any section | It finds the requests of the section | Part catalogue |
+| NC1 | Improvement | The status, type and priority of a permit, the status and energy type of an isolation point, the status of a gas test, and the status, basis and severity of a conflict were English words on Persian pages | They are shown in the language of the reader; the words in the database stay as they are | Permits |
+| NC2 | Improvement | The status filter of the permits had a list of its own, without "Revoked" | It shows the statuses of the flow, "Revoked" too | Permits |
+| NC3 | Improvement | The permit types and energy types stood in the forms and again in the check behind them | They are choices of the model; a type added there is offered and accepted | Permits, isolation points |
+| NC4 | Improvement | The checks of the execution gate and of the authority had English names on Persian pages, also in a refusal | They have Persian names there | Permits |
+| NC5 | Improvement | Notes the flow writes itself ("the approval chain is complete", "returned for rework", "first record of the gas test") were Persian for everybody, "Emergency Override" English for everybody | They are written in the language of the user who takes the step; rows written before keep their text | Permits, gas tests, conflicts |
+| NC6 | Improvement | "Calibration due soon" on the gas tests was fixed at 30 days | It is the number of the page "Asset settings", 30 as delivered | Gas tests |

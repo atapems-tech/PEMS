@@ -1913,5 +1913,11 @@ Pages `designer-workflow`, `designer-workflow-effects` and `designer-model` are 
 - **`choices` on a `text` field** are offered and not enforced: rows may hold other words. On a `choice` field any other word is refused.
 - **A limit in an expression of a source or an action** is `settings['m.x']['field']`: before the run it becomes the number of the settings model `m.x` (`ParameterSettings`), in the database and in memory.
   A computed field and a rule name their model with `settings` and read `settings['field']`.
+- **The names of choices and statuses in the rows of a source or an action** are `"texts": "m.x.f"` where a map of value to text may stand (a `computed` column, `rows-pipeline` `texts`; SCRUM-1426): the titles of
+  the choices by the word they are kept as, or of the statuses of the flow by slug and stored word, retired ones too, in the reader's language (`m.x.f.stored`: the word the table keeps for a status). A badge over such a column takes its colour from the raw one: `"toneField": "status"`.
+- **Whether a value is one of the choices** an expression of a source or an action asks with `values.kind in choices['m.x.f']`, not with a list of its own, so a choice added to the model is accepted too.
+- **A text an effect of a flow stores** (a subject, a note) stands in both languages in `texts` of the `create-record` or `update-records` effect and is read as `step.texts.name`, in the language of the user who
+  takes the step: `"texts": { "subject": { "fa": "رد {{number}}", "en": "Rejected {{number}}" } }`, `"subject": "fillTokens(step.texts.subject, 'number', record['number'])"` (`EffectTexts`).
+  In an action the same is `texts` of `values.compute`.
 - **A settings model is a `singleton` with a `default` on every field.** While nobody has saved it, the defaults count, so it needs no seed. It stands under the menu "Limits and weights".
-- Tests: `FieldChoicesTests`, `ParameterSettingsTests`, `EditableModelsShippedTests`.
+- Tests: `FieldChoicesTests`, `ParameterSettingsTests`, `ParameterTextsTests`, `EditableModelsShippedTests`.

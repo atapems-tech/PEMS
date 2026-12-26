@@ -15,6 +15,7 @@ public static partial class SlugWorkflowShape
             var e = $"{at}/{i}";
             if (effects[i] is not JsonObject effect) { errors.Add(new(e, "wrong-type", "Def_Err_Type", "An effect is an object.")); continue; }
             KindChecks.UnknownProperties(effect, e, Effect, errors);
+            EffectTexts.Check(effect, e, errors);   // SCRUM-1426
             if (effect["when"] is { } only && KindChecks.Str(effect["kind"]) != "notify")   // SCRUM-1080
             {
                 if (KindChecks.Str(only) is not { Length: > 0 and <= 2000 } condition) errors.Add(new(e + "/when", "wrong-type", "Def_Err_Type", "when is an expression over record, user, posted and step."));

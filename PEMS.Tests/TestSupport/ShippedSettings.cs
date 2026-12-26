@@ -15,7 +15,18 @@ public static class ShippedSettings
         return rows;
     }
 
-    /// <summary>The payload of a source or an action as it runs: its settings filled in.</summary>
+    /// <summary>The payload of a source or an action as it runs: its settings and named texts filled in.</summary>
     public static JsonObject Filled(JsonObject payload)
-        => (JsonObject)ParameterSettings.Filled(payload, (model, field) => Of(model).GetValueOrDefault(model)?.GetValueOrDefault(field));
+        => (JsonObject)ParameterSettings.WithTexts(ParameterSettings.Filled(payload, (model, field) => Of(model).GetValueOrDefault(model)?.GetValueOrDefault(field)), TextsOf);
+
+    /// <summary>SCRUM-1426: the titles of the choices or statuses of a shipped field (<c>module.model.field</c>, with <c>.stored</c> for the words of the table); null when it has none.</summary>
+    public static JsonObject? TextsOf(string named)
+    {
+        var parts = named.Split('.');
+        var key = $"{parts[0]}.{parts[1]}";
+        if (!ShippedDefinitions.Exists("model", key)) return null;
+        var type = ModelRecords.Parse(parts[0], parts[1], ShippedDefinitions.Payload("model", key));
+        return type.Field(parts[2]) is not { } field ? null
+            : ParameterSettings.TextsOf(type, field, field.Type == "status" && ShippedDefinitions.Exists("workflow", type.FlowKey) ? ShippedDefinitions.Payload("workflow", type.FlowKey).ToJsonString() : null, parts.Length > 3);
+    }
 }

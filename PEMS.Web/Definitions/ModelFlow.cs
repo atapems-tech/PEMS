@@ -153,6 +153,9 @@ public sealed record FlowEffect(string Kind, string? Field, JsonNode? Value, str
 
     /// <summary>SCRUM-1250 (ERP round 1): the effect as written, for the kinds of <see cref="RecordAllocations"/> (allocate, consume, release, settle); null for the others.</summary>
     public JsonObject? Raw { get; init; }
+
+    /// <summary>SCRUM-1426: the texts in both languages the expressions of the effect read as <c>step.texts.name</c> (<see cref="EffectTexts"/>); null for none.</summary>
+    public JsonObject? Texts { get; init; }
 }
 
 /// <summary>One transition of a model workflow.</summary>
@@ -360,7 +363,7 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
             Raw = RecordAllocations.IsKind(kind) ? e : null,   // SCRUM-1250 (ERP round 1)
             Values = e["values"] as JsonObject, Match = e["match"] as JsonObject, Where = e["where"] as JsonObject, ExceptSelf = On(e["exceptSelf"]), Set = e["set"] as JsonObject,
             Transition = KindChecks.Str(e["transition"]), Link = KindChecks.Str(e["link"]), Types = Names(e["types"]), First = e["first"] as JsonObject, Lookups = e["lookups"] as JsonArray, Key = Names(e["key"]),
-            Post = e[RecordPosting.Kind] as JsonObject,
+            Post = e[RecordPosting.Kind] as JsonObject, Texts = e["texts"] as JsonObject,
             Children = Objects(e["children"]).Select(c => (Model: KindChecks.Str(c["model"]) ?? "", Parent: KindChecks.Str(c["parent"]) ?? "", Skip: Names(c["skip"]))).Where(c => c.Model.Length > 0 && c.Parent.Length > 0).ToList(),
         };
     }
