@@ -78,7 +78,7 @@
                 "settings": {
                   "pageSize": 25,
                   "height": 560,
-                  "variant": "embedded",
+                  "variant": "cards",
                   "density": "compact"
                 },
                 "inputs": {
